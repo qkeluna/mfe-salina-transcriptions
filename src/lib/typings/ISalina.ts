@@ -1,0 +1,113 @@
+import {
+  StreamUrlRequest,
+  StreamUrlResponseSchema,
+  TranscribeExportRequestSchema,
+  TranscribeGetRequestSchema,
+  TranscribeGetResponseSchema,
+  TranscribeSchema,
+  TranscriptTimestamps,
+  sharePayload,
+  transcribeWords,
+  TranscribeSchemaResponseSchema,
+  UpdateTimestampSchema,
+  TranslatedTranscriptResponseSchema,
+  UrlMedaDataSchemaResponse,
+  UrlMetadataSchema,
+  TranscribeTimestampIdiomResponseSchema,
+  TranscribeTimestampSentence,
+  TranscribeTimestampIdiom,
+  CommonServerResponseSchema,
+  UpdateSegmentSchema,
+  abortUploadRequestPayload,
+} from "@/schema/salina";
+import { z } from "zod";
+
+export type ITranscriptTimestamps = z.infer<typeof TranscriptTimestamps>;
+
+export type ITranslatedCloseCaption = Omit<ITranscriptTimestamps, "proofread">;
+
+export type ITranscriptWordsTimestamps = z.infer<typeof transcribeWords>;
+
+export type ITranscribeSchema = z.infer<typeof TranscribeSchema>;
+
+export type ITranslatedTranscriptResponseSchema = z.infer<
+  typeof TranslatedTranscriptResponseSchema
+>;
+
+export type ITranscribeSchemaResponseSchema = z.infer<
+  typeof TranscribeSchemaResponseSchema
+>;
+
+export type IStreamUrlResponseSchema = z.infer<typeof StreamUrlResponseSchema>;
+
+export type IStreamUrlRequest = z.infer<typeof StreamUrlRequest>;
+export type IUrlMedaDataResponseSchema = z.infer<
+  typeof UrlMedaDataSchemaResponse
+>;
+export type IUrlMetadata = z.infer<typeof UrlMetadataSchema>;
+
+export type ITranscribeExportRequest = z.infer<
+  typeof TranscribeExportRequestSchema
+>;
+
+export type ISharePayload = z.infer<typeof sharePayload>;
+export type ITranscribeGetRequest = z.infer<typeof TranscribeGetRequestSchema>;
+
+export type ITranscribeGetResponse = z.infer<
+  typeof TranscribeGetResponseSchema
+>;
+
+export type IUpdateTimestamp = z.infer<typeof UpdateTimestampSchema>;
+export type IUpdateSegment = z.infer<typeof UpdateSegmentSchema>;
+
+export type HandleQueryType = {
+  platform?: "bebot" | "salina" | "kurii";
+  file_id: string;
+  chat_room_id: string;
+  isGenerateImage: boolean;
+  mode?: "short_summarize" | "summarize" | "outline" | "premise" | "search";
+  message?: string;
+  agent_name?: string;
+  transcribed_id?: string;
+  video_source?: string;
+  file_type?: string;
+  is_suggest_reply: boolean;
+};
+
+export type ITranscribedIdiomsResponse = z.infer<
+  typeof TranscribeTimestampIdiomResponseSchema
+>;
+
+export type ITranscribedSentence = z.infer<typeof TranscribeTimestampSentence>;
+
+export type ITranscribedIdiom = z.infer<typeof TranscribeTimestampIdiom>;
+
+export type ICommonServerResponseSchema = z.infer<
+  typeof CommonServerResponseSchema
+>;
+
+export type IGetLinks = {
+  process_id: string;
+  file_type: string;
+  newAccessToken?: string;
+};
+
+export type IGetLinksResponse = {
+  data: {
+    presigned_url: {
+      converted: string;
+      raw: string;
+    };
+    file_name: string;
+  };
+  success: boolean;
+};
+
+export type IAbortUploadRequestPayload = z.infer<
+  typeof abortUploadRequestPayload
+>;
+
+export interface IAbortUploadResponsePayload {
+  success: boolean;
+}
+
