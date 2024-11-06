@@ -1,21 +1,25 @@
-import { z } from "zod";
-import { scrapedLinkSchema } from "./bebot";
+import { z } from 'zod';
+import { scrapedLinkSchema } from './bebot';
 import {
   ResponseMetaPaginationSchema,
   ResponseMetaSchema,
   ResponseSchema,
-} from "./common";
+} from './common';
 
 export const TranscribeWordTimestamp = z.object({
   confidence: z.number(),
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
+  word_segment_idx: z.number(),
+  _id: z.string().optional(),
 });
 
 export const TranscriptTimestamps = z.object({
   _id: z.string().optional(),
   proofread: z.boolean(),
+  increment_idx: z.number().optional(),
+  addTimestamp_idx: z.number().optional(),
   segment_idx: z.number().nullable(),
   timestamp_cpl: z.number(),
   timestamp_cpm: z.number(),
@@ -72,7 +76,7 @@ export const sourcesSchema = z.array(
       feedback: z.string().nullable(),
       is_agent_selected: z.boolean(),
     })
-    .optional()
+    .optional(),
 );
 
 export const chatHistorySchema = z.object({
@@ -80,7 +84,7 @@ export const chatHistorySchema = z.object({
   date_updated: z.string(),
   date_created: z.string(),
   chatroom_id: z.string(),
-  role: z.enum(["assistant", "user"]),
+  role: z.enum(['assistant', 'user']),
   user_id: z.string(),
   file_id: z.string(),
   content: z.string(),
@@ -111,7 +115,7 @@ export const chatHistorySchema = z.object({
         publisher: z.string().optional(),
         date_published: z.string().optional(),
         image_link: z.string().optional(),
-      })
+      }),
     )
     .optional(),
   agent: z.any(),
@@ -185,7 +189,7 @@ export const TranscribeSchema = z.object({
   description: z.string().optional(),
 
   translations: z.array(
-    z.object({ language: z.string(), models: z.array(z.string()) })
+    z.object({ language: z.string(), models: z.array(z.string()) }),
   ),
 });
 
@@ -238,8 +242,8 @@ export const StreamUrlRequest = z.object({
 
 export const TranscribeExportRequestSchema = z.object({
   process_id: z.string().nullable().optional(),
-  type: z.enum(["srt", "vtt", "txt"]),
-  translated_by: z.enum(["yandex", "google", "gpt"]).optional(),
+  type: z.enum(['srt', 'vtt', 'txt']),
+  translated_by: z.enum(['yandex', 'google', 'gpt']).optional(),
   origin_translation_iso_code: z.string().optional(),
   target_translation_iso_code: z.string().optional().nullable(),
 });
@@ -346,11 +350,16 @@ export const TranscribeTimestampIdiom = z.object({
   start_index: z.number(),
   end_index: z.number(),
   figure_of_speech_type: z.string(),
-
   translated_sentence: z.string(),
   translated_fos: z.string(),
   translated_start_index: z.number(),
   translated_end_index: z.number(),
+  replace_start: z.number(),
+  replace_end: z.number(),
+  translated_source: z.string(),
+  reference: z.number(),
+  ref_num: z.number(),
+  status: z.string(),
 });
 
 export const TranscribeTimestampSentence = z.object({
@@ -387,6 +396,9 @@ export const TranscribeTimestampIdiomResponseSchema =
   CommonServerResponseSchema.extend({
     data: z.object({
       _id: z.string(),
+      idioms_available: z.boolean(),
+      language: z.string(),
+      language_code: z.string(),
       transcribe_timestamps: z.array(TranscribeTimestampSentence),
     }),
     meta: z.object({
@@ -397,7 +409,71 @@ export const TranscribeTimestampIdiomResponseSchema =
     }),
   });
 
-export const abortUploadRequestPayload = z.object({
-  upload_id: z.string(),
+export const ChapterizationSchema = z.object({
+  chapter: z.string(),
+  timestamp: z.string(),
+});
+
+export const ChapterGetResponseSchema = CommonServerResponseSchema.extend({
+  data: z.object({
+    chapterization: z.array(ChapterizationSchema),
+    chapterization_status: z.boolean(),
+  }),
+});
+
+export const ChapterPostResponseSchema = z.object({
+  data: z.array(z.unknown()),
+  message: z.string(),
+  success: z.boolean(),
+});
+
+export const GenerateSummaryRequestSchema = z.object({
+  transcribed_id: z.string(),
+  user_id: z.string(),
+  chat_room_id: z.string(),
+  messages: z.string(),
+  remaining_tokens: z.number(),
+  model: z.string(),
+  youtube_link: z.string().optional(),
+  platform: z.string(),
+});
+
+export const SyncTranscriptionRequestSchema = z.object({
   process_id: z.string(),
+  include_fields: z.array(z.string()),
+  page: z.number().optional(),
+  timestamp_min_range: z.number().optional(),
+});
+
+export const DocumentGetResponseSchema = z.object({
+  content: z.array(
+    z.object({
+      position_id: z.number(),
+      splits: z.array(
+        z.object({
+          position_id: z.number(),
+          sentences: z.string(),
+        }),
+      ),
+      token_count: z.number(),
+    }),
+  ),
+  info: z.object({
+    current_page: z.number(),
+    document_id: z.string(),
+    pages: z.number(),
+    paragraphs_per_page: z.number(),
+  }),
+  status: z.string(),
+});
+
+export const UpdateSentenceRequestSchema = z.object({
+  process_id: z.string(),
+  sentence: z.string(),
+  timestamp_start: z.string(),
+});
+export const UpdateSentenceResponseSchema = z.object({
+  success: z.boolean(),
+  server_response: z.string(),
+  message: z.string(),
 });

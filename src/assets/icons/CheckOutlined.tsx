@@ -1,4 +1,4 @@
-import { IconProps } from "@/lib/types/IconProps";
+import { IconProps } from '@/lib/typings/IconProps';
 
 const CheckOutlined = ({ height, width, color, className }: IconProps) => {
   return (

@@ -1,6 +1,6 @@
-import { IconProps } from "@/lib/types/IconProps";
+import { IconProps } from '@/lib/typings/IconProps';
 
-const Plus = ({ className, color }: IconProps) => {
+const Plus = ({ className }: IconProps) => {
   return (
     <svg
       className={className}
@@ -12,14 +12,14 @@ const Plus = ({ className, color }: IconProps) => {
     >
       <path
         d="M8 3.33398V12.6673"
-        stroke={color || "#64748B"}
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M3.33398 8H12.6673"
-        stroke={color || "#64748B"}
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"

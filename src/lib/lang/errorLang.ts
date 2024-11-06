@@ -13,6 +13,9 @@ export const errorLang = {
   verifyError: 'Something went wrong. Please contact the administrator.',
   verifyTokenError: 'We cant verify your account. Maybe token is invalid',
   folderNameTaken: 'Folder name already exists. Please try another name.',
+  generateImageError:
+    'Your request was rejected as a result of our safety system. Your prompt may contain text that is not allowed by our safety system.',
+  generateImageLinkError: `Salina doesn't recognize links for generating images. To create images, provide text prompts instead.`,
   password: (validation: any) => {
     const { haveDigits, haveSpecialChar, haveUppercase, eightCharLong } =
       validation;

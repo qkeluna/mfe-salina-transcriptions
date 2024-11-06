@@ -1,43 +1,46 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable no-underscore-dangle */
-import { toast } from "@/components/ui/use-toast";
-import { TRANSCRIPT_YT } from "@/lib/constants";
+import { toast } from '@/components/ui/use-toast';
+import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
+import {
+  useLinkProcessService,
+  useLinkUploadService,
+  userVideoInfoService,
+  useUploadVideoFileService,
+} from '@/dataServices/salina';
+import { TRANSCRIPT_YT } from '@/lib/constants';
 import {
   extractServerErrorMessage,
   // getHostNamev2,
   getHostname,
   getVideoId,
   redirectToHome,
-} from "@/lib/helpers/stringHelpers";
-import { chatWithVideo } from "@/lib/lang/chatWithVideoLang";
-import { ITranscribeSchema } from "@/lib/typings/ISalina";
-import { uploadProgressService } from "@/services/bebot/uploadProgress";
-import {
-  useLinkProcessService,
-  useLinkUploadService,
-  userVideoInfoService,
-  useUploadVideoFileService,
-} from "@/services/salina/index";
-import { SALINA } from "@/shared/endpoints/endpoints";
-import { useChatBotResponseStore } from "@/zustand/stores/chatBotResponse";
-import { useChatroomStore } from "@/zustand/stores/chatRoomStore";
-import { useChatWithVideo } from "@/zustand/stores/chatWithVideo";
-import { transcribeStore } from "@/zustand/stores/transcribeStore";
-import { useUploadStore } from "@/zustand/stores/useUploadStore";
-import { videoPlayerStore } from "@/zustand/stores/videoPlayerStore";
-import { useMutation } from "react-query";
-import { useLocation, useNavigate } from "react-router-dom";
-// import { MAIN_ROUTES } from '@/routings/mainRoutes';
+} from '@/lib/helpers/stringHelpers';
+import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
+import { ITranscribeSchema } from '@/lib/typings/ISalina';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
+import { useFileStore } from '@/zustand/stores/fileStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useUploadStore } from '@/zustand/stores/useUploadStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useMutation, useQueryClient } from 'react-query';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 // import { useEffect } from 'react';
-import { toastLang } from "@/lib/lang/toastLang";
-import { useAudioStreamService } from "@/services/salina/audioStream";
+import { useAudioStreamService } from '@/dataServices/salina/audioStream';
 import useCreateVideoChatService, {
   CreateChatRoomPayload,
-} from "@/services/salina/createVideoChat";
-import getFileLinksService from "@/services/salina/getFileLink";
-import useWebSocketHook from "./useWebsocket";
-import { CONFIG } from "@/config/config";
+} from '@/dataServices/salina/createVideoChat';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { chatLang } from '@/lib/lang/chatLang';
+import useWebSocketHook from './useWebsocket';
 
 export type CreateFileIdAndRoomIdProps = {
   type?: string;
@@ -54,15 +57,20 @@ export type CreateFileIdAndRoomIdProps = {
 };
 
 const useUploadFile = () => {
+  const queryClient = useQueryClient();
   const location = useLocation();
   const { pathname } = location;
-  const isInVideoChat = pathname === "/video/chat";
-  const isInChatroom = pathname === "/chat";
-  const isInHomeCard = pathname === "/home";
+  const isInMyFiles = pathname.includes('/files');
+  const isInVideoChat = pathname === '/video/chat';
+  const isInChatroom = pathname === '/chat';
+  const isInHomeCard = pathname === '/home';
   const navigate = useNavigate();
+  const { singleFile } = useFileStore();
+  const { setOpenUploadVideoModal } = useMainStore(['setOpenUploadVideoModal']);
   const { useLinkProcess } = useLinkProcessService();
   const { useUploadVideoFile } = useUploadVideoFileService();
 
+  const [, setSearcParams] = useSearchParams();
   const { mutateAsync: mutateAsyncProcessVid } = useMutation(useLinkProcess);
 
   // const processIdFromPrams = searchParams.get('processId');
@@ -71,21 +79,32 @@ const useUploadFile = () => {
     setUploadedTranscribePercentage,
     setUploadedTranscriptPercentage,
     setCurrentStateInWords,
+    resetState,
+    setDownloadInProgress,
   } = useUploadStore();
 
-  const { setVideoLink, setVideoDetails, setAudioStreamLink } =
-    transcribeStore();
+  const { setTranscodedData } = useVideoStore(['setTranscodedData']);
+
+  const { setVideoLink, setVideoDetails, setAudioStreamLink } = transcribeStore(
+    ['setVideoLink', 'setVideoDetails', 'setAudioStreamLink'],
+  );
   const { audioStream } = useAudioStreamService();
   const { userVideoInfo } = userVideoInfoService();
-  const { getFileLinks } = getFileLinksService();
   const { useLinkUpload } = useLinkUploadService();
   const { useCreateVideoChat } = useCreateVideoChatService();
 
   const { currentRoomId } = useChatroomStore();
+  const { setCurrentFileId } = useFileStore();
 
-  const { setShowPip } = videoPlayerStore();
+  const { chat, setIsVideoAttaching, setIsFileAttaching } = useChatStore([
+    'chat',
+    'setIsVideoAttaching',
+    'setIsFileAttaching',
+  ]);
 
-  const { addProcess, vidToProcess, addVid } = useChatWithVideo();
+  const { setShowPip } = videoPlayerStore(['setShowPip']);
+
+  const { vidToProcess, addVid, setVideoProcessId } = useChatWithVideo();
 
   const { setSocketUrl, dlpMessage } = useWebSocketHook();
 
@@ -94,6 +113,9 @@ const useUploadFile = () => {
   const { reset: resetZustandBot } = useChatBotResponseStore();
 
   const { mutateAsync } = useMutation(useUploadVideoFile);
+
+  const { getVideoLinksDao } = useUploadVideo();
+
   const { mutateAsync: linkUploadMutation } = useMutation(useLinkUpload);
 
   const { mutateAsync: mutateCreateFileIdAndRoomId } =
@@ -110,6 +132,7 @@ const useUploadFile = () => {
     processId: string;
     hasPIP?: boolean;
     forVideo?: boolean;
+    videoJS?: boolean;
   }) => {
     try {
       const response = await audioStream({ process_id: processId });
@@ -125,49 +148,63 @@ const useUploadFile = () => {
 
       setAudioStreamLink(audioUrl);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: toastLang.error,
-        description:
-          error.response?.data.message || "Error fetching audio stream",
-      });
+      console.error(error);
     }
   };
 
   const getVideoLink = async ({
     processId,
     hasPIP,
+    file_name,
   }: {
     processId: string;
     hasPIP?: boolean;
+    file_name?: string;
   }) => {
     try {
-      const videoLinkResponse = await getFileLinks({
+      const videoLinkResponse = await getVideoLinksDao({
         process_id: processId,
+        file_type: 'mp4',
       });
-      const videoUrl = videoLinkResponse.data[0].stream_video_url;
+
+      const { raw, converted } = videoLinkResponse.data.presigned_url;
+
       if (hasPIP) {
         setShowPip(true);
       }
-      setVideoLink(videoUrl);
+
+      const getAudio = await fetch(converted);
+
+      const getAudioBlob = await getAudio.blob();
+      const audioUrl = URL.createObjectURL(getAudioBlob);
+      const getVideo = await fetch(raw);
+      const getVideoBlob = await getVideo.blob();
+      const videoUrl = URL.createObjectURL(getVideoBlob);
+
+      setTranscodedData(
+        {
+          file_name,
+          video_base64: getVideoBlob,
+          audio_base64: getAudioBlob,
+          audio_url: audioUrl,
+          video_url: videoUrl,
+        },
+        true,
+      );
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
 
-      if (message === "not found") {
-        getVideoLink({ processId, hasPIP });
+      if (message === 'not found') {
+        getVideoLink({ processId, hasPIP, file_name });
         return;
       }
 
       resetZustandBot();
 
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.creating.error.title,
-        description: chatWithVideo.creating.error.description,
-      });
+      console.error(error);
 
       setTimeout(() => {
-        navigate("/");
+        navigate('/');
       }, 6000);
     }
   };
@@ -191,10 +228,10 @@ const useUploadFile = () => {
       setCurrentStateInWords(responseProgress.status);
       setUploadedTranscriptPercentage(responseProgress.data);
 
-      if (responseProgress.data !== 100 && responseProgress.status !== "Done") {
+      if (responseProgress.data !== 100 && responseProgress.status !== 'Done') {
         setTimeout(
           () => getUploadedProgess({ fileId, roomId, processId, fileType }),
-          700
+          700,
         );
 
         return;
@@ -202,82 +239,60 @@ const useUploadFile = () => {
 
       resetZustandBot();
 
-      setTimeout(() => {
-        if (CONFIG.SALINA_URL) {
-          window.location.href = `${CONFIG.SALINA_URL}/transcription/transcript?processId=${vidToProcess._id}&fileId=${fileId}`;
-        }
-        // if (window.location.origin.includes("ai-beta")) {
-        //   window.location.href = `https://ai-beta.salina.app/transcription/transcript?processId=${vidToProcess._id}&fileId=${fileId}`;
-        //   return;
-        // }
-        // if (window.location.origin.includes("localhost")) {
-        //   window.location.href = `http://localhost:5174/transcription/transcript?processId=${vidToProcess._id}&fileId=${fileId}`;
-        // } else if (window.location.origin.includes("ai-staging")) {
-        //   window.location.href = `https://ai-staging.salina.app/transcription/transcript?processId=${vidToProcess._id}&fileId=${fileId}`;
-        // } else {
-        //   window.location.href = `https://ai-dev.salina.app/transcription/transcript?processId=${vidToProcess._id}&fileId=${fileId}`;
-        // }
-      }, 2000);
+      if (isInVideoChat) {
+        setSearcParams(
+          (prevParams) => {
+            prevParams.set('fileId', fileId);
+            prevParams.set('roomId', roomId!);
+            return prevParams;
+          },
+          { replace: true },
+        );
+      }
 
-      // if (isInVideoChat) {
-      //   setSearcParams(
-      //     (prevParams) => {
-      //       prevParams.set("fileId", fileId);
-      //       prevParams.set("roomId", roomId!);
-      //       return prevParams;
-      //     },
-      //     { replace: true }
-      //   );
-      // }
+      if (isInHomeCard) {
+        setOpenUploadVideoModal(false);
+        navigate(
+          `${MAIN_ROUTES.TRANSCRIPTION}?processId=${processId}&fileId=${fileId}&type=${fileType}`,
+          { replace: true },
+        );
+      }
 
-      // if (isInHomeCard) {
-      //   setOpenUploadVideoModal(false);
-      //   // navigate(
-      //   //   `${MAIN_ROUTES.TRANSCRIPTION}?processId=${processId}&fileId=${fileId}&type=${fileType}`,
-      //   //   { replace: true },
-      //   // );
-      // }
+      if (singleFile.refetch && isInMyFiles) {
+        setTimeout(() => {
+          setDownloadInProgress(false);
+          queryClient.invalidateQueries({ queryKey: ['all_files_myfiles'] });
+          singleFile.refetch();
+          navigate(pathname, { state: '', replace: true });
+          resetState();
+        }, 1000);
+      }
 
-      // if (singleFile.refetch && isInMyFiles) {
-      //   setTimeout(() => {
-      //     setDownloadInProgress(false);
-      //     queryClient.invalidateQueries({ queryKey: ["all_files_myfiles"] });
-      //     singleFile.refetch();
-      //     navigate(pathname, { state: "", replace: true });
-      //     resetState();
-      //   }, 1000);
-      // }
+      if (isInChatroom && chat.refetch) {
+        queryClient.invalidateQueries({ queryKey: ['chat_history'] });
+        queryClient.invalidateQueries({ queryKey: ['chatrooms'] });
+        setCurrentFileId(fileId);
+        // setSearcParams(
+        //   (prevParams) => {
+        //     prevParams.set('isProcessed', 'true');
+        //     return prevParams;
+        //   },
+        //   { replace: true },
+        // );
 
-      // if (isInChatroom && chat.refetch) {
-      //   queryClient.invalidateQueries({ queryKey: ["chat_history"] });
-      //   queryClient.invalidateQueries({ queryKey: ["chatrooms"] });
-      //   setCurrentFileId(fileId);
-      //   // setSearcParams(
-      //   //   (prevParams) => {
-      //   //     prevParams.set('isProcessed', 'true');
-      //   //     return prevParams;
-      //   //   },
-      //   //   { replace: true },
-      //   // );
-
-      //   chat.refetch();
-      //   setIsFileAttaching(false);
-      //   setIsVideoAttaching(false);
-      //   location.state = null;
-      //   resetZustandBot();
-      // }
+        chat.refetch();
+        setIsFileAttaching(false);
+        setIsVideoAttaching(false);
+        location.state = null;
+        resetZustandBot();
+      }
     } catch (error) {
-      navigate(pathname, { state: "", replace: true });
-      const { message } = extractServerErrorMessage(error);
+      navigate(pathname, { state: '', replace: true });
 
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.creating.error.title,
-        description: message || chatWithVideo.creating.error.description,
-      });
+      console.error(error);
       resetZustandBot();
       setTimeout(() => {
-        navigate("/");
+        navigate('/');
       }, 6000);
     }
   };
@@ -299,7 +314,7 @@ const useUploadFile = () => {
       file_name: fileName,
       extension: fileType,
       file_size: fileSize,
-      platform: "unified",
+      platform: 'unified',
 
       file: {
         type: uploadedFileType ?? getHostname(videoSource),
@@ -321,17 +336,11 @@ const useUploadFile = () => {
         fileType: uploadedFileType ?? getHostname(videoSource),
       });
     } catch (error) {
-      const { message } = extractServerErrorMessage(error);
-
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.creating.error.title,
-        description: message || chatWithVideo.creating.error.description,
-      });
+      console.error(error);
       resetZustandBot();
 
       setTimeout(() => {
-        navigate("/");
+        navigate('/');
       }, 6000);
     }
   };
@@ -351,10 +360,10 @@ const useUploadFile = () => {
   }) => {
     const payload = {
       _id: processId,
-      video_source: "",
-      created_by: "",
-      updated_by: "",
-      process_status: "",
+      video_source: '',
+      created_by: '',
+      updated_by: '',
+      process_status: '',
     };
 
     try {
@@ -362,17 +371,18 @@ const useUploadFile = () => {
       const { data } = response;
       const transcription: ITranscribeSchema = data[0];
       const responseProcessId = transcription._id;
+      const file_name = transcription.transcription_name;
       const progressBarAsString = transcription.progress_bar.percentDone;
       const progressBarAsNumber =
         transcription.progress_bar.percentDoneAsNumber;
       const progressStatus = transcription.process_status;
       const displayStatus = transcription.current_process;
 
-      if (progressStatus === "locked") {
+      if (progressStatus === 'locked') {
         setCurrentStateInWords(progressStatus);
 
         toast({
-          variant: "default",
+          variant: 'default',
           title: chatWithVideo.noToken.error.title,
           description: chatWithVideo.creating.error.description,
         });
@@ -380,24 +390,24 @@ const useUploadFile = () => {
 
         redirectToHome();
 
-        return "";
+        return '';
       }
 
-      if (isInVideoChat || isInChatroom || isInHomeCard) {
-        addProcess(data[0]);
-      }
+      // if (isInVideoChat || isInChatroom || isInHomeCard) {
+      //   addProcess(data[0]);
+      // }
 
-      setCurrentStateInWords(
-        displayStatus || "Reeling in those sweet, sweet words 🎥🔍"
-      );
+      setVideoProcessId(responseProcessId);
+
+      setCurrentStateInWords(displayStatus || chatLang.fileUploading);
       setUploadedTranscribePercentage(progressBarAsNumber);
 
-      if (progressBarAsString !== "100%" || progressStatus !== "done") {
+      if (progressBarAsString !== '100%' || progressStatus !== 'done') {
         setTimeout(() => {
           videoInfo({ processId: responseProcessId });
         }, 1000);
 
-        return "";
+        return '';
       }
 
       if (hasVideoLink) {
@@ -407,22 +417,22 @@ const useUploadFile = () => {
           }
 
           const urlHostName = getHostname(transcription.video_source);
-          if (urlHostName === "bbc") {
+          if (urlHostName === 'bbc') {
             getAudioLink({ processId: transcription._id, forVideo: true });
 
-            return "";
+            return '';
           }
 
           setVideoLink(transcription.video_source);
         } else {
-          getVideoLink({ processId: transcription._id, hasPIP });
+          getVideoLink({ processId: transcription._id, hasPIP, file_name });
         }
       }
 
       setVideoDetails(transcription);
 
       if (
-        (progressBarAsString === "100%" || progressStatus === "done") &&
+        (progressBarAsString === '100%' || progressStatus === 'done') &&
         stopProcess
       ) {
         return transcription;
@@ -441,20 +451,14 @@ const useUploadFile = () => {
 
       createFileIdAndRoomId(neededParams);
 
-      return "";
+      return '';
     } catch (error) {
-      const { message, serverResponse } = extractServerErrorMessage(error);
-
-      toast({
-        variant: "destructive",
-        title: serverResponse || chatWithVideo.creating.error.title,
-        description: message || chatWithVideo.creating.error.description,
-      });
+      console.error(error);
       resetZustandBot();
       setTimeout(() => {
-        navigate("/");
+        navigate('/');
       }, 6000);
-      return "";
+      return '';
     }
 
     // return '';
@@ -465,7 +469,7 @@ const useUploadFile = () => {
     // const fileType = splitText[splitText.length - 1];
     const payload = {
       data: {
-        app_from: "unified_app",
+        app_from: 'unified_app',
         transcription_name: file.name,
       },
       file,
@@ -498,13 +502,7 @@ const useUploadFile = () => {
       //   },
       // );
     } catch (error) {
-      const { message, serverResponse } = extractServerErrorMessage(error);
-
-      toast({
-        variant: "destructive",
-        title: serverResponse || chatWithVideo.uploading.error.title,
-        description: message || chatWithVideo.uploading.error.description,
-      });
+      console.error(error);
     }
   };
 
@@ -518,16 +516,13 @@ const useUploadFile = () => {
     proceedDlp?: boolean;
   }) => {
     const payload = {
-      transcription_name: link,
+      transcription_name: getVideoId(link),
       video_source: link,
-      app_from: "unified_app",
+      app_from: 'unified_app',
     };
 
     try {
       const response = await linkUploadMutation(payload);
-      if (response.cached) {
-        videoInfo({ processId: vidToProcess._id! });
-      }
       addVid({
         link,
         model: selectedModel!,
@@ -539,16 +534,9 @@ const useUploadFile = () => {
         setSocketUrl({
           dlp: `${SALINA.WEBSOCKET.DL_PROGRESS}${response.process_id}`,
         });
-
-        return response;
       }
     } catch (error) {
-      const { message } = extractServerErrorMessage(error);
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.uploading.error.title,
-        description: message || chatWithVideo.uploading.error.description,
-      });
+      console.error(error);
     }
   };
 
@@ -592,13 +580,7 @@ const useUploadFile = () => {
       });
       videoInfo({ processId: response.process_id });
     } catch (error) {
-      const { message } = extractServerErrorMessage(error);
-
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.uploading.error.title,
-        description: message || chatWithVideo.uploading.error.description,
-      });
+      console.error(error);
     }
   };
 

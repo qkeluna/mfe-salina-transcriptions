@@ -1,5 +1,5 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import { z } from "zod";
+import { z } from 'zod';
 
 export const UserSchema = z.object({
   _id: z.string(),
@@ -8,6 +8,8 @@ export const UserSchema = z.object({
   last_name: z.string(),
   address: z.string(),
   token: z.string(),
+  access_token: z.string(),
+  refresh_token: z.string(),
   google_access_token: z.string().nullable().optional(),
   id_token: z.string().nullable().optional(),
   is_user_verified: z.boolean(),
@@ -29,9 +31,4 @@ export const UserSchema = z.object({
     .optional(),
   is_gmail_account_linked: z.boolean(),
   is_google_calendar_account_linked: z.boolean(),
-});
-
-export const AccessToken = z.object({
-  access_token: z.string(),
-  refresh_token: z.string(),
 });

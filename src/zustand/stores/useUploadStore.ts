@@ -2,6 +2,7 @@ import { create, StateCreator } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { FileFromComputerProps } from '@/lib/typings/ILinkUpload';
 import { UploadedProps } from '@/lib/typings/IUpload';
+import { chatLang } from '@/lib/lang/chatLang';
 
 type FilesToProcessProps = {
   id: string;
@@ -56,7 +57,7 @@ const percentageInitialState = {
   uploadedTranscribePercentage: 0,
   uploadedTranscriptPercentage: 0,
   uploadedDlpPercentage: 0,
-  currentStateInWords: 'Reeling in those sweet, sweet words 🎥🔍',
+  currentStateInWords: chatLang.fileUploading,
   downloadInProgress: false,
 };
 

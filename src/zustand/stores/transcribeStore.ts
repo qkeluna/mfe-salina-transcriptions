@@ -1,18 +1,27 @@
+/* eslint-disable no-restricted-syntax */
 import {
   ITranscribeSchema,
   ITranscriptTimestamps,
 } from '@/lib/typings/ISalina';
-import { create } from 'zustand';
+// import { create } from 'zustand';
 
-export type TranscriptWordProps = {
+import { SetState, create } from 'zustand';
+import { IWordSegments } from './videoStore';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
+
+export type TranscriptWordProps = IWordSegments;
+
+export type SegmentWordProps = {
+  segment_idx: number;
   timestamp_end: string;
   timestamp_start: string;
   timestamp_text: string;
-  word_segment_idx: number;
+  words: TranscriptWordProps[];
 };
 
 export type TranscriptItem = {
   segment_idx: number;
+  // segments: SegmentWordProps[];
   timestamp_cpl: number;
   timestamp_cpm: number;
   timestamp_cps: number;
@@ -42,8 +51,9 @@ export type CloseCaptionType = 'off' | 'transcript' | 'translated';
 
 interface TranscribeState {
   closeCaptionDetails?: ITranscriptTimestamps[];
-  transcriptDetails: [];
-  videoDetails?: ITranscribeSchema;
+  chunkedCloseCaptionDetails?: ITranscriptTimestamps[];
+  transcriptDetails: any[];
+  videoDetails: ITranscribeSchema;
   videoLink: string;
   processId: string | undefined;
 
@@ -53,8 +63,11 @@ interface TranscribeState {
   setCloseCaptionDetails: (
     closeCaptionDetails: ITranscriptTimestamps[],
   ) => void;
+  setChunkedCloseCaptionDetails: (
+    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+  ) => void;
   setTranscriptDetails: (value: any) => void;
-  setVideoDetails: (value?: ITranscribeSchema) => void;
+  setVideoDetails: (value: ITranscribeSchema) => void;
   setVideoLink: (value: string) => void;
   setProcessId: (processId: string | undefined) => void;
 
@@ -101,18 +114,37 @@ interface TranscribeState {
   setEditInfo: (value: EditInfo) => void;
 }
 
-export const transcribeStore = create<TranscribeState>()((set) => ({
+const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   closeCaptionDetails: [],
+  chunkedCloseCaptionDetails: [],
   transcriptDetails: [],
-  videoDetails: undefined,
+  videoDetails: {} as ITranscribeSchema, // Ensure a proper type here
   videoLink: '',
   processId: undefined,
 
   processStatus: { statusInPercentage: '', statusInWords: '' },
-  setProcessStatus: (response) => set({ processStatus: { ...response } }),
+  setProcessStatus: (response: any) => set({ processStatus: { ...response } }),
 
   setCloseCaptionDetails: (closeCaptionDetails: ITranscriptTimestamps[]) =>
     set({ closeCaptionDetails }),
+
+  setChunkedCloseCaptionDetails: (
+    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+  ) => set({ chunkedCloseCaptionDetails }),
+
+  // insertItem: (
+  //   indexBefore: ITranscriptTimestamps,
+  //   newItem: ITranscriptTimestamps,
+  // ) =>
+  //   set((state) => {
+  //     const newItems = [...(state.closeCaptionDetails || [])];
+  //     const position = indexBefore.segment_idx
+  //       ? indexBefore.segment_idx + 1
+  //       : 0; // Calculate the position after the element at indexBefore
+  //     newItems.splice(position, 0, newItem); // Insert the new item at the calculated position
+  //     return { items: newItems };
+  //   }),
+
   setTranscriptDetails: (value: any) => set({ transcriptDetails: value }),
   setVideoDetails: (value?: ITranscribeSchema) => set({ videoDetails: value }),
   setVideoLink: (value: string) => set({ videoLink: value }),
@@ -149,8 +181,9 @@ export const transcribeStore = create<TranscribeState>()((set) => ({
   setCurrentCloseCaption: (value: string) =>
     set({ currentCloseCaption: value }),
 
-  selectedCCToShow: 'off',
-  setSelectedCCToShow: (value) => set({ selectedCCToShow: value }),
+  selectedCCToShow: 'off' as CloseCaptionType,
+  setSelectedCCToShow: (value: CloseCaptionType) =>
+    set({ selectedCCToShow: value }),
 
   showChatroom: false,
   setShowChatroom: (value: boolean) => set({ showChatroom: value }),
@@ -172,28 +205,10 @@ export const transcribeStore = create<TranscribeState>()((set) => ({
     cpl: 0,
   },
   setEditInfo: (value: EditInfo) => set({ editInfo: value }),
-}));
+});
 
-// const middleWare: StateCreator<TranscribeState, []> = (set) => ({
-//   closeCaptionDetails: [],
-//   transcriptDetails: [],
-//   videoDetails: undefined,
-//   videoLink: '',
-//   processId: undefined,
-//   activeTab: 'transcript',
+export const usetranscribeStore = create<TranscribeState>()(
+  zustandTranscribeStore,
+);
 
-//   setCloseCaptionDetails: (closeCaptionDetails: ITranscriptTimestamps[]) =>
-//     set({ closeCaptionDetails }),
-//   setTranscriptDetails: (value: any) => set({ transcriptDetails: value }),
-//   setVideoDetails: (value?: ITranscribeSchema) => set({ videoDetails: value }),
-//   setVideoLink: (value: string) => set({ videoLink: value }),
-//   setProcessId: (processId: string | undefined) => set({ processId }),
-//   setActiveTab: (activeTab: string) => set({ activeTab }),
-// });
-
-// export const transcribeStore = create<TranscribeState>()(
-//   persist(middleWare, {
-//     name: 'video-details',
-//     storage: createJSONStorage(() => IDBFactory),
-//   }),
-// );
+export const transcribeStore = createStoreWithSelectors(usetranscribeStore);

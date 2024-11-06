@@ -1,14 +1,14 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import { get, set, del, clear } from "idb-keyval";
+import { get, set, del, clear } from 'idb-keyval';
 
 export const IDBFactory = {
   getItem: async (name: string) => {
-    if (typeof indexedDB === "undefined") return null;
+    if (typeof indexedDB === 'undefined') return null;
     const value = await get(name);
     return value || null;
   },
   setItem: async (name: string, value: any) => {
-    if (typeof indexedDB === "undefined") return;
+    if (typeof indexedDB === 'undefined') return;
     set(name, value);
   },
   removeItem: async () => {},
@@ -22,4 +22,3 @@ export const IDBFactory = {
     clear();
   },
 };
-

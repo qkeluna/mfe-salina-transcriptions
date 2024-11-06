@@ -110,6 +110,22 @@ export const markDownElementsValue = {
   customH3: 'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
 };
 
+export const pdfMarkDownElementsValue = {
+  customP:
+    'mt-0 mb-0 whitespace-pre-line break-words text-[0.968rem] leading-7',
+  customA: 'mb-6 text-[0.968rem] leading-[1.5rem] underline',
+  customH1: 'mb-7 mt-0 text-3xl font-extrabold tracking-tight lg:text-4xl',
+  customH2:
+    'mb-5 mt-5 pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0',
+  customH3: 'mb-2 mt-2 text-2xl font-semibold tracking-tight',
+  customH4: 'mb-2 mt-2 text-xl font-semibold tracking-tight',
+  customUl: 'list-disc mb-6 text-[0.968rem] leading-[1.5rem]',
+  customeOl: 'list-decimal mb-6 text-[0.968rem] leading-[1.5rem]',
+  customLi:
+    'line whitespace-wrap break-words text-[0.968rem] leading-[1.5rem] ml-0 mt-0',
+  customPre: 'scrollbar p-4',
+};
+
 export const chatInitialValues: Chat = {
   chatScrapedLinks: [],
   conversation: undefined,

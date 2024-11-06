@@ -1,4 +1,4 @@
-import { IconProps } from "@/lib/types/IconProps";
+import { IconProps } from '@/lib/typings/IconProps';
 
 const Stack = ({ className }: IconProps) => {
   return (
@@ -10,19 +10,19 @@ const Stack = ({ className }: IconProps) => {
     >
       <path
         d="M6 1.5L1 4L6 6.5L11 4L6 1.5Z"
-        stroke="black"
+        stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M1 9L6 11.5L11 9"
-        stroke="black"
+        stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M1 6.5L6 9L11 6.5"
-        stroke="black"
+        stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

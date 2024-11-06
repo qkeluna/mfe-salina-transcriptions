@@ -1,0 +1,145 @@
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable @typescript-eslint/naming-convention */
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  SentenceTranslate,
+  useChapterStore,
+} from '@/zustand/stores/chapterStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useChapterStatus } from '@/hooks/useChapterStatus';
+import { cn } from '@/lib/utils';
+import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+
+interface SingleTranscriptTranslatedProps {
+  chapterId: number;
+  chapterSentences: SentenceTranslate[];
+}
+
+const SingleTranslatedTranscriptChapter = ({
+  chapterId,
+  chapterSentences,
+}: SingleTranscriptTranslatedProps) => {
+  const { activeChapter, chapter } = useChapterStore([
+    'activeChapter',
+    'chapter',
+  ]);
+  const { timestamp_end, timestamp_start } = chapter.chapterize[chapterId];
+  const { isVideoPlaying, setIsVideoPlaying, playerRef, setVideoCurrentTime } =
+    videoPlayerStore([
+      'isVideoPlaying',
+      'setIsVideoPlaying',
+      'playerRef',
+      'setVideoCurrentTime',
+    ]);
+  const { isTranslatingTranscript } = useTranslatedStore([
+    'isTranslatingTranscript',
+  ]);
+
+  const { isInCurrentChapter, currentChapterIndex } = useChapterStatus(
+    timestamp_start,
+    timestamp_end,
+    chapter.chapterize,
+    activeChapter,
+  );
+
+  const splitSentence = (
+    sentencesArr: SentenceTranslate[],
+    sentencesPerChunk: number,
+  ) => {
+    const sentenceRegex = /[^.!?。！？]+[.!?。！？]?/g;
+
+    const sentences =
+      sentencesArr
+        .map((st) => st)
+        .join(' ')
+        .match(sentenceRegex) || [];
+
+    const chunks = [];
+    for (let i = 0; i < sentences.length; i += sentencesPerChunk) {
+      chunks.push(sentences.slice(i, i + sentencesPerChunk));
+    }
+
+    return chunks;
+  };
+
+  const renderTranscription = (sentencesArr: SentenceTranslate[]) => {
+    const chunks = splitSentence(sentencesArr, 4);
+
+    return chunks.map((chunk, chunkIndex) => (
+      <div key={`chunk-${chunkIndex}`} className="mb-4">
+        {chunk.map((word, wordIndex) => (
+          <span key={`${wordIndex}`}>{textAreaValue(word)}</span>
+        ))}
+      </div>
+    ));
+  };
+
+  if (isTranslatingTranscript) {
+    return (
+      <div
+        className={cn(
+          'w-[90%] mx-auto mt-4 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
+        )}
+      >
+        <LearnComponentSkeleton
+          skeletonNumber={5}
+          parentClassName="p-0 flex flex-col gap-4"
+          skeletonClassName="mt-0 w-full"
+        />
+      </div>
+    );
+  }
+
+  const moveCurrentTime = (timestamp: string) => {
+    const time = timestampToSeconds(timestamp) + 0.01;
+    let fixedTime = Number(time.toFixed(2));
+
+    if (fixedTime < 1) {
+      fixedTime = 1;
+    }
+
+    playerRef.current?.seekTo(fixedTime);
+    setVideoCurrentTime(fixedTime);
+    setIsVideoPlaying(isVideoPlaying);
+    // setVideoPlayer({
+    //   ...videoPlayer,
+    //   // videoCurrentTime: fixedTime,
+    //   videoIsPlaying: videoPlayer.videoIsPlaying,
+    // });
+  };
+
+  return (
+    <div
+      className={cn(
+        'flex px-5 items-start gap-4 min-w-0 bg-input-and-foreground-main',
+        isInCurrentChapter && !isTranslatingTranscript && 'bg-card-main',
+      )}
+    >
+      <p
+        className={cn(
+          'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
+          isInCurrentChapter && 'bg-primary-500 text-white',
+          isTranslatingTranscript && 'hidden',
+        )}
+        onClick={() => moveCurrentTime(timestamp_start)}
+      >
+        {currentChapterIndex}
+      </p>
+
+      {chapterSentences && chapterSentences.length > 0 ? (
+        <p className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 text-text-paragraph">
+          {renderTranscription(chapterSentences)}
+        </p>
+      ) : (
+        <p className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 text-text-paragraph">
+          No words available for this chapter.
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default SingleTranslatedTranscriptChapter;

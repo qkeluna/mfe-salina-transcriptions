@@ -1,81 +1,81 @@
-import { gsap } from "gsap/all";
-import { CSSPlugin } from "gsap";
+import { gsap } from 'gsap/all';
+import { CSSPlugin } from 'gsap';
 
 export const useAnimation = () => {
   gsap.registerPlugin(CSSPlugin);
   const timeline = gsap.timeline();
 
   //  * FADING ANIMATION
-  const fadeIn = (timings: string = "+=0", duration: number = 0.15) => {
+  const fadeIn = (timings: string = '+=0', duration: number = 0.15) => {
     timeline
       .set(
-        ".fade",
+        '.fade',
         {
-          visibility: "visible",
+          visibility: 'visible',
         },
-        timings
+        timings,
       )
-      .to(".fade", {
+      .to('.fade', {
         alpha: 1,
         duration,
-        ease: "power1.in",
+        ease: 'power1.in',
       });
   };
 
   //   * FADING OUT ANIMATION
-  const fadeOut = (timings: string = "+=0", duration: number = 0.15) => {
+  const fadeOut = (timings: string = '+=0', duration: number = 0.15) => {
     timeline
       .to(
-        ".fade",
+        '.fade',
         {
           alpha: 0,
           duration,
-          ease: "power1.out",
+          ease: 'power1.out',
         },
-        timings
+        timings,
       )
       .set(
-        ".fade",
+        '.fade',
         {
-          visibility: "hidden",
+          visibility: 'hidden',
         },
-        timings
+        timings,
       );
   };
 
   // *  SCALING IN ANIMATION
   const scaleIn = (
-    timings: string = "+=0",
+    timings: string = '+=0',
     duration: number = 0.2,
-    otherAtt?: any
+    otherAtt?: any,
   ) => {
     timeline.to(
-      ".scale",
+      '.scale',
       {
         ...otherAtt,
         scale: 1,
         duration,
-        ease: "power1,in",
+        ease: 'power1,in',
       },
-      timings
+      timings,
     );
   };
 
   // *  SCALING IN ANIMATION
   const scaleOut = (
-    timings: string = "+=0",
+    timings: string = '+=0',
     duration: number = 0.2,
-    otherAtt?: any
+    otherAtt?: any,
   ) => {
     timeline.to(
-      ".scale",
+      '.scale',
       {
         ...otherAtt,
         scale: 0,
         duration,
-        ease: "power1,in",
+        ease: 'power1,in',
       },
-      timings
+      timings,
     );
   };
 

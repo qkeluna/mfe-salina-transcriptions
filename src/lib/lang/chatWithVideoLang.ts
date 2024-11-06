@@ -23,7 +23,7 @@ export const chatWithVideo = {
   },
   uploaded: {
     progress: {
-      uploading: 'Reeling in those sweet, sweet words 🎥🔍',
+      uploading: 'Processing file',
       uploaded: 'Done',
     },
     estimating: 'Estimating file size',

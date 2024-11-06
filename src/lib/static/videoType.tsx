@@ -38,5 +38,5 @@ export const videoType: any = {
   tunein: <Tunein className="aspect-square w-full -mt-2 fill-slate-800" />,
   bbc: <BBC className="aspect-square w-full -mt-2 fill-slate-800" />,
   spreaker: <Spreaker className="aspect-square w-full -mt-2 fill-yellow-400" />,
-  file: <File width={40} height={40} color="#3090FB" />,
+  file: <File width={40} height={40} className="text-[#3090FB]" />,
 };

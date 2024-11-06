@@ -1,9 +1,9 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable import/no-extraneous-dependencies */
-import { useUploadStore } from "@/zustand/stores/useUploadStore";
-import { useWebsocketStore } from "@/zustand/stores/webSocketStore";
-import { useState, useEffect } from "react";
-import useWebSocket, { ReadyState } from "react-use-websocket";
+import { useUploadStore } from '@/zustand/stores/useUploadStore';
+import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
+import { useState, useEffect } from 'react';
+import useWebSocket, { ReadyState } from 'react-use-websocket';
 // import useUploadFile from './useUploadFile';
 
 interface Socket {
@@ -14,7 +14,7 @@ const useWebSocketHook = () => {
   const { setUploadedDlpPercentage, setCurrentStateInWords } = useUploadStore();
   // const { processLink } = useUploadFile();
 
-  const [id, setId] = useState<any>("");
+  const [id, setId] = useState<any>('');
   const [recon, setRecon] = useState(false);
   const [socketUrl, setSocketUrl] = useState<Socket>({
     dlp: null,
@@ -33,24 +33,24 @@ const useWebSocketHook = () => {
 
       if (jsonMessage.download_percent) {
         setUploadedDlpPercentage(
-          jsonMessage.download_percent > 100 ? 0 : jsonMessage.download_percent
+          jsonMessage.download_percent > 100 ? 0 : jsonMessage.download_percent,
         );
       }
 
       if (jsonMessage.stage_description) {
         setCurrentStateInWords(
           jsonMessage.stage_description ||
-            "Capturing inspiration from the digital airwaves. 📥"
+            'Capturing inspiration from the digital airwaves. 📥',
         );
       }
 
-      if (
-        jsonMessage.stage === "download_finished" ||
-        jsonMessage.stage === "done"
-      ) {
-        console.log("finisted outside call bacl");
-        setCurrentStateInWords(jsonMessage.stage);
-      }
+      // if (
+      //   jsonMessage.stage === 'download_finished' ||
+      //   jsonMessage.stage === 'done'
+      // ) {
+      //   console.log('finisted outside call bacl');
+      //   processLink();
+      // }
     },
     onOpen: () => {
       // set is ongoing true to start the spinning in UI
@@ -70,9 +70,9 @@ const useWebSocketHook = () => {
 
   useEffect(() => {
     // Retrieve stored values from local storage
-    const storedSocketUrl = localStorage.getItem("socketUrl");
-    const storedId = localStorage.getItem("id");
-    const storedRecon = localStorage.getItem("recon");
+    const storedSocketUrl = localStorage.getItem('socketUrl');
+    const storedId = localStorage.getItem('id');
+    const storedRecon = localStorage.getItem('recon');
 
     // Set the initial state based on the retrieved values
     if (storedSocketUrl) {
@@ -87,9 +87,9 @@ const useWebSocketHook = () => {
 
     // Cleanup local storage when the component unmounts
     return () => {
-      sessionStorage.removeItem("socketUrl");
-      sessionStorage.removeItem("id");
-      sessionStorage.removeItem("recon");
+      sessionStorage.removeItem('socketUrl');
+      sessionStorage.removeItem('id');
+      sessionStorage.removeItem('recon');
     };
   }, []);
 
@@ -97,9 +97,9 @@ const useWebSocketHook = () => {
     if (socketUrl && id && recon) return;
 
     // Store the current state in local storage
-    sessionStorage.setItem("socketUrl", JSON.stringify(socketUrl));
-    sessionStorage.setItem("id", JSON.stringify(id));
-    sessionStorage.setItem("recon", JSON.stringify(recon));
+    sessionStorage.setItem('socketUrl', JSON.stringify(socketUrl));
+    sessionStorage.setItem('id', JSON.stringify(id));
+    sessionStorage.setItem('recon', JSON.stringify(recon));
   }, [socketUrl, id, recon]);
 
   return {

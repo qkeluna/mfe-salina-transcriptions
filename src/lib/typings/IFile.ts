@@ -23,6 +23,7 @@ export type IFilesSideBar = Pick<
   | 'date_updated'
   | 'date_updated'
   | 'date_updated'
+  | 'date_updated_in_milvus'
 > & {
   character_count: string;
   is_used: boolean;

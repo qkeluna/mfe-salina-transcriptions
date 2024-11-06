@@ -1,6 +1,7 @@
 export type MenuItem = {
   label: string;
   value: string;
+  for: string;
 };
 
 export const myFilesLang = {
@@ -16,21 +17,13 @@ export const myFilesLang = {
 
   menuItem: [
     {
+      for: 'name',
       label: 'A-Z',
       value: 'name-asc',
     },
-    {
-      label: 'Z-A',
-      value: 'name-desc',
-    },
-    {
-      label: 'Oldest',
-      value: 'date-created-asc',
-    },
-    {
-      label: 'Latest',
-      value: 'date-created-desc',
-    },
+    { for: 'name', label: 'Z-A', value: 'name-desc' },
+    { for: 'date', label: 'Oldest', value: 'date-created-asc' },
+    { for: 'date', label: 'Latest', value: 'date-created-desc' },
   ] as MenuItem[],
 
   fileTypes: [

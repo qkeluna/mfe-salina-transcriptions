@@ -14,8 +14,8 @@ import {
   CaptchaRequestSchema,
   ResendVerify,
   TokenSchema,
-} from "@/schema/auth";
-import { z } from "zod";
+} from '@/schema/auth';
+import { z } from 'zod';
 
 export type ICaptchaRequest = z.infer<typeof CaptchaRequestSchema>;
 export type ILogin = z.infer<typeof LoginSchema>;

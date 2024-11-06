@@ -19,10 +19,10 @@ type PdfViewProps = {
 export interface StoreState {
   fileList: File[];
   setFileList: (value: File[]) => void;
-  fileAttachment: File[];
-  setFileAttachment: (value: File[]) => void;
   currentFileId?: string;
   setCurrentFileId: (value?: string) => void;
+  fileIdError: string;
+  setFileIdError: (value: string) => void;
   multipleFiles: [];
 
   setMultipleFiles: (value: any) => void;
@@ -67,13 +67,13 @@ export const useFileStore = create<StoreState>()((set) => {
   return {
     fileList: [],
     setFileList: (value: any) => set({ fileList: value }),
-    fileAttachment: [],
-    setFileAttachment: (value: any) => set({ fileAttachment: value }),
     currentFileId: initialCurrentFileId || undefined,
     setCurrentFileId: (value?: string) => {
       set({ currentFileId: value });
       sessionStorage.setItem('currentFileId', value || '');
     },
+    fileIdError: '',
+    setFileIdError: (value: string) => set({ fileIdError: value }),
     multipleFiles: [],
     setMultipleFiles: (value: any) => set({ multipleFiles: value }),
     multipleFileId: '',

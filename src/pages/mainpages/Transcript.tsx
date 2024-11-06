@@ -1,0 +1,272 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-underscore-dangle */
+import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
+import SingleTranscript from '@/components/customs/Transcript/SingleTranscript';
+import SingleTranscriptChapter from '@/components/customs/Transcript/SingleTranscriptChapter';
+import SingleTranslatedTranscript from '@/components/customs/Transcript/SingleTranslatedTranscript';
+import SingleTranslatedTranscriptChapter from '@/components/customs/Transcript/SingleTranslatedTranscriptChapter';
+// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
+// import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import {
+  ChapterSentenceTranslate,
+  ChapterWords,
+  useChapterStore,
+} from '@/zustand/stores/chapterStore';
+import {
+  // SegmentWordProps,
+  transcribeStore,
+} from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+// import { useSearchParams } from 'react-router-dom';
+
+interface Props {
+  className?: string;
+}
+
+const Transcript = ({ className = '' }: Props) => {
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const {
+    translationTargetLanguage,
+    hideTranslatedData,
+    showTranslatedCloseCaption,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'hideTranslatedData',
+    'showTranslatedCloseCaption',
+  ]);
+  const { pathname } = useLocation();
+  const makewithairoute = pathname.includes('makewithai');
+  const isInChapter = pathname.includes('chapter');
+
+  const { transcriptDetails, processStatus } = transcribeStore([
+    'transcriptDetails',
+    'processStatus',
+  ]);
+
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+  const { chapter } = useChapterStore(['chapter']);
+
+  const [chapterWords, setChapterWords] = useState<ChapterWords>({});
+  const [chapterSentences, setChapterSentences] =
+    useState<ChapterSentenceTranslate>({});
+
+  const active: any = useMemo(() => {
+    if (isInChapter) {
+      const activeChapter: any = chapter.chapterize.find(
+        ({ timestamp_end, timestamp_start }) =>
+          isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
+      );
+      return activeChapter?.timestamp_start;
+    }
+    const item: any = transcriptDetails?.find(
+      ({ timestamp_end, timestamp_start }: any) =>
+        isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
+    );
+    return item?.timestamp_start;
+  }, [videoCurrentTime, isInChapter]);
+
+  const getChapterWords = (): ChapterWords => {
+    const newChapterWords: ChapterWords = {};
+
+    if (!transcriptDetails) {
+      return newChapterWords;
+    }
+
+    chapter.chapterize.forEach((chapterItem) => {
+      const start = timestampToSeconds(chapterItem.timestamp_start);
+      const end = timestampToSeconds(chapterItem.timestamp_end);
+
+      const uniqueWordsSet = new Set<string>();
+
+      const wordsInChapter = transcriptDetails.flatMap((item: any) => {
+        if (!item || !item.segments) return [];
+
+        return item.segments.flatMap((segment: any) => {
+          if (!segment || !segment.words) return [];
+
+          return segment.words.filter((word: any) => {
+            const wordStart = timestampToSeconds(word.timestamp_start);
+            const wordEnd = timestampToSeconds(word.timestamp_end);
+
+            if (wordStart >= start && wordEnd <= end) {
+              const uniqueKey = `${word.timestamp_start}-${word.timestamp_end}`;
+
+              if (!uniqueWordsSet.has(uniqueKey)) {
+                uniqueWordsSet.add(uniqueKey);
+                return true;
+              }
+            }
+            return false;
+          });
+        });
+      });
+
+      newChapterWords[chapterItem.id] = wordsInChapter;
+    });
+
+    return newChapterWords;
+  };
+
+  const getTranslatedWords = (): ChapterSentenceTranslate => {
+    const newChapterSentences: ChapterSentenceTranslate = {};
+
+    if (!showTranslatedCloseCaption) {
+      return newChapterSentences;
+    }
+
+    chapter.chapterize.forEach((chapterItem) => {
+      const start = timestampToSeconds(chapterItem.timestamp_start);
+      const end = timestampToSeconds(chapterItem.timestamp_end);
+
+      const filteredTranslatedItems = showTranslatedCloseCaption
+        .filter(
+          (everyItem: any) =>
+            timestampToSeconds(everyItem.timestamp_start) >= start &&
+            timestampToSeconds(everyItem.timestamp_end) <= end,
+        )
+        .map((everyItem: any) => everyItem.timestamp_text);
+
+      newChapterSentences[chapterItem.id] = filteredTranslatedItems;
+    });
+
+    return newChapterSentences;
+  };
+
+  useEffect(() => {
+    if (!transcriptDetails && !isInChapter) return;
+
+    setChapterWords(getChapterWords());
+    setChapterSentences(getTranslatedWords());
+  }, [transcriptDetails, showTranslatedCloseCaption, chapter, processStatus]);
+
+  useEffect(() => {
+    if (active) {
+      const element = document.getElementById(active);
+
+      if (element && transcriptRef.current !== null) {
+        const overflowElement = transcriptRef.current.parentElement;
+        const half = (overflowElement?.clientHeight || 0) / 2;
+        overflowElement?.scrollTo({
+          top: element.offsetTop - half + 180,
+          behavior: 'smooth',
+        });
+      }
+    }
+  }, [active, transcriptRef.current]);
+
+  if (
+    processStatus?.statusInPercentage !== '' ||
+    (isInChapter && !chapter.isDone && chapter.chapterize.length === 0)
+  ) {
+    return (
+      <div
+        className={cn(
+          'w-[75%] mx-auto mt-10 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
+          isInChapter && 'w-[90%]',
+        )}
+      >
+        {Array.from({ length: 3 }).map((_, idx) => {
+          return (
+            <LearnComponentSkeleton
+              key={`learn-transcript-key-${Math.random() + idx}`}
+              skeletonNumber={5}
+              parentClassName="p-0 flex flex-col gap-4"
+              skeletonClassName="mt-0 w-full"
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        'bg-red-400/0 h-[75%]',
+        (makewithairoute || isInChapter) && 'h-full',
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          'h-[100%] pb-10',
+          (makewithairoute || isInChapter) && 'scrollbar',
+        )}
+      >
+        {/* // scrollbar transcripts */}
+        <div
+          ref={transcriptRef}
+          className={cn(
+            'w-[75%] mx-auto bg-red-500/0',
+            translationTargetLanguage.label &&
+              !hideTranslatedData &&
+              'w-[100%] bg-red-500/0 mx-0',
+            (makewithairoute || isInChapter) && 'w-[100%]',
+          )}
+        >
+          {isInChapter && (chapterWords || chapterSentences)
+            ? chapter.chapterize.map((chapterItem) => {
+                const chapterId = chapterItem.id;
+                const wordsForChapter = chapterWords[chapterId];
+                const sentencesForChapter = chapterSentences[chapterId];
+
+                return (
+                  <div
+                    key={`chapter-item-key-${chapterId}`}
+                    id={chapterItem.timestamp_start}
+                    className="bg-red-500/0 grid pt-1 pb-5"
+                  >
+                    {!hideTranslatedData ? null : (
+                      <SingleTranscriptChapter
+                        key={`transcript-key-${chapterId}`}
+                        chapterId={chapterId}
+                        chapterWords={wordsForChapter}
+                      />
+                    )}
+
+                    {translationTargetLanguage.label && !hideTranslatedData && (
+                      <SingleTranslatedTranscriptChapter
+                        key={`transcript-translated-key-${chapterId}`}
+                        chapterId={chapterId}
+                        chapterSentences={sentencesForChapter}
+                      />
+                    )}
+                  </div>
+                );
+              })
+            : transcriptDetails?.map((item: any) => (
+                <div
+                  key={`transcript-key-${item.segment_idx}`}
+                  id={item.timestamp_start}
+                  className={cn(
+                    'bg-red-500/0 grid',
+                    translationTargetLanguage.label &&
+                      !hideTranslatedData &&
+                      !makewithairoute &&
+                      !isInChapter &&
+                      'grid-cols-2',
+                  )}
+                >
+                  {(makewithairoute || isInChapter) &&
+                  !hideTranslatedData ? null : (
+                    <SingleTranscript data={item} active={active} />
+                  )}
+
+                  {translationTargetLanguage.label && !hideTranslatedData && (
+                    <SingleTranslatedTranscript data={item} />
+                  )}
+                </div>
+              ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Transcript;

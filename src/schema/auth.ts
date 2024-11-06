@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import { z } from "zod";
-import { ResponseSchema } from "./common";
-import { UserSchema } from "./user";
+import { z } from 'zod';
+import { ResponseSchema } from './common';
+import { UserSchema } from './user';
 
 // Login
 export const LoginSchema = z.object({
@@ -29,10 +29,10 @@ export const LoginFormSchema = LoginSchema.required({
 
 // Register
 export const RegisterSchema = z.object({
-  username: z.string(),
+  username: z.string().optional(),
   captcha: z.string().optional(),
-  first_name: z.string(),
-  last_name: z.string(),
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
   email: z.string().email(),
   password: z.string().min(6),
   address: z.string().optional(),
@@ -72,8 +72,8 @@ export const ChangePasswordSchema = z.object({
 export const ChangePasswordFormSchema = ChangePasswordSchema.extend({
   confirm: z.string(),
 }).refine((data) => data.password === data.confirm, {
-  message: "Confirm Password must be same as Password",
-  path: ["confirm"],
+  message: 'Confirm Password must be same as Password',
+  path: ['confirm'],
 });
 
 // Logout
