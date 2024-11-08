@@ -16,9 +16,6 @@ import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../Agents/DropdownSort/DropdownSort';
 import Searchbar from '../MyFiles/Searchbar';
-import ActiveNoteCard from '../Notes/ActiveNoteCard';
-import AllNotes from '../Notes/AllNotes';
-import NoteSortComponent from '../Notes/NoteSortComponent';
 import { Flex } from '../Wrappers';
 
 const TranscriptNotes = () => {
@@ -28,7 +25,7 @@ const TranscriptNotes = () => {
     setShowNotes,
     isNotesClicked,
     setIsNotesClicked,
-    activeNoteId,
+    // activeNoteId,
     setActiveNoteId,
   } = transcribeStore([
     'setShowNotes',
@@ -123,7 +120,11 @@ const TranscriptNotes = () => {
           >
             <Back className="size-[1.5rem] text-icon-main" />
           </div>
-          <ActiveNoteCard noteid={activeNoteId} />
+          {/* TODO: Connect to ActiveNoteCard endpoint */}
+          {/* <ActiveNoteCard noteid={activeNoteId} /> */}
+          <div className="bg-lime-300 text-white w-full h-screen text-center flex items-center justify-center">
+            Connect to ActiveNoteCard endpoint
+          </div>
         </div>
       ) : (
         <div className="h-full">
@@ -178,7 +179,14 @@ const TranscriptNotes = () => {
                     (isInDocument || isInChat) && 'w-5 h-5',
                   )}
                   // @ts-ignore
-                  sortChildren={<NoteSortComponent />}
+
+                  // TODO: Connect to NoteSortComponent endpoint
+                  // sortChildren={<NoteSortComponent />}
+                  sortChildren={
+                    <div className="bg-lime-300 text-white hidden">
+                      Connect to NoteSortComponent endpoint
+                    </div>
+                  }
                   disabled={!(notes.length > 1)}
                 />
                 <p
@@ -196,7 +204,11 @@ const TranscriptNotes = () => {
               (isInDocument || isInChat) && 'pr-4',
             )}
           >
-            <AllNotes />
+            {/* TODO: connect to AllNotes endpoint */}
+            {/* <AllNotes /> */}
+            <div className="bg-lime-500 text-white w-full h-full text-center flex items-center justify-center">
+              Connect to AllNotes endpoint
+            </div>
           </div>
         </div>
       )}

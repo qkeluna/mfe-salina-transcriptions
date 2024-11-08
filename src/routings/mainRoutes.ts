@@ -1,6 +1,6 @@
 export const MAIN_ROUTES = {
   DEFAULT: '/',
-  HOME: '/home',
+  HOME: '/video/transcription?processId=6711bca91682c409720f5723&fileId=6711bcda73c6f57c4308e264', // TODO: change to home after mfe integration
   CHAT_HOMEPAGE: '/chats/home',
   CHAT: '/chat',
 

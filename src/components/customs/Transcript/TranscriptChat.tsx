@@ -14,8 +14,8 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
   IChat,
-  IChatFeedbackRequestPayload,
-  IDeleteChatRequestPayload,
+  // IChatFeedbackRequestPayload,
+  // IDeleteChatRequestPayload,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
@@ -37,13 +37,6 @@ import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 // import { socket } from '@/socket';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import AgentSelected from '../Chat/AgentSelected';
-import BotChat from '../Chat/BotChat';
-import ContextCleared from '../Chat/ContextCleared';
-import MessageBar from '../Chat/MessageBar';
-import ShareButton from '../Chat/ShareButton';
-import UserChat from '../Chat/UserChat';
-import UploadCard from '../MyFiles/UploadCard';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
@@ -72,7 +65,8 @@ const TranscriptChat = () => {
     autoGenerateChatroomName,
     createChatRoom,
   } = bebotChatroomService();
-  const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
+  // const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
+  const { getChatHistory } = chatHistoryService();
   const { getFileProgress } = uploadProgressService();
 
   const [refetch, setRefetch] = useState(false);
@@ -80,9 +74,12 @@ const TranscriptChat = () => {
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
 
   const [botResponse, setBotResponse] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [clientHeight, setClientHeight] = useState(0);
-  const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
+  // const [errorMsg, setErrorMsg] = useState('');
+  const [, setErrorMsg] = useState('');
+  // const [clientHeight, setClientHeight] = useState(0);
+  const [clientHeight] = useState(0);
+  // const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
+  const [, setInitialFootnotes] = useState<any[]>([]);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
@@ -94,14 +91,14 @@ const TranscriptChat = () => {
     threshold: 0,
   });
 
-  const {
-    mutateAsync: deleteChatMutation,
-    // , isSuccess: isDeleteSuccess
-  } = useMutation(deleteChat);
-  const {
-    mutateAsync: chatFeedbackMutation,
-    // isSuccess: isChatFeedbackSuccess,
-  } = useMutation(chatFeedback);
+  // const {
+  //   mutateAsync: deleteChatMutation,
+  //   // , isSuccess: isDeleteSuccess
+  // } = useMutation(deleteChat);
+  // const {
+  //   mutateAsync: chatFeedbackMutation,
+  //   // isSuccess: isChatFeedbackSuccess,
+  // } = useMutation(chatFeedback);
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const {
     mutateAsync: autoGenerateChatroomNameMutation,
@@ -130,9 +127,9 @@ const TranscriptChat = () => {
     // isLoading: isChatLoading,
     setIsDoneFetching,
     isVideoAttaching,
-    setIsVideoAttaching,
+    // setIsVideoAttaching,
     setIsBotTyping: setChatStoreBotTyping,
-    setIsLoading,
+    // setIsLoading,
     // uploadVideoModalOpen,
 
     defaultQuery,
@@ -189,7 +186,7 @@ const TranscriptChat = () => {
   const {
     data: chatRoomData,
     refetch: chatRoomRefetch,
-    isRefetching: isRefetchingChatroom,
+    // isRefetching: isRefetchingChatroom,
     isLoading: chatroomIsLoading,
     isError: errorChatRoom,
   } = getChatRoom({
@@ -212,7 +209,7 @@ const TranscriptChat = () => {
     isLoading,
     fetchNextPage,
     hasNextPage,
-    isRefetching: isRefetchingChatHistory,
+    // isRefetching: isRefetchingChatHistory,
     refetch: chatHistoryRefresh,
     isError: chatHistoryError,
   } = getChatHistory({
@@ -639,40 +636,40 @@ const TranscriptChat = () => {
     });
   };
 
-  const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
-    setIsLoading(true);
-    deleteChatMutation(payload, {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh().then(() => {
-          setIsLoading(false);
-        });
-      },
-      onError: (error: any) => {
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: error.response?.data.message || errorLang.tryAgain,
-        });
-      },
-    });
-  };
+  // const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
+  //   setIsLoading(true);
+  //   deleteChatMutation(payload, {
+  //     onSuccess: () => {
+  //       queryClient.invalidateQueries(['chat_history']);
+  //       chatHistoryRefresh().then(() => {
+  //         setIsLoading(false);
+  //       });
+  //     },
+  //     onError: (error: any) => {
+  //       toast({
+  //         variant: 'destructive',
+  //         title: toastLang.error,
+  //         description: error.response?.data.message || errorLang.tryAgain,
+  //       });
+  //     },
+  //   });
+  // };
 
-  const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
-    chatFeedbackMutation(payload, {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
-      },
-      onError: (error: any) => {
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: error.response?.data.message || errorLang.tryAgain,
-        });
-      },
-    });
-  };
+  // const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
+  //   chatFeedbackMutation(payload, {
+  //     onSuccess: () => {
+  //       queryClient.invalidateQueries(['chat_history']);
+  //       chatHistoryRefresh();
+  //     },
+  //     onError: (error: any) => {
+  //       toast({
+  //         variant: 'destructive',
+  //         title: toastLang.error,
+  //         description: error.response?.data.message || errorLang.tryAgain,
+  //       });
+  //     },
+  //   });
+  // };
 
   const handleShortSummarize = async ({
     callShortSummarize,
@@ -1162,86 +1159,110 @@ const TranscriptChat = () => {
                             // <AnimatedLoader />
                             <AnimatedLoader className="text-text-paragraph" />
                           ) : (
-                            <UserChat
-                              message={message.message}
-                              key={message.id}
-                              file={message.file}
-                              fileStatus={progressData?.status}
-                              fileProgress={progressData?.data}
-                              refetch={refetch}
-                              fileProgressMessage={errorMsg}
-                              id={message.id}
-                              handleDeleteChat={handleDeleteChat}
-                              feedback={message.feedback}
-                              handleChatFeedback={handleChatFeedback}
-                              createdDate={message.createdDate}
-                              isLoading={isBotTyping}
-                              pairIndex={index}
-                              isBotTyping={isBotTyping}
-                              inTranscriptChat
-                              // @ts-ignore
-                              // isMultiple={chatRoomData?.data[0].files.length > 1}
-                              // multipleFiles={chatRoomData?.data[0].files}
-                            />
+                            // TODO: connect to UserChat endpoint
+
+                            // <UserChat
+                            //   message={message.message}
+                            //   key={message.id}
+                            //   file={message.file}
+                            //   fileStatus={progressData?.status}
+                            //   fileProgress={progressData?.data}
+                            //   refetch={refetch}
+                            //   fileProgressMessage={errorMsg}
+                            //   id={message.id}
+                            //   handleDeleteChat={handleDeleteChat}
+                            //   feedback={message.feedback}
+                            //   handleChatFeedback={handleChatFeedback}
+                            //   createdDate={message.createdDate}
+                            //   isLoading={isBotTyping}
+                            //   pairIndex={index}
+                            //   isBotTyping={isBotTyping}
+                            //   inTranscriptChat
+                            //   // @ts-ignore
+                            //   // isMultiple={chatRoomData?.data[0].files.length > 1}
+                            //   // multipleFiles={chatRoomData?.data[0].files}
+                            // />
+
+                            <div className="w-full h-full flex justify-end">
+                              <div className="bg-red-200 text-white text-center items-center justify-center w-[18rem] p-10">
+                                Connect to UserChat endpoint
+                              </div>
+                            </div>
                           )}
                         </div>
                       ) : (
-                        <BotChat
-                          userChat={messages[index - 1]?.message}
-                          id={message.id}
-                          message={message.message.replace(/~/g, '')}
-                          key={message.id}
-                          suggestedReplies={message.suggestion}
-                          handleQuery={handleQuery}
-                          setMessages={setMessages}
-                          handleDeleteChat={handleDeleteChat}
-                          feedback={message.feedback}
-                          handleChatFeedback={handleChatFeedback}
-                          imageUrl={message.imageUrl || ''}
-                          imageErrorMsg={message.imageErrorMsg || ''}
-                          isBotTyping={isBotTyping}
-                          scrapedLinks={
-                            message.scrapedLinks &&
-                            message.scrapedLinks.length > 0
-                              ? message.scrapedLinks
-                              : undefined
-                          }
-                          createdDate={message.createdDate}
-                          chatRef={chatRef}
-                          index={index}
-                          platform={message.platform}
-                          files={
-                            messages.length > 0 &&
-                            messages[index - 1] &&
-                            messages[index - 1].file
-                              ? messages[index - 1].file
-                              : []
-                          }
-                          isSummary={message.isSummary}
-                          // clientHeight={clientHeight}
-                          sourceContent={message.sources}
-                          isHideAction
-                          isLastMessage={index === messages.length - 1}
-                          botResponse={botResponse}
-                          initialFootnotes={initialFootnotes}
-                        />
+                        // TODO: connect to BotChat endpoint
+
+                        // <BotChat
+                        //   userChat={messages[index - 1]?.message}
+                        //   id={message.id}
+                        //   message={message.message.replace(/~/g, '')}
+                        //   key={message.id}
+                        //   suggestedReplies={message.suggestion}
+                        //   handleQuery={handleQuery}
+                        //   setMessages={setMessages}
+                        //   handleDeleteChat={handleDeleteChat}
+                        //   feedback={message.feedback}
+                        //   handleChatFeedback={handleChatFeedback}
+                        //   imageUrl={message.imageUrl || ''}
+                        //   imageErrorMsg={message.imageErrorMsg || ''}
+                        //   isBotTyping={isBotTyping}
+                        //   scrapedLinks={
+                        //     message.scrapedLinks &&
+                        //     message.scrapedLinks.length > 0
+                        //       ? message.scrapedLinks
+                        //       : undefined
+                        //   }
+                        //   createdDate={message.createdDate}
+                        //   chatRef={chatRef}
+                        //   index={index}
+                        //   platform={message.platform}
+                        //   files={
+                        //     messages.length > 0 &&
+                        //     messages[index - 1] &&
+                        //     messages[index - 1].file
+                        //       ? messages[index - 1].file
+                        //       : []
+                        //   }
+                        //   isSummary={message.isSummary}
+                        //   // clientHeight={clientHeight}
+                        //   sourceContent={message.sources}
+                        //   isHideAction
+                        //   isLastMessage={index === messages.length - 1}
+                        //   botResponse={botResponse}
+                        //   initialFootnotes={initialFootnotes}
+                        // />
+
+                        <div className="w-full h-full flex justify-start mt-4">
+                          <div className="bg-red-300 text-white text-center items-center justify-center w-[18rem] p-10">
+                            Connect to BotChat endpoint
+                          </div>
+                        </div>
                       )}
 
                       <div className="w-full">
-                        {message.isAgentSelected &&
+                        {/* {message.isAgentSelected &&
                           message.agentName &&
-                          message.agentName.length > 0 && (
-                            <div className="w-full py-3">
-                              <AgentSelected
+                          message.agentName.length > 0 && ( */}
+                        <div className="w-full py-3">
+                          {/* TODO: Connect to AgentSelected endpoint */}
+                          {/* <AgentSelected
                                 agentName={
                                   message.agentName as Array<string | string[]>
                                 }
-                              />
-                            </div>
-                          )}
+                              /> */}
+                          <div className="bg-red-600 text-white w-full h-full text-center flex items-center justify-center">
+                            Connect to AgentSelected endpoint
+                          </div>
+                        </div>
+                        {/* )} */}
                       </div>
                       <div className="w-full">
-                        {message.isContextCleared && <ContextCleared />}
+                        {/* TODO: Connect to ContextCleared endpoint */}
+                        {/* {message.isContextCleared && <ContextCleared />} */}
+                        <div className="bg-red-700 text-white w-full h-full text-center flex items-center justify-center">
+                          Connect to ContextCleared endpoint
+                        </div>
                       </div>
                     </div>
                   ))
@@ -1254,7 +1275,9 @@ const TranscriptChat = () => {
                 ) : null}
               </div>
 
-              {uploadToApp.UploadedFiles &&
+              {/* TODO: Connect to MyFiles UploadCard endpoint */}
+
+              {/* {uploadToApp.UploadedFiles &&
                 uploadToApp.UploadedFiles.length !== 0 &&
                 uploadToApp.uploadedTo === 'chat' &&
                 uploadToApp.UploadedFiles.map((item) => {
@@ -1286,7 +1309,13 @@ const TranscriptChat = () => {
                       currentChatRoomId={uploadToApp.currentChatRoomId}
                     />
                   );
-                })}
+                })} */}
+
+              <div className="w-full flex justify-end mt-4">
+                <div className="bg-red-100 text-white text-center items-center justify-center w-[18rem] p-6">
+                  Connect to MyFiles UploadCard endpoint
+                </div>
+              </div>
 
               <div ref={bottomRef} />
             </div>
@@ -1305,40 +1334,16 @@ const TranscriptChat = () => {
             />
           )}
           {share.isShareMode ? (
-            <ShareButton />
+            // TODO: connect to ShareButton endpoint
+            // <ShareButton />
+            <div className="bg-red-800 text-white w-full h-[70px] text-center fixed bottom-[160px]">
+              Connect to ShareButton endpoint
+            </div>
           ) : (
-            <MessageBar
-              refetchChatroom={chatRoomRefetch}
-              id={
-                getChatHistoryData && getChatHistoryData.length > 0
-                  ? getChatHistoryData[0]._id
-                  : ''
-              }
-              handleQuery={handleQuery}
-              setMessages={setMessages}
-              refetch={chatHistoryRefresh}
-              fileStatus={progressData?.status}
-              fileProgress={progressData?.data}
-              progressLoading={refetch}
-              chatHistoryLength={getChatHistoryData.length > 2}
-              isBotTyping={isBotTyping}
-              messages={messages}
-              botResponse={botResponse}
-              setClientHeight={setClientHeight}
-              disableMessageBar={
-                (chatRoomData &&
-                  chatRoomData.data.length !== 0 &&
-                  chatRoomData.data[0].files &&
-                  chatRoomData.data[0].files.length !== 0 &&
-                  !chatRoomData?.data?.[0].files?.some(
-                    (fileItem) => fileItem.progress_bar === 100,
-                  )) ||
-                isRefetchingChatHistory ||
-                isRefetchingChatroom ||
-                chatroomIsLoading
-              }
-              isTranscriptChat
-            />
+            // TODO: connect to MessageBar endpoint
+            <div className="bg-red-400 text-white flex items-center justify-center w-full h-[140px] max-w-full !min-w-0 absolute md:mr-8 !bottom-0 mr-8 rounded-none left-0">
+              Connect to MessageBar endpoint
+            </div>
           )}
         </div>
       )}

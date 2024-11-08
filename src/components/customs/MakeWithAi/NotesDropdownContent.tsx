@@ -26,7 +26,6 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import Searchbar from '../MyFiles/Searchbar';
-import AllNotes from '../Notes/AllNotes';
 
 type Props = {
   content: string;
@@ -127,11 +126,15 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <div className="max-h-[350px] h-full min-h-fit scrollbar rounded-md focus:bg-transparent px-2">
-          <AllNotes
+          {/* TODO: connect to AllNotes endpoint */}
+          {/* <AllNotes
             isContextMenu
             isPasteToNotes
             contents={md.render(content)}
-          />
+          /> */}
+          <div className="bg-lime-500 text-white w-full h-full text-center flex items-center justify-center">
+            Connect to AllNotes endpoint
+          </div>
         </div>
       </ContextMenuSubContent>
     );
@@ -157,11 +160,15 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
         </div>
         <hr className="bg-gray-500" />
         <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
-          <AllNotes
+          {/* TODO: connect to AllNotes endpoint */}
+          {/* <AllNotes
             isPasteToNotes
             contents={md.render(content)}
             isTranslate={isTranslate}
-          />
+          /> */}
+          <div className="bg-lime-500 text-white w-full h-full text-center flex items-center justify-center">
+            Connect to AllNotes endpoint
+          </div>
         </div>
       </div>
     );
@@ -186,7 +193,11 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
       </DropdownMenuGroup>
       <DropdownMenuSeparator className="bg-gray-500" />
       <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
-        <AllNotes isPasteToNotes contents={md.render(content)} />
+        {/* TODO: connect to AllNotes endpoint */}
+        {/* <AllNotes isPasteToNotes contents={md.render(content)} /> */}
+        <div className="bg-lime-500 text-white w-full h-full text-center flex items-center justify-center">
+          Connect to AllNotes endpoint
+        </div>
       </div>
     </DropdownMenuSubContent>
   );

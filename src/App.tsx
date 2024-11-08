@@ -12,7 +12,6 @@ import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
-import ChatScrapedLinksModal from './components/customs/ChatWithAgent.tsx/ChatScrapedLinksModal';
 import { Modal } from './components/customs/Wrappers';
 import { Button } from './components/ui';
 import { useTheme } from './components/ui/theme-provider';
@@ -29,14 +28,12 @@ import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
 
 const App = () => {
-  const { modalConfig, closeModal, share, setShare, openSourceModal } =
-    useMainStore([
-      'modalConfig',
-      'closeModal',
-      'share',
-      'setShare',
-      'openSourceModal',
-    ]);
+  const { modalConfig, closeModal, share, setShare } = useMainStore([
+    'modalConfig',
+    'closeModal',
+    'share',
+    'setShare',
+  ]);
   const { agentId } = useAgentListStore(['agentId']);
   const { previousButton, setPreviousButton } = shareStore();
   const { user, salinaToken } = useAuthStore();
@@ -100,8 +97,6 @@ const App = () => {
             closeButtonClassName={modalConfig.modalButtonClassName}
           />
         )}
-
-        {openSourceModal && <ChatScrapedLinksModal />}
 
         <AlertDialog open={share.shareModalOpen}>
           <AlertDialogContent>
