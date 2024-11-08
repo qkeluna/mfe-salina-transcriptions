@@ -1,4 +1,5 @@
 import {
+  activityMetadataSchema,
   chatFeedbackSchema,
   chatHistoryRequestSchema,
   chatHistoryResponseSchema,
@@ -9,11 +10,13 @@ import {
   selectAgentSchema,
   shareChatSchema,
   unifiedQueryRequestSchema,
+  updateActivityMetadataRequestSchema,
   updateChatRequestSchema,
 } from '@/schema/bebot';
 import { z } from 'zod';
 
 export interface FileItem {
+  file_id?: string;
   file_name: string;
   file_size: number;
   file_type: string;
@@ -56,6 +59,11 @@ export interface MessageType {
   platform?: 'bebot' | 'salina' | 'kurii';
   isSummary?: boolean;
   sources?: any[];
+  metadata?: {
+    activities: Array<z.infer<typeof activityMetadataSchema>>;
+  };
+  query_id?: string;
+  file_id?: string[];
 }
 
 export type IUnifiedQuery = z.infer<typeof unifiedQueryRequestSchema>;
@@ -75,6 +83,11 @@ export type IDeleteChatResponsePayload = {
 };
 
 export type IUpdateChatRequestPayload = z.infer<typeof updateChatRequestSchema>;
+
+export type IUpdateActivityMetadataRequestPayload = z.infer<
+  typeof updateActivityMetadataRequestSchema
+>;
+
 export type IUpdateResponsePayload = {
   success: boolean;
 };
@@ -128,4 +141,34 @@ export interface IContinueChatResponsePayload {
   server_response: string;
   chat_room_id: string;
   file_id?: string;
+}
+
+export interface ActivityItem {
+  id: number;
+  title: string;
+  date?: string;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+}
+
+export interface BaseActivityItem {
+  room: string;
+  data: {
+    activity_status?: string;
+    activity?: string;
+    sources?: string;
+    queries?: string;
+    function_call?: string;
+    inference?: string;
+    model_used?: string;
+    recipient_email?: string;
+    subject?: string;
+    message_body?: string;
+    timezone?: string;
+    scheduled_message?: string;
+    scheduled_timestamp?: string;
+    event_summary?: string;
+    location?: string;
+    content_type?: string;
+  };
 }

@@ -129,6 +129,14 @@
   height: 100px;
 }
 
+#prompt:empty::before {
+  content: attr(data-placeholder);
+  color: #717171; /* Change this to your desired placeholder color */
+  pointer-events: none;
+  display: block;
+  opacity: 1;
+}
+
 /* Custom CSS file */
 .custom-shadow {
   --shadow-color: 286deg 36% 56%;

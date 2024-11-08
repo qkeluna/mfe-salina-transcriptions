@@ -10,6 +10,17 @@ type ChatBotResponseType = {
   canStopGenerate: boolean;
 };
 
+type ChatBotFileProps = {
+  fileId?: string;
+  refetch?: () => void;
+  isInAgents?: boolean;
+  chatThreadId?: string;
+  multipleFiles?: string[][];
+  currentFileId?: string;
+  isSummarizing?: boolean;
+  isDoneUpload?: boolean;
+};
+
 type ChatBotResponseStoreType = {
   botResponse: ChatBotResponseType;
   setBotResponse: (response: Partial<ChatBotResponseType>) => void;
@@ -20,6 +31,14 @@ type ChatBotResponseStoreType = {
   setUserMessage: (response: string) => void;
 
   reset: () => void;
+
+  chatBotFile: ChatBotFileProps;
+  setChatBotFile: (response: ChatBotFileProps) => void;
+
+  isRefetch: boolean;
+  setIsRefetch: (response: boolean) => void;
+  isFileUploading: boolean;
+  setIsFileUploading: (response: boolean) => void;
 };
 
 const chatBotResponseInitialValue = {
@@ -62,7 +81,24 @@ export const useChatBotResponseStore = create<ChatBotResponseStoreType>(
 
     reset: () => set({ botResponse: chatBotResponseInitialValue }),
 
+    chatBotFile: {
+      fileId: '',
+      refetch: () => {},
+      isInAgents: false,
+      chatThreadId: '',
+      multipleFiles: [],
+      currentFileId: '',
+      isSummarizing: false,
+      isDoneUpload: false,
+    },
+    setChatBotFile: (response) => set({ chatBotFile: response }),
+
     userMessage: '',
     setUserMessage: (message) => set({ userMessage: message }),
+
+    isRefetch: false,
+    setIsRefetch: (response) => set({ isRefetch: response }),
+    isFileUploading: false,
+    setIsFileUploading: (response) => set({ isFileUploading: response }),
   }),
 );

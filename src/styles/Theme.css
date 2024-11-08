@@ -1,0 +1,7 @@
+:root {
+  --primary-500: 239 47% 29%;
+}
+
+.red.light {
+  --primary-500: 0 100% 50%;
+}

@@ -12,11 +12,12 @@ export type UploadedFileProps = {
 } & (
   | { type: 'file'; file: File }
   | { type: 'link'; link: string }
-  | { type: 'video'; file: File; blobLink?: string }
+  | { type: 'video'; file?: File; blobLink?: string }
 );
 
 export type UploadedProps = {
   currentChatRoomId?: string;
+  uploadedTo?: string; // where the files should be displayed
   UploadedFiles: UploadedFileProps[];
 };
 

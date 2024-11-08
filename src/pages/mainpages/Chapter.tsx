@@ -1,0 +1,373 @@
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable consistent-return */
+/* eslint-disable no-underscore-dangle */
+import SingleChapter from '@/components/customs/Chapter/SingleChapter';
+import Grid from '@/components/customs/Wrappers/Grid';
+import { cn } from '@/lib/utils';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useChapterServices } from '@/dataServices/salina/chaptersService';
+import {
+  ChapterItemType,
+  useChapterStore,
+} from '@/zustand/stores/chapterStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import { useSearchParams } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
+import { toastLang } from '@/lib/lang/toastLang';
+import { errorLang } from '@/lib/lang/errorLang';
+import { BEBOT } from '@/shared/endpoints/endpoints';
+import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChapterData } from '@/hooks/useChapterData';
+// import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
+import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
+import Transcript from './Transcript';
+
+const Chapter = () => {
+  const { user } = useAuthStore();
+  const { showTimeline } = useTimelineStore(['showTimeline']);
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
+
+  const xhr = new XMLHttpRequest();
+  const [allChapters, setAllChapters] = useState<ChapterItemType[]>([]);
+
+  const { translationTargetLanguage, hideTranslatedData } = useTranslatedStore([
+    'translationTargetLanguage',
+    'hideTranslatedData',
+  ]);
+  const { videoCurrentTime, setShowPip } = videoPlayerStore([
+    'videoCurrentTime',
+    'setShowPip',
+  ]);
+  const { splitChapters } = useChapterServices();
+  const { isLoading, isChapterAvailable, isChaptersTabDisabled, chaptersData } =
+    useChapterData(processId);
+  const {
+    chapter,
+    setChapter,
+    activeChapter,
+    setActiveChapter,
+    isGenerating,
+    setIsGenerating,
+  } = useChapterStore([
+    'chapter',
+    'activeChapter',
+    'isGenerating',
+    'setIsGenerating',
+    'setActiveChapter',
+    'setChapter',
+  ]);
+  const { toast } = useToast();
+  const { theme } = useTheme();
+
+  const chapterListRef = useRef<HTMLDivElement | null>(null);
+  const [isProcessingComplete, setIsProcessingComplete] = useState(false);
+
+  const active: any = useMemo(() => {
+    const item = chapter.chapterize?.find(
+      ({ timestamp_end, timestamp_start }) =>
+        isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
+    );
+    return item || null;
+  }, [videoCurrentTime]);
+
+  const handleOnProgress = (data: string[]) => {
+    if (!data || data.length === 0) {
+      return;
+    }
+
+    const cleanText = data.map((item) =>
+      item
+        .replace(`"content": "`, '')
+        .replace(/"$/, '')
+        .replace('{', '')
+        .replace('}', '')
+        .replace('\\"', '"')
+        .replace('\\n\\n', '\n\n')
+        .replace('\\n', '\n')
+        .replace('\\u', ''),
+    );
+
+    const joinText = cleanText
+      .join('')
+      .replace(/"$/, '')
+      .replace(
+        /"data": \[\], "message": "Streaming has successfully generated", "success": true/,
+        '',
+      );
+
+    const chapterSections = joinText.split(/(?=###)/);
+
+    const chapters = chapterSections.map((item, index) => {
+      const cleanItem = item.replace(/^###\s*/, '');
+
+      const [title, ...rest] = cleanItem.split('\n');
+      const content = rest.join('\n');
+
+      const timestampMatch = content.match(/(\d+(?:\.\d+)?-\d+(?:\.\d+)?)$/);
+      const timestamp = timestampMatch ? timestampMatch[1] : '';
+
+      const chapterText = content
+        .replace(/(\d+(?:\.\d+)?-\d+(?:\.\d+)?)$/, '')
+        .trim();
+
+      return splitChapters(index, `${title}\n\n${chapterText}`, timestamp);
+    });
+
+    const combinedChapters = chapters.flat();
+    setChapter({
+      chapterize: combinedChapters,
+      processID: processId!,
+      isDone: true,
+    });
+    setAllChapters(combinedChapters);
+  };
+
+  // XMLHttpRequest for generating new chapters
+  const handleQuery = async () => {
+    setAllChapters([]);
+    setIsProcessingComplete(false);
+    setIsGenerating(true);
+
+    xhr.open('POST', BEBOT.UTILS.CHAPTERS);
+    xhr.timeout = 300000;
+    xhr.setRequestHeader('Content-Type', 'application/json');
+
+    xhr.onerror = () => {
+      window.location.reload();
+      setAllChapters([]);
+      setIsGenerating(false);
+      setIsProcessingComplete(false);
+    };
+    xhr.ontimeout = () => {
+      setAllChapters([]);
+      setIsGenerating(false);
+      setIsProcessingComplete(false);
+    };
+    xhr.onprogress = () => {
+      if (xhr.status >= 400) {
+        const parse: { message: string; data: []; success: boolean } =
+          JSON.parse(xhr.responseText);
+
+        if (parse.message.includes('processing')) {
+          toast({
+            variant: 'default',
+            title: 'Processing in Progress',
+            description:
+              'Chapterization is currently in progress for this record. Please wait until it is completed.',
+            duration: 4000,
+          });
+          return;
+        }
+
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || parse.message || errorLang.tryAgain,
+          duration: 4000,
+        });
+
+        setAllChapters([]);
+        setIsGenerating(false);
+        setIsProcessingComplete(false);
+        return;
+      }
+
+      if (xhr.status >= 500) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 4000,
+        });
+
+        setAllChapters([]);
+        setIsGenerating(false);
+        setIsProcessingComplete(false);
+        return;
+      }
+
+      const splitText = xhr.responseText.split('}{');
+      handleOnProgress(splitText);
+    };
+
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        setIsGenerating(false);
+        setIsProcessingComplete(true);
+      }
+    };
+
+    const requestData = {
+      transcribed_id: processId,
+      user_id: user._id,
+    };
+
+    xhr.send(JSON.stringify(requestData));
+  };
+
+  const fetchData = async () => {
+    if (isChaptersTabDisabled) {
+      return;
+    }
+
+    if (!isChapterAvailable) {
+      handleQuery();
+    } else if (chaptersData && chaptersData.data?.chapterization_status) {
+      const processedChapters = chaptersData.data.chapterization.map(
+        (chap, index) => {
+          return splitChapters(index, chap.chapter, chap.timestamp);
+        },
+      );
+
+      const combinedChapters = processedChapters.flat();
+      setChapter({
+        chapterize: combinedChapters,
+        processID: processId!,
+        isDone: true,
+      });
+      setAllChapters(combinedChapters);
+    }
+  };
+
+  useEffect(() => {
+    if (active?.timestamp_start) {
+      setActiveChapter(active);
+      const updatedChapters = chapter.chapterize.map((chap) =>
+        chap === active
+          ? { ...chap, isActive: true }
+          : { ...chap, isActive: false },
+      );
+      setChapter({ ...chapter, chapterize: updatedChapters });
+
+      const element = document.getElementById(
+        `chap-${active?.timestamp_start}`,
+      );
+
+      if (element && chapterListRef.current !== null) {
+        const overflowElement = chapterListRef.current;
+        const half = (overflowElement?.clientHeight || 0) / 2;
+        overflowElement?.scrollTo({
+          top: element.offsetTop - half + 180,
+          behavior: 'smooth',
+        });
+      }
+    } else {
+      setActiveChapter(null);
+    }
+  }, [active?.timestamp_start, chapterListRef.current]);
+
+  useEffect(() => {
+    if (!processId) return;
+
+    if (chapter.processID === processId && chapter.chapterize.length > 0) {
+      setAllChapters(chapter.chapterize);
+      return;
+    }
+
+    if (!isGenerating && !isProcessingComplete && !isLoading) {
+      fetchData();
+    }
+
+    setShowPip(false);
+  }, [
+    processId,
+    isGenerating,
+    isProcessingComplete,
+    isLoading,
+    isChapterAvailable,
+    chaptersData,
+  ]);
+
+  // useEffect(() => {
+  //   if (isGenerating) {
+  //     const intervalId = setInterval(() => {
+  //       fetchData();
+  //     }, 60000);
+
+  //     return () => clearInterval(intervalId);
+  //   }
+  // }, [isGenerating]);
+
+  return (
+    <div
+      className={cn(
+        'h-[calc(100vh-48px)] bg-red-300/0 pb-7 overflow-hidden',
+        showTimeline && 'h-[calc(100vh-11rem)]',
+      )}
+    >
+      <Grid colsStart={2} className="h-full">
+        <div className={cn('space-y-10 mt-[90px] min-w-0 overflow-hidden')}>
+          {isGenerating ? (
+            Array.from({ length: 3 }).map((_, idx) => {
+              return (
+                <ChapterSkeleton
+                  key={`chapter-skeleton-key-${Math.random() + idx}`}
+                />
+              );
+            })
+          ) : (
+            <div
+              ref={chapterListRef}
+              className="space-y-8 min-w-0 overflow-y-auto scrollbar h-full pb-24 px-4"
+            >
+              {allChapters.map((chap, index) => (
+                <div
+                  id={`chap-${chap.timestamp_start}`}
+                  key={`chap-${index}-${chap.timestamp_start}`}
+                >
+                  <SingleChapter
+                    key={`single-chap-${index}`}
+                    processId={processId!}
+                    chapterNumber={index + 1}
+                    title={chap.title}
+                    summary={chap.summary}
+                    timestamp_start={chap.timestamp_start}
+                    timestamp_end={chap.timestamp_end}
+                    nextTimeStart={
+                      index + 1 < allChapters.length
+                        ? allChapters[index + 1].timestamp_start
+                        : allChapters[allChapters.length - 1].timestamp_start
+                    }
+                    previousTimeEnd={
+                      index > 0 ? allChapters[index - 1].timestamp_end : '0'
+                    }
+                    active={activeChapter}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            'space-y-8 min-w-0 overflow-hidden pb-8 border-l-2',
+            theme !== 'light' && 'border-l-[1px] border-stroke-card',
+          )}
+        >
+          <div
+            className={cn(
+              'flex gap-2 px-4 mt-4',
+              translationTargetLanguage.label &&
+                !hideTranslatedData &&
+                'bg-input-and-foreground-main',
+            )}
+          >
+            <LanguageDropdownButton isFor="video" />
+            {/* <VideoTranslatedTo /> */}
+          </div>
+
+          <Transcript />
+        </div>
+      </Grid>
+    </div>
+  );
+};
+
+export default Chapter;

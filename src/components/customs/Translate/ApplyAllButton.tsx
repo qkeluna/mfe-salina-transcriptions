@@ -1,0 +1,144 @@
+/* eslint-disable react/no-unescaped-entities */
+import { CheckList, WarningIcon } from '@/assets/icons';
+import { Button } from '@/components/ui';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/use-toast';
+import { useTranslateService } from '@/dataServices/salina/translateService';
+import useTranslate from '@/hooks/useTranslate';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useState } from 'react';
+import { useMutation } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
+
+const ApplyAllButton = () => {
+  const [openModal, setOpenModal] = useState(false);
+  const { applyAllSuggestedChange } = useTranslateService();
+  const { showTranslatedSentences } = useTranslate();
+  const { mutate: apllyAllChange, isLoading: apiLoading } = useMutation(
+    applyAllSuggestedChange,
+  );
+
+  const [searchParams] = useSearchParams();
+
+  const processIdFromParams = searchParams.get('processId');
+  const translationLanguageFromParams = searchParams.get('translationLanguage');
+  const translationServiceFromParams = searchParams.get('translationService');
+
+  const [isLoadiongTranslationApi, setIsLoadiongTranslationApi] =
+    useState(false);
+
+  const { translatedSentencesDetails } = useIdiomsStore([
+    'translatedSentencesDetails',
+  ]);
+
+  const applied = translatedSentencesDetails.every((sentence) => {
+    if (sentence.idioms) {
+      return sentence.idioms.every((idiom) => idiom.status === 'applied');
+    }
+    return true;
+  });
+
+  return (
+    <>
+      <Button
+        disabled={applied}
+        className="h-full px-2 group"
+        variant="ghost"
+        icon={
+          <CheckList className="text-icon-main size-5 group-hover:text-black" />
+        }
+        onClick={() => setOpenModal(true)}
+      />
+
+      <Dialog
+        open={openModal}
+        onOpenChange={() => {
+          if (isLoadiongTranslationApi) return;
+          setOpenModal(!openModal);
+        }}
+      >
+        <DialogContent className="sm:max-w-[435px] border-stroke-card">
+          <div className="flex items-start gap-2">
+            <WarningIcon className="text-yellow-500 w-[1.3rem]" />
+            <div>
+              <DialogHeader>
+                <DialogTitle className="flex gap-2">
+                  <span className="text-[20px]">
+                    Apply all suggested changes
+                  </span>
+                </DialogTitle>
+              </DialogHeader>
+
+              <DialogDescription className="mt-2">
+                This will apply all suggested changes in the highlights
+              </DialogDescription>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              disabled={isLoadiongTranslationApi}
+              variant="outline"
+              onClick={() => setOpenModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={apiLoading || isLoadiongTranslationApi}
+              loading={apiLoading || isLoadiongTranslationApi}
+              onClick={() => {
+                if (
+                  processIdFromParams &&
+                  translationLanguageFromParams &&
+                  translationServiceFromParams
+                ) {
+                  setIsLoadiongTranslationApi(true);
+                  apllyAllChange(
+                    {
+                      process_id: processIdFromParams!,
+                      target_translation_iso_code:
+                        translationLanguageFromParams!,
+                      translated_by: translationServiceFromParams!,
+                    },
+                    {
+                      onSuccess: async () => {
+                        if (translationServiceFromParams) {
+                          await showTranslatedSentences({
+                            target_translation_iso_code:
+                              translationLanguageFromParams!,
+                          });
+                          setOpenModal(false);
+
+                          setTimeout(() => {
+                            setIsLoadiongTranslationApi(false);
+                          }, 100);
+
+                          toast({
+                            variant: 'success',
+                            title: 'Success',
+                            description: 'Applied All Changes',
+                          });
+                        }
+                      },
+                    },
+                  );
+                }
+              }}
+            >
+              Save changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default ApplyAllButton;

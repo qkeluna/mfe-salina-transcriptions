@@ -1,6 +1,6 @@
 /* eslint-disable no-lonely-if */
-import { z } from "zod";
-import { ResponseMetaSchema } from "./common";
+import { z } from 'zod';
+import { MetaSchemaResponse, ResponseMetaSchema } from './common';
 
 export const personaSchema = z.object({
   date_created: z.string().nullable(),
@@ -39,7 +39,7 @@ export const TopicsData = z
     value: z.union([z.string(), z.array(optionSchema)]),
   })
   .superRefine((data, ctx) => {
-    if (data.mode === "multipleChoice") {
+    if (data.mode === 'multipleChoice') {
       // Check if value is an array of options when mode is 'multipleChoice'
       if (!z.array(optionSchema).safeParse(data.value).success) {
         ctx.addIssue({
@@ -69,7 +69,7 @@ export const agentSchema = z.object({
     z.object({
       category_name: z.string(),
       _id: z.object({ $oid: z.string() }),
-    })
+    }),
   ),
   is_suggest_replies: z.boolean(),
   date_created: z.string(),
@@ -88,8 +88,8 @@ export const agentSchema = z.object({
   img_link: z.string(),
   created_by: z.string(),
   percentage: z.number(),
-  status: z.enum(["agent_processing", "Success"]),
-  agent_type: z.enum(["chat_bot", "instruct_bot"]),
+  status: z.enum(['agent_processing', 'Success']),
+  agent_type: z.enum(['chat_bot', 'instruct_bot']),
   persona: personaSchema,
   welcome_message: z.string(),
   is_clonable: z.boolean(),
@@ -111,7 +111,7 @@ export const agentSchema = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   reference_links: z.array(z.string()).optional(),
   make_with_ai: makewithaiSchema,
@@ -136,7 +136,7 @@ export const agentHomepageRequestSchema = z.object({
   agent_name: z.string().optional(),
   user_id: z.string().optional(),
   is_public: z.boolean().optional().or(z.string()).optional(),
-  agent_type: z.enum(["chat_bot", "instruct_bot"]).optional(),
+  agent_type: z.enum(['chat_bot', 'instruct_bot']).optional(),
   _id: z.string().optional(),
   folder_id: z.string().optional(),
   my_agents: z.boolean().optional(),
@@ -173,10 +173,10 @@ export const agentTagResponseSchema = z.object({
 });
 
 export const agentsFilter = z.object({
-  agent_sort: z.enum(["rising", "hot_agents", "top_all_time"]).optional(),
+  agent_sort: z.enum(['rising', 'hot_agents', 'top_all_time']).optional(),
   agent_tags: z.string().optional(),
   tag_name: z.string().optional(),
-  agent_type: z.enum(["chat_bot", "instruct_bot", "all"]).optional(),
+  agent_type: z.enum(['chat_bot', 'instruct_bot', 'all']).optional(),
 });
 
 export const agentsSort = z.string().optional();
@@ -197,7 +197,7 @@ export const createAgentSchema = z.object({
   auto_generate: z.boolean(),
   avatar_link: z.string().optional().nullable(),
   avatar_img: z.string().optional(),
-  agent_type: z.enum(["chat_bot", "instruct_bot"]).optional(),
+  agent_type: z.enum(['chat_bot', 'instruct_bot']).optional(),
   _id: z.string().optional(),
   reference_files: z.array(z.string()).optional().nullable(),
   reference_links: z.array(z.string()).optional(),
@@ -294,7 +294,7 @@ export const folderAgentSchema = z.object({
   agent_share_count: z.number(),
   agent_likes_count: z.number(),
   img_link: z.string(),
-  agent_type: z.enum(["chat_bot", "instruct_bot"]),
+  agent_type: z.enum(['chat_bot', 'instruct_bot']),
 });
 
 export const folderSchema = z.object({
@@ -342,7 +342,7 @@ export const messageChatThreadSchema = z.object({
 export const messageSchema = z.object({
   _id: z.string(),
   chat_thread_id: z.array(messageChatThreadSchema),
-  role: z.enum(["user", "assistant"]),
+  role: z.enum(['user', 'assistant']),
   content: z.string().nullable(),
   suggested_replies: z.array(z.string()),
   date_created: z.string(),
@@ -414,6 +414,10 @@ export const shareAgentDataSchema = z.object({
   }),
   user_id: z.string(),
   _id: z.string(),
+  agent_total_mission: z.number(),
+  agent_total_share: z.number(),
+  agent_total_view: z.number(),
+  agent_total_likes: z.number(),
 });
 
 export const shareAgentResponseSchema = z.object({
@@ -487,10 +491,10 @@ export const getGuestMessagesData = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   is_context_cleared: z.boolean(),
-  role: z.enum(["user", "assistant"]),
+  role: z.enum(['user', 'assistant']),
   feedback: z.boolean().nullable(),
   content: z.string().nullable(),
   suggested_replies: z.array(z.string()).optional(),
@@ -520,4 +524,67 @@ export const shareAgentMessagesResponseSchema = z.object({
   server_response: z.string(),
   data: z.array(getGuestMessagesData),
   meta: ResponseMetaSchema,
+});
+
+export const getMakeWithAiAgentsRequestSchema = z.object({
+  make_with_ai_type: z.string(),
+  sort: z.string().optional(),
+  limit: z.number().optional(),
+  page: z.number().optional(),
+  category_name: z.string().optional(),
+  search: z.string().nullable().optional(),
+});
+
+export const makeWithAiAgentsSchema = z.object({
+  total: z.number(),
+  category_name: z.string(),
+  agents: z.array(agentSchema),
+  count: z.number(),
+});
+
+export const getMakeWithAiAgentsResponseSchema = z.object({
+  data: z.array(makeWithAiAgentsSchema),
+  meta: ResponseMetaSchema,
+});
+
+export const fileDetailsSchema = z.object({
+  file_name: z.string(),
+  file_type: z.string(),
+  file_size: z.number(),
+  status: z.string(),
+  progress_bar: z.number(),
+  date_updated_in_milvus: z.object({
+    $date: z.object({
+      $numberLong: z.string(),
+    }),
+  }),
+  _id: z.string(),
+  is_used: z.boolean(),
+  date_created: z.string(),
+  date_updated: z.string(),
+});
+
+export const getChatThreadFilesDataSchema = z.object({
+  _id: z.string(),
+  agent_id: z.string(),
+  user_id: z.string(),
+  file_details: z.array(fileDetailsSchema),
+});
+
+export const getChatThreadFilesRequestPayloadSchema = z.object({
+  chat_thread_id: z.string(),
+  page: z.number().optional(),
+  limit: z.number().optional(),
+  sort: z.string().optional(),
+});
+
+export const getChatThreadFilesResponseSchema = z.object({
+  data: z.array(getChatThreadFilesDataSchema),
+  meta: MetaSchemaResponse,
+});
+
+export const updateChatThreadFileRequestPayloadSchema = z.object({
+  file_id: z.array(z.string()).optional(),
+  chat_thread_id: z.string(),
+  is_used: z.boolean().optional(),
 });

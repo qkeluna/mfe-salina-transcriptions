@@ -1,4 +1,7 @@
 import {
+  fileDetailsSchema,
+  getChatThreadFilesRequestPayloadSchema,
+  getChatThreadFilesResponseSchema,
   getGuestMessagesData,
   getGuestMessagesResponseSchema,
   getGuestMessagesSchema,
@@ -9,12 +12,13 @@ import {
   messageUpdatePayloadSchema,
   suggestedRepliesRequestPayloadSchema,
   suggestedRepliesResponsePayloadSchema,
-} from "@/schema/agent";
-import { scrapedLinkSchema } from "@/schema/bebot";
+  updateChatThreadFileRequestPayloadSchema,
+} from '@/schema/agent';
+import { scrapedLinkSchema } from '@/schema/bebot';
 
-import { z } from "zod";
-import { IAgent } from "./IAgentHomepage";
-import { IChat } from "./IBebotChatHistory";
+import { z } from 'zod';
+import { IAgent } from './IAgentHomepage';
+import { IChat } from './IBebotChatHistory';
 
 export interface IChatThreadCreateRequestPayload {
   agent_id: string;
@@ -93,7 +97,7 @@ export interface Chat {
   latestChat: IChat | undefined;
   activeBot: IAgent | undefined;
 
-  fileStatus?: "Processing" | "Done" | "Error";
+  fileStatus?: 'Processing' | 'Done' | 'Error';
   chatJoinedTextResponse: string;
   chatMessage?: string;
 
@@ -114,7 +118,7 @@ export interface Chat {
   buboyChatJoinedTextResponse: string;
   buboyBotIsTyping: boolean;
   instructChatActive: boolean;
-  instruchPanelActive: "result" | "history";
+  instruchPanelActive: 'result' | 'history';
 
   refetchBuboy?: () => void;
 }
@@ -137,3 +141,22 @@ export type IFollowUpRequestPayload = z.infer<
 export type IFollowUpResponsePayload = z.infer<
   typeof suggestedRepliesResponsePayloadSchema
 >;
+
+export type IFileDetails = z.infer<typeof fileDetailsSchema>;
+
+export type IGetChatThreadFilesRequestPayload = z.infer<
+  typeof getChatThreadFilesRequestPayloadSchema
+>;
+
+export type IGetChatThreadFilesResponsePayload = z.infer<
+  typeof getChatThreadFilesResponseSchema
+>;
+
+export type IUpdateChatThreadFileRequestPayload = z.infer<
+  typeof updateChatThreadFileRequestPayloadSchema
+>;
+
+export interface IUpdateChatThreadFileResponsePayload {
+  success: boolean;
+  server_response: string;
+}

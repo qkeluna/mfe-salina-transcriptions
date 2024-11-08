@@ -5,276 +5,168 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
+import Closable from '@/assets/icons/Closable';
+import SalinaLogo from '@/assets/icons/SalinaLogo';
+import Logo from '@/assets/New_Salina_WebP.webp';
+import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
+import NavigationBar from '@/components/customs/Navigation/NavigationBar';
+import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
+import Sidebar from '@/components/customs/Sidebar/Sidebar';
+import Timer from '@/components/customs/Timer/Timer';
+import { Button } from '@/components/ui';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from '@/components/ui/alert-dialog';
+import { useTheme } from '@/components/ui/theme-provider';
+import { Toaster } from '@/components/ui/toaster';
+import useIdleTimeout from '@/hooks/useIdleTimeout';
+import { mainLang } from '@/lib/lang/mainLang';
+import { ILayout } from '@/lib/typings/ILayout';
+import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { AUTH_ROUTES } from '@/routings/publicRoutes';
+import '@/styles/scrollbar.css';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { AiFillInfoCircle } from 'react-icons/ai';
 
-import LogoWord from "@/assets/New Salina Logo Words.svg";
-import Logo from "@/assets/New_Salina_WebP.webp";
-import NotificationBanner from "@/components/custom/Banner/NotificationBanner";
-import Sidebar from "@/components/custom/Sidebar/Sidebar";
-import Button from "@/components/ui/button";
-import { Toaster } from "@/components/ui/toaster";
-import { CONFIG } from "@/config/config";
-import { ILayout } from "@/lib/types/ILayout";
-
-import { cn } from "@/lib/utils";
-// import getUserDetails from "@/services/getUserDetails";
-import { useAuthStore } from "@/zustand/stores/authStore";
-import { PlusIcon } from "@radix-ui/react-icons";
-import { useEffect, useState } from "react";
-// import { useSearchParams } from "react-router-dom";
+import { useLocation } from 'react-router-dom';
+// import { ReactQueryDevtools } from 'react-query/devtools';
+// import ShareButton from '@/components/customs/Chat/ShareButton';
+// import ChatBar from '@/components/customs/ChatAgent/ChatBar';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
-  // Toggle sidebar
-  const { setUser, setAccessToken } = useAuthStore();
+  const parentRef = useRef<HTMLDivElement | null>(null);
+  const { pathname } = useLocation();
+  const isTranscription =
+    pathname.includes('/transcription') ||
+    (pathname.includes('/video') && pathname !== '/video/shared');
+  const isDocumentChatView = pathname.includes('/document');
+  const isFilesRoute = pathname.includes('/files');
+  const isInEmbedAgentRoute = pathname.includes('/agent/embed');
+  const isInEmbedAgentCustomizePage = pathname === '/agents/embed/instruct-bot';
+  const isInEmbedChatRoute = pathname === '/embed/chat';
+  const isNotes = pathname.includes('/notes');
+  const isInChatHomeRoute = pathname === '/chats/home';
+  const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
+  const isInChatPage = pathname === '/chat';
+  // const isChapter = pathname.includes('/chapter');
+  // const isSummary = pathname.includes('/summary');
+  const isLearn = pathname.includes('/learn');
+  const isInVideoChat = pathname.includes('/video/chat');
+  const isInVideoShare = pathname === '/video/shared';
+
+  const { removeUser, removeSalinaToken } = useAuthStore();
+  const { isInactiveModalOpen, setIsInactiveModalOpen } = useMainStore([
+    'isInactiveModalOpen',
+    'setIsInactiveModalOpen',
+  ]);
+  const { showPip } = videoPlayerStore(['showPip']);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  // const [searchParams] = useSearchParams();
-  // const token = searchParams.get("token"); //this should be a jwt token that needs to be decoded
+  const { theme } = useTheme();
 
-  // const { data: userDetailsResponse } = getUserDetails().displayUserDetails(
-  //   token as string
-  // );
-  // const { data: userDetailsResponse } = getUserDetails().displayUserDetails(
-  //   token as string
-  // );
+  const minutes = 30;
+  const milliseconds = minutes * 60 * 1000;
 
-  // const user = useMemo(
-  //   () =>
-  //     userDetailsResponse && userDetailsResponse.data
-  //       ? userDetailsResponse.data
-  //       : undefined,
-  //   [userDetailsResponse]
-  // );
-
+  const chat = 'bg-input-and-foreground-main w-full overflow-y-auto';
+  const chatHome =
+    'bg-input-and-foreground-main overflow-hidden w-full rounded-none';
+  const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
   const defaultClass =
-    "overflow-y-auto h-[calc(100vh-54px)] flex flex-col w-full scrollbar";
+    'overflow-y-auto h-[calc(100vh-54px)] flex flex-col w-full scrollbar';
 
-  // const items = [
-  //   {
-  //     key: "5",
-  //     label: (
-  //       <div className="flex flex-col items-start">
-  //         <div className="hover:bg-slate-100 p-2 w-full cursor-pointer rounded-md">
-  //           <p className="">Username</p>
-  //           <p className="text-[.8rem] truncate w-[80%] bg-red-500/0 mt-2 font-normal">
-  //             {user?.username
-  //               ? ellipseText(user?.username, 15)
-  //               : ellipseText(
-  //                   `${user?.first_name} ${user?.last_name}` || "username",
-  //                   15
-  //                 )}
-  //           </p>
-  //         </div>
-  //         <hr className="w-full m-1" />
-  //       </div>
-  //     ),
-  //     // className: 'hover:bg-slate-100 p-2 cursor-pointer',
-  //     // onClick: () => {
-  //     //   window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-  //     // },
-  //     // icon: (
-  //     //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-  //     // ),
-  //   },
-  //   {
-  //     key: "2",
-  //     label: "Account Settings",
-  //     className: "hover:bg-slate-100 p-2 cursor-pointer",
-  //     onClick: () => {
-  //       window.location.href =
-  //         "https://app-staging.salina.app/account/settings";
-  //     },
-  //     // icon: (
-  //     //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-  //     // ),
-  //   },
-  //   {
-  //     key: "6",
-  //     label: "Credits",
-  //     className: "hover:bg-slate-100 p-2 cursor-pointer",
-  //     onClick: () => {
-  //       window.location.href = "https://app-staging.salina.app/account/credits";
-  //     },
-  //     // icon: (
-  //     //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-  //     // ),
-  //   },
-  //   {
-  //     key: "3",
-  //     label: "Release Notes",
-  //     className: "hover:bg-slate-100 p-2 cursor-pointer",
-  //     onClick: () => {
-  //       window.location.href = "https://app-staging.salina.app/release-notes";
-  //     },
-  //     // icon: (
-  //     //   <BulbOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-  //     // ),
-  //   },
-  // ];
+  const handleClassName = () => {
+    return isInChatPage &&
+      !pathname.includes('/agents') &&
+      !pathname.includes('/home')
+      ? chat
+      : isInChatHomeRoute || isInConnectRoute
+        ? chatHome
+        : pathname.includes('/agents')
+          ? agents
+          : defaultClass;
+  };
 
-  // useEffect(() => {
-  //   if (user) {
-  //     setUser(user);
-  //   }
-  // }, [user]);
+  const handleOnLogout = () => {
+    removeUser();
+    removeSalinaToken();
+    window.location.reload();
+    window.location.href = AUTH_ROUTES.LOGIN;
+    setIsInactiveModalOpen(false);
+  };
 
-  useEffect(() => {
-    const salina_user_session = localStorage.getItem("unified_salina_user");
-
-    if (!salina_user_session || !CONFIG.SALINA_URL) {
-      window.location.href = `${CONFIG.SALINA_URL}`;
-      // if (window.location.origin.includes("ai-beta")) {
-      //   window.location.href = "https://ai-beta.salina.app/";
-      //   return;
-      // }
-
-      // window.location.href = "https://ai-staging.salina.app/";
-      return;
-    }
-
-    const parseUserInfo = JSON.parse(salina_user_session);
-
-    if (!parseUserInfo.state.user || !parseUserInfo.state.salinaToken) {
-      window.location.href = `${CONFIG.SALINA_URL}`;
-      // if (window.location.origin.includes("ai-beta")) {
-      //   window.location.href = "https://ai-beta.salina.app/";
-      //   return;
-      // }
-      // window.location.href = "https://ai-staging.salina.app/";
-      return;
-    }
-
-    if (parseUserInfo.state.user._id === "") {
-      window.location.href = `${CONFIG.SALINA_URL}`;
-      // if (window.location.origin.includes("ai-beta")) {
-      //   window.location.href = "https://ai-beta.salina.app/";
-      //   return;
-      // }
-      // window.location.href = "https://ai-staging.salina.app/";
-      return;
-    }
-
-    setUser(parseUserInfo.state.user);
-    setAccessToken(parseUserInfo.state.salinaToken);
-
-    // if (!token) {
-    //   window.location.href = "https://app-staging.salina.app/";
-    // }
-  }, []);
+  useIdleTimeout(milliseconds, () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    setIsInactiveModalOpen(true);
+  });
 
   return (
-    <div
-      className={cn(
-        "w-full bg-white !overflow-hidden flex flex-col",
-        className
+    <>
+      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
+      {isInEmbedAgentRoute && (
+        <div className="h-screen">
+          {children}
+          <Toaster />
+          {/* 
+          <div className="sticky bottom-6 w-[90%] mx-auto">
+            {share.isShareMode ? <ShareButton /> : <ChatBar />}
+          </div> */}
+        </div>
       )}
-    >
-      <div>
-        <NotificationBanner />
-      </div>
 
-      {isSidebarOpen && (
-        <div className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[5]"></div>
-      )}
-
-      <div
-        className={cn(
-          "flex items-start justify-start h-screen" // has banner h-[calc(100svh-1rem)]
-        )}
-      >
+      {!isInEmbedAgentRoute && (
         <div
+          ref={parentRef}
           className={cn(
-            "hidden cursor-pointer w-[64px] bg-background-500 h-full pb-6 md:flex flex-col items-center select-none border-0 border-r border-solid border-gray-500",
-            // isInEmbedAgentCustomizePage && 'bg-background-100',
-            isSidebarOpen &&
-              "flex w-[250px] items-start fixed top-0 left-0 z-10"
+            'w-full bg-background-home !overflow-hidden flex flex-col',
+            className,
           )}
-          // onContextMenu={(e) => {
-          //   e.preventDefault(); // Prevent default right-click behavior
-          //   window.open(MAIN_ROUTES.HOME, '_blank', 'noopener,noreferrer'); // Open link in a new tab
-          // }}
         >
-          {/* <ReloadLink
-                to={MAIN_ROUTES.HOME}
-                handleClick={() => {
-                  resetMainStore();
-                  reset();
-                  resetChatWithVideo();
-                  resetChatroom();
-                  resetFiles();
-                  setIsVideoAttaching(false);
-                  setVideoDetails(undefined);
-                  setShowPdfViewer(false);
-                  setActivePdfID(undefined);
-                }}
-              > */}
+          {/* Navigation section */}
+          {(isLearn || isInVideoChat || isInChatPage || isTranscription) &&
+            showPip && <PictureInPicture parentRef={parentRef} />}
 
-          {/* Sidebar Mobile Header */}
+          <div>
+            <NotificationBanner />
+          </div>
 
-          {isSidebarOpen ? (
-            <div className="w-full border-b border-borderColor-400">
-              <div className="flex items-center justify-between w-[80%] mx-4">
-                <div className="flex items-center justify-start gap-4">
-                  <a href={"/"}>
-                    <img
-                      src={Logo}
-                      alt="unified-salina-logo"
-                      className="w-9 h-9"
-                    />
-                  </a>
-                  <a
-                    href={"/"}
-                    className="flex justify-center items-center cursor-pointer"
-                    // onContextMenu={(e) => {
-                    //   e.preventDefault(); // Prevent default right-click behavior
-                    //   window.open(
-                    //     MAIN_ROUTES.HOME,
-                    //     '_blank',
-                    //     'noopener,noreferrer',
-                    //   ); // Open link in a new tab
-                    // }}
-                  >
-                    <img
-                      className="w-14 h-14"
-                      src={LogoWord}
-                      onClick={() => {
-                        window.location.href = `${CONFIG.SALINA_URL}`;
-                        // if (window.location.origin.includes("ai-beta")) {
-                        //   window.location.href = "https://ai-beta.salina.app/";
-                        //   return;
-                        // }
-                        // window.location.href = "https://ai-staging.salina.app/";
-                      }}
-                      alt="unified-salina-logo-word"
-                    />
-                  </a>
-                </div>
-                <svg
-                  className="w-6 h-6 text-black cursor-pointer"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  onClick={() => setSidebarOpen(!isSidebarOpen)}
-                >
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"
-                    fill="#000000"
-                  />
-                </svg>
-              </div>
-            </div>
-          ) : (
-            <a href={`${CONFIG.SALINA_URL}`}>
-              <img
-                src={Logo}
-                alt="unified-salina-logo"
-                className="mt-3 mb-1 h-10 w-10"
-              />
-            </a>
+          {isSidebarOpen && (
+            <div
+              className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[55]"
+              onClick={() => setSidebarOpen(!isSidebarOpen)}
+            />
           )}
 
-          {/* </ReloadLink> */}
-          {/* <Link
+          <div
+            className={cn(
+              'flex items-start justify-start h-screen', // has banner h-[calc(100svh-1rem)]
+            )}
+          >
+            <div
+              className={cn(
+                'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card',
+                theme !== 'light' && 'border-stroke-card/50',
+                // isInEmbedAgentCustomizePage && 'bg-background-100',
+              )}
+            >
+              <a href={MAIN_ROUTES.HOME}>
+                <img
+                  id="unified-salina-logo"
+                  src={Logo}
+                  alt="unified-salina-logo"
+                  className="mt-3 mb-1 h-10 w-10"
+                />
+              </a>
+
+              {/* </ReloadLink> */}
+              {/* <Link
                 onClick={() => {
                   resetMainStore();
                   reset();
@@ -294,180 +186,143 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 />
               </Link> */}
 
-          <Sidebar isSidebarOpen={isSidebarOpen} />
-        </div>
-
-        <div className="flex flex-col w-full">
-          {/* Header */}
-
-          <nav
-            className={cn(
-              "select-none bg-white h-14 px-4 w-full flex items-center justify-between border-b border-borderColor-400"
-              // (isInChatHomeRoute || isFilesRoute) &&
-              //   'border-b border-borderColor-400',
-              // isInEmbedAgentCustomizePage && 'bg-background-500',
-            )}
-          >
-            {/* <Link
-                    to={MAIN_ROUTES.HOME}
-                    onClick={() => {
-                      resetMainStore();
-                      reset();
-                      resetChatWithVideo();
-                      resetChatroom();
-                      resetFiles();
-                      setIsVideoAttaching(false);
-                      setVideoDetails(undefined);
-                      setShowPdfViewer(false);
-                      setActivePdfID(undefined);
-                    }}
-                  > */}
-            {/* Hamburger Menu */}
-            <div className="md:hidden flex cursor-pointer">
-              <svg
-                className="w-6 h-6 text-black"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                onClick={() => setSidebarOpen(!isSidebarOpen)}
-              >
-                <path
-                  d="M4 18L20 18"
-                  stroke="#000000"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M4 12L20 12"
-                  stroke="#000000"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M4 6L20 6"
-                  stroke="#000000"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Sidebar isSidebarOpen={isSidebarOpen} />
             </div>
-            <a
-              href={`${CONFIG.SALINA_URL}`}
-              className="hidden md:flex justify-center items-center cursor-pointer"
-              // onContextMenu={(e) => {
-              //   e.preventDefault(); // Prevent default right-click behavior
-              //   window.open(
-              //     MAIN_ROUTES.HOME,
-              //     '_blank',
-              //     'noopener,noreferrer',
-              //   ); // Open link in a new tab
-              // }}
-            >
-              <img
-                src={LogoWord}
-                onClick={() => {
-                  window.location.href = `${CONFIG.SALINA_URL}`;
-                  // if (window.location.origin.includes("ai-beta")) {
-                  //   window.location.href = "https://ai-beta.salina.app/";
-                  //   return;
-                  // }
-                  // window.location.href = "https://ai-staging.salina.app/";
-                }}
-                alt="unified-salina-logo-word"
-              />
-            </a>
-            {/* </Link> */}
-            <div className="flex items-center justify-end">
-              <div className="flex items-center gap-2">
-                {/* <Button
-                  childClass="flex !gap-1 "
-                  icon={<File className="h-4" />}
-                  variant="outline"
-                  className="bg-white py-1 px-4 h-8 font-semibold text-xs hover:bg-[#ecedef]"
-                  size="sm"
-                >
-                  <span className="">{mainLang.newFileButton}</span>{' '}
-                </Button> */}
-                <Button
-                  variant="secondary"
-                  childClass="flex !gap-1"
-                  className="py-1 px-4 h-8 font-semibold text-xs"
-                  size="sm"
-                  icon={<PlusIcon height={14} width={14} color="white" />}
-                  onClick={() => {
-                    window.location.href = `${CONFIG.SALINA_URL}`;
-                    // navigate('asd');
+
+            {/* Sidebar Mobile Header */}
+
+            <AnimatePresence>
+              {isSidebarOpen && (
+                <motion.div
+                  className={cn(
+                    'flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none border-0 border-r border-solid border-stroke-card',
+                    theme !== 'light' && 'border-stroke-card/50',
+                  )}
+                  initial={{ x: '-100%' }}
+                  animate={{ x: '0%' }}
+                  exit={{ x: '-100%' }}
+                  transition={{
+                    duration: 0.2,
+                    type: 'tween',
+                    ease: 'easeOut',
+                    delay: 0,
                   }}
                 >
-                  New Chat
-                </Button>
+                  <div className="w-full border-b border-stroke-card">
+                    <div className="flex items-center justify-between w-full px-4">
+                      <div className="flex items-center justify-start gap-4">
+                        <a href={MAIN_ROUTES.HOME}>
+                          <img
+                            src={Logo}
+                            alt="unified-salina-logo"
+                            className="w-9 h-9"
+                          />
+                        </a>
+                        <a
+                          href={MAIN_ROUTES.HOME}
+                          className="flex justify-center items-center cursor-pointer"
+                          // onContextMenu={(e) => {
+                          //   e.preventDefault(); // Prevent default right-click behavior
+                          //   window.open(
+                          //     MAIN_ROUTES.HOME,
+                          //     '_blank',
+                          //     'noopener,noreferrer',
+                          //   ); // Open link in a new tab
+                          // }}
+                        >
+                          {/* <img
+                            className="w-14 h-14"
+                            src={LogoWord}
+                            onClick={() => {
+                              window.location.href = MAIN_ROUTES.HOME;
+                            }}
+                            alt="unified-salina-logo-word"
+                          /> */}
+                          <SalinaLogo className="w-14 h-14 text-icon-main" />
+                        </a>
+                      </div>
+                      <div
+                        className="cursor-pointer"
+                        onClick={() => setSidebarOpen(!isSidebarOpen)}
+                      >
+                        <Closable className="w-6 h-6 text-icon-main cursor-pointer" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <Sidebar isSidebarOpen={isSidebarOpen} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="flex flex-col w-full">
+              {/* Header */}
+              {!isTranscription && !isDocumentChatView && (
+                <NavigationBar
+                  isSidebarOpen={isSidebarOpen}
+                  setSidebarOpen={setSidebarOpen}
+                />
+              )}
+
+              {/* Contents */}
+
+              <div
+                className={cn(
+                  `${handleClassName()}`,
+                  isTranscription &&
+                    'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
+                  isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
+                  isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
+                  isInEmbedChatRoute && 'bg-transparent rounded-none',
+                  isNotes && ' rounded-none h-[calc(100vh - 100px)] m-0 w-full',
+                  isInVideoShare &&
+                    'bg-input-and-foreground-main mx-0 mt-0 w-[100%]',
+                  isInEmbedAgentCustomizePage &&
+                    'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
+                  isDocumentChatView &&
+                    'h-[calc(100svh)] overflow-hidden w-full',
+                )}
+              >
+                {children}
+                <Toaster />
               </div>
-              {/* <NavigationMenu className="bg-transparent hidden">
-                <NavigationMenuList>
-                  <NavigationMenuItem>
-                    <NavigationMenuTrigger
-                      hasChevron={false}
-                      className="bg-transparent hover:bg-transparent focus:bg-transparent"
-                      onPointerMove={(event) => event.preventDefault()}
-                      // onPointerLeave={(event) => event.preventDefault()}
-                    >
-                      <ImageAvatar className="h-7 w-7 !border-0">
-                        <AvatarImage
-                          className="object-cover"
-                          src={
-                            user &&
-                            user.profile_image &&
-                            user.profile_image.includes("http")
-                              ? user.profile_image
-                              : `${CONFIG.API_URL}${user?.profile_image}` || ""
-                          }
-                          alt="user"
-                          crossOrigin={""}
-                        />
-                        <AvatarFallback>
-                          <ProfileAvatar className="w-7" />
-                        </AvatarFallback>
-                      </ImageAvatar>
-                    </NavigationMenuTrigger>
-
-                    <NavigationMenuContent
-                      className="z-[50] relative"
-                      onPointerEnter={(event) => event.preventDefault()}
-                      // onPointerLeave={(event) => event.preventDefault()}
-                    >
-                      <ul className="grid w-[400px] p-4 pt-2 md:w-[170px]">
-                        <p className="pl-2 hidden font-semibold mb-2 text-[.8rem]">
-                          Account
-                        </p>
-                        {items.map((component) => (
-                          <div key={component.key}>
-                            <ListItem
-                              key={component.key}
-                              label={component.label}
-                              onClick={component.onClick}
-                              className={component.className}
-                            />
-                          </div>
-                        ))}
-                      </ul>
-                    </NavigationMenuContent>
-                  </NavigationMenuItem>
-                </NavigationMenuList>
-              </NavigationMenu> */}
             </div>
-          </nav>
-
-          {/* Contents */}
-
-          <div className={cn(`${defaultClass}`)}>
-            {children}
-            <Toaster />
           </div>
+          <AlertDialog open={isInactiveModalOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogDescription
+                  className={cn(
+                    'flex items-start gap-4',
+                    theme !== 'light' && 'text-text-paragraph',
+                  )}
+                >
+                  <AiFillInfoCircle className=" text-[#faad14]" />
+                  {mainLang.idleMessage}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <Button
+                  id="logout-button-main"
+                  className="text-text-paragraph"
+                  variant="outline"
+                  onClick={handleOnLogout}
+                >
+                  {mainLang.logoutButton}
+                </Button>
+                <Button
+                  id="submit-button-main"
+                  onClick={() => setIsInactiveModalOpen(false)}
+                >
+                  <Timer onSubmit={handleOnLogout} />
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 };
 
 export default MainpageLayout;
-

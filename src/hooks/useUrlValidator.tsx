@@ -1,17 +1,13 @@
 /* eslint-disable consistent-return */
-import { useToast } from "@/components/ui/use-toast";
-import { getLinkMetaData } from "@/services/getLinkMetaData";
-import { extractServerErrorMessage } from "@/lib/helpers/stringHelpers.ts";
-import { chatWithVideo } from "@/lib/lang/chatWithVideoLang.ts";
-import { IUrlMetadata } from "@/lib/typings/ISalina";
-// import { useUploadStore } from "@/zustand/stores/useUploadStore";
-import { useState } from "react";
-import { useMutation } from "react-query";
+import { getLinkMetaData } from '@/dataServices/salina/getLinkMetaData';
+import { IUrlMetadata } from '@/lib/typings/ISalina';
+import { useUploadStore } from '@/zustand/stores/useUploadStore';
+import { useState } from 'react';
+import { useMutation } from 'react-query';
 
 export const useUrlValidator = () => {
-  const { toast } = useToast();
   const { linkMetaData } = getLinkMetaData();
-  //   const { setIsVerifyingLink } = useUploadStore();
+  const { setIsVerifyingLink } = useUploadStore();
   const {
     mutateAsync: getLinkMetaDataMutation,
     isLoading: isLoadingLinkMetaData,
@@ -23,24 +19,19 @@ export const useUrlValidator = () => {
 
   const getVideoMetadata = async (link: string) => {
     try {
-      //   setIsVerifyingLink(true);
+      setIsVerifyingLink(true);
 
       const linkMedaDataResult = await getLinkMetaDataMutation({ link });
 
       setResult(linkMedaDataResult.data);
       setIsSuccess(linkMedaDataResult.success);
-      //   setIsVerifyingLink(false);
+      setIsVerifyingLink(false);
 
       return linkMedaDataResult;
     } catch (error) {
-      //   setIsVerifyingLink(false);
+      setIsVerifyingLink(false);
 
-      const { message } = extractServerErrorMessage(error);
-      toast({
-        variant: "destructive",
-        title: chatWithVideo.uploading.error.title,
-        description: message || "Unable to get link metadata",
-      });
+      console.error(error);
     }
   };
 
@@ -53,4 +44,3 @@ export const useUrlValidator = () => {
     reset,
   };
 };
-

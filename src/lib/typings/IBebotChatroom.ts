@@ -1,12 +1,12 @@
 import {
-  // addNotesToChatSchema,
+  addNotesToChatSchema,
   chatroomRequestSchema,
   chatroomResponseSchema,
   createChatroomRequestSchema,
   updateChatroomRequestSchema,
   updateChatroomResponseSchema,
-} from "@/schema/bebot";
-import { z } from "zod";
+} from '@/schema/bebot';
+import { z } from 'zod';
 
 export type IChatRoomRequestPayload = z.infer<typeof chatroomRequestSchema>;
 export type IChatRoomResponsePayload = z.infer<typeof chatroomResponseSchema>;
@@ -47,9 +47,9 @@ export interface IChatRoomAutoGenerateResponsePayload {
   title: string;
 }
 
-// export type IAddNotesToChatRequestPayload = z.infer<
-//   typeof addNotesToChatSchema
-// >;
+export type IAddNotesToChatRequestPayload = z.infer<
+  typeof addNotesToChatSchema
+>;
 export interface IAddNotesToChatResponsePayload {
   success: boolean;
   message: string;

@@ -1,7 +1,9 @@
 import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
+import React from 'react';
 import { create, StateCreator } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface ContentItem {
   key: string;
@@ -32,6 +34,17 @@ interface Share {
   shareLink: string;
 }
 
+export interface MarkdownTextSplit {
+  position_id: number;
+  sentences: string;
+}
+
+export interface MarkdownText {
+  position_id: number;
+  splits: MarkdownTextSplit[];
+  token_count: number;
+}
+
 export interface MainStoreState {
   openSourceModal: boolean;
   setOpenSourceModal: (openSourceModal: boolean) => void;
@@ -49,13 +62,19 @@ export interface MainStoreState {
   setQuery: (value: string) => void;
   showAgentSidebar: boolean;
   setShowAgentSidebar: (value: boolean) => void;
+  disableAgentSidebar: boolean;
+  setDisableAgentSidebar: (value: boolean) => void;
   showFilesSidebar: boolean;
   setShowFilesSidebar: (value: boolean) => void;
+  showDocumentChat: boolean;
+  setShowDocumentChat: (value: boolean) => void;
   useImageGenerator: boolean; // for bebot image generation
   setUseImageGenerator: (value: boolean) => void;
   // will Move if needed
   showPdfViewer: boolean;
   setShowPdfViewer: (value: boolean) => void;
+  showMakeWithAiContent: boolean;
+  setShowMakeWithAiContent: (value: boolean) => void;
   activePdfID: any | undefined;
   setActivePdfID: (value: any | undefined) => void;
   modalConfig: ModalConfig;
@@ -74,6 +93,23 @@ export interface MainStoreState {
 
   isCopyInProgress: boolean;
   setIsCopyInProgress: (value: boolean) => void;
+
+  hasFiles: boolean;
+  setHasFiles: (value: boolean) => void;
+  showActivitySidebar: boolean;
+  setShowActivitySidebar: (value: boolean) => void;
+
+  querySentence: string[];
+  setQuerySentence: (value: string[]) => void;
+
+  activePdfTab: 'pdf' | 'document';
+  setActivePdfTab: (value: 'pdf' | 'document') => void;
+
+  highlightedBlockId: number | null;
+  setHighlightedBlockId: (id: number | null) => void;
+
+  isReferenceClicked: boolean;
+  setIsReferenceClicked: (value: boolean) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -115,10 +151,18 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   setQuery: (value: string) => set({ query: value }),
   showAgentSidebar: false,
   setShowAgentSidebar: (value: boolean) => set({ showAgentSidebar: value }),
+  disableAgentSidebar: false,
+  setDisableAgentSidebar: (value: boolean) =>
+    set({ disableAgentSidebar: value }),
   showFilesSidebar: false,
   setShowFilesSidebar: (value: boolean) => set({ showFilesSidebar: value }),
+  showDocumentChat: false,
+  setShowDocumentChat: (value: boolean) => set({ showDocumentChat: value }),
   showPdfViewer: false,
   setShowPdfViewer: (value: boolean) => set({ showPdfViewer: value }),
+  showMakeWithAiContent: true,
+  setShowMakeWithAiContent: (value: boolean) =>
+    set({ showMakeWithAiContent: value }),
   activePdfID: '',
   setActivePdfID: (value: any | undefined) => set({ activePdfID: value }),
   useImageGenerator: false,
@@ -151,9 +195,26 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isCopyInProgress: false,
   setIsCopyInProgress: (value: boolean) => set({ isCopyInProgress: value }),
+
+  hasFiles: false,
+  setHasFiles: (value: boolean) => set({ hasFiles: value }),
+  showActivitySidebar: true,
+  setShowActivitySidebar: (value: boolean) =>
+    set({ showActivitySidebar: value }),
+  querySentence: [],
+  setQuerySentence: (value: string[]) => set({ querySentence: value }),
+
+  activePdfTab: 'pdf',
+  setActivePdfTab: (value: 'pdf' | 'document') => set({ activePdfTab: value }),
+
+  highlightedBlockId: null,
+  setHighlightedBlockId: (id: number | null) => set({ highlightedBlockId: id }),
+
+  isReferenceClicked: false,
+  setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
 });
 
-export const mainStore = create<MainStoreState>()(
+const mainStore = create<MainStoreState>()(
   persist(middleWare, {
     name: 'salina-mainStore',
     storage: createJSONStorage(() => sessionStorage),
@@ -163,3 +224,5 @@ export const mainStore = create<MainStoreState>()(
     }),
   }),
 );
+
+export const useMainStore = createStoreWithSelectors(mainStore);

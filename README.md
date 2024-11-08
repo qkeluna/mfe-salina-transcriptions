@@ -1,30 +1,39 @@
-# React + TypeScript + Vite
+## CREATING NEW COMPONENTS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+- FOR CUSTOM & REUSABLE STORE IN /components/customs
+- FOR GENERATED COMPONENT (FROM SHADCN) STORE IN /components/ui
 
-Currently, two official plugins are available:
+## MAKE PAGE STATIC TEXT TO DYNAMIC
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- MAKE LANG FILE (./lib/lang) name as page name e.g. homeLang.tsx
 
-## Expanding the ESLint configuration
+## STORE REUSABLE INTERFACES/TYPINGS INSIDE ./lib/typings name always starts with I e.g. IHome
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+# USING ZUSTAND
 
-- Configure the top-level `parserOptions` property like this:
+- always separate store file and action file e.g. HomeStore/HomeActions
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
-```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+
+## To-do
+
+- [x] eslint
+- [x] prettier
+- [x] vite+ts
+- [x] shadcn/ui
+- [x] tailwindcss
+- [x] zustand
+- [ ] indexedDB
+- [x] styled-comp
+- [x] react router
+- [x] react query
+- [ ] scrollbar.css
+
+assets
+components
+configs
+hooks
+layouts
+libs
+pages
+routings

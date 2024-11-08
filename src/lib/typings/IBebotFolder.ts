@@ -21,6 +21,8 @@ export interface INoteFile {
 
 export type FolderType = 'chat_room' | 'agent' | 'notes' | 'file';
 
+export type IChatroomSchema = z.infer<typeof chatroomSchema>;
+
 export type IFolder = {
   date_created: string;
   date_updated: null | string;
@@ -31,7 +33,7 @@ export type IFolder = {
   user_id: string;
   _id: string;
   folder_type: FolderType;
-  chat_rooms: Array<z.infer<typeof chatroomSchema>>;
+  chat_rooms: Array<IChatroomSchema>;
 } & { folderType?: FolderType };
 
 export type FoldersSort =

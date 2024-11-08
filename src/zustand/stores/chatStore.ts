@@ -2,10 +2,11 @@
 import {
   initialChatPayloads,
   chatInitialValues,
-} from "@/lib/static/defaultValues";
-import { ChatPayloads, Chat } from "@/lib/typings/IAgentChatThread";
-import { IAgent } from "@/lib/typings/IAgentHomepage";
-import { create } from "zustand";
+} from '@/lib/static/defaultValues';
+import { ChatPayloads, Chat } from '@/lib/typings/IAgentChatThread';
+import { IAgent } from '@/lib/typings/IAgentHomepage';
+import { create } from 'zustand';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 type DefaultQueryProps = {
   query: string;
@@ -32,6 +33,8 @@ export interface ChatStore {
   setUploadFileModalOpen: (value: boolean) => void;
   uploadVideoModalOpen: boolean;
   setUploadVideoModalOpen: (value: boolean) => void;
+  addMyFilesModalOpen: boolean;
+  setAddMyFilesModalOpen: (value: boolean) => void;
 
   messageId: string;
   setMessageId: (value: string) => void;
@@ -51,9 +54,24 @@ export interface ChatStore {
 
   isError: boolean;
   setIsError: (value: boolean) => void;
+
+  agentQuery: DefaultQueryProps;
+  setAgentQuery: (value: Partial<DefaultQueryProps>) => void;
+
+  isImageExpired: boolean;
+  setIsImageExpired: (value: boolean) => void;
+
+  isSharing: boolean;
+  setIsSharing: (value: boolean) => void;
+
+  isInModal: boolean;
+  setIsInModal: (value: boolean) => void;
+
+  isDoneGeneratingActivity: boolean;
+  setIsDoneGeneratingActivity: (value: boolean) => void;
 }
 
-export const chatStore = create<ChatStore>()((set) => {
+const chatStore = create<ChatStore>()((set) => {
   return {
     payloads: initialChatPayloads,
     setPayloads: (payloads: ChatPayloads) => set({ payloads }),
@@ -75,20 +93,23 @@ export const chatStore = create<ChatStore>()((set) => {
     uploadVideoModalOpen: false,
     setUploadVideoModalOpen: (value: boolean) =>
       set({ uploadVideoModalOpen: value }),
+    addMyFilesModalOpen: false,
+    setAddMyFilesModalOpen: (value: boolean) =>
+      set({ addMyFilesModalOpen: value }),
 
-    messageId: "",
+    messageId: '',
     setMessageId: (value: string) => set({ messageId: value }),
     isFileAttaching: false,
     setIsFileAttaching: (value: boolean) => set({ isFileAttaching: value }),
     isVideoAttaching: false,
     setIsVideoAttaching: (value: boolean) => set({ isVideoAttaching: value }),
 
-    buboyResponse: "",
+    buboyResponse: '',
     setBuboyResponse: (value: string) => set({ buboyResponse: value }),
 
     defaultQuery: {
-      query: "",
-      chat_room_id: "",
+      query: '',
+      chat_room_id: '',
       isGenerateImage: false,
       aiSearch: false,
     },
@@ -103,6 +124,32 @@ export const chatStore = create<ChatStore>()((set) => {
 
     isError: false,
     setIsError: (value) => set({ isError: value }),
+
+    agentQuery: {
+      query: '',
+      chat_room_id: '',
+      isGenerateImage: false,
+      aiSearch: false,
+    },
+
+    setAgentQuery: (response) =>
+      set((state) => ({
+        agentQuery: { ...state.agentQuery, ...response },
+      })),
+
+    isImageExpired: false,
+    setIsImageExpired: (isImageExpired: boolean) => set({ isImageExpired }),
+
+    isSharing: false,
+    setIsSharing: (isSharing: boolean) => set({ isSharing }),
+
+    isInModal: false,
+    setIsInModal: (isInModal: boolean) => set({ isInModal }),
+
+    isDoneGeneratingActivity: false,
+    setIsDoneGeneratingActivity: (value: boolean) =>
+      set({ isDoneGeneratingActivity: value }),
   };
 });
 
+export const useChatStore = createStoreWithSelectors(chatStore);

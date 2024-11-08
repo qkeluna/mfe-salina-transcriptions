@@ -1,0 +1,65 @@
+import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { create } from 'zustand';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
+
+export type MenuType = 'off' | 'entities' | 'figurative language';
+
+type IdiomsStoreType = {
+  selectedMenu: MenuType;
+  setSelectedMenu: (response: MenuType) => void;
+
+  refetchApi: number | false;
+  setRefetchApi: (response: number | false) => void;
+
+  sentencesDetails: ITranscribedSentence[];
+  setSentencesDetails: (value: ITranscribedSentence[]) => void;
+
+  translatedSentencesDetails: ITranscribedSentence[];
+  setTranslatedSentencesDetails: (value: ITranscribedSentence[]) => void;
+
+  sentenceActiveKey: string;
+  setSentenceActiveKey: (value: string) => void;
+
+  isReprocessCalled: boolean;
+  setIsReprocessCalled: (value: boolean) => void;
+
+  hasDataSentence: boolean;
+  setHasDataSentence: (value: boolean) => void;
+
+  progressiveSentence: string[];
+  setProgressiveSentence: (value: string[]) => void;
+};
+
+export const idiomsStore = create<IdiomsStoreType>((set) => ({
+  selectedMenu: 'off',
+  setSelectedMenu: (selected) => set({ selectedMenu: selected }),
+
+  refetchApi: false,
+  setRefetchApi: (response) => set({ refetchApi: response }),
+
+  hasDataSentence: false,
+  setHasDataSentence: (value) => set({ hasDataSentence: value }),
+
+  sentencesDetails: [],
+  setSentencesDetails: (value) => set({ sentencesDetails: value }),
+
+  translatedSentencesDetails: [],
+  setTranslatedSentencesDetails: (value) =>
+    set({ translatedSentencesDetails: value }),
+
+  sentenceActiveKey: '',
+  setSentenceActiveKey: (value) => set({ sentenceActiveKey: value }),
+
+  isReprocessCalled: false,
+  setIsReprocessCalled: (value) => set({ isReprocessCalled: value }),
+
+  progressiveSentence: [],
+
+  // Update the state with a new value
+  setProgressiveSentence: (value) =>
+    set((state) => ({
+      progressiveSentence: [...state.progressiveSentence, ...value],
+    })),
+}));
+
+export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

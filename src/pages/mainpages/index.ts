@@ -1,0 +1,10 @@
+export { default as Home } from './Home';
+export { default as AccountSettings } from './AccountSettings';
+export { default as AgentList } from './AgentList';
+export { default as ChatPage } from './Chat';
+export { default as AgentsPage } from './Agents';
+export { default as ChatWithVideo } from './ChatWithVideo';
+export { default as CreateChatBot } from './CreateChatBot';
+export { default as ChatDashboard } from './ChatDashboard';
+export { default as ShareChat } from './ShareChat';
+export { default as ViewCollection } from './ViewCollection';

@@ -137,3 +137,39 @@ export const agentFileResponseSchema = z.object({
     }),
   ),
 });
+
+export const getFileUploadUrlRequestSchema = z.object({
+  file_size: z.number(),
+  file_type: z.string(),
+  chunk_size: z.number(),
+});
+
+export const getFileUploadUrlResponseSchema = z.object({
+  success: z.boolean(),
+  server_response: z.string(),
+  upload_id: z.string(),
+  file_path: z.string(),
+  presigned_url: z.array(z.string()),
+  is_multipart: z.boolean(),
+});
+
+export const completeUploadRequestSchema = z.object({
+  upload_id: z.string(),
+  file_path: z.string(),
+  parts: z.array(
+    z.object({
+      PartNumber: z.number(),
+      ETag: z.string(),
+    }),
+  ),
+});
+
+export const abortUploadRequestPayload = z.object({
+  upload_id: z.string(),
+  file_path: z.string(),
+});
+
+export const partSchema = z.object({
+  PartNumber: z.number(),
+  ETag: z.string(),
+});

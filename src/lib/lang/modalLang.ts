@@ -31,6 +31,8 @@ export const modalLang = {
   uploadFiles: {
     heading: 'Upload file',
     validFiles: 'PDF, DOCX, XLSX, PPTX, TXT',
+    subHeading:
+      'Please note that you can only upload one file this time. Salina supports multiple file formats.',
     subSubHeading:
       'Please note that you can only upload a maximum of 10 files/videos or 10 YouTube links\n (YouTube, Twitch, Facebook, Souncloud, Wistia, Mixcloud, Dailymotion) at this time',
   },

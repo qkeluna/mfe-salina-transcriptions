@@ -13,18 +13,29 @@ import {
   TranslatedTranscriptResponseSchema,
   UrlMedaDataSchemaResponse,
   UrlMetadataSchema,
+  CreateProcessIdRequestPayload,
   TranscribeTimestampIdiomResponseSchema,
   TranscribeTimestampSentence,
   TranscribeTimestampIdiom,
   CommonServerResponseSchema,
   UpdateSegmentSchema,
-  abortUploadRequestPayload,
-} from "@/schema/salina";
-import { z } from "zod";
+  ChapterGetResponseSchema,
+  ChapterPostResponseSchema,
+  GenerateSummaryRequestSchema,
+  SyncTranscriptionRequestSchema,
+  DocumentGetResponseSchema,
+  UpdateSentenceRequestSchema,
+  UpdateSentenceResponseSchema,
+  TranscribeWordTimestamp,
+} from '@/schema/salina';
+// import { IWordSegments } from '@/zustand/stores/videoStore';
+import { z } from 'zod';
 
 export type ITranscriptTimestamps = z.infer<typeof TranscriptTimestamps>;
 
-export type ITranslatedCloseCaption = Omit<ITranscriptTimestamps, "proofread">;
+export type ITranscribeWordTimestamps = z.infer<typeof TranscribeWordTimestamp>;
+
+export type ITranslatedCloseCaption = Omit<ITranscriptTimestamps, 'proofread'>;
 
 export type ITranscriptWordsTimestamps = z.infer<typeof transcribeWords>;
 
@@ -61,11 +72,11 @@ export type IUpdateTimestamp = z.infer<typeof UpdateTimestampSchema>;
 export type IUpdateSegment = z.infer<typeof UpdateSegmentSchema>;
 
 export type HandleQueryType = {
-  platform?: "bebot" | "salina" | "kurii";
+  platform?: 'bebot' | 'salina' | 'kurii';
   file_id: string;
   chat_room_id: string;
   isGenerateImage: boolean;
-  mode?: "short_summarize" | "summarize" | "outline" | "premise" | "search";
+  mode?: 'short_summarize' | 'summarize' | 'outline' | 'premise' | 'search';
   message?: string;
   agent_name?: string;
   transcribed_id?: string;
@@ -74,22 +85,31 @@ export type HandleQueryType = {
   is_suggest_reply: boolean;
 };
 
-export type ITranscribedIdiomsResponse = z.infer<
-  typeof TranscribeTimestampIdiomResponseSchema
+export type ICreateProcessIdRequestPayload = z.infer<
+  typeof CreateProcessIdRequestPayload
 >;
 
-export type ITranscribedSentence = z.infer<typeof TranscribeTimestampSentence>;
+export type ICreateProcessIdResponsePayload = {
+  process_id: string;
+};
 
-export type ITranscribedIdiom = z.infer<typeof TranscribeTimestampIdiom>;
+export type ICreateUploadLinksRequestPayload = {
+  chunk_size: number;
+  process_id: string;
+  extension: string;
+  file_size: number;
+};
 
-export type ICommonServerResponseSchema = z.infer<
-  typeof CommonServerResponseSchema
->;
+export type ICreateUploadLinksResponsePayload = {
+  process_id: string;
+  upload_id: string | null;
+  presigned_url: string[];
+  is_multipart: boolean;
+};
 
 export type IGetLinks = {
   process_id: string;
   file_type: string;
-  newAccessToken?: string;
 };
 
 export type IGetLinksResponse = {
@@ -102,12 +122,33 @@ export type IGetLinksResponse = {
   };
   success: boolean;
 };
-
-export type IAbortUploadRequestPayload = z.infer<
-  typeof abortUploadRequestPayload
+export type ITranscribedIdiomsResponse = z.infer<
+  typeof TranscribeTimestampIdiomResponseSchema
 >;
 
-export interface IAbortUploadResponsePayload {
-  success: boolean;
-}
+export type ITranscribedSentence = z.infer<typeof TranscribeTimestampSentence>;
 
+export type ITranscribedIdiom = z.infer<typeof TranscribeTimestampIdiom>;
+
+export type ICommonServerResponseSchema = z.infer<
+  typeof CommonServerResponseSchema
+>;
+
+export type IChapterGetResponse = z.infer<typeof ChapterGetResponseSchema>;
+export type IChapterPostResponse = z.infer<typeof ChapterPostResponseSchema>;
+export type IGenerateSummaryRequestSchema = z.infer<
+  typeof GenerateSummaryRequestSchema
+>;
+export type ISyncTranscriptionRequestSchema = z.infer<
+  typeof SyncTranscriptionRequestSchema
+>;
+
+export type IPDFMarkdownGetResponse = z.infer<typeof DocumentGetResponseSchema>;
+
+export type IUpdateSentenceRequest = z.infer<
+  typeof UpdateSentenceRequestSchema
+>;
+
+export type IUpdateSentenceResponse = z.infer<
+  typeof UpdateSentenceResponseSchema
+>;

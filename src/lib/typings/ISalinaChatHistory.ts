@@ -2,8 +2,8 @@ import {
   chatHistoryRequestSchema,
   chatHistoryResponseSchema,
   chatHistorySchema,
-} from "@/schema/salina";
-import { z } from "zod";
+} from '@/schema/salina';
+import { z } from 'zod';
 
 export type IChatHistoryRequestPayload = z.infer<
   typeof chatHistoryRequestSchema

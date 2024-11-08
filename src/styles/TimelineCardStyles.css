@@ -1,0 +1,23 @@
+.card-container:hover {
+  /* border: 1px solid #e05044; */
+  box-shadow: inset 0px 0px 0px 2px #e05044;
+}
+
+.thumb {
+  cursor: ew-resize;
+}
+
+.card-container:hover > .thumb {
+  box-shadow: inset 0px 0px 0px 2px #e05044;
+  background-color: #e05044;
+}
+
+.active-container {
+  /* box-shadow: inset 0px 0px 0px 2px #69cf96; */
+}
+
+.active-thumb {
+  background-color: #e05044;
+  /* cursor: grabbing !important; */
+  cursor: ew-resize;
+}

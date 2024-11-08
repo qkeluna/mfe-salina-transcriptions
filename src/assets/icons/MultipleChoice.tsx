@@ -8,8 +8,8 @@ const MultipleChoice = ({ className }: { className?: string }) => {
       viewBox="0 0 16 16"
       fill="none"
     >
-      <circle cx="8" cy="8" r="7.5" fill="white" stroke="#E2E8F0" />
-      <circle cx="8" cy="8" r="4" fill="black" />
+      <circle cx="8" cy="8" r="7.5" fill="white" stroke="currentColor" />
+      <circle cx="8" cy="8" r="4" fill="currentColor" />
     </svg>
   );
 };

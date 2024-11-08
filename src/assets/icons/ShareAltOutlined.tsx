@@ -1,11 +1,11 @@
-import { IconProps } from "@/lib/types/IconProps";
+import { IconProps } from '@/lib/typings/IconProps';
 
-const ShareAltOutlined = ({ height, width, color, className }: IconProps) => {
+const ShareAltOutlined = ({ height, width, className }: IconProps) => {
   return (
     <svg
       className={className}
-      stroke={color}
-      fill={color}
+      stroke="currentColor"
+      fill="currentColor"
       strokeWidth="0"
       viewBox="0 0 1024 1024"
       height={height}
