@@ -549,6 +549,8 @@ const useTranslate = () => {
         language.value,
       );
 
+      console.log({ persistedTranslation });
+
       // console.log(
       //   persistedTranslation,
       //   processId || '',

@@ -11,7 +11,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTranscript';
 import { useShareTranscribe } from '@/dataServices/salina/share';
@@ -52,14 +51,14 @@ import SpeechToText from '@/assets/icons/SpeechToText';
 import Video2NoBG from '@/assets/icons/Video2NoBG';
 import { ModeToggle } from '@/components/ui/mode-toggle';
 import { useChapterData } from '@/hooks/useChapterData';
+import { useJoyride } from '@/providers/JoyrideProvider';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useEffect, useRef } from 'react';
-import { useJoyride } from '@/providers/JoyrideProvider';
-import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-import SalinaTranscribeButton from './SalinaTranscribeButton';
+import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
 
 const VideoTranscriptionHeader = () => {
@@ -71,8 +70,6 @@ const VideoTranscriptionHeader = () => {
     setShowTranscriptWithCC,
     showNotes,
     setShowNotes,
-    videoDetails,
-    isHighlightedText,
     setIsHighlightedText,
     processStatus,
     setShowShareModal,
@@ -84,8 +81,6 @@ const VideoTranscriptionHeader = () => {
     'setShowTranscriptWithCC',
     'showNotes',
     'setShowNotes',
-    'videoDetails',
-    'isHighlightedText',
     'setIsHighlightedText',
     'processStatus',
     'setShowShareModal',
@@ -503,7 +498,7 @@ const VideoTranscriptionHeader = () => {
       </div>
 
       <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
-        <div className="flex items-center justify-center gap-2 bg-red-500/0">
+        {/* <div className="flex items-center justify-center gap-2 bg-red-500/0">
           <HoverCard openDelay={1} closeDelay={1}>
             <HoverCardTrigger className="flex">
               <Switch
@@ -522,8 +517,9 @@ const VideoTranscriptionHeader = () => {
           </HoverCard>
 
           <p className="font-semibold text-[14px]">Highlight</p>
-        </div>
-        <SalinaTranscribeButton />
+        </div> */}
+
+        <HighlightSelection />
 
         <div className="flex items-center justify-center">
           <HoverCard openDelay={1} closeDelay={1}>

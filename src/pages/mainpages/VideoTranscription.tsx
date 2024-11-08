@@ -989,7 +989,7 @@ const VideoTranscription = () => {
   useEffect(() => {
     if (status === 'complete' && !fileId && !transcodedData.bebot_file_id) {
       createFileIdAndRoomId({
-        fileName: transcodedData.file_name,
+        fileName: transcodedData.file_name || 'onboarding-video',
         processId: id!,
         fileType: (transcodedData.video_base64 as Blob)?.type || 'video/mp4',
         progressBar: '100%',
@@ -1555,7 +1555,9 @@ const VideoTranscription = () => {
           {showTranscriptWithCC && makewithairoute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
               <div className="w-full h-full">
-                <TranscriptWithCC />
+                <TranscriptWithCC
+                  setParsedCloseCaption={setParsedCloseCaption}
+                />
               </div>
             </ResizablePanel>
           )}

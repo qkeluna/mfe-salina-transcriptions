@@ -40,6 +40,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 // import useActiveSegment from '@/hooks/useActiveSegment';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
@@ -99,12 +100,12 @@ const VideoCaption = ({
     cpm: 0,
     cpl: 0,
   });
-  const { setIsVideoPlaying, videoJSPlayerRef } = videoPlayerStore([
-    'setIsVideoPlaying',
-    'videoPlayer',
-    'videoJSPlayerRef',
-    // 'videoCurrentTime',
-  ]);
+  const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
+    videoPlayerStore([
+      'setIsVideoPlaying',
+      'videoJSPlayerRef',
+      'videoCurrentTime',
+    ]);
   const { jumpTime } = useMoveTime();
 
   const { transcription, setTranscription } = useVideoStore([
@@ -112,9 +113,9 @@ const VideoCaption = ({
     'setTranscription',
   ]);
   // const { handleMoveTime } = useMoveTime();
-  const { isHighlightedText, closeCaptionDetails } = transcribeStore([
-    'isHighlightedText',
+  const { closeCaptionDetails, selectedHighlightOption } = transcribeStore([
     'closeCaptionDetails',
+    'selectedHighlightOption',
   ]);
 
   const {
@@ -148,7 +149,7 @@ const VideoCaption = ({
 
   // const { getVideoDetails, getTranscript } = useVideo();
   const { updateTranscript } = syncTranscript();
-  // const { getActiveWordSegment } = useActiveKeyWord();
+  const { getActiveWordSegment } = useActiveKeyWord();
 
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
 
@@ -156,28 +157,11 @@ const VideoCaption = ({
     ...captionDetails,
   };
 
-  // const moveCurrentTime = (timestamp: string) => {
-  //   const time = timestampToSeconds(timestamp) + 0.01;
-  //   let fixedTime = Number(time.toFixed(2));
-
-  //   if (fixedTime < 1) {
-  //     fixedTime = 1;
-  //   }
-
-  //   // handleMoveTime({ time: fixedTime });
-  // };
-
-  // const active: any = useActiveSegment({ timestamp_start, timestamp_end });
-
-  // console.log(active);
-
-  // const activeWordKey = useMemo(() => {
-  //   const item = wordsArray?.find((word) =>
-  //     isInBetweenCurrent(word.timestamp_start, word.timestamp_end, 0),
-  //   );
-
-  //   return item;
-  // }, []);
+  const activeWordKey = getActiveWordSegment({
+    isPrev: true,
+    time: videoCurrentTime,
+    wordSegments: wordsArray!,
+  });
 
   const handleEditMode = () => {
     setIsVideoPlaying(false);
@@ -322,7 +306,6 @@ const VideoCaption = ({
     // e.preventDefault();
     // if (e.currentTarget.innerText.trim() === '') return;
     resetReactVirtualized();
-    console.log('resetReactVirtualized');
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
@@ -337,8 +320,6 @@ const VideoCaption = ({
 
       return;
     }
-
-
 
     const startTimeInSec = timestampToSeconds(timestamp_start);
     const endTimeInSec = timestampToSeconds(timestamp_end);
@@ -380,18 +361,17 @@ const VideoCaption = ({
   };
 
   const getGroupTranscription = useMemo(() => {
-    // const start = timestampToSeconds(timestamp_start);
-    // const end = timestampToSeconds(timestamp_end);
-
-    // const wordsWithinTimestamp = getWordsArray?.filter(
-    //   (word) =>
-    //     timestampToSeconds(word.timestamp_start) >= start &&
-    //     timestampToSeconds(word.timestamp_end) <= end,
-    // );
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData) => {
         return (
-          <span className={cn('break-words min-w-0')}>
+          <span
+            className={cn(
+              'break-words min-w-0 pb-1',
+              activeWordKey?.word_segment_idx! >= textData.word_segment_idx &&
+                selectedHighlightOption === 'option3' &&
+                'text-white bg-[#E05044]',
+            )}
+          >
             <span className=""> </span>
             <span
               key={`text-${textData.word_segment_idx}`}
@@ -421,7 +401,13 @@ const VideoCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [timestamp_start, timestamp_end, wordsArray]);
+  }, [
+    timestamp_start,
+    timestamp_end,
+    wordsArray,
+    activeWordKey,
+    selectedHighlightOption,
+  ]);
 
   useEffect(() => {
     if (isEditing) {
@@ -467,7 +453,8 @@ const VideoCaption = ({
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] h-full py-0 cursor-pointer bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
               active &&
-                !isHighlightedText &&
+                (selectedHighlightOption === 'off' ||
+                  !selectedHighlightOption) &&
                 // !== translated
                 'font-semibold',
               isEditing && 'outline-none cursor-text',
@@ -492,7 +479,9 @@ const VideoCaption = ({
             // dangerouslySetInnerHTML={{ __html: editedText }}
           >
             {!isEditing ? (
-              active && isHighlightedText ? (
+              active &&
+              (!selectedHighlightOption ||
+                selectedHighlightOption !== 'off') ? (
                 <VideoHighlightedCaption
                   timestamp_start_init={timestamp_start}
                   timestamp_end_init={timestamp_end}

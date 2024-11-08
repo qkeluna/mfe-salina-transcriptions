@@ -22,6 +22,7 @@ const errorRoutesWithoutToast = ({
 }) => {
   return (
     (status === 403 && errorMessage === 'User not registered') ||
+    status === 500 ||
     (status === 404 &&
       (url.includes(SALINA.TRANSCRIBE.TRANSLATE.GET) ||
         url.includes(BEBOT.CHATROOM.ROOMS) ||
@@ -148,6 +149,8 @@ Try:
 
         const { status } = error.response;
         const { url } = error.response.config;
+
+        console.log({ error });
 
         if (
           errorRoutesWithoutToast({
