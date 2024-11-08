@@ -11,11 +11,16 @@ import {
   TRANSCRIPT_YT,
 } from '../constants';
 import { modalLang } from '../lang/modalLang';
-import { MenuItem } from '../lang/myFIlesLang';
 import { IChapterInter } from '../typings/IChapterInter';
 import { CloseCaptionCounter } from '../typings/IProcessedVid';
 import { ITranscribeSchema } from '../typings/ISalina';
 import { convertMimeToExtension } from './convertFileString';
+
+type MenuItem = {
+  label: string;
+  value: string;
+  for: string;
+};
 
 /* eslint-disable no-case-declarations */
 export const isObjectTrue = (object: Object) => {

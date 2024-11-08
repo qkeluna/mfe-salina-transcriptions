@@ -5,7 +5,6 @@
 /* eslint-disable consistent-return */
 import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
 import ErrorPage from '@/components/customs/errors/ErrorPage';
-import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
 import TranscriptChatParent from '@/components/customs/Transcript/TranscriptChatParent';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
@@ -1562,7 +1561,11 @@ const VideoTranscription = () => {
           )}
           {showPdfViewer && makewithairoute && !showMakeWithAiContent && (
             <ResizablePanel defaultSize={28} minSize={30} maxSize={32}>
-              <PdfViewer width="w-full" />
+              {/* TODO: Connect to PdfViewer endpoint */}
+              {/* <PdfViewer width="w-full" /> */}
+              <div className="bg-blue-500 text-white w-full h-screen text-center flex items-center justify-center">
+                Connect to PdfViewer endpoint
+              </div>
             </ResizablePanel>
           )}
         </ResizablePanelGroup>
