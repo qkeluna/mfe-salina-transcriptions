@@ -14,8 +14,8 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import DropdownSort from '../Agents/DropdownSort/DropdownSort';
-import Searchbar from '../MyFiles/Searchbar';
+import DropdownSort from '../CustomElements/DropdownSort';
+import Searchbar from '../CustomElements/Searchbar';
 import { Flex } from '../Wrappers';
 
 const TranscriptNotes = () => {
