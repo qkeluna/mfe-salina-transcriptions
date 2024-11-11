@@ -1,4 +1,3 @@
-import { AgentResponseType } from './typings/IAgentLearn';
 import { ILearnLayouts } from './typings/ILearnLayout';
 
 /* eslint-disable no-useless-escape */
@@ -192,12 +191,6 @@ export const shareInitialValues = {
   shareModalOpen: false,
   isShareMode: false,
   shareLink: '',
-};
-
-export const agentResponseInitalValue: AgentResponseType = {
-  chatJoinedTextResponse: '.', // for now
-  isTyping: false,
-  isDone: true,
 };
 
 const personaInitialValues = {

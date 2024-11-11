@@ -5,7 +5,6 @@
 /* eslint-disable consistent-return */
 import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
 import ErrorPage from '@/components/customs/errors/ErrorPage';
-import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
 import TranscriptChatParent from '@/components/customs/Transcript/TranscriptChatParent';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
@@ -990,7 +989,7 @@ const VideoTranscription = () => {
   useEffect(() => {
     if (status === 'complete' && !fileId && !transcodedData.bebot_file_id) {
       createFileIdAndRoomId({
-        fileName: transcodedData.file_name,
+        fileName: transcodedData.file_name || 'onboarding-video',
         processId: id!,
         fileType: (transcodedData.video_base64 as Blob)?.type || 'video/mp4',
         progressBar: '100%',
@@ -1556,13 +1555,19 @@ const VideoTranscription = () => {
           {showTranscriptWithCC && makewithairoute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
               <div className="w-full h-full">
-                <TranscriptWithCC />
+                <TranscriptWithCC
+                  setParsedCloseCaption={setParsedCloseCaption}
+                />
               </div>
             </ResizablePanel>
           )}
           {showPdfViewer && makewithairoute && !showMakeWithAiContent && (
             <ResizablePanel defaultSize={28} minSize={30} maxSize={32}>
-              <PdfViewer width="w-full" />
+              {/* TODO: Connect to PdfViewer endpoint */}
+              {/* <PdfViewer width="w-full" /> */}
+              <div className="bg-blue-500 text-white w-full h-screen text-center flex items-center justify-center">
+                Connect to PdfViewer endpoint
+              </div>
             </ResizablePanel>
           )}
         </ResizablePanelGroup>

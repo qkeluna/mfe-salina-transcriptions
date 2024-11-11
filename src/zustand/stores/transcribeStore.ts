@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 /* eslint-disable no-restricted-syntax */
 import {
   ITranscribeSchema,
@@ -6,6 +7,7 @@ import {
 // import { create } from 'zustand';
 
 import { SetState, create } from 'zustand';
+import { HighlightOptionValue } from '@/components/customs/Transcription/HighlightSelection';
 import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
@@ -112,6 +114,9 @@ interface TranscribeState {
   setActiveNoteId: (value: string) => void;
   editInfo: EditInfo;
   setEditInfo: (value: EditInfo) => void;
+
+  selectedHighlightOption: HighlightOptionValue;
+  setSelectedHighlightOption: (value: HighlightOptionValue) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -205,6 +210,10 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
     cpl: 0,
   },
   setEditInfo: (value: EditInfo) => set({ editInfo: value }),
+
+  selectedHighlightOption: '' as HighlightOptionValue,
+  setSelectedHighlightOption: (value: HighlightOptionValue) =>
+    set({ selectedHighlightOption: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

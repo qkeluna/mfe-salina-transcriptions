@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable react/no-unknown-property */
@@ -39,6 +40,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -100,18 +102,11 @@ const TranscriptList = ({
   const context: any = useContext(TranscriptContext);
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
   // const listRef = React.createRef<List>();
+  const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const prevWidth = useRef<number>(0);
-
-  // const cache = useRef(
-  //   new CellMeasurerCache({
-  //     fixedWidth: true,
-  //     defaultHeight: 300, // Default height for rows
-  //   }),
-  // );
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -159,18 +154,12 @@ const TranscriptList = ({
   };
 
   useEffect(() => {
-    if (active) {
-      const element = document.getElementById(active);
-
-      // console.log(element, active);
-
-      if (element && listRef.current !== null) {
-        scrollToItem(element.id);
-      }
+    if (isFirstRenderState) {
+      setTimeout(() => {
+        setIsFirstRenderState(false);
+      }, 10);
     }
-  }, [active, listRef.current]);
 
-  useEffect(() => {
     const handleResize = () => {
       resetReactVirtualized();
     };
@@ -203,13 +192,27 @@ const TranscriptList = ({
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [isFirstRenderState]);
+
+  useEffect(() => {
+    if (active) {
+      const element = document.getElementById(active);
+
+      // console.log(element, active);
+
+      if (element && listRef.current !== null) {
+        scrollToItem(element.id);
+      }
+    }
+  }, [active, listRef.current]);
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = transcript[index];
     const translatedItem = showTranslatedData.find(
       (everyItem: any) => everyItem.segment_idx === item.segment_idx,
     );
+
+    // const isActive = item.timestamp_start === active;
 
     return (
       <CellMeasurer
@@ -268,6 +271,10 @@ const TranscriptList = ({
   };
 
   // ... existing code ...
+
+  if (isFirstRenderState) {
+    return null;
+  }
 
   return (
     <AutoSizer disableHeight>
@@ -470,7 +477,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     return item?.timestamp_start;
   }, [videoCurrentTime]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (active) {
       const element = document.getElementById(active);
 
@@ -611,68 +618,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     },
     [cachedTranscriptions, currentTranscriptPage],
   );
-
-  // const memoizedTranscriptDetails = useMemo(() => {
-  //   return transcriptDetails.length === 0 && status === 'complete' ? (
-  //     <div className="w-full h-full flex items-center justify-center">
-  //       <div className="text-2xl font-bold text-text-paragraph invisible">
-  //         No Transcript Found
-  //       </div>
-  //     </div>
-  //   ) : (
-  //     transcriptDetails.map((item: any) => {
-  //       const translatedItem = showTranslatedData.find(
-  //         (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-  //       );
-
-  //       return (
-  //         <div
-  //           key={`transcript-key-${item.segment_idx}${item.timestamp_text}`}
-  //           id={item.timestamp_start}
-  //           className={cn(
-  //             'bg-red-500/0 grid',
-  //             translationTargetLanguage.label &&
-  //               !hideTranslatedData &&
-  //               !makewithairoute &&
-  //               !isInChapter &&
-  //               'grid-cols-2',
-  //           )}
-  //         >
-  //           {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
-  //             <VideoSingleTranscriptContainer
-  //               data={item}
-  //               active={active}
-  //               // setTranscription={outletContext?.setTranscription}
-  //               // transcription={outletContext?.transcription}
-  //             />
-  //           )}
-
-  //           {!translatedItem && !hideTranslatedData && (
-  //             <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
-  //               <LearnComponentSkeleton
-  //                 skeletonNumber={7}
-  //                 parentClassName="p-0 flex flex-col gap-4"
-  //                 skeletonClassName="mt-0 w-full"
-  //               />
-  //             </div>
-  //           )}
-
-  //           {translatedItem &&
-  //             translationTargetLanguage.label &&
-  //             !hideTranslatedData && (
-  //               <VideoSingleTranslatedTranscript data={translatedItem} />
-  //             )}
-  //         </div>
-  //       );
-  //     })
-  //   );
-  // }, [
-  //   transcriptDetails,
-  //   status,
-  //   hideTranslatedData,
-  //   showTranslatedData,
-  //   active,
-  // ]);
 
   useEffect(() => {
     getInitialTranscriptProcess(1);

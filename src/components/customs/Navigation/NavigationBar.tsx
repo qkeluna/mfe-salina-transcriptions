@@ -34,7 +34,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { PlusIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import ChatIconSection from '../Learn/ChatIconSection';
+import ChatIconSection from './ChatIconSection';
 import ListItem from '../ListItem/ListItem';
 
 type Props = {

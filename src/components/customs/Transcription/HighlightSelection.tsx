@@ -1,0 +1,61 @@
+/* eslint-disable import/no-cycle */
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+
+const highlightOptions = [
+  {
+    value: 'off',
+    name: 'Off',
+  },
+  {
+    value: 'option1',
+    name: 'Highlight 1',
+  },
+  {
+    value: 'option2',
+    name: 'Highlight 2',
+  },
+  {
+    value: 'option3',
+    name: 'Highlight 3',
+  },
+] as const;
+
+export type HighlightOptionValue = (typeof highlightOptions)[number]['value'];
+
+const HighlightSelection = () => {
+  const { selectedHighlightOption, setSelectedHighlightOption } =
+    transcribeStore(['selectedHighlightOption', 'setSelectedHighlightOption']);
+
+  return (
+    <Select
+      value={selectedHighlightOption}
+      onValueChange={setSelectedHighlightOption}
+    >
+      <SelectTrigger className="w-[125px]">
+        <SelectValue placeholder="Highlight" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {highlightOptions.map((option) => (
+            <SelectItem
+              className="cursor-pointer capitalize"
+              value={option.value}
+            >
+              {option.name}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+};
+
+export default HighlightSelection;

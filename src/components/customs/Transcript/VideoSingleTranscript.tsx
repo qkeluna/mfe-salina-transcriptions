@@ -36,6 +36,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
   data: {
@@ -90,9 +91,9 @@ const VideoSingleTranscript = ({
       'videoJSPlayerRef',
     ]);
   const { numberpagescached } = useVideoStore(['numberpagescached']);
-  const { isHighlightedText, transcriptDetails } = transcribeStore([
-    'isHighlightedText',
+  const { transcriptDetails, selectedHighlightOption } = transcribeStore([
     'transcriptDetails',
+    'selectedHighlightOption',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { setTranscription } = useVideoStore(['setTranscription']);
@@ -113,51 +114,13 @@ const VideoSingleTranscript = ({
     return wordsArray;
   }, [segments]);
 
-  // const activeWordKey = useMemo(() => {
-  //   const item = getWordsArray?.find((word) =>
-  //     isInBetweenCurrent(
-  //       word?.timestamp_start,
-  //       word?.timestamp_end,
-  //       videoCurrentTime,
-  //     ),
-  //   );
-
-  //   return item;
-  // }, [videoCurrentTime]);
-
   const activeWordKey = useMemo(() => {
     return getActiveWordSegment({
       time: videoCurrentTime,
       wordSegments: getWordsArray!,
-      isPrev: false,
+      isPrev: true,
     });
   }, [videoCurrentTime]);
-
-  // const activeWordKey = useMemo(() => {
-  //   return getActiveWordSegment({
-  //     time: videoPlayer.videoCurrentTime,
-  //     wordSegments: getWordsArray,
-  //   });
-  // }, [videoPlayer.videoCurrentTime]);
-
-  // const timestampToSeconds = (timestamp: string | undefined): number => {
-  //   // Regular expression to validate the timestamp format
-  //   const validatedTimestamp = /^\d{2}:\d{2}:\d{2}\.\d{3}$/;
-
-  //   // If the timestamp is invalid or undefined, return 0
-  //   if (!timestamp || !validatedTimestamp.test(timestamp)) return 0;
-
-  //   // Split the timestamp into its components and convert them to numbers
-  //   const [hours, minutes, seconds, milliseconds] = timestamp
-  //     .split(/[:.]/)
-  //     .map(Number);
-
-  //   // Calculate the total seconds
-  //   const totalSeconds =
-  //     hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
-
-  //   return totalSeconds;
-  // };
 
   const getGroupTranscription = useMemo(() => {
     const start = timestampToSeconds(timestamp_start);
@@ -181,29 +144,16 @@ const VideoSingleTranscript = ({
         // });
 
         return (
-          // <span
-          //   // eslint-disable-next-line react/no-array-index-key
-          //   key={textData.timestamp_start + textData.timestamp_end}
-          //   id={`text-id-${activeWordKey?.timestamp_start}`}
-          //   className={cn(
-          //     'rounded-[4px]',
-          //     activeWordKey?.timestamp_start === textData?.timestamp_start &&
-          //       activeWordKey?.timestamp_text === textData?.timestamp_text &&
-          //       'text-white bg-[#E05044]',
-          //   )}
-          // >
-          //   {textData?.timestamp_text}{' '}
-          // </span>
           <span
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
-              '',
-              'rounded-[2px] px-[1px] break-words min-w-0',
+              ' px-[1px] break-words min-w-0',
 
-              // activeWordKey?.timestamp_start! >= textData.timestamp_start &&
-              //   timestampToSeconds(textData.timestamp_start) >= start &&
-              //   timestampToSeconds(textData.timestamp_end) <= end &&
-              //   'text-white bg-[#E05044]',
+              selectedHighlightOption === 'option3' &&
+                activeWordKey?.timestamp_start! >= textData.timestamp_start &&
+                timestampToSeconds(textData.timestamp_start) >= start &&
+                timestampToSeconds(textData.timestamp_end) <= end &&
+                'text-white bg-[#E05044]',
             )}
           >
             <span className=""> </span>
@@ -213,12 +163,12 @@ const VideoSingleTranscript = ({
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
                 'rounded-[4px] px-[1px] cursor-pointer relative',
-                isHighlightedText &&
-                  activeWordKey?.timestamp_start === textData.timestamp_start &&
-                  timestampToSeconds(textData.timestamp_start) >= start &&
-                  timestampToSeconds(textData.timestamp_end) <= end &&
-                  'text-white bg-[#E05044]',
-                isSaving && 'opacity-[0.5]',
+                // selectedHighlightOption === 'option1' &&
+                //   activeWordKey?.timestamp_start === textData.timestamp_start &&
+                //   timestampToSeconds(textData.timestamp_start) >= start &&
+                //   timestampToSeconds(textData.timestamp_end) <= end &&
+                //   'text-white bg-[#E05044]',
+                // isSaving && 'opacity-[0.5]',
 
                 // isHighlightedText &&
                 //   activeWordKey?.timestamp_start ===
@@ -242,7 +192,14 @@ const VideoSingleTranscript = ({
         );
       });
     }
-  }, [timestamp_start, timestamp_end, getWordsArray, activeWordKey, isSaving]);
+  }, [
+    timestamp_start,
+    timestamp_end,
+    getWordsArray,
+    activeWordKey,
+    isSaving,
+    selectedHighlightOption,
+  ]);
 
   const handleEditMode = useCallback(() => {
     setIsVideoPlaying(false);
@@ -508,6 +465,51 @@ const VideoSingleTranscript = ({
   //   // }
   // }, [activeWordKey]);
 
+  const renderTranscript = () => {
+    if (isEditing) {
+      return (
+        <>
+          <ContentEditable
+            id="editable-transcript"
+            innerRef={editableRef}
+            className={cn(
+              'outline-none min-h-[2rem]',
+              isSaving && 'opacity-50 pointer-events-none cursor-default',
+            )}
+            html={editInfo}
+            onChange={handleOnInputChange}
+            onKeyDown={handleEditMode}
+          />
+          {isSaving && (
+            <AnimatedLoader
+              className="!me-0 flex-shrink-0 ml-auto absolute right-0"
+              color="black"
+              height="20px"
+              width="20px"
+            />
+          )}
+        </>
+      );
+    }
+
+    if (active === timestamp_start) {
+      return (
+        <VideoHighlightedTranscript
+          getWordsArray={getWordsArray}
+          timestamp_end={timestamp_end}
+          timestamp_start={timestamp_start}
+          isSaving={isSaving}
+        />
+      );
+    }
+
+    return (
+      <div className="w-full flex flex-row flex-wrap">
+        {getGroupTranscription}
+      </div>
+    );
+  };
+
   useEffect(() => {
     if (isEditing) {
       const editableElement = document.querySelector(
@@ -548,7 +550,8 @@ const VideoSingleTranscript = ({
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph min-w-0',
               active === timestamp_start &&
-                !isHighlightedText &&
+                (!selectedHighlightOption ||
+                  selectedHighlightOption === 'off') &&
                 'font-semibold',
             )}
             onClick={() => {
@@ -564,7 +567,7 @@ const VideoSingleTranscript = ({
             onKeyDown={handleKeyEvent}
             // style={{ wordSpacing: '-2rem' }}
           >
-            {!isEditing ? (
+            {/* {!isEditing ? (
               <div className="w-full flex flex-row flex-wrap">
                 {getGroupTranscription}
               </div>
@@ -590,8 +593,8 @@ const VideoSingleTranscript = ({
                   />
                 )}
               </>
-            )}
-
+            )} */}
+            {renderTranscript()}
             {/* {active === timestamp_start && (
                 <motion.span
                   ref={animationRef}
