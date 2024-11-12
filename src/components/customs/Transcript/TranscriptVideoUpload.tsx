@@ -1,13 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-named-as-default */
-// import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useRef } from 'react';
 import screenfull from 'screenfull';
-// import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { EXTENSION_NAME_REGEX, TRANSCRIPT_YT } from '@/lib/constants';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import Heading from '../Typography/Heading';
@@ -37,7 +34,6 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
     'transcodedData',
     'refetch',
   ]);
-  // const { showTimeline } = useTimelineStore();
 
   const toggleFullscreen = () => {
     if (videoContainerRef.current) {
@@ -99,7 +95,6 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
                 isFullscreen && 'bg-black/50',
               )}
             >
-              {/* conrtolls */}
               <VideoUploadController toggleFullScreen={toggleFullscreen} />
             </div>
           </div>
@@ -108,11 +103,9 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
         <div
           className={cn(
             'p-5 pt-3 pb-3 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
-            // showTimeline && 'h-[calc(100vh-35rem)]',
           )}
         >
           <div>
-            {/* Title */}
             <Heading
               title={transcriptName}
               level={6}

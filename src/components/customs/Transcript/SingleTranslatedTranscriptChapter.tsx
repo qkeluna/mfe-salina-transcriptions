@@ -104,11 +104,6 @@ const SingleTranslatedTranscriptChapter = ({
     playerRef.current?.seekTo(fixedTime);
     setVideoCurrentTime(fixedTime);
     setIsVideoPlaying(isVideoPlaying);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   // videoCurrentTime: fixedTime,
-    //   videoIsPlaying: videoPlayer.videoIsPlaying,
-    // });
   };
 
   return (

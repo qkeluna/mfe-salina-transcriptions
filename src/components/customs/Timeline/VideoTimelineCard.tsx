@@ -3,19 +3,14 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
 import useMoveTime from '@/hooks/useMoveTime';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import '@/styles/TimelineCardStyles.css';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   IProgressiveTranscription,
   useVideoStore,
@@ -26,7 +21,6 @@ import { useSearchParams } from 'react-router-dom';
 interface Props {
   index: number;
   zoomSize: number;
-  // tooltip: (cardWidth: number, timestamp_text: string) => string | false;
   transcript: ITranscriptTimestamps;
   endTime: string;
   onChange: (duration: number) => void;
@@ -36,7 +30,6 @@ interface Props {
 }
 export const VideoTimelineCard = memo(
   ({
-    // tooltip,
     zoomSize,
     index,
     transcript,
@@ -63,12 +56,6 @@ export const VideoTimelineCard = memo(
     const [, setIsDragging] = useState(false);
     const { jumpTime } = useMoveTime();
 
-    // const { transcription } = useVideoStore(['transcription']);
-    // const { updateTranscribeTimestamp } = useUpdateTimestamp();
-    // const { videoPlayer, setVideoPlayer } = videoPlayerStore([
-    //   'videoPlayer',
-    //   'setVideoPlayer',
-    // ]);
     const {
       closeCaptionDetails,
       updatedTranscribeTimestamp,
@@ -119,9 +106,6 @@ export const VideoTimelineCard = memo(
         transcription,
       ],
     );
-
-    // console.log(cardWidth);
-    // const tooltipValue = tooltip(cardWidth, transcript.timestamp_text!);
 
     const [cardParagraphWidth, setCardParagraphWidth] = useState(
       cardWidth - 35,

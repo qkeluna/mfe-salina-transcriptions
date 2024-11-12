@@ -15,6 +15,4 @@ const TimelineIndicator = () => {
   );
 };
 
-// ml - 2;
-// ml-[12.4px]
 export default TimelineIndicator;

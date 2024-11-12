@@ -8,7 +8,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { ArrowLeftTriangle, Close } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import {
   ITranscribedSentence,
   ITranscriptTimestamps,
@@ -33,8 +33,6 @@ import {
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { AiOutlineCopy } from 'react-icons/ai';
-// import React from 'react';
 import Reload from '@/assets/icons/Reload';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -256,11 +254,6 @@ const SingleSentence = (props: Props) => {
     const translatedReplacePhraseStartIndex =
       translated_replace_phrase_start_index;
     const translatedReplacePhraseEndIndex = translated_replace_phrase_end_index;
-    // console.log({
-    //   translatedFosEndIndex,
-    //   translatedFosStartIndex,
-    //   fosTextLenth,
-    // });
 
     if (translatedReplacePhraseStartIndex === -1) {
       return;
@@ -274,13 +267,6 @@ const SingleSentence = (props: Props) => {
       const segmentStartIndex = charCount;
       const segmentEndIndex = charCount + segment.timestamp_text.length;
       charCount = segmentEndIndex + 1;
-
-      // console.log({
-      //   segmentStartIndex,
-      //   translatedFosStartIndex,
-      //   segmentEndIndex,
-      //   fosTestLength: fosTextLenth,
-      // });
 
       // Check if the start of the fos text falls within the current segment
       const fosStartsInSegment =
@@ -307,55 +293,32 @@ const SingleSentence = (props: Props) => {
 
           relativeIndexSegment = relativeStartIndex;
         }
-
-        // if (fosEndsInSegment) {
-        // }
       }
     }
-    // console.log('Coverage Segment: ', coverageSegment);
-
-    // console.log({ relativeIndexSegment });
 
     const combinedTextOfCoverageSegments = coverageSegment
       .map((coverSegment) => coverSegment.timestamp_text.trim())
       .join(' ');
 
-    // console.log({
-    //   combinedTextOfCoverageSegments,
-    // });
     const firstPart = combinedTextOfCoverageSegments.slice(
       0,
       relativeIndexSegment,
     );
 
-    // console.log({
-    //   firstPartLeng: firstPart.length,
-    //   fosTextLength: fosText?.length,
-    // });
-
     const lastPart = combinedTextOfCoverageSegments.slice(
       translatedReplacePhraseEndIndex,
     );
-    // console.log({
-    //   firstPart,
-    //   suggested_correction,
-    //   lastPart,
-    // });
-    // console.log(`${firstPart}${suggested_correction}${lastPart}`);
     const text = `${firstPart} ${suggested_correction!} ${lastPart}`.split(' ');
 
-    // console.log(text);
     const wordsPerObject = Math.ceil(text.length / coverageSegment.length);
     const chunks: string[] = [];
     for (let i = 0; i < text.length; i += wordsPerObject) {
       chunks.push(text.slice(i, i + wordsPerObject).join(' '));
     }
-    // console.log({ chunks });
     const apply = coverageSegment.map((segment, idx) => ({
       ...segment,
       timestamp_text: chunks[idx],
     }));
-    // console.log(coverageSegment);
 
     try {
       const promises = apply.map((updatedSegment) => {
@@ -368,19 +331,8 @@ const SingleSentence = (props: Props) => {
         });
       });
 
-      // for (const updatedSegment of apply) {
-      //   await updateTranslatedSegment({
-      //     process_id: processIdFromParams!,
-      //     segment_id: updatedSegment._id,
-      //     segment_text: updatedSegment.timestamp_text.trim(),
-      //     language_code: translationLanguageFromParams!,
-      //     translated_by: translationServiceFromParams!,
-      //   });
-      // }
-
       // Wait for all update promises to resolve
       await Promise.all(promises);
-      // console.log('All updates completed successfully.');
       // After all updates are done, you can call another API or perform other actions
 
       const partBeforeTheSuggestedCorrection = wholeSentence.slice(
@@ -416,30 +368,11 @@ const SingleSentence = (props: Props) => {
 
   const moveCurrentTime = (timestamp: string) => {
     const time = timestampToSeconds(timestamp) + 0.01;
-
     jumpTime({ time, pauseVideo: true });
-    // let fixedTime = Number(time.toFixed(2));
-
-    // if (fixedTime < 1) {
-    //   fixedTime = 1;
-    // }
-
-    // playerRef.current?.seekTo(fixedTime);
-    // setVideoCurrentTime(fixedTime);
-    // setIsVideoPlaying(isVideoPlaying);
-    // // setVideoPlayer({
-    // //   ...videoPlayer,
-    // //   // videoCurrentTime: fixedTime,
-    // //   videoIsPlaying: videoPlayer.videoIsPlaying,
-    // // });
   };
 
   const handleEditMode = () => {
     setIsVideoPlaying(false);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: false,
-    // });
   };
 
   const handleOnInputChange = (e: ContentEditableEvent) => {
@@ -475,28 +408,11 @@ const SingleSentence = (props: Props) => {
       },
     );
 
-    // console.log({
-    //   updatedSegmentsWords,
-    //   transcript: outletContext?.transcription,
-    //   closeCaptionDetails,
-    //   segments,
-    // });
-
-    // const segmentToUpdate = closeCaptionDetails.map((segment, index) => {
-    //   return {
-    //     ...segment,
-    //     timestamp_text: updatedSegments[index],
-    //   };
-    // });
-
     const segmentToUpdate = closeCaptionDetails?.filter(
       (cc: ITranscriptTimestamps) => {
         return segments.some((segment) => segment._id === cc._id);
       },
     );
-    // const filteredData = dataArray.filter((dataItem) => {
-    //   return olderdata.some((oldItem) => oldItem._id === dataItem._id);
-    // });
 
     const updatedSegments = updatedSegmentsWords.map(
       (item: string, index: number) => {
@@ -566,7 +482,6 @@ const SingleSentence = (props: Props) => {
           transcribe_timestamps: finalSegmentUpdate as any,
         })
           .then(async () => {
-            // setisSaving(false);
             if (setTranscription) {
               setTranscription(
                 updatedTranscript as IProgressiveTranscription[],
@@ -593,41 +508,6 @@ const SingleSentence = (props: Props) => {
           });
       }
     });
-
-    // const filteredData = dataArray.filter((dataItem) => {
-    //   return olderdata.some((oldItem) => oldItem._id === dataItem._id);
-    // });
-
-    // Update the segments
-    // segments.map((segment, index) => {
-    //   updateSegment({
-    //     process_id: processIdFromParams!,
-    //     segment_id: segment._id,
-    //     timestamp_start: segment.timestamp_start,
-    //     timestamp_end: segment.timestamp_end,
-    //     segment_text: updatedSegments[index],
-    //   });
-    // });
-
-    // update sentence
-    // await updateSentence({
-    //   process_id: processIdFromParams!,
-    //   timestamp_start,
-    //   sentence: editInfo,
-    // });
-
-    // get sentence
-    // await queryClient.invalidateQueries(['idiom_sentence']);
-
-    // if (refecthSentenceApi) {
-    //   await refecthSentenceApi();
-    // }
-
-    // reprocess translation
-    // updateTranslation({
-    //   process_id: processIdFromParams!,
-    //   language_code: translationLanguageFromParams!,
-    // });
   };
 
   const handleKeyEvent = async (
@@ -640,7 +520,6 @@ const SingleSentence = (props: Props) => {
   };
 
   const idiomDetection = useMemo(() => {
-    // render sentence if there is no idioms
     if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms)
       return [
         [
@@ -655,20 +534,6 @@ const SingleSentence = (props: Props) => {
             {sentence}
           </p>,
         ],
-        // segments.map((segment) => {
-        //   return (
-        //     <span
-        //       key={segment.timestamp_start}
-        //       className="cursor-pointer"
-        //       onClick={() => {
-        //         setIsEditing(true);
-        //         moveCurrentTime(segment.timestamp_start);
-        //       }}
-        //     >
-        //       {`${segment.timestamp_text} `}
-        //     </span>
-        //   );
-        // }),
       ];
 
     // render idioms if there is idioms in response
@@ -710,14 +575,10 @@ const SingleSentence = (props: Props) => {
         const idiomDetectedInSentence = editInfo.slice(startIndex, endIndex);
 
         const sentenceBeforeFos = editInfo.slice(lastIndex, startIndex);
-        // const sentenceAfterFos = sentence.slice(endIndex, -1);
-        // const translatedFosDetected =
-        //   translated_fos?.trim() === idiomDetectedInSentence.trim();
 
         parts.push(sentenceBeforeFos);
 
         if (detectedFigureOfSpeech) {
-          // if (idiomDetectedInSentence.trim() === detectedFigureOfSpeech.trim()) {
           parts.push(
             <ContextMenu
               modal={false}
@@ -730,8 +591,6 @@ const SingleSentence = (props: Props) => {
                       'data-[state=open]:bg-[#FBD0D0] bg-primary-100 cursor-pointer px-1 hover:bg-[#FBD0D0] text-black rounded-md',
                       isTranslated &&
                         'bg-salina-green-400 hover:bg-[#C0E9CF] data-[state=open]:bg-[#C0E9CF]',
-                      // status === 'applied' &&
-                      //   'bg-transparent hover:bg-transparent pointer-events-none',
                     )}
                   >
                     {detectedFigureOfSpeech}
@@ -806,7 +665,6 @@ const SingleSentence = (props: Props) => {
                 </ContextMenuContent>
 
                 <DropdownMenuContent
-                  // onPointerDownOutside={(e) => e.preventDefault()}
                   className={cn(
                     'bg-background-main shadow-lg rounded-md w-fit max-w-[30rem] p-0 ml-5 mb-5',
 
@@ -816,8 +674,6 @@ const SingleSentence = (props: Props) => {
                       translated_fos: translated_fos!,
                       suggested_correction: suggested_correction!,
                     }),
-
-                    // fos && fos.length >= 150 && 'max-w-[30rem]',
                   )}
                 >
                   <div className="">
@@ -827,7 +683,7 @@ const SingleSentence = (props: Props) => {
                           id="close-button-sentence"
                           className=""
                           variant="ghost"
-                          icon={<Close className={cn('w-4')} />}
+                          icon={<Icon.Close className={cn('w-4')} />}
                         />
                       </DropdownMenuItem>
                     </div>
@@ -974,7 +830,6 @@ const SingleSentence = (props: Props) => {
                                 />
 
                                 <Button
-                                  // disabled
                                   id="reload-button-sentence"
                                   variant="ghost"
                                   className="flex items-center justify-center w-5 h-5 p-0"
@@ -1012,7 +867,6 @@ const SingleSentence = (props: Props) => {
                                 />
                               </div>
                               <DropdownMenuItem
-                                // disabled
                                 id="apply-button-sentence"
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
                                 onClick={() =>
@@ -1064,8 +918,6 @@ const SingleSentence = (props: Props) => {
         onBlur={handleSubmit}
         onKeyDown={handleKeyEvent}
       >
-        {/* {renderEditableSencence({ partOfSentence })} */}
-
         <RenderEditableSentence
           partOfSentence={partOfSentence}
           isEditing={isEditing}
@@ -1141,13 +993,12 @@ const SingleSentence = (props: Props) => {
         <p className="tabular-nums">
           {(sentence_idx + 1).toString().padStart(3, '0')}
         </p>
-        <ArrowLeftTriangle className="flex-shrink-0 w-3" />
+        <Icon.ArrowLeftTriangle className="flex-shrink-0 w-3" />
       </div>
 
       <p
         className={cn(
           'flex-1 min-w-0 break-words',
-          // timestamp_start === sentenceActiveKey && 'font-bold',
           isActive && 'font-bold',
           selectedMenu !== 'figurative language' && 'flex',
         )}

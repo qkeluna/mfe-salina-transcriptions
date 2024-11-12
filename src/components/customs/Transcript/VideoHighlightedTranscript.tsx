@@ -183,7 +183,6 @@ const VideoHighlightedTranscript = ({
       wordsParentRef?.current?.childNodes[activeIndex!]?.childNodes[0];
 
     if (wordElement instanceof HTMLElement) {
-      // wordElement.classList.add('active-word');
       setMotionStyle({
         width: wordElement.offsetWidth + 2,
         left: wordElement.offsetLeft,
@@ -198,7 +197,6 @@ const VideoHighlightedTranscript = ({
       {renderWords}
       {selectedHighlightOption === 'option2' && (
         <motion.span
-          // ref={animationRef}
           animate={motionStyle}
           className={cn(
             'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',

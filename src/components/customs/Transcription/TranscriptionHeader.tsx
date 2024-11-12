@@ -2,8 +2,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
-import { ChatBubbleIcon, Share } from '@/assets/icons';
-import Download from '@/assets/icons/Download';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -18,7 +17,6 @@ import { useShareTranscribe } from '@/dataServices/salina/share';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 // import { Switch } from '@/components/ui/switch';
-import VideoToggle from '@/assets/icons/VideoToggle';
 import {
   HoverCard,
   HoverCardContent,
@@ -43,13 +41,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-
-// import MagicWand from '@/assets/icons/MagicWand';
-import Back from '@/assets/icons/Back';
-import MagicWand from '@/assets/icons/MagicWand';
-import Note from '@/assets/icons/Note';
-import SpeechToText from '@/assets/icons/SpeechToText';
-import Video2NoBG from '@/assets/icons/Video2NoBG';
 import { useEffect } from 'react';
 import { Flex } from '../Wrappers';
 import SalinaTranscribeButton from './SalinaTranscribeButton';
@@ -251,7 +242,7 @@ const TranscriptionHeader = () => {
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+          icon={<Icon.Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
           id="transcript-back-button"
           className=""
           size="sm"
@@ -322,7 +313,7 @@ const TranscriptionHeader = () => {
                 >
                   {link.path === 'makewithai' ? (
                     <span className="flex gap-1">
-                      <MagicWand className="w-4 h-4" />
+                      <Icon.MagicWand className="w-4 h-4" />
                       {link.label}
                     </span>
                   ) : (
@@ -352,7 +343,7 @@ const TranscriptionHeader = () => {
                     setShowPip(false);
                   }}
                 >
-                  <Video2NoBG
+                  <Icon.Video2NoBG
                     className={`w-5 h-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
@@ -373,7 +364,7 @@ const TranscriptionHeader = () => {
                     setShowChatroom(!showChatroom);
                   }}
                 >
-                  <ChatBubbleIcon
+                  <Icon.ChatBubbleIcon
                     className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
@@ -401,7 +392,7 @@ const TranscriptionHeader = () => {
                     );
                   }}
                 >
-                  <Note
+                  <Icon.Note
                     className={cn(
                       'w-5 h-5 text-black',
                       showNotes && 'text-[#E05044]',
@@ -425,7 +416,7 @@ const TranscriptionHeader = () => {
                     setShowTranscriptWithCC(!showTranscriptWithCC);
                   }}
                 >
-                  <SpeechToText
+                  <Icon.SpeechToText
                     className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
@@ -471,7 +462,7 @@ const TranscriptionHeader = () => {
                 id="transcription-share"
                 icon={
                   isLoading ? undefined : (
-                    <Share className="w-5 flex-shrink-0" />
+                    <Icon.Share className="w-5 flex-shrink-0" />
                   )
                 }
                 variant="ghost"
@@ -502,7 +493,7 @@ const TranscriptionHeader = () => {
                   <Button
                     id="transcription-salina-download-transcript"
                     disabled={!!processStatus?.statusInPercentage}
-                    icon={<Download className="w-5" />}
+                    icon={<Icon.Download className="w-5" />}
                     variant="ghost"
                     className="!text-[14px] "
                     childClass={cn(
@@ -611,7 +602,7 @@ const TranscriptionHeader = () => {
                   variant="ghost"
                   className="bg-red-500/0"
                   icon={
-                    <VideoToggle
+                    <Icon.VideoToggle
                       className={cn(
                         'w-[1.4rem] text-black ',
                         showVideo && 'rotate-180 scale-y-[-1] text-primary-500',

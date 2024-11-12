@@ -4,21 +4,14 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
 import useMoveTime from '@/hooks/useMoveTime';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  // IProgressiveTranscription,
-  IWordSegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -27,33 +20,21 @@ interface Props {
   transcript: ITranscriptTimestamps;
   zoomSize?: number;
   endTime: string;
-  // handleAddTimestamp: (newTimestamps: ITranscriptTimestamps) => void;
-  // excessTimestampWidth: number;
   indexBefore: number;
-  // isLoading?: boolean;
-  // onChange: (duration: number) => void;
-  // transcription?: IProgressiveTranscription[];
 }
 export const VideoTimelineAddCard = ({
   indexBefore,
   transcript,
-  zoomSize, // handleAddTimestamp,
-  // onChange,
+  zoomSize,
   endTime,
-  // transcription,
 }: Props) => {
-  // const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { jumpTime } = useMoveTime();
   const processId = searchParams.get('processId');
-  // const translationServiceFromParams = searchParams.get('translationService');
-  // const translationLanguageFromParams = searchParams.get('translationLanguage');
 
-  // const { setActiveTab } = transcribeStore();
   const { transcription } = useVideoStore(['transcription']);
-  // const { getVideoDetails } = useVideo();
   const { setIsVideoPlaying, isVideoPlaying } = videoPlayerStore([
     'setIsVideoPlaying',
     'isVideoPlaying',
@@ -62,13 +43,10 @@ export const VideoTimelineAddCard = ({
   const { user } = useAuthStore();
   const { timestamp_end, timestamp_start } = transcript;
 
-  // const { addSegment } = useUpdateTimestamp();
-  const {
-    closeCaptionDetails,
-    setCloseCaptionDetails,
-    // transcriptDetails,
-    // setTranscriptDetails,
-  } = transcribeStore(['closeCaptionDetails', 'setCloseCaptionDetails']);
+  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+    'closeCaptionDetails',
+    'setCloseCaptionDetails',
+  ]);
 
   const {
     transcodedData,
@@ -83,9 +61,6 @@ export const VideoTimelineAddCard = ({
     'currentTranscriptPage',
     'setTranscription',
   ]);
-
-  // const { mutateAsync: mutateAddTimestamp, isLoading: isAddTimestampLoading } =
-  //   useMutation(addSegment);
 
   const isInShareVideo = pathname === '/video/shared';
 
@@ -108,26 +83,14 @@ export const VideoTimelineAddCard = ({
     zoomSize,
   );
 
-  // const newTimestampEndToWidth = timestampToWidth(
-  //   '00:00:00.000',
-  //   timestamp_end,
-  //   zoomSize,
-  // );
-
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
 
   const handleAddTimestamp = async (newTimestamp: ITranscriptTimestamps) => {
     if (isVideoPlaying) {
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsPlaying: false,
-      // });
     }
     if (newTimestamp && closeCaptionDetails) {
-      // update array here
-
       const clonedCloseCaptionDetails = [...closeCaptionDetails];
 
       const findIndexCCPosition = clonedCloseCaptionDetails.findIndex(
@@ -216,49 +179,6 @@ export const VideoTimelineAddCard = ({
           transcript: updatedTranscript,
         });
       }
-
-      // setTimelineTimestamps(undefined);
-      // mutateAddTimestamp(
-      //   {
-      //     process_id: processId as string,
-      //     timestamp_end: newTimestamp.timestamp_end,
-      //     timestamp_start: newTimestamp.timestamp_start,
-      //     segment_idx: newTimestamp.segment_idx!,
-      //     timestamp_text: newTimestamp.timestamp_text,
-      //   },
-      //   {
-      //     onSuccess: async () => {
-      //       // await getVideoDetails({ isChunking: true });
-      //       // setActiveTab(transcriptionTabs.CLOSECAPTION);
-      //       // navigate(`/transcription/closecaption${search}`, {
-      //       //   state: { ...state },
-      //       // });
-      //       // setVideoPlayer({
-      //       //   ...videoPlayer,
-      //       //   videoCurrentTime:
-      //       //     timestampToSeconds(
-      //       //       newTimestamp?.timestamp_start || '00:00:00.000',
-      //       //     ) + 0.5,
-      //       //   // videoIsPlaying: true,
-      //       // });
-      //       // playerRef.current?.seekTo(
-      //       //   timestampToSeconds(
-      //       //     newTimestamp?.timestamp_start || '00:00:00.000',
-      //       //   ) + 0.1,
-      //       // );
-      //       // setTimeout(() => {
-      //       //   onChange(timestampToSeconds(newTimestamp.timestamp_start));
-      //       // }, 0);
-      //     },
-      //     onError: (error: any) => {
-      //       // toast({
-      //       //   variant: 'destructive',
-      //       //   title: toastLang.error,
-      //       //   description: (error as any).response?.data.message as string,
-      //       // });
-      //     },
-      //   },
-      // );
     }
   };
 
@@ -271,7 +191,6 @@ export const VideoTimelineAddCard = ({
       timestamp_cps: 0,
       timestamp_wpm: 0,
       timestamp_wps: 0,
-      // segment_idx: indexBefore ? indexBefore.segment_idx! + 1 : 0,
       segment_idx: indexBefore,
       addTimestamp_idx: indexBefore,
       proofread: false,
@@ -296,7 +215,6 @@ export const VideoTimelineAddCard = ({
       }
     >
       {/* Transcript Card */}
-
       <div
         onClick={() => {
           if (!isInShareVideo) {

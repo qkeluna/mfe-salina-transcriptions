@@ -8,12 +8,8 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
-// import LazyLoader from '@/components/customs/LazyLoader/LazyLoader';
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
-// import VideoSingleTranscript from '@/components/customs/Transcript/VideoSingleTranscript';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
-// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
-// import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import {
@@ -65,7 +61,6 @@ import {
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-// import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   className?: string;
@@ -104,7 +99,6 @@ const TranscriptList = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
-  // const listRef = React.createRef<List>();
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const prevWidth = useRef<number>(0);
 
@@ -177,13 +171,11 @@ const TranscriptList = ({
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
 
-    // observe width changes of transcriptElement and handle resize
     if (transcriptElement) {
-      resizeObserver.observe(transcriptElement);
+      resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
     }
 
-    // handle window resize
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize); // handle window resize
 
     return () => {
       if (transcriptElement) {
@@ -198,8 +190,6 @@ const TranscriptList = ({
     if (active) {
       const element = document.getElementById(active);
 
-      // console.log(element, active);
-
       if (element && listRef.current !== null) {
         scrollToItem(element.id);
       }
@@ -211,8 +201,6 @@ const TranscriptList = ({
     const translatedItem = showTranslatedData.find(
       (everyItem: any) => everyItem.segment_idx === item.segment_idx,
     );
-
-    // const isActive = item.timestamp_start === active;
 
     return (
       <CellMeasurer
@@ -227,7 +215,6 @@ const TranscriptList = ({
           <div
             key={key}
             style={style}
-            // key={`transcript-key-${item.segment_idx}${item.timestamp_text}`}
             id={item.timestamp_start}
             onLoad={measure}
             className={cn(
@@ -241,12 +228,7 @@ const TranscriptList = ({
             )}
           >
             {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
-              <VideoSingleTranscriptContainer
-                data={item}
-                active={active}
-                // setTranscription={outletContext?.setTranscription}
-                // transcription={outletContext?.transcription}
-              />
+              <VideoSingleTranscriptContainer data={item} active={active} />
             )}
 
             {!translatedItem && !hideTranslatedData && (
@@ -269,8 +251,6 @@ const TranscriptList = ({
       </CellMeasurer>
     );
   };
-
-  // ... existing code ...
 
   if (isFirstRenderState) {
     return null;
@@ -295,52 +275,6 @@ const TranscriptList = ({
       }}
     </AutoSizer>
   );
-
-  // return transcriptDetails.map((item: any) => {
-  //   const translatedItem = showTranslatedData.find(
-  //     (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-  //   );
-
-  //   return (
-  //     <div
-  //       key={`transcript-key-${item.segment_idx}${item.timestamp_text}`}
-  //       id={item.timestamp_start}
-  //       className={cn(
-  //         'bg-red-500/0 grid',
-  //         translationTargetLanguage.label &&
-  //           !hideTranslatedData &&
-  //           !makewithairoute &&
-  //           !isInChapter &&
-  //           'grid-cols-2',
-  //       )}
-  //     >
-  //       {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
-  //         <VideoSingleTranscriptContainer
-  //           data={item}
-  //           active={active}
-  //           // setTranscription={outletContext?.setTranscription}
-  //           // transcription={outletContext?.transcription}
-  //         />
-  //       )}
-
-  //       {!translatedItem && !hideTranslatedData && (
-  //         <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
-  //           <LearnComponentSkeleton
-  //             skeletonNumber={7}
-  //             parentClassName="p-0 flex flex-col gap-4"
-  //             skeletonClassName="mt-0 w-full"
-  //           />
-  //         </div>
-  //       )}
-
-  //       {translatedItem &&
-  //         translationTargetLanguage.label &&
-  //         !hideTranslatedData && (
-  //           <VideoSingleTranslatedTranscript data={translatedItem} />
-  //         )}
-  //     </div>
-  //   );
-  // });
 };
 
 const VideoTranscript = ({ className = '' }: Props) => {
@@ -367,20 +301,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'processStatus',
   ]);
 
-  // const transcriptDetails = useMemo(
-  //   () => transcriptDetailsResponse,
-  //   [transcriptDetailsResponse],
-  // );
-
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
   const { getTranscript } = syncTranscript();
 
   const {
-    // status,
     setStatus,
-    // isTranscriptionComplete,
     currentTranscriptPage,
     totalTranscriptPages,
     cachedTranscriptions,
@@ -389,9 +316,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     settotalTranscriptPages,
     setTranscription,
   } = useVideoStore([
-    // 'status',
     'setStatus',
-    // 'isTranscriptionComplete',
     'currentTranscriptPage',
     'totalTranscriptPages',
     'cachedTranscriptions',
@@ -535,7 +460,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
         process_status: string;
       };
       setisTranscriptPaginationCalled(true);
-      // setcurrentTranscriptPage(getInitialTranscript.pagination.page);
       settotalTranscriptPages(
         getInitialTranscript.pagination.total_number_of_page,
       );
@@ -556,13 +480,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
           setcurrentTranscriptPage(getInitialTranscript.pagination.page);
         }
       }
-      // setTranscriptionPagination({
-      //   page: getInitialTranscript.pagination.page,
-      //   timestamp_min_range: 2,
-      //   total_number_of_page:
-      //     getInitialTranscript.pagination.total_number_of_page,
-      // });
-
       if (getInitialTranscript.process_status === 'done') {
         setStatus('complete');
       }
@@ -570,7 +487,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
         const parsedInitial = parseInitialTranscript(
           getInitialTranscript.transcribe_timestamps as ISegments[],
         );
-        // if (transcription) {
         const currentTranscription = cachedTranscriptions;
         currentTranscription[page] = parsedInitial;
         getVideoTranscriptIDB(id || '').then((value) => {
@@ -599,14 +515,12 @@ const VideoTranscript = ({ className = '' }: Props) => {
             Object.values(currentTranscription).flat() as any[],
           );
         }
-        // }
       }
 
       if (getInitialTranscript.description) {
         getVideoSummaryIDB(id || '').then((value) => {
           if (!value || value === '') {
             if (getInitialTranscript.description) {
-              // setBotResponse(getInitialTranscript.description);
               persistVideoSummaryIDB(
                 id || '',
                 getInitialTranscript.description,
@@ -672,8 +586,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     cachedTranscriptions,
   ]);
 
-  // console.log('HELLo', transcriptDetails);
-
   return (
     <div
       className={cn(
@@ -683,7 +595,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       )}
     >
       <div className={cn('h-[100%] pb-10', makewithairoute && 'scrollbar')}>
-        {/* // scrollbar transcripts */}
         <div
           ref={transcriptRef}
           className={cn(
@@ -704,17 +615,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
               active={active}
             />
           </TranscriptProvider>
-
-          {/* {status === 'complete' &&
-            !isTranscriptionComplete &&
-            currentTranscriptPage < totalTranscriptPages && (
-              <div className="w-full" ref={bottomRef}>
-                <LazyLoader parentClassName="bg-transparent" />
-              </div>
-            )}
-          {status !== 'complete' && !isTranscriptionComplete && (
-            <LazyLoader parentClassName="bg-transparent" />
-          )} */}
         </div>
       </div>
     </div>

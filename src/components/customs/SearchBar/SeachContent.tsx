@@ -1,8 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { RedditNew, SalinaBot, YoutubeNew } from '@/assets/icons';
-import Arxiv from '@/assets/icons/Arxiv';
-import WikipediaLogo from '@/assets/icons/WikipediaLogo';
+import Icons from '@/assets/icons/Icon';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { Icon } from '@iconify/react';
@@ -32,7 +30,7 @@ const SearchContent = () => {
   const contentItems: Array<ContentItems> = [
     {
       key: 'salina',
-      icon: <SalinaBot className="size-4" />,
+      icon: <Icons.SalinaBot className="size-4" />,
       title: 'Salina Assistant',
       description: 'General-purpose assistant bot',
     },
@@ -46,7 +44,7 @@ const SearchContent = () => {
       key: 'academic',
       icon: (
         <div className="h-[15px] w-[30px] rounded-full flex items-center justify-center">
-          <Arxiv />
+          <Icons.Arxiv />
         </div>
       ),
       title: 'Arxiv',
@@ -54,13 +52,13 @@ const SearchContent = () => {
     },
     {
       key: 'reddit',
-      icon: <RedditNew />,
+      icon: <Icons.RedditNew />,
       title: 'Reddit',
       description: `Explore the internet's heartbeat`,
     },
     {
       key: 'youtube',
-      icon: <YoutubeNew />,
+      icon: <Icons.YoutubeNew />,
       title: 'Youtube',
       description: 'Embark on a visual journey',
     },
@@ -68,22 +66,12 @@ const SearchContent = () => {
       key: 'wikipedia',
       icon: (
         <div className="h-4 w-4 rounded-full  flex items-center justify-center">
-          <WikipediaLogo className="size-full" />
+          <Icons.WikipediaLogo className="size-full" />
         </div>
       ),
       title: 'Wikipedia',
       description: 'Unleash the power of brevity',
     },
-    // {
-    //   key: 'tiktok',
-    //   icon: (
-    //     <div className="h-4 w-4 rounded-full  flex items-center justify-center">
-    //       <Tiktok />
-    //     </div>
-    //   ),
-    //   title: 'TikTok',
-    //   description: 'Sparking trends and creativity in seconds',
-    // },
   ];
 
   return (

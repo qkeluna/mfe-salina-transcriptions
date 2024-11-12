@@ -70,8 +70,6 @@ const TimelineStick = memo(
       document.removeEventListener('mouseup', handleOnMouseUp);
       document.removeEventListener('touchmove', handleOnDrag);
       document.removeEventListener('touchend', handleOnMouseUp);
-
-      // setVideoPlayer({ ...videoPlayer, videoIsPlaying: true });
     };
 
     const handleOnMouseDown = (e: any) => {
@@ -87,7 +85,6 @@ const TimelineStick = memo(
       document.addEventListener('mouseup', handleOnMouseUp);
       document.addEventListener('touchmove', handleOnDrag);
       document.addEventListener('touchend', handleOnMouseUp);
-      // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
 
       setWasPlayingBeforeSeek(isVideoPlaying);
       setIsVideoSeeking(true);

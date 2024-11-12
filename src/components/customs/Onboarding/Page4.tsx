@@ -5,8 +5,7 @@ import { ONBOARDING } from '@/lib/lang/onboardingLang';
 
 import { userAgentService } from '@/dataServices/buboy/userAgent';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { Rocket, Like, AvatarPlaceholder } from '@/assets/icons';
-
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import Heading from '../Typography/Heading';
 import AgentCardSkeleton from '../Skeletons/AgentCardSkeleton';
@@ -87,7 +86,7 @@ const Page4 = () => {
                       alt=""
                     />
                   ) : (
-                    <AvatarPlaceholder className="w-[3.5rem]" />
+                    <Icon.AvatarPlaceholder className="w-[3.5rem]" />
                   )}
                 </div>
                 <div className="flex-1 w-[10rem]">
@@ -101,14 +100,14 @@ const Page4 = () => {
                   <div className="flex gap-5 mt-2 text-[.8rem]">
                     <div className="flex items-center gap-1">
                       <p className="w-[1.4rem]">
-                        <Rocket className="w-full" />
+                        <Icon.Rocket className="w-full" />
                       </p>
                       <p>{option.agent_share_count}</p>
                     </div>
 
                     <div className="flex gap-1 items-center bg-red-500/0 ">
                       <p className="w-[1.4rem]">
-                        <Like className="w-full" />
+                        <Icon.Like className="w-full" />
                       </p>
                       <p>{option.agent_likes_count}</p>
                     </div>

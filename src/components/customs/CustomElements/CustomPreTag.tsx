@@ -28,7 +28,6 @@ const CustomPreTag = ({ customPre, children }: CustomPreTagProps) => {
         title: 'Something went wrong',
         description: message || 'Unable to copy to clipboard',
       });
-      // throw new Error(`Unable to copy to clipboard:' ${err}`);
     }
   };
 

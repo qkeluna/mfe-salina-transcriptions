@@ -2,7 +2,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Back from '@/assets/icons/Back';
+import Icon from '@/assets/icons/Icon';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -118,7 +118,7 @@ const TranscriptNotes = () => {
             className="mb-4 cursor-pointer w-fit"
             onClick={() => setIsNotesClicked(false)}
           >
-            <Back className="size-[1.5rem] text-icon-main" />
+            <Icon.Back className="size-[1.5rem] text-icon-main" />
           </div>
           {/* TODO: Connect to ActiveNoteCard endpoint */}
           {/* <ActiveNoteCard noteid={activeNoteId} /> */}

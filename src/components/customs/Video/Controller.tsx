@@ -1,14 +1,5 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import {
-  CloseCaption,
-  DoubleRightArrow,
-  ExpandArrow,
-  PauseIcon,
-  PictureInPicture,
-  PlayIcon,
-  VolumeHigh,
-} from '@/assets/icons';
-
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -17,7 +8,6 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-// import useMoveTime from '@/hooks/useMoveTime';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -276,7 +266,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
               className="p-0 hover:bg-transparent"
               variant="ghost"
               icon={
-                <DoubleRightArrow
+                <Icon.DoubleRightArrow
                   className={cn(
                     'w-[2rem] rotate-180 text-text-paragraph',
                     isFullscreen && 'text-white',
@@ -306,14 +296,14 @@ const Controller = ({ toggleFullScreen }: Props) => {
               variant="ghost"
               icon={
                 isVideoPlaying ? (
-                  <PauseIcon
+                  <Icon.PauseIcon
                     className={cn(
                       'w-[2rem] text-text-paragraph',
                       isFullscreen && 'text-white',
                     )}
                   />
                 ) : (
-                  <PlayIcon
+                  <Icon.PlayIcon
                     className={cn(
                       'w-[2rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -329,7 +319,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
               className="p-0 hover:bg-transparent"
               variant="ghost"
               icon={
-                <DoubleRightArrow
+                <Icon.DoubleRightArrow
                   className={cn(
                     'w-[2rem] text-text-paragraph',
                     isFullscreen && 'text-white',
@@ -353,7 +343,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
                 onMouseEnter={handleButtonMouseEnter}
                 onMouseLeave={handleButtonMouseLeave}
                 icon={
-                  <VolumeHigh
+                  <Icon.VolumeHigh
                     className={cn(
                       'w-[1.5rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -399,7 +389,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
                   className="p-0 hover:bg-transparent "
                   variant="ghost"
                   icon={
-                    <CloseCaption
+                    <Icon.CloseCaption
                       className={cn(
                         'w-[1.5rem] text-text-paragraph',
                         isFullscreen && 'text-white',
@@ -461,7 +451,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
                 )}
                 variant="ghost"
                 icon={
-                  <PictureInPicture
+                  <Icon.PictureInPicture
                     className={cn(
                       'w-[1.5rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -476,7 +466,7 @@ const Controller = ({ toggleFullScreen }: Props) => {
                 className="p-0 hover:bg-transparent"
                 variant="ghost"
                 icon={
-                  <ExpandArrow
+                  <Icon.ExpandArrow
                     className={cn(
                       'w-[1.4rem] text-text-paragraph',
                       isFullscreen && 'text-white',

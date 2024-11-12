@@ -13,8 +13,7 @@ import remarkGfm from 'remark-gfm';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import { useEffect, useRef, useState } from 'react';
-import CopyWithAi from '@/assets/icons/CopyWithAi';
-import Reload from '@/assets/icons/Reload';
+import Icon from '@/assets/icons/Icon';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   HoverCard,
@@ -59,7 +58,6 @@ const Results = ({
     isUnfavorited,
     currentTab,
     setBotResponse,
-    // sources,
   } = useMakeWithAiStore();
   const { inputValues } = useInstructBotStore();
   const { handleQuery } = useHandleMakeWithAIQuery();
@@ -95,37 +93,6 @@ const Results = ({
       },
     });
   };
-
-  // const renderContent = (removeSources?: boolean) => {
-  //   let content: string = '';
-
-  //   if (botResponse.botJoinedTextResponse !== '') {
-  //     content = botResponse.botJoinedTextResponse as string;
-  //   } else {
-  //     content = messages;
-  //   }
-
-  //   if (removeSources) {
-  //     return content
-  //       .replace(FOOTNOTES_REGEX, '')
-  //       .replace(/\s*"marker":\s*"End of Sources"*/, '');
-  //   }
-
-  //   return content;
-  // };
-
-  // const renderFootnote = () => {
-  //   const footNotes = displayInitalFootnotes({
-  //     content: renderContent(),
-  //     regex: FOOTNOTES_REGEX,
-  //   });
-
-  //   if (footNotes.length) {
-  //     return footNotes;
-  //   }
-
-  //   return sources;
-  // };
 
   useEffect(() => {
     // Effect to scroll to bottom when bot is typing
@@ -197,7 +164,7 @@ const Results = ({
                     }}
                     variant="ghost"
                     icon={
-                      <Reload
+                      <Icon.Reload
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'
@@ -225,7 +192,7 @@ const Results = ({
                     className="p-0 px-2 rounded-full hover:bg-hover-main"
                     variant="ghost"
                     icon={
-                      <CopyWithAi
+                      <Icon.CopyWithAi
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'

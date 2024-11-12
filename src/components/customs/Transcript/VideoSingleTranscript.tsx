@@ -7,14 +7,11 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import ArrowLeftTriangle from '@/assets/icons/ArrowLeftTriangle';
+import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
   timestampToSeconds,
@@ -24,7 +21,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  // IProgressiveTranscription,
   ISegments,
   IWordSegments,
   useVideoStore,
@@ -51,7 +47,6 @@ interface SingleTranscriptProps {
     transcription_segment: number;
     segments: ISegments[];
   };
-
   active: string | undefined;
   // setTranscription?: React.Dispatch<
   //   React.SetStateAction<IProgressiveTranscription[] | undefined>
@@ -616,7 +611,7 @@ const VideoSingleTranscript = ({
           </p>
 
           <div className="flex items-center mt-4 gap-2 bg-red-400/0">
-            <ArrowLeftTriangle
+            <Icon.ArrowLeftTriangle
               className={cn(
                 'w-3 text-black',
                 theme !== 'light' && 'text-[#C4C4C4]',

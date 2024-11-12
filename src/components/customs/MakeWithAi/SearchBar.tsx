@@ -1,4 +1,4 @@
-import { SearchThinIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Input } from '@/components/ui';
 import { useSearchParams } from 'react-router-dom';
 
@@ -50,7 +50,7 @@ const SearchBar = ({ className }: SearchbarProps) => {
     <Input
       id="search-input-search-bar"
       icon={
-        <SearchThinIcon className="w-[1.5rem] aspect-square text-text-paragraph" />
+        <Icon.SearchThinIcon className="w-[1.5rem] aspect-square text-text-paragraph" />
       }
       searchTextOffset="pl-[2.5rem]"
       defaultValue={queryValue!}

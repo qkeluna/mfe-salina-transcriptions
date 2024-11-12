@@ -6,7 +6,7 @@
 import { cn } from '@/lib/utils';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import { Audio4, PlayIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -35,36 +35,9 @@ const SingleChapter = ({
   chapterNumber,
   active,
 }: SingleChapterProps) => {
-  // const { playerRef, setVideoCurrentTime, setIsVideoPlaying, isVideoPlaying } =
-  //   videoPlayerStore([
-  //     'setVideoPlayer',
-  //     'isVideoPlaying',
-  //     'playerRef',
-  //     'setVideoCurrentTime',
-  //     'setIsVideoPlaying',
-  //   ]);
-
   const { jumpTime } = useMoveTime();
 
   const strokeColors = ['#F5756A', '#FC2E1B', '#F12917', '#DF4F44'];
-
-  // const moveCurrentTime = (timestamp: string) => {
-  //   const time = timestampToSeconds(timestamp) + 0.01;
-  //   let fixedTime = Number(time.toFixed(2));
-
-  //   if (fixedTime < 1) {
-  //     fixedTime = 1;
-  //   }
-
-  //   playerRef.current?.seekTo(fixedTime);
-  //   setVideoCurrentTime(fixedTime);
-  //   setIsVideoPlaying(isVideoPlaying);
-  //   // setVideoPlayer({
-  //   //   ...videoPlayer,
-  //   //   // videoCurrentTime: fixedTime,
-  //   //   videoIsPlaying: videoPlayer.videoIsPlaying,
-  //   // });
-  // };
 
   const handleJumpTime = () => {
     jumpTime({ time: timestampToSeconds(timestamp_start), playVideo: true });
@@ -129,12 +102,12 @@ const SingleChapter = ({
               }}
             >
               {active?.title === title ? (
-                <Audio4
+                <Icon.Audio4
                   className="w-5 ml-3 flex-shrink-0"
                   strokeColors={strokeColors}
                 />
               ) : (
-                <PlayIcon className="w-5 ml-3 flex-shrink-0 text-icon-main" />
+                <Icon.PlayIcon className="w-5 ml-3 flex-shrink-0 text-icon-main" />
               )}
             </div>
           </div>
@@ -171,7 +144,6 @@ const SingleChapter = ({
             nextStart={nextTimeStart}
             prevEnd={previousTimeEnd}
             payload={{ process_id: processId, timestamp_end, timestamp_start }}
-            // onClick={moveCurrentTime}
             start={timestamp_start}
             end={timestamp_end}
           />

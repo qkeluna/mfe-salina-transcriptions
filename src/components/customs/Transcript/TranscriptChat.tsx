@@ -2,7 +2,7 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import Back from '@/assets/icons/Back';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
@@ -12,12 +12,7 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import {
-  IChat,
-  // IChatFeedbackRequestPayload,
-  // IDeleteChatRequestPayload,
-  MessageType,
-} from '@/lib/typings/IBebotChatHistory';
+import { IChat, MessageType } from '@/lib/typings/IBebotChatHistory';
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
@@ -35,7 +30,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-// import { socket } from '@/socket';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -65,7 +59,6 @@ const TranscriptChat = () => {
     autoGenerateChatroomName,
     createChatRoom,
   } = bebotChatroomService();
-  // const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
   const { getChatHistory } = chatHistoryService();
   const { getFileProgress } = uploadProgressService();
 
@@ -74,11 +67,8 @@ const TranscriptChat = () => {
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
 
   const [botResponse, setBotResponse] = useState('');
-  // const [errorMsg, setErrorMsg] = useState('');
   const [, setErrorMsg] = useState('');
-  // const [clientHeight, setClientHeight] = useState(0);
   const [clientHeight] = useState(0);
-  // const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
   const [, setInitialFootnotes] = useState<any[]>([]);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -742,11 +732,6 @@ const TranscriptChat = () => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
     }
-
-    // upload card > go to files (clears the upload card)
-    // return () => {
-    //   setUploadToApp({ UploadedFiles: [], currentChatRoomId: '' });
-    // };
   }, []);
 
   useEffect(() => {
@@ -810,21 +795,6 @@ const TranscriptChat = () => {
           : '',
       );
       setSelectedPlatform(getChatHistoryData[0].platform);
-
-      // const filteredLinks = getChatHistoryData
-      //   .map((item) =>
-      //     item.files?.filter((links) => videoFiles.includes(links.file_type)),
-      //   )
-      //   .flat()
-      //   .filter((item) => item !== undefined);
-
-      // console.log(filteredLinks);
-      // console.log(getChatHistoryData);
-
-      // if (filteredLinks && filteredLinks.length !== 0 && videoLink === '') {
-      //   const transcriptId = filteredLinks[0]?.transcription_id;
-      //   videoInfo({ processId: transcriptId!, stopProcess: true });
-      // }
     }
     handleShortSummarize({});
   }, [getChatHistoryData]);
@@ -835,8 +805,6 @@ const TranscriptChat = () => {
       progressData.data === 100 &&
       progressData.status === 'Done' &&
       refetch
-      // getChatHistoryData &&
-      // getChatHistoryData.length === 1
     ) {
       setFileList([]);
       resetUploadState();
@@ -941,20 +909,6 @@ const TranscriptChat = () => {
         setCreateChatroomLoading(false);
       });
     }
-    // if (
-    //   chatRoomData &&
-    //   chatRoomData.data.length > 0 &&
-    //   chatRoomData?.data[0]?._id
-    // ) {
-    //   setCurrentRoomId(chatRoomData?.data[0]?._id);
-    //   setSearchParams(
-    //     (prev) => {
-    //       prev.set('rid', chatRoomData?.data[0]?._id);
-    //       return prev;
-    //     },
-    //     { replace: true },
-    //   );
-    // }
   }, [chatRoomData?.data[0]?._id, chatRoomData]);
 
   useEffect(() => {
@@ -1046,7 +1000,6 @@ const TranscriptChat = () => {
       setCurrentRoomId(chatRoomId);
     }
   }, [chatRoomId]);
-  // console.log(uploadToApp.UploadedFiles);
 
   if (
     (chatRoomData === undefined && !chatroomIsLoading) ||
@@ -1113,7 +1066,9 @@ const TranscriptChat = () => {
                 <div className="py-1 pl-4">
                   <Button
                     variant="ghost"
-                    icon={<Back className="size-[1.5rem] text-icon-main" />}
+                    icon={
+                      <Icon.Back className="size-[1.5rem] text-icon-main" />
+                    }
                     id="back-button-chatroom"
                     className="hover:bg-hover-main"
                     size="sm"
@@ -1123,7 +1078,6 @@ const TranscriptChat = () => {
                         setShowPdfViewer(false);
                         setShowMakeWithAiContent(true);
                       }
-                      // navigate(`${pathname}?fileId=${fileId}`);
                       setSearchParams(
                         (prev) => {
                           prev.delete('rid');
@@ -1241,11 +1195,11 @@ const TranscriptChat = () => {
                       )}
 
                       <div className="w-full">
+                        {/* TODO: Connect to AgentSelected endpoint */}
                         {/* {message.isAgentSelected &&
                           message.agentName &&
                           message.agentName.length > 0 && ( */}
                         <div className="w-full py-3">
-                          {/* TODO: Connect to AgentSelected endpoint */}
                           {/* <AgentSelected
                                 agentName={
                                   message.agentName as Array<string | string[]>
@@ -1341,6 +1295,40 @@ const TranscriptChat = () => {
             </div>
           ) : (
             // TODO: connect to MessageBar endpoint
+
+            // <MessageBar
+            //   refetchChatroom={chatRoomRefetch}
+            //   id={
+            //     getChatHistoryData && getChatHistoryData.length > 0
+            //       ? getChatHistoryData[0]._id
+            //       : ''
+            //   }
+            //   handleQuery={handleQuery}
+            //   setMessages={setMessages}
+            //   refetch={chatHistoryRefresh}
+            //   fileStatus={progressData?.status}
+            //   fileProgress={progressData?.data}
+            //   progressLoading={refetch}
+            //   chatHistoryLength={getChatHistoryData.length > 2}
+            //   isBotTyping={isBotTyping}
+            //   messages={messages}
+            //   botResponse={botResponse}
+            //   setClientHeight={setClientHeight}
+            //   disableMessageBar={
+            //     (chatRoomData &&
+            //       chatRoomData.data.length !== 0 &&
+            //       chatRoomData.data[0].files &&
+            //       chatRoomData.data[0].files.length !== 0 &&
+            //       !chatRoomData?.data?.[0].files?.some(
+            //         (fileItem) => fileItem.progress_bar === 100,
+            //       )) ||
+            //     isRefetchingChatHistory ||
+            //     isRefetchingChatroom ||
+            //     chatroomIsLoading
+            //   }
+            //   isTranscriptChat
+            // />
+
             <div className="bg-red-400 text-white flex items-center justify-center w-full h-[140px] max-w-full !min-w-0 absolute md:mr-8 !bottom-0 mr-8 rounded-none left-0">
               Connect to MessageBar endpoint
             </div>

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable react/no-find-dom-node */
-import { AudioSound } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
@@ -282,7 +282,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
       {(videoDetails?.transcription_name?.includes('.mp3') ||
         uploadFileTypeChecker(videoDetails?.transcription_name) ===
           'audio') && (
-        <AudioSound
+        <Icon.AudioSound
           className={cn(
             'w-[5rem] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%]',
             isPip && '-translate-y-1/2',

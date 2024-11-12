@@ -9,7 +9,6 @@
 /* eslint-disable radix */
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -18,7 +17,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef } from 'react';
-
 import SingleTranslate from '@/components/customs/Translate/Translate';
 import { useLocation } from 'react-router-dom';
 import Caption from '@/components/customs/CloseCaption/Caption';
@@ -115,7 +113,6 @@ const CloseCaption = () => {
           (isSharedVideo || makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
-        {/* overflow-x-auto scrollbar */}
         <div className="flex gap">
           <div ref={transcriptRef} className="flex-grow grid">
             {closeCaptionDetails?.map(

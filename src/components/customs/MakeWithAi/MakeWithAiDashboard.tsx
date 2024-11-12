@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import Back from '@/assets/icons/Back';
+import Icon from '@/assets/icons/Icon';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { cn } from '@/lib/utils';
@@ -136,7 +136,7 @@ const MakeWithAiDashboard = () => {
               setShowPdfViewer(false);
             }}
           >
-            <Back className="w-4 h-4 rotate-180" />
+            <Icon.Back className="w-4 h-4 rotate-180" />
           </div>
         )}
       </div>

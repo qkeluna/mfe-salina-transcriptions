@@ -5,9 +5,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 // import ShareWithAi from '@/assets/icons/ShareWithAi';
-import Result from '@/assets/icons/Result';
-import WorkHistory from '@/assets/icons/WorkHistory';
-
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
@@ -73,7 +71,7 @@ const MakeWithAIContent = ({
                 disabled={!isCardClicked || botResponse.isTyping}
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <Result
+                  <Icon.Result
                     className={`w-4 h-4${isCardClicked && activeTab === 'results' ? 'text-primary-500 stroke-primary-500' : 'text-placeholder-main stroke-placeholder-main'}`}
                   />
                 </span>
@@ -87,7 +85,7 @@ const MakeWithAIContent = ({
                 disabled={!isCardClicked || botResponse.isTyping}
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <WorkHistory
+                  <Icon.WorkHistory
                     className={`w-4 h-4 ${activeTab === 'history' ? 'text-primary-500 stroke-primary-500' : 'text-placeholder-main stroke-placeholder-main'}`}
                   />
                 </span>

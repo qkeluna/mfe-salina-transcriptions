@@ -7,11 +7,9 @@ import { DateTime } from 'luxon';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-// import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTheme } from '@/components/ui/theme-provider';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import VideoTagButton from './VideoTagButton';
-// import TagsList from './TagsList';
 
 type Props = {
   description?: string;
@@ -42,7 +40,6 @@ const TranscriptDescription = ({
 
   const newformattedDate = `${year1}-${month1}-${day1} ${hours}:${minutes}:${seconds}`;
 
-  // const { showTimeline } = useTimelineStore();
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const [hasOverflow, setHasOverflow] = useState(false);
   const [lines, setLines] = useState(1);
@@ -106,33 +103,15 @@ const TranscriptDescription = ({
       if (parentRef.current && descriptionRef.current) {
         const descriptionContainerScrollHeight =
           descriptionRef.current.scrollHeight;
-        // const descriptionContainerClientHeight =
-        //   descriptionRef.current.clientHeight;
         const height = parentRef.current.clientHeight;
-        // setDivHeight(height);
-        // console.log({
-        //   height: height - 30,
-        //   descriptionContainerClientHeight,
-        // });
         setHasOverflow(height - 50 < descriptionContainerScrollHeight);
 
         const a = parentRef.current;
-        // const a = document.getElementById('description');
         if (a) {
           const domHeight = +a.offsetHeight;
-          // const linesHeight = +Number(a.style.lineHeight.replace('px', ''));
           const totalLines = domHeight / 32;
-          // console.log({ totalLines: Math.floor(totalLines) - 1 });
-          // console.log({ domHeight, totalLines });
           setLines(Math.floor(totalLines) - 2);
         }
-
-        // if (container) {
-        //   // console.log(container);
-        //   console.log('asd');
-        //   // setHasOverflow(container.scrollHeight > container.clientHeight);
-        //   console.log(container.scrollHeight);
-        // }
       }
     };
 
@@ -152,16 +131,12 @@ const TranscriptDescription = ({
 
   return (
     <div
-      // style={{ lineHeight: '30px' }}
       ref={parentRef}
       className={cn(
         'bg-card-main relative rounded-md h-[100%] pt-2 overflow-hidden mt-1.5 text-text-paragraph',
         theme === 'light' && 'bg-background-500',
-        // showTimeline && 'h-[45%]',
-        // hasOverflow && 'pb-7',
       )}
     >
-      {/* srollbar */}
       <div className="h-full bg-red-500/0 px-3 relative ">
         <div className="bg-red-500/0 flex items-center justify-between mb-3">
           <p className="flex items-center gap-3 font-bold text-[.9rem]">
@@ -181,7 +156,6 @@ const TranscriptDescription = ({
         </div>
 
         <div className="h-min bg-red-500/0 ">
-          {/* // max 30 rem  */}
           {!description && (
             <p className="text-center">No Description Available</p>
           )}
@@ -204,16 +178,8 @@ const TranscriptDescription = ({
                 children={description}
                 remarkPlugins={[remarkGfm]}
                 components={markDownElements({
-                  // customP:
-                  //   'line whitespace-wrap mb-6 break-words text-[1rem] leading-[1.5rem]',
                   customA:
                     'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
-                  // customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
-                  // customH2:
-                  //   'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
-                  // customH3:
-                  //   'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
-                  // customPre: 'auto w-max-[5rem]',
                 })}
               />
             </div>

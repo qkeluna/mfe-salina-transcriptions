@@ -1,12 +1,10 @@
+/* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Menu from '@/assets/icons/Menu';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-// import LogoWord from '@/assets/New Salina Logo Words.svg';
-import { ProfileAvatar } from '@/assets/icons';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
 import { Button } from '@/components/ui';
 import {
   AvatarFallback,
@@ -92,13 +90,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           <hr className="w-full m-1 border-stroke-card" />
         </div>
       ),
-      // className: 'hover:bg-slate-100 p-2 cursor-pointer',
-      // onClick: () => {
-      //   window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-      // },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '2',
@@ -108,7 +99,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
         resetMainStore();
         reset();
         resetChatroom();
@@ -118,9 +108,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         navigate(MAIN_ROUTES.ACCOUNT_SETTINGS);
       },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '6',
@@ -130,7 +117,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.CREDITS;
         resetMainStore();
         reset();
         resetChatroom();
@@ -140,9 +126,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         navigate(MAIN_ROUTES.CREDITS);
       },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '3',
@@ -152,7 +135,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.RELEASE_NOTES;
         resetMainStore();
         reset();
         resetChatroom();
@@ -162,9 +144,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         navigate(MAIN_ROUTES.RELEASE_NOTES);
       },
-      // icon: (
-      //   <BulbOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '7',
@@ -206,7 +185,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         window.location.reload();
         setIsInactiveModalOpen(false);
       },
-      // icon: <LogoutOutlined className=" text-base  " />,
     },
   ];
 
@@ -214,41 +192,22 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
     <nav
       className={cn(
         'select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav',
-        // (isInChatHomeRoute || isFilesRoute) &&
-        //   'border-b border-stroke-card',
-        // isInEmbedAgentCustomizePage && 'bg-background-500',
       )}
     >
       <div
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}
       >
-        <Menu className="text-text-main" />
+        <Icon.Menu className="text-text-main" />
       </div>
 
       <a
         href={MAIN_ROUTES.HOME}
         className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
-        // onContextMenu={(e) => {
-        //   e.preventDefault(); // Prevent default right-click behavior
-        //   window.open(
-        //     MAIN_ROUTES.HOME,
-        //     '_blank',
-        //     'noopener,noreferrer',
-        //   ); // Open link in a new tab
-        // }}
       >
-        {/* <img
-          id="unified-salina-logo-word"
-          src={LogoWord}
-          onClick={() => {
-            window.location.href = MAIN_ROUTES.HOME;
-          }}
-          alt="unified-salina-logo-word"
-        /> */}
-        <SalinaLogo className="text-text-main" />
+        <Icon.SalinaLogo className="text-text-main" />
       </a>
-      {/* </Link> */}
+
       <div className="flex items-center justify-end">
         {isInChat && (
           <div className="mr-8">
@@ -265,8 +224,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
             size="sm"
             icon={<PlusIcon height={14} width={14} color="white" />}
             onClick={() => {
-              // window.location.href = MAIN_ROUTES.HOME;
-              // navigate('asd');
               resetMainStore();
               reset();
               resetChatroom();
@@ -289,7 +246,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                 hasChevron={false}
                 className="bg-transparent hover:bg-transparent focus:bg-transparent dark:bg-transparent dark:hover:bg-transparent dark:focus:bg-transparent dark:data-[active]:bg-transparent dark:data-[state=open]:bg-transparent"
                 onPointerMove={(event) => event.preventDefault()}
-                // onPointerLeave={(event) => event.preventDefault()}
               >
                 <ImageAvatar className="h-7 w-7 !border-0">
                   <AvatarImage
@@ -304,7 +260,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                     alt="user"
                   />
                   <AvatarFallback>
-                    <ProfileAvatar className="w-7" />
+                    <Icon.ProfileAvatar className="w-7" />
                   </AvatarFallback>
                 </ImageAvatar>
               </NavigationMenuTrigger>
@@ -312,7 +268,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
               <NavigationMenuContent
                 className="z-[50] relative"
                 onPointerEnter={(event) => event.preventDefault()}
-                // onPointerLeave={(event) => event.preventDefault()}
               >
                 <ul className="grid w-[400px] p-4 pt-2 md:w-[170px]">
                   <p className="pl-2 hidden font-semibold mb-2 text-[.8rem]">

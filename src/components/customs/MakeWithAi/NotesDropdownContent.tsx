@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -12,8 +11,7 @@ import {
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import MarkdownIt from 'markdown-it';
-// import { useMutation } from 'react-query';
-import Plus from '@/assets/icons/Plus';
+import Icon from '@/assets/icons/Icon';
 import {
   ContextMenuGroup,
   ContextMenuItem,
@@ -37,8 +35,6 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
   const md = new MarkdownIt();
   const { setContent } = useMakeWithAiStore();
   const { createNote } = useNotes();
-  //   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
-  //     useMutation(createNote);
   const {
     setShowNotes,
     setActiveNoteId,
@@ -81,30 +77,6 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
     } catch (error) {
       console.error(error);
     }
-    // createNoteMutation(payload, {
-    //   onSuccess: async (res) => {
-    //     // await handleFetchNotes();
-    //     setActiveNoteId(res.data._id);
-    //     setIsNotesClicked(true);
-    //     setShowNotes(true);
-    //     setShowVideo(false);
-    //     setShowTranscriptWithCC(false);
-    //     setShowChatroom(false);
-
-    //     toast({
-    //       variant: 'success',
-    //       title: toastLang.success,
-    //       description: 'New note successfully created!',
-    //     });
-    //   },
-    //   onError: () => {
-    //     toast({
-    //       variant: 'destructive',
-    //       title: toastLang.success,
-    //       description: 'Something went wrong',
-    //     });
-    //   },
-    // });
   };
 
   if (contextMenu) {
@@ -121,7 +93,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
             }}
             className="bg-gray-200 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
           >
-            <Plus color="black" className="w-4 h-4 mr-2" /> New Note
+            <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
@@ -155,7 +127,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
             className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
           >
             {' '}
-            <Plus color="black" className="w-4 h-4 mr-2" /> New Note
+            <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
           </div>
         </div>
         <hr className="bg-gray-500" />
@@ -188,7 +160,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
           className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
         >
           {' '}
-          <Plus color="black" className="w-4 h-4 mr-2" /> New Note
+          <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator className="bg-gray-500" />

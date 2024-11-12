@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button, Checkbox } from '@/components/ui';
-import SortIcon from '@/assets/icons/SortIcon';
+import Icon from '@/assets/icons/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { IoIosArrowDown } from 'react-icons/io';
 import {
@@ -68,7 +68,7 @@ const AddAgentsModal = () => {
                   className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2"
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                 >
-                  <SortIcon className="w-6 h-6" />
+                  <Icon.SortIcon className="w-6 h-6" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">

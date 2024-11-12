@@ -17,20 +17,13 @@ interface TimeStampsProps {
   end: string;
   prevEnd: string;
   nextStart: string;
-  // onClick: (timestamp: string) => void;
   handleUpdateTimestamp?: (payload: any) => void;
-  // editTimestamp: () => void;
 
   payload: {
-    // process_id: string;
-    // segment_idx: number | null;
     timestamp_end: string;
     timestamp_start: string;
-    // timestamp_text: string;
-
     process_id: string;
     segment_id?: string;
-    // segment_text: string;
   };
 }
 const TimeStamps = ({
@@ -38,7 +31,6 @@ const TimeStamps = ({
   end,
   prevEnd,
   nextStart,
-  // onClick, // editTimestamp,
   payload,
   handleUpdateTimestamp,
 }: TimeStampsProps) => {
@@ -115,8 +107,6 @@ const TimeStamps = ({
       ) {
         return;
       }
-      // if (currentEditingSec >= currentPrevSec) return;
-      // if (currentEditingSec < prevEndSec) return;
 
       if (handleUpdateTimestamp) {
         handleUpdateTimestamp({
@@ -134,8 +124,6 @@ const TimeStamps = ({
       ) {
         return;
       }
-      // if (currentEditingSec <= currentStartSec) return;
-      // if (currentEditingSec > nextStartSec) return;
 
       if (handleUpdateTimestamp) {
         handleUpdateTimestamp({
@@ -146,16 +134,12 @@ const TimeStamps = ({
     }
   };
 
-  // console.log({ prevStart: prevStart ?? start, start });
-  // console.log(prevStart >= start);
-
   return (
     <div className="flex flex-wrap gap-2.5 items-center">
       {(isEditing.position === 'end' || isEditing.position === '') && (
         <div
           onClick={() => {
             setIsEditing({ position: 'start', edit: true, timestamp: start });
-            // onClick(start);
             jumpTime({
               time: timestampToSeconds(start),
               pauseVideo: true,
@@ -195,7 +179,6 @@ const TimeStamps = ({
         <div
           onClick={() => {
             setIsEditing({ position: 'end', edit: true, timestamp: end });
-            // onClick(end);
             jumpTime({
               time: timestampToSeconds(end),
               pauseVideo: true,

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable jsx-a11y/control-has-associated-label */
-import { BroomIcon, Navigation } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
@@ -355,7 +355,7 @@ const CustomTextArea = ({
               !isChatBotBuilderCreated || isBotTyping || isClearingContext
             }
           >
-            <BroomIcon
+            <Icon.BroomIcon
               height={24}
               width={24}
               className="text-placeholder-main"
@@ -380,7 +380,6 @@ const CustomTextArea = ({
           style={{
             overflowX: 'hidden',
             fontFamily: 'Inter',
-            // backgroundColor: 'var(--color-input-and-foreground-main)',
             outlineWidth: '0px',
           }}
           spellCheck="false"
@@ -415,11 +414,6 @@ const CustomTextArea = ({
               )
                 return;
 
-              // if (isQueryHasLink.hasLink) {
-              //   await getVideoMetadata(isQueryHasLink.url || '');
-              // } else {
-              //   sendMessage();
-              // }
               sendMessage();
             }
           }}
@@ -495,7 +489,7 @@ const CustomTextArea = ({
               height="21"
             />
           ) : (
-            <Navigation className="text-card-main" />
+            <Icon.Navigation className="text-card-main" />
           )}
         </button>
       </div>

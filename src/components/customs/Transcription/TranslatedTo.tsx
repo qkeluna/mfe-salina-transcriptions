@@ -2,7 +2,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { ArrowDownHalfTriangle, Close } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -354,7 +354,7 @@ const TranslatedTo = () => {
               id="selected-menu-button-translatedto"
               className="capitalize bg-white"
               variant="outline"
-              icon={<ArrowDownHalfTriangle className="w-4" />}
+              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
               disabled={
                 isTranslatingTranscript ||
@@ -411,7 +411,7 @@ const TranslatedTo = () => {
           translationTargetLanguage.label && (
             <Button
               id="close-menu-button-translatedto"
-              icon={<Close className="aspect-auto w-[1rem]" />}
+              icon={<Icon.Close className="aspect-auto w-[1rem]" />}
               variant="ghost"
               onClick={() => {
                 setHideTranslatedData(true);

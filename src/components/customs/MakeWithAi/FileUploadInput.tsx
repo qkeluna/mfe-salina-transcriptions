@@ -5,7 +5,7 @@
 import useUpload from '@/hooks/useUpload';
 import { useRef, useState } from 'react';
 import { Input } from '@/components/ui';
-import UploadCircle from '@/assets/icons/UploadCircle';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
@@ -60,7 +60,7 @@ const FileUploadInput = ({ index }: FileUploadInputProps) => {
           >
             <div className="flex flex-col items-center w-full gap-3">
               <div>
-                <UploadCircle />
+                <Icon.UploadCircle />
               </div>
               <p className="text-sm font-medium text-center">
                 <span

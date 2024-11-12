@@ -14,11 +14,6 @@ import { IoClose } from 'react-icons/io5';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
-// type Props = {
-//   tags: string[];
-//   setTagList: React.Dispatch<React.SetStateAction<string[]>>;
-// };
-
 const TagsModal = () => {
   const { setVideoDetails } = transcribeStore(['setVideoDetails']);
   const { userVideoInfo } = userVideoInfoService();
@@ -92,7 +87,6 @@ const TagsModal = () => {
 
       if (response.status === 200) {
         setTagList(newTags);
-        // refetchVideoDetails();
       }
     } catch (error: any) {
       setTagList(tagList);

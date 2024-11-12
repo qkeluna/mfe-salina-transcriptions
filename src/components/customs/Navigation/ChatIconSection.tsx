@@ -1,15 +1,7 @@
 /* eslint-disable consistent-return */
-import {
-  Astronaut,
-  ChatBubbleIcon,
-  File,
-  PictureInPicture,
-} from '@/assets/icons';
-import Folder2 from '@/assets/icons/Folder2';
-import Note from '@/assets/icons/Note';
+import Icon from '@/assets/icons/Icon';
 import Button from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-// import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
 import { ModeToggle } from '@/components/ui/mode-toggle';
 import {
   Tooltip,
@@ -58,7 +50,6 @@ const ChatIconSection = ({
     setShowActivitySidebar,
     setShowMakeWithAiContent,
     hasFiles,
-    // showActivitySidebar,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -89,7 +80,6 @@ const ChatIconSection = ({
     'isUploadingFile',
   ]);
   const { uploadToApp } = useUploadStore();
-  // const { botResponse } = useChatBotResponseStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
   const isInChatRoute = pathname === MAIN_ROUTES.CHAT;
@@ -147,10 +137,6 @@ const ChatIconSection = ({
       case 'pip':
         setShowPip(!showPip);
         setIsVideoPlaying(false);
-        // setVideoPlayer({
-        //   ...videoPlayer,
-        //   videoIsPlaying: false,
-        // });
         break;
       case 'pdf':
         if (isInTranslateAI) {
@@ -239,7 +225,7 @@ const ChatIconSection = ({
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
-        <ChatBubbleIcon
+        <Icon.ChatBubbleIcon
           className={cn(
             'text-icon-main stroke-icon-main',
             showDocumentChat && 'text-primary-500 stroke-primary-500',
@@ -257,7 +243,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Astronaut
+        <Icon.Astronaut
           className={cn(
             'w-5 h-5 text-icon-main',
             showAgentSidebar && 'text-primary-500',
@@ -270,7 +256,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <PictureInPicture
+        <Icon.PictureInPicture
           className={cn(
             'w-5 h-5 text-icon-main',
             showPip && 'text-primary-500',
@@ -284,7 +270,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <File
+        <Icon.File
           width={20}
           height={20}
           className={cn('text-icon-main', showPdfViewer && 'text-[#E05044]')}
@@ -297,7 +283,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Note
+        <Icon.Note
           className={cn(
             'w-5 h-5 text-icon-main',
             showNotes && 'text-primary-500',
@@ -311,7 +297,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Folder2
+        <Icon.Folder2
           className={cn(
             'w-5 h-5 text-icon-main',
             showFilesSidebar && 'text-primary-500',
@@ -341,7 +327,6 @@ const ChatIconSection = ({
             >
               <div className="mx-[.5rem]">
                 <Button
-                  // hidden={container.hidden}
                   id={`${container.type}-button-${isInDocument ? 'document' : 'chat'}`}
                   disabled={container.disabled || disabled}
                   onClick={() => handleClick(container.type)}

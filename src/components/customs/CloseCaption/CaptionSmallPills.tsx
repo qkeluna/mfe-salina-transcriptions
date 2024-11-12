@@ -3,8 +3,6 @@ import { cn } from '@/lib/utils';
 
 interface CaptionPillProps {
   cpl: number | undefined;
-  // cps: number | undefined;
-  // cpm: number | undefined;
   wps?: number;
   wpm?: number;
 }

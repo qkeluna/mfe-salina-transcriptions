@@ -4,8 +4,7 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
-import { Voice } from '@/assets/icons';
-import CheckCircle from '@/assets/icons/CheckCircle';
+import Icon from '@/assets/icons/Icon';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useTheme } from '@/components/ui/theme-provider';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
@@ -236,7 +235,7 @@ const RenderColumn: React.FC<{
                   <span className="truncate">{language.label}</span>
                   {selectedTranslatedOption({ language }) && (
                     <div className="items-end">
-                      <CheckCircle
+                      <Icon.CheckCircle
                         checkColor="rgb(34 197 94)"
                         className="w-4 text-green-500 ml-2 h-full"
                       />
@@ -244,7 +243,7 @@ const RenderColumn: React.FC<{
                   )}
                   {videoDetails?.transcribe_language === language.label && (
                     <div className="items-end">
-                      <Voice
+                      <Icon.Voice
                         className={cn(
                           'size-4 text-[#A4A39F]',
                           theme === 'light' && 'text-[#1B7FFA]',
@@ -340,7 +339,7 @@ const RenderColumn: React.FC<{
                 </span>
                 {selectedTranslatedOption({ language }) && (
                   <div className="items-end">
-                    <CheckCircle
+                    <Icon.CheckCircle
                       checkColor="rgb(34 197 94)"
                       className="w-4 text-green-500 ml-2 h-full"
                     />
@@ -348,7 +347,7 @@ const RenderColumn: React.FC<{
                 )}
                 {videoDetails?.transcribe_language === language.label && (
                   <div className="items-end">
-                    <Voice
+                    <Icon.Voice
                       className={cn(
                         'size-4 text-[#A4A39F]',
                         theme === 'light' && 'text-[#1B7FFA]',

@@ -1,14 +1,5 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import {
-  CloseCaption,
-  DoubleRightArrow,
-  ExpandArrow,
-  PauseIcon,
-  PictureInPicture,
-  PlayIcon,
-  VolumeHigh,
-} from '@/assets/icons';
-
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -16,7 +7,6 @@ import {
   isInMobileDevice,
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-// import useMoveTime from '@/hooks/useMoveTime';
 import { videoControllerLang } from '@/lib/lang/videoControllerLang';
 import {
   CloseCaptionType,
@@ -280,7 +270,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
               className="p-0 hover:bg-transparent"
               variant="ghost"
               icon={
-                <DoubleRightArrow
+                <Icon.DoubleRightArrow
                   className={cn(
                     'w-[2rem] rotate-180 text-text-paragraph',
                     isFullscreen && 'text-white',
@@ -306,14 +296,14 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
               variant="ghost"
               icon={
                 isVideoPlaying ? (
-                  <PauseIcon
+                  <Icon.PauseIcon
                     className={cn(
                       'w-[2rem] text-text-paragraph',
                       isFullscreen && 'text-white',
                     )}
                   />
                 ) : (
-                  <PlayIcon
+                  <Icon.PlayIcon
                     className={cn(
                       'w-[2rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -329,7 +319,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
               className="p-0 hover:bg-transparent"
               variant="ghost"
               icon={
-                <DoubleRightArrow
+                <Icon.DoubleRightArrow
                   className={cn(
                     'w-[2rem] text-text-paragraph',
                     isFullscreen && 'text-white',
@@ -350,7 +340,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                 onMouseEnter={handleButtonMouseEnter}
                 onMouseLeave={handleButtonMouseLeave}
                 icon={
-                  <VolumeHigh
+                  <Icon.VolumeHigh
                     className={cn(
                       'w-[1.5rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -396,7 +386,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                   className="p-0 hover:bg-transparent "
                   variant="ghost"
                   icon={
-                    <CloseCaption
+                    <Icon.CloseCaption
                       className={cn(
                         'w-[1.5rem] text-text-paragraph',
                         isFullscreen && 'text-white',
@@ -458,7 +448,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                 )}
                 variant="ghost"
                 icon={
-                  <PictureInPicture
+                  <Icon.PictureInPicture
                     className={cn(
                       'w-[1.5rem] text-text-paragraph',
                       isFullscreen && 'text-white',
@@ -473,7 +463,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                 className="p-0 hover:bg-transparent"
                 variant="ghost"
                 icon={
-                  <ExpandArrow
+                  <Icon.ExpandArrow
                     className={cn(
                       'w-[1.4rem] text-text-paragraph',
                       isFullscreen && 'text-white',

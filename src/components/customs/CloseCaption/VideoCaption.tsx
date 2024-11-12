@@ -9,11 +9,9 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable @typescript-eslint/naming-convention */
-import ArrowLeftTriangle from '@/assets/icons/ArrowLeftTriangle';
+import Icon from '@/assets/icons/Icon';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
-// import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-// import useMoveTime from '@/hooks/useMoveTime';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
   calculateCpl,
@@ -30,14 +28,12 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  // IProgressiveTranscription,
   IWordSegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
-// import useActiveSegment from '@/hooks/useActiveSegment';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
@@ -51,19 +47,12 @@ interface CaptionProps {
   captionDetails: ITranscriptTimestamps;
   TranslatedSegmentId: string;
   active: boolean;
-  // setTranscription: React.Dispatch<
-  //   React.SetStateAction<IProgressiveTranscription[] | undefined>
-  // >;
   segment_index: number;
-
-  // transcription?: IProgressiveTranscription[];
 }
 
 const VideoCaption = ({
   captionDetails,
   active,
-  // setTranscription,
-  // transcription,
   segment_index,
   TranslatedSegmentId,
   mapedIdx,
@@ -77,17 +66,13 @@ const VideoCaption = ({
     timestamp_start,
     timestamp_text,
     words: wordsArray,
-
-    // proofread,
   } = captionDetails;
-  // const { toast } = useToast();
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/video/shared';
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  // const languageCode = searchParams.get('translationLanguage');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -112,7 +97,6 @@ const VideoCaption = ({
     'transcription',
     'setTranscription',
   ]);
-  // const { handleMoveTime } = useMoveTime();
   const { closeCaptionDetails, selectedHighlightOption } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
@@ -147,7 +131,6 @@ const VideoCaption = ({
   const { timestamp_end: previousTimeEnd } = previousCaptionDetails;
   const { timestamp_start: nextTimeStart } = nextCaptionDetails;
 
-  // const { getVideoDetails, getTranscript } = useVideo();
   const { updateTranscript } = syncTranscript();
   const { getActiveWordSegment } = useActiveKeyWord();
 
@@ -165,16 +148,10 @@ const VideoCaption = ({
 
   const handleEditMode = () => {
     setIsVideoPlaying(false);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: false,
-    // });
   };
 
   const handleUpdateTimestamp = (payload: ITranscriptTimestamps) => {
     setIsEditing(false);
-
-    // console.log({ payload });
 
     setEditInfo((prev) => ({
       ...prev,
@@ -303,14 +280,10 @@ const VideoCaption = ({
   };
 
   const handleOnInputChange = (e: any) => {
-    // e.preventDefault();
-    // if (e.currentTarget.innerText.trim() === '') return;
     resetReactVirtualized();
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
-
-    // const { value } = e.target;
 
     if (value.length > MAXIMUM_CHARACTERS_CLOSECAPTION) {
       setEditInfo((prev) => ({
@@ -445,17 +418,15 @@ const VideoCaption = ({
           <p className="font-[600] text-[14px] text-text-paragraph">
             {segment_idx !== null && (mapedIdx + 1).toString().padStart(3, '0')}
           </p>
-          <ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
+          <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
 
           <p
-            // ref={contentEditableRef}
             id={`close-caption-text-parent-id-${mapedIdx + 1}`}
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] h-full py-0 cursor-pointer bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
               active &&
                 (selectedHighlightOption === 'off' ||
                   !selectedHighlightOption) &&
-                // !== translated
                 'font-semibold',
               isEditing && 'outline-none cursor-text',
             )}
@@ -470,13 +441,9 @@ const VideoCaption = ({
                 ...prev,
                 text: timestamp_text,
               }));
-
-              // moveCurrentTime(timestamp_start);
             }}
-            // onInput={handleOnInputChange}
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
-            // dangerouslySetInnerHTML={{ __html: editedText }}
           >
             {!isEditing ? (
               active &&
@@ -486,7 +453,6 @@ const VideoCaption = ({
                   timestamp_start_init={timestamp_start}
                   timestamp_end_init={timestamp_end}
                   wordsArray={wordsArray}
-                  // moveCurrentTime={moveCurrentTime}
                 />
               ) : (
                 getGroupTranscription
@@ -501,8 +467,6 @@ const VideoCaption = ({
               />
             )}
           </p>
-
-          {/* {isUpdateTimestampLoading && <AnimatedLoader color="#27286d" />} */}
         </div>
 
         <div className="grid grid-cols-[1fr,5rem] gap-3 min-h-[2.3rem] mt-auto">
@@ -517,22 +481,12 @@ const VideoCaption = ({
                   process_id: processId as string,
                   segment_id: TranslatedSegmentId,
                 }}
-                // onClick={moveCurrentTime}
                 start={timestamp_start}
                 end={timestamp_end}
               />
             </div>
 
-            {/* translationTargetLanguage.label && !hideTranslatedData */}
-
-            <div
-              className={cn(
-                '',
-                // (!hideTranslatedData || makewithairoute) &&
-                //   'group-hover:hidden',
-              )}
-            >
-              {/* //group-hover:hidden */}
+            <div>
               <CaptionSmallPills
                 cpl={editInfo.cpl || timestamp_cpl}
                 wps={editInfo.wps || timestamp_wps}

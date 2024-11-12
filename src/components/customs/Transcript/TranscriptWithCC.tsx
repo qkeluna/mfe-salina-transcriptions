@@ -5,7 +5,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-// import CloseCaption from '@/pages/mainpages/VideoCloseCaption';
 import { useState } from 'react';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useLocation } from 'react-router-dom';
@@ -15,7 +14,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowDownHalfTriangle } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { allLanguage } from '@/lib/static/languages/Languages';
@@ -100,7 +99,7 @@ const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
                 <Button
                   id="languages-button-transcriptcc"
                   variant="outline"
-                  icon={<ArrowDownHalfTriangle className="w-4" />}
+                  icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
                   childClass="flex-row-reverse"
                   disabled={
                     isTranslatingTranscript ||
@@ -124,7 +123,6 @@ const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
                   isVideo
                   languageOptions={allLanguage}
                   setParsedCloseCaption={setParsedCloseCaption}
-                  // handleOpenDropdown={handleOpenDropdown}
                 />
               </DropdownMenuContent>
             </DropdownMenu>

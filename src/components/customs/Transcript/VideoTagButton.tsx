@@ -1,4 +1,4 @@
-import Tags from '@/assets/icons/Tags';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import TagsModal from './TagsModal';
@@ -43,7 +43,7 @@ const VideoTagButton = () => {
       }}
     >
       <div className="flex gap-2 items-center">
-        <Tags /> Tags
+        <Icon.Tags /> Tags
       </div>
     </Button>
   );

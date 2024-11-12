@@ -2,7 +2,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { CheckCircle, DeleteOutlined } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import {
@@ -36,33 +36,19 @@ const VideoAction = ({
   transcription,
 }: ActionProps) => {
   const {
-    // _id,
     segment_idx,
     timestamp_end,
     timestamp_start,
     timestamp_text,
     proofread,
     transcription_segment,
-    // isPendingUpdate,
   } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  // const translationLanguageFromParams = searchParams.get('translationLanguage');
-  // const translationServiceFromParams = searchParams.get('translationService');
 
   const [followUpButton, setFollowUpButton] = useState(false);
-  // const [isDeletingSegment, setisDeletingSegment] = useState(false);
 
-  // const initialPayload = {
-  //   process_id: processId!,
-  //   segment_idx,
-  //   timestamp_text,
-  //   timestamp_start,
-  //   timestamp_end,
-  // };
-
-  // const { deleteTranscribeItem } = useUpdateTimestamp();
   const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
     'closeCaptionDetails',
     'setCloseCaptionDetails',
@@ -78,41 +64,13 @@ const VideoAction = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-  // const { getVideoDetails } = useVideo();
-  // const { showTranslatedTranscript } = useTranslate();
-  // const { updateProofread } = usePostProofread();
 
   const { isTranslatingTranscript } = useTranslatedStore([
     'isTranslatingTranscript',
   ]);
   const { theme } = useTheme();
 
-  // const {
-  //   mutateAsync: deleteCloseCaptionItem,
-  //   isLoading: isDeletingCloseCaptionItem,
-  // } = useMutation(deleteTranscribeItem);
-
-  // const {
-  //   mutateAsync: updateProofreadMutation,
-  //   isLoading: isUpdatingProofread,
-  // } = useMutation(updateProofread);
-
   const deleteItem = () => {
-    // const filteredTimestamps = closeCaptionDetails
-    //   ? closeCaptionDetails
-    //       .filter(
-    //         (cc) =>
-    //           cc.segment_idx !== segment_idx &&
-    //           cc.timestamp_start !== timestamp_start &&
-    //           cc.timestamp_end !== timestamp_end,
-    //       )
-    //       .map((item, index) => ({
-    //         ...item,
-    //         segment_idx: index,
-    //       }))
-    //   : [];
-    // setCloseCaptionDetails(filteredTimestamps);
-
     const updatedSegment = transcription
       ? transcription
           .filter((_, idx) => idx === transcription_segment)
@@ -143,15 +101,8 @@ const VideoAction = ({
           return item;
         })
       : [];
-    // console.log({ updatedSegmentIndex, updatedTranscript, payload });
 
     setTranscription(updatedTranscript);
-
-    // persistVideoData('files', processId || '', {
-    //   ...transcodedData,
-
-    //   transcript: updatedTranscript,
-    // });
 
     persistVideoTranscriptIDB(
       processId || '',
@@ -168,8 +119,6 @@ const VideoAction = ({
 
   const handleMultipleProofRead = () => {
     setFollowUpButton(false);
-    // const payload: any = { process_id: processId, timestamps: [] };
-    // let updatedCloseCaptionDetails = closeCaptionDetails;
 
     let allSegments = transcription
       ? transcription.map((item) => item.segments).flat(1)
@@ -183,26 +132,6 @@ const VideoAction = ({
       );
     }
 
-    // let updatedSegment = transcription
-    //   ? transcription
-    //       .filter((_, idx) => idx === transcription_segment)
-    //       .map((item) => item.segments)
-    //       .flat(1)
-    //   : [];
-
-    // for (let i = segment_idx!; i >= 0; i--) {
-    //   // payload.timestamps.push({
-    //   //   segment_idx: i,
-    //   //   proofread: !proofread,
-    //   // });
-
-    //   updatedSegment = updatedSegment?.map((ccDetails) =>
-    //     ccDetails.segment_idx === i
-    //       ? { ...ccDetails, proofread: !ccDetails.proofread }
-    //       : ccDetails,
-    //   );
-    // }
-
     const updateTranscript = transcription?.map((item) => {
       const segmentLength = item.segments.length;
       const a = allSegments.slice(0, segmentLength);
@@ -214,32 +143,11 @@ const VideoAction = ({
       };
     });
 
-    // const updatedTranscript = transcription
-    //   ? transcription.map((item, idx) => {
-    //       if (idx === transcription_segment) {
-    //         return {
-    //           ...item,
-    //           segments: updatedSegment,
-    //         };
-    //       }
-    //       return item;
-    //     })
-    //   : [];
-
     setTranscription(updateTranscript);
   };
 
   const handleUpdateProofRead = () => {
     setFollowUpButton(false);
-    // const payload = {
-    //   process_id: processId,
-    //   timestamps: [
-    //     {
-    //       segment_idx,
-    //       proofread: !proofread,
-    //     },
-    //   ],
-    // };
 
     const updatedCC = closeCaptionDetails?.map((ccDetails: any) =>
       ccDetails.segment_idx === segment_idx
@@ -280,11 +188,6 @@ const VideoAction = ({
 
     setTranscription(updatedTranscript);
 
-    // persistVideoData('files', processId || '', {
-    //   ...transcodedData,
-
-    //   transcript: updatedTranscript,
-    // });
     persistVideoTranscriptIDB(
       processId || '',
       isTranscriptionComplete,
@@ -296,12 +199,6 @@ const VideoAction = ({
 
       transcript: updatedTranscript,
     });
-
-    // updateProofreadMutation(payload, {
-    //   onSuccess: async () => {
-    //     // await getVideoDetails();
-    //   },
-    // });
   };
 
   return (
@@ -314,9 +211,8 @@ const VideoAction = ({
       <Button
         id="delete-button-videoaction"
         className={cn('p-1 hover:bg-message-bar-files')}
-        // disabled={isDeletingCloseCaptionItem}
         icon={
-          <DeleteOutlined
+          <Icon.DeleteOutlined
             className={cn(
               'aspect-square w-[1.5rem]',
               theme !== 'light' && 'text-placeholder-main',
@@ -330,10 +226,9 @@ const VideoAction = ({
       <div className={cn('relative')}>
         <Button
           id="update-button-videoaction"
-          // disabled={isUpdatingProofread || isPendingUpdate}
           className={cn('p-1 hover:bg-message-bar-files')}
           icon={
-            <CheckCircle
+            <Icon.CheckCircle
               fillColor={proofread}
               checkColor={
                 !proofread && theme === 'light'

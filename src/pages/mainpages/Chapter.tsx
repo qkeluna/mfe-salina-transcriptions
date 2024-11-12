@@ -23,7 +23,6 @@ import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
-// import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Transcript from './Transcript';
 
@@ -284,16 +283,6 @@ const Chapter = () => {
     chaptersData,
   ]);
 
-  // useEffect(() => {
-  //   if (isGenerating) {
-  //     const intervalId = setInterval(() => {
-  //       fetchData();
-  //     }, 60000);
-
-  //     return () => clearInterval(intervalId);
-  //   }
-  // }, [isGenerating]);
-
   return (
     <div
       className={cn(
@@ -360,7 +349,6 @@ const Chapter = () => {
             )}
           >
             <LanguageDropdownButton isFor="video" />
-            {/* <VideoTranslatedTo /> */}
           </div>
 
           <Transcript />

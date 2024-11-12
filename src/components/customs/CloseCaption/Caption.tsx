@@ -5,7 +5,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable @typescript-eslint/naming-convention */
-import ArrowLeftTriangle from '@/assets/icons/ArrowLeftTriangle';
+import Icon from '@/assets/icons/Icon';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
@@ -102,17 +102,9 @@ const Caption = ({
     cpm: 0,
     cpl: 0,
   });
-  // const { setIsVideoPlaying, isVideoPlaying, playerRef, setVideoCurrentTime } =
-  //   videoPlayerStore([
-  //     'setIsVideoPlaying',
-  //     'isVideoPlaying',
-  //     'playerRef',
-  //     'setVideoCurrentTime',
-  //   ]);
   const {
     wordTranscriptDetails,
     isHighlightedText,
-    // setIsScrolling,
     selectedCCToShow,
     videoDetails,
   } = transcribeStore([
@@ -150,35 +142,8 @@ const Caption = ({
 
   const moveCurrentTime = (timestamp: string) => {
     const time = timestampToSeconds(timestamp) + 0.01;
-    // let fixedTime = Number(time.toFixed(2));
-
-    // if (fixedTime < 1) {
-    //   fixedTime = 1;
-    // }
-
-    // playerRef.current?.seekTo(fixedTime);
-    // setVideoCurrentTime(fixedTime);
-    // setIsVideoPlaying(isVideoPlaying);
-
     jumpTime({ time, pauseVideo: true });
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   // videoCurrentTime: fixedTime,
-    //   videoIsPlaying: videoPlayer.videoIsPlaying,
-    // });
   };
-
-  // const activeWordKey: any = useMemo(() => {
-  //   const item = wordTranscriptDetails?.find((word) =>
-  //     isInBetweenCurrent(
-  //       word.timestamp_start,
-  //       word.timestamp_end,
-  //       videoPlayer.videoCurrentTime,
-  //     ),
-  //   );
-
-  //   return item;
-  // }, [videoPlayer.videoCurrentTime]);
 
   const handleOnDemandTranslate = async ({
     text,
@@ -216,7 +181,6 @@ const Caption = ({
   const handleUpdateTimestamp = (payload: IUpdateSegment) => {
     setIsEditing(false);
     mutateUpdateTimestamp(
-      // { ...payload, process_id: processId as string },
       { ...payload },
       {
         onSuccess: async () => {
@@ -261,7 +225,6 @@ const Caption = ({
   const handleSubmit = async () => {
     const trimmedValue = editInfo.text.trim();
     setIsEditing(false);
-    // setIsScrolling(true);
 
     if (timestamp_text === editInfo.text || trimmedValue === '') {
       setIsEditing(false);
@@ -283,23 +246,13 @@ const Caption = ({
   ) => {
     if (event.key === 'Enter') {
       handleSubmit();
-      // event.preventDefault();
     }
   };
 
-  const handleEditInfoChange = () => {
-    // setIsScrolling(false);
-  };
-
   const handleOnInputChange = (e: any) => {
-    // e.preventDefault();
-    // if (e.currentTarget.innerText.trim() === '') return;
-
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
-
-    // const { value } = e.target;
 
     if (value.length > MAXIMUM_CHARACTERS_CLOSECAPTION) {
       setEditInfo((prev) => ({
@@ -349,17 +302,6 @@ const Caption = ({
     });
   };
 
-  // const getSegments = (start: string) => {
-  //   const segmentStart = timestampToSeconds(start);
-
-  //   const segment = chapter.chapterize?.find(
-  //     (word) => segmentStart === timestampToSeconds(word.timestamp_start),
-  //   );
-  //   return segment || null;
-  // };
-
-  // console.log(getSegments(timestamp_start));
-
   const getGroupTranscription = () => {
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
@@ -368,22 +310,11 @@ const Caption = ({
       (word: any) =>
         timestampToSeconds(word.timestamp_start) >= start &&
         timestampToSeconds(word.timestamp_end) <= end,
-
-      //   (timestampToSeconds(word.timestamp_start) >= start &&
-      //   timestampToSeconds(word.timestamp_start) <= end) ||
-      // (timestampToSeconds(word.timestamp_end) >= start &&
-      //   timestampToSeconds(word.timestamp_end) <= end)
     );
 
     return wordsWithinTimestamp?.map((textData: any) => {
       return (
-        <span
-          className={cn(
-            '',
-            // activePrevKey?.word_segment_idx! > textData?.word_segment_idx &&
-            //   'text-white bg-[#E05044] ',
-          )}
-        >
+        <span>
           <span className=""> </span>
           <span
             key={`text-${textData.word_segment_idx}`}
@@ -456,12 +387,7 @@ const Caption = ({
         isInChapter && isInCurrentChapter ? 'bg-neutral-100' : 'bg-transparent',
       )}
     >
-      <div
-        className={cn(
-          'flex flex-col gap-2 w-full bg-blue-500/0 h-full',
-          // translationTargetLanguage.label && !hideTranslatedData && 'w-[100%]',
-        )}
-      >
+      <div className={cn('flex flex-col gap-2 w-full bg-blue-500/0 h-full')}>
         <div className="flex items-center gap-4 pb-[.5rem] bg-blue-500/0 w-[100%]">
           {isInChapter && (
             <p
@@ -484,17 +410,16 @@ const Caption = ({
               (segment_idx + 1).toString().padStart(3, '0')}
           </p>
 
-          <ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
+          <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
 
           <p
-            // ref={contentEditableRef}
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] w-[80%] cursor-pointer bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph',
               (!waveformIsReady || isTranslatingTranscript) &&
                 'pointer-events-none',
               active === timestamp_start &&
                 !isHighlightedText &&
-                selectedCCToShow && // !== translated
+                selectedCCToShow &&
                 'font-semibold',
               isEditing && 'outline-1 cursor-text ',
             )}
@@ -506,13 +431,9 @@ const Caption = ({
                 ...prev,
                 text: timestamp_text,
               }));
-
-              // moveCurrentTime(timestamp_start);
             }}
-            // onInput={handleOnInputChange}
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
-            // dangerouslySetInnerHTML={{ __html: editedText }}
           >
             {isSharedVideo ? (
               timestamp_text
@@ -525,7 +446,6 @@ const Caption = ({
                     className="outline-none min-h-min"
                     html={editInfo.text}
                     onChange={handleOnInputChange}
-                    onKeyDown={handleEditInfoChange}
                   />
                 )}
               </>
@@ -550,13 +470,10 @@ const Caption = ({
                 prevEnd={previousTimeEnd}
                 handleUpdateTimestamp={handleUpdateTimestamp}
                 payload={{ ...initialPayload, timestamp_end, timestamp_start }}
-                // onClick={moveCurrentTime}
                 start={timestamp_start}
                 end={timestamp_end}
               />
             </div>
-
-            {/* translationTargetLanguage.label && !hideTranslatedData */}
 
             <div
               className={cn(
@@ -565,7 +482,6 @@ const Caption = ({
                   'group-hover:hidden',
               )}
             >
-              {/* //group-hover:hidden */}
               <CaptionSmallPills
                 cpl={editInfo.cpl || timestamp_cpl}
                 wps={editInfo.wps || timestamp_wps}

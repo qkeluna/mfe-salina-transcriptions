@@ -1,7 +1,7 @@
 /* eslint-disable import/no-cycle */
 import { ONBOARDING } from '@/lib/lang/onboardingLang';
 import { cn } from '@/lib/utils';
-import { CheckOutlined } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useEffect, useRef } from 'react';
 import { Input } from '@/components/ui';
@@ -112,7 +112,7 @@ const Page5 = () => {
                     'bg-[#32D291] border-[#32D291] border-2',
                 )}
               >
-                <CheckOutlined
+                <Icon.CheckOutlined
                   className={cn(
                     'w-full invisible',
                     onBoardingValues?.platforms?.includes(option.Id) &&

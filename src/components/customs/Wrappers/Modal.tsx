@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import Close from '@/assets/icons/Close';
+import Icon from '@/assets/icons/Icon';
 import { useAnimation } from '@/hooks/useAnimation';
 import { ls } from '@/lib/ls';
 import { cn } from '@/lib/utils';
@@ -89,7 +89,7 @@ const Modal = ({
             isUploadingFile && isVideoAttaching && 'pointer-events-none',
           )}
         >
-          <Close
+          <Icon.Close
             className={cn(
               'w-4',
               closeButtonClassName,

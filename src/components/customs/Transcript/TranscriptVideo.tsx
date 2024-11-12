@@ -2,12 +2,10 @@
 /* eslint-disable import/no-named-as-default */
 // import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useRef } from 'react';
 import screenfull from 'screenfull';
-// import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { TRANSCRIPT_YT } from '@/lib/constants';
 import Heading from '../Typography/Heading';
 import ProofreadProgress from './ProofreadProgress';
@@ -27,7 +25,6 @@ const TranscriptVideo = () => {
     'isFullscreen',
   ]);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
-  // const { showTimeline } = useTimelineStore();
 
   const toggleFullscreen = () => {
     if (videoContainerRef.current) {
@@ -68,7 +65,6 @@ const TranscriptVideo = () => {
                 isFullscreen && 'h-[90%]',
               )}
             >
-              {/* // fixed inset-0 z-[999] */}
               <VideoPlayer />
               <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (
@@ -85,7 +81,6 @@ const TranscriptVideo = () => {
                 isFullscreen && 'bg-black/50',
               )}
             >
-              {/* conrtolls */}
               <Controller toggleFullScreen={toggleFullscreen} />
             </div>
           </div>
@@ -94,11 +89,9 @@ const TranscriptVideo = () => {
         <div
           className={cn(
             'p-5 pt-3 pb-3 bg-red-500/0 flex flex-col gap-2 w-full flex-1 h-[10%]',
-            // showTimeline && 'h-[calc(100vh-35rem)]',
           )}
         >
           <div className="max-w-[50rem] bg-red-500/0">
-            {/* Title */}
             <Heading
               title={videoDetails?.transcription_name}
               level={6}

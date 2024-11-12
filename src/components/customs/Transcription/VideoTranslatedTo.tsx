@@ -4,7 +4,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { ArrowDownHalfTriangle, Close } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -482,7 +482,7 @@ const VideoTranslatedTo = ({
               id="target-language-button-videotranslated"
               className="translate-button bg-background-main text-text-paragraph border-stroke-main hover:bg-hover-main hover:text-text-paragraph"
               variant="outline"
-              icon={<ArrowDownHalfTriangle className="w-4" />}
+              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
             >
               {translationTargetLanguage.label && !hideTranslatedData
@@ -527,7 +527,7 @@ const VideoTranslatedTo = ({
               id="selected-menu-button-videotranslated"
               className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
               variant="outline"
-              icon={<ArrowDownHalfTriangle className="w-4" />}
+              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
               disabled={
                 isTranslatingTranscript ||
@@ -591,7 +591,7 @@ const VideoTranslatedTo = ({
               )}
               id="close-menu-button-videotranslated"
               icon={
-                <Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
+                <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
               }
               variant="ghost"
               onClick={() => {

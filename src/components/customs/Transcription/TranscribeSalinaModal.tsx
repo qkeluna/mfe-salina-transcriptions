@@ -1,4 +1,4 @@
-import { WarningIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
@@ -39,7 +39,7 @@ const TranscribeSalinaModal = () => {
 
   return (
     <div className="w-[95%] mx-auto space-y-[.5rem] flex items-start gap-2">
-      <WarningIcon className="text-yellow-500 w-[1.3rem] flex-shrink-0 translate-y-[50%]" />
+      <Icon.WarningIcon className="text-yellow-500 w-[1.3rem] flex-shrink-0 translate-y-[50%]" />
 
       <div className="space-y-[.5rem]">
         <h2 className="font-bold text-[1.1rem]">

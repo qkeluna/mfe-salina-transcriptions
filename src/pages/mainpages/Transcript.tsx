@@ -5,8 +5,6 @@ import SingleTranscript from '@/components/customs/Transcript/SingleTranscript';
 import SingleTranscriptChapter from '@/components/customs/Transcript/SingleTranscriptChapter';
 import SingleTranslatedTranscript from '@/components/customs/Transcript/SingleTranslatedTranscript';
 import SingleTranslatedTranscriptChapter from '@/components/customs/Transcript/SingleTranslatedTranscriptChapter';
-// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
-// import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
@@ -15,15 +13,11 @@ import {
   ChapterWords,
   useChapterStore,
 } from '@/zustand/stores/chapterStore';
-import {
-  // SegmentWordProps,
-  transcribeStore,
-} from '@/zustand/stores/transcribeStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-// import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   className?: string;
@@ -199,7 +193,6 @@ const Transcript = ({ className = '' }: Props) => {
           (makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
-        {/* // scrollbar transcripts */}
         <div
           ref={transcriptRef}
           className={cn(

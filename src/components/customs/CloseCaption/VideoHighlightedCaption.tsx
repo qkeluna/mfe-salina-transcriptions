@@ -15,23 +15,19 @@ type Props = {
   timestamp_start_init: string;
   timestamp_end_init: string;
   wordsArray: ITranscribeWordTimestamps[] | undefined;
-  // moveCurrentTime: (time: string) => void;
 };
 
 const VideoHighlightedCaption = ({
   timestamp_start_init,
   timestamp_end_init,
   wordsArray,
-  // moveCurrentTime,
 }: Props) => {
-  // const [scope, animate] = useAnimate();
   const start = timestampToSeconds(timestamp_start_init);
   const end = timestampToSeconds(timestamp_end_init);
   const { jumpTime } = useMoveTime();
   const wordsParentRef = useRef<HTMLDivElement>(null);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-  // const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const { selectedHighlightOption } = transcribeStore([
     'selectedHighlightOption',
@@ -150,10 +146,7 @@ const VideoHighlightedCaption = ({
       currentActiveWord.classList.remove('active-word');
     }
 
-    // console.log({ activeIndex, wordElement });
-
     if (wordElement instanceof HTMLElement) {
-      // wordElement.classList.add('active-word');
       setMotionStyle({
         width: wordElement.offsetWidth + 2,
         left: wordElement.offsetLeft,
@@ -169,7 +162,6 @@ const VideoHighlightedCaption = ({
 
       {selectedHighlightOption === 'option2' && (
         <motion.span
-          // ref={animationRef}
           animate={motionStyle}
           className={cn(
             'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',
