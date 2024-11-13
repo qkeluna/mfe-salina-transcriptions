@@ -13,7 +13,8 @@ import remarkGfm from 'remark-gfm';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import { useEffect, useRef, useState } from 'react';
-import Icon from '@/assets/icons/Icon';
+import CopyWithAi from '@/assets/icons/CopyWithAi';
+import Reload from '@/assets/icons/Reload';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   HoverCard,
@@ -27,7 +28,6 @@ import { displayFootNote } from '@/lib/helpers/stringHelpers';
 import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
-// import { socket } from '@/socket';
 import { useTheme } from '@/components/ui/theme-provider';
 import { Flex } from '../Wrappers';
 import PasteNotesModal from './PasteNotesModal';
@@ -128,6 +128,16 @@ const Results = ({
     }
   }, [botResponse.botJoinedTextResponse]);
 
+  useEffect(() => {
+    return () => {
+      setBotResponse({
+        botJoinedTextResponse: '',
+        isTyping: false,
+        isFetching: false,
+      });
+    };
+  }, []);
+
   if (botResponse.isFetching) {
     return (
       <div className=" w-full overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
@@ -164,7 +174,7 @@ const Results = ({
                     }}
                     variant="ghost"
                     icon={
-                      <Icon.Reload
+                      <Reload
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'
@@ -192,7 +202,7 @@ const Results = ({
                     className="p-0 px-2 rounded-full hover:bg-hover-main"
                     variant="ghost"
                     icon={
-                      <Icon.CopyWithAi
+                      <CopyWithAi
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'

@@ -127,6 +127,12 @@ const Chapter = () => {
     setAllChapters(combinedChapters);
   };
 
+  const resetState = () => {
+    setAllChapters([]);
+    setIsGenerating(false);
+    setIsProcessingComplete(false);
+  };
+
   // XMLHttpRequest for generating new chapters
   const handleQuery = async () => {
     setAllChapters([]);
@@ -139,14 +145,10 @@ const Chapter = () => {
 
     xhr.onerror = () => {
       window.location.reload();
-      setAllChapters([]);
-      setIsGenerating(false);
-      setIsProcessingComplete(false);
+      resetState();
     };
     xhr.ontimeout = () => {
-      setAllChapters([]);
-      setIsGenerating(false);
-      setIsProcessingComplete(false);
+      resetState();
     };
     xhr.onprogress = () => {
       if (xhr.status >= 400) {
@@ -171,9 +173,7 @@ const Chapter = () => {
           duration: 4000,
         });
 
-        setAllChapters([]);
-        setIsGenerating(false);
-        setIsProcessingComplete(false);
+        resetState();
         return;
       }
 
@@ -185,9 +185,7 @@ const Chapter = () => {
           duration: 4000,
         });
 
-        setAllChapters([]);
-        setIsGenerating(false);
-        setIsProcessingComplete(false);
+        resetState();
         return;
       }
 

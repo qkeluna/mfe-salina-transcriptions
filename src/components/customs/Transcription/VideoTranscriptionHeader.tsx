@@ -84,6 +84,7 @@ const VideoTranscriptionHeader = () => {
     setModalConfig,
     showPdfViewer,
     setShowMakeWithAiContent,
+    isInactiveModalOpen,
   } = useMainStore([
     'resetMainStore',
     'setActivePdfID',
@@ -91,6 +92,7 @@ const VideoTranscriptionHeader = () => {
     'setModalConfig',
     'showPdfViewer',
     'setShowMakeWithAiContent',
+    'isInactiveModalOpen',
   ]);
   const { setShowVideo, showVideo, setShowPip, setIsVideoPlaying } =
     videoPlayerStore([
@@ -140,8 +142,6 @@ const VideoTranscriptionHeader = () => {
     useMutation(downloadTranscript);
   const { mutateAsync: generateShareMutation, isLoading } =
     useMutation(generateShare);
-
-  // const [showShareModal, setShowShareModal] = useState(false);
 
   const { isChaptersTabDisabled } = useChapterData(processId);
 
@@ -210,15 +210,6 @@ const VideoTranscriptionHeader = () => {
     );
   };
 
-  // const handleUseSalinaVideo = () => {
-  //   setSalinaTranscribe(true);
-  //   setModalConfig({
-  //     modalOpen: true,
-  //     modalChildren: <TranscribeSalinaModal />,
-  //     modalClass: 'w-[31rem] pt-4 px-6 pb-8',
-  //   });
-  // };
-
   const handleNavigatePage = () => {
     if (state?.prevPath) {
       navigate(state?.prevPath);
@@ -235,30 +226,6 @@ const VideoTranscriptionHeader = () => {
     setActivePdfID(undefined);
   };
 
-  // const renderContent = () => {
-  //   // if (state?.processId) return 'Back to Home';
-
-  //   if (state?.prevPathName === '/files') return 'Back to Files';
-
-  //   if (state?.prevPathName === '/chat') return 'Back to Chat';
-
-  //   if (state?.prevPathName === '/chats/home') return 'Back to My Chats';
-
-  //   return 'Back to Home';
-  // };
-
-  // useEffect(() => {
-  //   if (showChatroom === false) {
-  //     setSearchParams(
-  //       (prevParams) => {
-  //         prevParams.delete('rid');
-  //         return prevParams;
-  //       },
-  //       { replace: true },
-  //     );
-  //   }
-  // }, []);
-
   useEffect(() => {
     if (activeNavLink === 'transcription') {
       transcriptionNavLinkRef.current?.click();
@@ -271,7 +238,12 @@ const VideoTranscriptionHeader = () => {
   }, []);
 
   return (
-    <div className="bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center">
+    <div
+      className={cn(
+        'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
+        !isInactiveModalOpen && 'relative z-[60]',
+      )}
+    >
       <div className="p-2">
         <Button
           variant="ghost"
@@ -281,8 +253,6 @@ const VideoTranscriptionHeader = () => {
           size="sm"
           onClick={handleNavigatePage}
         />
-        {/* {renderContent()}
-        </Button> */}
       </div>
       <div className="flex items-center h-full gap-4 bg-red-500/0">
         {transcriptionLang.videoLinks.map((link) => {
@@ -384,7 +354,6 @@ const VideoTranscriptionHeader = () => {
                   className="bg-home-card p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
                   onClick={() => {
                     setIsVideoPlaying(false);
-                    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
                     setShowVideo(!showVideo);
                     setShowChatroom(false);
                     setShowTranscriptWithCC(false);
@@ -488,27 +457,6 @@ const VideoTranscriptionHeader = () => {
       </div>
 
       <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
-        {/* <div className="flex items-center justify-center gap-2 bg-red-500/0">
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger className="flex">
-              <Switch
-                className="bg-red-500"
-                id="transcription-highlight-switch"
-                checked={isHighlightedText}
-                onCheckedChange={(value) => setIsHighlightedText(value)}
-                // disabled={!videoDetails?.transcribe_word_timestamps}
-              />
-            </HoverCardTrigger>
-            {videoDetails?.is_youtube_cc && (
-              <HoverCardContent className="w-fit">
-                <p className="text-xs">Only available in Salina Transcribe</p>
-              </HoverCardContent>
-            )}
-          </HoverCard>
-
-          <p className="font-semibold text-[14px]">Highlight</p>
-        </div> */}
-
         <HighlightSelection />
 
         <div className="flex items-center justify-center">
@@ -562,16 +510,8 @@ const VideoTranscriptionHeader = () => {
                   childClass={cn(
                     'capitalize font-semibold flex-row-reverse !text-[14px]',
                   )}
-                >
-                  {/* {transcriptionLang.button.download} */}
-                </Button>
+                />
               </TooltipWrapper>
-              {/* <HoverCard openDelay={1} closeDelay={1}>
-                <HoverCardTrigger asChild></HoverCardTrigger>
-                <HoverCardContent className="px-2 py-1 w-fit" align="center">
-                  <p>Download</p>
-                </HoverCardContent>
-              </HoverCard> */}
             </DropdownMenuTrigger>
             <DropdownMenuContent className="px-2 ">
               <DropdownMenuItem
@@ -676,7 +616,6 @@ const VideoTranscriptionHeader = () => {
                   }
                   onClick={() => {
                     setIsVideoPlaying(false);
-                    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
                     setShowVideo(!showVideo);
                     setShowPip(false);
                     setShowChatroom(false);

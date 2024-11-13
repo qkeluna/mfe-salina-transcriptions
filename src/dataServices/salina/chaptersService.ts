@@ -70,25 +70,6 @@ export const useChapterServices = () => {
     return response.data;
   };
 
-  // const generateChapters = async (payload: ChaptersPayloadType) => {
-  //   const response = await POST<IChapterPostResponse>({
-  //     url: BEBOT.UTILS.CHAPTERS,
-  //     data: {
-  //       transcribed_id: payload.process_id,
-  //     },
-  //     headers: {
-  //       Accept: 'application/json',
-  //       'Content-Type': 'application/json',
-  //     },
-  //   });
-
-  //   if (!response.data) {
-  //     throw new Error('No data returned from generateChapters');
-  //   }
-
-  //   return response.data;
-  // };
-
   return {
     getChapters,
     splitChapters,

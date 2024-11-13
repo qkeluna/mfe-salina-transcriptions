@@ -15,7 +15,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 type Props = {
   isSidebarOpen: boolean;
@@ -23,7 +23,6 @@ type Props = {
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
-  const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
   const { resetMainStore, setShowPdfViewer, setActivePdfID } = useMainStore([
@@ -48,12 +47,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         reset();
         resetChatWithVideo();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
+        // navigate(MAIN_ROUTES.CHAT_HOMEPAGE); // TODO: connect to CHAT_HOMEPAGE after mfe integration
         setShowPdfViewer(false);
         setActivePdfID(undefined);
       },
       icon: <Icon.ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
-      route: MAIN_ROUTES.CHAT_HOMEPAGE,
+      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'files',
@@ -65,13 +64,13 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         reset();
         resetChatWithVideo();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.FILES);
+        // navigate(MAIN_ROUTES.FILES); // TODO: connect to FILES after mfe integration
         setShowPdfViewer(false);
         setActivePdfID(undefined);
       },
       icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
-      route: MAIN_ROUTES.FILES,
+      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'agents',
@@ -85,10 +84,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
+        // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS); // TODO: connect to AGENTS.MY_AGENTS after mfe integration
       },
       icon: <Icon.Astronaut className="text-icon-main" />,
-      route: MAIN_ROUTES.AGENTS.MY_AGENTS,
+      route: MAIN_ROUTES.HOME, // TODO: connect to AGENTS.MY_AGENTS after mfe integration
     },
     {
       key: 'notes',
@@ -102,9 +101,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.NOTES);
+        // navigate(MAIN_ROUTES.NOTES); // TODO: connect to NOTES after mfe integration
       },
-      route: MAIN_ROUTES.NOTES,
+      route: MAIN_ROUTES.HOME, // TODO: connect to NOTES after mfe integration
       icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
     },
   ];
@@ -142,7 +141,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             'hidden',
           )}
           key="connect"
-          onClick={() => navigate(MAIN_ROUTES.CONNECT)}
+          // onClick={() => navigate(MAIN_ROUTES.CONNECT)}
         >
           <Icon.Connect />
           <span className="text-xs text-icon-main">Connect</span>

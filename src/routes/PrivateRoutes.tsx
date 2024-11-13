@@ -1,5 +1,4 @@
 import MainpageLayout from '@/layouts/MainpageLayout';
-// import { ChatDashboard } from '@/pages/mainpages';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -61,8 +60,6 @@ const PrivateRoutes = () => {
           <Route path={MAIN_ROUTES.SENTENCE} element={<SentenceContainer />} />
           <Route path={MAIN_ROUTES.CHAPTER} element={<Chapter />} />
         </Route>
-
-        {/* <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} /> */}
 
         <Route path={PUBLIC_ROUTES.VIDEO_SHARE} element={<ShareVideo />} />
 

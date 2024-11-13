@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -8,7 +9,6 @@
 import Icon from '@/assets/icons/Icon';
 import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
-import NavigationBar from '@/components/customs/Navigation/NavigationBar';
 import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
 import Timer from '@/components/customs/Timer/Timer';
@@ -35,11 +35,7 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
-
 import { useLocation } from 'react-router-dom';
-// import { ReactQueryDevtools } from 'react-query/devtools';
-// import ShareButton from '@/components/customs/Chat/ShareButton';
-// import ChatBar from '@/components/customs/ChatAgent/ChatBar';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -54,10 +50,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isInEmbedChatRoute = pathname === '/embed/chat';
   const isNotes = pathname.includes('/notes');
   const isInChatHomeRoute = pathname === '/chats/home';
-  const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
   const isInChatPage = pathname === '/chat';
-  // const isChapter = pathname.includes('/chapter');
-  // const isSummary = pathname.includes('/summary');
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/video/chat');
   const isInVideoShare = pathname === '/video/shared';
@@ -86,7 +79,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
       !pathname.includes('/agents') &&
       !pathname.includes('/home')
       ? chat
-      : isInChatHomeRoute || isInConnectRoute
+      : isInChatHomeRoute
         ? chatHome
         : pathname.includes('/agents')
           ? agents
@@ -108,15 +101,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
   return (
     <>
-      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
       {isInEmbedAgentRoute && (
         <div className="h-screen">
           {children}
           <Toaster />
-          {/* 
-          <div className="sticky bottom-6 w-[90%] mx-auto">
-            {share.isShareMode ? <ShareButton /> : <ChatBar />}
-          </div> */}
         </div>
       )}
 
@@ -143,16 +131,11 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             />
           )}
 
-          <div
-            className={cn(
-              'flex items-start justify-start h-screen', // has banner h-[calc(100svh-1rem)]
-            )}
-          >
+          <div className={cn('flex items-start justify-start h-screen')}>
             <div
               className={cn(
                 'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card',
                 theme !== 'light' && 'border-stroke-card/50',
-                // isInEmbedAgentCustomizePage && 'bg-background-100',
               )}
             >
               <a href={MAIN_ROUTES.HOME}>
@@ -164,32 +147,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 />
               </a>
 
-              {/* </ReloadLink> */}
-              {/* <Link
-                onClick={() => {
-                  resetMainStore();
-                  reset();
-                  resetChatWithVideo();
-                  resetChatroom();
-                  resetFiles();
-                  setIsVideoAttaching(false);
-                  setVideoDetails(undefined);
-                  setShowPdfViewer(false);
-                  setActivePdfID(undefined);
-                }}
-              >
-                <img
-                  src={Logo}
-                  alt="unified-salina-logo"
-                  className="mt-3 mb-1 h-10 w-10"
-                />
-              </Link> */}
-
               <Sidebar isSidebarOpen={isSidebarOpen} />
             </div>
 
             {/* Sidebar Mobile Header */}
-
             <AnimatePresence>
               {isSidebarOpen && (
                 <motion.div
@@ -220,23 +181,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                         <a
                           href={MAIN_ROUTES.HOME}
                           className="flex justify-center items-center cursor-pointer"
-                          // onContextMenu={(e) => {
-                          //   e.preventDefault(); // Prevent default right-click behavior
-                          //   window.open(
-                          //     MAIN_ROUTES.HOME,
-                          //     '_blank',
-                          //     'noopener,noreferrer',
-                          //   ); // Open link in a new tab
-                          // }}
                         >
-                          {/* <img
-                            className="w-14 h-14"
-                            src={LogoWord}
-                            onClick={() => {
-                              window.location.href = MAIN_ROUTES.HOME;
-                            }}
-                            alt="unified-salina-logo-word"
-                          /> */}
                           <Icon.SalinaLogo className="w-14 h-14 text-icon-main" />
                         </a>
                       </div>
@@ -256,15 +201,14 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
             <div className="flex flex-col w-full">
               {/* Header */}
-              {!isTranscription && !isDocumentChatView && (
+              {/* {!isTranscription && !isDocumentChatView && (
                 <NavigationBar
                   isSidebarOpen={isSidebarOpen}
                   setSidebarOpen={setSidebarOpen}
                 />
-              )}
+              )} */}
 
               {/* Contents */}
-
               <div
                 className={cn(
                   `${handleClassName()}`,
