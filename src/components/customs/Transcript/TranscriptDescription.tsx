@@ -14,10 +14,15 @@ import VideoTagButton from './VideoTagButton';
 type Props = {
   description?: string;
   createdDate?: string;
-
   fileName?: string;
 };
 
+/**
+ * Render the transcript description with relevant details.
+ * @param {string} [description] - The transcript description text.
+ * @param {string} [createdDate] - The date the transcript was created.
+ * @param {string} [fileName] - The name of the file associated with the transcript.
+ */
 const TranscriptDescription = ({
   description,
   createdDate,
@@ -92,9 +97,6 @@ const TranscriptDescription = ({
         </div>
       ),
       modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-6 pb-8 overflow-hidden', // h-[min(70%,45rem)]
-      // onClose: () => {
-      //   walkthroughDone();
-      // },
     });
   };
 

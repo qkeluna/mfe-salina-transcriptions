@@ -34,6 +34,12 @@ import {
 } from '@/components/ui/resizable';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 
+/**
+ * This component manages the transcription process for videos, including uploading, displaying transcripts,
+ * handling translations, managing chatrooms, and integrating with various services and stores.
+ * It orchestrates the layout using resizable panels and handles user interactions such as sharing,
+ * copying links, and onboarding.
+ */
 const Transcription = () => {
   const waveformRef = useRef<any>(null);
   const [searchParams] = useSearchParams();
@@ -159,6 +165,11 @@ const Transcription = () => {
     }
   };
 
+  /**
+   * Calculates the excess width for timestamps that extend beyond the video duration.
+   *
+   * @returns {number} The width in pixels for excess timestamps, or 0 if there are no close caption details.
+   */
   const excessTimestampWidth = useMemo(() => {
     if (closeCaptionDetails) {
       const end =
@@ -169,7 +180,7 @@ const Transcription = () => {
         ? 0
         : timestampToWidth(endTime, end);
     }
-    return 0; // Default value when transcribeTimestamps is undefined
+    return 0;
   }, [endTime, closeCaptionDetails]);
 
   const timelineWidth = useMemo(() => {
@@ -295,8 +306,6 @@ const Transcription = () => {
             : timelineWidth / videoPlayer.videoDuration,
         interact: false,
         fillParent: true,
-        // width: 'fit-content',
-        // normalize: true,
       });
 
       wavesurfer.load(audioStreamLink);

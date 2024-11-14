@@ -18,6 +18,10 @@ interface Props {
   botResponse?: string;
 }
 
+/**
+ * Memoizes the component to optimize performance.
+ * Renders the video upload interface with transcription features.
+ */
 const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
   const { videoDetails, currentCloseCaption, selectedCCToShow } =
     transcribeStore([

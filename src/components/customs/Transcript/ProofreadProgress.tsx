@@ -3,6 +3,9 @@ import { useMemo } from 'react';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import SubHeading from '../Typography/SubHeading';
 
+/**
+ * Calculate and display the proofread progress percentage based on close caption details.
+ */
 const ProofreadProgress = () => {
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 

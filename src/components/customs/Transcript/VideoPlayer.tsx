@@ -19,6 +19,10 @@ interface Props {
   isPip?: boolean;
 }
 
+/**
+ * Render the video player and manage its state and controls.
+ * @param {boolean} isPip - Indicates if the player is in Picture-in-Picture mode.
+ */
 const VideoPlayer = ({ isPip = false }: Props) => {
   const [searchParams] = useSearchParams();
   const type = searchParams.get('type');
@@ -75,13 +79,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     'setShowChatroom',
   ]);
 
-  // const { getVideoLinks } = useUploadVideo();
-
-  // const { data: audioVideoLinks } = getVideoLinks({
-  //   payload: { process_id: videoDetails?._id || '', file_type: 'mp4' },
-  // });
-
-  // Setting Current time
   const handleOnDuration = (duration: number) => {
     if (ref && ref.current && videoCurrentTime !== 0) {
       ref.current.seekTo(videoCurrentTime);
@@ -98,11 +95,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
   // eslint-disable-next-line consistent-return
   const handleOnSeek = (seconds: any) => {
     if (videoLink?.includes('twitch')) {
-      // return setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsReady: true,
-      //   videoCurrentTime: seconds?.position,
-      // });
       return setVideoCurrentTime(seconds?.position);
     }
 
@@ -116,13 +108,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
 
     setClickedProgress(true);
   };
-
-  // Setting Duration
-  // const handleOnProgress = (progress: OnProgressProps) => {
-  //   if (videoPlayer.videoIsPlaying) {
-  //     setVideoCurrentTime(progress.playedSeconds);
-  //   }
-  // };
 
   const handleOnProgress = (progress: OnProgressProps) => {
     if (videoPlayer.videoIsPlaying) {

@@ -23,6 +23,10 @@ import Caption from '@/components/customs/CloseCaption/Caption';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 
+/**
+ * This component handles the display of closed captions for a video, including translated captions.
+ * It manages the active caption based on the current video playback time and ensures the active caption is scrolled into view.
+ */
 const CloseCaption = () => {
   const transcriptRef = useRef<HTMLDivElement>(null);
 

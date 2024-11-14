@@ -84,6 +84,12 @@ export type QueryPayloadType = {
   message: string;
 };
 
+/**
+ * This component manages the transcription process for videos, including uploading, displaying transcripts,
+ * handling translations, managing chatrooms, and integrating with various services and stores.
+ * It orchestrates the layout using resizable panels and handles user interactions such as sharing,
+ * copying links, and onboarding.
+ */
 const VideoTranscription = () => {
   const { socket } = useWebSocket();
   const xhr = new XMLHttpRequest();
@@ -245,6 +251,7 @@ const VideoTranscription = () => {
     !user?.salina_walkthrough,
   );
 
+  // Fetches the initial transcript data and handles pagination and caching.
   const getInitialTranscriptProcess = async (currentPageTotal: number) => {
     setCall(call + 1);
     const getInitialTranscript = (await getTranscript({
@@ -411,6 +418,7 @@ const VideoTranscription = () => {
     }
   };
 
+  // Calculates the excess width for timestamps beyond the video duration.
   const excessTimestampWidth = useMemo(() => {
     if (closeCaptionDetails) {
       const end =
@@ -1096,9 +1104,8 @@ const VideoTranscription = () => {
     };
   }, [videoPlayer]);
 
+  // Listens for transcription responses via WebSocket and updates the transcription state.
   useEffect(() => {
-    // transcription_response websocket key listening for cc response
-    // transcription_transcript_response websocket key listening for transcription response
     socket.on('transcription_response', (data: string) => {
       if (status === 'complete') return;
 

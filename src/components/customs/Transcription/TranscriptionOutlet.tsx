@@ -1,22 +1,11 @@
-// import { transcriptionTabs } from '@/lib/constants';
-// import { toast } from '@/components/ui/use-toast';
-// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
-// import { useVideo } from '@/hooks/useVideo';
-// import useTranslate from '@/hooks/useTranslate';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-// import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-// import CloseCaption from '@/pages/mainpages/CloseCaption';
-// import Transcript from '@/pages/mainpages/Transcript';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-// import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef } from 'react';
-// import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { Outlet, useLocation } from 'react-router-dom';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import TranslatedTo from './TranslatedTo';
@@ -34,6 +23,10 @@ type ActiveKeyInformarion = {
 
 type ActiveKeyTranslated = Omit<ActiveKeyInformarion, 'proofread'>;
 
+/**
+ * Renders the transcription outlet, managing the display of transcript and close caption details.
+ * Utilizes various stores to track the current state and updates based on video playback.
+ */
 const TranscriptionOutlet = () => {
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { pathname } = useLocation();
@@ -49,14 +42,12 @@ const TranscriptionOutlet = () => {
     transcriptDetails,
     closeCaptionDetails,
     setCurrentCloseCaption,
-    // isScrolling,
     isHighlightedText,
     selectedCCToShow,
   } = transcribeStore([
     'transcriptDetails',
     'closeCaptionDetails',
     'setCurrentCloseCaption',
-    // isScrolling,
     'isHighlightedText',
     'selectedCCToShow',
   ]);
@@ -101,14 +92,7 @@ const TranscriptionOutlet = () => {
   }, [videoCurrentTime]);
 
   useEffect(() => {
-    // if (isHighlightedText) return;
-
-    if (
-      active?.timestamp_start &&
-      isTranscript &&
-      !isHighlightedText
-      // isScrolling
-    ) {
+    if (active?.timestamp_start && isTranscript && !isHighlightedText) {
       const element = document.getElementById(active?.timestamp_start);
 
       if (element && transcriptRef.current !== null) {
@@ -141,7 +125,6 @@ const TranscriptionOutlet = () => {
       if (element && transcriptRef.current !== null && overflowElement) {
         const offset = -200;
 
-        // Calculate the desired scroll position
         const elementRect = element?.getBoundingClientRect();
 
         if (elementRect) {
@@ -165,7 +148,6 @@ const TranscriptionOutlet = () => {
       if (element && transcriptRef.current !== null && overflowElement) {
         const offset = -200;
 
-        // Calculate the desired scroll position
         const elementRect = element?.getBoundingClientRect();
 
         if (elementRect) {
@@ -191,16 +173,11 @@ const TranscriptionOutlet = () => {
         `text-id-${activeWordKey?.timestamp_start}`,
       );
 
-      // element?.scrollIntoView({ behavior: 'smooth' });
-
-      // * uncomment for adding offset when scrolling
       const overflowElement = transcriptRef.current;
 
       if (overflowElement) {
-        // Calculate the offset
         const offset = -200; // Adjust this value as needed
 
-        // Calculate the desired scroll position
         const elementRect = element?.getBoundingClientRect();
 
         if (elementRect) {
@@ -247,8 +224,7 @@ const TranscriptionOutlet = () => {
         )}
       >
         <div />
-        {/* allysa here */}
-        <div className="bg-background-500" />
+        <div className="bg-background-translated" />
       </div>
     </div>
   );

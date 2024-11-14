@@ -5,13 +5,16 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+/**
+ * Displays the current transcription language
+ * for a video. It retrieves the language from the video details or
+ * defaults to the initial video language or 'English' if none is available.
+ */
 const VideoLanguage = () => {
   const { getUserVideoInfo } = userVideoInfoService();
   const [searchParams] = useSearchParams();
   const { videoDetails } = transcribeStore(['videoDetails']);
   const { initialVideoLanguage } = useVideoStore(['initialVideoLanguage']);
-
-  // const [videoLanguage, setVideoLanguage] = useState('');
 
   const processIdFromParams = searchParams.get('processId');
 

@@ -24,7 +24,6 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   createContext,
   memo,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -38,35 +37,28 @@ import {
   calculateWps,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
   useLocation,
   useOutletContext,
   useSearchParams,
 } from 'react-router-dom';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import {
-  getVideoSummaryIDB,
-  getVideoTranscriptIDB,
-  persistVideoSummaryIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { useInView } from 'react-intersection-observer';
 import { useTheme } from '@/components/ui/theme-provider';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
 
+/**
+ * Provides the filtered close caption details to its children.
+ *
+ * @param {ReactNode} props.children - The child components that will have access to the context.
+ */
 const ClosedCaptionProvider = ({ children }: any) => {
   const { closeCaptionDetails } = transcribeStore([
     'processStatus',
@@ -85,6 +77,19 @@ const ClosedCaptionProvider = ({ children }: any) => {
   );
 };
 
+/**
+ * Renders each closed caption and manages the scrolling behavior based on the active caption.
+ *
+ * @param {Object} props - The properties for the component.
+ * @param {boolean} props.showTranslatedCloseCaption - Flag to show translated close captions.
+ * @param {boolean} props.active - Indicates if the caption is currently active.
+ * @param {string} props.theme - The theme to be applied to the captions.
+ * @param {string} props.translationTargetLanguage - The target language for translation.
+ * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
+ * @param {boolean} props.makewithairoute - Flag indicating if the route is for "make with AI".
+ * @param {boolean} props.isInChapter - Flag indicating if the video is in a chapter.
+ * @param {any} props.outletContext - Context for the outlet.
+ */
 const ClosedCaptionList = ({
   showTranslatedCloseCaption,
   active,
@@ -95,8 +100,7 @@ const ClosedCaptionList = ({
   isInChapter,
   outletContext,
 }: any) => {
-  // Access the context
-  const context: any = useContext(ClosedCaptionContext);
+  const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
@@ -184,7 +188,7 @@ const ClosedCaptionList = ({
       resizeObserver.observe(transcriptElement); //  observe width changes of transcriptElement and handle resize
     }
 
-    window.addEventListener('resize', handleResize); // handle window resize
+    window.addEventListener('resize', handleResize);
 
     return () => {
       if (transcriptElement) {
@@ -323,6 +327,11 @@ const ClosedCaptionList = ({
   );
 };
 
+/**
+ * This component handles the display of closed captions for a video, including
+ * the ability to show translated captions. It manages the state of the captions,
+ * handles pagination for transcripts, and provides a context for closed caption details.
+ */
 const VideoCloseCaption = () => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const [searchParams] = useSearchParams();
@@ -334,15 +343,17 @@ const VideoCloseCaption = () => {
 
   const { processStatus, closeCaptionDetails } = transcribeStore([
     'processStatus',
-
     'closeCaptionDetails',
   ]);
+
+  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+    id,
+    setisTranscriptPaginationCalled,
+  });
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { pathname } = useLocation();
-
-  const { getTranscript } = syncTranscript();
 
   const {
     translationTargetLanguage,
@@ -354,25 +365,17 @@ const VideoCloseCaption = () => {
     'showTranslatedCloseCaption',
   ]);
 
-  const {
-    currentTranscriptPage,
-    totalTranscriptPages,
-    setcurrentTranscriptPage,
-    settotalTranscriptPages,
-    setStatus,
-    cachedTranscriptions,
-    setcachedTranscriptions,
-    setTranscription,
-  } = useVideoStore([
-    'currentTranscriptPage',
-    'totalTranscriptPages',
-    'setcurrentTranscriptPage',
-    'settotalTranscriptPages',
-    'setStatus',
-    'cachedTranscriptions',
-    'setcachedTranscriptions',
-    'setTranscription',
-  ]);
+  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
+    useVideoStore([
+      'currentTranscriptPage',
+      'totalTranscriptPages',
+      'setcurrentTranscriptPage',
+      'settotalTranscriptPages',
+      'setStatus',
+      'cachedTranscriptions',
+      'setcachedTranscriptions',
+      'setTranscription',
+    ]);
 
   const isSharedVideo = pathname.includes('/video/shared');
   const makewithairoute = pathname.includes('makewithai');
@@ -380,101 +383,8 @@ const VideoCloseCaption = () => {
   const { theme } = useTheme();
 
   const { ref: __, inView: bottomInview } = useInView({
-    // bottomRef
     threshold: 0,
   });
-
-  const getInitialTranscriptProcess = useCallback(
-    async (page: number) => {
-      const getInitialTranscript = (await getTranscript({
-        process_id: id || '',
-        include_fields: ['description', 'process_status'],
-        page,
-        timestamp_min_range: 2,
-      })) as {
-        transcribe_timestamps: ISegments[];
-        description?: string;
-        pagination: {
-          page: number;
-          timestamp_min_range: number;
-          total_number_of_page: number;
-        };
-        process_status: string;
-      };
-      setisTranscriptPaginationCalled(true);
-      settotalTranscriptPages(
-        getInitialTranscript.pagination.total_number_of_page,
-      );
-
-      if (
-        page < getInitialTranscript.pagination.total_number_of_page ||
-        page === getInitialTranscript.pagination.total_number_of_page
-      ) {
-        if (
-          Object.keys(cachedTranscriptions).includes(
-            getInitialTranscript.pagination.total_number_of_page.toString(),
-          )
-        ) {
-          setcurrentTranscriptPage(
-            getInitialTranscript.pagination.total_number_of_page,
-          );
-        } else {
-          setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-        }
-      }
-
-      if (getInitialTranscript.process_status === 'done') {
-        setStatus('complete');
-      }
-      if (getInitialTranscript.transcribe_timestamps.length > 0) {
-        const parsedInitial = parseInitialTranscript(
-          getInitialTranscript.transcribe_timestamps as ISegments[],
-        );
-        const currentTranscription = cachedTranscriptions;
-        currentTranscription[page] = parsedInitial;
-        getVideoTranscriptIDB(id || '').then((value) => {
-          if (value && value?.isComplete) return;
-          setcachedTranscriptions(currentTranscription);
-          setTranscription(
-            Object.values(
-              currentTranscription,
-            ).flat() as IProgressiveTranscription[],
-          );
-          setTimeout(() => {
-            getInitialTranscriptProcess(
-              getInitialTranscript.pagination.page + 1,
-            );
-          }, 1500);
-        });
-
-        if (
-          getInitialTranscript.pagination.page ===
-          getInitialTranscript.pagination.total_number_of_page
-        ) {
-          persistVideoTranscriptIDB(
-            id || '',
-            true,
-            getInitialTranscript.pagination.page,
-            Object.values(currentTranscription).flat() as any[],
-          );
-        }
-      }
-
-      if (getInitialTranscript.description) {
-        getVideoSummaryIDB(id || '').then((value) => {
-          if (!value || value === '') {
-            if (getInitialTranscript.description) {
-              persistVideoSummaryIDB(
-                id || '',
-                getInitialTranscript.description,
-              );
-            }
-          }
-        });
-      }
-    },
-    [cachedTranscriptions, currentTranscriptPage],
-  );
 
   useEffect(() => {
     getInitialTranscriptProcess(1);

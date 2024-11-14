@@ -23,6 +23,11 @@ interface Props {
   className?: string;
 }
 
+/**
+ * This component displays the transcript of a video, including both original and translated captions.
+ * It handles chapter segmentation, active caption highlighting based on video playback time, and manages
+ * the fetching and rendering of transcript data.
+ */
 const Transcript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -65,6 +70,12 @@ const Transcript = ({ className = '' }: Props) => {
     return item?.timestamp_start;
   }, [videoCurrentTime, isInChapter]);
 
+  /**
+   * Retrieves words from the transcript based on chapter timestamps.
+   *
+   * @returns {ChapterWords} An object mapping chapter IDs to arrays of words
+   *                         found within the corresponding chapter timestamps.
+   */
   const getChapterWords = (): ChapterWords => {
     const newChapterWords: ChapterWords = {};
 
@@ -107,6 +118,13 @@ const Transcript = ({ className = '' }: Props) => {
     return newChapterWords;
   };
 
+  /**
+   * Extracts translated sentences from caption data based on chapter timestamps.
+   *
+   * @returns {ChapterSentenceTranslate} An object mapping chapter IDs to arrays of
+   *                                     translated sentences found within the
+   *                                     corresponding chapter timestamps.
+   */
   const getTranslatedWords = (): ChapterSentenceTranslate => {
     const newChapterSentences: ChapterSentenceTranslate = {};
 

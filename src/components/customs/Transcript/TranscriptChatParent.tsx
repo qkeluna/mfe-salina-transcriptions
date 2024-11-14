@@ -5,9 +5,11 @@ import { useEffect } from 'react';
 import TranscriptChat from './TranscriptChat';
 import ChatroomProvider from '../Wrappers/ChatroomProvider';
 
+/**
+ * Render the chat parent interface, managing chatroom state and interactions.
+ * Fetches chatroom data and updates the URL parameters based on the selected chatroom.
+ */
 const TranscriptChatParent = () => {
-  // const { pathname } = useLocation();
-  // const isInChat = pathname.includes('/video/makewithai');
   const [searchParams, setSearchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
 

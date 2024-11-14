@@ -18,22 +18,21 @@ import DropdownSort from '../CustomElements/DropdownSort';
 import Searchbar from '../CustomElements/Searchbar';
 import { Flex } from '../Wrappers';
 
+/**
+ * Render the transcript notes interface.
+ * Fetch and display notes, allowing for interaction and management.
+ */
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
 
-  const {
-    setShowNotes,
-    isNotesClicked,
-    setIsNotesClicked,
-    // activeNoteId,
-    setActiveNoteId,
-  } = transcribeStore([
-    'setShowNotes',
-    'isNotesClicked',
-    'setIsNotesClicked',
-    'activeNoteId',
-    'setActiveNoteId',
-  ]);
+  const { setShowNotes, isNotesClicked, setIsNotesClicked, setActiveNoteId } =
+    transcribeStore([
+      'setShowNotes',
+      'isNotesClicked',
+      'setIsNotesClicked',
+      'activeNoteId',
+      'setActiveNoteId',
+    ]);
   const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
     'setShowActivitySidebar',
     'setShowPdfViewer',
@@ -86,7 +85,6 @@ const TranscriptNotes = () => {
       onSuccess: async (res) => {
         await handleFetchNotes();
         setActiveNoteId(res.data._id);
-        // navigate(`/notes/${res.data._id}`);
         setIsNotesClicked(true);
 
         toast({

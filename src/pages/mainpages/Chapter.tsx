@@ -26,6 +26,10 @@ import { useChapterData } from '@/hooks/useChapterData';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Transcript from './Transcript';
 
+/**
+ * This component handles the display and management of video chapters, fetching chapter data,
+ * processing and rendering individual chapters, and integrating with the video player state.
+ */
 const Chapter = () => {
   const { user } = useAuthStore();
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -46,6 +50,7 @@ const Chapter = () => {
   const { splitChapters } = useChapterServices();
   const { isLoading, isChapterAvailable, isChaptersTabDisabled, chaptersData } =
     useChapterData(processId);
+
   const {
     chapter,
     setChapter,
@@ -61,6 +66,7 @@ const Chapter = () => {
     'setActiveChapter',
     'setChapter',
   ]);
+
   const { toast } = useToast();
   const { theme } = useTheme();
 
@@ -75,6 +81,12 @@ const Chapter = () => {
     return item || null;
   }, [videoCurrentTime]);
 
+  /**
+   * Handles the progress of chapter generation by processing incoming data,
+   * cleaning it, and updating the chapter state with the newly created chapters.
+   *
+   * @param {string[]} data - An array of strings representing the raw chapter data.
+   */
   const handleOnProgress = (data: string[]) => {
     if (!data || data.length === 0) {
       return;
@@ -133,7 +145,7 @@ const Chapter = () => {
     setIsProcessingComplete(false);
   };
 
-  // XMLHttpRequest for generating new chapters
+  /** Sends a request to generate new chapters and handles the response. */
   const handleQuery = async () => {
     setAllChapters([]);
     setIsProcessingComplete(false);

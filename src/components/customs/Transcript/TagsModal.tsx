@@ -14,6 +14,10 @@ import { IoClose } from 'react-icons/io5';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
+/**
+ * Render a modal for managing transcript tags.
+ * Fetches video details and allows adding or removing tags.
+ */
 const TagsModal = () => {
   const { setVideoDetails } = transcribeStore(['setVideoDetails']);
   const { userVideoInfo } = userVideoInfoService();

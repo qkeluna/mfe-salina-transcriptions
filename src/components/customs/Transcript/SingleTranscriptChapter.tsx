@@ -38,6 +38,11 @@ interface SingleTranscriptProps {
   chapterWords: TranscriptWordProps[];
 }
 
+/**
+ * Renders a single transcript chapter.
+ * @param {number} chapterId - The ID of the chapter.
+ * @param {TranscriptWordProps[]} chapterWords - The words to be displayed in the chapter.
+ */
 const SingleTranscriptChapter = ({
   chapterId,
   chapterWords = [],
@@ -148,6 +153,10 @@ const SingleTranscriptChapter = ({
     });
   };
 
+  /**
+   * Submits the edited transcription segment, updating the transcription context and
+   * persisting the changes to the IndexedDB.
+   */
   const handleSubmit = async () => {
     setIsEditing(false);
 

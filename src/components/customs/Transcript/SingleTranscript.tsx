@@ -27,6 +27,11 @@ interface SingleTranscriptProps {
   active: string | undefined;
 }
 
+/**
+ * Renders a single transcript segment with interactive text highlighting.
+ * @param {Object} data - The transcript data containing timestamps and text.
+ * @param {string | undefined} active - The currently active segment identifier.
+ */
 const SingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { timestamp_end, timestamp_start, timestamp_text } = data;
   const { pathname } = useLocation();

@@ -13,6 +13,10 @@ import TranscriptDescription from './TranscriptDescription';
 import VideoPlayer from './VideoPlayer';
 import Controller from '../Video/Controller';
 
+/**
+ * Render the video transcript interface, including video player and controls.
+ * Manages fullscreen toggle functionality and displays video details.
+ */
 const TranscriptVideo = () => {
   const { videoDetails, currentCloseCaption, selectedCCToShow } =
     transcribeStore([

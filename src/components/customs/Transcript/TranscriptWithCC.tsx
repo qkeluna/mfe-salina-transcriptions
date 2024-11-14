@@ -31,6 +31,10 @@ interface Props {
   >;
 }
 
+/**
+ * Render the transcript with closed caption options and manage the selection state.
+ * @param {Function} setParsedCloseCaption - Function to set the parsed close caption data.
+ */
 const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
   const [isCCSelected, setIsCCSelected] = useState(true);
 

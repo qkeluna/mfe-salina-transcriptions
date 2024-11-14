@@ -18,6 +18,12 @@ interface SingleTranscriptTranslatedProps {
   chapterSentences: SentenceTranslate[];
 }
 
+/**
+ * Renders a single translated transcript chapter.
+ *
+ * @param {number} chapterId - The ID of the chapter.
+ * @param {SentenceTranslate[]} chapterSentences - The sentences to be displayed in the chapter.
+ */
 const SingleTranslatedTranscriptChapter = ({
   chapterId,
   chapterSentences,

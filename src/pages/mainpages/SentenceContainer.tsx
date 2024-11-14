@@ -6,6 +6,10 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { ContextType } from '@/zustand/stores/videoStore';
 import { useOutletContext } from 'react-router-dom';
 
+/**
+ * This component serves as a container for displaying sentences related to idioms.
+ * It provides the necessary context and manages the active sentence state.
+ */
 const SentenceContainer = () => {
   const outletContext = useOutletContext<ContextType>();
   const { sentenceActiveKey } = useIdiomsStore(['sentenceActiveKey']);

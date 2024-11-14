@@ -24,16 +24,10 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -44,14 +38,7 @@ import {
 import { useInView } from 'react-intersection-observer';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import {
-  getVideoSummaryIDB,
-  getVideoTranscriptIDB,
-  persistVideoSummaryIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import {
@@ -61,6 +48,7 @@ import {
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
+import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 
 interface Props {
   className?: string;
@@ -68,6 +56,11 @@ interface Props {
 
 const TranscriptContext: any = createContext(null);
 
+/**
+ * Supplies transcript details to its child components via context.
+ *
+ * @param {ReactNode} props.children - The child components that will receive the transcript details.
+ */
 const TranscriptProvider = ({ children }: any) => {
   const { transcriptDetails: transcriptDetailsResponse } = transcribeStore([
     'transcriptDetails',
@@ -85,6 +78,20 @@ const TranscriptProvider = ({ children }: any) => {
   );
 };
 
+/**
+ * Renders a virtualized list of transcript items.
+ *
+ * This component handles the translation of transcript items and supports dynamic scrolling.
+ * It optimizes performance through virtualization, ensuring efficient rendering of each transcript item.
+ *
+ * @param {Object} props - The properties for the TranscriptList component.
+ * @param {boolean} props.showTranslatedData - Flag to show translated data.
+ * @param {string} props.translationTargetLanguage - The target language for translation.
+ * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
+ * @param {boolean} props.makewithairoute - Flag for routing with Air.
+ * @param {boolean} props.isInChapter - Indicates if the transcript is within a chapter.
+ * @param {boolean} props.active - Indicates if the transcript is currently active.
+ */
 const TranscriptList = ({
   showTranslatedData,
   translationTargetLanguage,
@@ -93,8 +100,7 @@ const TranscriptList = ({
   isInChapter,
   active,
 }: any) => {
-  // Access the context
-  const context: any = useContext(TranscriptContext);
+  const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -175,7 +181,7 @@ const TranscriptList = ({
       resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
     }
 
-    window.addEventListener('resize', handleResize); // handle window resize
+    window.addEventListener('resize', handleResize);
 
     return () => {
       if (transcriptElement) {
@@ -277,18 +283,19 @@ const TranscriptList = ({
   );
 };
 
+/**
+ * Manages and displays the video transcript, including handling translations,
+ * pagination, and synchronization with video playback. It fetches transcript data,
+ * manages caching, and renders the transcript using virtualization for performance.
+ */
 const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const {
-    translationTargetLanguage,
-    showTranslatedData,
-    // isTranslatingTranscript,
-    hideTranslatedData,
-  } = useTranslatedStore([
-    'translationTargetLanguage',
-    'showTranslatedData',
-    'hideTranslatedData',
-  ]);
+  const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'showTranslatedData',
+      'hideTranslatedData',
+    ]);
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
@@ -304,27 +311,22 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const { getTranscript } = syncTranscript();
+  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+    id,
+    setisTranscriptPaginationCalled,
+  });
 
-  const {
-    setStatus,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-    setcachedTranscriptions,
-    setcurrentTranscriptPage,
-    settotalTranscriptPages,
-    setTranscription,
-  } = useVideoStore([
-    'setStatus',
-    'currentTranscriptPage',
-    'totalTranscriptPages',
-    'cachedTranscriptions',
-    'setcachedTranscriptions',
-    'setcurrentTranscriptPage',
-    'settotalTranscriptPages',
-    'setTranscription',
-  ]);
+  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
+    useVideoStore([
+      'setStatus',
+      'currentTranscriptPage',
+      'totalTranscriptPages',
+      'cachedTranscriptions',
+      'setcachedTranscriptions',
+      'setcurrentTranscriptPage',
+      'settotalTranscriptPages',
+      'setTranscription',
+    ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -441,97 +443,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { inView: topInview } = useInView({
     threshold: 0,
   });
-
-  const getInitialTranscriptProcess = useCallback(
-    async (page: number) => {
-      const getInitialTranscript = (await getTranscript({
-        process_id: id || '',
-        include_fields: ['description', 'process_status'],
-        page,
-        timestamp_min_range: 2,
-      })) as {
-        transcribe_timestamps: ISegments[];
-        description?: string;
-        pagination: {
-          page: number;
-          timestamp_min_range: number;
-          total_number_of_page: number;
-        };
-        process_status: string;
-      };
-      setisTranscriptPaginationCalled(true);
-      settotalTranscriptPages(
-        getInitialTranscript.pagination.total_number_of_page,
-      );
-
-      if (
-        page < getInitialTranscript.pagination.total_number_of_page ||
-        page === getInitialTranscript.pagination.total_number_of_page
-      ) {
-        if (
-          Object.keys(cachedTranscriptions).includes(
-            getInitialTranscript.pagination.total_number_of_page.toString(),
-          )
-        ) {
-          setcurrentTranscriptPage(
-            getInitialTranscript.pagination.total_number_of_page,
-          );
-        } else {
-          setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-        }
-      }
-      if (getInitialTranscript.process_status === 'done') {
-        setStatus('complete');
-      }
-      if (getInitialTranscript.transcribe_timestamps.length > 0) {
-        const parsedInitial = parseInitialTranscript(
-          getInitialTranscript.transcribe_timestamps as ISegments[],
-        );
-        const currentTranscription = cachedTranscriptions;
-        currentTranscription[page] = parsedInitial;
-        getVideoTranscriptIDB(id || '').then((value) => {
-          if (value && value?.isComplete) return;
-          setcachedTranscriptions(currentTranscription);
-          setTranscription(
-            Object.values(
-              currentTranscription,
-            ).flat() as IProgressiveTranscription[],
-          );
-          setTimeout(() => {
-            getInitialTranscriptProcess(
-              getInitialTranscript.pagination.page + 1,
-            );
-          }, 1500);
-        });
-
-        if (
-          getInitialTranscript.pagination.page ===
-          getInitialTranscript.pagination.total_number_of_page
-        ) {
-          persistVideoTranscriptIDB(
-            id || '',
-            true,
-            getInitialTranscript.pagination.page,
-            Object.values(currentTranscription).flat() as any[],
-          );
-        }
-      }
-
-      if (getInitialTranscript.description) {
-        getVideoSummaryIDB(id || '').then((value) => {
-          if (!value || value === '') {
-            if (getInitialTranscript.description) {
-              persistVideoSummaryIDB(
-                id || '',
-                getInitialTranscript.description,
-              );
-            }
-          }
-        });
-      }
-    },
-    [cachedTranscriptions, currentTranscriptPage],
-  );
 
   useEffect(() => {
     getInitialTranscriptProcess(1);

@@ -10,6 +10,9 @@ interface CaptionProps {
   segment_index: number;
 }
 
+/**
+ * Wraps the VideoCaption component to provide necessary props and optimize rendering using React.memo.
+ */
 const VideoCaptionContainer = ({
   captionDetails,
   active,

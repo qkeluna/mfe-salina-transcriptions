@@ -51,6 +51,10 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
 
+/**
+ * Manages the header for the video transcription interface.
+ * It handles the display and interaction elements related to video transcription features.
+ */
 const VideoTranscriptionHeader = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -85,6 +89,7 @@ const VideoTranscriptionHeader = () => {
     showPdfViewer,
     setShowMakeWithAiContent,
     isInactiveModalOpen,
+    modalConfig,
   } = useMainStore([
     'resetMainStore',
     'setActivePdfID',
@@ -93,6 +98,7 @@ const VideoTranscriptionHeader = () => {
     'showPdfViewer',
     'setShowMakeWithAiContent',
     'isInactiveModalOpen',
+    'modalConfig',
   ]);
   const { setShowVideo, showVideo, setShowPip, setIsVideoPlaying } =
     videoPlayerStore([
@@ -241,7 +247,7 @@ const VideoTranscriptionHeader = () => {
     <div
       className={cn(
         'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
-        !isInactiveModalOpen && 'relative z-[60]',
+        !isInactiveModalOpen && !modalConfig.modalOpen && 'relative z-[60]',
       )}
     >
       <div className="p-2">

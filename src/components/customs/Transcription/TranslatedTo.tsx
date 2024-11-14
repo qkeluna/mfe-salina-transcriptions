@@ -25,11 +25,13 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-// import { useMutation } from 'react-query';
-// import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import LanguageDropdownButton from '../Translate/LanguageDropdownButton';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
+/**
+ * Renders the translated text component.
+ * Displays the translated content based on the selected language and translation service.
+ */
 const TranslatedTo = () => {
   const location = useLocation();
   const { socket } = useWebSocket();
@@ -98,15 +100,6 @@ const TranslatedTo = () => {
     selectedPlatform?: string;
     showTranslated?: boolean;
   }) => {
-    // setSelectedLanguage(language);
-
-    // const response = await postTranslate(selectedPlatform, language);
-    // let data = response[0];
-
-    // if (!data) {
-    //   data = response;
-    // }
-
     setShowTranslatedData([]);
     setShowTranslatedCloseCaption([]);
     setTranslationTargetLanguage(language);
@@ -287,56 +280,10 @@ const TranslatedTo = () => {
             'bg-background-500 px-4',
         )}
       >
-        {/* <DropdownMenu>
-          <DropdownMenuTrigger
-            disabled={
-              isTranslatingTranscript ||
-              processStatus?.statusInPercentage !== '' ||
-              supportedLanguages.sieve.length === 0 ||
-              supportedLanguages.yandex.length === 0
-            }
-            className={cn(
-              'flex items-center gap-2 focus-visible:outline-none',
-              // isInSentenceRoute && 'hidden',
-            )}
-          >
-            <Button
-              variant="outline"
-              icon={<ArrowDownHalfTriangle className="w-4" />}
-              childClass="flex-row-reverse"
-              disabled={
-                isTranslatingTranscript ||
-                processStatus?.statusInPercentage !== ''
-              }
-            >
-              {translationTargetLanguage.label && !hideTranslatedData
-                ? `${translationTargetLanguage.label}`
-                : 'Translate To'}
-            </Button>
-            {isTranslatingTranscript && !hideTranslatedData && (
-              <div className="flex items-center gap-2">
-                <AnimatedLoader color="black" />
-                <span>{translatedProgress} %</span>
-              </div>
-            )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="translate-x-4">
-           <VideoLanguageDropdown
-              languageOptions={allLanguage}
-              setParsedCloseCaption={setParsedCloseCaption}
-              // handleOpenDropdown={handleOpenDropdown}
-            />
-          </DropdownMenuContent>
-        </DropdownMenu> */}
         <LanguageDropdownButton isFor="video" />
       </div>
 
-      <div
-        className={cn(
-          'absolute top-1/2 right-5 -translate-y-1/2 flex items-center gap-[.5rem] bg-red-500/0',
-          // isInSentenceRoute && 'hidden',
-        )}
-      >
+      <div className="absolute top-1/2 right-5 -translate-y-1/2 flex items-center gap-[.5rem] bg-red-500/0">
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
             disabled={
@@ -361,17 +308,8 @@ const TranslatedTo = () => {
                 processStatus?.statusInPercentage !== ''
               }
             >
-              {/* {translationTargetLanguage.label && !hideTranslatedData
-                    ? `${translationTargetLanguage.label}`
-                    : 'Translate To'} */}
               {selectedMenu}
             </Button>
-            {/* {isTranslatingTranscript && !hideTranslatedData && (
-                  <div className="flex items-center gap-2">
-                    <AnimatedLoader color="black" />
-                    <span>{translatedProgress} %</span>
-                  </div>
-                )} */}
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             {idiomsLang.menu.map((itemMenu) => {
@@ -387,7 +325,6 @@ const TranslatedTo = () => {
                     setSelectedMenu(itemMenu.label as MenuType);
 
                     if (itemMenu.label === 'figurative language') {
-                      // handlePostTranscriptAnalyzer();
                       socket.emit('join_room', processIdFromParams!);
                     }
                   }}
@@ -415,7 +352,6 @@ const TranslatedTo = () => {
               variant="ghost"
               onClick={() => {
                 setHideTranslatedData(true);
-                // resetTranslatedLanguage();
                 if (selectedCCToShow === 'translated') {
                   setSelectedCCToShow('transcript');
                 }

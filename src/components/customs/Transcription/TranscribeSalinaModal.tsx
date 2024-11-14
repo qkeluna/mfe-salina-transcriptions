@@ -6,6 +6,10 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+/**
+ * Transcribes the Salina video by reprocessing the link and updating the process status.
+ * Closes the modal after initiating the transcription process.
+ */
 const TranscribeSalinaModal = () => {
   const { closeModal } = useMainStore(['closeModal']);
   const { setProcessStatus, setCloseCaptionDetails } = transcribeStore([

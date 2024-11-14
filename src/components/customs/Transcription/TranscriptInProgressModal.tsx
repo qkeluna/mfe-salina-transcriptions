@@ -1,15 +1,21 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
 
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 interface Props {
   path: string;
   isFor: 'transcript' | 'sentences';
 }
 
+/**
+ * Renders a modal indicating the progress of transcript or sentence processing.
+ * Displays a warning message based on the type of processing in progress.
+ *
+ * @param {string} props.path - The path or title to display in the modal.
+ * @param {'transcript' | 'sentences'} props.isFor - Indicates whether the modal is for transcript or sentence processing.
+ */
 const TranscriptInProgressModal = ({ path, isFor }: Props) => {
   const { closeModal } = useMainStore(['closeModal']);
 

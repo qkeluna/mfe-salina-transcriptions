@@ -25,7 +25,6 @@ import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
-// import { socket } from '@/socket';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -54,6 +53,12 @@ interface Props {
   >;
 }
 
+/**
+ * Renders the translated video captions and manages the translation state.
+ *
+ * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
+ * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
+ */
 const VideoTranslatedTo = ({
   parsedCloseCaption,
   setParsedCloseCaption,
@@ -96,7 +101,6 @@ const VideoTranslatedTo = ({
     setTranslatedProgress,
     setTranslationTargetLanguage,
     setShowTranslatedCloseCaption,
-    // setShowTranslatedData,
     setIsTranslatingTranscript,
   } = useTranslatedStore([
     'translationTargetLanguage',
@@ -112,34 +116,24 @@ const VideoTranslatedTo = ({
     'setIsTranslatingTranscript',
   ]);
 
-  const {
-    videoDetails,
-    processStatus,
-    setSelectedCCToShow,
-    selectedCCToShow,
-    // transcriptDetails,
-  } = transcribeStore([
-    'videoDetails',
-    'processStatus',
-    'setSelectedCCToShow',
-    'selectedCCToShow',
-  ]);
+  const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
+    transcribeStore([
+      'videoDetails',
+      'processStatus',
+      'setSelectedCCToShow',
+      'selectedCCToShow',
+    ]);
   const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
-  // const {
-  //   // data: transcriptAnalyzerApiResponse,
-  //   mutateAsync: postTranscriptAnalyzer,
-  // } = useMutation(transcriptAnalyzer);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
-  // const { logsParameter: geoInfo } = useLogStore();
 
   const handleTranslate = async ({
     language,
@@ -149,14 +143,6 @@ const VideoTranslatedTo = ({
     selectedPlatform?: string;
     showTranslated?: boolean;
   }) => {
-    // setSelectedLanguage(language);
-
-    // const response = await postTranslate(selectedPlatform, language);
-    // let data = response[0];
-
-    // if (!data) {
-    //   data = response;
-    // }
     const persistedTranslation = await getVideoTranslationsIDB(
       processIdFromParams || '',
       selectedPlatform || '',
@@ -259,12 +245,10 @@ const VideoTranslatedTo = ({
 
       if (parseData.data) {
         setProgressiveSentence([parseData.data]);
-        // console.log(parseData.data);
       }
     });
 
     socket.on('reconnect_attempt', () => {
-      // console.log('reconnecting');
       toast({
         variant: 'default',
         title: 'Reconnecting',
@@ -301,8 +285,6 @@ const VideoTranslatedTo = ({
           setIsTourOpen(true);
         }
 
-        // // socket.emit('join_room', processIdFromParams!);
-
         if (translationLanguage) {
           showTranslatedSentences({
             target_translation_iso_code: translationLanguage!,
@@ -322,16 +304,13 @@ const VideoTranslatedTo = ({
     });
 
     socket.on('Status_translated', (data: string) => {
-      // console.log(data, 'video translated to');
       const parseData = JSON.parse(data);
 
       if (
         parseData.status === 'translated idiom extraction complete' ||
         parseData.status === 'translated sentences complete'
       ) {
-        // console.log('translated sentences complete');
         if (translationLanguage) {
-          // console.log(translationLanguage);
           showTranslatedSentences({
             target_translation_iso_code: translationLanguage!,
           });
@@ -386,8 +365,6 @@ const VideoTranslatedTo = ({
   ]);
 
   useEffect(() => {
-    // setSelectedPlatform(translationService!);
-
     setSupportedLanguages({
       sieve: sieveLanguagesMemo,
       yandex: yandexLanguagesMemo,
@@ -399,8 +376,6 @@ const VideoTranslatedTo = ({
       !(translationLanguage && translationService)
     )
       return;
-
-    // setSupportedLanguages(sieveLanguagesMemo);
 
     const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
       (lang) => lang.value.toLowerCase() === translationLanguage,
@@ -473,10 +448,7 @@ const VideoTranslatedTo = ({
               supportedLanguages.yandex.length === 0 ||
               status !== 'complete'
             }
-            className={cn(
-              'flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none',
-              // isInSentenceRoute && 'hidden',
-            )}
+            className="flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
           >
             <Button
               id="target-language-button-videotranslated"
@@ -504,7 +476,6 @@ const VideoTranslatedTo = ({
               isVideo
               languageOptions={allLanguage}
               setParsedCloseCaption={setParsedCloseCaption}
-              // handleOpenDropdown={handleOpenDropdown}
             />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -552,7 +523,6 @@ const VideoTranslatedTo = ({
                     setSelectedMenu(itemMenu.label as MenuType);
 
                     if (itemMenu.label === 'figurative language') {
-                      // handlePostTranscriptAnalyzer();
                       socket.emit('join_room', processIdFromParams!);
                     }
                   }}
@@ -597,7 +567,6 @@ const VideoTranslatedTo = ({
               onClick={() => {
                 resetReactVirtualized();
                 setHideTranslatedData(true);
-                // resetTranslatedLanguage();
                 if (selectedCCToShow === 'translated') {
                   setSelectedCCToShow('transcript');
                 }
@@ -616,13 +585,7 @@ const VideoTranslatedTo = ({
 
       {status !== 'complete' && !translationTargetLanguage.label && (
         <div className="text-[1.2rem] font-semibold">
-          <motion.span
-          // initial={{ opacity: 0 }}
-          // animate={{ opacity: [0, 1, 0] }}
-          // transition={{ duration: 0, repeat: Infinity }}
-          >
-            Transcribing
-          </motion.span>
+          <motion.span>Transcribing</motion.span>
           {[0, 0.3, 0.6].map((delay) => (
             <motion.span
               className="text-[1.5rem]"
