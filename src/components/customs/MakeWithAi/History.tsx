@@ -12,6 +12,13 @@ interface Props {
   chatHistoryRefetch: () => void;
 }
 
+/**
+ * Render the chat history, displaying a loading indicator or the chat card based on the loading state.
+ *
+ * @param {IChat} chat - The chat object containing messages and metadata.
+ * @param {boolean} isChatHistoryLoading - Indicates if the chat history is currently loading.
+ * @param {function} chatHistoryRefetch - Function to trigger a refetch of the chat history.
+ */
 const History = ({ chat, isChatHistoryLoading, chatHistoryRefetch }: Props) => {
   const containerRef = useRef(null);
 

@@ -24,7 +24,7 @@ type Props = {
 
 const VideoUploadController = ({ toggleFullScreen }: Props) => {
   //   const { pathname } = useLocation();
-  //   const isSharedVideo = pathname === '/video/shared';
+  //   const isSharedVideo = pathname === '/transcriptions/shared';
   const moveTimeButtonRef = useRef<HTMLButtonElement>(null);
 
   const {

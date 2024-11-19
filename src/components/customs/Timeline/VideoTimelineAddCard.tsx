@@ -62,7 +62,7 @@ export const VideoTimelineAddCard = ({
     'setTranscription',
   ]);
 
-  const isInShareVideo = pathname === '/video/shared';
+  const isInShareVideo = pathname === '/transcriptions/shared';
 
   // get the distance between 00:00:00 as left: 0 to timestamp start converted to number
   const cardAlignmentStart = timestampToWidth(
@@ -164,7 +164,7 @@ export const VideoTimelineAddCard = ({
           updatedTranscript,
         );
 
-        navigate(`/video/closecaption${search}`, {
+        navigate(`/transcriptions/closecaption${search}`, {
           state: { ...state },
         });
         setTimeout(() => {

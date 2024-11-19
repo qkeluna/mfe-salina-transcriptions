@@ -55,7 +55,7 @@ const CloseCaption = () => {
     'isTranslatingTranscript',
   ]);
 
-  const isSharedVideo = pathname.includes('/video/shared');
+  const isSharedVideo = pathname.includes('/transcriptions/shared');
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 

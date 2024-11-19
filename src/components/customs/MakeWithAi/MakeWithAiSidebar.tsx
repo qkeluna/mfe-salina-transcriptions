@@ -23,6 +23,13 @@ interface Props {
   chat: IChat;
 }
 
+/**
+ * Renders the sidebar for making AI-related selections.
+ * Handles chat history refetching and manages state for sorting and displaying agents.
+ *
+ * @param {Function} chatHistoryRefetch - Function to refetch chat history.
+ * @param {IChat} chat - The current chat object containing content and sources.
+ */
 const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [sort, setSort] = useState('');

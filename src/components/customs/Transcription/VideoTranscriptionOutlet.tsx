@@ -58,10 +58,10 @@ const VideoTranscriptionOutlet = ({
   const { pathname } = useLocation();
 
   const isMakeWithAi = pathname.includes('makewithai');
-  const isTranscript = pathname === '/video/transcription';
-  const isCloseCaption = pathname === '/video/closecaption';
-  const isInChapter = pathname === '/video/chapter';
-  const isInSentence = pathname === '/video/sentence';
+  const isTranscript = pathname === '/transcriptions/transcription';
+  const isCloseCaption = pathname === '/transcriptions/closecaption';
+  const isInChapter = pathname === '/transcriptions/chapter';
+  const isInSentence = pathname === '/transcriptions/sentence';
 
   const { setTranscription } = useVideoStore(['setTranscription']);
 

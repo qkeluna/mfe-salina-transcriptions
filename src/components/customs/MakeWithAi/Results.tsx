@@ -40,6 +40,14 @@ interface Props {
   chatHistoryRefetch: () => void;
 }
 
+/**
+ * Render the results of the AI chat interaction.
+ * Handles chat history refetching and displays the chat content.
+ *
+ * @param {IChat} chat - The chat object containing messages and metadata.
+ * @param {boolean} isChatHistoryRefetching - Indicates if the chat history is currently being refetched.
+ * @param {function} chatHistoryRefetch - Function to trigger a refetch of the chat history.
+ */
 const Results = ({
   chat,
   isChatHistoryRefetching,

@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 
 const useGetChatrooms = () => {
   const { pathname } = useLocation();
-  const isInChat = pathname.includes('/video/makewithai');
+  const isInChat = pathname.includes('/transcriptions/makewithai');
   const [searchParams] = useSearchParams();
 
   const searchQueryFromParams = searchParams.get('query');

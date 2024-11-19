@@ -1,10 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-// import { useEffect, useRef, useState } from 'react';
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-// import ShareWithAi from '@/assets/icons/ShareWithAi';
 import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -21,6 +18,14 @@ interface Props {
   getChatHistoryRefetch: () => void;
 }
 
+/**
+ * Renders the main content for the Make With AI feature, displaying chat history and results.
+ *
+ * @param {Array} getChatHistoryData - The chat history data to display.
+ * @param {boolean} getChatHistoryDataLoading - Indicates if the chat history data is currently loading.
+ * @param {boolean} getChatHistoryDataRefetching - Indicates if the chat history data is being refetched.
+ * @param {Function} getChatHistoryRefetch - Function to refetch the chat history data.
+ */
 const MakeWithAIContent = ({
   getChatHistoryData,
   getChatHistoryDataLoading,

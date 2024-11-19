@@ -27,10 +27,7 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  IWordSegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -50,6 +47,15 @@ interface CaptionProps {
   segment_index: number;
 }
 
+/**
+ * Render the video caption with details and manage its editing state.
+ *
+ * @param {ITranscriptTimestamps} captionDetails - The details of the caption to be displayed.
+ * @param {boolean} active - Indicates if the caption is currently active.
+ * @param {number} segment_index - The index of the caption segment.
+ * @param {string} TranslatedSegmentId - The ID of the translated segment.
+ * @param {number} mapedIdx - The mapped index for the caption.
+ */
 const VideoCaption = ({
   captionDetails,
   active,
@@ -70,7 +76,7 @@ const VideoCaption = ({
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
-  const isSharedVideo = pathname === '/video/shared';
+  const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
@@ -279,6 +285,13 @@ const VideoCaption = ({
     }
   };
 
+  /**
+   * Handle input change events and update the editing information.
+   * Resets the virtualized component and processes the input value to calculate
+   * various metrics such as characters per line, words per second, and more.
+   *
+   * @param {React.ChangeEvent<HTMLParagraphElement>} e - The input change event.
+   */
   const handleOnInputChange = (e: any) => {
     resetReactVirtualized();
     const value = e.currentTarget.innerText

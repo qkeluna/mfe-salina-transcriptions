@@ -25,6 +25,13 @@ type ActionProps = {
   TranslatedSegmentId: string;
 };
 
+/**
+ * Render the action buttons for managing caption details.
+ * Handles deletion and proofread updates for the specified caption.
+ *
+ * @param {ITranscriptTimestamps} captionDetails - The details of the caption to be managed.
+ * @param {string} TranslatedSegmentId - The ID of the translated segment.
+ */
 const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
   const { _id, segment_idx, proofread, isPendingUpdate } = captionDetails;
   let timeoutFollowUpButton: any;
@@ -63,6 +70,12 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
     isLoading: isUpdatingProofread,
   } = useMutation(updateProofread);
 
+  /**
+   * Delete the specified caption segment and update the state accordingly.
+   * Handles the deletion of both the original and translated segments.
+   *
+   * @returns {Promise<void>} A promise that resolves when the deletion is complete.
+   */
   const deleteItem = async () => {
     const initialPayload = {
       process_id: processId!,

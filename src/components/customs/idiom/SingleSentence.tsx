@@ -82,6 +82,12 @@ type Props = ITranscribedSentence & {
   transcription?: IProgressiveTranscription[];
 };
 
+/**
+ * Renders a single transcribed sentence with associated idioms and translation options.
+ * Manages editing state and handles interactions with the transcription service.
+ *
+ * @param {Props} props - The properties for the single sentence component.
+ */
 const SingleSentence = (props: Props) => {
   const [searchParams] = useSearchParams();
   const { socket } = useWebSocket();
@@ -362,7 +368,6 @@ const SingleSentence = (props: Props) => {
     } catch (error) {
       setInProgress(false);
       console.error(error);
-      // Handle errors from any of the API calls or updates
     }
   };
 

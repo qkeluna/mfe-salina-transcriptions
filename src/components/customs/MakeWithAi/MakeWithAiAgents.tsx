@@ -30,6 +30,13 @@ interface Props {
   isFavorite?: boolean;
 }
 
+/**
+ * Render the MakeWithAiAgents component to display AI agents based on the provided sorting and favorite status.
+ *
+ * @param {string} sort - The sorting criteria for the agents.
+ * @param {function} chatHistoryRefetch - Function to refetch chat history.
+ * @param {boolean} [isFavorite] - Optional flag to indicate if only favorite agents should be displayed.
+ */
 const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
@@ -159,18 +166,6 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     return [];
   }, [selectedAgent]);
 
-  // const getMappedPromptVariables = (agent: IAgent) => {
-  //   if (Array.isArray(agent?.prompt_variables)) {
-  //     return agent.prompt_variables.map((item: any) => ({
-  //       key: item.display_name,
-  //       value: item.value,
-  //       mode: item.mode,
-  //       tool: item.tools,
-  //     }));
-  //   }
-  //   return [];
-  // };
-
   const filteredFavoriteAgents = useMemo(() => {
     return favoriteAgents;
   }, [favoriteAgents, searchQuery, sort]);
@@ -246,7 +241,6 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                             collapsible
                             key={agent?._id}
                             value={openAccordionId!}
-                            // onChange={(id) => setOpenAccordionId(id)}
                           >
                             <AccordionItem
                               className="!border-0 "

@@ -18,6 +18,12 @@ type SentencesProps = {
   active: any;
 };
 
+/**
+ * Render sentences based on the provided context and active state.
+ *
+ * @param {Object} outletContext - The context for the outlet.
+ * @param {any} active - The active state for the component.
+ */
 const Sentences = ({ outletContext, active }: SentencesProps) => {
   const { sentencesMemo, language } = useSentenceProvider() as any;
 

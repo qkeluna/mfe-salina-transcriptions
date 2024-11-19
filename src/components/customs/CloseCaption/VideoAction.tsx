@@ -30,6 +30,14 @@ type ActionProps = {
   transcription?: IProgressiveTranscription[];
 };
 
+/**
+ * Render the video action controls for managing captions.
+ * Handles transcription updates and interactions with caption details.
+ *
+ * @param {ITranscriptTimestamps} captionDetails - Details of the caption segment.
+ * @param {React.Dispatch<React.SetStateAction<IProgressiveTranscription[] | undefined>>} setTranscription - Function to update the transcription state.
+ * @param {IProgressiveTranscription[]} [transcription] - Current transcription data.
+ */
 const VideoAction = ({
   captionDetails,
   setTranscription,
@@ -117,6 +125,10 @@ const VideoAction = ({
     });
   };
 
+  /**
+   * Toggle the proofread status of multiple segments in the transcription.
+   * Updates the transcription state with the modified segments.
+   */
   const handleMultipleProofRead = () => {
     setFollowUpButton(false);
 
@@ -146,6 +158,10 @@ const VideoAction = ({
     setTranscription(updateTranscript);
   };
 
+  /**
+   * Update the proofread status of the current caption segment and its corresponding details.
+   * Toggles the proofread state and updates the transcription data accordingly.
+   */
   const handleUpdateProofRead = () => {
     setFollowUpButton(false);
 

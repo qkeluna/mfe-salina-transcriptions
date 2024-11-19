@@ -31,7 +31,7 @@ const TagsModal = () => {
   const processId = searchParams.get('processId');
 
   const { pathname } = useLocation();
-  const isInSharePath = pathname.includes('/video/shared');
+  const isInSharePath = pathname.includes('/transcriptions/shared');
 
   const { addTranscribeTag, removeTranscribeTag } = transcriptTags();
 

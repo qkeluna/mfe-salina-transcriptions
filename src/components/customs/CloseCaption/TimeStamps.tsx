@@ -26,6 +26,19 @@ interface TimeStampsProps {
     segment_id?: string;
   };
 }
+
+/**
+ * Render timestamp controls for managing start and end times.
+ * Accepts start and end timestamps, previous and next timestamps,
+ * and a payload for updating timestamps.
+ *
+ * @param {string} start - The start timestamp.
+ * @param {string} end - The end timestamp.
+ * @param {string} prevEnd - The end timestamp of the previous segment.
+ * @param {string} nextStart - The start timestamp of the next segment.
+ * @param {Object} payload - The payload containing timestamp details.
+ * @param {Function} [handleUpdateTimestamp] - Optional function to handle timestamp updates.
+ */
 const TimeStamps = ({
   start,
   end,
@@ -40,7 +53,7 @@ const TimeStamps = ({
   ]);
   const { pathname } = useLocation();
   const { jumpTime } = useMoveTime();
-  const isSharedVideo = pathname === '/video/shared';
+  const isSharedVideo = pathname === '/transcriptions/shared';
   const { theme } = useTheme();
 
   const { isTranslatingTranscript } = useTranslatedStore([

@@ -6,9 +6,9 @@ const { GET } = useAxios();
 export const useYandexCountries = () => {
   const getYandexSupportedLanguagesDao = async () => {
     const response = await GET<any>({
-      url: `${window.location.origin}/yandex.json`,
+      url: `${window.location.origin}${import.meta.env.BASE_URL}yandex.json`,
     });
-    return response.data;
+    return Array.isArray(response.data) ? response.data : [];
   };
 
   const getYandexSupportedLanguages = () => {

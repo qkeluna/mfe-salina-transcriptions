@@ -24,6 +24,20 @@ type SingleChapterProps = {
   active: ChapterItemType | null;
 };
 
+/**
+ * Render a single chapter with its title, summary, and timestamps.
+ * Handles the time jump functionality when the chapter is clicked.
+ *
+ * @param {string} processId - The ID of the process associated with the chapter.
+ * @param {number} chapterNumber - The number of the chapter.
+ * @param {string} title - The title of the chapter.
+ * @param {string[]} summary - The summary of the chapter.
+ * @param {string} timestamp_start - The start timestamp of the chapter.
+ * @param {string} timestamp_end - The end timestamp of the chapter.
+ * @param {string} nextTimeStart - The start timestamp of the next chapter.
+ * @param {string} previousTimeEnd - The end timestamp of the previous chapter.
+ * @param {ChapterItemType | null} active - The currently active chapter item.
+ */
 const SingleChapter = ({
   processId,
   title,

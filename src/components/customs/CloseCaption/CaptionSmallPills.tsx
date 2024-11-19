@@ -7,6 +7,13 @@ interface CaptionPillProps {
   wpm?: number;
 }
 
+/**
+ * Render small caption pills displaying CPL, WPS, and WPM values.
+ *
+ * @param {number | undefined} cpl - The characters per line value.
+ * @param {number} [wpm] - The words per minute value.
+ * @param {number} [wps] - The words per second value.
+ */
 const CaptionSmallPills = ({ cpl, wpm, wps }: CaptionPillProps) => {
   const { theme } = useTheme();
 

@@ -435,7 +435,7 @@ const Transcription = () => {
                     placeholder="Share Link"
                     className=""
                     readOnly
-                    value={`${window.location.origin}/video/shared?share=${generatedShareToken}`}
+                    value={`${window.location.origin}/transcriptions/shared?share=${generatedShareToken}`}
                   />
                 </div>
                 <Button
@@ -444,7 +444,7 @@ const Transcription = () => {
                   onClick={() => {
                     setShowShareModal(false);
                     copyText(
-                      `${window.location.origin}/video/shared?share=${generatedShareToken}`,
+                      `${window.location.origin}/transcriptions/shared?share=${generatedShareToken}`,
                       'Share link copied!',
                     );
                   }}

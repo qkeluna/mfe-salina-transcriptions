@@ -42,7 +42,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const { pathname } = useLocation();
   const isTranscription =
     pathname.includes('/transcription') ||
-    (pathname.includes('/video') && pathname !== '/video/shared');
+    (pathname.includes('/transcriptions') &&
+      pathname !== '/transcriptions/shared');
   const isDocumentChatView = pathname.includes('/document');
   const isFilesRoute = pathname.includes('/files');
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
@@ -52,8 +53,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isInChatHomeRoute = pathname === '/chats/home';
   const isInChatPage = pathname === '/chat';
   const isLearn = pathname.includes('/learn');
-  const isInVideoChat = pathname.includes('/video/chat');
-  const isInVideoShare = pathname === '/video/shared';
+  const isInVideoChat = pathname.includes('/transcriptions/chat');
+  const isInVideoShare = pathname === '/transcriptions/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const { isInactiveModalOpen, setIsInactiveModalOpen } = useMainStore([

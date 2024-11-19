@@ -29,8 +29,8 @@ const VideoPlayer = ({ isPip = false }: Props) => {
   const processId = searchParams.get('processId');
   const { pathname } = useLocation();
   const isInTranscription = pathname.includes('/transcription');
-  const isInVideoRoute = pathname.includes('/video');
-  const isInShareRoute = pathname.includes('/video/shared');
+  const isInVideoRoute = pathname.includes('/transcriptions');
+  const isInShareRoute = pathname.includes('/transcriptions/shared');
   const { waveformIsReady } = useTimelineStore(['waveformIsReady']);
   const { getFileLinks } = getFileLinksService();
   const {

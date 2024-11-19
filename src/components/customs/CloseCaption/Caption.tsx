@@ -46,6 +46,15 @@ interface CaptionProps {
   active: string | undefined;
 }
 
+/**
+ * Render the caption with details and manage its editing state.
+ *
+ * @param {ITranscriptTimestamps} captionDetails - The details of the caption to be displayed.
+ * @param {string | undefined} active - The currently active caption identifier.
+ * @param {ITranscriptTimestamps} previousCaptionDetails - The details of the previous caption.
+ * @param {ITranscriptTimestamps} nextCaptionDetails - The details of the next caption.
+ * @param {string} TranslatedSegmentId - The ID of the translated segment.
+ */
 const Caption = ({
   captionDetails,
   active,
@@ -69,7 +78,7 @@ const Caption = ({
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
-  const isSharedVideo = pathname === '/video/shared';
+  const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const translationLanguageCodeFromParams = searchParams.get(
@@ -249,6 +258,13 @@ const Caption = ({
     }
   };
 
+  /**
+   * Handle input change events and update the editing information.
+   * Trims the input value, checks for maximum character limit,
+   * and calculates various metrics based on the input text.
+   *
+   * @param {React.ChangeEvent<HTMLDivElement>} e - The input change event.
+   */
   const handleOnInputChange = (e: any) => {
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
@@ -302,6 +318,12 @@ const Caption = ({
     });
   };
 
+  /**
+   * Retrieve and render the transcription of words within the specified timestamp.
+   * Filters the words based on their timestamps and returns a mapped array of spans.
+   *
+   * @returns {JSX.Element[]} An array of spans containing the filtered words.
+   */
   const getGroupTranscription = () => {
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);

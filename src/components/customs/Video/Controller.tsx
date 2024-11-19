@@ -26,7 +26,7 @@ type Props = {
 
 const Controller = ({ toggleFullScreen }: Props) => {
   const { pathname } = useLocation();
-  const isSharedVideo = pathname === '/video/shared';
+  const isSharedVideo = pathname === '/transcriptions/shared';
   const {
     videoPlayer,
     setVideoPlayer,

@@ -16,6 +16,10 @@ import ErrorPage from '../errors/ErrorPage';
 import MakeWithAIContent from './MakeWithAIContent';
 import MakeWithAiSidebar from './MakeWithAiSidebar';
 
+/**
+ * Render the dashboard for the Make With AI feature.
+ * Fetches chat rooms and handles chat room creation based on the provided file ID.
+ */
 const MakeWithAiDashboard = () => {
   const { getInfiniteChatrooms, createChatRoom } = bebotChatroomService();
   const { getChatHistory } = chatHistoryService();

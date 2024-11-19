@@ -53,7 +53,7 @@ export const TimelineCard = ({
   ]);
   const processId = searchParams.get('processId');
   const { pathname } = useLocation();
-  const isInShareVideo = pathname === '/video/shared';
+  const isInShareVideo = pathname === '/transcriptions/shared';
 
   const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
     timestampToWidth(
