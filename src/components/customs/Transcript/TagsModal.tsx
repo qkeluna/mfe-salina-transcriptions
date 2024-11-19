@@ -14,11 +14,10 @@ import { IoClose } from 'react-icons/io5';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
-// type Props = {
-//   tags: string[];
-//   setTagList: React.Dispatch<React.SetStateAction<string[]>>;
-// };
-
+/**
+ * Render a modal for managing transcript tags.
+ * Fetches video details and allows adding or removing tags.
+ */
 const TagsModal = () => {
   const { setVideoDetails } = transcribeStore(['setVideoDetails']);
   const { userVideoInfo } = userVideoInfoService();
@@ -32,7 +31,7 @@ const TagsModal = () => {
   const processId = searchParams.get('processId');
 
   const { pathname } = useLocation();
-  const isInSharePath = pathname.includes('/video/shared');
+  const isInSharePath = pathname.includes('/transcriptions/shared');
 
   const { addTranscribeTag, removeTranscribeTag } = transcriptTags();
 
@@ -92,7 +91,6 @@ const TagsModal = () => {
 
       if (response.status === 200) {
         setTagList(newTags);
-        // refetchVideoDetails();
       }
     } catch (error: any) {
       setTagList(tagList);

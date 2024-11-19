@@ -2,8 +2,6 @@
 /* eslint-disable react/no-danger */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
-// import { Avatar } from '@/components/ui/avatar';
 import { ContextMenuItem } from '@/components/ui/context-menu';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
@@ -15,11 +13,9 @@ const SingleNoteChip = ({
   contents,
   isContextMenu,
   isTranslate,
-  // toggle,
 }: {
   item: any;
   contents: any;
-  // toggle: any;
   isContextMenu?: boolean;
   isTranslate?: boolean;
 }) => {
@@ -38,19 +34,6 @@ const SingleNoteChip = ({
   ]);
   const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setContent } = useMakeWithAiStore();
-
-  //   const { folderIdPath } = useParams();
-  //   const navigate = useNavigate();
-  // console.log(item);
-  //   const handleSelected = () => {
-  //     setSelectedNote(item);
-  //     if (folderIdPath) {
-  //       navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
-  //     } else {
-  //       navigate(`/notes/${item?._id}`);
-  //     }
-  //     toggle(true);
-  //   };
 
   if (!item) {
     return null;

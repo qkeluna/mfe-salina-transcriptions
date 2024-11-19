@@ -33,8 +33,6 @@ interface Props {
   onGrab?: () => void;
   onRelease?: () => void;
   showTimeline: boolean;
-  // setShowTimeline: React.Dispatch<React.SetStateAction<boolean>>;
-  // waveformProgress: number;
   zoomSize: number;
   setZoomSize: React.Dispatch<React.SetStateAction<number>>;
   isWaveformReady: boolean;
@@ -48,14 +46,12 @@ const Timeline = forwardRef(
       zoomSize,
       setZoomSize,
       showTimeline,
-      // setShowTimeline,
       endTime,
       onChange,
       duration,
       excessTimestampWidth,
       onGrab,
       onRelease,
-      // waveformProgress,
       isWaveformReady,
     }: Props,
     ref: React.ForwardedRef<any>,
@@ -79,14 +75,9 @@ const Timeline = forwardRef(
     const isInChapter = pathname.includes('chapter');
 
     const [scroll, setScroll] = useState(true);
-    // const { showTimeline, setShowTimeline } = useTimelineStore();
 
     const handleOnZoom = (type: 'in' | 'out' | 'reset') => {
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsPlaying: false,
-      // });
       switch (type) {
         case 'in':
           setZoomSize((prev) => {
@@ -272,13 +263,11 @@ const Timeline = forwardRef(
       <div
         className={`bg-background-main text-text-paragraph w-full relative ${makewithaiRoute && 'hidden'}`}
       >
-        {/* rounded-md drop-shadow-[0_35px_35px_rgba(0,0,0,0.25)] */}
         <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
           <Button
             id="show-timeline-button"
             variant="ghost"
             onClick={() => {
-              // setShowTimeline(!showTimeline);
               setShowTimelineInStore(!showTimeline);
             }}
             className="underline text-xs font-medium h-6 ml-4 hover:bg-hover-icon hover:text-text-paragraph"
@@ -295,11 +284,7 @@ const Timeline = forwardRef(
             />
           )}
         </div>
-        {/* {showTimeline && ( */}
         <motion.div
-          // className={`group relative flex flex-col ${
-          //   user.token === '' ? 'w-screen' : 'w-[calc(100vw-80px)]'
-          // } overflow-hidden`}
           className={cn(
             'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
             user.token === '' && 'w-screen',
@@ -375,7 +360,6 @@ const Timeline = forwardRef(
                 {isWaveformReady && (
                   <TimelineStick
                     timelineWidth={pixelValue}
-                    // timelineWidth={timelineWidth + excessTimestampWidth}
                     timelineRef={timelineRef}
                     onDrag={handleOnTimelineDrag}
                     className="absolute bottom-0 z-[11] h-14 rounded-lg bg-transparent"
@@ -415,7 +399,6 @@ const Timeline = forwardRef(
                         zoomSize={zoomSize}
                         isWaveformReady={isWaveformReady}
                         timelineWholeWidth={timelineWidth}
-                        // excessTimestampWidth={excessTimestampWidth}
                       />
                     </div>
                   </div>
@@ -456,7 +439,6 @@ const Timeline = forwardRef(
             )}
           </div>
         </motion.div>
-        {/* )} */}
       </div>
     );
   },

@@ -6,7 +6,6 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useEffect, useMemo, useRef } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-// import { useOutletContext } from 'react-router-dom';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -19,10 +18,15 @@ type SentencesProps = {
   active: any;
 };
 
+/**
+ * Render sentences based on the provided context and active state.
+ *
+ * @param {Object} outletContext - The context for the outlet.
+ * @param {any} active - The active state for the component.
+ */
 const Sentences = ({ outletContext, active }: SentencesProps) => {
   const { sentencesMemo, language } = useSentenceProvider() as any;
 
-  //   const outletContext = useOutletContext<ContextType>();
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
@@ -69,8 +73,6 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
     [sentencesMemo],
   );
 
-  console.log('sentence sorted', sortedSentences);
-
   const calculateIndex = (item: string) => {
     const indexFinder = sortedSentences.findIndex((find: any) => {
       return find.timestamp_start === item;
@@ -91,11 +93,8 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
     const translatedItem = translatedSentencesDetails.find(
       (everyItem) => everyItem.sentence_idx === item.sentence_idx,
     );
-    // console.log('HELLO CC');
 
     const isActive = item.timestamp_start === active;
-
-    // console.log('isActive', isActive);
 
     return (
       <CellMeasurer
@@ -124,15 +123,6 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
                 isActive={isActive}
                 sentenceLanguage={language}
                 {...item}
-                // sentence={item.sentence}
-                // sentence_idx={item.sentence_idx}
-                // idioms={item.idioms}
-                // status={item.status}
-                // timestamp_start={item.timestamp_start}
-                // timestamp_end={item.timestamp_end}
-                // chapter={item.chapter}
-                // segments={item.segments}
-                // sentenceAdded={translatedItem}
                 setTranscription={outletContext?.setTranscription}
                 transcription={outletContext?.transcription}
               />
@@ -174,8 +164,6 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
     if (active) {
       const element = document.getElementById(active);
 
-      // console.log(element, active);
-
       if (element && listRef.current !== null) {
         scrollToItem(element.id);
       }
@@ -200,13 +188,11 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
 
-    // observe width changes of transcriptElement and handle resize
     if (transcriptElement) {
-      resizeObserver.observe(transcriptElement);
+      resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
     }
 
-    // handle window resize
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize); // handle window resize
 
     return () => {
       if (transcriptElement) {

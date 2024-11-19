@@ -3,8 +3,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
-import { Audio4, PlayIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn } from '@/lib/utils';
@@ -160,9 +159,9 @@ export const TimelineCardChapter = ({
             </div>
 
             {isInCurrentChapter ? (
-              <Audio4 className="w-5 ml-3 flex-shrink-0 text-white" />
+              <Icon.Audio4 className="w-5 ml-3 flex-shrink-0 text-white" />
             ) : (
-              <PlayIcon className="w-5 ml-3 flex-shrink-0 text-neutral-300" />
+              <Icon.PlayIcon className="w-5 ml-3 flex-shrink-0 text-neutral-300" />
             )}
 
             {!chapters.title?.length && (

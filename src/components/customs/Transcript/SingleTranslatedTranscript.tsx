@@ -19,6 +19,12 @@ interface SingleTranscriptTranslatedProps {
   };
 }
 
+/**
+ * Renders a translated transcript segment.
+ * Displays the translated text and handles time navigation on click.
+ *
+ * @param {SingleTranscriptTranslatedProps} data - The transcript data including timestamps and segment index.
+ */
 const SingleTranslatedTranscript = ({
   data,
 }: SingleTranscriptTranslatedProps) => {

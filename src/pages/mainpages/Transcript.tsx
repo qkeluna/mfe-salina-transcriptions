@@ -5,8 +5,6 @@ import SingleTranscript from '@/components/customs/Transcript/SingleTranscript';
 import SingleTranscriptChapter from '@/components/customs/Transcript/SingleTranscriptChapter';
 import SingleTranslatedTranscript from '@/components/customs/Transcript/SingleTranslatedTranscript';
 import SingleTranslatedTranscriptChapter from '@/components/customs/Transcript/SingleTranslatedTranscriptChapter';
-// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
-// import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
@@ -15,20 +13,21 @@ import {
   ChapterWords,
   useChapterStore,
 } from '@/zustand/stores/chapterStore';
-import {
-  // SegmentWordProps,
-  transcribeStore,
-} from '@/zustand/stores/transcribeStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-// import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   className?: string;
 }
 
+/**
+ * This component displays the transcript of a video, including both original and translated captions.
+ * It handles chapter segmentation, active caption highlighting based on video playback time, and manages
+ * the fetching and rendering of transcript data.
+ */
 const Transcript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -71,6 +70,12 @@ const Transcript = ({ className = '' }: Props) => {
     return item?.timestamp_start;
   }, [videoCurrentTime, isInChapter]);
 
+  /**
+   * Retrieves words from the transcript based on chapter timestamps.
+   *
+   * @returns {ChapterWords} An object mapping chapter IDs to arrays of words
+   *                         found within the corresponding chapter timestamps.
+   */
   const getChapterWords = (): ChapterWords => {
     const newChapterWords: ChapterWords = {};
 
@@ -113,6 +118,13 @@ const Transcript = ({ className = '' }: Props) => {
     return newChapterWords;
   };
 
+  /**
+   * Extracts translated sentences from caption data based on chapter timestamps.
+   *
+   * @returns {ChapterSentenceTranslate} An object mapping chapter IDs to arrays of
+   *                                     translated sentences found within the
+   *                                     corresponding chapter timestamps.
+   */
   const getTranslatedWords = (): ChapterSentenceTranslate => {
     const newChapterSentences: ChapterSentenceTranslate = {};
 
@@ -199,7 +211,6 @@ const Transcript = ({ className = '' }: Props) => {
           (makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
-        {/* // scrollbar transcripts */}
         <div
           ref={transcriptRef}
           className={cn(

@@ -15,9 +15,7 @@
 /* eslint-disable radix */
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
-// import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -26,15 +24,12 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   createContext,
   memo,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-
-// import VideoCaption from '@/components/customs/CloseCaption/VideoCaption';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -42,37 +37,28 @@ import {
   calculateWps,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
   useLocation,
   useOutletContext,
   useSearchParams,
 } from 'react-router-dom';
-// import LazyLoader from '@/components/customs/LazyLoader/LazyLoader';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import {
-  getVideoSummaryIDB,
-  getVideoTranscriptIDB,
-  persistVideoSummaryIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { useInView } from 'react-intersection-observer';
-// import { filterTimestamps } from '@/lib/helpers/chunkTimestamps';
 import { useTheme } from '@/components/ui/theme-provider';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
 
+/**
+ * Provides the filtered close caption details to its children.
+ *
+ * @param {ReactNode} props.children - The child components that will have access to the context.
+ */
 const ClosedCaptionProvider = ({ children }: any) => {
   const { closeCaptionDetails } = transcribeStore([
     'processStatus',
@@ -91,6 +77,19 @@ const ClosedCaptionProvider = ({ children }: any) => {
   );
 };
 
+/**
+ * Renders each closed caption and manages the scrolling behavior based on the active caption.
+ *
+ * @param {Object} props - The properties for the component.
+ * @param {boolean} props.showTranslatedCloseCaption - Flag to show translated close captions.
+ * @param {boolean} props.active - Indicates if the caption is currently active.
+ * @param {string} props.theme - The theme to be applied to the captions.
+ * @param {string} props.translationTargetLanguage - The target language for translation.
+ * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
+ * @param {boolean} props.makewithairoute - Flag indicating if the route is for "make with AI".
+ * @param {boolean} props.isInChapter - Flag indicating if the video is in a chapter.
+ * @param {any} props.outletContext - Context for the outlet.
+ */
 const ClosedCaptionList = ({
   showTranslatedCloseCaption,
   active,
@@ -101,21 +100,13 @@ const ClosedCaptionList = ({
   isInChapter,
   outletContext,
 }: any) => {
-  // Access the context
-  const context: any = useContext(ClosedCaptionContext);
+  const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const prevWidth = useRef<number>(0);
-
-  // const cache = useRef(
-  //   new CellMeasurerCache({
-  //     fixedWidth: true,
-  //     defaultHeight: 200, // Default height for rows
-  //   }),
-  // );
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -166,8 +157,6 @@ const ClosedCaptionList = ({
     if (active) {
       const element = document.getElementById(active);
 
-      // console.log(element, active);
-
       if (element && listRef.current !== null) {
         scrollToItem(element.id);
       }
@@ -195,12 +184,10 @@ const ClosedCaptionList = ({
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
 
-    // observe width changes of transcriptElement and handle resize
     if (transcriptElement) {
-      resizeObserver.observe(transcriptElement);
+      resizeObserver.observe(transcriptElement); //  observe width changes of transcriptElement and handle resize
     }
 
-    // handle window resize
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -218,8 +205,6 @@ const ClosedCaptionList = ({
     const translatedItem = showTranslatedCloseCaption.find(
       (everyItem: any) => everyItem.segment_idx === item.segment_idx,
     );
-
-    // console.log('HELLO CC');
 
     const isActive = item.timestamp_start === active;
 
@@ -342,6 +327,11 @@ const ClosedCaptionList = ({
   );
 };
 
+/**
+ * This component handles the display of closed captions for a video, including
+ * the ability to show translated captions. It manages the state of the captions,
+ * handles pagination for transcripts, and provides a context for closed caption details.
+ */
 const VideoCloseCaption = () => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const [searchParams] = useSearchParams();
@@ -351,185 +341,50 @@ const VideoCloseCaption = () => {
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const {
-    processStatus,
-    // setCurrentCloseCaption,
-    // chunkedCloseCaptionDetails,
-    closeCaptionDetails,
-  } = transcribeStore([
+  const { processStatus, closeCaptionDetails } = transcribeStore([
     'processStatus',
-    // 'setCurrentCloseCaption',
-    // 'chunkedCloseCaptionDetails',
     'closeCaptionDetails',
   ]);
 
-  // console.log({ closeCaptionDetails });
+  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+    id,
+    setisTranscriptPaginationCalled,
+  });
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  // console.log({ showTranslatedCloseCaption });
-
   const { pathname } = useLocation();
-
-  const { getTranscript } = syncTranscript();
 
   const {
     translationTargetLanguage,
     hideTranslatedData,
     showTranslatedCloseCaption,
-    // isTranslatingTranscript,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
     'showTranslatedCloseCaption',
   ]);
 
-  const {
-    // isTranscriptionComplete,
-    // status,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    setcurrentTranscriptPage,
-    settotalTranscriptPages,
-    setStatus,
-    cachedTranscriptions,
-    setcachedTranscriptions,
-    setTranscription,
-  } = useVideoStore([
-    // 'isTranscriptionComplete',
-    // 'status',
-    'currentTranscriptPage',
-    'totalTranscriptPages',
-    'setcurrentTranscriptPage',
-    'settotalTranscriptPages',
-    'setStatus',
-    'cachedTranscriptions',
-    'setcachedTranscriptions',
-    'setTranscription',
-  ]);
+  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
+    useVideoStore([
+      'currentTranscriptPage',
+      'totalTranscriptPages',
+      'setcurrentTranscriptPage',
+      'settotalTranscriptPages',
+      'setStatus',
+      'cachedTranscriptions',
+      'setcachedTranscriptions',
+      'setTranscription',
+    ]);
 
-  const isSharedVideo = pathname.includes('/video/shared');
+  const isSharedVideo = pathname.includes('/transcriptions/shared');
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
 
-  // const active: any = useMemo(() => {
-  //   const item = closeCaptionDetails?.find(
-  //     ({ timestamp_end, timestamp_start }: any) =>
-  //       isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
-  //   );
-
-  //   return item;
-  // }, [videoCurrentTime]);
-
   const { ref: __, inView: bottomInview } = useInView({
-    // bottomRef
     threshold: 0,
   });
-
-  const getInitialTranscriptProcess = useCallback(
-    async (page: number) => {
-      const getInitialTranscript = (await getTranscript({
-        process_id: id || '',
-        include_fields: ['description', 'process_status'],
-        page,
-        timestamp_min_range: 2,
-      })) as {
-        transcribe_timestamps: ISegments[];
-        description?: string;
-        pagination: {
-          page: number;
-          timestamp_min_range: number;
-          total_number_of_page: number;
-        };
-        process_status: string;
-      };
-      setisTranscriptPaginationCalled(true);
-      // setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-      settotalTranscriptPages(
-        getInitialTranscript.pagination.total_number_of_page,
-      );
-
-      // console.log(getInitialTranscript.pagination.total_number_of_page);
-
-      if (
-        page < getInitialTranscript.pagination.total_number_of_page ||
-        page === getInitialTranscript.pagination.total_number_of_page
-      ) {
-        if (
-          Object.keys(cachedTranscriptions).includes(
-            getInitialTranscript.pagination.total_number_of_page.toString(),
-          )
-        ) {
-          setcurrentTranscriptPage(
-            getInitialTranscript.pagination.total_number_of_page,
-          );
-        } else {
-          setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-        }
-      }
-      // setTranscriptionPagination({
-      //   page: getInitialTranscript.pagination.page,
-      //   timestamp_min_range: 2,
-      //   total_number_of_page:
-      //     getInitialTranscript.pagination.total_number_of_page,
-      // });
-
-      if (getInitialTranscript.process_status === 'done') {
-        setStatus('complete');
-      }
-      if (getInitialTranscript.transcribe_timestamps.length > 0) {
-        const parsedInitial = parseInitialTranscript(
-          getInitialTranscript.transcribe_timestamps as ISegments[],
-        );
-        // if (transcription) {
-        const currentTranscription = cachedTranscriptions;
-        currentTranscription[page] = parsedInitial;
-        getVideoTranscriptIDB(id || '').then((value) => {
-          if (value && value?.isComplete) return;
-          setcachedTranscriptions(currentTranscription);
-          setTranscription(
-            Object.values(
-              currentTranscription,
-            ).flat() as IProgressiveTranscription[],
-          );
-          setTimeout(() => {
-            getInitialTranscriptProcess(
-              getInitialTranscript.pagination.page + 1,
-            );
-          }, 1500);
-        });
-
-        if (
-          getInitialTranscript.pagination.page ===
-          getInitialTranscript.pagination.total_number_of_page
-        ) {
-          persistVideoTranscriptIDB(
-            id || '',
-            true,
-            getInitialTranscript.pagination.page,
-            Object.values(currentTranscription).flat() as any[],
-          );
-        }
-        // }
-      }
-
-      if (getInitialTranscript.description) {
-        getVideoSummaryIDB(id || '').then((value) => {
-          if (!value || value === '') {
-            if (getInitialTranscript.description) {
-              // setBotResponse(getInitialTranscript.description);
-              persistVideoSummaryIDB(
-                id || '',
-                getInitialTranscript.description,
-              );
-            }
-          }
-        });
-      }
-    },
-    [cachedTranscriptions, currentTranscriptPage],
-  );
 
   useEffect(() => {
     getInitialTranscriptProcess(1);
@@ -568,25 +423,6 @@ const VideoCloseCaption = () => {
     isTranscriptPaginationCalled,
   ]);
 
-  // useEffect(() => {
-  //   if (active?.timestamp_start) {
-  //     if (isSharedVideo) {
-  //       setCurrentCloseCaption(active?.timestamp_text!);
-  //     }
-  //     const element = document.getElementById(active?.timestamp_start);
-
-  //     if (element && transcriptRef.current !== null) {
-  //       const overflowElement =
-  //         transcriptRef.current.parentElement?.parentElement;
-  //       const half = (overflowElement?.clientHeight || 0) / 2;
-  //       overflowElement?.scrollTo({
-  //         top: element.offsetTop - half + 180,
-  //         behavior: 'smooth',
-  //       });
-  //     }
-  //   }
-  // }, [active?.timestamp_start, transcriptRef.current]);
-
   if (processStatus?.statusInPercentage !== '') {
     return (
       <div className="w-[75%] mx-auto mt-10 space-y-[1.5rem] bg-red-500/0 h-[4rem]">
@@ -604,23 +440,10 @@ const VideoCloseCaption = () => {
     );
   }
 
-  // const filteredcloseCaptionDetails = useMemo(
-  //   () =>
-  //     filterTimestamps(
-  //       closeCaptionDetails || [],
-  //       videoCurrentTime,
-  //       120,
-  //     ) as ITranscriptTimestamps[],
-  //   [closeCaptionDetails, videoCurrentTime],
-  // );
-
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails as ITranscriptTimestamps[],
     [closeCaptionDetails],
   );
-
-  // console.log({ closeCaptionDetails });
-  // console.log('HELLO');
 
   const active: any = useMemo(() => {
     const item: any = closeCaptionDetails?.find(
@@ -652,105 +475,6 @@ const VideoCloseCaption = () => {
             outletContext={outletContext}
           />
         </ClosedCaptionProvider>
-        // filteredcloseCaptionDetails?.map(
-        //   (item: ITranscriptTimestamps, idx: number) => {
-        //     // const previousCaptionDetails =
-        //     //   filteredcloseCaptionDetails[idx - 1];
-        //     // const nextCaptionDetails = filteredcloseCaptionDetails[idx + 1];
-
-        //     const translatedItem = showTranslatedCloseCaption.find(
-        //       (everyItem) => everyItem.segment_idx === item.segment_idx,
-        //     );
-
-        //     // console.log('HELLO CC');
-
-        //     const isActive = item.timestamp_start === active;
-
-        //     return (
-        //       <div
-        //         className={cn(
-        //           'grid border-b-[2px] group min-w-0 w-full bg-red-500/0',
-        //           theme !== 'light' && 'border-b-[1px] border-stroke-card',
-        //           translationTargetLanguage.label &&
-        //             !hideTranslatedData &&
-        //             !makewithairoute &&
-        //             !isInChapter &&
-        //             'grid-cols-2 ',
-        //         )}
-        //         key={idx}
-        //         id={item.timestamp_start}
-        //       >
-        //         <div
-        //           className={cn(
-        //             'w-full flex items-center bg-blue-500/0 min-w-0 pt-2',
-        //             (makewithairoute || isInChapter) &&
-        //               !hideTranslatedData &&
-        //               'hidden',
-        //           )}
-        //         >
-        //           <VideoCaptionContainer
-        //             mapedIdx={idx}
-        //             captionDetails={item}
-        //             segment_index={item.segment_idx as number}
-        //             active={isActive}
-        //             TranslatedSegmentId={translatedItem?._id!}
-        //           />
-        //         </div>
-        //         <div
-        //           className={cn(
-        //             'w-full min-w-0 bg-background-translated',
-        //             (makewithairoute || isInChapter) &&
-        //               'bg-input-and-foreground-main',
-        //           )}
-        //         >
-        //           {translationTargetLanguage.label && !hideTranslatedData && (
-        //             <div className="h-full min-w-0">
-        //               {!translatedItem && (
-        //                 <div className="space-y-2 mt-5 px-2">
-        //                   <Skeleton className="h-[1rem] w-full" />
-        //                   <Skeleton className="h-[1rem] w-full" />
-        //                 </div>
-        //               )}
-
-        //               {translatedItem && (
-        //                 <VideoSingleTranslate
-        //                   key={`${translatedItem._id}`}
-        //                   parsedCloseCaption={outletContext?.parsedCloseCaption}
-        //                   setParsedCloseCaption={
-        //                     outletContext?.setParsedCloseCaption
-        //                   }
-        //                   active={isActive}
-        //                   data={{
-        //                     ...translatedItem,
-        //                     segment_idx: translatedItem.segment_idx as number,
-        //                     timestamp_wps: calculateWps({
-        //                       text: translatedItem.timestamp_text,
-        //                       endTimeInSec: timestampToSeconds(
-        //                         translatedItem.timestamp_end,
-        //                       ),
-        //                       startTimeInSec: timestampToSeconds(
-        //                         translatedItem.timestamp_start,
-        //                       ),
-        //                     }),
-        //                     timestamp_wpm: calculateWpm({
-        //                       text: translatedItem.timestamp_text,
-        //                       endTimeInSec: timestampToSeconds(
-        //                         translatedItem.timestamp_end,
-        //                       ),
-        //                       startTimeInSec: timestampToSeconds(
-        //                         translatedItem.timestamp_start,
-        //                       ),
-        //                     }),
-        //                   }}
-        //                 />
-        //               )}
-        //             </div>
-        //           )}
-        //         </div>
-        //       </div>
-        //     );
-        //   },
-        // )
       ),
     [
       filteredcloseCaptionDetails,
@@ -773,53 +497,9 @@ const VideoCloseCaption = () => {
           (isSharedVideo || makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
-        {/* overflow-x-auto scrollbar */}
         <div className="flex gap">
           <div ref={transcriptRef} className="flex-grow grid">
-            {/** chunkedCloseCaptionDetails */}
             {ClosedCaptionMemo}
-
-            {/* {status === 'complete' &&
-              !isTranscriptionComplete &&
-              currentTranscriptPage < totalTranscriptPages && (
-                <div
-                  className={cn(
-                    'w-full',
-                    translationTargetLanguage.label &&
-                      !hideTranslatedData &&
-                      'grid grid-cols-2',
-                  )}
-                >
-                  <div className="w-full" ref={bottomRef}>
-                    <LazyLoader parentClassName="bg-transparent" />
-                  </div>
-                  {translationTargetLanguage.label && !hideTranslatedData && (
-                    <div className="w-full">
-                      <LazyLoader parentClassName="bg-transparent" />
-                    </div>
-                  )}
-                </div>
-              )}
-
-            {status !== 'complete' && !isTranscriptionComplete && (
-              <div
-                className={cn(
-                  'w-full',
-                  translationTargetLanguage.label &&
-                    !hideTranslatedData &&
-                    'grid grid-cols-2',
-                )}
-              >
-                <div className="w-full">
-                  <LazyLoader parentClassName="bg-transparent" />
-                </div>
-                {translationTargetLanguage.label && !hideTranslatedData && (
-                  <div className="w-full">
-                    <LazyLoader parentClassName="bg-transparent" />
-                  </div>
-                )}
-              </div>
-            )} */}
           </div>
         </div>
       </div>

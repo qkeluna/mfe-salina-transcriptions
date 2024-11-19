@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-
-import { File } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -19,14 +18,14 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
   const getFileTypeIcon = (file: File) => {
     const fileName = file.name.toLowerCase();
     if (fileName.endsWith('.pdf'))
-      return <File className="text-[#3090FB]" width={16} height={16} />;
+      return <Icon.File className="text-[#3090FB]" width={16} height={16} />;
     if (fileName.endsWith('.mp3') || fileName.endsWith('.wav'))
       return <PiFileAudioBold className="w-4 h-4" />;
     if (fileName.match(/\.(mp4|mov)$/))
       return <LuFileVideo width={24} height={24} />;
     if (fileName.match(/\.(doc|docx|txt)$/))
-      return <File className="text-[#3090FB]" width={16} height={16} />;
-    return <File className="text-[#3090FB]" width={16} height={16} />; // Default icon for unknown file types
+      return <Icon.File className="text-[#3090FB]" width={16} height={16} />;
+    return <Icon.File className="text-[#3090FB]" width={16} height={16} />; // Default icon for unknown file types
   };
 
   return (
@@ -38,7 +37,6 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
       <p className="text-xs flex items-center font-medium">
         {ellipseText(data.name, 25)} <Dot /> {bytesToMB(data?.size)}mb
       </p>
-      {/* <Button variant="ghost" size="sm" className="px-1 py-0"> */}
       {!isFileUploadLoading && (
         <div
           className="bg-black hover:cursor-pointer absolute -right-[6px] -top-[6px] rounded-full p-[2px]"

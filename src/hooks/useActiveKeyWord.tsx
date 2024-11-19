@@ -42,17 +42,6 @@ export const useActiveKeyWord = () => {
     wordSegments: IWordSegments[];
     isPrev: boolean;
   }) => {
-    // Use find to locate the active word segment
-    // return (
-    //   wordSegments?.find((segment) => {
-    //     const start = timestampToSeconds(segment.timestamp_start);
-    //     const end = timestampToSeconds(segment.timestamp_end);
-
-    //     // If the time matches the current segment
-    //     return time >= start && time <= end;
-    //   }) || null
-    // ); // Return null if no segment is found
-
     const activeIndex = wordSegments?.findIndex((segment) => {
       const start = timestampToSeconds(segment.timestamp_start);
       const end = timestampToSeconds(segment.timestamp_end);
@@ -80,8 +69,6 @@ export const useActiveKeyWord = () => {
 
     // Fallback (this will never return null as long as the array has segments)
     return null;
-
-    // return currentActiveSegment;
   };
 
   return {

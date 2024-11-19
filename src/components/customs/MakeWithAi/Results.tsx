@@ -28,7 +28,6 @@ import { displayFootNote } from '@/lib/helpers/stringHelpers';
 import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
-// import { socket } from '@/socket';
 import { useTheme } from '@/components/ui/theme-provider';
 import { Flex } from '../Wrappers';
 import PasteNotesModal from './PasteNotesModal';
@@ -41,6 +40,14 @@ interface Props {
   chatHistoryRefetch: () => void;
 }
 
+/**
+ * Render the results of the AI chat interaction.
+ * Handles chat history refetching and displays the chat content.
+ *
+ * @param {IChat} chat - The chat object containing messages and metadata.
+ * @param {boolean} isChatHistoryRefetching - Indicates if the chat history is currently being refetched.
+ * @param {function} chatHistoryRefetch - Function to trigger a refetch of the chat history.
+ */
 const Results = ({
   chat,
   isChatHistoryRefetching,
@@ -59,7 +66,6 @@ const Results = ({
     isUnfavorited,
     currentTab,
     setBotResponse,
-    // sources,
   } = useMakeWithAiStore();
   const { inputValues } = useInstructBotStore();
   const { handleQuery } = useHandleMakeWithAIQuery();
@@ -96,37 +102,6 @@ const Results = ({
     });
   };
 
-  // const renderContent = (removeSources?: boolean) => {
-  //   let content: string = '';
-
-  //   if (botResponse.botJoinedTextResponse !== '') {
-  //     content = botResponse.botJoinedTextResponse as string;
-  //   } else {
-  //     content = messages;
-  //   }
-
-  //   if (removeSources) {
-  //     return content
-  //       .replace(FOOTNOTES_REGEX, '')
-  //       .replace(/\s*"marker":\s*"End of Sources"*/, '');
-  //   }
-
-  //   return content;
-  // };
-
-  // const renderFootnote = () => {
-  //   const footNotes = displayInitalFootnotes({
-  //     content: renderContent(),
-  //     regex: FOOTNOTES_REGEX,
-  //   });
-
-  //   if (footNotes.length) {
-  //     return footNotes;
-  //   }
-
-  //   return sources;
-  // };
-
   useEffect(() => {
     // Effect to scroll to bottom when bot is typing
     if (
@@ -160,6 +135,16 @@ const Results = ({
       });
     }
   }, [botResponse.botJoinedTextResponse]);
+
+  useEffect(() => {
+    return () => {
+      setBotResponse({
+        botJoinedTextResponse: '',
+        isTyping: false,
+        isFetching: false,
+      });
+    };
+  }, []);
 
   if (botResponse.isFetching) {
     return (

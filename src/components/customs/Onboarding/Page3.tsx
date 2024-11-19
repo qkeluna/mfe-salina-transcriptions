@@ -6,8 +6,8 @@ import { ONBOARDING } from '@/lib/lang/onboardingLang';
 import { cn } from '@/lib/utils';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { Input } from '@/components/ui';
+import Icon from '@/assets/icons/Icon';
 import { useState } from 'react';
-import Notepad from '@/assets/icons/Notepad';
 
 const Page3 = () => {
   const interests = ONBOARDING.ThirdPage.Options;
@@ -38,7 +38,7 @@ const Page3 = () => {
         Id: inputValue.toLocaleLowerCase(),
         Title: inputValue,
         checked: true,
-        Icon: <Notepad className="size-4" />,
+        Icon: <Icon.Notepad className="size-4" />,
       }); // Assuming "Icon" can be null for custom inputs
       setInputValue('');
     }

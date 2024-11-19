@@ -1,13 +1,8 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-// import { useEffect, useRef, useState } from 'react';
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-// import ShareWithAi from '@/assets/icons/ShareWithAi';
-import Result from '@/assets/icons/Result';
-import WorkHistory from '@/assets/icons/WorkHistory';
-
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
@@ -23,6 +18,14 @@ interface Props {
   getChatHistoryRefetch: () => void;
 }
 
+/**
+ * Renders the main content for the Make With AI feature, displaying chat history and results.
+ *
+ * @param {Array} getChatHistoryData - The chat history data to display.
+ * @param {boolean} getChatHistoryDataLoading - Indicates if the chat history data is currently loading.
+ * @param {boolean} getChatHistoryDataRefetching - Indicates if the chat history data is being refetched.
+ * @param {Function} getChatHistoryRefetch - Function to refetch the chat history data.
+ */
 const MakeWithAIContent = ({
   getChatHistoryData,
   getChatHistoryDataLoading,
@@ -73,7 +76,7 @@ const MakeWithAIContent = ({
                 disabled={!isCardClicked || botResponse.isTyping}
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <Result
+                  <Icon.Result
                     className={`w-4 h-4${isCardClicked && activeTab === 'results' ? 'text-primary-500 stroke-primary-500' : 'text-placeholder-main stroke-placeholder-main'}`}
                   />
                 </span>
@@ -87,7 +90,7 @@ const MakeWithAIContent = ({
                 disabled={!isCardClicked || botResponse.isTyping}
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <WorkHistory
+                  <Icon.WorkHistory
                     className={`w-4 h-4 ${activeTab === 'history' ? 'text-primary-500 stroke-primary-500' : 'text-placeholder-main stroke-placeholder-main'}`}
                   />
                 </span>

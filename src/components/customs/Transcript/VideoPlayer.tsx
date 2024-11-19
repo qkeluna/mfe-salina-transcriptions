@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable react/no-find-dom-node */
-import { AudioSound, Drag, PictureInPictureExit } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { TRANSCRIPT_YT, playerConfig } from '@/lib/constants';
@@ -19,15 +19,18 @@ interface Props {
   isPip?: boolean;
 }
 
+/**
+ * Render the video player and manage its state and controls.
+ * @param {boolean} isPip - Indicates if the player is in Picture-in-Picture mode.
+ */
 const VideoPlayer = ({ isPip = false }: Props) => {
   const [searchParams] = useSearchParams();
   const type = searchParams.get('type');
   const processId = searchParams.get('processId');
   const { pathname } = useLocation();
   const isInTranscription = pathname.includes('/transcription');
-  const isInVideoRoute = pathname.includes('/video');
-  const isInShareRoute = pathname.includes('/video/shared');
-  // const { videoInfo } = useUploadFile();
+  const isInVideoRoute = pathname.includes('/transcriptions');
+  const isInShareRoute = pathname.includes('/transcriptions/shared');
   const { waveformIsReady } = useTimelineStore(['waveformIsReady']);
   const { getFileLinks } = getFileLinksService();
   const {
@@ -41,7 +44,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     setPlayerRef,
     setVideoCurrentTime,
     videoCurrentTime,
-    // setResetPlayerState,
   } = videoPlayerStore([
     'videoPlayer',
     'setVideoPlayer',
@@ -77,13 +79,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     'setShowChatroom',
   ]);
 
-  // const { getVideoLinks } = useUploadVideo();
-
-  // const { data: audioVideoLinks } = getVideoLinks({
-  //   payload: { process_id: videoDetails?._id || '', file_type: 'mp4' },
-  // });
-
-  // Setting Current time
   const handleOnDuration = (duration: number) => {
     if (ref && ref.current && videoCurrentTime !== 0) {
       ref.current.seekTo(videoCurrentTime);
@@ -100,11 +95,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
   // eslint-disable-next-line consistent-return
   const handleOnSeek = (seconds: any) => {
     if (videoLink?.includes('twitch')) {
-      // return setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsReady: true,
-      //   videoCurrentTime: seconds?.position,
-      // });
       return setVideoCurrentTime(seconds?.position);
     }
 
@@ -118,13 +108,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
 
     setClickedProgress(true);
   };
-
-  // Setting Duration
-  // const handleOnProgress = (progress: OnProgressProps) => {
-  //   if (videoPlayer.videoIsPlaying) {
-  //     setVideoCurrentTime(progress.playedSeconds);
-  //   }
-  // };
 
   const handleOnProgress = (progress: OnProgressProps) => {
     if (videoPlayer.videoIsPlaying) {
@@ -157,18 +140,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     }
   };
 
-  // const handleOnClick = () => {
-  //   if (!playerRef?.current?.seekTo) return;
-
-  // playerRef.current.seekTo(videoPlayer.videoCurrentTime);
-
-  //   setVideoPlayer({
-  //     ...videoPlayer,
-  //     videoCurrentTime: videoPlayer.videoCurrentTime,
-  //     videoIsPlaying: !videoPlayer.videoIsPlaying,
-  //   });
-  // };
-
   const handleOnClick = () => {
     if (!ref.current || !ref || isPip) return;
 
@@ -176,42 +147,22 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     setIsVideoPlaying(!ref.current.props.playing);
     setVideoPlayer({
       ...videoPlayer,
-      // videoIsPlaying: !ref.current.props.playing,
       videoDuration: ref.current?.getDuration() as number,
-      // videoCurrentTime: ref.current?.getCurrentTime() as number,
       videoIsReady: true,
     });
-
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: !videoPlayer.videoIsPlaying,
-    //   videoDuration: videoPlayer.videoDuration,
-    //   videoCurrentTime: videoPlayer.videoCurrentTime,
-    //   videoIsReady: true,
-    // });
   };
 
   const handleOnReady = () => {
     setIsVideoPlaying(true);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsReady: true,
-    // });
   };
 
   const handleOnPause = () => {
     setIsVideoPlaying(false);
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
   };
 
   const handleOnPlay = () => {
     if (!ref?.current?.seekTo) return;
     setIsVideoPlaying(true);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: true,
-    // });
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: true });
   };
 
   useEffect(() => {
@@ -228,31 +179,15 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   console.log(videoLink);
-  //   if (videoLink !== '') return;
-  //   setResetPlayerState();
-  //   videoInfo({ processId: processId!, stopProcess: true, hasPIP: false });
-  // }, [videoLink]);
-
   return (
     <div
       ref={videoContainerRef}
       className={cn(
         ' relative isolate group rounded-md h-full w-full bg-red-500/0',
-        // (type || videoDetails?.upload_file_type || videoDetails?.file_type) ===
-        //   'audio' && 'bg-white overflow-hidden',
-        // isPip && type === 'audio' && 'shadow-2xl',
       )}
-      // onMouseEnter={() => console.log('asd')}
-      // onMouseMove={() => console.log('moving')}
     >
-      {/* <button type="button" onClick={handleEnablePiP}>
-        Toggle PiP
-      </button> */}
-
       {(type || videoDetails?.upload_file_type) === 'audio' && (
-        <AudioSound
+        <Icon.AudioSound
           className={cn(
             'w-[5rem] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%] text-icon-main',
             isPip && '-translate-y-1/2',
@@ -273,7 +208,6 @@ const VideoPlayer = ({ isPip = false }: Props) => {
             <Button
               id="video-controller-for-exit-PIP"
               onClick={() => {
-                // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
                 setIsVideoPlaying(false);
                 setShowVideo(true);
                 setShowPip(false);
@@ -283,16 +217,13 @@ const VideoPlayer = ({ isPip = false }: Props) => {
               }}
               variant="ghost"
               className="h-fit p-0 hover:bg-tranparent"
-              icon={<PictureInPictureExit className="w-[1.5rem]" />}
+              icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
             />
           )}
 
-          <Drag
+          <Icon.Drag
             className={cn(
               'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
-              // ((type || videoDetails?.upload_file_type) === 'audio' ||
-              //   (type || videoDetails?.upload_file_type) === 'video') &&
-              //   'fill-black',
             )}
           />
         </Flex>
@@ -309,7 +240,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
           aspectRatio: 'unset',
         }}
         url={videoLink}
-        height={`100% `} // ${isPip || isFullscreen ? `100%` : '100%'}
+        height={`100% `}
         width="100%"
         ref={ref}
         playing={isVideoPlaying}

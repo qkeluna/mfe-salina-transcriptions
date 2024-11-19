@@ -1,21 +1,5 @@
 /* eslint-disable import/no-cycle */
-
-import {
-  AddWithCircle,
-  Like,
-  Rocket,
-  PartyPopper,
-  MovieCamera,
-  BarChart,
-} from '@/assets/icons';
-import Crayon from '@/assets/icons/Crayon';
-import Document from '@/assets/icons/Document';
-import Headphones from '@/assets/icons/Headphones';
-import Notepad from '@/assets/icons/Notepad';
-import OnboardingEducation from '@/assets/icons/OnboardingEducation';
-import OnboardingForWork from '@/assets/icons/OnboardingForWork';
-import OnboardingPersonal from '@/assets/icons/OnboardingPersonal';
-import PaperPencil from '@/assets/icons/PaperPencil';
+import Icon from '@/assets/icons/Icon';
 import { FirstPage } from '@/components/customs/Onboarding';
 
 export const ONBOARDING = {
@@ -31,19 +15,19 @@ export const ONBOARDING = {
       {
         Title: 'For Work',
         Description: 'Reuse old content to save time and reach more people',
-        Icon: <OnboardingForWork />,
+        Icon: <Icon.OnboardingForWork />,
         Id: 'professional',
       },
       {
         Title: 'Personal',
         Description: 'Save ideas and turn inspirations into action',
-        Icon: <OnboardingPersonal />,
+        Icon: <Icon.OnboardingPersonal />,
         Id: 'personal',
       },
       {
         Title: 'Education',
         Description: 'Analyze media, extract key points for better learning',
-        Icon: <OnboardingEducation />,
+        Icon: <Icon.OnboardingEducation />,
         Id: 'education',
       },
     ],
@@ -76,49 +60,49 @@ export const ONBOARDING = {
         Title: 'Academic Papers',
         Id: 'academicPapers',
         checked: false,
-        Icon: <PaperPencil className="size-4" />,
+        Icon: <Icon.PaperPencil className="size-4" />,
       },
       {
         Title: 'Educational Content',
         Id: 'educationalContent',
         checked: false,
-        Icon: <PaperPencil className="size-4" />,
+        Icon: <Icon.PaperPencil className="size-4" />,
       },
       {
         Title: 'Technical Documents',
         Id: 'technicalDocuments',
         checked: false,
-        Icon: <Document className="size-4" />,
+        Icon: <Icon.Document className="size-4" />,
       },
       {
         Title: 'Podcasts and Interviews',
         Id: 'podcastsAndInterviews',
         checked: false,
-        Icon: <Headphones className="size-4" />,
+        Icon: <Icon.Headphones className="size-4" />,
       },
       {
         Title: 'Marketing Videos',
         Id: 'marketingVideos',
         checked: false,
-        Icon: <MovieCamera className="size-4" />,
+        Icon: <Icon.MovieCamera className="size-4" />,
       },
       {
         Title: 'Spreadsheets',
         Id: 'spreadsheets',
         checked: false,
-        Icon: <BarChart className="size-4" />,
+        Icon: <Icon.BarChart className="size-4" />,
       },
       {
         Title: 'Designs',
         Id: 'designs',
         checked: false,
-        Icon: <Crayon className="size-4" />,
+        Icon: <Icon.Crayon className="size-4" />,
       },
       {
         Title: 'Other',
         Id: 'other',
         checked: false,
-        Icon: <Notepad className="size-4" />,
+        Icon: <Icon.Notepad className="size-4" />,
       },
     ],
   },
@@ -137,10 +121,10 @@ export const ONBOARDING = {
         Id: 'writeConcisely',
         Description:
           'General-purpose assistant bot with strengths in programming',
-        avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
-        addIcon: <AddWithCircle width="2rem" height="2rem" />,
-        rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
+        avatarIcon: <Icon.AddWithCircle width="3rem" height="3rem" />,
+        addIcon: <Icon.AddWithCircle width="2rem" height="2rem" />,
+        rocketIcon: <Icon.Rocket width="1.5rem" />,
+        LikeIcon: <Icon.Like className="w-[1.5rem]" />,
         checked: false,
       },
       {
@@ -148,20 +132,20 @@ export const ONBOARDING = {
         Id: 'englishEditor',
         Description:
           'Introducing a new language processing bot that is designed to elevate your writing to the next level!',
-        avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
-        addIcon: <AddWithCircle width="2rem" height="2rem" />,
-        rocketIcon: <Rocket className="w-full" />,
-        LikeIcon: <Like className="w-full" />,
+        avatarIcon: <Icon.AddWithCircle width="3rem" height="3rem" />,
+        addIcon: <Icon.AddWithCircle width="2rem" height="2rem" />,
+        rocketIcon: <Icon.Rocket className="w-full" />,
+        LikeIcon: <Icon.Like className="w-full" />,
         checked: false,
       },
       {
         Title: 'StudyingBotGPT',
         Id: 'studyingBotGPT',
         Description: 'This bot is used for your studying',
-        avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
-        addIcon: <AddWithCircle width="2rem" height="2rem" />,
-        rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
+        avatarIcon: <Icon.AddWithCircle width="3rem" height="3rem" />,
+        addIcon: <Icon.AddWithCircle width="2rem" height="2rem" />,
+        rocketIcon: <Icon.Rocket width="1.5rem" />,
+        LikeIcon: <Icon.Like className="w-[1.5rem]" />,
         checked: false,
       },
       {
@@ -169,10 +153,10 @@ export const ONBOARDING = {
         Id: 'writeConcisely',
         Description:
           'General-purpose assistant bot with strengths in programming',
-        avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
-        addIcon: <AddWithCircle width="2rem" height="2rem" />,
-        rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
+        avatarIcon: <Icon.AddWithCircle width="3rem" height="3rem" />,
+        addIcon: <Icon.AddWithCircle width="2rem" height="2rem" />,
+        rocketIcon: <Icon.Rocket width="1.5rem" />,
+        LikeIcon: <Icon.Like className="w-[1.5rem]" />,
         checked: false,
       },
     ],
@@ -195,7 +179,7 @@ export const ONBOARDING = {
       1: 'You can access all of our video walkthrough in the help center.',
     },
 
-    Icon: <PartyPopper className="w-[6rem]" />,
+    Icon: <Icon.PartyPopper className="w-[6rem]" />,
 
     ButtonText: 'Skip for now',
   },

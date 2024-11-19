@@ -12,8 +12,6 @@ import { useMutation } from 'react-query';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useVideo } from '@/hooks/useVideo';
-// import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { transcriptionTabs } from '@/lib/constants';
 import { useToast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useTranslateService } from '@/dataServices/salina/translateService';
@@ -25,16 +23,13 @@ interface Props {
   transcript: ITranscriptTimestamps;
   zoomSize?: number;
   endTime: string;
-  // handleAddTimestamp: (newTimestamps: ITranscriptTimestamps) => void;
-  // excessTimestampWidth: number;
   indexBefore: ITranscriptTimestamps;
-  // isLoading?: boolean;
   onChange: (duration: number) => void;
 }
 export const TimelineAddCard = ({
   indexBefore,
   transcript,
-  zoomSize, // handleAddTimestamp,
+  zoomSize,
   onChange,
   endTime,
 }: Props) => {
@@ -47,8 +42,6 @@ export const TimelineAddCard = ({
   const translationServiceFromParams = searchParams.get('translationService');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
 
-  // const { setActiveTab } = transcribeStore();
-
   const { getVideoDetails } = useVideo();
   const { setIsVideoPlaying, isVideoPlaying } = videoPlayerStore([
     'setVideoPlayer',
@@ -60,17 +53,11 @@ export const TimelineAddCard = ({
   const { addSegment } = useUpdateTimestamp();
   const { addTranslatedSegment } = useTranslateService();
   const { showTranslatedTranscript } = useTranslate();
-  // const { addTranslatedSegment } = updateSegmentServices();
 
   const { mutateAsync: mutateAddTimestamp, isLoading: isAddTimestampLoading } =
     useMutation(addSegment);
 
-  // const {
-  //   mutateAsync: mutateAddTranslatedSegment,
-  //   isLoading: isLoadingAddTranslatedSegmentApi,
-  // } = useMutation(addTranslatedSegment);
-
-  const isInShareVideo = pathname === '/video/shared';
+  const isInShareVideo = pathname === '/transcriptions/shared';
 
   // get the distance between 00:00:00 as left: 0 to timestamp start converted to number
   const cardAlignmentStart = timestampToWidth(
@@ -103,14 +90,8 @@ export const TimelineAddCard = ({
   const handleAddTimestamp = (newTimestamp: ITranscriptTimestamps) => {
     if (isVideoPlaying) {
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsPlaying: false,
-      // });
     }
     if (!isAddTimestampLoading && newTimestamp) {
-      // setTimelineTimestamps(undefined);
-
       mutateAddTimestamp(
         {
           process_id: processId as string,
@@ -144,29 +125,10 @@ export const TimelineAddCard = ({
             }
 
             await getVideoDetails({ isChunking: true });
-            // setActiveTab(transcriptionTabs.CLOSECAPTION);
-            // await addTranslatedSegment({
-            //   ...newTimestamp,
-            //   translated_by: 'asd',
-            // });
 
             navigate(`/transcription/closecaption${search}`, {
               state: { ...state },
             });
-            // setVideoPlayer({
-            //   ...videoPlayer,
-            //   videoCurrentTime:
-            //     timestampToSeconds(
-            //       newTimestamp?.timestamp_start || '00:00:00.000',
-            //     ) + 0.5,
-            //   // videoIsPlaying: true,
-            // });
-            // playerRef.current?.seekTo(
-            //   timestampToSeconds(
-            //     newTimestamp?.timestamp_start || '00:00:00.000',
-            //   ) + 0.1,
-            // );
-
             setTimeout(() => {
               onChange(timestampToSeconds(newTimestamp.timestamp_start));
             }, 1000);

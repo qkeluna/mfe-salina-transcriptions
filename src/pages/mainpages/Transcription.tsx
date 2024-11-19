@@ -2,7 +2,6 @@
 /* eslint-disable consistent-return */
 import TranscriptVideo from '@/components/customs/Transcript/TranscriptVideo';
 import TranscriptionContainer from '@/components/customs/Transcription/TranscriptionContainer';
-
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
@@ -16,7 +15,6 @@ import {
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-// import { useAuthStore } from '@/zustand/stores/authStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -24,7 +22,6 @@ import { formatDistanceStrict } from 'date-fns';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
-
 import Timeline from '@/components/customs/Timeline/Timeline';
 import TranscriptChat from '@/components/customs/Transcript/TranscriptChat';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
@@ -36,8 +33,13 @@ import {
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-// import useMediaQuery from '@/hooks/useMediaQuery';
 
+/**
+ * This component manages the transcription process for videos, including uploading, displaying transcripts,
+ * handling translations, managing chatrooms, and integrating with various services and stores.
+ * It orchestrates the layout using resizable panels and handles user interactions such as sharing,
+ * copying links, and onboarding.
+ */
 const Transcription = () => {
   const waveformRef = useRef<any>(null);
   const [searchParams] = useSearchParams();
@@ -46,7 +48,6 @@ const Transcription = () => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInSentenceRoute = pathname.includes('sentence');
-  // const { user } = useAuthStore();
   const { resetTranslatedData } = useTranslatedStore(['resetTranslatedData']);
 
   const {
@@ -117,7 +118,6 @@ const Transcription = () => {
     useTimelineStore(['waveformIsReady', 'setIsWaveformReady', 'showTimeline']);
 
   const { audioStream } = useAudioStreamService();
-  // const isIpadView = useMediaQuery('(min-width: 1020px)');
 
   const resizablePanelWidth = ({
     sizeContainer,
@@ -161,15 +161,15 @@ const Transcription = () => {
     if (playerRef && playerRef.current) {
       setVideoCurrentTime(seekDuration);
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   // videoCurrentTime: seekDuration,
-      //   videoIsPlaying: false,
-      // });
       playerRef.current.seekTo(seekDuration);
     }
   };
 
+  /**
+   * Calculates the excess width for timestamps that extend beyond the video duration.
+   *
+   * @returns {number} The width in pixels for excess timestamps, or 0 if there are no close caption details.
+   */
   const excessTimestampWidth = useMemo(() => {
     if (closeCaptionDetails) {
       const end =
@@ -180,7 +180,7 @@ const Transcription = () => {
         ? 0
         : timestampToWidth(endTime, end);
     }
-    return 0; // Default value when transcribeTimestamps is undefined
+    return 0;
   }, [endTime, closeCaptionDetails]);
 
   const timelineWidth = useMemo(() => {
@@ -249,12 +249,6 @@ const Transcription = () => {
     }
   }, [processId, salinaTranscribe]);
 
-  // useEffect(() => {
-  //   if (videoPlayer) {
-  //     setCurrentTimestamp(durationToTimestamp(videoPlayer.videoCurrentTime));
-  //   }
-  // }, []);
-
   useEffect(() => {
     if (videoPlayer.videoDuration && chunkedDuration) {
       const chunk = convertDurationToFormat(videoPlayer.videoDuration);
@@ -264,9 +258,7 @@ const Transcription = () => {
 
   useEffect(() => {
     // Call the function to update chunkedDuration based on the current time
-    // if (!clickedProgress) {
     updateChunkedDuration(videoCurrentTime);
-    // }
   }, [videoCurrentTime]);
 
   useEffect(() => {
@@ -279,13 +271,8 @@ const Transcription = () => {
     setShowPip(false);
     setVideoLink('');
     setResetPlayerState();
-
-    // if (!id) return;
-
-    // if (user) {
     setProcessId(id!);
     getTranscript(30);
-    // }
 
     return () => {
       resetTranslatedData();
@@ -319,8 +306,6 @@ const Transcription = () => {
             : timelineWidth / videoPlayer.videoDuration,
         interact: false,
         fillParent: true,
-        // width: 'fit-content',
-        // normalize: true,
       });
 
       wavesurfer.load(audioStreamLink);
@@ -330,7 +315,6 @@ const Transcription = () => {
       });
 
       wavesurfer.on('redrawcomplete', () => {
-        // wavesurfer.zoom(zoomSize + 150);
         setIsWaveformReady(true);
       });
 
@@ -339,29 +323,17 @@ const Transcription = () => {
       });
 
       wavesurfer.on('loading', () => {
-        // console.log('loading');
         setIsWaveformReady(false);
-        // setWaveformProgress(percent);
       });
 
       return () => wavesurfer.destroy();
     }
-  }, [
-    // waveformRef,
-    // showTimeline,
-    audioStreamLink,
-    // timelineWidth,
-    // videoPlayer.videoDuration,
-  ]);
+  }, [audioStreamLink]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         setIsVideoPlaying(false);
-        // setVideoPlayer({
-        //   ...videoPlayer,
-        //   videoIsPlaying: false,
-        // });
       }
     };
 
@@ -373,24 +345,12 @@ const Transcription = () => {
     };
   }, [videoPlayer]);
 
-  // if (isIpadView === null) {
-  //   return <div className="invisible">loading</div>;
-  // }
-
   return (
     <div className=" bg-red-500/0 w-full h-full">
       <TranscriptionHeader />
       <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50}>
-            {/* <iframe
-              id="Salina-Iframe-FFMPEG"
-              loading="lazy"
-              title="Salina-Iframe-FFMPEG"
-              src="https://ffmpeg-poc.vercel.app/"
-              width="100%"
-              height="300px"
-            /> */}
             <TranscriptionContainer />
           </ResizablePanel>
           <ResizableHandle
@@ -439,8 +399,6 @@ const Transcription = () => {
           duration={playerRef.current?.getDuration() || 0}
           excessTimestampWidth={excessTimestampWidth}
           showTimeline={showTimeline}
-          // setShowTimeline={setShowTimeline}
-          // waveformProgress={waveformProgress}
           zoomSize={zoomSize}
           setZoomSize={setZoomSize}
           isWaveformReady={waveformIsReady}
@@ -477,7 +435,7 @@ const Transcription = () => {
                     placeholder="Share Link"
                     className=""
                     readOnly
-                    value={`${window.location.origin}/video/shared?share=${generatedShareToken}`}
+                    value={`${window.location.origin}/transcriptions/shared?share=${generatedShareToken}`}
                   />
                 </div>
                 <Button
@@ -486,7 +444,7 @@ const Transcription = () => {
                   onClick={() => {
                     setShowShareModal(false);
                     copyText(
-                      `${window.location.origin}/video/shared?share=${generatedShareToken}`,
+                      `${window.location.origin}/transcriptions/shared?share=${generatedShareToken}`,
                       'Share link copied!',
                     );
                   }}

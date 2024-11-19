@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { CheckCircle, DeleteOutlined } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { usePostProofread } from '@/dataServices/salina';
@@ -16,7 +16,6 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-// import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -26,16 +25,15 @@ type ActionProps = {
   TranslatedSegmentId: string;
 };
 
+/**
+ * Render the action buttons for managing caption details.
+ * Handles deletion and proofread updates for the specified caption.
+ *
+ * @param {ITranscriptTimestamps} captionDetails - The details of the caption to be managed.
+ * @param {string} TranslatedSegmentId - The ID of the translated segment.
+ */
 const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
-  const {
-    _id,
-    segment_idx,
-    // timestamp_end,
-    // timestamp_start,
-    // timestamp_text,
-    proofread,
-    isPendingUpdate,
-  } = captionDetails;
+  const { _id, segment_idx, proofread, isPendingUpdate } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -67,19 +65,17 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
   ]);
   const { showTranslatedTranscript, showTranslatedSentences } = useTranslate();
 
-  // const { mutateAsync: deleteSegmentItem, isLoading: isDeletingSegmentItem } =
-  //   useMutation(deteleteSegement);
-
-  // const {
-  //   mutateAsync: deleteCloseCaptionItem,
-  //   isLoading: isDeletingCloseCaptionItem,
-  // } = useMutation(deleteTranscribeItem);
-
   const {
     mutateAsync: updateProofreadMutation,
     isLoading: isUpdatingProofread,
   } = useMutation(updateProofread);
 
+  /**
+   * Delete the specified caption segment and update the state accordingly.
+   * Handles the deletion of both the original and translated segments.
+   *
+   * @returns {Promise<void>} A promise that resolves when the deletion is complete.
+   */
   const deleteItem = async () => {
     const initialPayload = {
       process_id: processId!,
@@ -181,7 +177,6 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
 
     updateProofreadMutation(payload, {
       onSuccess: async () => {
-        // setIsChecked(!isChecked);
         await getVideoDetails();
       },
     });
@@ -220,7 +215,7 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
         id="delete-button-action"
         className={cn('p-1')}
         disabled={isDeletingSegment || isTranslatingTranscript}
-        icon={<DeleteOutlined className="aspect-square w-[1.5rem]" />}
+        icon={<Icon.DeleteOutlined className="aspect-square w-[1.5rem]" />}
         variant="ghost"
         onClick={deleteItem}
       />
@@ -231,7 +226,7 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
           disabled={isUpdatingProofread || isPendingUpdate}
           className={cn('p-1')}
           icon={
-            <CheckCircle
+            <Icon.CheckCircle
               fillColor={proofread}
               checkColor={!proofread ? 'black' : undefined}
               className={cn(

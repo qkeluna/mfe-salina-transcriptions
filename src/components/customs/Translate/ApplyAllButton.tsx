@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
-import { CheckList, WarningIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   Dialog,
@@ -52,7 +52,7 @@ const ApplyAllButton = () => {
         className="h-full px-2 group"
         variant="ghost"
         icon={
-          <CheckList className="text-icon-main size-5 group-hover:text-black" />
+          <Icon.CheckList className="text-icon-main size-5 group-hover:text-black" />
         }
         onClick={() => setOpenModal(true)}
       />
@@ -66,7 +66,7 @@ const ApplyAllButton = () => {
       >
         <DialogContent className="sm:max-w-[435px] border-stroke-card">
           <div className="flex items-start gap-2">
-            <WarningIcon className="text-yellow-500 w-[1.3rem]" />
+            <Icon.WarningIcon className="text-yellow-500 w-[1.3rem]" />
             <div>
               <DialogHeader>
                 <DialogTitle className="flex gap-2">

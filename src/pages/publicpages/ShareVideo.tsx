@@ -24,13 +24,11 @@ import WaveSurfer from 'wavesurfer.js';
 import CloseCaption from '../mainpages/CloseCaption';
 
 const ShareVideo = () => {
-  // const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const { waveformIsReady, setIsWaveformReady, showTimeline } =
     useTimelineStore(['waveformIsReady', 'setIsWaveformReady', 'showTimeline']);
   const waveformRef = useRef<any>(null);
 
-  // const [showTimeline, setShowTimeline] = useState(true);
   const [videoBase64, setVideoBase64] = useState<Blob>();
   const [zoomSize, setZoomSize] = useState<number>(85);
   const [waveform, setWaveform] = useState<any>();
@@ -41,7 +39,6 @@ const ShareVideo = () => {
   const {
     setVideoLink,
     setVideoDetails,
-    // processId,
     setProcessId,
     setClickedProgress,
     setTranscriptDetails,
@@ -49,8 +46,6 @@ const ShareVideo = () => {
     setCloseCaptionDetails,
     currentTimestamp,
     closeCaptionDetails,
-    // audioStreamLink,
-    // setAudioStreamLink,
     chunkedDuration,
     setChunkedDuration,
     setCurrentTimestamp,
@@ -104,24 +99,6 @@ const ShareVideo = () => {
       timestamp_min_range: 2,
     });
 
-  // const { shareAudioStream } = useAudioStreamService();
-  // const { getShareFileLink } = getShareFileLinkService();
-
-  // const { getVideoLinks } = useUploadVideo();
-
-  // const { data: audioVideoLinks, isLoading: isLoadingGetVideoApi } =
-  //   getVideoLinks({
-  //     payload: { process_id: processId || '', file_type: 'mp4' },
-  //     retry: 1,
-  //   });
-
-  // const getVideoLink = async () => {
-  //   const link = await getShareFileLink({
-  //     token: shareToken as string,
-  //   });
-  //   setVideoLink(link.data[0].stream_video_url);
-  // };
-
   const handleTranscodedAudio = async () => {
     const generateJson = await fetch(SALINA.NEW_WORKFLOW.GET_JSON_WAVEFORM, {
       method: 'POST',
@@ -137,23 +114,12 @@ const ShareVideo = () => {
 
     setWaveform(waveformJson);
     setIsWaveformReady(true);
-
-    // setTranscodedData({
-    //   ...transcodedData,
-    //   waveform: waveformJson,
-    //   file_name: audioVideoLinks.data.file_name,
-    // });
   };
 
   const handleOnTimelineChange = (seekDuration: number) => {
     if (playerRef && playerRef.current) {
       setVideoCurrentTime(seekDuration);
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   // videoCurrentTime: seekDuration,
-      //   videoIsPlaying: false,
-      // });
       playerRef.current.seekTo(seekDuration);
     }
   };
@@ -227,14 +193,9 @@ const ShareVideo = () => {
   );
 
   const fetchData = useCallback(async () => {
-    // if (transcribeShareDetails) {
-    //   console.log(transcribeShareDetails?.data[0].file_url.raw);
     const getVideo = await fetch(transcribeShareDetails?.data[0].file_url.raw);
     const getVideoBlob = await getVideo.blob();
     const videoUrl = URL.createObjectURL(getVideoBlob);
-
-    // const finalVideoB64 = await blobToBase64(getVideoBlob) as ArrayBuffer;
-    // const finalAudioB64 = await blobToBase64(getAudioBlob) as ArrayBuffer;
 
     setVideoLink(videoUrl);
     setVideoBase64(getVideoBlob);
@@ -330,10 +291,7 @@ const ShareVideo = () => {
   }, [videoPlayer.videoDuration]);
 
   useEffect(() => {
-    // Call the function to update chunkedDuration based on the current time
-    // if (!clickedProgress) {
-    updateChunkedDuration(videoCurrentTime);
-    // }
+    updateChunkedDuration(videoCurrentTime); // Call the function to update chunkedDuration based on the current time
   }, [videoCurrentTime]);
 
   useEffect(() => {
@@ -347,8 +305,6 @@ const ShareVideo = () => {
       setIsChunking(true);
     }
   }, [currentTimestamp]);
-
-  // console.log({ waveform, videoLink, videoBase64 });
 
   if (shareApiIsLoading) {
     return (
@@ -392,8 +348,6 @@ const ShareVideo = () => {
         duration={playerRef.current?.getDuration() || 0}
         excessTimestampWidth={excessTimestampWidth}
         showTimeline={showTimeline}
-        // setShowTimeline={setShowTimeline}
-        // waveformProgress={waveformProgress}
         zoomSize={zoomSize}
         setZoomSize={setZoomSize}
         isWaveformReady={waveformIsReady}

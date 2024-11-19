@@ -9,7 +9,6 @@
 /* eslint-disable radix */
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -18,13 +17,16 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef } from 'react';
-
 import SingleTranslate from '@/components/customs/Translate/Translate';
 import { useLocation } from 'react-router-dom';
 import Caption from '@/components/customs/CloseCaption/Caption';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 
+/**
+ * This component handles the display of closed captions for a video, including translated captions.
+ * It manages the active caption based on the current video playback time and ensures the active caption is scrolled into view.
+ */
 const CloseCaption = () => {
   const transcriptRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +55,7 @@ const CloseCaption = () => {
     'isTranslatingTranscript',
   ]);
 
-  const isSharedVideo = pathname.includes('/video/shared');
+  const isSharedVideo = pathname.includes('/transcriptions/shared');
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
@@ -115,7 +117,6 @@ const CloseCaption = () => {
           (isSharedVideo || makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
-        {/* overflow-x-auto scrollbar */}
         <div className="flex gap">
           <div ref={transcriptRef} className="flex-grow grid">
             {closeCaptionDetails?.map(

@@ -11,6 +11,10 @@ import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import TranscribeSalinaModal from './TranscribeSalinaModal';
 
+/**
+ * Renders a button that initiates the transcription process for Salina videos.
+ * Retrieves video details and processes the transcript using the provided services.
+ */
 const SalinaTranscribeButton = () => {
   const [searchParams] = useSearchParams();
 
@@ -24,7 +28,6 @@ const SalinaTranscribeButton = () => {
   const {
     processStatus,
     setVideoDetails,
-    // setWordTranscriptDetails,
     setProcessStatus,
     setCloseCaptionDetails,
     videoDetails,
@@ -32,7 +35,6 @@ const SalinaTranscribeButton = () => {
   } = transcribeStore([
     'processStatus',
     'setVideoDetails',
-    // setWordTranscriptDetails,
     'setProcessStatus',
     'setCloseCaptionDetails',
     'videoDetails',
@@ -42,8 +44,6 @@ const SalinaTranscribeButton = () => {
   const { getTranscript } = useVideo();
   const { transcriptAnalyzer } = useIdiomServices();
   const { setModalConfig } = useMainStore(['setModalConfig']);
-
-  // const abortControllerRef = useRef<AbortController | null>(null);
 
   const handlePostTranscriptAnalyzer = async () => {
     try {
@@ -57,15 +57,6 @@ const SalinaTranscribeButton = () => {
   };
 
   const handleGetVideoInfo = async () => {
-    // if (stopReprocess) return;
-    // if (abortControllerRef.current) {
-    //   abortControllerRef.current.abort();
-    // }
-    // const controller = new AbortController();
-    // abortControllerRef.current = controller;
-    // console.log(controller);
-    // console.log(stopReprocess);
-
     try {
       const response = await getVideoDetails({
         _id: processIdFromParams!,
@@ -96,18 +87,10 @@ const SalinaTranscribeButton = () => {
       await getTranscript(30);
       await handlePostTranscriptAnalyzer();
       setVideoDetails(data[0]);
-      // setWordTranscriptDetails(data[0]?.transcribe_word_timestamps);
       // @ts-ignore
       setCloseCaptionDetails(data[0]?.transcribe_timestamps!);
 
       delete state.processId;
-
-      //   if (pathname.includes('/transcription')) {
-      //     navigate(`${pathname}${search}`, {
-      //       state: { ...state },
-      //       replace: true,
-      //     });
-      //   }
 
       setProcessStatus({ statusInPercentage: '', statusInWords: '' });
 
@@ -122,8 +105,6 @@ const SalinaTranscribeButton = () => {
   };
 
   const renderWordings = () => {
-    // if (videoDetails?.transcribe_word_timestamps) return 'Salina Transcribe;
-
     if (processStatus?.statusInPercentage)
       return processStatus?.statusInPercentage;
 
@@ -143,14 +124,6 @@ const SalinaTranscribeButton = () => {
     if (!processIdFromLinkState) return;
 
     handleGetVideoInfo();
-
-    // return () => {
-    //   setStopReprocess(true);
-    //   if (abortControllerRef.current) {
-    //     console.log('abort');
-    //     abortControllerRef.current.abort();
-    //   }
-    // };
   }, [processIdFromLinkState]);
 
   return (

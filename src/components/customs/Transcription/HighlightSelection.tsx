@@ -30,6 +30,10 @@ const highlightOptions = [
 
 export type HighlightOptionValue = (typeof highlightOptions)[number]['value'];
 
+/**
+ * Render a selection dropdown for highlight options.
+ * Allows users to choose a highlight setting from predefined options.
+ */
 const HighlightSelection = () => {
   const { selectedHighlightOption, setSelectedHighlightOption } =
     transcribeStore(['selectedHighlightOption', 'setSelectedHighlightOption']);

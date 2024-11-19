@@ -1,5 +1,4 @@
-import Result from '@/assets/icons/Result';
-import WorkHistory from '@/assets/icons/WorkHistory';
+import Icon from '@/assets/icons/Icon';
 import { Input } from '@/components/ui';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
@@ -39,7 +38,7 @@ const TryItOut = () => {
                 className="shadow-lg gap-1 py-1.5 data-[state=inactive]:text-[#71717A] data-[state=inactive]:shadow-none "
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <Result
+                  <Icon.Result
                     className={`w-4 h-4${activeTab === 'results' ? 'text-primary-500 stroke-primary-500' : 'text-textPrimary-400 stroke-textPrimary-400'}`}
                   />
                 </span>
@@ -52,7 +51,7 @@ const TryItOut = () => {
                 className="data-[state=inactive]:text-textPrimary-400 data-[state=inactive]:stroke-textPrimary-400 data-[state=inactive]:shadow-none gap-1 py-1.5 shadow-lg"
               >
                 <span className="bg-gray-200 rounded-full p-1">
-                  <WorkHistory
+                  <Icon.WorkHistory
                     className={`w-4 h-4 ${activeTab === 'history' ? 'text-primary-500 stroke-primary-500' : 'text-textPrimary-400 stroke-textPrimary-400'}`}
                   />
                 </span>

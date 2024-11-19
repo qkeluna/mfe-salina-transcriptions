@@ -1,20 +1,8 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-// import { BsChatRightDots } from 'react-icons/bs';
-// import { IoBookOutline } from 'react-icons/io5';
-// import { FiEdit3 } from 'react-icons/fi';
-// import { PiFileText } from 'react-icons/pi';
-import {
-  Astronaut,
-  ChatBubbleIcon,
-  Connect,
-  Feedback,
-  Folder,
-} from '@/assets/icons';
-import Note from '@/assets/icons/Note';
+import Icon from '@/assets/icons/Icon';
 import {
   Tooltip,
   TooltipContent,
@@ -27,7 +15,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 type Props = {
   isSidebarOpen: boolean;
@@ -35,7 +23,6 @@ type Props = {
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
-  const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
   const { resetMainStore, setShowPdfViewer, setActivePdfID } = useMainStore([
@@ -60,14 +47,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         reset();
         resetChatWithVideo();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
+        // navigate(MAIN_ROUTES.CHAT_HOMEPAGE); // TODO: connect to CHAT_HOMEPAGE after mfe integration
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-
-        // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
-      icon: <ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
-      route: MAIN_ROUTES.CHAT_HOMEPAGE,
+      icon: <Icon.ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
+      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'files',
@@ -79,13 +64,13 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         reset();
         resetChatWithVideo();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.FILES);
+        // navigate(MAIN_ROUTES.FILES); // TODO: connect to FILES after mfe integration
         setShowPdfViewer(false);
         setActivePdfID(undefined);
       },
-      icon: <Folder className="text-icon-main stroke-icon-main" />,
+      icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
-      route: MAIN_ROUTES.FILES,
+      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'agents',
@@ -99,10 +84,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
+        // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS); // TODO: connect to AGENTS.MY_AGENTS after mfe integration
       },
-      icon: <Astronaut className="text-icon-main" />,
-      route: MAIN_ROUTES.AGENTS.MY_AGENTS,
+      icon: <Icon.Astronaut className="text-icon-main" />,
+      route: MAIN_ROUTES.HOME, // TODO: connect to AGENTS.MY_AGENTS after mfe integration
     },
     {
       key: 'notes',
@@ -116,27 +101,11 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.NOTES);
+        // navigate(MAIN_ROUTES.NOTES); // TODO: connect to NOTES after mfe integration
       },
-      route: MAIN_ROUTES.NOTES,
-      icon: <Note className="w-5 h-5 text-icon-main" />,
+      route: MAIN_ROUTES.HOME, // TODO: connect to NOTES after mfe integration
+      icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
     },
-    // {
-    //   key: 'docs',
-    //   label: 'Docs',
-    //   onClick: () => {
-    //     // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-    //   },
-    //   icon: <PiFileText className="text-xl text-black" />,
-    // },
-    // {
-    //   key: 'post',
-    //   label: 'Posts',
-    //   onClick: () => {
-    //     // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-    //   },
-    //   icon: <FiEdit3 className="text-xl text-black" />,
-    // },
   ];
 
   return (
@@ -164,18 +133,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         ))}
       </div>
       <div className="w-full">
-        {/* <div className="flex flex-col items-center justify-center w-12 gap-1 p-2 rounded-md cursor-pointer hover:bg-slate-100">
-          <a
-            className="text-[11.5px]"
-            data-canny-link
-            href="https://salinaapp.canny.io"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <MdOutlineFeedback className="text-2xl" />
-            Feedback
-          </a>
-        </div> */}
         <div
           id="connect-button-sidebar"
           className={cn(
@@ -184,9 +141,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             'hidden',
           )}
           key="connect"
-          onClick={() => navigate(MAIN_ROUTES.CONNECT)}
+          // onClick={() => navigate(MAIN_ROUTES.CONNECT)}
         >
-          <Connect />
+          <Icon.Connect />
           <span className="text-xs text-icon-main">Connect</span>
         </div>
         <div
@@ -206,7 +163,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   isSidebarOpen && 'flex-row justify-start',
                 )}
               >
-                <Feedback className="text-icon-main" />
+                <Icon.Feedback className="text-icon-main" />
                 <span className="text-xs font-normal text-icon-main">
                   Feedback
                 </span>
@@ -217,26 +174,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             </Tooltip>
           </TooltipProvider>
         </div>
-        {/* <div
-          className="flex flex-col items-center justify-center w-12 gap-1 p-2 rounded-md cursor-pointer hover:bg-slate-100"
-          key="credits"
-          onClick={() => {
-            navigate(MAIN_ROUTES.CREDITS);
-          }}
-        >
-          <AiOutlineDollar className="text-2xl" />
-          <span className="text-xs font-medium">Credits</span>
-        </div>
-        <div
-          className="flex flex-col items-center justify-center w-12 gap-1 p-2 rounded-md cursor-pointer hover:bg-slate-100"
-          key="settings"
-          onClick={() => {
-            navigate(MAIN_ROUTES.ACCOUNT_SETTINGS);
-          }}
-        >
-          <AiOutlineSetting className="text-2xl" />
-          <span className="text-xs font-medium">Settings</span>
-        </div> */}
         <div
           className={cn(
             'flex justify-center items-center',
@@ -244,11 +181,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           )}
         >
           <span
-            className={`text-xxs text-center text-icon-main/40 m-0 mt-4 ${isSidebarOpen ? 'mt-2' : 'mt-4'}`}
-            // className={cn(
-            //   'text-xxs text-center text-black/40 m-0 mt-4',
-            //   isSidebarOpen && 'mt-2',
-            // )}
+            className={cn(
+              '!text-xxs text-center text-icon-main/40 m-0 mt-4',
+              isSidebarOpen && 'mt-2',
+            )}
           >
             {CONFIG.APP_VERSION}
           </span>

@@ -2,8 +2,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
-import { ChatBubbleIcon, Share } from '@/assets/icons';
-import Download from '@/assets/icons/Download';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -16,8 +15,6 @@ import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTran
 import { useShareTranscribe } from '@/dataServices/salina/share';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-// import { Switch } from '@/components/ui/switch';
-import VideoToggle from '@/assets/icons/VideoToggle';
 import {
   HoverCard,
   HoverCardContent,
@@ -42,13 +39,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-
-// import MagicWand from '@/assets/icons/MagicWand';
-import Back from '@/assets/icons/Back';
-import MagicWand from '@/assets/icons/MagicWand';
-import Note from '@/assets/icons/Note';
-import SpeechToText from '@/assets/icons/SpeechToText';
-import Video2NoBG from '@/assets/icons/Video2NoBG';
 import { ModeToggle } from '@/components/ui/mode-toggle';
 import { useChapterData } from '@/hooks/useChapterData';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -61,6 +51,10 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
 
+/**
+ * Manages the header for the video transcription interface.
+ * It handles the display and interaction elements related to video transcription features.
+ */
 const VideoTranscriptionHeader = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -94,6 +88,8 @@ const VideoTranscriptionHeader = () => {
     setModalConfig,
     showPdfViewer,
     setShowMakeWithAiContent,
+    isInactiveModalOpen,
+    modalConfig,
   } = useMainStore([
     'resetMainStore',
     'setActivePdfID',
@@ -101,6 +97,8 @@ const VideoTranscriptionHeader = () => {
     'setModalConfig',
     'showPdfViewer',
     'setShowMakeWithAiContent',
+    'isInactiveModalOpen',
+    'modalConfig',
   ]);
   const { setShowVideo, showVideo, setShowPip, setIsVideoPlaying } =
     videoPlayerStore([
@@ -150,8 +148,6 @@ const VideoTranscriptionHeader = () => {
     useMutation(downloadTranscript);
   const { mutateAsync: generateShareMutation, isLoading } =
     useMutation(generateShare);
-
-  // const [showShareModal, setShowShareModal] = useState(false);
 
   const { isChaptersTabDisabled } = useChapterData(processId);
 
@@ -220,15 +216,6 @@ const VideoTranscriptionHeader = () => {
     );
   };
 
-  // const handleUseSalinaVideo = () => {
-  //   setSalinaTranscribe(true);
-  //   setModalConfig({
-  //     modalOpen: true,
-  //     modalChildren: <TranscribeSalinaModal />,
-  //     modalClass: 'w-[31rem] pt-4 px-6 pb-8',
-  //   });
-  // };
-
   const handleNavigatePage = () => {
     if (state?.prevPath) {
       navigate(state?.prevPath);
@@ -245,30 +232,6 @@ const VideoTranscriptionHeader = () => {
     setActivePdfID(undefined);
   };
 
-  // const renderContent = () => {
-  //   // if (state?.processId) return 'Back to Home';
-
-  //   if (state?.prevPathName === '/files') return 'Back to Files';
-
-  //   if (state?.prevPathName === '/chat') return 'Back to Chat';
-
-  //   if (state?.prevPathName === '/chats/home') return 'Back to My Chats';
-
-  //   return 'Back to Home';
-  // };
-
-  // useEffect(() => {
-  //   if (showChatroom === false) {
-  //     setSearchParams(
-  //       (prevParams) => {
-  //         prevParams.delete('rid');
-  //         return prevParams;
-  //       },
-  //       { replace: true },
-  //     );
-  //   }
-  // }, []);
-
   useEffect(() => {
     if (activeNavLink === 'transcription') {
       transcriptionNavLinkRef.current?.click();
@@ -281,18 +244,21 @@ const VideoTranscriptionHeader = () => {
   }, []);
 
   return (
-    <div className="bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center">
+    <div
+      className={cn(
+        'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
+        !isInactiveModalOpen && !modalConfig.modalOpen && 'relative z-[60]',
+      )}
+    >
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+          icon={<Icon.Back className="size-[1.5rem]" />}
           id="transcript-back-button"
           className="hover:bg-hover-card hover:text-icon-main"
           size="sm"
           onClick={handleNavigatePage}
         />
-        {/* {renderContent()}
-        </Button> */}
       </div>
       <div className="flex items-center h-full gap-4 bg-red-500/0">
         {transcriptionLang.videoLinks.map((link) => {
@@ -371,7 +337,7 @@ const VideoTranscriptionHeader = () => {
               >
                 {link.path === 'makewithai' ? (
                   <span className="flex gap-1">
-                    <MagicWand className="w-4 h-4" />
+                    <Icon.MagicWand className="w-4 h-4" />
                     {link.label}
                   </span>
                 ) : (
@@ -394,7 +360,6 @@ const VideoTranscriptionHeader = () => {
                   className="bg-home-card p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
                   onClick={() => {
                     setIsVideoPlaying(false);
-                    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
                     setShowVideo(!showVideo);
                     setShowChatroom(false);
                     setShowTranscriptWithCC(false);
@@ -402,7 +367,7 @@ const VideoTranscriptionHeader = () => {
                     setShowPip(false);
                   }}
                 >
-                  <Video2NoBG
+                  <Icon.Video2NoBG
                     className={`w-5 h-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
@@ -428,7 +393,7 @@ const VideoTranscriptionHeader = () => {
                     }
                   }}
                 >
-                  <ChatBubbleIcon
+                  <Icon.ChatBubbleIcon
                     className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
@@ -456,7 +421,7 @@ const VideoTranscriptionHeader = () => {
                     );
                   }}
                 >
-                  <Note
+                  <Icon.Note
                     className={cn(
                       'w-5 h-5 text-icon-main',
                       showNotes && 'text-[#E05044]',
@@ -480,7 +445,7 @@ const VideoTranscriptionHeader = () => {
                     setShowTranscriptWithCC(!showTranscriptWithCC);
                   }}
                 >
-                  <SpeechToText
+                  <Icon.SpeechToText
                     className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
@@ -498,27 +463,6 @@ const VideoTranscriptionHeader = () => {
       </div>
 
       <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
-        {/* <div className="flex items-center justify-center gap-2 bg-red-500/0">
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger className="flex">
-              <Switch
-                className="bg-red-500"
-                id="transcription-highlight-switch"
-                checked={isHighlightedText}
-                onCheckedChange={(value) => setIsHighlightedText(value)}
-                // disabled={!videoDetails?.transcribe_word_timestamps}
-              />
-            </HoverCardTrigger>
-            {videoDetails?.is_youtube_cc && (
-              <HoverCardContent className="w-fit">
-                <p className="text-xs">Only available in Salina Transcribe</p>
-              </HoverCardContent>
-            )}
-          </HoverCard>
-
-          <p className="font-semibold text-[14px]">Highlight</p>
-        </div> */}
-
         <HighlightSelection />
 
         <div className="flex items-center justify-center">
@@ -528,7 +472,7 @@ const VideoTranscriptionHeader = () => {
                 id="transcription-share"
                 icon={
                   isLoading ? undefined : (
-                    <Share className="flex-shrink-0 w-5 text-icon-main" />
+                    <Icon.Share className="flex-shrink-0 w-5 text-icon-main" />
                   )
                 }
                 variant="ghost"
@@ -566,22 +510,14 @@ const VideoTranscriptionHeader = () => {
               <TooltipWrapper content="Download">
                 <Button
                   id="transcription-salina-download-transcript"
-                  icon={<Download className="w-5 text-icon-main" />}
+                  icon={<Icon.Download className="w-5 text-icon-main" />}
                   variant="ghost"
                   className="!text-[14px] hover:bg-hover-icon"
                   childClass={cn(
                     'capitalize font-semibold flex-row-reverse !text-[14px]',
                   )}
-                >
-                  {/* {transcriptionLang.button.download} */}
-                </Button>
+                />
               </TooltipWrapper>
-              {/* <HoverCard openDelay={1} closeDelay={1}>
-                <HoverCardTrigger asChild></HoverCardTrigger>
-                <HoverCardContent className="px-2 py-1 w-fit" align="center">
-                  <p>Download</p>
-                </HoverCardContent>
-              </HoverCard> */}
             </DropdownMenuTrigger>
             <DropdownMenuContent className="px-2 ">
               <DropdownMenuItem
@@ -677,7 +613,7 @@ const VideoTranscriptionHeader = () => {
                   variant="ghost"
                   className="bg-red-500/0 hover:bg-hover-icon"
                   icon={
-                    <VideoToggle
+                    <Icon.VideoToggle
                       className={cn(
                         'w-[1.4rem] text-icon-main',
                         showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
@@ -686,7 +622,6 @@ const VideoTranscriptionHeader = () => {
                   }
                   onClick={() => {
                     setIsVideoPlaying(false);
-                    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
                     setShowVideo(!showVideo);
                     setShowPip(false);
                     setShowChatroom(false);

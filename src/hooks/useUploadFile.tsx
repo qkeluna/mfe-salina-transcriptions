@@ -61,7 +61,7 @@ const useUploadFile = () => {
   const location = useLocation();
   const { pathname } = location;
   const isInMyFiles = pathname.includes('/files');
-  const isInVideoChat = pathname === '/video/chat';
+  const isInVideoChat = pathname === '/transcriptions/chat';
   const isInChatroom = pathname === '/chat';
   const isInHomeCard = pathname === '/home';
   const navigate = useNavigate();

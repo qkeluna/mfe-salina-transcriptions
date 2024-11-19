@@ -32,7 +32,8 @@ const useMoveTime = () => {
   const handleMoveTime = ({ time, isPlaying }: Props) => {
     if (
       showVideo === true &&
-      (pathname.includes('transcription') || pathname.includes('/video'))
+      (pathname.includes('transcription') ||
+        pathname.includes('/transcriptions'))
     ) {
       setShowPip(false);
     } else {

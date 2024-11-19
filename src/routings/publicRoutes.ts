@@ -13,7 +13,7 @@ export const PUBLIC_ROUTES = {
   SHARED_CHAT: '/chat/shared',
   AGENTS_MESSAGES: '/messages/shared',
   AGENTS_SHARE: '/shared',
-  VIDEO_SHARE: '/video/shared',
+  VIDEO_SHARE: '/transcriptions/shared',
   TRANSCRIPTION: '/transcription',
   EMBEDED_AGENT: '/agent/embed',
   PRIVACY_POLICY: '/privacy-policy',

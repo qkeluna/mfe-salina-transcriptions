@@ -8,6 +8,7 @@ import macrosPlugin from 'vite-plugin-babel-macros';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
+// import federation from '@originjs/vite-plugin-federation';
 import type { PluginOption } from 'vite';
 
 function reactVirtualized(): PluginOption {
@@ -50,17 +51,42 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
+  base: '/transcriptions',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
+
+    // module federation setup
+    // federation({
+    //   name: 'transcriptions',
+    //   filename: 'remoteEntry.js',
+    //   exposes: {
+    //     './VideoLanguage':
+    //       './src/components/customs/Transcription/VideoLanguage.tsx',
+    //   },
+    //   shared: {
+    //     react: {
+    //       requiredVersion: '^18.0.0',
+    //     },
+    //     'react-dom': {
+    //       requiredVersion: '^18.0.0',
+    //     },
+    //   },
+    // }),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // build: {
+  //   modulePreload: false,
+  //   target: 'esnext',
+  //   minify: false,
+  //   cssCodeSplit: false,
+  // },
 });
 
 export default mergeConfig(viteConfig, vitestConfig);

@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import { useVideo } from '@/hooks/useVideo';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
@@ -20,7 +19,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 interface Props {
   index: number;
   zoomSize: number;
-  // tooltip: (cardWidth: number, timestamp_text: string) => string | false;
   transcript: ITranscriptTimestamps;
   endTime: string;
   onChange: (duration: number) => void;
@@ -28,7 +26,6 @@ interface Props {
   timelineWholeWidth: number;
 }
 export const TimelineCard = ({
-  // tooltip,
   zoomSize,
   index,
   transcript,
@@ -56,7 +53,7 @@ export const TimelineCard = ({
   ]);
   const processId = searchParams.get('processId');
   const { pathname } = useLocation();
-  const isInShareVideo = pathname === '/video/shared';
+  const isInShareVideo = pathname === '/transcriptions/shared';
 
   const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
     timestampToWidth(
@@ -82,9 +79,6 @@ export const TimelineCard = ({
     zoomSize,
   );
 
-  // console.log(cardWidth);
-  // const tooltipValue = tooltip(cardWidth, transcript.timestamp_text!);
-
   const [cardParagraphWidth, setCardParagraphWidth] = useState(cardWidth - 35);
 
   const nextTimestampStartToNumber =
@@ -109,12 +103,10 @@ export const TimelineCard = ({
     : 0;
 
   const handleWidthRight = (event: React.MouseEvent<HTMLDivElement>) => {
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
     setIsVideoPlaying(false);
     setIsDragging(true);
 
     let newRightAdjustment = cardAlignmentEnd;
-    // let payload: IUpdateTimestamp;
 
     // Track the initial mouse position
     const initialMouseX = event.clientX;
@@ -124,22 +116,7 @@ export const TimelineCard = ({
       const deltaX = moveEvent.clientX - initialMouseX;
 
       const thumbSize = 60;
-      // const next = closeCaptionDetails
-      //   ? timestampToWidth(
-      //       '00:00:000',
-      //       closeCaptionDetails[index + 1]?.timestamp_start as string,
-      //       zoomSize,
-      //     )
-      //   : 0;
-
-      // setActive(true);
-
       newRightAdjustment = cardAlignmentEnd + deltaX;
-
-      // newRightAdjustment = Math.max(
-      //   Math.min(newRightAdjustment, nextTimestampStartToNumber),
-      //   cardAlignmentStart + thumbSize,
-      // );
 
       // code here to set timestamp end after dragging
       const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
@@ -166,15 +143,12 @@ export const TimelineCard = ({
         ) - 35,
       );
 
-      // if (!isLoading) {
       payload = {
-        // timestamp_text: transcript.timestamp_text,
         timestamp_start: transcript.timestamp_start,
         timestamp_end: timestamp!,
         segment_id: transcript._id!,
         process_id: processId!,
       };
-      // updateTranscribeTimestamp(payload);
 
       setCardAlignmentStart(
         timestampToWidth(
@@ -190,7 +164,6 @@ export const TimelineCard = ({
         endTimeToWidth -
           timestampToWidth('00:00:000', timestamp as string, zoomSize),
       );
-      // }
     };
     const handleMouseUp = async () => {
       document.removeEventListener('mousemove', handleMouseMove);
@@ -199,14 +172,6 @@ export const TimelineCard = ({
       await updateSegment(payload);
       getVideoDetails({ isChunking: true });
       setIsDragging(false);
-      // Cleanup event listeners when mouse is released
-
-      // if (!isLoading && segment_idx !== null) {
-      // handleUpdateDrag(payload);
-      // setIsDragging(false);
-      // }
-
-      // setActive(false);
     };
 
     // Add event listeners for mousemove and mouseup events
@@ -215,11 +180,9 @@ export const TimelineCard = ({
   };
 
   const handleWidthLeft = (event: React.MouseEvent<HTMLDivElement>) => {
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
     setIsVideoPlaying(false);
     setIsDragging(true);
 
-    // let payload: IUpdateTimestamp;
     let newLeftAdjustment = cardAlignmentStart;
     // Track the initial mouse position
     const initialMouseX = event.clientX;
@@ -233,10 +196,6 @@ export const TimelineCard = ({
         Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
       );
 
-      // newLeftAdjustment = Math.max(
-      //   Math.min(newLeftAdjustment, cardAlignmentEnd - thumbSize),
-      //   index === 0 ? 0 : previousTimestampEndToNumber,
-      // );
       // code here to set timestamp end after dragging
       const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
 
@@ -253,12 +212,9 @@ export const TimelineCard = ({
           zoomSize,
         ) - 35,
       );
-      // console.log(cardAlignmentEnd, '>=', newLeftAdjustment);
 
       if (cardAlignmentEnd >= newLeftAdjustment) {
-        // if (!isLoading) {
         payload = {
-          // timestamp_text: transcript.timestamp_text,
           timestamp_start: timestamp,
           timestamp_end: transcript.timestamp_end,
           segment_id: transcript._id!,
@@ -275,7 +231,6 @@ export const TimelineCard = ({
             zoomSize,
           ),
         );
-        // }
       }
     };
     const handleMouseUp = async () => {
@@ -286,11 +241,6 @@ export const TimelineCard = ({
       await updateSegment(payload);
       getVideoDetails({ isChunking: true });
       setIsDragging(false);
-
-      // if (!isLoading && segment_idx !== null) {
-      //   handleUpdateDrag(payload);
-      //   setIsDragging(false);
-      // }
     };
 
     // Add event listeners for mousemove and mouseup events
@@ -299,25 +249,12 @@ export const TimelineCard = ({
   };
 
   const handleDrag = (event: React.MouseEvent<HTMLDivElement>) => {
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
     setIsVideoPlaying(false);
     setIsDragging(true);
 
-    // let payload: {
-    //   timestamp_end: string;
-    //   timestamp_start: string;
-    //   // timestamp_text: string;
-
-    //   process_id: string;
-    //   segment_id: string;
-    // };
     const initialMouseX = event.clientX;
     const initialCardAlignmentStart = cardAlignmentStart;
     const initialCardAlignmentEnd = cardAlignmentEnd;
-
-    // const maxLeftPosition =
-    //   transcript.segment_idx === 0 ? 0 : previousTimestampEndToNumber;
-    // const maxRightPosition = nextTimestampStartToNumber;
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       const thumbSize = 60;
@@ -351,14 +288,6 @@ export const TimelineCard = ({
       ) {
         return;
       }
-      // Apply constraints for maximum left and right positions
-      // newCardAlignmentStart = Math.max(
-      //   Math.min(newCardAlignmentStart, maxRightPosition),
-      // );
-
-      // newCardAlignmentEnd = Math.max(
-      //   Math.min(newCardAlignmentEnd, maxRightPosition),
-      // );
 
       const roundedDifference = Math.round(
         newCardAlignmentEnd - newCardAlignmentStart,
@@ -377,21 +306,18 @@ export const TimelineCard = ({
       );
 
       if (Math.round(cardWidth) === roundedDifference) {
-        // if (!isLoading) {
         payload = {
           segment_id: transcript._id!,
           timestamp_start: newTimestampStart,
           timestamp_end: newTimestampEnd,
           process_id: processId!,
         };
-        // updateTranscribeTimestamp(segment_idx!, payload);
         setCardAlignmentStart(
           timestampToWidth('00:00:000', newTimestampStart as string, zoomSize),
         );
         setCardAlignmentEnd(
           timestampToWidth('00:00:000', newTimestampEnd as string, zoomSize),
         );
-        // }
       }
     };
 
@@ -402,7 +328,6 @@ export const TimelineCard = ({
       await updateSegment(payload);
       getVideoDetails({ isChunking: true });
       setIsDragging(false);
-      // onChange(timestampToSeconds(transcript.timestamp_start));
     };
 
     document.addEventListener('mousemove', handleMouseMove);
@@ -472,13 +397,8 @@ export const TimelineCard = ({
             }}
             onMouseDown={(e) => {
               if (isInShareVideo) return;
-              // if (timelineTimestamps) {
-              //   setTimelineTimestamps(undefined);
-              // }
 
               handleWidthLeft(e);
-
-              // }
             }}
           />
           <div
@@ -489,11 +409,6 @@ export const TimelineCard = ({
               handleDrag(e);
             }}
           >
-            {/* Index */}
-            {/* <span className="text-sm font-bold">
-              {addNumberPadding(transcript.segment_idx! + 1, 3)}
-            </span> */}
-
             {/* Caption */}
             <div
               className="ellipsisText  p-0 text-xs text-ellipsis"
@@ -524,15 +439,10 @@ export const TimelineCard = ({
             }}
             onMouseDown={(e) => {
               if (isInShareVideo) return;
-              // if (timelineTimestamps) {
-              //   setTimelineTimestamps(undefined);
-              // }
-              // if (!isLoading) {
+
               handleWidthRight(e);
-              // }
             }}
           />
-          {/* <PlusCircleFilled className="text-primary absolute right-[-10px] z-10 " /> */}
         </div>
       </div>
     </div>

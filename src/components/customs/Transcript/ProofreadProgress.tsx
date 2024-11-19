@@ -3,6 +3,9 @@ import { useMemo } from 'react';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import SubHeading from '../Typography/SubHeading';
 
+/**
+ * Calculate and display the proofread progress percentage based on close caption details.
+ */
 const ProofreadProgress = () => {
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
@@ -17,7 +20,6 @@ const ProofreadProgress = () => {
 
   return (
     <div className="flex justify-between gap-2 items-center">
-      {/* Proofread component */}
       <SubHeading level={6} className="text-gray-900">
         Proofread
       </SubHeading>
@@ -25,9 +27,6 @@ const ProofreadProgress = () => {
         <ProgressBar
           className="border-none "
           innerClassName="#32D291"
-          // {`${
-          //   Math.round(proofreadPercent) >= 75 ? '#32D291' : '!bg-[#27286D]'
-          // }`}
           progress={`${Math.round(proofreadPercent)}`}
         />
       </div>

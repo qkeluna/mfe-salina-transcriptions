@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { InfoCircleFilled } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import {
   HoverCard,
   HoverCardContent,
@@ -166,7 +166,7 @@ const FileUploadInputCards = ({ item, index }: Props) => {
                 <HoverCard>
                   <HoverCardTrigger asChild>
                     <div className="w-4 h-4 p-0 m-0 ">
-                      <InfoCircleFilled
+                      <Icon.InfoCircleFilled
                         height={16}
                         width={16}
                         color="#033158"
@@ -197,10 +197,6 @@ const FileUploadInputCards = ({ item, index }: Props) => {
             </div>
           ) : (
             <div className="flex flex-col w-full">
-              {/* <p className="w-full px-1 text-xs truncate ">
-                {progressBar.transcriptStatus ||
-                  'Reeling in those sweet, sweet words 🎥🔍'}
-              </p> */}
               <div className="flex items-center justify-between px-1">
                 <ProgressBar
                   className="border-none"
@@ -214,7 +210,6 @@ const FileUploadInputCards = ({ item, index }: Props) => {
                   hasStatus
                   statusClassname="text-xs"
                 />
-                {/* <p>{progressBar || 0}</p> */}
               </div>
             </div>
           )}
