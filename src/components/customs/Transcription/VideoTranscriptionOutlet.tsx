@@ -19,7 +19,7 @@ import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import VideoTranslatedTo from './VideoTranslatedTo';
 
-type ActiveKeyInformarion = {
+type ActiveKeyInformation = {
   proofread: boolean;
   segment_idx: number | null;
   timestamp_cpl: number;
@@ -30,8 +30,6 @@ type ActiveKeyInformarion = {
   timestamp_text: string;
 };
 
-// type ActiveKeyTranslated = Omit<ActiveKeyInformarion, 'proofread'>;
-
 interface Props {
   transcription?: IProgressiveTranscription[];
   parsedCloseCaption?: IProgressiveTranslation[];
@@ -40,30 +38,30 @@ interface Props {
   >;
 }
 
+/**
+ * Renders the transcription and close caption
+ * functionalities for the video player.
+ *
+ * @param {IProgressiveTranscription[]} [props.transcription] - The transcription data.
+ * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
+ * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
+ */
 const VideoTranscriptionOutlet = ({
   transcription,
   parsedCloseCaption,
   setParsedCloseCaption,
 }: Props) => {
-  // const xhr = new XMLHttpRequest();
-
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { sentenceActiveKey } = useIdiomsStore(['sentenceActiveKey']);
 
   const { pathname } = useLocation();
-  // const { toast } = useToast();
 
   const isMakeWithAi = pathname.includes('makewithai');
-  const isTranscript = pathname === '/video/transcription';
-  const isCloseCaption = pathname === '/video/closecaption';
-  const isInChapter = pathname === '/video/chapter';
-  const isInSentence = pathname === '/video/sentence';
-
-  // const [searchParams] = useSearchParams();
-  // const processId = searchParams.get('processId');
-  // const fileId = searchParams.get('fileId');
-  // const roomId = searchParams.get('roomId');
+  const isTranscript = pathname === '/transcriptions/transcription';
+  const isCloseCaption = pathname === '/transcriptions/closecaption';
+  const isInChapter = pathname === '/transcriptions/chapter';
+  const isInSentence = pathname === '/transcriptions/sentence';
 
   const { setTranscription } = useVideoStore(['setTranscription']);
 
@@ -82,8 +80,6 @@ const VideoTranscriptionOutlet = ({
     'selectedCCToShow',
   ]);
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-  // const { activeWordKey } = useActiveKeyWord();
-  // const { status } = useVideoStore();
 
   const {
     hideTranslatedData,
@@ -123,19 +119,15 @@ const VideoTranscriptionOutlet = ({
   }, [videoCurrentTime]);
 
   const closeCaptionActiveKey = useMemo(() => {
-    // if (selectedCCToShow !== 'transcript') return undefined;
-
     const item = closeCaptionDetails?.find(
       ({ timestamp_end, timestamp_start }: any) =>
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
-    return item as ActiveKeyInformarion;
+    return item as ActiveKeyInformation;
   }, [videoCurrentTime]);
 
   const TranslatedCloseCaptionActiveKey = useMemo(() => {
-    // if (selectedCCToShow !== 'translated') return undefined;
-
     const item = showTranslatedCloseCaption?.find(
       ({ timestamp_end, timestamp_start }) =>
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
@@ -144,8 +136,20 @@ const VideoTranscriptionOutlet = ({
     return item as ITranslatedCloseCaption;
   }, [videoCurrentTime]);
 
+  /**
+   * Scrolls the transcript view to the active segment or close caption based on the current video time.
+   *
+   * This effect checks for the active transcript segment, close caption, and sentence to ensure the
+   * appropriate element is in view. It adjusts the scroll position with a specified offset for better
+   * visibility.
+   *
+   * Dependencies:
+   * - active?.timestamp_start: The start timestamp of the active transcript segment.
+   * - transcriptRef.current: Reference to the transcript scrollable element.
+   * - closeCaptionActiveKey?.timestamp_start: The start timestamp of the active close caption.
+   * - sentenceActiveKey: The key of the currently active sentence.
+   */
   useEffect(() => {
-    // if (isHighlightedText) return;
     const overflowElement = transcriptRef.current;
 
     if (active?.timestamp_start && isTranscript && !isHighlightedText) {
@@ -182,11 +186,9 @@ const VideoTranscriptionOutlet = ({
         closeCaptionActiveKey?.timestamp_start,
       );
 
-      // const overflowElement = transcriptRef.current;
       if (element && transcriptRef.current !== null && overflowElement) {
         const offset = -200;
 
-        // Calculate the desired scroll position
         const elementRect = element?.getBoundingClientRect();
 
         if (elementRect) {
@@ -208,7 +210,6 @@ const VideoTranscriptionOutlet = ({
     if (element && transcriptRef.current !== null && overflowElement) {
       const offset = -200;
 
-      // Calculate the desired scroll position
       const elementRect = element?.getBoundingClientRect();
 
       if (elementRect) {
@@ -234,16 +235,11 @@ const VideoTranscriptionOutlet = ({
         `text-id-${activeWordKey?.timestamp_start}`,
       );
 
-      // element?.scrollIntoView({ behavior: 'smooth' });
-
-      // * uncomment for adding offset when scrolling
       const overflowElement = transcriptRef.current;
 
       if (overflowElement) {
-        // Calculate the offset
         const offset = -200; // Adjust this value as needed
 
-        // Calculate the desired scroll position
         const elementRect = element?.getBoundingClientRect();
 
         if (elementRect) {
@@ -269,9 +265,6 @@ const VideoTranscriptionOutlet = ({
         isMakeWithAi && 'h-full pb-0',
         isInChapter && 'h-full overflow-hidden',
       )}
-      // style={{
-      //   scrollbarGutter: 'auto',
-      // }}
     >
       <div
         className={cn(

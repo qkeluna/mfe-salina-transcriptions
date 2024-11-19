@@ -2,7 +2,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Back from '@/assets/icons/Back';
+import Icon from '@/assets/icons/Icon';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -18,22 +18,21 @@ import DropdownSort from '../CustomElements/DropdownSort';
 import Searchbar from '../CustomElements/Searchbar';
 import { Flex } from '../Wrappers';
 
+/**
+ * Render the transcript notes interface.
+ * Fetch and display notes, allowing for interaction and management.
+ */
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
 
-  const {
-    setShowNotes,
-    isNotesClicked,
-    setIsNotesClicked,
-    // activeNoteId,
-    setActiveNoteId,
-  } = transcribeStore([
-    'setShowNotes',
-    'isNotesClicked',
-    'setIsNotesClicked',
-    'activeNoteId',
-    'setActiveNoteId',
-  ]);
+  const { setShowNotes, isNotesClicked, setIsNotesClicked, setActiveNoteId } =
+    transcribeStore([
+      'setShowNotes',
+      'isNotesClicked',
+      'setIsNotesClicked',
+      'activeNoteId',
+      'setActiveNoteId',
+    ]);
   const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
     'setShowActivitySidebar',
     'setShowPdfViewer',
@@ -86,7 +85,6 @@ const TranscriptNotes = () => {
       onSuccess: async (res) => {
         await handleFetchNotes();
         setActiveNoteId(res.data._id);
-        // navigate(`/notes/${res.data._id}`);
         setIsNotesClicked(true);
 
         toast({
@@ -118,7 +116,7 @@ const TranscriptNotes = () => {
             className="mb-4 cursor-pointer w-fit"
             onClick={() => setIsNotesClicked(false)}
           >
-            <Back className="size-[1.5rem] text-icon-main" />
+            <Icon.Back className="size-[1.5rem] text-icon-main" />
           </div>
           {/* TODO: Connect to ActiveNoteCard endpoint */}
           {/* <ActiveNoteCard noteid={activeNoteId} /> */}

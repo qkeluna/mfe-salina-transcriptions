@@ -15,11 +15,9 @@ export const useSetPlayerLink = () => {
       if (uploadFileTypeChecker(file_name) === 'audio') {
         return setVideoLink(audioUrl);
       }
-      // console.log('video', file_name);
       return setVideoLink(videoUrl);
     }
 
-    // console.log('reset', file_name);
     return setVideoLink('');
   };
 

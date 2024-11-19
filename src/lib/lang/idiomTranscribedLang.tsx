@@ -1,8 +1,4 @@
-import {
-  ChatBubbleIcon,
-  WebSearchIcon,
-  ArrowDownHalfTriangle,
-} from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '../utils';
 
 export const idiomsLang = {
@@ -17,7 +13,7 @@ export const idiomsLang = {
       id: 1,
       label: 'Ask AI',
       icon: (
-        <ChatBubbleIcon
+        <Icon.ChatBubbleIcon
           className={cn('aspect-square w-full stroke-icon-main')}
         />
       ),
@@ -25,13 +21,13 @@ export const idiomsLang = {
     {
       id: 2,
       label: 'search the web?',
-      icon: <WebSearchIcon className={cn('w-full stroke-icon-main')} />,
+      icon: <Icon.WebSearchIcon className={cn('w-full stroke-icon-main')} />,
     },
     {
       id: 3,
       label: 'Paste to note',
       icon: (
-        <ArrowDownHalfTriangle
+        <Icon.ArrowDownHalfTriangle
           className={cn('w-full stroke-icon-main -rotate-90')}
         />
       ),

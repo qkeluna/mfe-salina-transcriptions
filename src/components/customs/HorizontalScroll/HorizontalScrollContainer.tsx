@@ -5,7 +5,7 @@ import React, { useState, useRef, MouseEvent, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import '@/styles/HorizontalScrollContainer.css'; // Create a CSS file for styling
 import { carouselTranslateAmount } from '@/lib/constants';
-import { Chevron } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { useFileStore } from '@/zustand/stores/fileStore';
 
 interface HorizontalScrollContainerProps {
@@ -137,27 +137,23 @@ const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps> = ({
       ref={scrollContainerRef}
     >
       {children}
-      {/* scrollContainerRef.current &&
-        scrollLeft + scrollContainerRef.current.clientWidth <=
-          scrollContainerRef.current.scrollWidth */}
       {isButtonVisible.right && fileList.length === 3 && (
         <button
           onClick={handleNextMove}
           type="button"
           className="absolute right-1 translate-x-1/2 bg-white rounded-full z-10 top-[31%] border border-gray -translate-y-1/2"
         >
-          <Chevron className="aspect-square w-[2rem] rotate-180" />
+          <Icon.Chevron className="aspect-square w-[2rem] rotate-180" />
         </button>
       )}
 
       {isButtonVisible.left && (
         <button
-          // onClick={handleNextMove}
           onClick={handlePrevMove}
           type="button"
           className="absolute left-1 -translate-x-1/2 bg-white rounded-full z-10 top-[31%] border border-gray -translate-y-1/2"
         >
-          <Chevron className="aspect-square w-[2rem]" />
+          <Icon.Chevron className="aspect-square w-[2rem]" />
         </button>
       )}
     </div>

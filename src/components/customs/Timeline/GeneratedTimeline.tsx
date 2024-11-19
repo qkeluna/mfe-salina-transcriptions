@@ -25,7 +25,6 @@ interface Props {
   onChange: (duration: number) => void;
   zoomSize: number;
   isWaveformReady: boolean;
-  // excessTimestampWidth: number;
   timelineWholeWidth: number;
   splitTimestamps?: (totalSeconds: number) => number;
 }
@@ -37,22 +36,14 @@ const GeneratedTimeline = ({
   isWaveformReady,
   timelineWholeWidth,
   splitTimestamps,
-}: // setIsDraggingCard,
-Props) => {
-  // const { toast } = useToast();
+}: Props) => {
   const timelineRef = useRef<HTMLDivElement>(null);
-
-  // const [searchParams] = useSearchParams();
-
-  // const processId = searchParams.get('processId');
 
   const {
     closeCaptionDetails,
     updatedTranscribeTimestamp,
     setUpdatedTranscribeTimestamp,
     processStatus,
-    // chunkedCloseCaptionDetails,
-    // setActiveTab,
   } = transcribeStore([
     'closeCaptionDetails',
     'updatedTranscribeTimestamp',
@@ -60,12 +51,10 @@ Props) => {
     'processStatus',
   ]);
 
-  // const { getVideoDetails } = useVideo();
   const { videoPlayer, videoCurrentTime } = videoPlayerStore([
     'videoPlayer',
     'videoCurrentTime',
   ]);
-  // const { showTimeline } = useTimelineStore();
 
   const { chapter } = useChapterStore(['chapter']);
   const { pathname } = useLocation();
@@ -189,27 +178,9 @@ Props) => {
     );
   };
 
-  // get character count for tooltip
-  // const getCount = (str: string) => {
-  //   return str?.split(' ')?.filter((num) => {
-  //     return num !== '';
-  //   }).length;
-  // };
-
-  // Settings for showing tool tip
-  // const tooltip = (cardWidth: number, timestamp_text: string) => {
-  //   return (cardWidth < 150 && getCount(timestamp_text!) > 10) ||
-  //     (cardWidth < 100 && (timestamp_text.length || 0) > 7)
-  //     ? timestamp_text
-  //     : false;
-  // };
-
   const listenerinit = () => {
     if (timelineRef.current !== null) {
       timelineRef.current.addEventListener('wheel', (event) => {
-        // if (transcriptDetails) {
-        //   setTimelineTimestamps(undefined);
-        // }
         event.preventDefault();
         event.stopPropagation();
         if (timelineRef.current) {
@@ -239,12 +210,6 @@ Props) => {
       timelineRef.current?.removeEventListener('wheel', () => {});
     };
   }, [timelineWidth]);
-
-  // Adding missing timestamps for adding block
-
-  // Add index for regular timestamp
-
-  // State for timestamps with added missing timestamps
 
   useEffect(() => {
     // 'current !== undefined' because if 'current' is equals to '0' then it means current = false
@@ -292,8 +257,6 @@ Props) => {
                       chapters={chap}
                       index={chap.id}
                       endTime={endTime}
-                      // onChange={onChange}
-                      // isWaveformReady={isWaveformReady}
                       splitTimestamps={splitTimestamps || undefined}
                     />
                   </TooltipTrigger>
@@ -306,20 +269,12 @@ Props) => {
           })
         : updatedTranscribeTimestamp?.map((transcript: any, index: any) => {
             const segmentID = transcript.segment_idx;
-            // const translatedTranscript = translateTimestamps?.find(
-            //   (item) =>
-            //     item.timestamp_start === transcript.timestamp_start &&
-            //     item.timestamp_end === transcript.timestamp_end,
-            // );
-
             // eslint-disable-next-line no-param-reassign
             const indexBefore = updatedTranscribeTimestamp[index - 1];
 
             if (segmentID === null) {
               return (
                 <TimelineAddCard
-                  // isLoading={isAddTimestampLoading}
-                  // handleAddTimestamp={handleAddTimestamp}
                   endTime={endTime}
                   transcript={transcript}
                   zoomSize={zoomSize}
@@ -327,22 +282,12 @@ Props) => {
                     timestampToSeconds(transcript.timestamp_start!) +
                     timestampToSeconds(transcript.timestamp_end!)
                   }
-                  // excessTimestampWidth={excessTimestampWidth}
                   indexBefore={indexBefore}
                   onChange={onChange}
                 />
               );
             }
-            // get next segment timestamp
-            // const nextCardAdjustable = indexAddedTimestamps?.filter(
-            //   (data) => data.segment_idx === segmentID! + 1,
-            // )[0];
 
-            // get previous segment timestamp
-            // const previousCardAdjustable = indexAddedTimestamps?.filter(
-            //   (data) =>
-            //     data.segment_idx === (segmentID === 0 ? segmentID : segmentID! - 1),
-            // )[0];
             return (
               <TooltipProvider>
                 <Tooltip>
@@ -353,8 +298,6 @@ Props) => {
                         timestampToSeconds(transcript.timestamp_start!) +
                         timestampToSeconds(transcript.timestamp_end!)
                       }
-                      // tooltipValue={tooltip(cardWidth, transcript.timestamp_text!)}
-                      // tooltip={tooltip}
                       transcript={transcript}
                       index={segmentID!}
                       zoomSize={zoomSize}

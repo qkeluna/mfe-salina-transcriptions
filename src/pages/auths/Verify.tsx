@@ -1,4 +1,4 @@
-import { Google } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import EmailVerifyCard from '@/components/customs/EmailVerify/EmailVerifyCard';
 import Heading from '@/components/customs/Typography/Heading';
 import { Button } from '@/components/ui';
@@ -95,7 +95,7 @@ const Verify = () => {
             variant="secondary"
           >
             <span className="flex items-center justify-center w-full gap-2">
-              <Google classname="size-4" />
+              <Icon.Google classname="size-4" />
               Open Gmail
             </span>
           </Button>

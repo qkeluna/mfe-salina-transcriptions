@@ -1,4 +1,4 @@
-import { ArrowLeftTriangle } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
@@ -99,12 +99,6 @@ const SentenceProvider = ({ children }: any) => {
         refetchSentenceApi();
       }
 
-      // if (parseData.status === 'regenerated') {
-      //   showTranslatedSentences({
-      //     target_translation_iso_code: translationLanguageFromParams!,
-      //   });
-      // }
-
       if (
         parseData.status === 'idiom extraction complete' ||
         parseData.status === 'sentence complete - fixing'
@@ -172,7 +166,7 @@ const SentenceProvider = ({ children }: any) => {
                     <p className="tabular-nums">
                       {(idx + 1).toString().padStart(3, '0')}
                     </p>
-                    <ArrowLeftTriangle className="w-3 flex-shrink-0" />
+                    <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0" />
                   </div>
 
                   <p className="text-[15px] text-text-paragraph">{sentence}</p>
@@ -191,8 +185,6 @@ const SentenceProvider = ({ children }: any) => {
       ) : (
         children
       )}
-
-      {/* {children} */}
     </SentenceContextProvider.Provider>
   );
 };

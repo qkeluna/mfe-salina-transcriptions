@@ -24,19 +24,12 @@ interface SingleTranscriptProps {
     transcription_segment: number;
     segments: ISegments[];
   };
-
   active: string | undefined;
-  //   setTranscription?: React.Dispatch<
-  //     React.SetStateAction<IProgressiveTranscription[] | undefined>
-  //   >;
-  // transcription?: IProgressiveTranscription[];
 }
 
 const VideoSingleTranscriptContainer = ({
   data,
   active,
-  //   setTranscription,
-  // transcription,
 }: SingleTranscriptProps) => {
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
 

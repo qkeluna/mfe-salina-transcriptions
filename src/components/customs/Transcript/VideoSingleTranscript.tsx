@@ -7,14 +7,11 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import ArrowLeftTriangle from '@/assets/icons/ArrowLeftTriangle';
+import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
   timestampToSeconds,
@@ -24,7 +21,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  // IProgressiveTranscription,
   ISegments,
   IWordSegments,
   useVideoStore,
@@ -51,27 +47,21 @@ interface SingleTranscriptProps {
     transcription_segment: number;
     segments: ISegments[];
   };
-
   active: string | undefined;
-  // setTranscription?: React.Dispatch<
-  //   React.SetStateAction<IProgressiveTranscription[] | undefined>
-  // >;
-  // transcription?: IProgressiveTranscription[];
 }
 
-const VideoSingleTranscript = ({
-  data,
-  active,
-  // setTranscription,
-  // transcription,
-}: SingleTranscriptProps) => {
+/**
+ * Render the single video transcript segment.
+ * @param {Object} data - The transcript data containing segment details.
+ * @param {string | undefined} active - The currently active segment identifier.
+ */
+const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const animationRef = useRef<HTMLSpanElement | null>(null);
 
   const {
     timestamp_end,
     timestamp_text,
     timestamp_start,
-    // transcription_segment,
     segment_idx,
 
     segments,
@@ -83,7 +73,6 @@ const VideoSingleTranscript = ({
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
-  // const { transcodedData } = useVideoStore();
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
       'setIsVideoPlaying',
@@ -106,7 +95,6 @@ const VideoSingleTranscript = ({
   const { getActiveWordSegment } = useActiveKeyWord();
   const [isSaving, setisSaving] = useState<boolean>(false);
   const { theme } = useTheme();
-  // const { updateTranscript } = syncTranscript();
 
   const getWordsArray = useMemo(() => {
     const wordsArray = segments?.map((item) => item.words!).flat(1);
@@ -122,6 +110,12 @@ const VideoSingleTranscript = ({
     });
   }, [videoCurrentTime]);
 
+  /**
+   * Generate a group transcription by filtering words within the specified timestamp range.
+   * Maps the filtered words to a span element for rendering.
+   *
+   * @returns {JSX.Element[]} An array of span elements representing the words within the timestamp.
+   */
   const getGroupTranscription = useMemo(() => {
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
@@ -134,15 +128,6 @@ const VideoSingleTranscript = ({
 
     if (wordsWithinTimestamp) {
       return wordsWithinTimestamp.map((textData, i: number) => {
-        // console.log({
-        //   textDataTimeStart: timestampToSeconds(textData.timestamp_start),
-        //   textDataText: textData.timestamp_text,
-        //   activeWordKeyTimeStart: timestampToSeconds(
-        //     activeWordKey?.timestamp_start!,
-        //   ),
-        //   activeText: timestampToSeconds(activeWordKey?.timestamp_text!),
-        // });
-
         return (
           <span
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
@@ -161,29 +146,12 @@ const VideoSingleTranscript = ({
               style={{ wordBreak: 'break-word' }}
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
-              className={cn(
-                'rounded-[4px] px-[1px] cursor-pointer relative',
-                // selectedHighlightOption === 'option1' &&
-                //   activeWordKey?.timestamp_start === textData.timestamp_start &&
-                //   timestampToSeconds(textData.timestamp_start) >= start &&
-                //   timestampToSeconds(textData.timestamp_end) <= end &&
-                //   'text-white bg-[#E05044]',
-                // isSaving && 'opacity-[0.5]',
-
-                // isHighlightedText &&
-                //   activeWordKey?.timestamp_start ===
-                //     textData?.timestamp_start &&
-                //   activeWordKey?.timestamp_text === textData?.timestamp_text &&
-                //   'text-white bg-[#E05044]',
-              )}
+              className={cn('rounded-[4px] px-[1px] cursor-pointer relative')}
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
                   pauseVideo: true,
                 });
-                // handleMoveTime({
-                //   time: timestampToSeconds(textData?.timestamp_start),
-                // });
               }}
             >
               {textData?.timestamp_text?.trim()}
@@ -203,10 +171,6 @@ const VideoSingleTranscript = ({
 
   const handleEditMode = useCallback(() => {
     setIsVideoPlaying(false);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: false,
-    // });
   }, []);
 
   const handleOnInputChange = (e: any) => {
@@ -214,16 +178,19 @@ const VideoSingleTranscript = ({
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
 
-    // console.log(e.currentTarget.innerText);
     resetReactVirtualized();
     setEditInfo(value);
   };
 
   const editableRef = useRef(null);
 
+  /**
+   * Submits the edited transcript information.
+   * If the editInfo is empty or unchanged, it resets the editInfo and exits editing mode.
+   * Otherwise, it processes the transcription segments, updates the relevant segments,
+   * and persists the changes to the database.
+   */
   const handleSubmit = async () => {
-    // setIsEditing(false);
-
     if (!editInfo || editInfo === timestamp_text) {
       setEditInfo(timestamp_text);
       setIsEditing(false);
@@ -233,12 +200,6 @@ const VideoSingleTranscript = ({
     const transcriptionSegment = transcriptDetails
       ? (transcriptDetails[segment_idx] as any).segments
       : [];
-
-    // const getSegment = transcriptionSegment.flatMap(
-    //   (item: any) => item.segments,
-    // );
-
-    // console.log({ transcriptionSegment });
 
     const chunkEditTexts = transcriptionSegment.map((_: any, index: number) => {
       const editedInfo = editInfo
@@ -254,19 +215,11 @@ const VideoSingleTranscript = ({
       return editedInfo;
     });
 
-    // console.log({ chunkEditTexts });
-    // console.log(transcriptionSegment.length);
-    // console.log({
-    //   wordLength: editInfo.split(' ').length,
-    //   divide: editInfo.split(' ').length / transcriptionSegment.length,
-    // });
-
     const filterEmptySegment = transcriptionSegment.filter(
       (_: any, index: number) => {
         if (chunkEditTexts[index] !== '') return transcriptionSegment;
 
         return index !== chunkEditTexts.length - 1;
-        // return transcriptionSegment;
       },
     );
 
@@ -286,7 +239,6 @@ const VideoSingleTranscript = ({
       })
       .map((item: string, index: number) => {
         const words = item.split(' ');
-        // console.log({ index, words });
         const start = timestampToSeconds(
           filterEmptySegment[index].timestamp_start,
         );
@@ -335,54 +287,6 @@ const VideoSingleTranscript = ({
       },
     );
 
-    // const getLocalTranscriptionFilter = transcription?.filter(
-    //   (_, index) => index === transcription_segment,
-    // );
-
-    // const getLocalTranscriptionSegment = getLocalTranscriptionFilter?.map(
-    //   (item) => {
-    //     const newSegments = item.segments.map((segment) => {
-    //       const findChunk = chunkEditText.filter(
-    //         (chunk: any) => chunk.segment_idx === segment.segment_idx,
-    //       );
-
-    //       if (findChunk.length === 1) {
-    //         return findChunk[0];
-    //       }
-    //       return segment;
-    //     });
-    //     return {
-    //       ...item,
-    //       segments: newSegments,
-    //       text: newSegments
-    //         .map((segment) => segment.timestamp_text)
-    //         .join(' '),
-    //     };
-    //   },
-    // );
-
-    // const updatedLocalTranscriptionSegment = transcription?.map(
-    //   (item, index) => {
-    //     if (index === transcription_segment) {
-    //       return getLocalTranscriptionSegment
-    //         ? getLocalTranscriptionSegment[0]
-    //         : item;
-    //     }
-    //     return item;
-    //   },
-    // );
-
-    // if (setTranscription) {
-    //   setTranscription(updatedTranscriptDetails);
-    // }
-    // setTranscriptDetails(updatedTranscriptDetails);
-
-    // persistVideoData('files', processId || '', {
-    //   ...transcodedData,
-
-    //   transcript: updatedLocalTranscriptionSegment,
-    // });
-
     const updatedSegmentIndexToPersist = updatedTranscriptDetails.find(
       (item: any) => item.segment_idx === segment_idx,
     );
@@ -395,8 +299,6 @@ const VideoSingleTranscript = ({
       updatedTranscriptDetails || [],
     ).then(() => {
       if (processId) {
-        // UNABLE TO UPDATE TRANSCRIPT IN BULK USING PARAMS
-        // console.log(updatedSegmentIndexToPersist);
         updateTranscript({
           process_id: processId,
           transcribe_timestamps: updatedSegmentIndexToPersist.segments,
@@ -426,44 +328,6 @@ const VideoSingleTranscript = ({
       handleSubmit();
     }
   };
-
-  // const [motionStyle, setMotionStyle] = useState({
-  //   width: 0,
-  //   left: 0,
-  //   top: 0,
-  //   height: 0,
-  // });
-
-  // useEffect(() => {
-  //   const activeElement = document.getElementById(
-  //     `text-id-${activeWordKey?.timestamp_start}`,
-  //   );
-
-  //   const parent = activeElement?.parentElement;
-
-  //   if (parent) {
-  //     setMotionStyle({
-  //       width: parent.offsetWidth,
-  //       left: parent.offsetLeft,
-  //       top: parent.offsetTop + 2,
-  //       height: 20,
-  //     });
-  //   }
-
-  //   // const allElements = parent?.querySelectorAll('[id^="text-id-"]');
-
-  //   // console.log(allElements);
-
-  //   // if (allElements) {
-  //   //   allElements.forEach((element) => {
-  //   //     if (element === activeElement) {
-  //   //       element.style.color = 'white';
-  //   //     } else {
-  //   //       element.style.color = 'black';
-  //   //     }
-  //   //   });
-  //   // }
-  // }, [activeWordKey]);
 
   const renderTranscript = () => {
     if (isEditing) {
@@ -534,8 +398,6 @@ const VideoSingleTranscript = ({
     }
   }, [isSaving]);
 
-  // console.log(isSaving);
-
   return (
     <div
       className={cn(
@@ -561,49 +423,12 @@ const VideoSingleTranscript = ({
                   videoJSPlayerRef.pause();
                 }
               }
-              // setEditInfo(timestamp_text);
             }}
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
-            // style={{ wordSpacing: '-2rem' }}
           >
-            {/* {!isEditing ? (
-              <div className="w-full flex flex-row flex-wrap">
-                {getGroupTranscription}
-              </div>
-            ) : (
-              <>
-                <ContentEditable
-                  id="editable-transcript"
-                  innerRef={editableRef}
-                  className={cn(
-                    'outline-none min-h-[2rem]',
-                    isSaving && 'opacity-50 pointer-events-none cursor-default',
-                  )}
-                  html={editInfo}
-                  onChange={handleOnInputChange}
-                  onKeyDown={handleEditMode}
-                />
-                {isSaving && (
-                  <AnimatedLoader
-                    className="!me-0 flex-shrink-0 ml-auto absolute right-0"
-                    color="black"
-                    height="20px"
-                    width="20px"
-                  />
-                )}
-              </>
-            )} */}
             {renderTranscript()}
-            {/* {active === timestamp_start && (
-                <motion.span
-                  ref={animationRef}
-                  // animate={motionStyle}
-                  className={cn(
-                    'absolute bg-red-500 -z-10 h-8 transition-all ease-out duration-300 shadow-sm',
-                  )}
-                />
-              )} */}
+
             {active === timestamp_start && (
               <motion.span
                 ref={animationRef}
@@ -616,7 +441,7 @@ const VideoSingleTranscript = ({
           </p>
 
           <div className="flex items-center mt-4 gap-2 bg-red-400/0">
-            <ArrowLeftTriangle
+            <Icon.ArrowLeftTriangle
               className={cn(
                 'w-3 text-black',
                 theme !== 'light' && 'text-[#C4C4C4]',

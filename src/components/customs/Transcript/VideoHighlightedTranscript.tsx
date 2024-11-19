@@ -20,6 +20,13 @@ type Props = {
   isSaving: boolean;
 };
 
+/**
+ * Renders the highlighted transcript based on the provided word segments and timestamps.
+ * @param {IWordSegments[]} getWordsArray - Array of word segments to display.
+ * @param {string} timestamp_end - The end timestamp for the highlighted section.
+ * @param {string} timestamp_start - The start timestamp for the highlighted section.
+ * @param {boolean} isSaving - Indicates if the transcript is currently being saved.
+ */
 const VideoHighlightedTranscript = ({
   getWordsArray,
   timestamp_end,
@@ -55,6 +62,12 @@ const VideoHighlightedTranscript = ({
 
   const { jumpTime } = useMoveTime();
 
+  /**
+   * Render highlighted words based on the provided word segments and active timestamp.
+   * Filters words within the specified start and end timestamps, then maps them to JSX elements.
+   *
+   * @returns {JSX.Element[]} An array of paragraph elements representing the highlighted words.
+   */
   const renderWords = useMemo(() => {
     const wordsWithinTimestamp = getWordsArray?.filter(
       (word) =>
@@ -79,53 +92,7 @@ const VideoHighlightedTranscript = ({
         const ActiveWord =
           activeTimestampStart >= texDataTimestampStart &&
           activeTimestampEnd <= texDataTimestampEnd;
-        // return (
-        //   <span
-        //     key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
-        //     className={cn(
-        //       ' px-[1px] break-words min-w-0',
 
-        //       selectedHighlightOption === 'option3' &&
-        //         activeWordKey?.timestamp_start! >= textData.timestamp_start &&
-        //         timestampToSeconds(textData.timestamp_start) >= start &&
-        //         timestampToSeconds(textData.timestamp_end) <= end &&
-        //         'text-white bg-[#E05044]',
-        //     )}
-        //   >
-        //     <span className=""> </span>
-        //     <span
-        //       style={{ wordBreak: 'break-word' }}
-        //       key={`text-${textData?.timestamp_start}`}
-        //       id={`text-id-${textData?.timestamp_start}`}
-        //       className={cn(
-        //         'rounded-[4px] px-[1px] cursor-pointer relative',
-        //         selectedHighlightOption === 'option1' &&
-        //           activeWordKey?.timestamp_start === textData.timestamp_start &&
-        //           timestampToSeconds(textData.timestamp_start) >= start &&
-        //           timestampToSeconds(textData.timestamp_end) <= end &&
-        //           'text-white bg-[#E05044]',
-        //         isSaving && 'opacity-[0.5]',
-
-        //         // isHighlightedText &&
-        //         //   activeWordKey?.timestamp_start ===
-        //         //     textData?.timestamp_start &&
-        //         //   activeWordKey?.timestamp_text === textData?.timestamp_text &&
-        //         //   'text-white bg-[#E05044]',
-        //       )}
-        //       onClick={() => {
-        //         jumpTime({
-        //           time: timestampToSeconds(textData?.timestamp_start),
-        //           pauseVideo: true,
-        //         });
-        //         // handleMoveTime({
-        //         //   time: timestampToSeconds(textData?.timestamp_start),
-        //         // });
-        //       }}
-        //     >
-        //       {textData?.timestamp_text?.trim()}
-        //     </span>
-        //   </span>
-        // );
         return (
           <p
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
@@ -183,7 +150,6 @@ const VideoHighlightedTranscript = ({
       wordsParentRef?.current?.childNodes[activeIndex!]?.childNodes[0];
 
     if (wordElement instanceof HTMLElement) {
-      // wordElement.classList.add('active-word');
       setMotionStyle({
         width: wordElement.offsetWidth + 2,
         left: wordElement.offsetLeft,
@@ -198,7 +164,6 @@ const VideoHighlightedTranscript = ({
       {renderWords}
       {selectedHighlightOption === 'option2' && (
         <motion.span
-          // ref={animationRef}
           animate={motionStyle}
           className={cn(
             'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',

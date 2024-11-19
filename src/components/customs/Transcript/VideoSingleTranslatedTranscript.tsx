@@ -16,6 +16,10 @@ interface SingleTranscriptTranslatedProps {
   };
 }
 
+/**
+ * Render a single translated transcript segment.
+ * @param {SingleTranscriptTranslatedProps} data - The data for the transcript segment.
+ */
 const VideoSingleTranslatedTranscript = ({
   data,
 }: SingleTranscriptTranslatedProps) => {

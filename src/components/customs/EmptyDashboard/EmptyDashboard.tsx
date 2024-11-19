@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { Folder } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { emptyDashboardLang } from '@/lib/lang/emptyDashboardLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -28,7 +28,7 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
           heading: 'No items found',
           label: 'You don’t have any items yet, start creating some.',
           cta: '',
-          icon: <Folder />,
+          icon: <Icon.Folder />,
         };
     }
   };

@@ -33,8 +33,6 @@ interface Props {
   onGrab?: () => void;
   onRelease?: () => void;
   showTimeline: boolean;
-  // setShowTimeline: React.Dispatch<React.SetStateAction<boolean>>;
-  // waveformProgress: number;
   zoomSize: number;
   setZoomSize: React.Dispatch<React.SetStateAction<number>>;
   isWaveformReady: boolean;
@@ -52,14 +50,11 @@ const VideoTimeline = forwardRef(
       zoomSize,
       setZoomSize,
       showTimeline,
-      // setShowTimeline,
       endTime,
       onChange,
-      // duration,
       excessTimestampWidth,
       onGrab,
       onRelease,
-      // waveformProgress,
       isWaveformReady,
       transcription,
     }: Props,
@@ -67,7 +62,6 @@ const VideoTimeline = forwardRef(
   ) => {
     const timelineRef = useRef<HTMLDivElement>(null);
     const timelineCardSectionRef = useRef<HTMLDivElement>(null);
-    // const timelineTimeStampsRef = useRef<HTMLDivElement>(null);
     const timelineIndicatorRef = useRef<HTMLDivElement>(null);
     const { videoCurrentTime, setIsVideoPlaying, videoDuration } =
       videoPlayerStore([
@@ -83,16 +77,11 @@ const VideoTimeline = forwardRef(
     const { pathname } = useLocation();
     const makewithaiRoute = pathname.includes('makewithai');
     const isInChapter = pathname.includes('chapter');
-    // const { showTimeline, setShowTimeline } = useTimelineStore();
 
     const [scroll, setScroll] = useState(true);
 
     const handleOnZoom = (type: 'in' | 'out' | 'reset') => {
       setIsVideoPlaying(false);
-      // setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsPlaying: false,
-      // });
       switch (type) {
         case 'in':
           setZoomSize((prev) => {
@@ -134,23 +123,6 @@ const VideoTimeline = forwardRef(
 
       if (onChange) onChange(roundedNumber);
     };
-
-    // const handleTimeStampClick = (event: { clientX: number }) => {
-    //   if (timelineTimeStampsRef.current) {
-    //     const divBounds = timelineTimeStampsRef.current.getBoundingClientRect();
-    //     const clickX = event.clientX - divBounds.left - zoomSize / 2;
-
-    //     const divWidth = divBounds.width - zoomSize;
-    //     const positionPercentage = (clickX / divWidth) * 100;
-
-    //     if (positionPercentage >= 0 && positionPercentage <= 100) {
-    //       // Calculate the corresponding timestamp based on the duration and the position percentage
-    //       const timestamp = (duration * positionPercentage) / 100;
-
-    //       onChange(timestamp);
-    //     }
-    //   }
-    // };
 
     // split timestamps for fixed width in chapter
     const splitTimestamps = (totalSeconds: number): number => {
@@ -225,7 +197,6 @@ const VideoTimeline = forwardRef(
         if (isInChapter) {
           //  determine the interval between timestamps and calculate max time to adjust the video duration
           const totalSeconds = timestampToSeconds(endTime);
-          // const width = timelineRef.current?.offsetWidth || 0;
           const width = timelineRef.current?.offsetWidth || 0;
           const interval = splitTimestamps(totalSeconds);
           const maxTime = Math.ceil(totalSeconds / interval) * interval;
@@ -374,19 +345,15 @@ const VideoTimeline = forwardRef(
       [ref],
     );
 
-    // console.log('HELLO TIMELINE');
-
     return (
       <div
         className={`bg-background-main text-text-paragraph w-full relative ${makewithaiRoute && 'hidden'}`}
       >
-        {/* rounded-md drop-shadow-[0_35px_35px_rgba(0,0,0,0.25)] */}
         <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
           <Button
             id="toggle-timeline-button"
             variant="ghost"
             onClick={() => {
-              // setShowTimeline(!showTimeline);
               setShowTimelineInStore(!showTimeline);
             }}
             className="underline text-xs font-medium h-6 ml-4 hover:bg-hover-icon hover:text-text-paragraph"
@@ -396,7 +363,6 @@ const VideoTimeline = forwardRef(
           </Button>
           {showTimeline && !isInChapter && MemoizedTimelineControls}
         </div>
-        {/* {showTimeline && ( */}
         <motion.div
           className={cn(
             'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
@@ -442,18 +408,6 @@ const VideoTimeline = forwardRef(
 
                   <div className="relative pointer-events-none">
                     {MemoizedWaveformInChapter}
-                    {/* {!isWaveformReady ? (
-                  <div
-                    className="absolute top-1/2 left-4 transform -translate-y-1/2 text-xs text-[#b3b3b3]"
-                    style={{ width: timelineWidth }}
-                  >
-                    <AudioWaveformSkeleton
-                      height={54}
-                      width={1000}
-                      timelineWidth={timelineWidth}
-                    />
-                  </div>
-                ) : null} */}
                   </div>
 
                   <TimelineStick
@@ -489,21 +443,7 @@ const VideoTimeline = forwardRef(
                     </div>
                   </div>
 
-                  <div className="relative">
-                    {MemoizedWaveform}
-                    {/* {!isWaveformReady ? (
-                  <div
-                    className="absolute top-1/2 left-4 transform -translate-y-1/2 text-xs text-[#b3b3b3]"
-                    style={{ width: timelineWidth }}
-                  >
-                    <AudioWaveformSkeleton
-                      height={54}
-                      width={1000}
-                      timelineWidth={timelineWidth}
-                    />
-                  </div>
-                ) : null} */}
-                  </div>
+                  <div className="relative">{MemoizedWaveform}</div>
 
                   <TimelineStick
                     timelineWidth={timelineWidth + excessTimestampWidth}
@@ -519,7 +459,6 @@ const VideoTimeline = forwardRef(
             )}
           </div>
         </motion.div>
-        {/* )} */}
       </div>
     );
   },

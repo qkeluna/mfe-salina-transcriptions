@@ -6,7 +6,6 @@ import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 
 const Page1 = () => {
   const { setOnboardingValues } = useOnboardingStore();
-  // const { theme } = useTheme();
 
   return (
     <div className="flex flex-col items-center justify-center w-full gap-6">

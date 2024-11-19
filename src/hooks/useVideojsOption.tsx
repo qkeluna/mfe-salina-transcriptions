@@ -1,4 +1,4 @@
-import { PlayIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Track } from '@/components/customs/Video/VideoPlayer';
 import { userVideoInfoService } from '@/dataServices/salina';
 import {
@@ -56,7 +56,7 @@ export default function useVideojsOption({ url }: { url: string }) {
 
       icons: {
         play: {
-          filled: <PlayIcon className="w-[2rem]" />,
+          filled: <Icon.PlayIcon className="w-[2rem]" />,
         },
       },
 

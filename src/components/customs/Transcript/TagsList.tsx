@@ -2,6 +2,9 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useMemo } from 'react';
 import SubHeading from '../Typography/SubHeading';
 
+/**
+ * Render a list of tags from video details, displaying a maximum of three tags.
+ */
 const TagsList = () => {
   const { videoDetails } = transcribeStore(['videoDetails']);
 

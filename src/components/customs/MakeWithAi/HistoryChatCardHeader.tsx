@@ -9,15 +9,13 @@ import {
 } from '@/lib/typings/IBebotChatHistory';
 import { FaCheck } from 'react-icons/fa6';
 import { LuClock } from 'react-icons/lu';
-import { DeleteOutlined } from '@/assets/icons';
-import PencilOutlined from '@/assets/icons/PencilOutlined';
+import Icon from '@/assets/icons/Icon';
 import { copyText } from '@/lib/helpers/copyText';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { useMutation } from 'react-query';
-import CopyWithAi from '@/assets/icons/CopyWithAi';
 import { Button } from '@/components/ui';
 import {
   HoverCard,
@@ -98,7 +96,7 @@ const HistoryChatCardHeader = ({
                 isEditClicked ? (
                   <FaCheck className="w-4" />
                 ) : (
-                  <PencilOutlined className="w-4" />
+                  <Icon.PencilOutlined className="w-4" />
                 )
               }
               disabled={
@@ -121,24 +119,13 @@ const HistoryChatCardHeader = ({
               }
               variant="ghost"
               className="rounded-full py-0 px-2.5"
-              icon={<CopyWithAi className="w-4 h-4" />}
+              icon={<Icon.CopyWithAi className="w-4 h-4" />}
             />
           </HoverCardTrigger>
           <HoverCardContent className="w-fit py-1 px-2" align="center">
             Copy
           </HoverCardContent>
         </HoverCard>
-
-        {/* <span
-          className="cursor-pointer w-[27px] flex justify-center"
-          onClick={pinChatOnClick}
-        >
-          <StarFilledIcon
-            className={`w-[25px] ${
-              chat.is_pinned ? 'fill-[#F0AD00]' : 'fill-gray-400'
-            }`}
-          />
-        </span> */}
         <HoverCard>
           <HoverCardTrigger asChild>
             <Button
@@ -146,7 +133,7 @@ const HistoryChatCardHeader = ({
               variant="ghost"
               disabled={isDeleteLoading}
               className="rounded-full py-0 px-2.5"
-              icon={<DeleteOutlined className="w-4 h-4" />}
+              icon={<Icon.DeleteOutlined className="w-4 h-4" />}
               onClick={() => {
                 handleDeleteChat({ chat_id: chat._id });
               }}

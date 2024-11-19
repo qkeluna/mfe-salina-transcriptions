@@ -23,10 +23,13 @@ import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
-// import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Transcript from './Transcript';
 
+/**
+ * This component handles the display and management of video chapters, fetching chapter data,
+ * processing and rendering individual chapters, and integrating with the video player state.
+ */
 const Chapter = () => {
   const { user } = useAuthStore();
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -47,6 +50,7 @@ const Chapter = () => {
   const { splitChapters } = useChapterServices();
   const { isLoading, isChapterAvailable, isChaptersTabDisabled, chaptersData } =
     useChapterData(processId);
+
   const {
     chapter,
     setChapter,
@@ -62,6 +66,7 @@ const Chapter = () => {
     'setActiveChapter',
     'setChapter',
   ]);
+
   const { toast } = useToast();
   const { theme } = useTheme();
 
@@ -76,6 +81,12 @@ const Chapter = () => {
     return item || null;
   }, [videoCurrentTime]);
 
+  /**
+   * Handles the progress of chapter generation by processing incoming data,
+   * cleaning it, and updating the chapter state with the newly created chapters.
+   *
+   * @param {string[]} data - An array of strings representing the raw chapter data.
+   */
   const handleOnProgress = (data: string[]) => {
     if (!data || data.length === 0) {
       return;
@@ -128,7 +139,13 @@ const Chapter = () => {
     setAllChapters(combinedChapters);
   };
 
-  // XMLHttpRequest for generating new chapters
+  const resetState = () => {
+    setAllChapters([]);
+    setIsGenerating(false);
+    setIsProcessingComplete(false);
+  };
+
+  /** Sends a request to generate new chapters and handles the response. */
   const handleQuery = async () => {
     setAllChapters([]);
     setIsProcessingComplete(false);
@@ -140,14 +157,10 @@ const Chapter = () => {
 
     xhr.onerror = () => {
       window.location.reload();
-      setAllChapters([]);
-      setIsGenerating(false);
-      setIsProcessingComplete(false);
+      resetState();
     };
     xhr.ontimeout = () => {
-      setAllChapters([]);
-      setIsGenerating(false);
-      setIsProcessingComplete(false);
+      resetState();
     };
     xhr.onprogress = () => {
       if (xhr.status >= 400) {
@@ -172,9 +185,7 @@ const Chapter = () => {
           duration: 4000,
         });
 
-        setAllChapters([]);
-        setIsGenerating(false);
-        setIsProcessingComplete(false);
+        resetState();
         return;
       }
 
@@ -186,9 +197,7 @@ const Chapter = () => {
           duration: 4000,
         });
 
-        setAllChapters([]);
-        setIsGenerating(false);
-        setIsProcessingComplete(false);
+        resetState();
         return;
       }
 
@@ -284,16 +293,6 @@ const Chapter = () => {
     chaptersData,
   ]);
 
-  // useEffect(() => {
-  //   if (isGenerating) {
-  //     const intervalId = setInterval(() => {
-  //       fetchData();
-  //     }, 60000);
-
-  //     return () => clearInterval(intervalId);
-  //   }
-  // }, [isGenerating]);
-
   return (
     <div
       className={cn(
@@ -360,7 +359,6 @@ const Chapter = () => {
             )}
           >
             <LanguageDropdownButton isFor="video" />
-            {/* <VideoTranslatedTo /> */}
           </div>
 
           <Transcript />

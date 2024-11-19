@@ -4,7 +4,7 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/naming-convention */
-import ArrowLeftTriangle from '@/assets/icons/ArrowLeftTriangle';
+import Icon from '@/assets/icons/Icon';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
@@ -38,6 +38,11 @@ interface SingleTranscriptProps {
   chapterWords: TranscriptWordProps[];
 }
 
+/**
+ * Renders a single transcript chapter.
+ * @param {number} chapterId - The ID of the chapter.
+ * @param {TranscriptWordProps[]} chapterWords - The words to be displayed in the chapter.
+ */
 const SingleTranscriptChapter = ({
   chapterId,
   chapterWords = [],
@@ -107,11 +112,6 @@ const SingleTranscriptChapter = ({
     playerRef.current?.seekTo(fixedTime);
     setVideoCurrentTime(fixedTime);
     setIsVideoPlaying(isVideoPlaying);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   // videoCurrentTime: fixedTime,
-    //   videoIsPlaying: videoPlayer.videoIsPlaying,
-    // });
   };
 
   const getGroupTranscription = () => {
@@ -130,14 +130,7 @@ const SingleTranscriptChapter = ({
 
     return wordsWithinTimestamp?.map((textData, index) => {
       return (
-        <span
-          key={`chapter-word-${index}-${textData.word_segment_idx}`}
-          className={cn(
-            '',
-            // activePrevKey?.word_segment_idx! > textData?.word_segment_idx &&
-            //   'text-white bg-[#E05044] ',
-          )}
-        >
+        <span key={`chapter-word-${index}-${textData.word_segment_idx}`}>
           <span className=""> </span>
           <span
             id={`text-id-${textData?.timestamp_start}`}
@@ -149,7 +142,6 @@ const SingleTranscriptChapter = ({
                 'text-white bg-[#E05044]',
             )}
             onClick={() => {
-              // setIsEditing(true);
               setEditInfo(sentences);
               moveCurrentTime(textData?.timestamp_start);
             }}
@@ -161,54 +153,10 @@ const SingleTranscriptChapter = ({
     });
   };
 
-  // Splits paragraph into max 4 sentences
-  // const splitSentence = (
-  //   words: TranscriptWordProps[],
-  //   sentencesPerChunk: number,
-  // ): string[][] => {
-  //   const sentences =
-  //     words
-  //       .map((word) => word.timestamp_text)
-  //       .join(' ')
-  //       .match(/[^.!?]+[.!?]+/g) || [];
-
-  //   return sentences.reduce(
-  //     (chunks: string[][], sentence: string, index: number) => {
-  //       const chunkIndex = Math.floor(index / sentencesPerChunk);
-  //       return [
-  //         ...chunks.slice(0, chunkIndex),
-  //         [...(chunks[chunkIndex] || []), sentence],
-  //         ...chunks.slice(chunkIndex + 1),
-  //       ];
-  //     },
-  //     [],
-  //   );
-  // };
-
-  // Renders the transcription text separated by chapter
-  // const renderTranscription = (words: TranscriptWordProps[]) => {
-  //   if (isHighlightedText) {
-  //     return getGroupTranscription();
-  //   }
-
-  //   const chunks = splitSentence(words, 4);
-
-  //   return chunks.map((chunk, chunkIndex) => (
-  //     <div key={`chunk-${chunkIndex}`} className="mb-4">
-  //       {chunk.map((word, wordIndex) => (
-  //         <span
-  //           key={`${wordIndex}`}
-  //           onClick={() => {
-  //             // console.log(word);
-  //           }}
-  //         >
-  //           {word}
-  //         </span>
-  //       ))}
-  //     </div>
-  //   ));
-  // };
-
+  /**
+   * Submits the edited transcription segment, updating the transcription context and
+   * persisting the changes to the IndexedDB.
+   */
   const handleSubmit = async () => {
     setIsEditing(false);
 
@@ -288,19 +236,6 @@ const SingleTranscriptChapter = ({
         currentTranscriptPage,
         updatedTranscript,
       );
-
-      // persistVideoData('files', processId || '', {
-      //   ...transcodedData,
-
-      //   transcript: updatedTranscript,
-      // }).then(() => {
-      //   if (processId) {
-      //     // updateTranscript({
-      //     //   process_id: processId,
-      //     //   transcribe_timestamps: [updatedSegment[0]],
-      //     // });
-      //   }
-      // });
     }
   };
 
@@ -309,16 +244,11 @@ const SingleTranscriptChapter = ({
   ) => {
     if (event.key === 'Enter') {
       handleSubmit();
-      // event.preventDefault();
     }
   };
 
   const handleEditMode = () => {
     setIsVideoPlaying(false);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: false,
-    // });
   };
 
   const handleOnInputChange = (e: any) => {
@@ -349,40 +279,13 @@ const SingleTranscriptChapter = ({
         </p>
 
         <div>
-          {/* <div
-            className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative pr-4',
-              isInCurrentChapter && !isHighlightedText && 'font-semibold',
-            )}
-          >
-            {chapterWords.length > 0 ? (
-              renderTranscription(chapterWords)
-            ) : (
-              <span>No words available for this chapter.</span>
-            )}
-
-            {isInCurrentChapter && (
-              <motion.span
-                ref={animationRef}
-                // animate={motionStyle}
-                className={cn(
-                  'absolute bg-red-500 -z-10 h-8 transition-all ease-out duration-300 shadow-sm',
-                )}
-              />
-            )}
-          </div> */}
           <p
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
               isInCurrentChapter && !isHighlightedText && 'font-semibold',
             )}
-            // onClick={() => {
-            //   setIsEditing(true);
-            //   setEditInfo(timestamp_text);
-            // }}
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
-            // style={{ wordSpacing: '-2rem' }}
           >
             {!isEditing ? (
               getGroupTranscription()
@@ -399,7 +302,6 @@ const SingleTranscriptChapter = ({
             {isInCurrentChapter && (
               <motion.span
                 ref={animationRef}
-                // animate={motionStyle}
                 className={cn(
                   'absolute bg-red-500 -z-10 h-8 transition-all ease-out duration-300 shadow-sm',
                 )}
@@ -408,7 +310,7 @@ const SingleTranscriptChapter = ({
           </p>
 
           <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
-            <ArrowLeftTriangle className="w-3 text-text-paragraph" />
+            <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
             <p className={cn('text-[0.75rem] text-text-paragraph')}>
               {timestamp_end}
             </p>

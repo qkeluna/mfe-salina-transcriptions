@@ -15,23 +15,26 @@ type Props = {
   timestamp_start_init: string;
   timestamp_end_init: string;
   wordsArray: ITranscribeWordTimestamps[] | undefined;
-  // moveCurrentTime: (time: string) => void;
 };
 
+/**
+ * Highlight words in the video caption based on the current playback time.
+ *
+ * @param {string} timestamp_start_init - The initial start timestamp for the caption.
+ * @param {string} timestamp_end_init - The initial end timestamp for the caption.
+ * @param {ITranscribeWordTimestamps[]} wordsArray - An array of words with their timestamps.
+ */
 const VideoHighlightedCaption = ({
   timestamp_start_init,
   timestamp_end_init,
   wordsArray,
-  // moveCurrentTime,
 }: Props) => {
-  // const [scope, animate] = useAnimate();
   const start = timestampToSeconds(timestamp_start_init);
   const end = timestampToSeconds(timestamp_end_init);
   const { jumpTime } = useMoveTime();
   const wordsParentRef = useRef<HTMLDivElement>(null);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-  // const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const { selectedHighlightOption } = transcribeStore([
     'selectedHighlightOption',
@@ -53,50 +56,15 @@ const VideoHighlightedCaption = ({
     height: 25,
   });
 
+  /**
+   * Renders the words in the caption based on the provided wordsArray.
+   * Highlights words based on the selected highlight option and current playback time.
+   *
+   * @returns {JSX.Element} The rendered words or a placeholder if no words are available.
+   */
   const renderWords = () => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData: any) => {
-        // return (
-        //   <span
-        //     key={`word-level-time-cc-${textData.word_segment_idx}`}
-        //     className={cn(
-        //       'pb-1',
-        //       activeWordKey?.word_segment_idx >= textData.word_segment_idx &&
-        //         selectedHighlightOption === 'option3' &&
-        //         'text-white bg-[#E05044]',
-        //     )}
-        //   >
-        //     {/* <span className=""> </span> */}
-        //     <span
-        //       key={`text-${textData.word_segment_idx}`}
-        //       id={`text-id-${textData.timestamp_start}`}
-        //       className={cn(
-        //         'rounded-[4px] px-[1px] z-10 relative pb-1 break-words',
-        //         selectedHighlightOption === 'option1' &&
-        //           activeWordKey?.word_segment_idx ===
-        //             textData.word_segment_idx &&
-        //           timestampToSeconds(textData.timestamp_start) >= start &&
-        //           timestampToSeconds(textData.timestamp_end) <= end &&
-        //           'text-white bg-[#E05044]',
-        //       )}
-        //       onClick={() => {
-        //         // moveCurrentTime(textData?.timestamp_start);
-        //         jumpTime({
-        //           time: timestampToSeconds(textData?.timestamp_start),
-        //           pauseVideo: true,
-        //         });
-        //       }}
-        //     >
-        //       {/* {activeWordKey?.word_segment_idx ===
-        //         textData.word_segment_idx && (
-        //         <motion.div className="w-full h-full bg-red-500 absolute top-0 left-0" />
-        //       )} */}
-
-        //       {textData.timestamp_text.trim()}
-        //     </span>
-        //   </span>
-        // );
-
         return (
           <p
             className={cn(
@@ -150,10 +118,7 @@ const VideoHighlightedCaption = ({
       currentActiveWord.classList.remove('active-word');
     }
 
-    // console.log({ activeIndex, wordElement });
-
     if (wordElement instanceof HTMLElement) {
-      // wordElement.classList.add('active-word');
       setMotionStyle({
         width: wordElement.offsetWidth + 2,
         left: wordElement.offsetLeft,
@@ -169,7 +134,6 @@ const VideoHighlightedCaption = ({
 
       {selectedHighlightOption === 'option2' && (
         <motion.span
-          // ref={animationRef}
           animate={motionStyle}
           className={cn(
             'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',

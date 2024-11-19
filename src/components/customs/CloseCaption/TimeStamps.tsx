@@ -17,28 +17,33 @@ interface TimeStampsProps {
   end: string;
   prevEnd: string;
   nextStart: string;
-  // onClick: (timestamp: string) => void;
   handleUpdateTimestamp?: (payload: any) => void;
-  // editTimestamp: () => void;
 
   payload: {
-    // process_id: string;
-    // segment_idx: number | null;
     timestamp_end: string;
     timestamp_start: string;
-    // timestamp_text: string;
-
     process_id: string;
     segment_id?: string;
-    // segment_text: string;
   };
 }
+
+/**
+ * Render timestamp controls for managing start and end times.
+ * Accepts start and end timestamps, previous and next timestamps,
+ * and a payload for updating timestamps.
+ *
+ * @param {string} start - The start timestamp.
+ * @param {string} end - The end timestamp.
+ * @param {string} prevEnd - The end timestamp of the previous segment.
+ * @param {string} nextStart - The start timestamp of the next segment.
+ * @param {Object} payload - The payload containing timestamp details.
+ * @param {Function} [handleUpdateTimestamp] - Optional function to handle timestamp updates.
+ */
 const TimeStamps = ({
   start,
   end,
   prevEnd,
   nextStart,
-  // onClick, // editTimestamp,
   payload,
   handleUpdateTimestamp,
 }: TimeStampsProps) => {
@@ -48,7 +53,7 @@ const TimeStamps = ({
   ]);
   const { pathname } = useLocation();
   const { jumpTime } = useMoveTime();
-  const isSharedVideo = pathname === '/video/shared';
+  const isSharedVideo = pathname === '/transcriptions/shared';
   const { theme } = useTheme();
 
   const { isTranslatingTranscript } = useTranslatedStore([
@@ -115,8 +120,6 @@ const TimeStamps = ({
       ) {
         return;
       }
-      // if (currentEditingSec >= currentPrevSec) return;
-      // if (currentEditingSec < prevEndSec) return;
 
       if (handleUpdateTimestamp) {
         handleUpdateTimestamp({
@@ -134,8 +137,6 @@ const TimeStamps = ({
       ) {
         return;
       }
-      // if (currentEditingSec <= currentStartSec) return;
-      // if (currentEditingSec > nextStartSec) return;
 
       if (handleUpdateTimestamp) {
         handleUpdateTimestamp({
@@ -146,16 +147,12 @@ const TimeStamps = ({
     }
   };
 
-  // console.log({ prevStart: prevStart ?? start, start });
-  // console.log(prevStart >= start);
-
   return (
     <div className="flex flex-wrap gap-2.5 items-center">
       {(isEditing.position === 'end' || isEditing.position === '') && (
         <div
           onClick={() => {
             setIsEditing({ position: 'start', edit: true, timestamp: start });
-            // onClick(start);
             jumpTime({
               time: timestampToSeconds(start),
               pauseVideo: true,
@@ -195,7 +192,6 @@ const TimeStamps = ({
         <div
           onClick={() => {
             setIsEditing({ position: 'end', edit: true, timestamp: end });
-            // onClick(end);
             jumpTime({
               time: timestampToSeconds(end),
               pauseVideo: true,

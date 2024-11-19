@@ -12,13 +12,11 @@ import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-// import { IProgressiveTranscription } from '@/zustand/stores/videoStore';
 import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { useLocation } from 'react-router-dom';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { filterTimestamps } from '@/lib/helpers/chunkTimestamps';
-// import { useVideoStore } from '@/zustand/stores/videoStore';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 import { VideoTimelineAddCard } from './VideoTimelineAddCard';
 import { VideoTimelineCard } from './VideoTimelineCard';
@@ -29,9 +27,7 @@ interface Props {
   onChange: (duration: number) => void;
   zoomSize: number;
   isWaveformReady: boolean;
-  // excessTimestampWidth: number;
   timelineWholeWidth: number;
-  // transcription?: IProgressiveTranscription[];
   splitTimestamps?: (totalSeconds: number) => number;
 }
 
@@ -39,58 +35,31 @@ const VideoGeneratedTimeline = memo(
   ({
     endTime,
     onChange,
-    zoomSize, // excessTimestampWidth,
+    zoomSize,
     isWaveformReady,
     timelineWholeWidth,
-    // transcription,
     splitTimestamps,
-  }: // setIsDraggingCard,
-  Props) => {
-    // const { toast } = useToast();
-
+  }: Props) => {
     const timelineRef = useRef<HTMLDivElement>(null);
 
-    // const [searchParams] = useSearchParams();
-
-    // const processId = searchParams.get('processId');
-
     const {
-      // closeCaptionDetails,
-      // updatedTranscribeTimestamp,
-      // setUpdatedTranscribeTimestamp,
       processStatus,
-      // chunkedCloseCaptionDetails,
       closeCaptionDetails,
-      // setActiveTab,s
       transcriptDetails: transcription,
     } = transcribeStore([
       'processStatus',
       'closeCaptionDetails',
       'transcriptDetails',
     ]);
-    // const { transcription } = useVideoStore(['transcription']);
 
-    // const { status } = useVideoStore();
-
-    // const { getVideoDetails } = useVideo();
-    // const { videoPlayer } = videoPlayerStore(['videoPlayer']);
     const { videoCurrentTime, videoPlayer } = videoPlayerStore([
       'videoCurrentTime',
       'videoPlayer',
     ]);
-    // const { showTimeline } = useTimelineStore();
 
     const { chapter } = useChapterStore(['chapter']);
     const { pathname } = useLocation();
     const isInChapter = pathname.includes('chapter');
-
-    // const durationToPixel = (d: number) => {
-    //   return d * zoomSize;
-    // };
-
-    // const widthToDuration = (width: number) => {
-    //   return width / zoomSize;
-    // };
 
     const timelineWidth = useMemo(() => {
       const [hours, minutes, seconds] = endTime.split(':').map((i) => +i);
@@ -102,15 +71,6 @@ const VideoGeneratedTimeline = memo(
 
       return +totalClipSeconds * zoomSize;
     }, [endTime, zoomSize]);
-
-    // const indexAddedTimestamps = useMemo(
-    //   () =>
-    //     chunkedCloseCaptionDetails?.map((data, index) => ({
-    //       ...data,
-    //       index,
-    //     })),
-    //   [chunkedCloseCaptionDetails],
-    // );
 
     const addMissingTimestamps = (updateTimestamp: ITranscriptTimestamps[]) => {
       const updatedTimestamps: ITranscriptTimestamps[] = [];
@@ -206,21 +166,6 @@ const VideoGeneratedTimeline = memo(
       );
     };
 
-    // get character count for tooltip
-    // const getCount = (str: string) => {
-    //   return str?.split(' ')?.filter((num) => {
-    //     return num !== '';
-    //   }).length;
-    // };
-
-    // Settings for showing tool tip
-    // const tooltip = (cardWidth: number, timestamp_text: string) => {
-    //   return (cardWidth < 150 && getCount(timestamp_text!) > 10) ||
-    //     (cardWidth < 100 && (timestamp_text.length || 0) > 7)
-    //     ? timestamp_text
-    //     : false;
-    // };
-
     // const listenerinit = () => {
     //   if (timelineRef.current !== null) {
     //     timelineRef.current.addEventListener('wheel', (event) => {
@@ -257,12 +202,6 @@ const VideoGeneratedTimeline = memo(
       };
     }, [timelineWidth]);
 
-    // Adding missing timestamps for adding block
-
-    // Add index for regular timestamp
-
-    // State for timestamps with added missing timestamps
-
     // START OF Comment out for unli-render fix
 
     // useEffect(() => {
@@ -273,28 +212,6 @@ const VideoGeneratedTimeline = memo(
     // }, [videoCurrentTime]);
 
     // END OF Comment out for unli-render fix
-
-    // useEffect(() => {
-    //   setUpdatedTranscribeTimestamp(updatedTimestamps);
-    // }, [closeCaptionDetails, processStatus?.statusInPercentage]);
-    // const handleChunkTranscript = useCallback(() => {}, [
-    //   videoPlayer.videoCurrentTime,
-    //   closeCaptionDetails,
-    // ]);
-
-    // const updatedTimestamps = useMemo(
-    //   () =>
-    //     indexAddedTimestamps ? addMissingTimestamps(indexAddedTimestamps) : [],
-    //   [chunkedCloseCaptionDetails],
-    // );
-
-    // useEffect(() => {
-    //   if (chunkedCloseCaptionDetails && chunkedCloseCaptionDetails.length > 0) {
-    //     setUpdatedTranscribeTimestamp(
-    //       addMissingTimestamps(chunkedCloseCaptionDetails),
-    //     );
-    //   }
-    // }, [chunkedCloseCaptionDetails]);
 
     const secondsChunker = useMemo(() => {
       const dividedByDuration = videoPlayer.videoDuration / 30;
@@ -309,8 +226,6 @@ const VideoGeneratedTimeline = memo(
         (flt: number) => flt >= videoCurrentTime,
       )[0];
     }, [videoCurrentTime, videoPlayer]);
-
-    // console.log(secondsChunker);
 
     const chunkTimestamps = useMemo(
       () =>

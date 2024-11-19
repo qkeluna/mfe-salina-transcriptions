@@ -1,5 +1,4 @@
-import SalinaLogoUnified from '@/assets/icons/SalinaLogoUnified';
-// import Logo from '@/assets/New Unified-Logo.svg';
+import Icon from '@/assets/icons/Icon';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import { Button } from '@/components/ui';
 import { ModeToggle } from '@/components/ui/mode-toggle';
@@ -61,8 +60,10 @@ const PublicLayout = ({ className, children }: ILayout) => {
                 to={AUTH_ROUTES.LOGIN}
                 className="flex justify-center items-center "
               >
-                {/* <img src={Logo} alt="unified-salina-logo" className="w-36" /> */}
-                <SalinaLogoUnified width="144" className="text-text-main" />
+                <Icon.SalinaLogoUnified
+                  width="144"
+                  className="text-text-main"
+                />
               </Link>
               <div className="flex items-center justify-end gap-2">
                 {pathname.includes('login') ? (

@@ -8,12 +8,8 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
-// import LazyLoader from '@/components/customs/LazyLoader/LazyLoader';
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
-// import VideoSingleTranscript from '@/components/customs/Transcript/VideoSingleTranscript';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
-// import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
-// import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import {
@@ -28,16 +24,10 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -48,14 +38,7 @@ import {
 import { useInView } from 'react-intersection-observer';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import {
-  getVideoSummaryIDB,
-  getVideoTranscriptIDB,
-  persistVideoSummaryIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import {
@@ -65,7 +48,7 @@ import {
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-// import { useSearchParams } from 'react-router-dom';
+import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 
 interface Props {
   className?: string;
@@ -73,6 +56,11 @@ interface Props {
 
 const TranscriptContext: any = createContext(null);
 
+/**
+ * Supplies transcript details to its child components via context.
+ *
+ * @param {ReactNode} props.children - The child components that will receive the transcript details.
+ */
 const TranscriptProvider = ({ children }: any) => {
   const { transcriptDetails: transcriptDetailsResponse } = transcribeStore([
     'transcriptDetails',
@@ -90,6 +78,20 @@ const TranscriptProvider = ({ children }: any) => {
   );
 };
 
+/**
+ * Renders a virtualized list of transcript items.
+ *
+ * This component handles the translation of transcript items and supports dynamic scrolling.
+ * It optimizes performance through virtualization, ensuring efficient rendering of each transcript item.
+ *
+ * @param {Object} props - The properties for the TranscriptList component.
+ * @param {boolean} props.showTranslatedData - Flag to show translated data.
+ * @param {string} props.translationTargetLanguage - The target language for translation.
+ * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
+ * @param {boolean} props.makewithairoute - Flag for routing with Air.
+ * @param {boolean} props.isInChapter - Indicates if the transcript is within a chapter.
+ * @param {boolean} props.active - Indicates if the transcript is currently active.
+ */
 const TranscriptList = ({
   showTranslatedData,
   translationTargetLanguage,
@@ -98,13 +100,11 @@ const TranscriptList = ({
   isInChapter,
   active,
 }: any) => {
-  // Access the context
-  const context: any = useContext(TranscriptContext);
+  const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
-  // const listRef = React.createRef<List>();
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const prevWidth = useRef<number>(0);
 
@@ -177,12 +177,10 @@ const TranscriptList = ({
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
 
-    // observe width changes of transcriptElement and handle resize
     if (transcriptElement) {
-      resizeObserver.observe(transcriptElement);
+      resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
     }
 
-    // handle window resize
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -198,8 +196,6 @@ const TranscriptList = ({
     if (active) {
       const element = document.getElementById(active);
 
-      // console.log(element, active);
-
       if (element && listRef.current !== null) {
         scrollToItem(element.id);
       }
@@ -211,8 +207,6 @@ const TranscriptList = ({
     const translatedItem = showTranslatedData.find(
       (everyItem: any) => everyItem.segment_idx === item.segment_idx,
     );
-
-    // const isActive = item.timestamp_start === active;
 
     return (
       <CellMeasurer
@@ -227,7 +221,6 @@ const TranscriptList = ({
           <div
             key={key}
             style={style}
-            // key={`transcript-key-${item.segment_idx}${item.timestamp_text}`}
             id={item.timestamp_start}
             onLoad={measure}
             className={cn(
@@ -241,12 +234,7 @@ const TranscriptList = ({
             )}
           >
             {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
-              <VideoSingleTranscriptContainer
-                data={item}
-                active={active}
-                // setTranscription={outletContext?.setTranscription}
-                // transcription={outletContext?.transcription}
-              />
+              <VideoSingleTranscriptContainer data={item} active={active} />
             )}
 
             {!translatedItem && !hideTranslatedData && (
@@ -269,8 +257,6 @@ const TranscriptList = ({
       </CellMeasurer>
     );
   };
-
-  // ... existing code ...
 
   if (isFirstRenderState) {
     return null;
@@ -295,66 +281,21 @@ const TranscriptList = ({
       }}
     </AutoSizer>
   );
-
-  // return transcriptDetails.map((item: any) => {
-  //   const translatedItem = showTranslatedData.find(
-  //     (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-  //   );
-
-  //   return (
-  //     <div
-  //       key={`transcript-key-${item.segment_idx}${item.timestamp_text}`}
-  //       id={item.timestamp_start}
-  //       className={cn(
-  //         'bg-red-500/0 grid',
-  //         translationTargetLanguage.label &&
-  //           !hideTranslatedData &&
-  //           !makewithairoute &&
-  //           !isInChapter &&
-  //           'grid-cols-2',
-  //       )}
-  //     >
-  //       {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
-  //         <VideoSingleTranscriptContainer
-  //           data={item}
-  //           active={active}
-  //           // setTranscription={outletContext?.setTranscription}
-  //           // transcription={outletContext?.transcription}
-  //         />
-  //       )}
-
-  //       {!translatedItem && !hideTranslatedData && (
-  //         <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
-  //           <LearnComponentSkeleton
-  //             skeletonNumber={7}
-  //             parentClassName="p-0 flex flex-col gap-4"
-  //             skeletonClassName="mt-0 w-full"
-  //           />
-  //         </div>
-  //       )}
-
-  //       {translatedItem &&
-  //         translationTargetLanguage.label &&
-  //         !hideTranslatedData && (
-  //           <VideoSingleTranslatedTranscript data={translatedItem} />
-  //         )}
-  //     </div>
-  //   );
-  // });
 };
 
+/**
+ * Manages and displays the video transcript, including handling translations,
+ * pagination, and synchronization with video playback. It fetches transcript data,
+ * manages caching, and renders the transcript using virtualization for performance.
+ */
 const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const {
-    translationTargetLanguage,
-    showTranslatedData,
-    // isTranslatingTranscript,
-    hideTranslatedData,
-  } = useTranslatedStore([
-    'translationTargetLanguage',
-    'showTranslatedData',
-    'hideTranslatedData',
-  ]);
+  const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'showTranslatedData',
+      'hideTranslatedData',
+    ]);
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
@@ -367,39 +308,25 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'processStatus',
   ]);
 
-  // const transcriptDetails = useMemo(
-  //   () => transcriptDetailsResponse,
-  //   [transcriptDetailsResponse],
-  // );
-
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const { getTranscript } = syncTranscript();
+  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+    id,
+    setisTranscriptPaginationCalled,
+  });
 
-  const {
-    // status,
-    setStatus,
-    // isTranscriptionComplete,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-    setcachedTranscriptions,
-    setcurrentTranscriptPage,
-    settotalTranscriptPages,
-    setTranscription,
-  } = useVideoStore([
-    // 'status',
-    'setStatus',
-    // 'isTranscriptionComplete',
-    'currentTranscriptPage',
-    'totalTranscriptPages',
-    'cachedTranscriptions',
-    'setcachedTranscriptions',
-    'setcurrentTranscriptPage',
-    'settotalTranscriptPages',
-    'setTranscription',
-  ]);
+  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
+    useVideoStore([
+      'setStatus',
+      'currentTranscriptPage',
+      'totalTranscriptPages',
+      'cachedTranscriptions',
+      'setcachedTranscriptions',
+      'setcurrentTranscriptPage',
+      'settotalTranscriptPages',
+      'setTranscription',
+    ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -517,108 +444,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     threshold: 0,
   });
 
-  const getInitialTranscriptProcess = useCallback(
-    async (page: number) => {
-      const getInitialTranscript = (await getTranscript({
-        process_id: id || '',
-        include_fields: ['description', 'process_status'],
-        page,
-        timestamp_min_range: 2,
-      })) as {
-        transcribe_timestamps: ISegments[];
-        description?: string;
-        pagination: {
-          page: number;
-          timestamp_min_range: number;
-          total_number_of_page: number;
-        };
-        process_status: string;
-      };
-      setisTranscriptPaginationCalled(true);
-      // setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-      settotalTranscriptPages(
-        getInitialTranscript.pagination.total_number_of_page,
-      );
-
-      if (
-        page < getInitialTranscript.pagination.total_number_of_page ||
-        page === getInitialTranscript.pagination.total_number_of_page
-      ) {
-        if (
-          Object.keys(cachedTranscriptions).includes(
-            getInitialTranscript.pagination.total_number_of_page.toString(),
-          )
-        ) {
-          setcurrentTranscriptPage(
-            getInitialTranscript.pagination.total_number_of_page,
-          );
-        } else {
-          setcurrentTranscriptPage(getInitialTranscript.pagination.page);
-        }
-      }
-      // setTranscriptionPagination({
-      //   page: getInitialTranscript.pagination.page,
-      //   timestamp_min_range: 2,
-      //   total_number_of_page:
-      //     getInitialTranscript.pagination.total_number_of_page,
-      // });
-
-      if (getInitialTranscript.process_status === 'done') {
-        setStatus('complete');
-      }
-      if (getInitialTranscript.transcribe_timestamps.length > 0) {
-        const parsedInitial = parseInitialTranscript(
-          getInitialTranscript.transcribe_timestamps as ISegments[],
-        );
-        // if (transcription) {
-        const currentTranscription = cachedTranscriptions;
-        currentTranscription[page] = parsedInitial;
-        getVideoTranscriptIDB(id || '').then((value) => {
-          if (value && value?.isComplete) return;
-          setcachedTranscriptions(currentTranscription);
-          setTranscription(
-            Object.values(
-              currentTranscription,
-            ).flat() as IProgressiveTranscription[],
-          );
-          setTimeout(() => {
-            getInitialTranscriptProcess(
-              getInitialTranscript.pagination.page + 1,
-            );
-          }, 1500);
-        });
-
-        if (
-          getInitialTranscript.pagination.page ===
-          getInitialTranscript.pagination.total_number_of_page
-        ) {
-          persistVideoTranscriptIDB(
-            id || '',
-            true,
-            getInitialTranscript.pagination.page,
-            Object.values(currentTranscription).flat() as any[],
-          );
-        }
-        // }
-      }
-
-      if (getInitialTranscript.description) {
-        getVideoSummaryIDB(id || '').then((value) => {
-          if (!value || value === '') {
-            if (getInitialTranscript.description) {
-              // setBotResponse(getInitialTranscript.description);
-              persistVideoSummaryIDB(
-                id || '',
-                getInitialTranscript.description,
-              );
-            }
-          }
-        });
-      }
-    },
-    [cachedTranscriptions, currentTranscriptPage],
-  );
-
   useEffect(() => {
     getInitialTranscriptProcess(1);
   }, []);
@@ -672,8 +497,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     cachedTranscriptions,
   ]);
 
-  // console.log('HELLo', transcriptDetails);
-
   return (
     <div
       className={cn(
@@ -683,7 +506,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       )}
     >
       <div className={cn('h-[100%] pb-10', makewithairoute && 'scrollbar')}>
-        {/* // scrollbar transcripts */}
         <div
           ref={transcriptRef}
           className={cn(
@@ -704,17 +526,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
               active={active}
             />
           </TranscriptProvider>
-
-          {/* {status === 'complete' &&
-            !isTranscriptionComplete &&
-            currentTranscriptPage < totalTranscriptPages && (
-              <div className="w-full" ref={bottomRef}>
-                <LazyLoader parentClassName="bg-transparent" />
-              </div>
-            )}
-          {status !== 'complete' && !isTranscriptionComplete && (
-            <LazyLoader parentClassName="bg-transparent" />
-          )} */}
         </div>
       </div>
     </div>

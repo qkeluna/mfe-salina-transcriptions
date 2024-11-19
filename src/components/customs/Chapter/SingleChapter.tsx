@@ -6,7 +6,7 @@
 import { cn } from '@/lib/utils';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import { Audio4, PlayIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -24,6 +24,20 @@ type SingleChapterProps = {
   active: ChapterItemType | null;
 };
 
+/**
+ * Render a single chapter with its title, summary, and timestamps.
+ * Handles the time jump functionality when the chapter is clicked.
+ *
+ * @param {string} processId - The ID of the process associated with the chapter.
+ * @param {number} chapterNumber - The number of the chapter.
+ * @param {string} title - The title of the chapter.
+ * @param {string[]} summary - The summary of the chapter.
+ * @param {string} timestamp_start - The start timestamp of the chapter.
+ * @param {string} timestamp_end - The end timestamp of the chapter.
+ * @param {string} nextTimeStart - The start timestamp of the next chapter.
+ * @param {string} previousTimeEnd - The end timestamp of the previous chapter.
+ * @param {ChapterItemType | null} active - The currently active chapter item.
+ */
 const SingleChapter = ({
   processId,
   title,
@@ -35,36 +49,9 @@ const SingleChapter = ({
   chapterNumber,
   active,
 }: SingleChapterProps) => {
-  // const { playerRef, setVideoCurrentTime, setIsVideoPlaying, isVideoPlaying } =
-  //   videoPlayerStore([
-  //     'setVideoPlayer',
-  //     'isVideoPlaying',
-  //     'playerRef',
-  //     'setVideoCurrentTime',
-  //     'setIsVideoPlaying',
-  //   ]);
-
   const { jumpTime } = useMoveTime();
 
   const strokeColors = ['#F5756A', '#FC2E1B', '#F12917', '#DF4F44'];
-
-  // const moveCurrentTime = (timestamp: string) => {
-  //   const time = timestampToSeconds(timestamp) + 0.01;
-  //   let fixedTime = Number(time.toFixed(2));
-
-  //   if (fixedTime < 1) {
-  //     fixedTime = 1;
-  //   }
-
-  //   playerRef.current?.seekTo(fixedTime);
-  //   setVideoCurrentTime(fixedTime);
-  //   setIsVideoPlaying(isVideoPlaying);
-  //   // setVideoPlayer({
-  //   //   ...videoPlayer,
-  //   //   // videoCurrentTime: fixedTime,
-  //   //   videoIsPlaying: videoPlayer.videoIsPlaying,
-  //   // });
-  // };
 
   const handleJumpTime = () => {
     jumpTime({ time: timestampToSeconds(timestamp_start), playVideo: true });
@@ -129,12 +116,12 @@ const SingleChapter = ({
               }}
             >
               {active?.title === title ? (
-                <Audio4
+                <Icon.Audio4
                   className="w-5 ml-3 flex-shrink-0"
                   strokeColors={strokeColors}
                 />
               ) : (
-                <PlayIcon className="w-5 ml-3 flex-shrink-0 text-icon-main" />
+                <Icon.PlayIcon className="w-5 ml-3 flex-shrink-0 text-icon-main" />
               )}
             </div>
           </div>
@@ -171,7 +158,6 @@ const SingleChapter = ({
             nextStart={nextTimeStart}
             prevEnd={previousTimeEnd}
             payload={{ process_id: processId, timestamp_end, timestamp_start }}
-            // onClick={moveCurrentTime}
             start={timestamp_start}
             end={timestamp_end}
           />

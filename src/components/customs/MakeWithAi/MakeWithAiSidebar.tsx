@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
-import SortIcon from '@/assets/icons/SortIcon';
 import { Button } from '@/components/ui';
+import Icon from '@/assets/icons/Icon';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useEffect, useState } from 'react';
-import Plus from '@/assets/icons/Plus';
 import MakeWithAiAgents from './MakeWithAiAgents';
 import SearchBar from './SearchBar';
 import AddAgentsModal from './AddAgentsModal';
@@ -24,6 +23,13 @@ interface Props {
   chat: IChat;
 }
 
+/**
+ * Renders the sidebar for making AI-related selections.
+ * Handles chat history refetching and manages state for sorting and displaying agents.
+ *
+ * @param {Function} chatHistoryRefetch - Function to refetch chat history.
+ * @param {IChat} chat - The current chat object containing content and sources.
+ */
 const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [sort, setSort] = useState('');
@@ -68,7 +74,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                 onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                 disabled={botResponse.isTyping}
               >
-                <SortIcon className="w-6 h-6 text-icon-main" />
+                <Icon.SortIcon className="w-6 h-6 text-icon-main" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-auto" align="end">
@@ -123,7 +129,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
           </TabsList>
           {/* Just remove hidden in add agent button to show */}
           <Button
-            icon={<Plus className="size-4" color="white" />}
+            icon={<Icon.Plus className="size-4" color="white" />}
             size="sm"
             className="h-9 hidden"
             onClick={() =>
