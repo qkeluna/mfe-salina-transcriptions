@@ -11,6 +11,13 @@ type ResponseResult = {
   cached?: true;
 };
 
+/**
+ * Handles the link upload service.
+ * Transforms the payload and sends it to the server for processing.
+ *
+ * @param {any} payload - The data to be uploaded.
+ * @returns {Promise<ResponseResult>} The response data from the server.
+ */
 const useLinkUploadService = () => {
   const useLinkUpload = async (payload: any) => {
     const transformedPayload = transformPayload(payload);

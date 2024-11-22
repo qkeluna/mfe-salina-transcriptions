@@ -1,10 +1,102 @@
-## ROUTING
+# Project Documentation: MFE - Transcriptions
 
-**Important:** To ensure the HOME route functions correctly, you must provide `processId` and `fileId` corresponding to an existing video in the system.
+**Version**: 1.0.0  
+**Date**: November 19, 2024
+
+This document provides technical documentation for the **Salina Project**, specifically covering the **microfrontend components for transcriptions**. It outlines the following key areas:
+
+- **Architecture**
+- **Integration Guidelines**
+- **API Specifications**
+- **Onboarding Instructions**
+- **Troubleshooting Tips**
+- **Deployment Procedures**
+
+This documentation is intended to serve as a comprehensive guide for developers and maintainers of the transcriptions module.
+
+## Table of Contents
+
+### [Architecture Overview](#section-1-architecture-overview)
+
+- [1.1 System Architecture](#11-system-architecture)
+
+### Section 2: [Integration Guidelines](#section-2-integration-guidelines)
+
+- [2.1 Integrating New Components](#21-integrating-new-components)
+- [2.2 Adding New APIs](#22-adding-new-apis)
+- [2.3 Exposing Components for Module Federation](#23-exposing-components-for-module-federation)
+- [2.4 Development Guide](#24-development-guide)
+- [2.5 Theme Configuration](#25-theme-configuration)
+
+### Section 3: [Onboarding Documentation](#section-3-onboarding-documentation)
+
+- [3.1 Project Overview](#31-project-overview)
+- [3.2 Setup Checklist](#32-setup-checklist)
+- [3.3 Code Structure Overview](#33-code-structure-overview)
+
+### Section 4: [Deployment Procedures](#section-4-deployment-procedures)
+
+---
+
+## Section 1: [Architecture Overview](#section-1-architecture-overview)
+
+The purpose of the **System Requirements** document is to specify the overall system requirements that will govern the development and implementation of the system. The document will also establish initial security, training, capacity, and system architecture requirements, as well as system acceptance criteria agreed upon by the project sponsor and key stakeholders.
+
+### 1.1 [System Architecture](#11-system-architecture)
+
+- **Overview Diagram**
+  ![System Architecture Diagram](/architecture-diagram.png)
+
+### Component Description
+
+| **Component** | **Description**         | **Technology Used**         |
+| ------------- | ----------------------- | --------------------------- |
+| Frontend      | Handles user interface  | React, Typescript, ShadcnUI |
+| Backend       | Manage logic and APIs   | Laravel                     |
+| Database      | Stores application data | MongoDB                     |
+
+---
+
+## Section 2: [Integration Guidelines](#section-2-integration-guidelines)
+
+### 2.1 [Integrating New Components](#21-integrating-new-components)
+
+#### Creating New Components
+
+- **For custom & reusable components**, store them in `src/components/custom`.
+- **For generated components** (from **SHADCN**), store them in `src/components/ui`.
+
+#### Using Zustand
+
+- Use **Zustand** for state management, ensuring to separate store and action files, e.g., `HomeStore/HomeActions`.
+
+#### Making page static text to dynamic
+
+- Make language files (`./lib/lang`) with the page name, e.g., `homeLang.tsx`.
+
+#### Store reusable interfaces/typings
+
+- Always name interfaces/typings starting with `I`, e.g., `IHome`.
+
+### 2.2 [Adding New APIs](#22-adding-new-apis)
+
+- Define the API endpoints in the `src/shared/endpoints/endpoints.ts` file.
+
+### 2.3 [Exposing Components for Module Federation](#23-exposing-components-for-module-federation)
+
+- Open `vite.config.ts` and locate the `defineConfig` function.
+- In the **federation plugin configuration**, add the new component under the **exposes** property using the following format: `./ComponentName`: `./file/path/here`.
+
+### 2.4 [Development Guide](#24-development-guide)
+
+#### Routing
+
+**Important:** To ensure the **HOME** route functions correctly, you must provide `processId` and `fileId` corresponding to an existing video in the system.
 
 **Default Behavior:** If the required `processId` and `fileId` parameters are not supplied, you will see a **"Something went wrong"** page. This is to inform you that necessary parameters are missing and to prompt you to provide valid IDs.
 
 **Required Query Parameters:**
+
 - `processId`: The ID of the transcription process.
 - `fileId`: The ID of the video file.
 
@@ -12,40 +104,154 @@
 
 /transcriptions/transcription?processId=YOUR_PROCESS_ID&fileId=YOUR_FILE_ID
 
-## CREATING NEW COMPONENTS
+### 2.5 [Theme Configuration](#25-theme-configuration)
 
-- FOR CUSTOM & REUSABLE STORE IN /components/customs
-- FOR GENERATED COMPONENT (FROM SHADCN) STORE IN /components/ui
+The application supports both light and dark themes using Tailwind CSS and CSS variables. When creating new components, ensure they respect the theming system:
 
-## MAKE PAGE STATIC TEXT TO DYNAMIC
+1. **CSS Variables**
+   - Theme colors are defined in `src/index.css` under `:root` and `html.dark`.
+   - Example usage:
+   ````css
+   .my-component {
+     background: rgb(var(--color-background-main));
+     color: rgb(var(--color-text-main));
+   }
+   ````
 
-- MAKE LANG FILE (./lib/lang) name as page name e.g. homeLang.tsx
+2. **Tailwind Classes**
+   - Use the predefined color tokens from `tailwind.config.js`.
+   - Example usage:
+   ````tsx
+   <div className="bg-background-main text-text-main">
+     {/* Your component content */}
+   </div>
+   ````
 
-## STORE REUSABLE INTERFACES/TYPINGS INSIDE ./lib/typings name always starts with I e.g. IHome
+3. **Available Color Tokens**
+   
+   **Background Colors:**
+   - `background-main` - Main background
+   - `background-home` - Home page background
+   - `card-main` - Card backgrounds
+   - `input-and-foreground-main` - Input fields
+   - `nav-main` - Navigation background
 
-# USING ZUSTAND
+   **Text Colors:**
+   - `text-main` - Primary text
+   - `text-paragraph` - Paragraph text
+   - `placeholder-main` - Placeholder text
 
-- always separate store file and action file e.g. HomeStore/HomeActions
+   **Interactive Elements:**
+   - `hover-main` - Hover states
+   - `stroke-main` - Borders and strokes
+   - `accent-main` - Main accent colors
 
-## To-do
+   Other color tokens can be found in `src/index.css`.
 
-- [x] eslint
-- [x] prettier
-- [x] vite+ts
-- [x] shadcn/ui
-- [x] tailwindcss
-- [x] zustand
-- [ ] indexedDB
-- [x] styled-comp
-- [x] react router
-- [x] react query
-- [ ] scrollbar.css
+4. **Theme Provider Usage**
+   
+   Use the `useTheme` hook to programmatically access or change the theme:
+   ````tsx
+   import { useTheme } from '@/components/ui/theme-provider';
 
-assets
-components
-configs
-hooks
-layouts
-libs
-pages
-routings
+   function MyComponent() {
+     const { theme, setTheme } = useTheme();
+
+     return (
+       <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+         Toggle Theme
+       </button>
+     );
+   }
+   ````
+
+5. **Testing Themes**
+   - Test your components in both light and dark modes.
+   - Toggle theme using the theme switcher in the application.
+   - Check for proper color contrast in both themes.
+
+**Note:** When adding new colors, add them to both the `:root` and `html.dark` sections in `src/index.css`, and include them in the `tailwind.config.js` color definitions.
+
+---
+
+## Section 3: [Onboarding Documentation](#section-3-onboarding-documentation)
+
+### 3.1 [Project Overview](#31-project-overview)
+
+The project, **Salina**, is designed to assist users with video transcription and translation. It aims to provide a seamless experience for users to transcribe, translate, and manage their video content efficiently. The main objectives include offering customizable onboarding experiences, supporting multiple content types, and integrating advanced transcription and translation features.
+
+### 3.2 [Setup Checklist](#32-setup-checklist)
+
+1. **Clone the repository**
+
+   - Run:
+     ```bash
+     git clone https://yourusername@bitbucket.org/metawhale/mfe_transcriptions_ui.git
+     ```
+
+2. **Install dependencies with Yarn**
+
+   - Run:
+     ```bash
+     yarn install
+     ```
+
+3. **Set up environment variables**
+
+   - Create a `.env` file in the root directory.
+   - Add necessary environment variables as required by the application.
+
+4. **Run the application locally**
+   - Run:
+     ```bash
+     yarn dev
+     ```
+
+### 3.3 [Code Structure Overview](#33-code-structure-overview)
+
+| **Directory/Path**           | **Description**                                                          |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `/src`                       | Main source code directory containing all the application logic.         |
+| `/src/assets`                | Contains static assets like icons and images.                            |
+| `/src/components/custom`     | Custom and reusable components specific to the application.              |
+| `/src/components/ui`         | UI components generated from external libraries like **SHADCN**.         |
+| `/src/config`                | Configuration files for the application.                                 |
+| `/src/dataServices`          | Services for handling data operations and API interactions.              |
+| `/src/hooks`                 | Custom React hooks used throughout the application.                      |
+| `/src/layouts`               | Layout components that define the structure of different pages.          |
+| `/src/lib`                   | Library files including helpers, utilities, and language configurations. |
+| `/src/lib/lang`              | Language files for dynamic text and localization.                        |
+| `/src/lib/typings`           | TypeScript interfaces and types, prefixed with 'I' (e.g., `IHome`).      |
+| `/src/pages`                 | Page components representing different views in the application.         |
+| `/src/pages/mainpages`       | Main pages of the application, such as the home page.                    |
+| `/src/schema`                | Schema definitions for data validation using libraries like **Zod**.     |
+| `/src/shared/endpoints`      | API endpoint configurations and constants.                               |
+| `/src/zustand/stores`        | Zustand store files for state management.                                |
+| `/public`                    | Static files served directly, such as HTML and favicon.                  |
+| `/public/pdfjs-3.7.107-dist` | PDF.js library files for handling PDF rendering and manipulation.        |
+| `README.md`                  | Project documentation and setup instructions.                            |
+
+---
+
+## Section 4: [Deployment Procedures](#section-4-deployment-procedures)
+
+### 4.1 Pre-deployment Checklist
+
+- Confirm all tests pass by running `yarn test`.
+
+### 4.2 Deployment Steps
+
+- Merge pull request branches into the **staging**, **beta**, or **production** environments.
+- Run `yarn build` for code quality checks and to generate production files.
+- In the command line, use the following tags for each environment:
+  - `git tag v1.0.0-alpha` for staging
+  - `git tag v1.0.0-beta` for beta
+  - `git tag v1.0.0` for production
+
+### Examples Based on Deployment
+
+- **New Major Release**: From v1.0.0 to v2.0.0 – introducing a substantial feature overhaul or system redesign.
+- **Feature Update**: From v1.0.0 to v1.1.0 – adding a new component or significant feature enhancement.
+- **Bug Fix**: From v1.0.0 to v1.0.1 – fixing a small bug or tweaking an existing feature without adding new functionality.
+
+- Deploy by running `git push --tags` in the command line.

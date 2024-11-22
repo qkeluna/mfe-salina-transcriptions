@@ -13,7 +13,15 @@ type AddSegmentPayloadType = {
 
 const { POST, DELETE } = useAxios();
 
+/**
+ * Manages timestamp updates and segment operations for transcription.
+ */
 export const useUpdateTimestamp = () => {
+  /**
+   * Updates the transcription timestamp with the provided payload.
+   * @param {IUpdateTimestamp} [payload] - The timestamp update data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const updateTranscribeTimestamp = async (payload?: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 
@@ -31,6 +39,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Updates a segment with the provided payload.
+   * @param {IUpdateSegment} payload - The segment update data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const updateSegment = async (payload: IUpdateSegment) => {
     const transformedPayload = transformPayload(payload);
 
@@ -48,6 +61,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Adds a new transcription timestamp with the provided payload.
+   * @param {IUpdateTimestamp} [payload] - The timestamp addition data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const addTranscribeTimestamp = async (payload?: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 
@@ -65,6 +83,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Adds a new segment with the provided payload.
+   * @param {AddSegmentPayloadType} payload - The segment addition data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const addSegment = async (payload: AddSegmentPayloadType) => {
     const transformedPayload = transformPayload(payload);
 
@@ -82,6 +105,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Updates the translation timestamp with the provided payload.
+   * @param {IUpdateTimestamp} [payload] - The translation timestamp update data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const updateTranslateTimestamp = async (payload?: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 
@@ -99,6 +127,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a transcription item with the provided payload.
+   * @param {IUpdateTimestamp} payload - The timestamp deletion data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const deleteTranscribeItem = async (payload: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 
@@ -111,6 +144,11 @@ export const useUpdateTimestamp = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a segment with the provided payload.
+   * @param {IUpdateTimestamp} payload - The segment deletion data.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const deteleteSegement = async (payload: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 

@@ -3,7 +3,6 @@ import { supportedFormats } from '../constants';
 
 const audioFile = ['audio'];
 const videoFile = ['video'];
-// const textFile = ['file'];
 const youtubeFile = ['youtube'];
 const facebookFile = ['facebook'];
 const tuneinFile = ['tunein'];
@@ -16,7 +15,6 @@ const twitchFile = ['twitch'];
 export const videoFiles = [
   'audio',
   'video',
-  // ...textFile,
   ...facebookFile,
   ...youtubeFile,
   ...tuneinFile,
@@ -63,9 +61,6 @@ export const getFileTypeIcons = (fileName: string) => {
 export const getFileTypeIconForAttachment = (type: string) => {
   if (!videoFiles.includes(type))
     return <Icon.File className="w-full text-[#3090FB]" />;
-
-  // if (textFile.includes(type))
-  //   return <FilesCartoon className="w-full aspect-auto" />;
 
   if (youtubeFile.includes(type)) return <Icon.YouTube className="w-full" />;
 

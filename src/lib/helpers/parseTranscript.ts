@@ -16,6 +16,12 @@ import {
   timestampToSeconds,
 } from './stringHelpers';
 
+/**
+ * Parse transcription segments into structured transcript segments.
+ * @param {ISegments[]} transcriptionSegments - The segments of the transcription to parse.
+ * @param {number} [interval=30] - The time interval in seconds for grouping segments.
+ * @returns {any[]} The structured transcript segments.
+ */
 export const parseTranscript = (
   transcriptionSegments: ISegments[],
   interval?: number,
@@ -31,8 +37,6 @@ export const parseTranscript = (
   let idx = -1;
   const INTERVAL = interval || 30; // seconds
 
-  // let prevHasSpace = false;
-
   if (transcriptionSegments.length === 0) return [];
 
   transcriptionSegments.forEach((timestamp, key) => {
@@ -44,9 +48,6 @@ export const parseTranscript = (
       limit = startingTime + INTERVAL;
       idx = key;
       first = false;
-      if (timestamp.timestamp_text.slice(-1) === ' ') {
-        // prevHasSpace = true;
-      }
       return; // continue to next iteration
     }
 
@@ -106,8 +107,6 @@ export const parseTranscript = (
       combinedTexts = combinedTexts.replace('  ', ' ');
       previousTimestampEnd = timestampToSeconds(timestamp.timestamp_end);
       combinedArray.push(timestamp);
-
-      // continue to next iteration
     } else {
       // Append
       combinedTexts = combinedTexts.replace('  ', ' ');
@@ -154,6 +153,13 @@ export const parseTranscript = (
   return transcriptSegments;
 };
 
+/**
+ * Parse initial transcript segments into bundled segments.
+ * @param {ISegments[]} initialTranscript - The initial segments of the transcript to bundle.
+ * @param {number} [limit=30] - The time limit in seconds for bundling segments.
+ * @param {number} [index] - The index of the transcription segment.
+ * @returns {IProgressiveTranscription[]} The bundled segments.
+ */
 export const parseInitialTranscript = (
   initialTranscript: ISegments[],
   limit: number = 30,
@@ -196,6 +202,12 @@ export const parseInitialTranscript = (
   return bundledSegments;
 };
 
+/**
+ * Parse translated segments into combined segments based on initial values.
+ * @param {IProgressiveTranslation[]} translatedSegments - The segments of the translated transcription.
+ * @param {any[]} [combinedSegmentsInitialValue=[]] - The initial combined segments to start with.
+ * @returns {any[]} The combined segments.
+ */
 export const parseTranslation = (
   translatedSegments: IProgressiveTranslation[],
   combinedSegmentsInitialValue: any[] = [],
@@ -204,7 +216,6 @@ export const parseTranslation = (
 
   if (initialValue.length === 0) return [];
 
-  // console.log('initialValue', initialValue);
   function removeDuplicates(segments: Omit<ISegments, 'words'>[]) {
     return segments.filter(
       (segment, idx, self) =>

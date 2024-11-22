@@ -10,9 +10,13 @@ interface Socket {
   dlp: string | null;
 }
 
+/**
+ * Manages WebSocket connections and handle download progress updates.
+ *
+ * @returns {Object} An object containing the WebSocket state and methods.
+ */
 const useWebSocketHook = () => {
   const { setUploadedDlpPercentage, setCurrentStateInWords } = useUploadStore();
-  // const { processLink } = useUploadFile();
 
   const [id, setId] = useState<any>('');
   const [recon, setRecon] = useState(false);
@@ -43,14 +47,6 @@ const useWebSocketHook = () => {
             'Capturing inspiration from the digital airwaves. 📥',
         );
       }
-
-      // if (
-      //   jsonMessage.stage === 'download_finished' ||
-      //   jsonMessage.stage === 'done'
-      // ) {
-      //   console.log('finisted outside call bacl');
-      //   processLink();
-      // }
     },
     onOpen: () => {
       // set is ongoing true to start the spinning in UI

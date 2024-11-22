@@ -10,7 +10,6 @@ export interface CreateChatRoomPayload {
   extension?: string;
   file_size?: number;
   platform?: 'unified';
-
   file?: {
     type?: string;
     transcription_name?: string;
@@ -21,6 +20,12 @@ export interface CreateChatRoomPayload {
   to_be_summarized?: boolean;
 }
 
+/**
+ * Creates a video chat by sending a transformed payload to the server.
+ *
+ * @param {CreateChatRoomPayload} payload - The payload containing chat room details.
+ * @returns {Promise<Object>} The response data from the server.
+ */
 const useCreateVideoChatService = () => {
   const useCreateVideoChat = async (payload: CreateChatRoomPayload) => {
     const transformedPayload = transformPayload(payload);

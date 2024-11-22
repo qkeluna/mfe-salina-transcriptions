@@ -3,6 +3,15 @@ import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
 import { useEffect, useState } from 'react';
 
+/**
+ * Determines the status of the current chapter based on provided timestamps and chapter data.
+ *
+ * @param {string} timestampStart - The start timestamp of the current chapter.
+ * @param {string} timestampEnd - The end timestamp of the current chapter.
+ * @param {ChapterItemType[]} chapters - An array of chapter items.
+ * @param {ChapterItemType | null} activeChapter - The currently active chapter item.
+ * @returns {{ isInCurrentChapter: boolean, currentChapterIndex: number | null }} - The current chapter status and index.
+ */
 export const useChapterStatus = (
   timestampStart: string,
   timestampEnd: string,
@@ -15,7 +24,6 @@ export const useChapterStatus = (
   );
 
   useEffect(() => {
-    // Checks if the given chapter item is the active chapter
     const checkIfInCurrentChapter = (): boolean => {
       if (!activeChapter) return false;
 
@@ -30,7 +38,6 @@ export const useChapterStatus = (
       return start >= activeChapterStart && end <= activeChapterEnd;
     };
 
-    // Returns the chapter index of a given chapter timestamp
     const findChapterIndex = (): number | null => {
       const captionStartTimestamp = timestampToSeconds(timestampStart);
 

@@ -31,7 +31,16 @@ interface IUpdateTranslationPayload {
   sieve_translated_timestamp?: any[];
 }
 
+/**
+ * Synchronizes transcript operations including fetching and updating transcripts and translations.
+ */
 const syncTranscript = () => {
+  /**
+   * Fetches the transcript data based on the provided schema.
+   *
+   * @param {ISyncTranscriptionRequestSchema} payload - The request payload for fetching the transcript.
+   * @returns {Promise<Object>} The transcript data along with pagination information.
+   */
   const getTranscript = async (payload: ISyncTranscriptionRequestSchema) => {
     const transformedPayload = transformPayload(payload);
 
@@ -48,6 +57,12 @@ const syncTranscript = () => {
     };
   };
 
+  /**
+   * Updates the transcript with the provided payload.
+   *
+   * @param {IUpdateTranscriptPayload} payload - The request payload for updating the transcript.
+   * @returns {Promise<Object>} The response from the update operation.
+   */
   const updateTranscript = async (payload: IUpdateTranscriptPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -61,6 +76,12 @@ const syncTranscript = () => {
     return response;
   };
 
+  /**
+   * Updates the translation with the provided payload.
+   *
+   * @param {IUpdateTranslationPayload} payload - The request payload for updating the translation.
+   * @returns {Promise<Object>} The response from the update operation.
+   */
   const updateTranslation = async (payload: IUpdateTranslationPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -74,6 +95,12 @@ const syncTranscript = () => {
     return response;
   };
 
+  /**
+   * Updates a specific sentence based on the provided request.
+   *
+   * @param {IUpdateSentenceRequest} payload - The request payload for updating the sentence.
+   * @returns {Promise<Object>} The updated sentence data.
+   */
   const updateSentence = async (payload: IUpdateSentenceRequest) => {
     const transformedPayload = transformPayload(payload);
     const response = await POST<IUpdateSentenceResponse>({

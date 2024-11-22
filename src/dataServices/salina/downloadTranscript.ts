@@ -5,6 +5,14 @@ import { SALINA } from '@/shared/endpoints/endpoints';
 
 const { POST } = useAxios();
 
+/**
+ * Provides a service to download transcripts.
+ *
+ * Downloads a transcript based on the provided export request payload.
+ *
+ * @param {ITranscribeExportRequest} payload - The request payload containing details for the transcript export.
+ * @returns {Promise<Object>} The response data from the transcript download request.
+ */
 export const useDownloadTranscriptService = () => {
   const downloadTranscript = async (payload: ITranscribeExportRequest) => {
     const transformedPayload = transformPayload(payload);

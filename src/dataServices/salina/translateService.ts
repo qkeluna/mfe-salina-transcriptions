@@ -37,7 +37,15 @@ type ApplyAllSuggestedChangePayload = {
   target_translation_iso_code: string;
 };
 
+/**
+ * Provides translation services for managing translated segments.
+ */
 export const useTranslateService = () => {
+  /**
+   * Adds a translated segment.
+   * @param {AddTranslatedSegmentPayload} payload - The payload containing segment details.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const addTranslatedSegment = async (payload: AddTranslatedSegmentPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -55,6 +63,11 @@ export const useTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Updates a translated segment.
+   * @param {IUpdateSegment} payload - The payload containing updated segment details.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const updateTranslatedSegment = async (payload: IUpdateSegment) => {
     const transformedPayload = transformPayload(payload);
 
@@ -72,6 +85,11 @@ export const useTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Updates a translated sentence.
+   * @param {UpdateSentencePayload} payload - The payload containing sentence details.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const updateTranslatedSetence = async (payload: UpdateSentencePayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -89,6 +107,11 @@ export const useTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Applies all suggested changes to the translation.
+   * @param {ApplyAllSuggestedChangePayload} payload - The payload containing change details.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const applyAllSuggestedChange = async (
     payload: ApplyAllSuggestedChangePayload,
   ) => {
@@ -108,6 +131,11 @@ export const useTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a translated segment.
+   * @param {DeleteTranslatedSegmentPayload} payload - The payload containing segment ID.
+   * @returns {Promise<any>} The response data from the API.
+   */
   const deleteTranslatedSegment = async (
     payload: DeleteTranslatedSegmentPayload,
   ) => {

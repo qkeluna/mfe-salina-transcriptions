@@ -1,17 +1,19 @@
 import { format as dateFormat } from 'date-fns';
 
+/**
+ * Convert a duration in seconds to a formatted timestamp string.
+ * Calculate hours, minutes, and seconds from the given duration,
+ * then format it according to the specified format or default to 'HH:mm:ss.SSS'.
+ *
+ * @param {number} duration - The duration in seconds to convert.
+ * @param {string} [format] - Optional format string for the output timestamp.
+ * @returns {string} The formatted timestamp string.
+ */
 export const durationToTimestamp = (duration: number, format?: string) => {
-  // const date = toDate(new Date(0, 0, 0, 0, 0, 0, duration * 1000));
-  // console.log('time', duration, format);
-
-  // const seconds = 93083;
-
-  // Calculate hours, minutes, and remaining seconds
   const hours = Math.floor(duration / 3600);
   const minutes = Math.floor((duration % 3600) / 60);
   const remainingSeconds = duration % 60;
 
-  // Format the result to the desired time format
   const formattedTime = dateFormat(
     new Date().setHours(
       hours,
@@ -26,15 +28,5 @@ export const durationToTimestamp = (duration: number, format?: string) => {
 
   const newFormattedTime = convertedHrs + formattedTime.substring(2);
 
-  // console.log(
-  //   'format',
-  //   Math.floor(remainingSeconds),
-  //   (remainingSeconds % 1) * 1000
-  // );
-  // console.log('format', formattedTime);
-  // console.log('format', newFormattedTime);
-
   return format ? newFormattedTime : newFormattedTime;
-
-  // return format ? dateFormat(date, format) : dateFormat(date, 'HH:mm:ss');
 };

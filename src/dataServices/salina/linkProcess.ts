@@ -4,6 +4,13 @@ import { SALINA } from '@/shared/endpoints/endpoints';
 
 const { POST } = useAxios();
 
+/**
+ * Handles the link processing service.
+ * Transforms the payload and sends it to the server for processing.
+ *
+ * @param {any} payload - The data to be processed.
+ * @returns {Promise<any>} The response data from the server.
+ */
 const useLinkProcessService = () => {
   const useLinkProcess = async (payload: any) => {
     const transformedPayload = transformPayload(payload);

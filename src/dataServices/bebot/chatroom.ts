@@ -19,7 +19,18 @@ import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
+/**
+ * Creates a service for managing chatroom operations.
+ *
+ * @returns {Object} An object containing methods for chatroom management.
+ */
 export const bebotChatroomService = () => {
+  /**
+   * Fetches chatroom data from the server.
+   *
+   * @param {IChatRoomRequestPayload} [payload] - The request payload for fetching chatroom data.
+   * @returns {Promise<IChatRoomResponsePayload>} The chatroom response data.
+   */
   const getChatRoomDao = async (payload?: IChatRoomRequestPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -32,6 +43,15 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves chatroom data with query support.
+   *
+   * @param {Object} options - Options for fetching chatroom data.
+   * @param {IChatRoomRequestPayload} options.payload - The request payload.
+   * @param {boolean} options.enabled - Flag to enable the query.
+   * @param {number} [options.retry=3] - Number of retry attempts.
+   * @returns {Object} The query result from useQuery.
+   */
   const getChatRoom = ({
     payload,
     enabled,
@@ -48,11 +68,16 @@ export const bebotChatroomService = () => {
     );
   };
 
-  // payload: IChatRoomRequestPayload,
-  // enabled: boolean,
-  // queryKeyName: string = 'infinite_chatrooms',
-  // staleTime: number = Infinity,
-
+  /**
+   * Retrieves chatrooms with pagination support.
+   *
+   * @param {Object} options - Options for fetching chatrooms.
+   * @param {IChatRoomRequestPayload} options.payload - The request payload.
+   * @param {boolean} [options.enabled] - Flag to enable the query.
+   * @param {string} [options.queryKeyName='infinite_chatrooms'] - The query key name.
+   * @param {number} [options.staleTime=Infinity] - The stale time for the query.
+   * @returns {Object} The query result from useInfiniteQuery.
+   */
   const getInfiniteChatrooms = ({
     payload,
     enabled,
@@ -89,6 +114,12 @@ export const bebotChatroomService = () => {
     );
   };
 
+  /**
+   * Creates a new chatroom.
+   *
+   * @param {ICreateChatRoomRequestPayload} payload - The request payload for creating a chatroom.
+   * @returns {Promise<ICreateChatRoomResponsePayload>} The response data for the created chatroom.
+   */
   const createChatRoom = async (payload: ICreateChatRoomRequestPayload) => {
     const formData = new FormData();
     const transformedPayload = transformPayload(payload);
@@ -105,6 +136,12 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Updates an existing chatroom.
+   *
+   * @param {IUpdateChatRoomRequestPayload} payload - The request payload for updating a chatroom.
+   * @returns {Promise<IUpdateChatRoomResponsePayload>} The response data for the updated chatroom.
+   */
   const updateChatRoom = async (payload: IUpdateChatRoomRequestPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -117,6 +154,12 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a chatroom.
+   *
+   * @param {IDeleteChatRoomRequestPayload} payload - The request payload for deleting a chatroom.
+   * @returns {Promise<IDeleteChatRoomResponsePayload>} The response data for the deleted chatroom.
+   */
   const deleteChatRoom = async (payload: IDeleteChatRoomRequestPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -129,6 +172,12 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Auto-generates a chatroom name.
+   *
+   * @param {IChatroomAutoGenerateRequestPayload} payload - The request payload for auto-generating a chatroom name.
+   * @returns {Promise<IChatRoomAutoGenerateResponsePayload>} The response data for the auto-generated chatroom name.
+   */
   const autoGenerateChatroomName = async (
     payload: IChatroomAutoGenerateRequestPayload,
   ) => {
@@ -143,6 +192,12 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Adds notes to a chatroom.
+   *
+   * @param {IAddNotesToChatRequestPayload} payload - The request payload for adding notes to a chatroom.
+   * @returns {Promise<IAddNotesToChatResponsePayload>} The response data for the added notes.
+   */
   const addNotesToChatroom = async (payload: IAddNotesToChatRequestPayload) => {
     const transformedPayload = transformPayload(payload);
 

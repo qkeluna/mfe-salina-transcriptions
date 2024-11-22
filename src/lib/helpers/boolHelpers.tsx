@@ -1,5 +1,12 @@
 import { toSeconds } from './stringHelpers';
 
+/**
+ * Check if the current time is between the start and end times.
+ * @param {string | undefined | null} start - The start time as a string.
+ * @param {string | undefined | null} end - The end time as a string.
+ * @param {number | undefined} curr - The current time as a number.
+ * @returns {boolean} True if current time is between start and end, otherwise false.
+ */
 export const isInBetweenCurrent = (
   start: string | undefined | null,
   end: string | undefined | null,
@@ -15,8 +22,14 @@ export const isInBetweenCurrent = (
   return false;
 };
 
+/**
+ * Determine if the current time is before or equal to the end time.
+ * @param {Object} params - The parameters object.
+ * @param {string} params.end - The end time as a string.
+ * @param {number} params.curr - The current time as a number.
+ * @returns {boolean} True if current time is before or equal to end time, otherwise false.
+ */
 export const isInPrevTime = ({
-  // start,
   end,
   curr,
 }: {
@@ -24,7 +37,6 @@ export const isInPrevTime = ({
   end: string;
   curr: number;
 }) => {
-  // const timeStart = +toSeconds(start || '');
   const timeEnd = +toSeconds(end || '');
 
   if (!curr) return false;
@@ -34,6 +46,12 @@ export const isInPrevTime = ({
   return false;
 };
 
+/**
+ * Check if the title contains any of the specified keywords.
+ * @param {string} title - The title to check.
+ * @param {...string[]} keywordGroups - Groups of keywords to search for.
+ * @returns {boolean} True if any keyword is found in the title, otherwise false.
+ */
 export const containsKeywords = (
   title: string,
   ...keywordGroups: string[][]

@@ -1,6 +1,14 @@
 import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '../lang/toastLang';
 
+/**
+ * Fallback function to copy HTML content to the clipboard.
+ * Creates a temporary textarea element, selects its content,
+ * and executes the copy command.
+ *
+ * @param {string} documentHtml - The HTML content to copy.
+ * @param {string} [desc] - Optional description for the toast notification.
+ */
 const handleFallbackCopy = (documentHtml: string, desc?: string) => {
   const dummyElement = document.createElement('textarea');
   dummyElement.innerHTML = documentHtml;
@@ -15,6 +23,14 @@ const handleFallbackCopy = (documentHtml: string, desc?: string) => {
   });
 };
 
+/**
+ * Copies a text string to the clipboard and shows a toast notification.
+ * Uses the Clipboard API if available; otherwise, falls back to a
+ * temporary textarea method.
+ *
+ * @param {string} textString - The text string to copy.
+ * @param {string} [desc] - Optional description for the toast notification.
+ */
 export const copyText = (textString: string, desc?: string) => {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(textString);

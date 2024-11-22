@@ -41,7 +41,15 @@ type ReprocessSuggestedCorrectionPayload = {
   idiom_idx: number;
 };
 
+/**
+ * Provides idiom-related services for fetching and processing sentences.
+ */
 export const useIdiomServices = () => {
+  /**
+   * Fetches sentences based on the provided payload.
+   * @param {SentencesPayloadType} payload - The payload containing parameters for fetching sentences.
+   * @returns {Promise<ITranscribedIdiomsResponse>} The response data containing transcribed idioms.
+   */
   const getSentence = async (payload: SentencesPayloadType) => {
     const parseToken = transformPayload(payload);
 
@@ -55,6 +63,15 @@ export const useIdiomServices = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves a query for fetching sentences with React Query.
+   * @param {Object} options - The options for the query.
+   * @param {SentencesPayloadType} options.payload - The payload for fetching sentences.
+   * @param {boolean} [options.enabled] - Determines if the query should be enabled.
+   * @param {number|false} [options.refetchInterval] - The interval for refetching the query.
+   * @param {any[]} [options.queryKey] - The query key for React Query.
+   * @returns {QueryResult<any, Error>} The query result for fetching sentences.
+   */
   const getSentenceQuery = ({
     payload,
     enabled,
@@ -76,6 +93,15 @@ export const useIdiomServices = () => {
     });
   };
 
+  /**
+   * Retrieves query data for fetching sentences with React Query.
+   * @param {Object} options - The options for the query.
+   * @param {SentencesPayloadType} options.payload - The payload for fetching sentences.
+   * @param {boolean} [options.enabled] - Determines if the query should be enabled.
+   * @param {number|false} [options.refetchInterval] - The interval for refetching the query.
+   * @param {any[]} [options.queryKey] - The query key for React Query.
+   * @returns {Object} The response data, loading state, refetch function, and error.
+   */
   const getSentenceQueryData = ({
     payload,
     enabled,
@@ -104,6 +130,11 @@ export const useIdiomServices = () => {
     };
   };
 
+  /**
+   * Analyzes the transcript based on the provided payload.
+   * @param {TranscriptAnylyzerPayloadType} payload - The payload containing parameters for transcript analysis.
+   * @returns {Promise<ICommonServerResponseSchema>} The response data from the transcript analysis.
+   */
   const transcriptAnalyzer = async (payload: TranscriptAnylyzerPayloadType) => {
     const parsedToken = transformPayload(payload);
 
@@ -117,6 +148,11 @@ export const useIdiomServices = () => {
     return response.data;
   };
 
+  /**
+   * Reprocesses suggested corrections based on the provided payload.
+   * @param {ReprocessSuggestedCorrectionPayload} payload - The payload containing parameters for reprocessing.
+   * @returns {Promise<ICommonServerResponseSchema>} The response data from the reprocessing.
+   */
   const reprocessSuggestedCorrection = async (
     payload: ReprocessSuggestedCorrectionPayload,
   ) => {
@@ -132,6 +168,11 @@ export const useIdiomServices = () => {
     return response.data;
   };
 
+  /**
+   * Generates a sentence based on the provided payload.
+   * @param {GetSentenceProps} payload - The payload containing parameters for sentence generation.
+   * @returns {Promise<ICommonServerResponseSchema>} The response data from the sentence generation.
+   */
   const generateSentence = async (payload: GetSentenceProps) => {
     const parsedToken = transformPayload(payload);
 
@@ -145,6 +186,11 @@ export const useIdiomServices = () => {
     return response.data;
   };
 
+  /**
+   * Fetches the translated sentence based on the provided payload.
+   * @param {TranslatedSentencePayloadType} payload - The payload containing parameters for fetching the translated sentence.
+   * @returns {Promise<ITranscribedIdiomsResponse>} The response data containing the translated sentence.
+   */
   const getTranslatedSentence = async (
     payload: TranslatedSentencePayloadType,
   ) => {

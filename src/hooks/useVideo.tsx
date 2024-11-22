@@ -12,6 +12,11 @@ type GetVideoDetailsProps = {
   isChunking?: boolean;
 };
 
+/**
+ * Manages video details and transcription retrieval.
+ *
+ * @returns {Object} Functions to get transcript and video details, and loading state.
+ */
 export const useVideo = () => {
   const { userVideoInfo } = userVideoInfoService();
   const { getFileLinks } = getFileLinksService();
@@ -24,7 +29,6 @@ export const useVideo = () => {
     setVideoLink,
     setVideoDetails,
     setCloseCaptionDetails,
-    // setWordTranscriptDetails,
     currentTimestamp,
   } = transcribeStore([
     'setTranscriptDetails',
@@ -32,10 +36,17 @@ export const useVideo = () => {
     'setVideoLink',
     'setVideoDetails',
     'setCloseCaptionDetails',
-    // setWordTranscriptDetails,
     'currentTimestamp',
   ]);
 
+  /**
+   * Constructs the payload for fetching video details.
+   *
+   * @param {Object} params - Parameters for the payload.
+   * @param {boolean} params.isChunking - Indicates if chunking is used.
+   * @param {string} params.processId - The process ID for the video.
+   * @returns {Object} The payload for the video details request.
+   */
   const getVideoDetailsPayload = ({
     isChunking,
     processId,
@@ -55,6 +66,11 @@ export const useVideo = () => {
     };
   };
 
+  /**
+   * Retrieves the transcript for the video.
+   *
+   * @param {number} [length] - The length of the transcript to retrieve.
+   */
   const getTranscript = async (length?: number) => {
     const payload = {
       _id: id!,
@@ -66,8 +82,6 @@ export const useVideo = () => {
       const { data } = response;
 
       const transcription: ITranscribeSchema = data[0];
-      // setWordTranscriptDetails(transcription?.transcribe_word_timestamps);
-
       if (!length) {
         // @ts-ignore
         setCloseCaptionDetails(transcription?.transcribe_timestamps!);
@@ -78,19 +92,19 @@ export const useVideo = () => {
       }
     } catch (error) {
       console.error(error);
-      // redirectToHome();
     }
   };
 
+  /**
+   * Fetches video details based on the provided parameters.
+   *
+   * @param {Object} [props] - Optional parameters for fetching video details.
+   * @param {boolean} [props.isChunking] - Indicates if chunking is used.
+   * @param {string} [props.processId] - The process ID for the video.
+   */
   const getVideoDetails = async (props?: GetVideoDetailsProps) => {
     const isChunking = props?.isChunking;
     const processId = props?.processId;
-
-    // const payload = {
-    //   _id: id!,s
-    //   current_timestamp: currentTimestamp, // 00:00:00.000
-    //   timestamp_min_range: 2,
-    // };
 
     const payload = getVideoDetailsPayload({ isChunking, processId });
 
@@ -134,7 +148,6 @@ export const useVideo = () => {
       }
 
       console.error(error);
-      // redirectToHome();
     }
   };
 

@@ -6,7 +6,6 @@ import { generateInstructbotPayload } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { BEBOT } from '@/shared/endpoints/endpoints';
-// import { socket } from '@/socket';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
@@ -19,6 +18,14 @@ interface Payloads {
   chatHistoryRefetch: any;
 }
 
+/**
+ * Handles AI query processing and manage the associated state.
+ *
+ * This hook sets up the necessary state and functions to handle
+ * sending a query to the AI model and processing the response.
+ *
+ * @returns {Object} An object containing the handleQuery function.
+ */
 export const useHandleMakeWithAIQuery = () => {
   const {
     selectedAgent,
@@ -45,12 +52,20 @@ export const useHandleMakeWithAIQuery = () => {
     selectedOption,
     fileAttachment,
   });
+
+  /**
+   * Executes the AI query with the provided parameters.
+   *
+   * @param {Object} params - The parameters for the query.
+   * @param {string|null} params.fileId - The ID of the file to be processed.
+   * @param {string|null} params.transcribedId - The ID of the transcribed content.
+   * @param {Function} params.chatHistoryRefetch - Function to refetch chat history.
+   */
   const handleQuery = ({
     fileId,
     transcribedId,
     chatHistoryRefetch,
   }: Payloads) => {
-    // Function to handle querying AI
     setBotResponse({ isTyping: true, isFetching: true });
     socket.emit('join_room', chatRoomId);
     setMessages(''); // Clear messages
@@ -97,13 +112,11 @@ export const useHandleMakeWithAIQuery = () => {
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      // Handle error case
       window.location.reload();
       setBotResponse({ isTyping: false, isFetching: false });
       setIsGenerateClicked(false);
     };
     xhr.ontimeout = () => {
-      // Handle timeout case
       setBotResponse({ isTyping: false, isFetching: false });
       setIsGenerateClicked(false);
     };
@@ -115,8 +128,6 @@ export const useHandleMakeWithAIQuery = () => {
           access_token: token.access_token,
           refresh_token: token.refresh_token,
         });
-
-        // xhr.setRequestHeader('Authorization', `Bearer ${token.access_token}`);
 
         handleQuery({ fileId, transcribedId, chatHistoryRefetch });
 
@@ -159,14 +170,6 @@ export const useHandleMakeWithAIQuery = () => {
         await chatHistoryRefetch();
         setBotResponse({ isTyping: false });
         setIsGenerateClicked(false);
-
-        // const agentKey = `salina_default_${selectedAgent?.agent_name}`;
-        // if (chat) {
-        //   setAgentMessages((prevMessages) => ({
-        //     ...prevMessages,
-        //     [agentKey]: chat.content,
-        //   }));
-        // }
       } else {
         const splitText = xhr.responseText.split('}{');
         const cleanText = splitText.map((item) =>
@@ -184,7 +187,6 @@ export const useHandleMakeWithAIQuery = () => {
         const joinText = finalText.replace(/\\u([\dA-Fa-f]{4})/g, (_, p1) => {
           return String.fromCharCode(parseInt(p1, 16));
         });
-        // console.log(JSON.stringify(joinText, null, 2));
         setBotResponse({
           botJoinedTextResponse: joinText,
           isFetching: false,

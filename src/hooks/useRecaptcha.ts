@@ -16,6 +16,13 @@ declare global {
   }
 }
 
+/**
+ * Loads the reCAPTCHA script and manage its state.
+ *
+ * This hook initializes the reCAPTCHA script and provides a method to execute the captcha verification.
+ *
+ * @returns {Object} An object containing the loading state, verification state, and a function to execute the captcha.
+ */
 export const useReCAPTCHA = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
@@ -50,11 +57,16 @@ export const useReCAPTCHA = () => {
     };
   }, []);
 
+  /**
+   * Executes the reCAPTCHA verification.
+   *
+   * @param {string} action - The action to be verified by reCAPTCHA.
+   * @returns {Promise<number | undefined>} The verification result or undefined if not loaded.
+   */
   const executeCaptcha = async (
     action: string,
   ): Promise<number | undefined> => {
     if (!isLoaded) {
-      // console.error('reCAPTCHA has not loaded yet.');
       return undefined;
     }
 

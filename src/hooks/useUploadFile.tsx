@@ -12,7 +12,6 @@ import {
 import { TRANSCRIPT_YT } from '@/lib/constants';
 import {
   extractServerErrorMessage,
-  // getHostNamev2,
   getHostname,
   getVideoId,
   redirectToHome,
@@ -32,7 +31,6 @@ import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-// import { useEffect } from 'react';
 import { useAudioStreamService } from '@/dataServices/salina/audioStream';
 import useCreateVideoChatService, {
   CreateChatRoomPayload,
@@ -56,6 +54,9 @@ export type CreateFileIdAndRoomIdProps = {
   to_be_summarized?: boolean;
 };
 
+/**
+ * Manages the upload process for video files and handles related operations.
+ */
 const useUploadFile = () => {
   const queryClient = useQueryClient();
   const location = useLocation();
@@ -72,8 +73,6 @@ const useUploadFile = () => {
 
   const [, setSearcParams] = useSearchParams();
   const { mutateAsync: mutateAsyncProcessVid } = useMutation(useLinkProcess);
-
-  // const processIdFromPrams = searchParams.get('processId');
 
   const {
     setUploadedTranscribePercentage,
@@ -124,6 +123,13 @@ const useUploadFile = () => {
   const { mutateAsync: getFileProgressStatus } =
     useMutation(getFileProgressDao);
 
+  /**
+   * Fetches the audio link for a given process ID and updates the state accordingly.
+   * @param {Object} params - The parameters for fetching the audio link.
+   * @param {string} params.processId - The ID of the process.
+   * @param {boolean} [params.hasPIP] - Indicates if PIP should be shown.
+   * @param {boolean} [params.forVideo] - Indicates if the audio link is for a video.
+   */
   const getAudioLink = async ({
     processId,
     hasPIP,
@@ -152,6 +158,13 @@ const useUploadFile = () => {
     }
   };
 
+  /**
+   * Retrieves the video link for a given process ID and updates the state with the video and audio data.
+   * @param {Object} params - The parameters for fetching the video link.
+   * @param {string} params.processId - The ID of the process.
+   * @param {boolean} [params.hasPIP] - Indicates if PIP should be shown.
+   * @param {string} [params.file_name] - The name of the file.
+   */
   const getVideoLink = async ({
     processId,
     hasPIP,
@@ -209,6 +222,14 @@ const useUploadFile = () => {
     }
   };
 
+  /**
+   * Monitors the upload progress of a file and updates the state accordingly.
+   * @param {Object} params - The parameters for monitoring upload progress.
+   * @param {string} params.fileId - The ID of the file.
+   * @param {string} [params.roomId] - The ID of the room.
+   * @param {string} [params.processId] - The ID of the process.
+   * @param {string} [params.fileType] - The type of the file.
+   */
   const getUploadedProgess = async ({
     fileId,
     roomId,
@@ -272,13 +293,6 @@ const useUploadFile = () => {
         queryClient.invalidateQueries({ queryKey: ['chat_history'] });
         queryClient.invalidateQueries({ queryKey: ['chatrooms'] });
         setCurrentFileId(fileId);
-        // setSearcParams(
-        //   (prevParams) => {
-        //     prevParams.set('isProcessed', 'true');
-        //     return prevParams;
-        //   },
-        //   { replace: true },
-        // );
 
         chat.refetch();
         setIsFileAttaching(false);
@@ -297,6 +311,10 @@ const useUploadFile = () => {
     }
   };
 
+  /**
+   * Creates a file ID and room ID based on the provided parameters and initiates the upload progress monitoring.
+   * @param {CreateFileIdAndRoomIdProps} params - The parameters for creating file and room IDs.
+   */
   const createFileIdAndRoomId = async (params: CreateFileIdAndRoomIdProps) => {
     const {
       fileName,
@@ -345,6 +363,15 @@ const useUploadFile = () => {
     }
   };
 
+  /**
+   * Retrieves video information based on the provided process ID and updates the state accordingly.
+   * @param {Object} params - The parameters for fetching video information.
+   * @param {string} params.processId - The ID of the process.
+   * @param {string} [params.fileName] - The name of the file.
+   * @param {boolean} [params.stopProcess] - Indicates if the process should be stopped.
+   * @param {boolean} [params.hasVideoLink] - Indicates if a video link should be fetched.
+   * @param {boolean} [params.hasPIP] - Indicates if PIP should be shown.
+   */
   const videoInfo = async ({
     processId,
     fileName,
@@ -392,10 +419,6 @@ const useUploadFile = () => {
 
         return '';
       }
-
-      // if (isInVideoChat || isInChatroom || isInHomeCard) {
-      //   addProcess(data[0]);
-      // }
 
       setVideoProcessId(responseProcessId);
 
@@ -460,13 +483,13 @@ const useUploadFile = () => {
       }, 6000);
       return '';
     }
-
-    // return '';
   };
 
+  /**
+   * Uploads a video file and initiates the video information retrieval process.
+   * @param {File} file - The video file to upload.
+   */
   const uploadVideoFile = async (file: File) => {
-    // const splitText = files[0].title?.split('.');
-    // const fileType = splitText[splitText.length - 1];
     const payload = {
       data: {
         app_from: 'unified_app',
@@ -475,37 +498,21 @@ const useUploadFile = () => {
       file,
     };
 
-    // console.log({ payload });
-
     try {
       const response = await mutateAsync(payload);
       videoInfo({ processId: response.process_id });
-
-      // if (isInMyFiles) {
-      //   // * goto uploadedFiles tsx
-      //   navigate(`${pathname}`, {
-      //     state: { processId: response.process_id, type },
-      //     replace: true,
-      //   });
-
-      //   return;
-      // }
-
-      // * goto uploadedFiles tsx
-      // navigate(
-      //   `${pathname}?processId=${
-      //     response.process_id
-      //   }&type=${file.type?.split('/')[0]}&fileType=${fileType}`,
-      //   {
-      //     state: { processId: response.process_id, type },
-      //     replace: true,
-      //   },
-      // );
     } catch (error) {
       console.error(error);
     }
   };
 
+  /**
+   * Uploads a video link and adds it to the video processing queue.
+   * @param {Object} params - The parameters for uploading the video link.
+   * @param {string} params.link - The video link to upload.
+   * @param {string} [params.selectedModel] - The selected model for processing.
+   * @param {boolean} [params.proceedDlp] - Indicates if DLP should proceed.
+   */
   const uploadVideoLink = async ({
     link,
     selectedModel,
@@ -540,39 +547,9 @@ const useUploadFile = () => {
     }
   };
 
-  // linkUploadMutation(
-  //   {
-  //     transcription_name: getVideoId(link),
-  //     video_source: link,
-  //     app_from: 'unified_app',
-  //   },
-  //   {
-  //     onSuccess: (response: any) => {
-  //       addVid({
-  //         link,
-  //         model: selectedModel!,
-  //         _id: response.process_id,
-  //         name: getVideoId(link),
-  //       });
-
-  //       if (proceedDlp) {
-  //         setSocketUrl({
-  //           dlp: `${SALINA.WEBSOCKET.DL_PROGRESS}${response.process_id}`,
-  //         });
-  //       }
-  //     },
-  //     onError: (error: any) => {
-  //       const { message } = extractServerErrorMessage(error);
-
-  //       toast({
-  //         variant: 'destructive',
-  //         title: chatWithVideo.uploading.error.title,
-  //         description: message || chatWithVideo.uploading.error.description,
-  //       });
-  //     },
-  //   },
-  // );
-
+  /**
+   * Processes the video link for uploading.
+   */
   const processLink = async () => {
     try {
       const response = await mutateAsyncProcessVid({

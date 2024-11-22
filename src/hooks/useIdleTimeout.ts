@@ -1,5 +1,11 @@
 import { useEffect, useRef } from 'react';
 
+/**
+ * Sets up an idle timeout that triggers a callback function after a specified duration of inactivity.
+ *
+ * @param {number} idleTimeoutDuration - The duration in milliseconds before the timeout is triggered.
+ * @param {function} onTimeout - The callback function to execute when the timeout occurs.
+ */
 const useIdleTimeout = (
   idleTimeoutDuration: number,
   onTimeout: () => void,

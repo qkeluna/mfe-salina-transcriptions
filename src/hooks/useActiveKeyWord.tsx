@@ -6,6 +6,11 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments } from '@/zustand/stores/videoStore';
 import { useMemo } from 'react';
 
+/**
+ * Retrieves the active keyword and previous keyword based on the current video time.
+ *
+ * @returns {Object} An object containing the active word key, previous word key, and a function to get the active word segment.
+ */
 export const useActiveKeyWord = () => {
   const { wordTranscriptDetails } = transcribeStore(['wordTranscriptDetails']);
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -33,6 +38,14 @@ export const useActiveKeyWord = () => {
     return item;
   }, [videoCurrentTime]);
 
+  /**
+   * Gets the active word segment based on the provided time and word segments.
+   *
+   * @param {number} time - The current time to check against the segments.
+   * @param {IWordSegments[]} wordSegments - The array of word segments to search through.
+   * @param {boolean} isPrev - Flag indicating whether to return the previous segment if no active segment is found.
+   * @returns {IWordSegments | null} The active word segment or null if not found.
+   */
   const getActiveWordSegment = ({
     time,
     wordSegments,

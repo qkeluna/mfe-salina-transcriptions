@@ -16,9 +16,18 @@ import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
+/**
+ * Manages user agent operations including fetching, creating, updating, and deleting agents.
+ */
 export const userAgentService = () => {
   const { setIsError } = useChatBotBuilderStore();
   const [shouldRefetch, setShouldRefetch] = useState(true);
+
+  /**
+   * Fetches all agents from the API.
+   * @param {IAgentHompageRequestPayload} [payload] - The request payload for fetching agents.
+   * @returns {Promise<IAgentHomepageResponsePayload>} The response data containing agents information.
+   */
   const getAgentsDao = async (payload?: IAgentHompageRequestPayload) => {
     const transformedPayload =
       transformPayload<IAgentHompageRequestPayload>(payload);
@@ -32,6 +41,14 @@ export const userAgentService = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves a single agent using a query.
+   * @param {Object} params - The parameters for fetching a single agent.
+   * @param {IAgentHompageRequestPayload} params.payload - The request payload for fetching the agent.
+   * @param {string} [params.queryKey='single_agent'] - The query key for the request.
+   * @param {boolean} [params.enabled] - Flag to enable or disable the query.
+   * @returns {Object} The result of the useQuery hook.
+   */
   const getSingleAgent = ({
     payload,
     queryKey = 'single_agent',
@@ -48,6 +65,15 @@ export const userAgentService = () => {
     });
   };
 
+  /**
+   * Retrieves agents with pagination support.
+   * @param {Object} params - The parameters for fetching agents.
+   * @param {IAgentHompageRequestPayload} params.initialPayload - The initial request payload for fetching agents.
+   * @param {boolean} [params.enabled] - Flag to enable or disable the query.
+   * @param {boolean} [params.refetch] - Flag to control refetching behavior.
+   * @param {number} [params.retry] - Number of retry attempts.
+   * @returns {Object} The result of the useInfiniteQuery hook.
+   */
   const getAgents = ({
     initialPayload,
     enabled,
@@ -79,7 +105,6 @@ export const userAgentService = () => {
         enabled,
         retry,
         keepPreviousData: false,
-        // TO NOT REFETCH THE API CALL ON FOCUS OUT
         staleTime: Infinity,
         refetchInterval: shouldRefetch && refetch ? 3000 : undefined,
         onError: (error) => {
@@ -95,6 +120,11 @@ export const userAgentService = () => {
     );
   };
 
+  /**
+   * Creates a new agent.
+   * @param {ICreateAgentRequestPayload} payload - The request payload for creating an agent.
+   * @returns {Promise<ICreateAgentResponsePayload>} The response data for the created agent.
+   */
   const createAgent = async (payload: ICreateAgentRequestPayload) => {
     const transformedPayload =
       transformPayload<ICreateAgentRequestPayload>(payload);
@@ -108,6 +138,12 @@ export const userAgentService = () => {
     return response.data;
   };
 
+  /**
+   * Updates an existing agent.
+   * @param {Object} payload - The request payload for updating an agent.
+   * @param {ICreateAgentRequestPayload} [payload.token] - The token for the agent to be updated.
+   * @returns {Promise<ICreateAgentResponsePayload>} The response data for the updated agent.
+   */
   const updateAgent = async (payload?: {
     token?: ICreateAgentRequestPayload;
   }) => {
@@ -124,6 +160,11 @@ export const userAgentService = () => {
     return response.data;
   };
 
+  /**
+   * Deletes an agent.
+   * @param {IDeleteAgentRequestPayload} payload - The request payload for deleting an agent.
+   * @returns {Promise<any>} The response data for the deleted agent.
+   */
   const deleteAgent = async (payload: IDeleteAgentRequestPayload) => {
     const transformedPayload =
       transformPayload<IDeleteAgentRequestPayload>(payload);

@@ -1,3 +1,8 @@
+/**
+ * Scrolls the specified container to the bottom smoothly.
+ *
+ * @param {React.RefObject<HTMLElement>} containerRef - A reference to the container element to scroll.
+ */
 export const useScrollToBottom = () => {
   const scrollToBottom = (containerRef: any) => {
     if (!containerRef.current) return;

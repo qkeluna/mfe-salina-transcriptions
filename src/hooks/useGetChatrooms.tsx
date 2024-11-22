@@ -2,17 +2,22 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
+/**
+ * Fetches chatroom data based on search parameters and current location.
+ *
+ * Retrieves chatrooms using the bebotChatroomService and manages pagination.
+ *
+ * @returns {Object} An object containing chatroom data, loading states, pagination info, and sorting functions.
+ */
 const useGetChatrooms = () => {
   const { pathname } = useLocation();
   const isInChat = pathname.includes('/transcriptions/makewithai');
   const [searchParams] = useSearchParams();
 
   const searchQueryFromParams = searchParams.get('query');
-
   const fileIdFromParams = searchParams.get('fileId');
 
   const { getInfiniteChatrooms } = bebotChatroomService();
-
   const [sort, setSort] = useState('date-updated-desc');
 
   const {
