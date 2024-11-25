@@ -3,6 +3,13 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { IAgent } from '../typings/IAgentHomepage';
 import { getInitials } from './getInitials';
 
+/**
+ * Transform agent data into a structured format for display.
+ * Maps each agent to include additional properties such as key, icon, title, description, missions, and likes.
+ *
+ * @param {IAgent[]} data - Array of agent objects to be transformed.
+ * @returns {Array<any>} - Array of transformed agent objects.
+ */
 export const agentsData = (data: IAgent[]) => {
   return data.map((agent) => {
     return {

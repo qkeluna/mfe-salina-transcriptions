@@ -1,17 +1,13 @@
 /* eslint-disable no-console */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
-// import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
-// import getUserTranslate from '@/dataServices/salina/getTranslate';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { useState } from 'react';
-import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
+import { toast } from '@/components/ui/use-toast';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import {
   IDocumentsTranslateRequest,
@@ -22,11 +18,11 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-// import { toastLang } from '@/lib/lang/toastLang';
-// import { errorLang } from '@/lib/lang/errorLang';
+import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
+import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { useGeoInfo } from './useGeoInfo';
-import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
+import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 
 type TranslatePayloadType = {
   target_translation_iso_code: string;
@@ -34,9 +30,14 @@ type TranslatePayloadType = {
   showLoading?: boolean;
 };
 
+/**
+ * Manages translation functionalities including fetching, posting, and updating translations.
+ *
+ * @returns {Object} The translation functions including showTranslatedSentences, postTranslate,
+ * docsQueueTranslate, getTranslations, showTranslatedTranscript, handleUpdateTimestamp,
+ * isUpdatingTimestamp, and handleLanguageSelect.
+ */
 const useTranslate = () => {
-  // const { processed } = useChatWithVideo();
-
   const geoInfo = useGeoInfo();
   const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
@@ -60,6 +61,7 @@ const useTranslate = () => {
 
   const {
     setTranslatedBy,
+    selectedPlatform: selectedPlatformZustandVal,
     setSelectedLanguageValue,
     setSelectedLanguageLabel,
     setTranslationTargetLanguage,
@@ -70,9 +72,9 @@ const useTranslate = () => {
     translationTargetLanguage,
     setOnDemandTranslation,
     setHideTranslatedData,
-    translationService,
   } = useTranslatedStore([
     'setTranslatedBy',
+    'selectedPlatform',
     'setSelectedLanguageValue',
     'setSelectedLanguageLabel',
     'setTranslationTargetLanguage',
@@ -83,7 +85,6 @@ const useTranslate = () => {
     'setShowTranslatedCloseCaption',
     'translationTargetLanguage',
     'setOnDemandTranslation',
-    'translationService',
   ]);
 
   const translatePayload = {
@@ -91,15 +92,20 @@ const useTranslate = () => {
     origin_translation_iso_code:
       videoDetails?.transcript_detected_iso_code || 'en',
     target_translation_iso_code: translationTargetLanguage.value || 'en',
-    translated_by: translationService,
+    translated_by: 'gpt',
   };
 
+  /**
+   * Posts a translation request to the server.
+   *
+   * @param {SelectedLanguage} language - The target language for translation.
+   * @param {string} [selectedPlatform='gpt'] - The platform used for translation.
+   * @returns {Promise<Object>} The response data from the translation request.
+   */
   const postTranslate = async (
     language: SelectedLanguage,
     selectedPlatform: string = 'gpt',
   ) => {
-    // console.log('postTranslate called');
-
     const payload = {
       process_id: processId || videoDetails?._id,
       origin_translation_iso_code:
@@ -119,24 +125,24 @@ const useTranslate = () => {
             longitude: geoInfo.longitude,
           }
         : undefined,
-      // access_token: accessToken1,
     };
 
-    // console.log(payload);
     try {
-      //   setLoadingTranslation(true);
       const response = await userTranslateRequest(payload);
-
       const { data } = response;
 
-      //   console.log({data})
       return data;
     } catch (err) {
       console.error(err);
-      // return err;
     }
   };
 
+  /**
+   * Translates documents in the queue.
+   *
+   * @param {IDocumentsTranslateRequest} payload - The request payload for document translation.
+   * @returns {Promise<IDocumentsTranslateResponse|undefined>} The response from the document translation request.
+   */
   const docsQueueTranslate = async (
     payload: IDocumentsTranslateRequest,
   ): Promise<IDocumentsTranslateResponse | undefined> => {
@@ -153,7 +159,16 @@ const useTranslate = () => {
     }
   };
 
+  /**
+   * Retrieves translations based on the selected platform and language.
+   *
+   * @param {string} selectedPlatform - The platform used for translation.
+   * @param {SelectedLanguage} language - The target language for translation.
+   * @param {number} [length] - The length of the translation.
+   * @returns {Promise<Object>} The translation data.
+   */
   const getTranslations = async (
+    selectedPlatform: string,
     language: SelectedLanguage,
     length?: number,
   ) => {
@@ -163,36 +178,25 @@ const useTranslate = () => {
       origin_translation_iso_code:
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value,
-      translated_by: translationService,
-      // access_token: accessToken1,
+      translated_by: selectedPlatform,
     };
-    // console.log({ payload });
 
     try {
-      // setFetchingTranslations(true);
-
       const response = await getUserTranslate(payload);
 
       const { data } = response;
 
-      // const extractedTranslations =
-      //   response?.data?.[0]?.translated_timestamps || [];
-
-      // console.log({ extractedTranslations });
-      // if (extractedTranslations.length > 0) {
-      //   setTranslations(extractedTranslations);
-      // } else {
-      //   await new Promise((resolve) => setTimeout(resolve, 8000));
-      //   await fetchTranslations();
-      // }
-
       return data;
     } catch (error) {
       console.error(error);
-      // return error;
     }
   };
 
+  /**
+   * Displays translated closed captions based on the target translation ISO code.
+   *
+   * @param {TranslatePayloadType} params - The parameters for showing translated closed captions.
+   */
   const showTranslatedCloseCaption = async ({
     target_translation_iso_code,
   }: TranslatePayloadType) => {
@@ -204,7 +208,6 @@ const useTranslate = () => {
 
       const data = response.data[0];
 
-      // await getVideoDetails();
       setShowTranslatedCloseCaption([...data.translated_timestamps]);
 
       setOnDemandTranslation({
@@ -228,6 +231,11 @@ const useTranslate = () => {
     }
   };
 
+  /**
+   * Displays translated sentences based on the target translation ISO code and current timestamp.
+   *
+   * @param {TranslatePayloadType} params - The parameters for showing translated sentences.
+   */
   const showTranslatedSentences = async ({
     target_translation_iso_code,
     current_timestamp,
@@ -252,9 +260,6 @@ const useTranslate = () => {
         return;
       }
 
-      // setIsTranslatingTranscript(false);
-      // setTranslatedProgress(0);
-
       setTranslatedSentencesDetails(response.data.transcribe_timestamps);
     } catch (error) {
       console.error(error);
@@ -263,9 +268,14 @@ const useTranslate = () => {
     }
   };
 
+  /**
+   * Displays the translated transcript based on the target translation ISO code.
+   *
+   * @param {TranslatePayloadType} params - The parameters for showing the translated transcript.
+   * @param {boolean} [callCC=true] - Indicates whether to call the closed caption function.
+   */
   const showTranslatedTranscript = async ({
     target_translation_iso_code,
-    // showLoading = true,
     callCC = true,
   }: TranslatePayloadType & { callCC?: boolean }) => {
     try {
@@ -276,13 +286,6 @@ const useTranslate = () => {
       });
 
       const progress = response.data[0]?.progress_bar;
-
-      // setShowTranslatedData([]);
-
-      // if (showLoading) {
-      // }
-      // setShowTranslatedCloseCaption([]);
-      // setIsTranslatingTranscript(showLoading);
 
       if (progress === null) {
         setTimeout(() => {
@@ -319,46 +322,38 @@ const useTranslate = () => {
     }
   };
 
+  /**
+   * Updates the translation timestamp.
+   *
+   * @param {IUpdateTimestamp} payload - The payload containing the update information.
+   */
   const handleUpdateTimestamp = async (payload: IUpdateTimestamp) => {
-    // const trimmedEditedValue = editInfo.text.trim();
-
-    // if (trimmedEditedValue === decodedTranslatedText) {
-    //   setIsEditing(false);
-    //   return;
-    // }
-
     mutateUpdateTimestamp(
       {
         ...payload,
         process_id: processId as string,
-        translated_by: translationService,
+        translated_by: selectedPlatformZustandVal as 'google' | 'sieve' | 'gpt',
         target_translation_iso_code: translationTargetLanguage.value,
       },
       {
         onSuccess: async () => {
-          // const language = {
-          //   label: selectedLanguageLabel || '',
-          //   value: selectedLanguageValue || '',
-          // };
-
           try {
-            const response = await getTranslations(translationTargetLanguage);
+            const response = await getTranslations(
+              selectedPlatformZustandVal,
+              translationTargetLanguage,
+            );
 
             setShowTranslatedCloseCaption(response?.[0].translated_timestamps);
           } catch (error) {
-            console.error(error);
-            // const { message } = extractServerErrorMessage(error);
-            // toast({
-            //   variant: 'destructive',
-            //   title: 'Something went wrong!',
-            //   description: message || 'Translations error',
-            // });
+            const { message } = extractServerErrorMessage(error);
+            toast({
+              variant: 'destructive',
+              title: 'Something went wrong!',
+              description: message || 'Translations error',
+            });
           }
 
           await getVideoDetails({ isChunking: true });
-          // setIsEditing(false);
-
-          // updateStateTimestamp(payload.segment_idx, payload);
         },
         onError: (error: any) => {
           console.error(error);
@@ -367,6 +362,11 @@ const useTranslate = () => {
     );
   };
 
+  /**
+   * Shows translated closed captions for a specific language.
+   *
+   * @param {SelectedLanguage} language - The target language for the closed captions.
+   */
   const showTranslatedClosedCaption = async (language: SelectedLanguage) => {
     try {
       const response = await getUserTranslate({
@@ -374,7 +374,7 @@ const useTranslate = () => {
         origin_translation_iso_code:
           videoDetails?.transcript_detected_iso_code || 'en',
         target_translation_iso_code: language.value,
-        translated_by: translationService,
+        translated_by: selectedPlatformZustandVal,
       });
 
       const data = response.data[0];
@@ -382,15 +382,15 @@ const useTranslate = () => {
       setShowTranslatedCloseCaption([...data.translated_timestamps]);
     } catch (error) {
       console.error(error);
-      // const { message } = extractServerErrorMessage(error);
-      // toast({
-      //   variant: 'destructive',
-      //   title: 'Something went wrong!',
-      //   description: message || 'Please wait for other translation to finished',
-      // });
     }
   };
 
+  /**
+   * Creates a translation file for a specific language.
+   *
+   * @param {SelectedLanguage} language - The target language for the translation file.
+   * @param {Function} setParsedCloseCaption - Function to set parsed close captions.
+   */
   const createTranslateFile = async (
     language: SelectedLanguage,
     setParsedCloseCaption: any,
@@ -400,7 +400,7 @@ const useTranslate = () => {
       origin_translation_iso_code:
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value || 'en',
-      translated_by: translationService,
+      translated_by: 'gpt',
       logs_parameter: geoInfo
         ? {
             ip: geoInfo.ip,
@@ -414,13 +414,11 @@ const useTranslate = () => {
             longitude: geoInfo.longitude,
           }
         : undefined,
-      // access_token: accessToken1,
     };
     try {
       const response = await userTranslateRequest(payload);
 
       const { data } = response;
-      // console.log(data);
       socket.emit('join_room', data._id);
 
       setTranslatedSentencesDetails([]);
@@ -430,25 +428,21 @@ const useTranslate = () => {
       setSelectedLanguageValue(language.value);
       setSelectedLanguageLabel(language.label);
       setTranslationTargetLanguage(language);
-      // setTranslatedProgress(0);
       setHideTranslatedData(false);
       if (setParsedCloseCaption) {
         setParsedCloseCaption([]);
       }
     } catch (error) {
       console.error(error);
-      // const { message, serverResponse } = extractServerErrorMessage(error);
-      // toast({
-      //   variant: 'destructive',
-      //   title: 'Something went wrong',
-      //   description:
-      //     message ||
-      //     serverResponse ||
-      //     'Please wait for other translation to finished',
-      // });
     }
   };
 
+  /**
+   * Handles the retrieval of the translation transcript for a specific language.
+   *
+   * @param {SelectedLanguage} language - The target language for the translation transcript.
+   * @param {Function} setParsedCloseCaption - Function to set parsed close captions.
+   */
   const handleGetTranslationTranscript = async (
     language: SelectedLanguage,
     setParsedCloseCaption: any,
@@ -460,7 +454,7 @@ const useTranslate = () => {
         origin_translation_iso_code:
           videoDetails?.transcript_detected_iso_code || 'en',
         target_translation_iso_code: language.value,
-        translated_by: translationService,
+        translated_by: 'gpt',
         length: 30,
       });
 
@@ -499,15 +493,16 @@ const useTranslate = () => {
       if (serverResponse === 'not found') {
         createTranslateFile(language, setParsedCloseCaption);
       }
-
-      // toast({
-      //   variant: 'destructive',
-      //   title: toastLang.error,
-      //   description: message || serverResponse || errorLang.tryAgain,
-      // });
     }
   };
 
+  /**
+   * Handles the selection of a language for translation.
+   *
+   * @param {Object} params - The parameters for language selection.
+   * @param {SelectedLanguage} params.language - The selected language.
+   * @param {Function} params.setParsedCloseCaption - Function to set parsed close captions.
+   */
   const handleLanguageSelect = async ({
     language,
     setParsedCloseCaption,
@@ -515,55 +510,19 @@ const useTranslate = () => {
     language: SelectedLanguage;
     setParsedCloseCaption: any;
   }) => {
-    // setSelectedLanguage(language);
-    // transcodedData.transcript?.filter((item) => item.language_code)[0]
-
-    // const payload = {
-    //   process_id: processId || '',
-    //   origin_translation_iso_code:
-    //     transcodedData.transcript?.[0].language_code || 'en',
-    //   target_translation_iso_code: language.value || 'en',
-    //   translated_by: selectedPlatform,
-    //   logs_parameter: geoInfo
-    //     ? {
-    //         ip: geoInfo.ip,
-    //         city: geoInfo.city,
-    //         region: geoInfo.region,
-    //         country: geoInfo.country,
-    //         country_name: geoInfo.country_name,
-    //         country_code: geoInfo.country_code,
-    //         country_code_iso3: geoInfo.country_code_iso3,
-    //         latitude: geoInfo.latitude,
-    //         longitude: geoInfo.longitude,
-    //       }
-    //     : undefined,
-    //   // access_token: accessToken1,
-    // };
-
     setTranslationTargetLanguage(language);
 
     try {
       const persistedTranslation = await getVideoTranslationsIDB(
         processId || '',
-        translationService,
+        selectedPlatformZustandVal,
         language.value,
       );
 
-      console.log({ persistedTranslation });
-
-      // console.log(
-      //   persistedTranslation,
-      //   processId || '',
-      //   selectedPlatform,
-      //   language.value,
-      // );
-
       if (persistedTranslation) {
-        // console.log(persistedTranslation);
         setSelectedLanguageValue(language.value);
         setSelectedLanguageLabel(language.label);
         setTranslationTargetLanguage(language);
-        // setTranslatedProgress(0);
         setHideTranslatedData(false);
         if (setParsedCloseCaption) {
           setParsedCloseCaption(persistedTranslation);
@@ -579,7 +538,10 @@ const useTranslate = () => {
                 language.value.toLocaleLowerCase(),
               );
 
-              prevParams.set('translationService', translationService);
+              prevParams.set(
+                'translationService',
+                selectedPlatformZustandVal.toLocaleLowerCase(),
+              );
               return prevParams;
             },
             { replace: true },
@@ -590,7 +552,6 @@ const useTranslate = () => {
       } else {
         handleGetTranslationTranscript(language, setParsedCloseCaption);
 
-        // // setTranslatedProgress(0);
         setHideTranslatedData(false);
 
         resetReactVirtualized();
@@ -602,27 +563,14 @@ const useTranslate = () => {
               language.value.toLocaleLowerCase(),
             );
 
-            prevParams.set('translationService', translationService);
+            prevParams.set('translationService', 'gpt');
             return prevParams;
           },
           { replace: true },
         );
-
-        // return data;
       }
     } catch (err) {
-      // const { message, serverResponse } = extractServerErrorMessage(err);
-      // toast({
-      //   variant: 'destructive',
-      //   title: 'Something went wrong',
-      //   description:
-      //     message ||
-      //     serverResponse ||
-      //     'Please wait for other translation to finished',
-      // });
-
       console.error(err);
-      // return err;
     }
   };
 

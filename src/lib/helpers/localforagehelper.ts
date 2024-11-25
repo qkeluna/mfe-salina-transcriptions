@@ -8,6 +8,13 @@ import {
 } from '@/zustand/stores/videoStore';
 import localforagemain from 'localforage';
 
+/**
+ * Persist video data in localForage.
+ * @param {string} stname - The store name for localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {IVideo} videodata - The video data to be stored.
+ * @returns {Promise<IVideo>} The stored video data.
+ */
 async function persistVideoData(
   stname: string,
   processId: string,
@@ -25,6 +32,12 @@ async function persistVideoData(
   });
 }
 
+/**
+ * Retrieve video data from localForage.
+ * @param {string} stname - The store name for localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @returns {Promise<IVideo>} The retrieved video data.
+ */
 async function getVideoData(stname: string, processId: string) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -36,6 +49,13 @@ async function getVideoData(stname: string, processId: string) {
   });
 }
 
+/**
+ * Retrieve video translations from localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string | 'all'} service - The service to filter translations.
+ * @param {string | 'all'} language - The language to filter translations.
+ * @returns {Promise<any>} The retrieved translations.
+ */
 async function getVideoTranslations(
   processId: string,
   service: string | 'all',
@@ -46,7 +66,6 @@ async function getVideoTranslations(
   });
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: 'files' });
-  // localforage.config({ storeName: "translations" });
   return await localforage.getItem(processId).then((v: any) => {
     const value = v as any;
     if (value) {
@@ -78,6 +97,14 @@ async function getVideoTranslations(
   });
 }
 
+/**
+ * Persist video translation in localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string} service - The service associated with the translation.
+ * @param {string} language - The language of the translation.
+ * @param {any[]} translation - The translation data to be stored.
+ * @returns {Promise<any>} The updated video data.
+ */
 async function persistVideoTranslation(
   processId: string,
   service: string,
@@ -89,7 +116,6 @@ async function persistVideoTranslation(
   });
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: 'files' });
-  // localforage.config({ storeName: "translations" });
   const savedTranslationServices =
     (await getVideoTranslations(processId, 'all', 'all')) || {};
   const savedTranslationsUnderService =
@@ -118,6 +144,11 @@ async function persistVideoTranslation(
 
 // NEW WORKFLOW
 
+/**
+ * Retrieve video data from the metadata store in localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @returns {Promise<any>} The retrieved video data.
+ */
 const getVideoDataIDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -129,6 +160,12 @@ const getVideoDataIDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist video data in the metadata store of localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {IVideoDataDB} videodata - The video data to be stored.
+ * @returns {Promise<IVideoDataDB>} The stored video data.
+ */
 const persistVideoDataIDB = async (
   processId: string,
   videodata: IVideoDataDB,
@@ -145,6 +182,11 @@ const persistVideoDataIDB = async (
   });
 };
 
+/**
+ * Retrieve video data in base64 format from localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @returns {Promise<any>} The retrieved base64 video data.
+ */
 const getVideoBase64IDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -156,6 +198,12 @@ const getVideoBase64IDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist video data in base64 format in localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string | ArrayBuffer | Blob} video_base64 - The base64 video data to be stored.
+ * @returns {Promise<any>} The stored base64 video data.
+ */
 const persistVideoBase64IDB = async (
   processId: string,
   video_base64: string | ArrayBuffer | Blob,
@@ -172,6 +220,11 @@ const persistVideoBase64IDB = async (
   });
 };
 
+/**
+ * Retrieve audio data in base64 format from localForage.
+ * @param {string} processId - The unique identifier for the audio data.
+ * @returns {Promise<any>} The retrieved base64 audio data.
+ */
 const getAudioBase64IDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -183,6 +236,12 @@ const getAudioBase64IDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist audio data in base64 format in localForage.
+ * @param {string} processId - The unique identifier for the audio data.
+ * @param {string | ArrayBuffer | Blob} audio_base64 - The base64 audio data to be stored.
+ * @returns {Promise<any>} The stored base64 audio data.
+ */
 const persistAudioBase64IDB = async (
   processId: string,
   audio_base64: string | ArrayBuffer | Blob,
@@ -199,6 +258,11 @@ const persistAudioBase64IDB = async (
   });
 };
 
+/**
+ * Retrieve waveform data from localForage.
+ * @param {string} processId - The unique identifier for the waveform data.
+ * @returns {Promise<IWaveform>} The retrieved waveform data.
+ */
 const getWaveFormIDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -210,6 +274,12 @@ const getWaveFormIDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist waveform data in localForage.
+ * @param {string} processId - The unique identifier for the waveform data.
+ * @param {IWaveform} waveform - The waveform data to be stored.
+ * @returns {Promise<any>} The stored waveform data.
+ */
 const persistWaveFormIDB = async (processId: string, waveform: IWaveform) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -223,6 +293,13 @@ const persistWaveFormIDB = async (processId: string, waveform: IWaveform) => {
   });
 };
 
+/**
+ * Retrieve video translations from the translations store in localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string | 'all'} service - The service to filter translations.
+ * @param {string | 'all'} language - The language to filter translations.
+ * @returns {Promise<any>} The retrieved translations.
+ */
 async function getVideoTranslationsIDB(
   processId: string,
   service: string | 'all',
@@ -264,6 +341,14 @@ async function getVideoTranslationsIDB(
   });
 }
 
+/**
+ * Persist video translation in the translations store of localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string} service - The service associated with the translation.
+ * @param {string} language - The language of the translation.
+ * @param {any[]} translation - The translation data to be stored.
+ * @returns {Promise<any>} The updated video data.
+ */
 async function persistVideoTranslationIDB(
   processId: string,
   service: string,
@@ -297,6 +382,11 @@ async function persistVideoTranslationIDB(
     });
 }
 
+/**
+ * Retrieve video transcript from localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @returns {Promise<any>} The retrieved video transcript.
+ */
 const getVideoTranscriptIDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -308,6 +398,14 @@ const getVideoTranscriptIDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist video transcript in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the transcript is complete.
+ * @param {number} currentPage - The current page number of the transcript.
+ * @param {IProgressiveTranscription[]} transcript - The transcript data to be stored.
+ * @returns {Promise<any>} The updated video transcript.
+ */
 async function persistVideoTranscriptIDB(
   processId: string,
   isComplete: boolean | null,
@@ -335,6 +433,11 @@ async function persistVideoTranscriptIDB(
     });
 }
 
+/**
+ * Retrieve video summary from localForage.
+ * @param {string} processId - The unique identifier for the video summary.
+ * @returns {Promise<any>} The retrieved video summary.
+ */
 const getVideoSummaryIDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -346,6 +449,12 @@ const getVideoSummaryIDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist video summary in localForage.
+ * @param {string} processId - The unique identifier for the video summary.
+ * @param {string} video_summary - The summary data to be stored.
+ * @returns {Promise<any>} The stored video summary.
+ */
 async function persistVideoSummaryIDB(
   processId: string,
   video_summary: string,
@@ -362,6 +471,11 @@ async function persistVideoSummaryIDB(
   });
 }
 
+/**
+ * Retrieve video thumbnail from localForage.
+ * @param {string} processId - The unique identifier for the video thumbnail.
+ * @returns {Promise<any>} The retrieved video thumbnail.
+ */
 const getVideoThumnailIDB = async (processId: string) => {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -373,6 +487,12 @@ const getVideoThumnailIDB = async (processId: string) => {
   });
 };
 
+/**
+ * Persist video thumbnail in localForage.
+ * @param {string} processId - The unique identifier for the video thumbnail.
+ * @param {string} thumbnail - The thumbnail data to be stored.
+ * @returns {Promise<any>} The stored video thumbnail.
+ */
 async function persistVideoThumbnailIDB(processId: string, thumbnail: string) {
   const localforage = localforagemain.createInstance({
     name: 'salina',

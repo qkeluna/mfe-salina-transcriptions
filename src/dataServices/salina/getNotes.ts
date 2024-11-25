@@ -6,14 +6,21 @@ import { useInfiniteQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
+/**
+ * Provides note-related services including fetching, creating, updating, and deleting notes.
+ */
 export const useNotes = () => {
+  /**
+   * Retrieves notes based on the provided payload.
+   *
+   * @param {any} payload - The request payload for fetching notes.
+   * @returns {Promise<any>} The response data containing the notes.
+   */
   const getNotes = async (payload?: any) => {
     const transformedPayload = transformPayload(payload);
 
     const response = await GET<any>({
-      // https://api-staging.salina.page/v1/notes
       url: SALINA.NOTES.GET_NOTES,
-      // url: 'https://api-staging.salina.app/notes',
       params: {
         token: transformedPayload,
       },
@@ -22,37 +29,14 @@ export const useNotes = () => {
     return response.data;
   };
 
-  // const getInifiniteFiles = (
-  //   keyName: string,
-  //   payload?: GetFilesPayload,
-  //   isEnabled?: boolean,
-  // ) => {
-  //   return useInfiniteQuery({
-  //     queryKey: [`${keyName}`, payload],
-  //     queryFn: async ({ pageParam }: any) => {
-  //       const pagePayload = {
-  //         ...payload,
-  //         page: pageParam,
-  //       };
-
-  //       const response = await getFiles(pagePayload);
-  //       return response;
-  //     },
-
-  //     enabled: isEnabled,
-
-  //     getNextPageParam: (lastPage: IFilesResponse) => {
-  //       const nextPage = (lastPage.meta.pagination.current_page || 0) + 1;
-  //       return nextPage <= lastPage.meta.pagination.total_pages
-  //         ? nextPage
-  //         : null;
-  //     },
-
-  //     keepPreviousData: true,
-  //     staleTime: Infinity,
-  //   });
-  // };
-
+  /**
+   * Retrieves notes in an infinite scrolling manner.
+   *
+   * @param {string} keyName - The key name for the query.
+   * @param {boolean} isEnabled - Determines if the query is enabled.
+   * @param {any} payload - The request payload for fetching notes.
+   * @returns {Object} The infinite query object for notes.
+   */
   const getInfiniteNotes = (
     keyName: string,
     isEnabled: boolean,
@@ -82,6 +66,12 @@ export const useNotes = () => {
     });
   };
 
+  /**
+   * Creates a new note based on the provided payload.
+   *
+   * @param {any} payload - The request payload for creating a note.
+   * @returns {Promise<any>} The response data from the note creation request.
+   */
   const createNote = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
 
@@ -94,6 +84,12 @@ export const useNotes = () => {
     return response.data;
   };
 
+  /**
+   * Updates an existing note based on the provided payload.
+   *
+   * @param {any} payload - The request payload for updating a note.
+   * @returns {Promise<any>} The response data from the note update request.
+   */
   const updateNote = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
 
@@ -102,10 +98,6 @@ export const useNotes = () => {
 
     const response = await POST<any>({
       url: SALINA.NOTES.UPDATE_NOTE,
-      // url: 'https://api-staging.salina.app/notes/update',
-      // params: {
-      //   token: transformedPayload,
-      // },
       data: formData,
       headers: {
         'Content-Type': 'multipart/form-data',
@@ -114,18 +106,24 @@ export const useNotes = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a note based on the provided payload.
+   *
+   * @param {any} payload - The request payload for deleting a note.
+   * @returns {Promise<any>} The response data from the note deletion request.
+   */
   const deleteNote = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
 
     const response = await DELETE<any, any>({
       url: SALINA.NOTES.DELETE_NOTE,
-      // url: 'https://api-staging.salina.app/notes/delete',
       params: {
         token: transformedPayload,
       },
     });
     return response.data;
   };
+
   return {
     getNotes,
     updateNote,

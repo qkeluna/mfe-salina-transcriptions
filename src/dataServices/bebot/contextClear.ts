@@ -9,6 +9,12 @@ import { useLogStore } from '@/zustand/stores/logStore';
 
 const { POST } = useAxios();
 
+/**
+ * Clears the context by sending a request to the context cleared endpoint.
+ *
+ * @param {IContextClearRequestPayload} [payload] - The payload containing context clear request data.
+ * @returns {Promise<IContextClearResponsePayload>} The response data from the context clear request.
+ */
 export const useContextClearService = () => {
   const { logsParameter } = useLogStore();
   const { user } = useAuthStore();

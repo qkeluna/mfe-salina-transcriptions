@@ -5,13 +5,20 @@ interface PasswordOption {
   type: string;
 }
 
+/**
+ * Manages password visibility options in a form.
+ *
+ * @returns {{ hidePassword: PasswordOption, hideHandler: () => void }} The current password visibility state and a handler to toggle it.
+ */
 export const useFormOptions = () => {
   const [hidePassword, setHidePassword] = useState<PasswordOption>({
     hide: true,
     type: 'password',
   });
 
-  // * Funtion for show & hide of password in form
+  /**
+   * Toggles the visibility of the password in the form.
+   */
   const hideHandler = () =>
     setHidePassword((prev) => ({
       hide: !prev.hide,

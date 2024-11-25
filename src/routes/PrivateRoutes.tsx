@@ -18,7 +18,7 @@ const PrivateRoutes = () => {
   return (
     <MainpageLayout>
       <Routes>
-        <Route path="/" element={<Navigate to={MAIN_ROUTES.HOME} />} />
+        <Route path="/" element={<Navigate to={MAIN_ROUTES.VIDEO_UPLOAD} />} />
 
         {/* Transcription Routes */}
         <Route
@@ -69,7 +69,7 @@ const PrivateRoutes = () => {
           element={<UnderConstruction />}
         />
 
-        <Route path="/*" element={<Navigate to={MAIN_ROUTES.HOME} />} />
+        <Route path="/*" element={<Navigate to={MAIN_ROUTES.VIDEO_UPLOAD} />} />
       </Routes>
     </MainpageLayout>
   );

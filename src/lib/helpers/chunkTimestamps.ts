@@ -4,6 +4,15 @@ import {
 } from '../typings/ISalina';
 import { timestampToSeconds } from './stringHelpers';
 
+/**
+ * Filter timestamps based on the current time and a specified range.
+ * Returns unique segments that fall within the defined time range.
+ *
+ * @param {ITranscriptTimestamps[] | ITranslatedCloseCaption[]} data - The array of timestamped segments to filter.
+ * @param {number} currentTime - The current time in seconds to use as the reference point.
+ * @param {number} [rangeSeconds=30] - The total range in seconds to filter around the current time.
+ * @returns {Array} An array of unique segments that fall within the specified time range.
+ */
 export const filterTimestamps = (
   data: ITranscriptTimestamps[] | ITranslatedCloseCaption[],
   currentTime: number,

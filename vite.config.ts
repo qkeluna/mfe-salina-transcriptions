@@ -8,7 +8,7 @@ import macrosPlugin from 'vite-plugin-babel-macros';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
-// import federation from '@originjs/vite-plugin-federation';
+import federation from '@originjs/vite-plugin-federation';
 import type { PluginOption } from 'vite';
 
 function reactVirtualized(): PluginOption {
@@ -59,34 +59,54 @@ const viteConfig = defineViteConfig({
     reactVirtualized(),
 
     // module federation setup
-    // federation({
-    //   name: 'transcriptions',
-    //   filename: 'remoteEntry.js',
-    //   exposes: {
-    //     './VideoLanguage':
-    //       './src/components/customs/Transcription/VideoLanguage.tsx',
-    //   },
-    //   shared: {
-    //     react: {
-    //       requiredVersion: '^18.0.0',
-    //     },
-    //     'react-dom': {
-    //       requiredVersion: '^18.0.0',
-    //     },
-    //   },
-    // }),
+    federation({
+      name: 'transcriptions',
+      filename: 'remoteEntry.js',
+      exposes: {
+        // Test Components
+        './HighlightSelection':
+          './src/components/customs/Transcription/HighlightSelection.tsx',
+        './App': './src/App.tsx',
+
+        // Providers (for testing)
+        './Provider': './src/Provider.tsx',
+
+        // Transcript Components
+        './TagsModal': './src/components/customs/Transcript/TagsModal.tsx',
+        './TranscriptChat':
+          './src/components/customs/Transcript/TranscriptChat.tsx',
+        './TranscriptNotes':
+          './src/components/customs/Transcript/TranscriptNotes.tsx',
+
+        // Translate Components
+        './LanguageDropdown':
+          './src/components/customs/Translate/LanguageDropdown.tsx',
+      },
+      shared: [
+        'react',
+        'react-dom',
+        'react-router',
+        'react-router-dom',
+        'react-query',
+        'react-joyride',
+        'socket.io-client',
+        '@radix-ui/react-icons',
+        '@radix-ui/react-select',
+        'zustand',
+      ],
+    }),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
-  // build: {
-  //   modulePreload: false,
-  //   target: 'esnext',
-  //   minify: false,
-  //   cssCodeSplit: false,
-  // },
+  build: {
+    modulePreload: false,
+    target: 'esnext',
+    minify: false,
+    cssCodeSplit: false,
+  },
 });
 
 export default mergeConfig(viteConfig, vitestConfig);

@@ -12,7 +12,16 @@ import { IWaveform } from '@/zustand/stores/videoStore';
 import { useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
+
+/**
+ * Handles video upload operations.
+ */
 export const useUploadVideo = () => {
+  /**
+   * Creates a process ID for video upload.
+   * @param {ICreateProcessIdRequestPayload} payload - The request payload for creating a process ID.
+   * @returns {Promise<ICreateProcessIdResponsePayload>} The response containing the process ID.
+   */
   const createProcessId = async (payload: ICreateProcessIdRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await POST<ICreateProcessIdResponsePayload>({
@@ -24,6 +33,11 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves upload links for a video.
+   * @param {ICreateUploadLinksRequestPayload} payload - The request payload for getting upload links.
+   * @returns {Promise<ICreateProcessIdResponsePayload>} The response containing the upload links.
+   */
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<ICreateProcessIdResponsePayload>({
@@ -35,6 +49,11 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  /**
+   * Fetches video links from the data access object.
+   * @param {IGetLinks} payload - The request payload for getting video links.
+   * @returns {Promise<IGetLinksResponse>} The response containing the video links.
+   */
   const getVideoLinksDao = async (payload: IGetLinks) => {
     const transformedPayload = transformPayload(payload);
 
@@ -47,6 +66,13 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves video links with optional retry logic.
+   * @param {Object} options - The options for retrieving video links.
+   * @param {IGetLinks} options.payload - The request payload for getting video links.
+   * @param {number} [options.retry=3] - The number of retry attempts.
+   * @returns {UseQueryResult<IGetLinksResponse, Error>} The query result for video links.
+   */
   const getVideoLinks = ({
     payload,
     retry = 3,
@@ -66,6 +92,11 @@ export const useUploadVideo = () => {
     );
   };
 
+  /**
+   * Generates a waveform for the specified video file.
+   * @param {string} file_url - The URL of the video file.
+   * @returns {Promise<IWaveform>} The response containing the waveform data.
+   */
   const generateWaveform = async (file_url: string) => {
     const response = await POST<IWaveform>({
       url: SALINA.NEW_WORKFLOW.GET_JSON_WAVEFORM,
@@ -76,6 +107,12 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  /**
+   * Pushes audio to the sieve for processing.
+   * @param {string} file_url - The URL of the audio file.
+   * @param {string} process_id - The ID of the process associated with the audio.
+   * @returns {Promise<any>} The response from the sieve processing.
+   */
   const pushAudioToSieve = async (file_url: string, process_id: string) => {
     const transformedPayload = transformPayload({
       url: file_url,

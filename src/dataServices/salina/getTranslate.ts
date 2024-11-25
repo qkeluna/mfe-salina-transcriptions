@@ -20,10 +20,18 @@ type PDFMarkdownUpdatePayload = {
   uploaded_by: string;
 };
 
+/**
+ * Provides translation services for user requests.
+ */
 const getUserTranslateService = () => {
+  /**
+   * Retrieves user translation based on the provided payload.
+   *
+   * @param {any} payload - The request payload for translation.
+   * @returns {Promise<any>} The response data containing the translation.
+   */
   const getUserTranslate = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
-    // console.log(transformedPayload);
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.TRANSLATE.GET,
       params: {
@@ -34,6 +42,12 @@ const getUserTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Fetches the original markdown of a PDF document.
+   *
+   * @param {PDFMarkdownPayload} payload - The request payload containing PDF details.
+   * @returns {Promise<IPDFMarkdownGetResponse>} The response data containing the markdown.
+   */
   const getPDFMarkdown = async (payload: PDFMarkdownPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -47,6 +61,12 @@ const getUserTranslateService = () => {
     return response.data;
   };
 
+  /**
+   * Updates the markdown of a PDF document.
+   *
+   * @param {PDFMarkdownUpdatePayload} payload - The request payload containing update details.
+   * @returns {Promise<any>} The response data from the update request.
+   */
   const updatePDFMarkdown = async (payload: PDFMarkdownUpdatePayload) => {
     const transformedPayload = transformPayload(payload);
 

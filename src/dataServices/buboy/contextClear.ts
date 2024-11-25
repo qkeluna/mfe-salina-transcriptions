@@ -8,6 +8,12 @@ import { BUBOY } from '@/shared/endpoints/endpoints';
 
 const { POST } = useAxios();
 
+/**
+ * Clears the context by sending a request with the provided payload.
+ *
+ * @param {IContextClearRequestPayload} [payload] - The request payload to clear the context.
+ * @returns {Promise<IContextClearResponsePayload>} - The response data from the clear context request.
+ */
 export const useContextClearService = () => {
   const clearContext = async (payload?: IContextClearRequestPayload) => {
     const transformedPayload = transformPayload(payload);

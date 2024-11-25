@@ -10,7 +10,15 @@ type DeleteSegementPayload = {
   segment_id: string;
 };
 
+/**
+ * Provides services to update segments in the Salina application.
+ */
 export const updateSegmentServices = () => {
+  /**
+   * Adds a translated segment with a timestamp.
+   * @param {IUpdateTimestamp} payload - The payload containing the timestamp data.
+   * @returns {Promise<Object>} The response data from the API.
+   */
   const addTranslatedSegment = async (payload: IUpdateTimestamp) => {
     const transformedPayload = transformPayload(payload);
 
@@ -19,8 +27,6 @@ export const updateSegmentServices = () => {
 
     const response = await POST({
       url: SALINA.TRANSCRIBE.TRANSLATE.ADD_TIMESTAMP,
-      // headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      // data: formData,
       data: {
         token: transformedPayload,
       },
@@ -29,6 +35,11 @@ export const updateSegmentServices = () => {
     return response.data;
   };
 
+  /**
+   * Deletes a segment based on the provided payload.
+   * @param {DeleteSegementPayload} payload - The payload containing process and segment IDs.
+   * @returns {Promise<Object>} The response data from the API.
+   */
   const deteleteSegement = async (payload: DeleteSegementPayload) => {
     const transformedPayload = transformPayload(payload);
 
@@ -41,6 +52,11 @@ export const updateSegmentServices = () => {
     return response.data;
   };
 
+  /**
+   * Updates a segment with the provided payload.
+   * @param {IUpdateSegment} payload - The payload containing the segment update data.
+   * @returns {Promise<Object>} The response data from the API.
+   */
   const updateSegment = async (payload: IUpdateSegment) => {
     const transformedPayload = transformPayload(payload);
 

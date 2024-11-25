@@ -8,7 +8,18 @@ import { SALINA } from '@/shared/endpoints/endpoints';
 
 const { GET } = useAxios();
 
+/**
+ * Provides audio stream services.
+ *
+ * @returns {Object} An object containing audioStream and shareAudioStream functions.
+ */
 export const useAudioStreamService = () => {
+  /**
+   * Transforms the payload and retrieves audio stream data.
+   *
+   * @param {IAudioStreamRequestPayload} payload - The request payload for audio stream.
+   * @returns {Promise<IAudioStreamResponsePayload>} The response data from the audio stream.
+   */
   const audioStream = async (payload: IAudioStreamRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<IAudioStreamResponsePayload>({
@@ -20,6 +31,13 @@ export const useAudioStreamService = () => {
     return response.data;
   };
 
+  /**
+   * Transforms the payload and shares audio stream data.
+   *
+   * @param {Object} payload - The request payload containing the token.
+   * @param {string} payload.token - The token for sharing the audio stream.
+   * @returns {Promise<IAudioStreamResponsePayload>} The response data from the shared audio stream.
+   */
   const shareAudioStream = async (payload: { token: string }) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<IAudioStreamResponsePayload>({
@@ -35,12 +53,4 @@ export const useAudioStreamService = () => {
     audioStream,
     shareAudioStream,
   };
-
-  //   const getAudioStreamLink = (payload: IAudioStreamRequestPayload) => {
-  //     return useQuery<IChatRoomResponsePayload, Error>(
-  //       ['chatrooms', payload],
-  //       () => getChatRoomDao(payload),
-  //       { enabled },
-  //     );
-  //   };
 };

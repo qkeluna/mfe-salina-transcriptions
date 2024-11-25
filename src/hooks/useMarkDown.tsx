@@ -38,6 +38,27 @@ export type ChildrenProps = {
   href?: string | undefined;
 };
 
+/**
+ * Creates markdown elements with customizable styles.
+ * Accepts various customization options for different HTML elements.
+ *
+ * @param {Object} params - The customization parameters.
+ * @param {string} [params.id] - An optional identifier.
+ * @param {string} [params.customP] - Custom styles for paragraph elements.
+ * @param {string} [params.customA] - Custom styles for anchor elements.
+ * @param {string} [params.customH1] - Custom styles for H1 elements.
+ * @param {string} [params.customeOl] - Custom styles for ordered lists.
+ * @param {string} [params.customLi] - Custom styles for list items.
+ * @param {string} [params.customH2] - Custom styles for H2 elements.
+ * @param {string} [params.customH3] - Custom styles for H3 elements.
+ * @param {string} [params.customH4] - Custom styles for H4 elements.
+ * @param {string} [params.customPre] - Custom styles for preformatted text.
+ * @param {string} [params.customCode] - Custom styles for code elements.
+ * @param {string} [params.customUl] - Custom styles for unordered lists.
+ * @param {string} [params.customTable] - Custom styles for tables.
+ * @param {string} [params.customTh] - Custom styles for table header cells.
+ * @param {string} [params.customTd] - Custom styles for table data cells.
+ */
 export const markDownElements: any = ({
   id,
   customP,
@@ -62,7 +83,6 @@ export const markDownElements: any = ({
           className={cn('relative text-text-paragraph', customPre)}
           {...props}
         >
-          {/* <CustomPreTag customPre={cn('', customPre)} children={children} /> */}
           {children}
         </pre>
       );
@@ -78,15 +98,6 @@ export const markDownElements: any = ({
         >
           {children}
         </p>
-        // <p
-        //   className={cn(
-        //     'mb-2 line whitespace-wrap break-words text-[14px] font-normal leading-relaxed',
-        //     customP,
-        //   )}
-        //   {...props}
-        // >
-        //   {children}
-        // </p>
       );
     },
     li: ({ children, ...props }: ChildrenProps) => {
@@ -121,32 +132,6 @@ export const markDownElements: any = ({
         {children}
       </ol>
     ),
-    // ul: ({ children, ...props }: ChildrenProps) => {
-    //   return (
-    //     <ul
-    //       className={cn(
-    //         'mb-2 list-inside list-disc text-[14px] [&_p]:inline',
-    //         customUl,
-    //       )}
-    //       {...props}
-    //     >
-    //       {children}
-    //     </ul>
-    //   );
-    // },
-    // ol: ({ children, ...props }: ChildrenProps) => {
-    //   return (
-    //     <ol
-    //       className={cn(
-    //         'mb-2 ml-4 list-decimal text-[14px] break-words whitespace-pre-line [&_p]:inline',
-    //         customeOl,
-    //       )}
-    //       {...props}
-    //     >
-    //       {children}
-    //     </ol>
-    //   );
-    // },
     h1: ({ children, ...props }: ChildrenProps) => {
       return (
         <h1
@@ -221,21 +206,8 @@ export const markDownElements: any = ({
             id="footnote-video"
             onMouseDown={() => {
               setIsVideoPlaying(false);
-              // setVideoPlayer({
-              //   ...videoPlayer,
-              //   videoIsPlaying: false,
-              // });
             }}
             onMouseUp={async () => {
-              // const searchParamsUrl = new URLSearchParams(href);
-              // const processIdFormUrl = searchParamsUrl.get('file_id');
-              // if (processIdFormUrl !== videoDetails?._id) {
-              //   await videoInfo({
-              //     processId: processIdFormUrl!,
-              //     stopProcess: true,
-              //   });
-              // }
-
               setTimeout(() => {
                 if (showVideo === true) {
                   setShowPip(false);
@@ -243,10 +215,6 @@ export const markDownElements: any = ({
                   setShowPip(true);
                 }
                 setIsVideoPlaying(true);
-                // setVideoPlayer({
-                //   ...videoPlayer,
-                //   videoIsPlaying: true,
-                // });
 
                 jumpTime({ time: Number(timeStart[0]), playVideo: true });
               }, 100);
@@ -302,14 +270,9 @@ export const markDownElements: any = ({
               className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
               onMouseDown={() => {
                 setIsVideoPlaying(false);
-                // setVideoPlayer({
-                //   ...videoPlayer,
-                //   videoIsPlaying: false,
-                // });
               }}
               onMouseUp={() => handleReferenceClick(href)}
               // @ts-ignore
-              // disabled={isClickDisabled}
               {...props}
             >
               {children}
@@ -385,208 +348,3 @@ export const markDownElements: any = ({
     ),
   };
 };
-
-// const useCustomMarkdownComponents = ({ id }: { id: string }) => {
-//   const [isClickDisabled, setClickDisabled] = useState(false);
-//   const { getURL } = bebotUploadService();
-//   const { mutateAsync: getUrlMutation } = useMutation(getURL);
-
-//   const markDownComponents = {
-//     h1: ({ children, ...props }: ChildrenProps) => (
-//       <h1
-//         className="text-4xl font-extrabold tracking-tight lg:text-5xl"
-//         {...props}
-//       >
-//         {children}
-//       </h1>
-//     ),
-//     h2: ({ children, ...props }: ChildrenProps) => (
-//       <h2
-//         className="pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0"
-//         {...props}
-//       >
-//         {children}
-//       </h2>
-//     ),
-//     h3: ({ children, ...props }: ChildrenProps) => (
-//       <h3 className="text-2xl font-semibold tracking-tight" {...props}>
-//         {children}
-//       </h3>
-//     ),
-//     h4: ({ children, ...props }: ChildrenProps) => (
-//       <h4 className="text-xl font-semibold tracking-tight" {...props}>
-//         {children}
-//       </h4>
-//     ),
-//     ul: ({ children, ...props }: ChildrenProps) => (
-//       <ul className="mt-1 mb-2 ml-5 list-disc" {...props}>
-//         {children}
-//       </ul>
-//     ),
-//     ol: ({ children, ...props }: ChildrenProps) => (
-//       <ol className="mt-1 mb-2 ml-5 list-decimal" {...props}>
-//         {children}
-//       </ol>
-//     ),
-//     blockquote: ({ children, ...props }: ChildrenProps) => (
-//       <blockquote className="pl-6 mt-6 italic border-l-2" {...props}>
-//         {children}
-//       </blockquote>
-//     ),
-//     p: ({ children, ...props }: ChildrenProps) => (
-//       <p
-//         className="mb-4 whitespace-pre-line break-words text-[0.968rem] leading-7"
-//         {...props}
-//       >
-//         {children}
-//       </p>
-//     ),
-//     a: ({ children, ...props }: ChildrenProps) => {
-//       // const href = props?.node?.properties.href?.toString() || '';
-//       const { href } = props;
-//       const { handleMoveTime } = useMoveTime();
-
-//       if (href?.includes('bebot')) {
-//         let page: any;
-//         let documentId;
-//         // let ChildPage: any;
-
-//         const handleReferenceClick = async (url: any) => {
-//           setClickDisabled(true);
-
-//           // setTimeout(() => {}, 500);
-//           const decodedUrl = decodeURIComponent(url);
-//           const hrefRegex = /href="#(.*?)"/;
-
-//           page = decodedUrl?.match(hrefRegex)?.[1];
-
-//           const docIdRegex = /document_id="(.*?)"/;
-
-//           documentId = decodedUrl?.match(docIdRegex)?.[1];
-
-//           const params = {
-//             file_id: [documentId],
-//           };
-
-//           // try {
-//           //   await getUrlMutation(params);
-//           // } catch {
-//           //   console.log('error');
-//           // }
-//           await getUrlMutation(params, {
-//             onSuccess: (res: any) => {
-//               setActivePdfID({ file: res.data[0], page });
-//               setClickDisabled(false);
-//               setShowAgentSidebar(false);
-//             },
-//             onError: () => {
-//               // console.log(
-//               //   'Users need to be logged in to view PDF Reference',
-//               // );
-//               toast({
-//                 variant: 'destructive',
-//                 title: toastLang.error,
-//                 description: 'Users need to be logged in to view PDF Reference',
-//               });
-//             },
-//           });
-
-//           await setShowPdfViewer(true);
-//         };
-
-//         return (
-//           <div className="inline-block">
-//             <div
-//               className="text-[#27286D] w-fit  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-//               onClick={() => handleReferenceClick(href)}
-//               // @ts-ignore
-//               disabled={isClickDisabled}
-//               {...props}
-//             >
-//               {children}
-//             </div>
-//           </div>
-//         );
-//       }
-
-//       if (href?.includes('salina')) {
-//         const a = extractTimestampStart([href]);
-//         return (
-//           <div
-//             className={cn(
-//               'mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
-//             )}
-//             onClick={() => {
-//               console.log();
-//               handleMoveTime(Number(a[0]));
-//             }}
-//             // target="_blank"
-//             {...props}
-//           >
-//             {/* {Number(a[0])} */}
-//             {/* {convertSecondsToMinsAndHrs(Number(a[0]))} */}
-//             {children}
-//           </div>
-//         );
-//       }
-
-//       return (
-//         <div className="inline-block">
-//           <a
-//             className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-//             target="_blank"
-//             {...props}
-//           >
-//             {children}
-//           </a>
-//         </div>
-//       );
-//     },
-
-//     sub: ({ children, ...props }: ChildrenProps) => (
-//       <sub
-//         className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
-//         {...props}
-//       >
-//         {children}
-//       </sub>
-//     ),
-//     sup: ({ children, ...props }: ChildrenProps) => (
-//       <sub
-//         className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
-//         {...props}
-//       >
-//         {children}
-//       </sub>
-//     ),
-//     table: ({ node, ...props }: ChildrenProps) => (
-//       <table className="overflow-auto custom-table" {...props} />
-//     ),
-//     th: ({ node, ...props }: ChildrenProps) => (
-//       <th className="custom-table min-w-[100px] th" {...props} />
-//     ),
-//     td: ({ node, ...props }: ChildrenProps) => (
-//       <td className="custom-table td min-w-[100px]" {...props} />
-//     ),
-//     code: ({ children, ...props }: ChildrenProps) => (
-//       <CustomCode
-//         chatId={id}
-//         className="scrollbar border-none bg-[#e7ebef] custom-code"
-//         {...props}
-//       >
-//         {children}
-//       </CustomCode>
-//     ),
-//     pre: ({ children, ...props }: ChildrenProps) => (
-//       <pre className="scrollbar" {...props}>
-//         {children}
-//       </pre>
-//     ),
-//   };
-
-//   return {
-//     markDownComponents,
-//   };
-// };
-
-// export default useCustomMarkdownComponents;

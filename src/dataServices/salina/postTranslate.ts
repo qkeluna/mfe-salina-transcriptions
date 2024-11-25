@@ -8,6 +8,14 @@ import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 
 const { POST } = useAxios();
 
+/**
+ * Handles user translation requests.
+ *
+ * Transforms the provided payload and sends a request to create a translation.
+ *
+ * @param {any} payload - The data to be translated.
+ * @returns {Promise<any>} The response data from the server.
+ */
 const userTranslateRequestService = () => {
   const userTranslateRequest = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
@@ -21,6 +29,14 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  /**
+   * Handles user document translation requests.
+   *
+   * Transforms the provided document payload and sends a request to create a document translation.
+   *
+   * @param {IDocumentsTranslateRequest} payload - The document data to be translated.
+   * @returns {Promise<IDocumentsTranslateResponse>} The response data from the server.
+   */
   const userTranslateDocsRequest = async (
     payload: IDocumentsTranslateRequest,
   ) => {

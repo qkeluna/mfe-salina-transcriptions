@@ -31,10 +31,17 @@ type OnDemandTranslateResponse = {
   };
 };
 
+/**
+ * Provides translation-related queries and functions.
+ */
 export const useTranslateQuery = () => {
+  /**
+   * Transforms the payload and retrieves user translation data.
+   * @param {any} payload - The payload containing translation data.
+   * @returns {Promise<any>} The translation response data.
+   */
   const getUserTranslate = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
-    // console.log(transformedPayload);
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.TRANSLATE.GET,
       params: {
@@ -45,6 +52,12 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  /**
+   * Fetches user translation query using React Query.
+   * @param {any} payload - The payload for the translation query.
+   * @param {boolean} enabled - Determines if the query should be enabled.
+   * @returns {QueryResult<any, Error>} The query result.
+   */
   const getUserTranslateQuery = (payload: any, enabled: boolean) => {
     return useQuery<any, Error>(
       ['translate_query', payload],
@@ -53,6 +66,11 @@ export const useTranslateQuery = () => {
     );
   };
 
+  /**
+   * Sends an on-demand translation request.
+   * @param {OnDemandTranslatePayloadType} payload - The payload for on-demand translation.
+   * @returns {Promise<OnDemandTranslateResponse>} The on-demand translation response data.
+   */
   const getOnDemandTranslate = async (
     payload: OnDemandTranslatePayloadType,
   ) => {
@@ -64,6 +82,11 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves the translation progress for documents.
+   * @param {IDocumentsTranslateRequest} payload - The payload for document translation progress.
+   * @returns {Promise<ITranslateProgressResponse>} The translation progress response data.
+   */
   const getTranslateProgress = async (payload: IDocumentsTranslateRequest) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<ITranslateProgressResponse>({
@@ -76,6 +99,11 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves the edit translation progress for documents.
+   * @param {IDocumentsTranslateRequest} payload - The payload for document edit translation progress.
+   * @returns {Promise<ITranslateProgressResponse>} The edit translation progress response data.
+   */
   const getEditTranslateProgress = async (
     payload: IDocumentsTranslateRequest,
   ) => {
@@ -90,6 +118,11 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  /**
+   * Retrieves paginated translated documents.
+   * @param {IPaginatedTranslateDocsRequest} payload - The payload for paginated translated documents.
+   * @returns {Promise<IPaginatedTranslateDocsResponse>} The paginated translated documents response data.
+   */
   const getPaginatedTranslateDocs = async (
     payload: IPaginatedTranslateDocsRequest,
   ) => {
@@ -104,6 +137,11 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  /**
+   * Updates the translated documents.
+   * @param {IUpdateTranslatedDocsRequest} payload - The payload for updating translated documents.
+   * @returns {Promise<any>} The response data after updating translated documents.
+   */
   const updateTranslatedDocs = async (
     payload: IUpdateTranslatedDocsRequest,
   ) => {

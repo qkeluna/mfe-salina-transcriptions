@@ -18,7 +18,18 @@ type OnBoardingPayloadProps = {
   discovered_from_platform?: string[];
 };
 
+/**
+ * Handles onboarding service operations.
+ *
+ * @returns {Object} An object containing the postOnboardingDetails function.
+ */
 export const onBoardingService = () => {
+  /**
+   * Posts onboarding details to the server.
+   *
+   * @param {OnBoardingPayloadProps} payload - The onboarding details to be submitted.
+   * @returns {Promise<UserDetailsResponse<OnBoardingPayloadProps>>} The server response.
+   */
   const postOnboardingDetails = (payload: OnBoardingPayloadProps) => {
     const transformedPayload = transformPayload(payload);
 

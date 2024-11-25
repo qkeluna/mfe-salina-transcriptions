@@ -9,6 +9,11 @@ interface Props {
   pauseVideo?: boolean;
 }
 
+/**
+ * Manages video playback time and state.
+ *
+ * @returns {Object} An object containing the jumpTime and handleMoveTime functions.
+ */
 const useMoveTime = () => {
   const {
     isVideoPlaying,
@@ -29,6 +34,13 @@ const useMoveTime = () => {
   ]);
   const { pathname } = useLocation();
 
+  /**
+   * Handles moving the video playback time.
+   *
+   * @param {Object} params - The parameters for moving time.
+   * @param {number} params.time - The time to move to.
+   * @param {boolean} [params.isPlaying] - Indicates if the video is currently playing.
+   */
   const handleMoveTime = ({ time, isPlaying }: Props) => {
     if (
       showVideo === true &&
@@ -42,23 +54,25 @@ const useMoveTime = () => {
 
     let newTime = time;
     if (time < 1) {
-      // newTime = Math.round(time * 100); // Rounds to the nearest integer
       newTime = 0; // set time to start if time is less than 1
     }
-    // Output: 36
 
     if (playerRef && playerRef.current) {
       playerRef.current.seekTo(newTime);
       setVideoCurrentTime(newTime);
       const playingHolder = isPlaying || false;
       setIsVideoPlaying(isVideoPlaying || playingHolder);
-      // setVideoPlayer({
-      //   // videoCurrentTime: newTime,
-      //   videoIsPlaying: videoPlayer.videoIsPlaying || isPlaying,
-      // });
     }
   };
 
+  /**
+   * Jumps to a specific time in the video.
+   *
+   * @param {Object} params - The parameters for jumping time.
+   * @param {number} params.time - The time to jump to.
+   * @param {boolean} [params.playVideo] - Indicates if the video should start playing.
+   * @param {boolean} [params.pauseVideo] - Indicates if the video should pause.
+   */
   const jumpTime = ({
     time,
     playVideo,

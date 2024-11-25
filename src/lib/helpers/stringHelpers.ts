@@ -23,13 +23,29 @@ type MenuItem = {
 };
 
 /* eslint-disable no-case-declarations */
+/**
+ * Determine if all values in the object are false.
+ * @param {Object} object - The object to check.
+ * @returns {boolean} - Returns true if not all values are true.
+ */
 export const isObjectTrue = (object: Object) => {
   return !Object.values(object).every((item) => item);
 };
+
+/**
+ * Check if any value in the object is true.
+ * @param {Object} object - The object to check.
+ * @returns {boolean} - Returns true if at least one value is true.
+ */
 export const isSomeObjectTrue = (object: Object) => {
   return Object.values(object).some((item) => item);
 };
 
+/**
+ * Convert seconds to a human-readable duration format.
+ * @param {number} time - The time in seconds.
+ * @returns {string} - The formatted duration string.
+ */
 export const secondsToDuration = (time: number) => {
   const totalSeconds = Math.floor(time);
   const totalMinutes = Math.floor(totalSeconds / 60);
@@ -52,6 +68,11 @@ export const secondsToDuration = (time: number) => {
   return durationParts.join(' ');
 };
 
+/**
+ * Convert a timestamp string to seconds.
+ * @param {string} timeString - The timestamp string in the format HH:MM:SS.
+ * @returns {string} - The total seconds as a string or an empty string if invalid.
+ */
 export const toSeconds = (timeString: string) => {
   if (!TIMESTAMP_FORMTAT_REGEX.test(timeString)) return '';
 
@@ -60,9 +81,12 @@ export const toSeconds = (timeString: string) => {
     .reduce((acc, time) => (60 * Number(acc) + Number(time)).toString());
 };
 
+/**
+ * Convert a timestamp string to total seconds.
+ * @param {string} timestamp - The timestamp string in the format HH:MM:SS[.SSS].
+ * @returns {number} - The total seconds.
+ */
 export const timestampToSeconds = (timestamp: string): number => {
-  // if (!timestamp) return ;
-
   if (!TIMESTAMP_FORMTAT_REGEX.test(timestamp)) return 0;
 
   const [hours, minutes, seconds, milliseconds] = timestamp
@@ -72,9 +96,12 @@ export const timestampToSeconds = (timestamp: string): number => {
   return milliseconds ? totalSeconds + milliseconds / 1000 : totalSeconds;
 };
 
+/**
+ * Convert a timestamp string to an object containing seconds, minutes, and hours.
+ * @param {string} timestamp - The timestamp string in the format HH:MM:SS.
+ * @returns {Object} - An object with seconds, minutes, and hours.
+ */
 export const timestampConverter = (timestamp: string) => {
-  // if (!timestamp) return ;
-
   if (!TIMESTAMP_FORMTAT_REGEX.test(timestamp)) return {};
 
   const [hours, minutes, seconds] = timestamp.split(/[:.]/).map(Number);
@@ -89,6 +116,11 @@ export const timestampConverter = (timestamp: string) => {
   };
 };
 
+/**
+ * Check if the provided file name is a valid video type.
+ * @param {string} name - The file name to check.
+ * @returns {boolean} - Returns true if the file type is valid.
+ */
 export const videoFileTypeChecker = (name: string) => {
   const splitName = name ? name.split('.') : [];
   const type = splitName[splitName.length - 1];
@@ -102,6 +134,11 @@ export const videoFileTypeChecker = (name: string) => {
   return acceptedType.includes(type);
 };
 
+/**
+ * Check if the provided file name is a valid file type.
+ * @param {string} name - The file name to check.
+ * @returns {boolean} - Returns true if the file type is valid.
+ */
 export const fileTypeChecker = (name: string) => {
   const splitName = name.split('.');
   const type = splitName[splitName.length - 1];
@@ -113,10 +150,20 @@ export const fileTypeChecker = (name: string) => {
   return acceptedType.includes(type);
 };
 
+/**
+ * Remove the file extension from a file name.
+ * @param {string} fileName - The file name to process.
+ * @returns {string} - The file name without the extension.
+ */
 export const removeFileExtension = (fileName: string) => {
   return fileName.replace(EXTENSION_NAME_REGEX, '');
 };
 
+/**
+ * Extract the hostname from a URL.
+ * @param {string} url - The URL to process.
+ * @returns {string} - The extracted hostname.
+ */
 export const getHostname = (url: string) => {
   if (!url) return '';
 
@@ -135,6 +182,11 @@ export const getHostname = (url: string) => {
   return urlParts[1];
 };
 
+/**
+ * Determine the file type for uploaded files based on their name.
+ * @param {string} name - The file name to check.
+ * @returns {string} - Returns 'audio' or 'video'.
+ */
 export const uploadFileTypeChecker = (name: string) => {
   const validateName = name || '';
 
@@ -151,6 +203,11 @@ export const uploadFileTypeChecker = (name: string) => {
   return 'video';
 };
 
+/**
+ * Get the file type for a transcript based on its information.
+ * @param {Object} transcriptInfo - The transcript information object.
+ * @returns {string} - The file type or hostname.
+ */
 export const getFileTypeForTranscript = ({
   transcriptInfo,
 }: {
@@ -162,10 +219,20 @@ export const getFileTypeForTranscript = ({
   return getHostname(transcriptInfo?.video_source);
 };
 
+/**
+ * Get the second-level hostname from a URL.
+ * @param {string} url - The URL to process.
+ * @returns {string} - The second-level hostname.
+ */
 export const getHostNamev2 = (url: string) => {
   return new URL(url).hostname.split('.')[1];
 };
 
+/**
+ * Extract the video ID from a URL based on its hostname.
+ * @param {string} url - The URL to process.
+ * @returns {string} - The extracted video ID or 'none'.
+ */
 export const getVideoId = (url: string) => {
   const hostname = getHostname(url);
 
@@ -186,6 +253,11 @@ export const getVideoId = (url: string) => {
   }
 };
 
+/**
+ * Format bytes into a human-readable string.
+ * @param {number} bytes - The number of bytes.
+ * @returns {string} - The formatted byte string.
+ */
 export function formatBytes(bytes: number) {
   const decimals = 2;
   if (!+bytes) return '0 Bytes';
@@ -199,6 +271,11 @@ export function formatBytes(bytes: number) {
   return `${parseFloat((bytes / k ** i).toFixed(dm))}${sizes[i]}`;
 }
 
+/**
+ * Clean a response string by removing unwanted characters.
+ * @param {string} response - The response string to clean.
+ * @returns {Promise<string[]>} - The cleaned string array.
+ */
 const cleanString = async (response: string) => {
   const splitText = response.split('}{');
   const cleanText = splitText.map((item) =>
@@ -216,6 +293,11 @@ const cleanString = async (response: string) => {
   return cleanText;
 };
 
+/**
+ * Parse a response string into an array of cleaned strings.
+ * @param {string} response - The response string to parse.
+ * @returns {Promise<string[]>} - The parsed string array.
+ */
 export const parseResponse = async (response: string) => {
   const cleanText = await cleanString(response);
 
@@ -225,6 +307,11 @@ export const parseResponse = async (response: string) => {
   return cleanText;
 };
 
+/**
+ * Check if a line contains a timestamp keyword.
+ * @param {string} line - The line to check.
+ * @returns {boolean} - Returns true if it contains a timestamp keyword.
+ */
 function timeStampKeyword(line: string) {
   return (
     line.startsWith('Timestamp') ||
@@ -234,6 +321,11 @@ function timeStampKeyword(line: string) {
   );
 }
 
+/**
+ * Format seconds from a string to a specific format.
+ * @param {string} seconds - The seconds string to format.
+ * @returns {string} - The formatted seconds string.
+ */
 export const secondsFormating = (seconds: string): string => {
   if (seconds.includes(':')) {
     const formattedSec = seconds.replace(':', '.');
@@ -242,6 +334,11 @@ export const secondsFormating = (seconds: string): string => {
   return seconds;
 };
 
+/**
+ * Transform cleaned text into an array of chapter objects.
+ * @param {any} cleanedText - The cleaned text to transform.
+ * @returns {IChapterInter[]} - The array of chapter objects.
+ */
 export function transformText(cleanedText: any) {
   const chapters: IChapterInter[] = [];
   let currentID = 0;
@@ -253,27 +350,16 @@ export function transformText(cleanedText: any) {
     summary: '',
   };
 
-  // const timeRegex = /^(\(?\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,3})?)/;
   const timeInSecondStart = /^(\(?\d+\.?:?\d+)/;
-
-  // handle chapter that only includes number and dot ex. (1. 'title')
   const chapterRegex = /^((\**)?Chapter (\d+): |\d+\. )/;
-
   const chapterRegex1 = /^(Chapter (\d+))/;
-
   const chapterRegexWithDash = /^Chapter (\d+) - /;
   const chapterTitleWord = /^Title: /;
   const chapterRegexWithLetters = /Chapter [A-Za-z]+:/;
-
   const romanNumeralPattern = /^\s?[IVXLCDM]+\./;
-
-  // const timeStampRegex =
-  //   /(\d{1,2}:\d{2}(?::\d{2})?(?:\.\d{0,3})?)\s*-*[a-zA-Z]*–*:?>?\s*(\d{1,2}:\d{2}(?::\d{2})?(?:\.\d{0,3})?)/;
-
   const timeInSeconds = /(\d+\.?:?\d+s?)\s*-*[a-zA-Z]*–*:?>?\s*(\d+\.?:?\d+s?)/;
 
   for (const line of cleanedText) {
-    // console.log(line);
     if (
       chapterRegex.test(line) ||
       chapterRegex1.test(line) ||
@@ -368,16 +454,18 @@ export function transformText(cleanedText: any) {
     chapters.push(currentChapter);
   }
 
-  // console.log(chapters);
-
   return chapters;
 }
 
+/**
+ * Convert seconds to a timestamp string in HH:MM:SS format.
+ * @param {number} time - The time in seconds.
+ * @returns {string} - The formatted timestamp string.
+ */
 export const convertSecondsToTimestamp = (time: number) => {
   if (typeof time === 'string') return 'cannot convert string value';
 
   const totalMinutes = Math.floor(time / 60);
-
   const totalSecs = (time % 60).toFixed(3).padStart(6, '0');
   const totalHours = Math.floor(totalMinutes / 60)
     .toString()
@@ -387,6 +475,11 @@ export const convertSecondsToTimestamp = (time: number) => {
   return `${totalHours}:${totalMins}:${totalSecs}`;
 };
 
+/**
+ * Truncate a file name to a specified maximum length.
+ * @param {Object} values - The object containing the file name and max length.
+ * @returns {string} - The truncated file name.
+ */
 export const truncatedFileName = (values: {
   value: string;
   maxLength?: number;
@@ -399,6 +492,10 @@ export const truncatedFileName = (values: {
   return newName;
 };
 
+/**
+ * Redirect to the home page after a specified timeout.
+ * @param {function} [callback] - Optional callback function to execute after redirection.
+ */
 export const redirectToHome = (callback?: () => void) => {
   setTimeout(() => {
     window.location.replace('/');
@@ -408,14 +505,15 @@ export const redirectToHome = (callback?: () => void) => {
   }, REDIRECT_TIMEOUT);
 };
 
+/**
+ * Extract server error messages from an error object.
+ * @param {any} error - The error object to extract messages from.
+ * @returns {Object} - An object containing server response, message, and detail.
+ */
 export const extractServerErrorMessage = (error: any) => {
   if (!error) return {};
 
   const errorMessage = error;
-
-  // return typeof errorMessage === 'object'
-  //   ? errorMessage.response?.data.server_response
-  //   : errorMessage;
 
   return {
     serverResponse:
@@ -435,6 +533,11 @@ export const extractServerErrorMessage = (error: any) => {
   };
 };
 
+/**
+ * Calculate the total percentage from an array of numbers.
+ * @param {number[]} parameters - The array of numbers to calculate the percentage from.
+ * @returns {number} - The calculated percentage.
+ */
 export const getTotalPercentage = (parameters: number[]) => {
   const percentage = parameters.reduce((accumulator, value) => {
     return accumulator + value / parameters.length;
@@ -442,6 +545,11 @@ export const getTotalPercentage = (parameters: number[]) => {
   return Math.floor(percentage);
 };
 
+/**
+ * Get the active sort name from a menu item based on the current parameter value.
+ * @param {Object} params - The parameters containing menu items and the current value.
+ * @returns {Object} - An object containing the label and value of the active sort.
+ */
 export const getActiveSortName = ({
   menuItems,
   paramsValue,
@@ -458,15 +566,16 @@ export const getActiveSortName = ({
   };
 };
 
+/**
+ * Extract the timestamp start values from an array of URLs.
+ * @param {string[] | undefined} urls - The array of URLs to extract from.
+ * @returns {string[]} - The array of extracted timestamp start values.
+ */
 export const extractTimestampStart = (urls: string[] | undefined) => {
-  // Regular expression to match the timestamp_start parameter and its value
-
   if (urls === undefined) return [];
 
-  // const regex = /timestamp_start=([^?]+)/;
   const regex = /reference=(\d+)/;
 
-  // Extracting the timestamp start values using map()
   const timestampStarts = urls.map((url) => {
     const decodedUrl = decodeURIComponent(url);
     const match = decodedUrl.match(regex);
@@ -479,6 +588,11 @@ export const extractTimestampStart = (urls: string[] | undefined) => {
   return timestampStarts;
 };
 
+/**
+ * Convert seconds to a human-readable format in hours, minutes, and seconds.
+ * @param {number} seconds - The time in seconds.
+ * @returns {string} - The formatted time string.
+ */
 export const convertSecondsToMinsAndHrs = (seconds: number) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -497,17 +611,31 @@ export const convertSecondsToMinsAndHrs = (seconds: number) => {
   }s`;
 };
 
-// decode ICSll code
+/**
+ * Decode HTML content from a string.
+ * @param {string} html - The HTML string to decode.
+ * @returns {string} - The decoded text.
+ */
 export const textAreaValue = (html: string) => {
   const txt = document.createElement('textarea');
   txt.innerHTML = html;
   return txt.value;
 };
 
+/**
+ * Count the number of words in a given text.
+ * @param {Object} text - The text object containing the text to count.
+ * @returns {number} - The word count.
+ */
 const wordCounter = ({ text }: { text: string }) => {
   return text.trim().split(/\s+/).length;
 };
 
+/**
+ * Calculate words per second (WPS) from text and timing information.
+ * @param {CloseCaptionCounter} params - The parameters containing text and timing.
+ * @returns {number} - The calculated WPS.
+ */
 export const calculateWps = ({
   text,
   endTimeInSec,
@@ -529,6 +657,11 @@ export const calculateWps = ({
   return wps;
 };
 
+/**
+ * Calculate words per minute (WPM) from text and timing information.
+ * @param {CloseCaptionCounter} params - The parameters containing text and timing.
+ * @returns {number} - The calculated WPM.
+ */
 export const calculateWpm = ({
   text,
   startTimeInSec,
@@ -552,6 +685,11 @@ export const calculateWpm = ({
   return wpm;
 };
 
+/**
+ * Calculate characters per second (CPS) from text and timing information.
+ * @param {CloseCaptionCounter} params - The parameters containing text and timing.
+ * @returns {number} - The calculated CPS.
+ */
 export const calculateCps = ({
   text,
   endTimeInSec,
@@ -573,6 +711,11 @@ export const calculateCps = ({
   return cps;
 };
 
+/**
+ * Calculate characters per minute (CPM) from text and timing information.
+ * @param {CloseCaptionCounter} params - The parameters containing text and timing.
+ * @returns {number} - The calculated CPM.
+ */
 export const calculateCpm = ({
   text,
   endTimeInSec,
@@ -595,12 +738,22 @@ export const calculateCpm = ({
   return cpm;
 };
 
+/**
+ * Calculate characters per line (CPL) from text.
+ * @param {CloseCaptionCounter} params - The parameters containing text.
+ * @returns {number} - The character count.
+ */
 export const calculateCpl = ({ text }: CloseCaptionCounter) => {
   const characterCount = text.length;
 
   return characterCount;
 };
 
+/**
+ * Generate a payload for instructbot based on prompts and selected options.
+ * @param {Object} params - The parameters containing prompts and options.
+ * @returns {Object} - The generated instructbot payload.
+ */
 export const generateInstructbotPayload = ({
   prompts,
   selectedOption,
@@ -658,17 +811,17 @@ export const generateInstructbotPayload = ({
   instruction = instruction.replace(/(\r\n|\n|\r)/gm, ' ');
   instruction = instruction.trim();
 
-  // const instruction = prompts?.map((prompt: any) => {
-  //   const { key } = prompt;
-  //   return `{{${key}}}`;
-  // });
-
   return {
     promptVariables,
     instruction,
   };
 };
 
+/**
+ * Process input prompts into a key-value pair format.
+ * @param {Object} params - The parameters containing prompts input.
+ * @returns {Object[]} - The combined key-value pairs.
+ */
 export const instructFormInput = ({
   promptsInput,
 }: {
@@ -686,6 +839,11 @@ export const instructFormInput = ({
   return [];
 };
 
+/**
+ * Display footnotes in the content based on sources.
+ * @param {Object} params - The parameters containing content and sources.
+ * @returns {string} - The content with footnotes displayed.
+ */
 export const displayFootNote = ({
   content,
   sources,
@@ -711,13 +869,10 @@ export const displayFootNote = ({
     const numberMatch = innerRegex.exec(match);
     const idMatch = match.match(idRegex);
 
-    // console.log({ numberMatch, idMatch });
-
     if (numberMatch && match[1] && idMatch) {
       const id = idMatch[1];
       const index = numberMatch[1];
       const source = sources.find((src) => src.source_id === Number(id));
-      // console.log(`[${index}](${source.links})`);
       return source ? `[${index}](${source.links})` : '';
     }
 
@@ -727,6 +882,11 @@ export const displayFootNote = ({
   return result;
 };
 
+/**
+ * Display initial footnotes from the content based on a regex.
+ * @param {Object} params - The parameters containing regex and content.
+ * @returns {any[]} - The parsed initial footnotes.
+ */
 export const displayInitalFootnotes = ({
   regex,
   content,
@@ -734,17 +894,10 @@ export const displayInitalFootnotes = ({
   regex: RegExp;
   content: string;
 }) => {
-  // const initialSources: any[] = [];\
-
   const matches = content.match(regex);
 
   if (matches) {
     const match = matches[0];
-
-    // console.log(match.replace(/^\s*"sources":\s*/, '').replace(/(\n)/g, ' '));
-
-    // console.log({ match: match.replace(/(\n)/g, '') });
-    // console.log({ match: match.replace(/(\n)/g, '') });
 
     try {
       const parsedContent = JSON.parse(
@@ -755,7 +908,7 @@ export const displayInitalFootnotes = ({
         return parsedContent;
       }
     } catch (error) {
-      // console.error('JSON Parse Error:', error);
+      // Handle JSON parse error
     }
 
     return [];
@@ -764,6 +917,11 @@ export const displayInitalFootnotes = ({
   return [];
 };
 
+/**
+ * Generate a modified instruction message from editable content and prompts.
+ * @param {Object} params - The parameters containing content and prompts.
+ * @returns {string} - The modified instruction message.
+ */
 export const generateMessageInstructMessagePromt = ({
   contentEditableValue,
   arrayPromts,
@@ -788,7 +946,10 @@ export const generateMessageInstructMessagePromt = ({
   return modifiedPrompt;
 };
 
-// check if the user uses mobile device or not
+/**
+ * Check if the user is on a mobile device.
+ * @returns {boolean} - Returns true if on a mobile device.
+ */
 export const isInMobileDevice = () => {
   const userAgent = window.navigator.userAgent.toLowerCase();
   const mobileDevices = [

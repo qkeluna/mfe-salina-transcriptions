@@ -4,6 +4,12 @@ import { SALINA } from '@/shared/endpoints/endpoints';
 
 const { POST } = useAxios();
 
+/**
+ * Handles proofread updates by transforming the payload and sending it to the server.
+ *
+ * @param {any} payload - The data to be updated for proofread.
+ * @returns {Promise<any>} The server response after updating the proofread.
+ */
 const postProofread = () => {
   const updateProofread = async (payload: any) => {
     const transformedPayload = transformPayload(payload);
@@ -20,24 +26,10 @@ const postProofread = () => {
     });
 
     return response;
-    // return console.log(transformedPayload);
   };
 
-  //   const removeTranscribeTag = async (payload: any) => {
-  //     const transformedPayload = transformPayload(payload);
-
-  //     const response = await POST<any>({
-  //       url: SALINA.TRANSCRIBE.TAGS.REMOVE,
-  //       params: {
-  //         token: transformedPayload,
-  //       },
-  //     });
-
-  //     return response;
-  //   };
   return {
     updateProofread,
-    // removeTranscribeTag,
   };
 };
 

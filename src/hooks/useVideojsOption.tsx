@@ -11,6 +11,13 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+/**
+ * Fetches video options based on the provided URL and search parameters.
+ * Retrieves VTT links for captions and sets up video player options.
+ *
+ * @param {Object} params - The parameters for the hook.
+ * @param {string} params.url - The URL of the video to be played.
+ */
 export default function useVideojsOption({ url }: { url: string }) {
   const [searchParams] = useSearchParams();
 
@@ -33,6 +40,12 @@ export default function useVideojsOption({ url }: { url: string }) {
     translated: '',
   });
 
+  /**
+   * Fetches VTT links for captions based on the provided payload.
+   * Updates the state with original and translated VTT links.
+   *
+   * @param {IGetVttLinkRequestPayload} payload - The payload containing parameters for fetching VTT links.
+   */
   const handleGetVttLink = async (payload: IGetVttLinkRequestPayload) => {
     try {
       const response = await getVttLink(payload);
@@ -46,6 +59,10 @@ export default function useVideojsOption({ url }: { url: string }) {
     }
   };
 
+  /**
+   * Generates video player options based on current state and parameters.
+   * Returns an object containing configuration for the video player.
+   */
   const videoOptions = useMemo(() => {
     return {
       autoplay: false,
@@ -114,6 +131,10 @@ export default function useVideojsOption({ url }: { url: string }) {
     translationTargetLanguage,
   ]);
 
+  /**
+   * Fetches user video information and VTT links synchronously based on parameters.
+   * Calls handleGetVttLink with the appropriate payload if conditions are met.
+   */
   const handleFetchSynchronously = async () => {
     if (processIdFromParams && status === 'complete') {
       await getUserVideoInfo({ _id: processIdFromParams });

@@ -4,6 +4,7 @@ export const CONFIG = {
   AUTH_API_URL: import.meta.env.VITE_AUTH_API_URL || '',
   isDevelopment: import.meta.env.MODE === 'development',
   SALINA_TRANSCODER_URL: import.meta.env.VITE_SALINA_TRANSCODER_URL,
+  SALINA_URL: import.meta.env.VITE_SALINA_URL,
   ACCESS_SECRET: import.meta.env.VITE_APP_API_ACCESS_TOKEN_SECRET || '',
   BASENAME: import.meta.env.VITE_APP_BASENAME,
   GOOGLE_CLIENT_ID: import.meta.env.VITE_APP_GOOGLE_CLIENT_ID || '',
