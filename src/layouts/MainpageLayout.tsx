@@ -26,7 +26,6 @@ import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -139,7 +138,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 theme !== 'light' && 'border-stroke-card/50',
               )}
             >
-              <a href={MAIN_ROUTES.HOME}>
+              <a href="/">
                 <img
                   id="unified-salina-logo"
                   src={Logo}
@@ -172,7 +171,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   <div className="w-full border-b border-stroke-card">
                     <div className="flex items-center justify-between w-full px-4">
                       <div className="flex items-center justify-start gap-4">
-                        <a href={MAIN_ROUTES.HOME}>
+                        <a href="/">
                           <img
                             src={Logo}
                             alt="unified-salina-logo"
@@ -180,7 +179,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                           />
                         </a>
                         <a
-                          href={MAIN_ROUTES.HOME}
+                          href="/"
                           className="flex justify-center items-center cursor-pointer"
                         >
                           <Icon.SalinaLogo className="w-14 h-14 text-icon-main" />

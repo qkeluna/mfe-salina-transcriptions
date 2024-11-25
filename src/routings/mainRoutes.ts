@@ -1,13 +1,15 @@
 export const MAIN_ROUTES = {
   DEFAULT: '/',
-  HOME: '/transcriptions/transcription',
+  HOME: '/home',
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
-  VIDEO_UPLOAD: '/transcriptions',
+
+  // Video Transcription Routes
+  VIDEO_UPLOAD: '/transcriptions/transcription',
   VIDEO_TRANSCRIPTION: 'transcription',
   VIDEO_CLOSEDCAPTION: 'closecaption',
 
-  // Transcription Outlet
+  // Transcription Routes
   TRANSCRIPTION: '/transcription',
   CLOSEDCAPTION: 'closecaption',
 

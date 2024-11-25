@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import Icon from '@/assets/icons/Icon';
 import {
   Tooltip,
@@ -9,13 +8,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useAppEvents } from '@/zustand/stores/AppEvents';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
-import { useFileStore } from '@/zustand/stores/fileStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useLocation } from 'react-router-dom';
 
 type Props = {
   isSidebarOpen: boolean;
@@ -23,87 +15,46 @@ type Props = {
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
-  const location = useLocation();
-  const { pathname } = location;
-  const { resetMainStore, setShowPdfViewer, setActivePdfID } = useMainStore([
-    'resetMainStore',
-    'setShowPdfViewer',
-    'setActivePdfID',
-  ]);
-  const { reset } = useAppEvents(['reset']);
-  const { resetChatWithVideo } = useChatWithVideo();
-  const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
-  const { reset: resetChatroom } = useChatroomStore();
-  const { resetValues: resetFiles } = useFileStore();
-
   const sidebarItems = [
     {
       key: 'chats',
       label: 'Chats',
       onClick: () => {
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        // navigate(MAIN_ROUTES.CHAT_HOMEPAGE); // TODO: connect to CHAT_HOMEPAGE after mfe integration
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
+        if (CONFIG.SALINA_URL) {
+          window.location.href = `${CONFIG.SALINA_URL}/chats/home`;
+        }
       },
       icon: <Icon.ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
-      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'files',
       label: 'Files',
       onClick: () => {
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        // navigate(MAIN_ROUTES.FILES); // TODO: connect to FILES after mfe integration
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
+        if (CONFIG.SALINA_URL) {
+          window.location.href = `${CONFIG.SALINA_URL}/files`;
+        }
       },
       icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
-      route: MAIN_ROUTES.HOME, // TODO: connect to CHAT_HOMEPAGE after mfe integration
     },
     {
       key: 'agents',
       label: 'Agents',
       onClick: () => {
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS); // TODO: connect to AGENTS.MY_AGENTS after mfe integration
+        if (CONFIG.SALINA_URL) {
+          window.location.href = `${CONFIG.SALINA_URL}/my-agents`;
+        }
       },
       icon: <Icon.Astronaut className="text-icon-main" />,
-      route: MAIN_ROUTES.HOME, // TODO: connect to AGENTS.MY_AGENTS after mfe integration
     },
     {
       key: 'notes',
       label: 'Notes',
       onClick: () => {
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        // navigate(MAIN_ROUTES.NOTES); // TODO: connect to NOTES after mfe integration
+        if (CONFIG.SALINA_URL) {
+          window.location.href = `${CONFIG.SALINA_URL}/notes`;
+        }
       },
-      route: MAIN_ROUTES.HOME, // TODO: connect to NOTES after mfe integration
       icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
     },
   ];
@@ -119,7 +70,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             className={cn(
               'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
-              pathname.includes(item.route) && 'bg-hover-icon',
               isSidebarOpen && 'w-full flex-row justify-start px-4',
             )}
             key={item.key}
