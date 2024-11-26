@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 type Props = {
   isSidebarOpen: boolean;
@@ -20,9 +21,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'chats',
       label: 'Chats',
       onClick: () => {
-        if (CONFIG.SALINA_URL) {
-          window.location.href = `${CONFIG.SALINA_URL}/chats/home`;
-        }
+        // if (CONFIG.SALINA_URL) {
+        //   window.location.href = `${CONFIG.SALINA_URL}/chats/home`;
+        // }
+        window.location.href = MAIN_ROUTES.CHAT_COLLECTION;
       },
       icon: <Icon.ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
     },
@@ -30,9 +32,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'files',
       label: 'Files',
       onClick: () => {
-        if (CONFIG.SALINA_URL) {
-          window.location.href = `${CONFIG.SALINA_URL}/files`;
-        }
+        // if (CONFIG.SALINA_URL) {
+        //   window.location.href = `${CONFIG.SALINA_URL}/files`;
+        // }
+        window.location.href = MAIN_ROUTES.FILES;
       },
       icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
@@ -41,9 +44,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'agents',
       label: 'Agents',
       onClick: () => {
-        if (CONFIG.SALINA_URL) {
-          window.location.href = `${CONFIG.SALINA_URL}/my-agents`;
-        }
+        // if (CONFIG.SALINA_URL) {
+        //   window.location.href = `${CONFIG.SALINA_URL}/my-agents`;
+        // }
+        window.location.href = MAIN_ROUTES.AGENTS;
       },
       icon: <Icon.Astronaut className="text-icon-main" />,
     },
@@ -51,9 +55,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'notes',
       label: 'Notes',
       onClick: () => {
-        if (CONFIG.SALINA_URL) {
-          window.location.href = `${CONFIG.SALINA_URL}/notes`;
-        }
+        // if (CONFIG.SALINA_URL) {
+        //   window.location.href = `${CONFIG.SALINA_URL}/notes`;
+        // }
+        window.location.href = MAIN_ROUTES.NOTES;
       },
       icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
     },
