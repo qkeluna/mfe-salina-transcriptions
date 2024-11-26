@@ -4,6 +4,11 @@ export const MAIN_ROUTES = {
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
 
+  CHAT_COLLECTION: '/chats',
+  FILES: '/files',
+  AGENTS: '/my-agents',
+  NOTES: '/notes',
+
   // Video Transcription Routes
   VIDEO_UPLOAD: '/transcriptions/transcription',
   VIDEO_TRANSCRIPTION: 'transcription',
