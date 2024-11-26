@@ -41,6 +41,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { useEffect } from 'react';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { Flex } from '../Wrappers';
 import SalinaTranscribeButton from './SalinaTranscribeButton';
 
@@ -201,7 +202,7 @@ const TranscriptionHeader = () => {
       navigate(state?.prevPath);
       return;
     }
-    navigate('/home');
+    // navigate('/home');
     resetMainStore();
     reset();
     resetChatWithVideo();
@@ -210,6 +211,8 @@ const TranscriptionHeader = () => {
     setIsVideoAttaching(false);
     setShowPdfViewer(false);
     setActivePdfID(undefined);
+
+    window.location.href = MAIN_ROUTES.HOME;
   };
 
   // const renderContent = () => {

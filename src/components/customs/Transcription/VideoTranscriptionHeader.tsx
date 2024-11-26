@@ -46,6 +46,7 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useEffect, useRef } from 'react';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import HighlightSelection from './HighlightSelection';
@@ -221,7 +222,7 @@ const VideoTranscriptionHeader = () => {
       navigate(state?.prevPath);
       return;
     }
-    navigate('/home');
+    // navigate('/home');
     resetMainStore();
     reset();
     resetChatWithVideo();
@@ -230,6 +231,8 @@ const VideoTranscriptionHeader = () => {
     setIsVideoAttaching(false);
     setShowPdfViewer(false);
     setActivePdfID(undefined);
+
+    window.location.href = MAIN_ROUTES.HOME;
   };
 
   useEffect(() => {
