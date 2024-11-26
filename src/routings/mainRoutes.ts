@@ -10,7 +10,7 @@ export const MAIN_ROUTES = {
   NOTES: '/notes',
 
   // Video Transcription Routes
-  VIDEO_UPLOAD: '/transcriptions/transcription',
+  VIDEO_UPLOAD: '/transcriptions',
   VIDEO_TRANSCRIPTION: 'transcription',
   VIDEO_CLOSEDCAPTION: 'closecaption',
 
