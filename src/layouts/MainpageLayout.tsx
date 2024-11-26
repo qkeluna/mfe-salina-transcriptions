@@ -26,6 +26,7 @@ import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -138,7 +139,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 theme !== 'light' && 'border-stroke-card/50',
               )}
             >
-              <a href="/">
+              <a href={MAIN_ROUTES.HOME}>
                 <img
                   id="unified-salina-logo"
                   src={Logo}
