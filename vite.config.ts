@@ -81,6 +81,12 @@ const viteConfig = defineViteConfig({
         // Translate Components
         './LanguageDropdown':
           './src/components/customs/Translate/LanguageDropdown.tsx',
+        './LanguageDropdownButton':
+          './src/components/customs/Translate/LanguageDropdownButton.tsx',
+
+        // MakeWithAI Components
+        './MakeWithAiDashboard':
+          './src/components/customs/MakeWithAi/MakeWithAiDashboard.tsx',
       },
       shared: [
         'react',
