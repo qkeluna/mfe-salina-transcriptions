@@ -67,6 +67,9 @@ const viteConfig = defineViteConfig({
         notes: 'https://mfe-staging.salina.app/notes/assets/remoteEntry.js',
       },
       exposes: {
+        // Provider
+        './Provider': './src/Provider.tsx',
+
         // Transcript Components
         './TagsModal': './src/components/customs/Transcript/TagsModal.tsx',
         './TranscriptChat':
@@ -110,18 +113,6 @@ const viteConfig = defineViteConfig({
     minify: false,
     cssCodeSplit: false,
   },
-  // server: {
-  //   port: 3002,
-  //   proxy: {
-  //     '^/transcriptions/node_modules/(.*)': {
-  //       // Updated proxy path
-  //       target: 'http://localhost:3002',
-  //       changeOrigin: true,
-  //       rewrite: (newPath) =>
-  //         newPath.replace(/^\/transcriptions\/node_modules/, '/node_modules'),
-  //     },
-  //   },
-  // },
 });
 
 export default mergeConfig(viteConfig, vitestConfig);

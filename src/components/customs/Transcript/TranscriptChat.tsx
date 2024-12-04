@@ -66,7 +66,7 @@ const TranscriptChat = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const fileId = searchParams.get('fileId');
   const aiSearch = searchParams.get('search');
-  const chatRoomId = searchParams.get('rid');
+  const chatRoomId = searchParams.get('rid') || searchParams.get('roomId');
 
   const {
     getChatRoom,
