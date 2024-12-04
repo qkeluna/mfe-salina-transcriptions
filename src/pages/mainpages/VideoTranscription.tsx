@@ -23,7 +23,10 @@ import {
 } from '@/components/ui/resizable';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { useCreateVideoChatService } from '@/dataServices/salina';
+import {
+  useCreateVideoChatService,
+  userVideoInfoService,
+} from '@/dataServices/salina';
 import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
@@ -117,6 +120,8 @@ const VideoTranscription = () => {
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
   ]);
+
+  const { getUserVideoInfo } = userVideoInfoService();
 
   const [parsedCloseCaption, setParsedCloseCaption] = useState<
     IProgressiveTranslation[]
@@ -317,6 +322,7 @@ const VideoTranscription = () => {
             parsedInitial,
           );
         }
+        getUserVideoInfo({ _id: id! });
         setStatus('complete');
       }
     }
@@ -1021,6 +1027,7 @@ const VideoTranscription = () => {
               (data?.status && data?.status === 'complete') ||
               (transcript && transcript?.isComplete)
             ) {
+              getUserVideoInfo({ _id: id });
               setStatus('complete');
             }
             setCurrentRoomId(data.bebot_room_id);
@@ -1112,6 +1119,7 @@ const VideoTranscription = () => {
       const parseData = JSON.parse(data);
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+        getUserVideoInfo({ _id: id! });
         setStatus('complete');
         return;
       }

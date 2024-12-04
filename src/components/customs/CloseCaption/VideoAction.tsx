@@ -5,6 +5,7 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   // persistVideoData,
   persistVideoTranscriptIDB,
@@ -43,17 +44,12 @@ const VideoAction = ({
   setTranscription,
   transcription,
 }: ActionProps) => {
-  const {
-    segment_idx,
-    timestamp_end,
-    timestamp_start,
-    timestamp_text,
-    proofread,
-    transcription_segment,
-  } = captionDetails;
+  const { segment_idx, proofread, transcription_segment, _id } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [followUpButton, setFollowUpButton] = useState(false);
 
@@ -78,7 +74,7 @@ const VideoAction = ({
   ]);
   const { theme } = useTheme();
 
-  const deleteItem = () => {
+  const deleteItem = async () => {
     const updatedSegment = transcription
       ? transcription
           .filter((_, idx) => idx === transcription_segment)
@@ -87,12 +83,7 @@ const VideoAction = ({
       : [];
 
     const updatedSegmentIndex = updatedSegment
-      .filter(
-        (cc) =>
-          cc.timestamp_text !== timestamp_text &&
-          cc.timestamp_start !== timestamp_start &&
-          cc.timestamp_end !== timestamp_end,
-      )
+      .filter((cc) => cc._id !== _id)
       .map((item, index) => ({
         ...item,
         segment_idx: index,
@@ -112,7 +103,7 @@ const VideoAction = ({
 
     setTranscription(updatedTranscript);
 
-    persistVideoTranscriptIDB(
+    await persistVideoTranscriptIDB(
       processId || '',
       isTranscriptionComplete,
       currentTranscriptPage,
@@ -123,6 +114,8 @@ const VideoAction = ({
 
       transcript: updatedTranscript,
     });
+
+    resetReactVirtualized();
   };
 
   /**

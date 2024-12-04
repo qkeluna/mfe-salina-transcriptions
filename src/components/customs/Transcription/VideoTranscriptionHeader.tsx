@@ -5,52 +5,37 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useToast } from '@/components/ui/use-toast';
-import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTranscript';
-import { useShareTranscribe } from '@/dataServices/salina/share';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
-import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { ModeToggle } from '@/components/ui/mode-toggle';
+import { useChapterData } from '@/hooks/useChapterData';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
-import { allLanguage } from '@/lib/static/languages/Languages';
 import { cn } from '@/lib/utils';
+import { useJoyride } from '@/providers/JoyrideProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useMutation } from 'react-query';
+import { useEffect, useRef } from 'react';
 import {
   NavLink,
   useLocation,
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { ModeToggle } from '@/components/ui/mode-toggle';
-import { useChapterData } from '@/hooks/useChapterData';
-import { useJoyride } from '@/providers/JoyrideProvider';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { useEffect, useRef } from 'react';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { Flex } from '../Wrappers';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
+import TrancriptionDownloadButton from './TranscriptionDownloadButton';
 
 /**
  * Manages the header for the video transcription interface.
@@ -66,9 +51,6 @@ const VideoTranscriptionHeader = () => {
     showNotes,
     setShowNotes,
     setIsHighlightedText,
-    processStatus,
-    setShowShareModal,
-    setGeneratedShareToken,
     setShowChatroom,
   } = transcribeStore([
     'showChatroom',
@@ -77,9 +59,6 @@ const VideoTranscriptionHeader = () => {
     'showNotes',
     'setShowNotes',
     'setIsHighlightedText',
-    'processStatus',
-    'setShowShareModal',
-    'setGeneratedShareToken',
     'setShowChatroom',
   ]);
   const {
@@ -112,7 +91,6 @@ const VideoTranscriptionHeader = () => {
   const { state, search, pathname } = useLocation();
   const navigate = useNavigate();
 
-  const { toast } = useToast();
   const processId = searchParams.get('processId');
   const makewithairoute = pathname.includes('makewithai');
   const fileId = searchParams.get('fileId');
@@ -122,100 +100,13 @@ const VideoTranscriptionHeader = () => {
     useOnboardingStore();
   const { isTourOpen } = useJoyride();
 
-  const {
-    selectedLanguageValue,
-    showTranslatedData,
-    selectedPlatform,
-    translationTargetLanguage,
-  } = useTranslatedStore([
-    'selectedLanguageValue',
-    'showTranslatedData',
-    'selectedPlatform',
-    'translationTargetLanguage',
-  ]);
-
   const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
   const { reset: resetChatroom } = useChatroomStore();
   const { resetValues: resetFiles } = useFileStore();
   const { reset } = useAppEvents(['reset']);
   const { resetChatWithVideo } = useChatWithVideo();
-  const { transcodedData, status } = useVideoStore([
-    'transcodedData',
-    'status',
-  ]);
-  const { generateShare } = useShareTranscribe();
-  const { downloadTranscript } = useDownloadTranscriptService();
-  const { mutateAsync: downloadTranscriptMutation } =
-    useMutation(downloadTranscript);
-  const { mutateAsync: generateShareMutation, isLoading } =
-    useMutation(generateShare);
 
   const { isChaptersTabDisabled } = useChapterData(processId);
-
-  const transcribedLanguageCode = allLanguage.filter((item) =>
-    transcodedData && transcodedData.transcript
-      ? item.value === transcodedData.transcript[0]?.language_code
-      : item.value === 'en',
-  );
-
-  const handleDownloadTranscript = (
-    fileType: 'srt' | 'vtt' | 'txt',
-    isTranslation: boolean,
-  ) => {
-    if (processId) {
-      downloadTranscriptMutation(
-        {
-          process_id: processId,
-          type: fileType,
-          origin_translation_iso_code:
-            transcribedLanguageCode.length > 0 && isTranslation
-              ? transcribedLanguageCode[0].value
-              : 'en',
-          target_translation_iso_code: isTranslation
-            ? selectedLanguageValue
-            : undefined,
-          translated_by: selectedPlatform as 'yandex' | 'google' | 'gpt',
-        },
-        {
-          onSuccess: (response: any) => {
-            const blob = new Blob([response], {
-              type: 'text/plain',
-            });
-
-            const link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob);
-            link.download = `${transcodedData?.file_name}(Transcribed - ${
-              isTranslation
-                ? translationTargetLanguage.label
-                : transcribedLanguageCode && transcribedLanguageCode.length > 0
-                  ? transcribedLanguageCode[0].label
-                  : ''
-            }).${fileType}`;
-            link.click();
-          },
-          onError: (error: any) => {
-            toast({
-              variant: 'destructive',
-              title: toastLang.error,
-              description: error.response?.data.message || errorLang.tryAgain,
-            });
-          },
-        },
-      );
-    }
-  };
-
-  const handleShowShareModal = () => {
-    generateShareMutation(
-      { process_id: processId as string },
-      {
-        onSuccess: (response: any) => {
-          setShowShareModal(true);
-          setGeneratedShareToken(response);
-        },
-      },
-    );
-  };
 
   const handleNavigatePage = () => {
     if (state?.prevPath) {
@@ -469,145 +360,8 @@ const VideoTranscriptionHeader = () => {
         <HighlightSelection />
 
         <div className="flex items-center justify-center">
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger asChild>
-              <Button
-                id="transcription-share"
-                icon={
-                  isLoading ? undefined : (
-                    <Icon.Share className="flex-shrink-0 w-5 text-icon-main" />
-                  )
-                }
-                variant="ghost"
-                className="!text-[14px] hover:bg-hover-icon"
-                childClass={cn(
-                  'capitalize font-semibold h-full flex-row-reverse !text-[14px]',
-                  isLoading && 'flex-row',
-                )}
-                onClick={() => handleShowShareModal()}
-                loading={isLoading}
-                disabled={
-                  isLoading ||
-                  !!processStatus?.statusInPercentage ||
-                  status !== 'complete'
-                }
-                loaderColor="#27286d"
-                loaderHeight={15}
-                loaderWidth={20}
-              >
-                {/* {transcriptionLang.button.share} */}
-              </Button>
-            </HoverCardTrigger>
-            <HoverCardContent className="px-2 py-1 w-fit" align="center">
-              <p>Share</p>
-            </HoverCardContent>
-          </HoverCard>
+          <TrancriptionDownloadButton />
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={
-                !!processStatus?.statusInPercentage || status !== 'complete'
-              }
-              className="disabled:opacity-50 disabled:pointer-events-none"
-            >
-              <TooltipWrapper content="Download">
-                <Button
-                  id="transcription-salina-download-transcript"
-                  icon={<Icon.Download className="w-5 text-icon-main" />}
-                  variant="ghost"
-                  className="!text-[14px] hover:bg-hover-icon"
-                  childClass={cn(
-                    'capitalize font-semibold flex-row-reverse !text-[14px]',
-                  )}
-                />
-              </TooltipWrapper>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="px-2 ">
-              <DropdownMenuItem
-                id="transcription-salina-download-transcript-srt"
-                key="srt"
-                textValue="srt"
-                className={`cursor-pointer `}
-                onClick={() => {
-                  handleDownloadTranscript('srt', false);
-                }}
-              >
-                {`Transcribe_${
-                  transcribedLanguageCode.length > 0
-                    ? transcribedLanguageCode[0].value
-                    : 'en'
-                }_SRT`}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                id="transcription-salina-download-transcript-vvt"
-                key="vtt"
-                textValue="vtt"
-                className={`cursor-pointer `}
-                onClick={() => {
-                  handleDownloadTranscript('vtt', false);
-                }}
-              >
-                {`Transcribe_${
-                  transcribedLanguageCode.length > 0
-                    ? transcribedLanguageCode[0].value
-                    : 'en'
-                }_VTT`}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                id="transcription-salina-download-transcript-txt"
-                key="txt"
-                textValue="txt"
-                className={`cursor-pointer `}
-                onClick={() => {
-                  handleDownloadTranscript('txt', false);
-                }}
-              >
-                {`Transcribe_${
-                  transcribedLanguageCode.length > 0
-                    ? transcribedLanguageCode[0].value
-                    : 'en'
-                }_TXT`}
-              </DropdownMenuItem>
-              {translationTargetLanguage.label &&
-                showTranslatedData.length > 0 && (
-                  <>
-                    <DropdownMenuItem
-                      id="translation-salina-download-transcript-srt"
-                      key="srt"
-                      textValue="srt"
-                      className={`cursor-pointer `}
-                      onClick={() => {
-                        handleDownloadTranscript('srt', true);
-                      }}
-                    >
-                      {`Translate_${translationTargetLanguage.value}_SRT`}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      id="translation-salina-download-transcript-vtt"
-                      key="vtt"
-                      textValue="vtt"
-                      className={`cursor-pointer `}
-                      onClick={() => {
-                        handleDownloadTranscript('vtt', true);
-                      }}
-                    >
-                      {`Translate_${translationTargetLanguage.value}_VTT`}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      id="translation-salina-download-transcript-txt"
-                      key="txt"
-                      textValue="txt"
-                      className={`cursor-pointer `}
-                      onClick={() => {
-                        handleDownloadTranscript('txt', true);
-                      }}
-                    >
-                      {`Translate_${translationTargetLanguage.value}_TXT`}
-                    </DropdownMenuItem>
-                  </>
-                )}
-            </DropdownMenuContent>
-          </DropdownMenu>
           {!makewithairoute && (
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>

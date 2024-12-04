@@ -1,42 +1,56 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMoveTime from '@/hooks/useMoveTime';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import {
+  // persistVideoData,
+  persistVideoTranscriptIDB,
+} from '@/lib/helpers/localforagehelper';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import '@/styles/TimelineCardStyles.css';
+import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   IProgressiveTranscription,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   index: number;
   zoomSize: number;
+  // tooltip: (cardWidth: number, timestamp_text: string) => string | false;
   transcript: ITranscriptTimestamps;
   endTime: string;
   onChange: (duration: number) => void;
   isWaveformReady: boolean;
-  timelineWholeWidth: number;
+  // timelineWholeWidth: number;
   transcription?: IProgressiveTranscription[];
+  segmentBefore: ITranscriptTimestamps;
+  segmentAfter: ITranscriptTimestamps;
 }
 export const VideoTimelineCard = memo(
   ({
+    // tooltip,
     zoomSize,
     index,
     transcript,
+    segmentBefore,
+    segmentAfter,
     endTime,
     onChange,
     isWaveformReady,
-    timelineWholeWidth,
+    // timelineWholeWidth,
     transcription,
   }: Props) => {
     const {
@@ -52,19 +66,22 @@ export const VideoTimelineCard = memo(
       'isTranscriptionComplete',
       'setTranscription',
     ]);
+    // console.log(timelineWholeWidth);
     const [searchParams] = useSearchParams();
-    const [, setIsDragging] = useState(false);
+
+    const { videoDuration } = videoPlayerStore(['videoDuration']);
+
+    const draggingState = useRef(false);
+
     const { jumpTime } = useMoveTime();
 
-    const {
-      closeCaptionDetails,
-      updatedTranscribeTimestamp,
-      setCloseCaptionDetails,
-    } = transcribeStore([
-      'closeCaptionDetails',
-      'updatedTranscribeTimestamp',
-      'setCloseCaptionDetails',
-    ]);
+    const { updateTranscript } = syncTranscript();
+    const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+    // const { transcription } = useVideoStore(['transcription']);
+    // const { updateTranscribeTimestamp } = useUpdateTimestamp();
+    const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+
     const processId = searchParams.get('processId');
 
     const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
@@ -107,54 +124,64 @@ export const VideoTimelineCard = memo(
       ],
     );
 
+    // console.log(cardWidth);
+    // const tooltipValue = tooltip(cardWidth, transcript.timestamp_text!);
+
     const [cardParagraphWidth, setCardParagraphWidth] = useState(
       cardWidth - 35,
     );
 
-    const nextTimestampStartToNumber = useMemo(
-      () =>
-        closeCaptionDetails && index < closeCaptionDetails.length - 1
-          ? timestampToWidth(
-              '00:00:000',
-              index < updatedTranscribeTimestamp.length
-                ? (closeCaptionDetails[index + 1]?.timestamp_start as string)
-                : endTime,
-              zoomSize,
-            )
-          : 0,
-      [
-        endTime,
-        zoomSize,
-        closeCaptionDetails,
-        index,
-        updatedTranscribeTimestamp,
-      ],
-    );
+    // const nextTimestampStartToNumber = useMemo(
+    //   () =>
+    //     closeCaptionDetails && index < closeCaptionDetails.length - 1
+    //       ? timestampToWidth(
+    //           '00:00:000',
+    //           index < updatedTranscribeTimestamp.length
+    //             ? (closeCaptionDetails[index + 1]?.timestamp_start as string)
+    //             : endTime,
+    //           zoomSize,
+    //         )
+    //       : 0,
+    //   [
+    //     endTime,
+    //     zoomSize,
+    //     closeCaptionDetails,
+    //     index,
+    //     updatedTranscribeTimestamp,
+    //   ],
+    // );
 
-    const previousTimestampEndToNumber = useMemo(
-      () =>
-        closeCaptionDetails
-          ? timestampToWidth(
-              '00:00:000',
-              index === 0
-                ? '00:00:00.000'
-                : (closeCaptionDetails.filter(
-                    (flt: any) => flt.segment_idx === index - 1,
-                  )[0]?.timestamp_end as string),
-              zoomSize,
-            )
-          : 0,
-      [index, zoomSize, closeCaptionDetails],
-    );
+    // const previousTimestampEndToNumber = useMemo(
+    //   () =>
+    //     closeCaptionDetails
+    //       ? timestampToWidth(
+    //           '00:00:000',
+    //           index === 0
+    //             ? '00:00:00.000'
+    //             : (closeCaptionDetails.filter(
+    //                 (flt: any) => flt.segment_idx === index - 1,
+    //               )[0]?.timestamp_end as string),
+    //           zoomSize,
+    //         )
+    //       : 0,
+    //   [index, zoomSize, closeCaptionDetails],
+    // );
 
     // console.log(
     //   closeCaptionDetails.filter((flt: any) => flt.segment_idx !== index),
     //   index,
     // );
 
-    const handleWidthRight = (event: React.MouseEvent<HTMLDivElement>) => {
+    const handleWidthRight = ({
+      event,
+      segmentAfter: segmentAfterCurrent,
+      currentSegment,
+    }: {
+      event: React.MouseEvent<HTMLDivElement>;
+      segmentAfter: ITranscriptTimestamps;
+      currentSegment: ITranscriptTimestamps;
+    }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-      setIsDragging(true);
 
       let newRightAdjustment = cardAlignmentEnd;
       let payload: ITranscriptTimestamps;
@@ -170,6 +197,8 @@ export const VideoTimelineCard = memo(
 
       // Update the width continuously while dragging
       const handleMouseMove = (moveEvent: MouseEvent) => {
+        draggingState.current = true;
+        resetReactVirtualized({ rowIndex: index });
         const deltaX = moveEvent.clientX - initialMouseX;
 
         const thumbSize = 60;
@@ -181,45 +210,115 @@ export const VideoTimelineCard = memo(
         //     )
         //   : 0;
 
-        const next = closeCaptionDetails
-          ? timestampToWidth(
-              '00:00:000',
-              closeCaptionDetails.filter(
-                (flt: any) => flt.segment_idx === index + 1,
-              )[0]?.timestamp_start as string,
-              zoomSize,
-            )
-          : 0;
+        // const next = closeCaptionDetails
+        //   ? timestampToWidth(
+        //       '00:00:000',
+        //       closeCaptionDetails.filter(
+        //         (flt: any) => flt.segment_idx === index + 1,
+        //       )[0]?.timestamp_start as string,
+        //       zoomSize,
+        //     )
+        //   : 0;
 
         // setActive(true);
 
         newRightAdjustment = cardAlignmentEnd;
 
-        newRightAdjustment = Math.max(
-          Math.min(newRightAdjustment + deltaX, nextTimestampStartToNumber),
-          cardAlignmentStart + thumbSize,
+        // original
+
+        // newRightAdjustment = Math.max(
+        //   Math.min(newRightAdjustment + deltaX, nextTimestampStartToNumber),
+        //   cardAlignmentStart + thumbSize,
+        // );
+
+        // newRightAdjustment = Math.max(
+        //   Math.min(newRightAdjustment + deltaX, nextTimestampStartToNumber),
+        //   cardAlignmentStart + thumbSize,
+        // );
+
+        newRightAdjustment = Math.min(
+          Math.max(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
         );
+        // const a = Math.min(
+        //   Math.max(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
+        // );
+
+        // console.log({ a });
+
+        // newRightAdjustment = Math.max(
+        //   Math.min(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
+        // );
+
+        // console.log({
+        //   movingRight: newRightAdjustment + deltaX,
+        //   fixedRight: cardAlignmentStart + thumbSize,
+        //   thumbSize,
+        //   newAdjustmentRight: a,
+        // });
+
+        // console.log(cardAlignmentStart + deltaX);
+
+        // console.log({ deltaX });
+
+        // console.log({ newRightAdjustment });
 
         // code here to set timestamp end after dragging
         const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
-        const width = timelineWholeWidth + thumbSize - 85;
+        // const width = timelineWholeWidth + thumbSize - 85;
 
-        if (newRightAdjustment >= next) {
-          return;
-        }
+        // if (newRightAdjustment >= next) {
+        //   return;
+        // }
 
-        if (newRightAdjustment >= width) {
-          return;
-        }
+        // if (newRightAdjustment >= width) {
+        //   return;
+        // }
 
-        if (
-          newRightAdjustment > nextTimestampStartToNumber &&
-          nextTimestampStartToNumber !== 0
-        ) {
-          return;
-        }
+        // if (
+        //   newRightAdjustment > nextTimestampStartToNumber &&
+        //   nextTimestampStartToNumber !== 0
+        // ) {
+        //   return;
+        // }
 
         const timestamp = pxToTimestamp(newRightAdjustment, pixelsPerSecond);
+
+        const currentDraggingEndTime = timestampToSeconds(timestamp);
+
+        const segmentAfterStartTimeInSec = timestampToSeconds(
+          segmentAfterCurrent.timestamp_start,
+        );
+
+        // if (currentSegment._id === segmentAfterCurrent._id) {
+        //   setCardParagraphWidth(
+        //     timestampToWidth(
+        //       pxToTimestamp(cardAlignmentStart, zoomSize ?? 70) as string,
+        //       timestamp as string,
+        //       zoomSize,
+        //     ) - 35,
+        //   );
+
+        //   payload = {
+        //     ...transcript,
+        //     timestamp_text: transcript.timestamp_text,
+        //     timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
+        //     timestamp_end: timestamp!,
+        //     // segment_idx: transcript.segment_idx!,
+        //     segment_idx: index,
+        //   };
+        //   return;
+        // }
+
+        // console.log({ segmentAfterCurrent });
+
+        if (
+          (currentDraggingEndTime >= segmentAfterStartTimeInSec &&
+            currentSegment._id !== segmentAfterCurrent._id) ||
+          currentDraggingEndTime >= videoDuration
+        ) {
+          // console.log('stop');
+          return;
+        }
 
         setCardParagraphWidth(
           timestampToWidth(
@@ -254,36 +353,32 @@ export const VideoTimelineCard = memo(
           endTimeToWidth -
             timestampToWidth('00:00:000', timestamp as string, zoomSize),
         );
-        // }
       };
       const handleMouseUp = async () => {
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
 
         // await updateTranscribeTimestamp(payload);
-        const updatedCloseCaptionDetails = closeCaptionDetails
-          ? closeCaptionDetails.map((item) => {
-              if (item.segment_idx === payload.segment_idx) {
-                return payload;
-              }
-              return item;
-            })
-          : [];
+        // const updatedCloseCaptionDetails = closeCaptionDetails
+        //   ? closeCaptionDetails.map((item) => {
+        //       if (item.segment_idx === payload.segment_idx) {
+        //         return payload;
+        //       }
+        //       return item;
+        //     })
+        //   : [];
 
-        setCloseCaptionDetails(updatedCloseCaptionDetails);
+        // setCloseCaptionDetails(updatedCloseCaptionDetails);
 
         const updatedSegment = transcription
           ? transcription
-              .filter(
-                (idx, _) =>
-                  idx.transcription_segment === payload.transcription_segment,
-              )
+              .filter((_, idx) => idx === payload.transcription_segment)
               .map((item) => item.segments)
               .flat(1)
           : [];
 
         const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item.timestamp_text === payload.timestamp_text) {
+          if (item._id === payload._id) {
             return {
               ...item,
               timestamp_start: payload.timestamp_start,
@@ -295,10 +390,8 @@ export const VideoTimelineCard = memo(
         });
 
         const updatedTranscript = transcription
-          ? transcription.map((item, _) => {
-              if (
-                item.transcription_segment === payload.transcription_segment
-              ) {
+          ? transcription.map((item, idx) => {
+              if (idx === payload.transcription_segment) {
                 return {
                   ...item,
                   segments: updatedSegmentIndex,
@@ -317,7 +410,25 @@ export const VideoTimelineCard = memo(
             isTranscriptionComplete,
             currentTranscriptPage,
             updatedTranscript,
-          );
+          ).then(() => {
+            if (processId && draggingState.current) {
+              draggingState.current = false;
+              updateTranscript({
+                process_id: processId,
+                transcribe_timestamps: [
+                  {
+                    _id: payload._id,
+                    segment_idx: payload.segment_idx!,
+                    timestamp_text: payload.timestamp_text,
+                    timestamp_start: payload.timestamp_start,
+                    timestamp_end: payload.timestamp_end,
+                    proofread: payload.proofread,
+                    words: payload.words,
+                  },
+                ],
+              });
+            }
+          });
 
           // persistVideoData('files', processId || '', {
           //   ...transcodedData,
@@ -332,7 +443,6 @@ export const VideoTimelineCard = memo(
         }
 
         // getVideoDetails({ isChunking: true });
-        setIsDragging(false);
         // Cleanup event listeners when mouse is released
 
         // if (!isLoading && segment_idx !== null) {
@@ -348,9 +458,16 @@ export const VideoTimelineCard = memo(
       document.addEventListener('mouseup', handleMouseUp);
     };
 
-    const handleWidthLeft = (event: React.MouseEvent<HTMLDivElement>) => {
+    const handleWidthLeft = ({
+      event,
+      segmentBefore: beforeCurrentSegment,
+      currentSegment,
+    }: {
+      event: React.MouseEvent<HTMLDivElement>;
+      segmentBefore: ITranscriptTimestamps;
+      currentSegment: ITranscriptTimestamps;
+    }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-      setIsDragging(true);
 
       let payload: ITranscriptTimestamps;
       let newLeftAdjustment = cardAlignmentStart;
@@ -367,23 +484,101 @@ export const VideoTimelineCard = memo(
 
       // Update the width continuously while dragging
       const handleMouseMove = (moveEvent: MouseEvent) => {
+        draggingState.current = true;
+        resetReactVirtualized({ rowIndex: index });
         const deltaX = moveEvent.clientX - initialMouseX;
         newLeftAdjustment = Math.max(
           Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
         );
+
+        // const a = Math.max(
+        //   Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
+        // );
+
+        // console.log({
+        //   movingLeft: cardAlignmentStart + deltaX,
+        //   fixedLeft: cardAlignmentEnd - thumbSize,
+        //   thumbSize,
+        //   newAdjustmentLeft: a,
+        // });
+
+        // console.log({ newLeftAdjustment, deltaX });
+
         // console.log(deltaX, newLeftAdjustment);
         // newLeftAdjustment = Math.max(
         //   Math.min(newLeftAdjustment, cardAlignmentEnd - thumbSize),
         //   index === 0 ? 0 : previousTimestampEndToNumber,
         // );
+
         // code here to set timestamp end after dragging
         const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
 
-        if (newLeftAdjustment <= previousTimestampEndToNumber) {
+        const timestamp = pxToTimestamp(newLeftAdjustment, pixelsPerSecond);
+
+        // console.log(currentSegment._id, beforeCurrentSegment._id);
+
+        // const segmentAfterStartTimeInSec = timestampToSeconds(
+        //   segmentAfterCurrent.timestamp_start,
+        // );
+
+        const currentStartTimeInSec = timestampToSeconds(timestamp);
+
+        const segmentBeforeEndTimeInSec = timestampToSeconds(
+          beforeCurrentSegment.timestamp_end,
+        );
+
+        // if (currentSegment._id === beforeCurrentSegment._id) {
+        //   setCardAlignmentStart(
+        //     timestampToWidth('00:00:000', timestamp as string, zoomSize),
+        //   );
+
+        //   console.log(
+        //     timestampToSeconds(timestamp),
+        //     timestampToSeconds('00:00:000.000'),
+        //   );
+
+        //   payload = {
+        //     ...transcript,
+        //     timestamp_text: transcript.timestamp_text,
+        //     timestamp_start: timestamp,
+        //     timestamp_end: pxToTimestamp(cardAlignmentEnd, zoomSize ?? 70),
+        //     segment_idx: index,
+        //   };
+
+        //   if (timestampToSecondsWhenDragging === 0) {
+        //     console.log('stop');
+        //     return;
+        //   }
+
+        //   setCardAlignmentEnd(
+        //     timestampToWidth(
+        //       '00:00:000',
+        //       pxToTimestamp(cardAlignmentEnd, zoomSize ?? 70) as string,
+        //       zoomSize,
+        //     ),
+        //   );
+
+        //   console.log('same');
+        //   return;
+        // }
+
+        // console.log(currentStartTimeInSec, segmentBeforeEndTimeInSec);
+        // console.log(currentSegment._id !== beforeCurrentSegment._id);
+
+        // console.log(currentStartTimeInSec);
+
+        if (
+          currentStartTimeInSec < segmentBeforeEndTimeInSec &&
+          beforeCurrentSegment._id &&
+          currentSegment._id !== beforeCurrentSegment._id
+        ) {
+          // console.log('stop');
           return;
         }
 
-        const timestamp = pxToTimestamp(newLeftAdjustment, pixelsPerSecond);
+        // if (newLeftAdjustment <= previousTimestampEndToNumber) {
+        //   return;
+        // }
 
         setCardParagraphWidth(
           timestampToWidth(
@@ -399,9 +594,9 @@ export const VideoTimelineCard = memo(
           payload = {
             ...transcript,
             timestamp_text: transcript.timestamp_text,
-            timestamp_start: timestamp,
+            timestamp_start:
+              currentStartTimeInSec <= 0 ? '00:00:00.000' : timestamp,
             timestamp_end: pxToTimestamp(cardAlignmentEnd, zoomSize ?? 70),
-            // segment_idx: transcript.segment_idx!,
             segment_idx: index,
           };
 
@@ -418,6 +613,7 @@ export const VideoTimelineCard = memo(
           // }
         }
       };
+
       const handleMouseUp = async () => {
         // Cleanup event listeners when mouse is released
         document.removeEventListener('mousemove', handleMouseMove);
@@ -425,29 +621,26 @@ export const VideoTimelineCard = memo(
 
         // await updateTranscribeTimestamp(payload);
 
-        const updatedCloseCaptionDetails = closeCaptionDetails
-          ? closeCaptionDetails.map((item: any) => {
-              if (item.segment_idx === payload.segment_idx) {
-                return payload;
-              }
-              return item;
-            })
-          : [];
+        // const updatedCloseCaptionDetails = closeCaptionDetails
+        //   ? closeCaptionDetails.map((item: any) => {
+        //       if (item.segment_idx === payload.segment_idx) {
+        //         return payload;
+        //       }
+        //       return item;
+        //     })
+        //   : [];
 
-        setCloseCaptionDetails(updatedCloseCaptionDetails);
+        // setCloseCaptionDetails(updatedCloseCaptionDetails);
 
         const updatedSegment = transcription
           ? transcription
-              .filter(
-                (idx, _) =>
-                  idx.transcription_segment === payload.transcription_segment,
-              )
+              .filter((_, idx) => idx === payload.transcription_segment)
               .map((item) => item.segments)
               .flat(1)
           : [];
 
         const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item.timestamp_text === payload.timestamp_text) {
+          if (item._id === payload._id) {
             return {
               ...item,
               timestamp_start: payload.timestamp_start,
@@ -459,10 +652,8 @@ export const VideoTimelineCard = memo(
         });
 
         const updatedTranscript = transcription
-          ? transcription.map((item, _) => {
-              if (
-                item.transcription_segment === payload.transcription_segment
-              ) {
+          ? transcription.map((item, idx) => {
+              if (idx === payload.transcription_segment) {
                 return {
                   ...item,
                   segments: updatedSegmentIndex,
@@ -486,21 +677,31 @@ export const VideoTimelineCard = memo(
             isTranscriptionComplete,
             currentTranscriptPage,
             updatedTranscript,
-          );
+          ).then(() => {
+            if (processId && draggingState.current) {
+              draggingState.current = false;
+              updateTranscript({
+                process_id: processId,
+                transcribe_timestamps: [
+                  {
+                    _id: payload._id,
+                    segment_idx: payload.segment_idx!,
+                    timestamp_text: payload.timestamp_text,
+                    timestamp_start: payload.timestamp_start,
+                    timestamp_end: payload.timestamp_end,
+                    proofread: payload.proofread,
+                    words: payload.words,
+                  },
+                ],
+              });
+            }
+          });
           setTranscodedData({
             ...transcodedData,
 
             transcript: updatedTranscript,
           });
         }
-
-        // getVideoDetails({ isChunking: true });
-        setIsDragging(false);
-
-        // if (!isLoading && segment_idx !== null) {
-        //   handleUpdateDrag(payload);
-        //   setIsDragging(false);
-        // }
       };
 
       // Add event listeners for mousemove and mouseup events
@@ -508,9 +709,18 @@ export const VideoTimelineCard = memo(
       document.addEventListener('mouseup', handleMouseUp);
     };
 
-    const handleDrag = (event: React.MouseEvent<HTMLDivElement>) => {
+    const handleDrag = ({
+      event,
+      segmentBefore: segmentBeforeCurrent,
+      segmentAfter: segmentAfterCurrent,
+      currentSegment,
+    }: {
+      event: React.MouseEvent<HTMLDivElement>;
+      segmentBefore: ITranscriptTimestamps;
+      segmentAfter: ITranscriptTimestamps;
+      currentSegment: ITranscriptTimestamps;
+    }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-      setIsDragging(true);
 
       let payload: ITranscriptTimestamps;
       const initialMouseX = event.clientX;
@@ -523,42 +733,59 @@ export const VideoTimelineCard = memo(
         timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
       };
 
+      // const startWidth = timestampToSeconds(
+      //   currentSegment.timestamp_start || '',
+      // );
+
+      // const startTime = pxToTimestamp(startWidth, zoomSize ?? 70);
+
+      // const endWidth = timestampToSeconds(currentSegment.timestamp_end || '');
+
+      // const endTimeConverted = pxToTimestamp(endWidth, zoomSize ?? 70);
+
+      // const totalClipSeconds = endWidth - startWidth;
+
+      // const total = +totalClipSeconds * (zoomSize ?? 70);
+
       // const maxLeftPosition =
       //   transcript.segment_idx === 0 ? 0 : previousTimestampEndToNumber;
       // const maxRightPosition = nextTimestampStartToNumber;
 
       const handleMouseMove = (moveEvent: MouseEvent) => {
-        const thumbSize = 60;
+        draggingState.current = true;
+        resetReactVirtualized({ rowIndex: index });
+        // const thumbSize = 60;
         const deltaX = moveEvent.clientX - initialMouseX;
         const newCardAlignmentStart = initialCardAlignmentStart + deltaX;
         const newCardAlignmentEnd = initialCardAlignmentEnd + deltaX;
-        const width = timelineWholeWidth + thumbSize - 85;
-        const prev = closeCaptionDetails
-          ? closeCaptionDetails?.filter(
-              (item: any) => item.segment_idx === index - 1,
-            )
-          : [];
-        const next = closeCaptionDetails
-          ? closeCaptionDetails?.filter(
-              (item: any) => item.segment_idx === index + 1,
-            )
-          : [];
-        const prevTimestamp =
-          prev.length > 0
-            ? timestampToWidth('00:00:000', prev[0].timestamp_end, zoomSize)
-            : 0;
-        const nextTimestamp =
-          next.length > 0
-            ? timestampToWidth('00:00:000', next[0].timestamp_start, zoomSize)
-            : 0;
+        // const width = timelineWholeWidth + thumbSize - 85;
+        // const prev = closeCaptionDetails
+        //   ? closeCaptionDetails?.filter(
+        //       (item: any) => item.segment_idx === index - 1,
+        //     )
+        //   : [];
+        // const next = closeCaptionDetails
+        //   ? closeCaptionDetails?.filter(
+        //       (item: any) => item.segment_idx === index + 1,
+        //     )
+        //   : [];
+        // const prevTimestamp =
+        //   prev.length > 0
+        //     ? timestampToWidth('00:00:000', prev[0].timestamp_end, zoomSize)
+        //     : 0;
+        // const nextTimestamp =
+        //   next.length > 0
+        //     ? timestampToWidth('00:00:000', next[0].timestamp_start, zoomSize)
+        //     : 0;
 
-        if (
-          newCardAlignmentEnd >= width ||
-          (newCardAlignmentEnd >= nextTimestamp && nextTimestamp !== 0) ||
-          (newCardAlignmentStart <= prevTimestamp && prevTimestamp !== 0)
-        ) {
-          return;
-        }
+        // if (
+        //   newCardAlignmentEnd >= width ||
+        //   (newCardAlignmentEnd >= nextTimestamp && nextTimestamp !== 0) ||
+        //   (newCardAlignmentStart <= prevTimestamp && prevTimestamp !== 0)
+        // ) {
+        //   return;
+        // }
+
         // Apply constraints for maximum left and right positions
         // newCardAlignmentStart = Math.max(
         //   Math.min(newCardAlignmentStart, maxRightPosition),
@@ -567,6 +794,14 @@ export const VideoTimelineCard = memo(
         // newCardAlignmentEnd = Math.max(
         //   Math.min(newCardAlignmentEnd, maxRightPosition),
         // );
+
+        const timestampStartAfterInSec = timestampToSeconds(
+          segmentAfterCurrent.timestamp_start,
+        );
+
+        const timestampEndBeforeInSec = timestampToSeconds(
+          segmentBeforeCurrent.timestamp_end,
+        );
 
         const roundedDifference = Math.round(
           newCardAlignmentEnd - newCardAlignmentStart,
@@ -579,17 +814,51 @@ export const VideoTimelineCard = memo(
           pixelsPerSecond,
         );
 
+        const newTimestampStartInSec = timestampToSeconds(newTimestampStart);
+
         const newTimestampEnd = pxToTimestamp(
           newCardAlignmentEnd,
           pixelsPerSecond,
         );
 
+        const newTimestampEndInSec = timestampToSeconds(newTimestampEnd);
+
+        // if (timestampEndAfterInSec >= newTimestampEndInSec) {
+        //   return;
+        // }
+
+        // console.log({
+        //   newTimestampEndInSec,
+        //   newTimestampStartInSec,
+        //   timestampStartAfterInSec,
+        //   timestampEndBeforeInSec,
+        //   videoDuration,
+        // });
+
+        // console.log({
+        //   currentSegment,
+        //   segmentBeforeCurrent,
+        //   segmentAfterCurrent,
+        // });
+
+        if (
+          (newTimestampStartInSec <= timestampEndBeforeInSec &&
+            currentSegment._id !== segmentBeforeCurrent._id &&
+            segmentBeforeCurrent._id) ||
+          (newTimestampEndInSec >= timestampStartAfterInSec &&
+            currentSegment._id !== segmentAfterCurrent._id) ||
+          newTimestampEndInSec >= videoDuration ||
+          newTimestampStartInSec <= 0
+        ) {
+          return;
+        }
+
         if (Math.round(cardWidth) === roundedDifference) {
-          // if (!isLoading) {
           payload = {
             ...transcript,
             timestamp_text: transcript.timestamp_text,
-            timestamp_start: newTimestampStart,
+            timestamp_start:
+              newTimestampStartInSec <= 0 ? '00:00:00.000' : newTimestampStart,
             timestamp_end: newTimestampEnd,
             // segment_idx: transcript.segment_idx!,
             segment_idx: index,
@@ -613,46 +882,50 @@ export const VideoTimelineCard = memo(
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
 
-        // await updateTranscribeTimestamp(payload);
-        // getVideoDetails({ isChunking: true });
-        const updatedCloseCaptionDetails = closeCaptionDetails
-          ? closeCaptionDetails.map((item: any) => {
-              if (item.segment_idx === payload.segment_idx) {
-                return payload;
-              }
-              return item;
-            })
-          : [];
+        // const updatedCloseCaptionDetails = closeCaptionDetails
+        //   ? closeCaptionDetails.map((item: any) => {
+        //       if (item._id === payload._id) {
+        //         return payload;
+        //       }
+        //       return item;
+        //     })
+        //   : [];
 
-        setCloseCaptionDetails(updatedCloseCaptionDetails);
+        // setCloseCaptionDetails(updatedCloseCaptionDetails);
         // console.log(payload);
+
         const updatedSegment = transcription
           ? transcription
-              .filter(
-                (idx, _) =>
-                  idx.transcription_segment === payload.transcription_segment,
-              )
+              .filter((_, idx) => idx === payload.transcription_segment)
               .map((item) => item.segments)
               .flat(1)
           : [];
 
         const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item.timestamp_text === payload.timestamp_text) {
+          if (item._id === payload._id) {
             return {
               ...item,
               timestamp_start: payload.timestamp_start,
               timestamp_end: payload.timestamp_end,
-              // timestamp_text: payload.timestamp_text,
             };
           }
           return item;
         });
 
+        // const updatedTranscript = transcription
+        //   ? transcription.map((item, idx) => {
+        //       if (idx === payload.transcription_segment) {
+        //         return {
+        //           ...item,
+        //           segments: updatedSegmentIndex,
+        //         };
+        //       }
+        //       return item;
+        //     })
+        //   : [];
         const updatedTranscript = transcription
-          ? transcription.map((item, _) => {
-              if (
-                item.transcription_segment === payload.transcription_segment
-              ) {
+          ? transcription.map((item, idx) => {
+              if (idx === payload.transcription_segment) {
                 return {
                   ...item,
                   segments: updatedSegmentIndex,
@@ -670,20 +943,38 @@ export const VideoTimelineCard = memo(
 
           //   transcript: updatedTranscript,
           // });
+
           persistVideoTranscriptIDB(
             processId || '',
             isTranscriptionComplete,
             currentTranscriptPage,
             updatedTranscript,
-          );
+          ).then(() => {
+            if (processId && draggingState.current) {
+              draggingState.current = false;
+              updateTranscript({
+                process_id: processId,
+                transcribe_timestamps: [
+                  {
+                    _id: payload._id,
+                    segment_idx: payload.segment_idx!,
+                    timestamp_text: payload.timestamp_text,
+                    timestamp_start: payload.timestamp_start,
+                    timestamp_end: payload.timestamp_end,
+                    proofread: payload.proofread,
+                    words: payload.words,
+                  },
+                ],
+              });
+            }
+          });
+
           setTranscodedData({
             ...transcodedData,
-
             transcript: updatedTranscript,
           });
         }
 
-        setIsDragging(false);
         // onChange(timestampToSeconds(transcript.timestamp_start));
       };
 
@@ -721,18 +1012,6 @@ export const VideoTimelineCard = memo(
       );
     }, [endTime, zoomSize, transcript, transcription, closeCaptionDetails]);
 
-    // console.log('HELLO');
-    // console.log('HELLO CC CARD');
-    // console.log({
-    //   cardAlignmentStart,
-    //   cardAlignmentEnd,
-    //   endTimeToWidth,
-    //   right,
-    //   cardWidth,
-    //   cardParagraphWidth,
-    //   nextTimestampStartToNumber,
-    // });
-
     return (
       <div
         // title={JSON.stringify(
@@ -751,7 +1030,7 @@ export const VideoTimelineCard = memo(
         className="absolute flex rounded-[4px] py-1 cursor-pointer z-10"
         style={{
           left: cardAlignmentStart,
-          right,
+          right: cardAlignmentEnd,
           width: cardWidth,
           minWidth: 10,
         }}
@@ -790,19 +1069,22 @@ export const VideoTimelineCard = memo(
                 borderBottomLeftRadius: '4px',
               }}
               onMouseDown={(e) => {
-                // if (timelineTimestamps) {
-                //   setTimelineTimestamps(undefined);
-                // }
-
-                handleWidthLeft(e);
-
-                // }
+                handleWidthLeft({
+                  event: e,
+                  segmentBefore,
+                  currentSegment: transcript,
+                });
               }}
             />
             <div
-              className={`mx-4 `}
+              className={`mx-4 active:cursor-grabbing `}
               onMouseDown={(e) => {
-                handleDrag(e);
+                handleDrag({
+                  event: e,
+                  segmentBefore,
+                  segmentAfter,
+                  currentSegment: transcript,
+                });
               }}
             >
               {/* Index */}
@@ -840,7 +1122,11 @@ export const VideoTimelineCard = memo(
                 //   setTimelineTimestamps(undefined);
                 // }
                 // if (!isLoading) {
-                handleWidthRight(e);
+                handleWidthRight({
+                  event: e,
+                  segmentAfter,
+                  currentSegment: transcript,
+                });
                 // }
               }}
             />

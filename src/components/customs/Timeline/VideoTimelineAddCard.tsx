@@ -1,9 +1,12 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-cycle */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMoveTime from '@/hooks/useMoveTime';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
@@ -28,11 +31,15 @@ export const VideoTimelineAddCard = ({
   zoomSize,
   endTime,
 }: Props) => {
+  const { timestamp_end, timestamp_start } = transcript;
   const [searchParams] = useSearchParams();
+  const { updateTranscript } = syncTranscript();
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { jumpTime } = useMoveTime();
   const processId = searchParams.get('processId');
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { transcription } = useVideoStore(['transcription']);
   const { setIsVideoPlaying, isVideoPlaying } = videoPlayerStore([
@@ -41,7 +48,6 @@ export const VideoTimelineAddCard = ({
     'videoJSPlayerRef',
   ]);
   const { user } = useAuthStore();
-  const { timestamp_end, timestamp_start } = transcript;
 
   const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
     'closeCaptionDetails',
@@ -90,6 +96,9 @@ export const VideoTimelineAddCard = ({
     if (isVideoPlaying) {
       setIsVideoPlaying(false);
     }
+
+    // console.log({ oldTranscript: transcription });
+
     if (newTimestamp && closeCaptionDetails) {
       const clonedCloseCaptionDetails = [...closeCaptionDetails];
 
@@ -103,21 +112,37 @@ export const VideoTimelineAddCard = ({
         newTimestamp,
       );
 
-      setCloseCaptionDetails(
-        clonedCloseCaptionDetails.map((item, index) => ({
+      const updatedCCsegmentIndex = clonedCloseCaptionDetails.map(
+        (item, idx) => ({
           ...item,
-          segment_idx: index,
-        })),
+          segment_idx: idx,
+        }),
       );
 
+      const filterRecentlyAdded = updatedCCsegmentIndex.filter(
+        (item) => item._id === newTimestamp._id,
+      );
+
+      console.log({ filterRecentlyAdded });
+
+      // setCloseCaptionDetails(
+      //   updatedCCsegmentIndex.map((item, index) => ({
+      //     ...item,
+      //     segment_idx: index,
+      //   })),
+      // );
+
       const newSegment = {
-        timestamp_start: newTimestamp.timestamp_start,
-        timestamp_end: newTimestamp.timestamp_end,
+        timestamp_start: filterRecentlyAdded[0].timestamp_start,
+        timestamp_end: filterRecentlyAdded[0].timestamp_end,
         timestamp_text: '',
         words: [] as IWordSegments[],
-        segment_idx: newTimestamp.segment_idx || 0,
-        _id: ObjectID(new Date().getSeconds()).toHexString(),
+        segment_idx: filterRecentlyAdded[0].segment_idx || 0,
+        _id: filterRecentlyAdded[0]._id,
+        proofread: filterRecentlyAdded[0].proofread,
       };
+
+      console.log(newSegment);
 
       const updatedSegment = transcription
         ? transcription
@@ -125,6 +150,8 @@ export const VideoTimelineAddCard = ({
             .map((item) => item.segments)
             .flat(1)
         : [];
+
+      // console.log({ updatedSegment });
 
       const findIndexTracriptCCPosition = updatedSegment.findIndex(
         (item) => item.timestamp_start === newTimestamp.timestamp_end,
@@ -135,6 +162,11 @@ export const VideoTimelineAddCard = ({
         0,
         newSegment,
       );
+
+      // const updatedSegmentIndex = updatedSegment.map((item, idx) => ({
+      //   ...item,
+      //   segment_idx: idx,
+      // }));
 
       const updatedTranscript = transcription
         ? transcription.map((item, index) => {
@@ -148,11 +180,7 @@ export const VideoTimelineAddCard = ({
           })
         : [];
 
-      // if (videoJSPlayerRef) {
-      //   videoJSPlayerRef.currentTime(
-      //     timestampToSeconds(newTimestamp.timestamp_end),
-      //   );
-      // }
+      console.log({ updatedTranscript });
 
       if (setTranscription) {
         setTranscription(updatedTranscript);
@@ -162,7 +190,14 @@ export const VideoTimelineAddCard = ({
           isTranscriptionComplete,
           currentTranscriptPage,
           updatedTranscript,
-        );
+        ).then(() => {
+          // if (processId) {
+          //   updateTranscript({
+          //     process_id: processId,
+          //     transcribe_timestamps: [newSegment!],
+          //   });
+          // }
+        });
 
         navigate(`/transcriptions/closecaption${search}`, {
           state: { ...state },
@@ -178,12 +213,15 @@ export const VideoTimelineAddCard = ({
 
           transcript: updatedTranscript,
         });
+
+        resetReactVirtualized();
       }
     }
   };
 
   const handleAddTimestamps = () => {
     const addNewTimestamp: ITranscriptTimestamps = {
+      _id: ObjectID(new Date().getSeconds()).toHexString(),
       timestamp_text: '',
       timestamp_start,
       timestamp_end,
@@ -192,7 +230,7 @@ export const VideoTimelineAddCard = ({
       timestamp_wpm: 0,
       timestamp_wps: 0,
       segment_idx: indexBefore,
-      addTimestamp_idx: indexBefore,
+      // addTimestamp_idx: indexBefore,
       proofread: false,
       timestamp_cpl: 0,
       transcription_segment: transcript.transcription_segment,
@@ -208,6 +246,7 @@ export const VideoTimelineAddCard = ({
         left: cardAlignmentStart + 7,
         right,
         width: cardAlignmentEnd - cardAlignmentStart,
+        minWidth: 10,
       }}
       key={
         timestampToSeconds(timestamp_start!) +

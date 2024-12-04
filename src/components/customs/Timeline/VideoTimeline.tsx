@@ -189,6 +189,8 @@ const VideoTimeline = forwardRef(
         timeArr.push(endTimeFormat);
       }
 
+      // console.log({ timeArr });
+
       return timeArr;
     }, [endTime, isInChapter]);
 
@@ -275,7 +277,7 @@ const VideoTimeline = forwardRef(
           onChange={onChange}
           zoomSize={zoomSize}
           isWaveformReady={isWaveformReady}
-          timelineWholeWidth={pixelValue}
+          // timelineWholeWidth={pixelValue}
           splitTimestamps={splitTimestamps}
         />
       ),
@@ -296,7 +298,7 @@ const VideoTimeline = forwardRef(
           onChange={onChange}
           zoomSize={zoomSize}
           isWaveformReady={isWaveformReady}
-          timelineWholeWidth={timelineWidth}
+          // timelineWholeWidth={timelineWidth}
           // transcription={transcription}
           // excessTimestampWidth={excessTimestampWidth}
         />
@@ -365,7 +367,8 @@ const VideoTimeline = forwardRef(
         </div>
         <motion.div
           className={cn(
-            'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
+            // w-[calc(100vw-80px)]
+            'group relative flex flex-col overflow-hidden ',
             user.token === '' && 'w-screen',
             isInChapter && `w-[${pixelValue}]`,
           )}

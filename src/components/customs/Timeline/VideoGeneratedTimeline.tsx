@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable prefer-spread */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-plusplus */
@@ -27,7 +28,7 @@ interface Props {
   onChange: (duration: number) => void;
   zoomSize: number;
   isWaveformReady: boolean;
-  timelineWholeWidth: number;
+  // timelineWholeWidth: number;
   splitTimestamps?: (totalSeconds: number) => number;
 }
 
@@ -37,7 +38,7 @@ const VideoGeneratedTimeline = memo(
     onChange,
     zoomSize,
     isWaveformReady,
-    timelineWholeWidth,
+    // timelineWholeWidth,
     splitTimestamps,
   }: Props) => {
     const timelineRef = useRef<HTMLDivElement>(null);
@@ -80,59 +81,24 @@ const VideoGeneratedTimeline = memo(
           timestampToSeconds(updateTimestamp[0]?.timestamp_start!) -
             timestampToSeconds('00:00:00.000') <
           0.86;
+
         const lastTimestampEnd = timestampToSeconds(
           updateTimestamp[(updateTimestamp?.length || 0) - 1]?.timestamp_end ||
             '00:00:00.000',
         );
 
-        if (
-          updateTimestamp[0].timestamp_start !== '00:00:00.000' &&
-          !isFirstPadding
-        ) {
-          const missingTimestamp = {
-            segment_idx: null,
-            timestamp_text: '',
-            timestamp_start: '00:00:00.000',
-            timestamp_end: updateTimestamp[0].timestamp_start,
-            timestamp_cpm: 0,
-            timestamp_cps: 0,
-            timestamp_wpm: 0,
-            timestamp_wps: 0,
-            proofread: false,
-            timestamp_cpl: 0,
-            transcription_segment: updateTimestamp[0].transcription_segment,
-          };
-
-          updatedTimestamps.push(missingTimestamp);
-        }
-
-        if (lastTimestampEnd < timestampToSeconds(endTime || '00:00:00.000')) {
-          const missingTimestamp = {
-            segment_idx: null,
-            timestamp_text: '',
-            timestamp_start:
-              updateTimestamp[updateTimestamp.length - 1].timestamp_start,
-            timestamp_end:
-              updateTimestamp[updateTimestamp.length - 1].timestamp_end ||
-              `${endTime}.000`,
-            timestamp_cpm: 0,
-            timestamp_cps: 0,
-            timestamp_wpm: 0,
-            timestamp_wps: 0,
-            proofread: false,
-            timestamp_cpl: 0,
-            transcription_segment:
-              updateTimestamp[updateTimestamp.length - 1].transcription_segment,
-          };
-
-          updatedTimestamps.push(missingTimestamp);
-        }
         for (let i = 0; i < updateTimestamp.length; i++) {
           updatedTimestamps.push(updateTimestamp[i]);
 
           if (i < updateTimestamp.length - 1) {
             const currentEnd = updateTimestamp[i].timestamp_end;
             const nextStart = updateTimestamp[i + 1].timestamp_start;
+
+            console.log({
+              addMissingTimestamps: updateTimestamp,
+              currentEnd,
+              nextStart,
+            });
 
             const isAddPadding =
               timestampToSeconds(nextStart!) - timestampToSeconds(currentEnd!) <
@@ -157,41 +123,59 @@ const VideoGeneratedTimeline = memo(
             }
           }
         }
+
+        if (lastTimestampEnd < timestampToSeconds(endTime || '00:00:00.000')) {
+          const missingTimestamp = {
+            segment_idx: null,
+            timestamp_text: '',
+            timestamp_start:
+              updateTimestamp[updateTimestamp.length - 1].timestamp_start,
+            timestamp_end:
+              updateTimestamp[updateTimestamp.length - 1].timestamp_end ||
+              `${endTime}.000`,
+            timestamp_cpm: 0,
+            timestamp_cps: 0,
+            timestamp_wpm: 0,
+            timestamp_wps: 0,
+            proofread: false,
+            timestamp_cpl: 0,
+            transcription_segment:
+              updateTimestamp[updateTimestamp.length - 1].transcription_segment,
+          };
+
+          updatedTimestamps.push(missingTimestamp);
+        }
+
+        if (
+          updateTimestamp[0].timestamp_start !== '00:00:00.000' &&
+          !isFirstPadding
+        ) {
+          const missingTimestamp = {
+            segment_idx: null,
+            timestamp_text: '',
+            timestamp_start: '00:00:00.000',
+            timestamp_end: updateTimestamp[0].timestamp_start,
+            timestamp_cpm: 0,
+            timestamp_cps: 0,
+            timestamp_wpm: 0,
+            timestamp_wps: 0,
+            proofread: false,
+            timestamp_cpl: 0,
+            transcription_segment: updateTimestamp[0].transcription_segment,
+          };
+
+          updatedTimestamps.unshift(missingTimestamp);
+        }
       }
 
-      return updatedTimestamps.sort(
-        (a: any, b: any) =>
-          timestampToSeconds(a.timestamp_start || '00:00:00.000') -
-          timestampToSeconds(b.timestamp_end || '00:00:00.000'),
-      );
+      // return updatedTimestamps.sort(
+      //   (a, b) =>
+      //     timestampToSeconds(a.timestamp_start) -
+      //     timestampToSeconds(b.timestamp_start),
+      // );
+
+      return updatedTimestamps;
     };
-
-    // const listenerinit = () => {
-    //   if (timelineRef.current !== null) {
-    //     timelineRef.current.addEventListener('wheel', (event) => {
-    //       // if (transcriptDetails) {
-    //       //   setTimelineTimestamps(undefined);
-    //       // }
-    //       event.preventDefault();
-    //       event.stopPropagation();
-    //       if (timelineRef.current) {
-    //         timelineRef.current.scrollLeft += event.deltaY - 0.1;
-    //         const x = timelineRef.current.scrollLeft + event.deltaY - 0.1;
-    //         const d = widthToDuration(
-    //           // eslint-disable-next-line no-nested-ternary
-    //           x < 0 ? 0 : x,
-    //         );
-
-    //         if (videoPlayer.videoDuration > d) {
-    //           if (onChange) onChange(d);
-    //         } else {
-    //           // eslint-disable-next-line no-lonely-if
-    //           if (onChange) onChange(videoPlayer.videoDuration);
-    //         }
-    //       }
-    //     });
-    //   }
-    // };
 
     // Scroll for timeline
     useEffect(() => {
@@ -237,16 +221,6 @@ const VideoGeneratedTimeline = memo(
       [closeCaptionDetails, secondsChunker, transcription],
     );
 
-    // const chunkTimestamps = useMemo(
-    //   () =>
-    //     addMissingTimestamps(
-    //       closeCaptionDetails || [],
-    //     ) as ITranscriptTimestamps[],
-    //   [closeCaptionDetails],
-    // );
-
-    // console.log('HELLO');
-
     const timelineCards = useMemo(
       () =>
         isInChapter &&
@@ -279,6 +253,26 @@ const VideoGeneratedTimeline = memo(
       [isInChapter, chapter],
     );
 
+    function findPreviousWithId(index: number): ITranscriptTimestamps {
+      if (index <= 0) {
+        return chunkTimestamps[0];
+      } // Base case: reached start of array
+
+      const segmentBefore = chunkTimestamps[index - 1];
+      return segmentBefore._id ? segmentBefore : findPreviousWithId(index - 1);
+    }
+
+    function findNextWithId(index: number): ITranscriptTimestamps {
+      const lastIndex = chunkTimestamps.length - 1;
+
+      if (index >= lastIndex) return chunkTimestamps[lastIndex];
+
+      const segmentAfter = chunkTimestamps[index + 1];
+      return segmentAfter._id ? segmentAfter : findNextWithId(index + 1);
+    }
+
+    console.log({ closeCaptionDetails, chunkTimestamps });
+
     const timelineChunkCards = useMemo(() => {
       return (
         !isInChapter &&
@@ -295,19 +289,17 @@ const VideoGeneratedTimeline = memo(
           const indexBefore = index - 1;
           // const indexBefore = chunkTimestamps[index - 1];
 
+          const segmentBefore = findPreviousWithId(index);
+          const segmentAfter = findNextWithId(index);
+
           if (segmentID === null) {
             return (
               <VideoTimelineAddCard
-                // isLoading={isAddTimestampLoading}
-                // handleAddTimestamp={handleAddTimestamp}
                 endTime={endTime}
                 transcript={transcript}
                 zoomSize={zoomSize}
-                key={`${index}_ADD_${index}`}
-                // excessTimestampWidth={excessTimestampWidth}
+                key={`${index}_ADD_timeline-card`}
                 indexBefore={indexBefore}
-                // onChange={onChange}]
-                // transcription={transcription}
               />
             );
           }
@@ -322,7 +314,7 @@ const VideoGeneratedTimeline = memo(
           //     data.segment_idx === (segmentID === 0 ? segmentID : segmentID! - 1),
           // )[0];
           return (
-            <TooltipProvider key={segmentID!}>
+            <TooltipProvider key={`${segmentID}_${index}-timeline-card`}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <VideoTimelineCard
@@ -339,8 +331,10 @@ const VideoGeneratedTimeline = memo(
                     endTime={endTime}
                     onChange={onChange}
                     isWaveformReady={isWaveformReady}
-                    timelineWholeWidth={timelineWholeWidth}
+                    // timelineWholeWidth={timelineWholeWidth}
                     transcription={transcription}
+                    segmentBefore={segmentBefore}
+                    segmentAfter={segmentAfter}
                   />
                 </TooltipTrigger>
                 <TooltipContent>{transcript.timestamp_text}</TooltipContent>

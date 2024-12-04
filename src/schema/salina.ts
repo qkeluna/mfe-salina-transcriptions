@@ -19,7 +19,7 @@ export const TranscriptTimestamps = z.object({
   _id: z.string().optional(),
   proofread: z.boolean(),
   increment_idx: z.number().optional(),
-  addTimestamp_idx: z.number().optional(),
+  // addTimestamp_idx: z.number().optional(),
   segment_idx: z.number().nullable(),
   timestamp_cpl: z.number(),
   timestamp_cpm: z.number(),
@@ -29,6 +29,7 @@ export const TranscriptTimestamps = z.object({
   timestamp_end: z.string(),
   timestamp_start: z.string(),
   timestamp_text: z.string(),
+  // status: z.string().optional(), // status only use if you add
   isPendingUpdate: z.boolean().optional(),
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),

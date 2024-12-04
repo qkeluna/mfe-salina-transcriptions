@@ -11,10 +11,14 @@ export const useReactVirtualizeHelpers = () => {
   /**
    * Resets the React Virtualized cache and recomputes row heights.
    */
-  const resetReactVirtualized = () => {
+  const resetReactVirtualized = ({
+    rowIndex,
+  }: {
+    rowIndex?: number;
+  } = {}) => {
     cache.clearAll();
     if (listRef.current) {
-      listRef.current.recomputeRowHeights();
+      listRef.current.recomputeRowHeights(rowIndex);
     }
   };
 

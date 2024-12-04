@@ -6,6 +6,7 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { IWordSegments } from '@/zustand/stores/videoStore';
 
 const { GET, POST } = useAxios();
 
@@ -15,6 +16,8 @@ interface IUpdateTimestampPayload {
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
+  proofread?: boolean;
+  words?: IWordSegments[];
 }
 
 interface IUpdateTranscriptPayload {

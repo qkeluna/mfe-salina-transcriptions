@@ -1,0 +1,208 @@
+/* eslint-disable no-nested-ternary */
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import Download from '@/assets/icons/Download';
+import { Button } from '@/components/ui';
+import { cn } from '@/lib/utils';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { toast } from '@/components/ui/use-toast';
+import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTranscript';
+import { toastLang } from '@/lib/lang/toastLang';
+import { useMutation } from 'react-query';
+import { allLanguage } from '@/lib/static/languages/Languages';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { errorLang } from '@/lib/lang/errorLang';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
+
+const TrancriptionDownloadButton = () => {
+  const [searchParams] = useSearchParams();
+
+  const processId = searchParams.get('processId');
+
+  const { processStatus, videoDetails } = transcribeStore([
+    'processStatus',
+    'videoDetails',
+  ]);
+  const translationLanguage = searchParams.get('translationLanguage');
+
+  const { status, transcodedData } = useVideoStore([
+    'status',
+    'transcodedData',
+  ]);
+
+  const { showTranslatedData, translationTargetLanguage } = useTranslatedStore([
+    'showTranslatedData',
+    'translationTargetLanguage',
+  ]);
+
+  const { downloadTranscript } = useDownloadTranscriptService();
+
+  const { mutateAsync: downloadTranscriptMutation } =
+    useMutation(downloadTranscript);
+
+  const transcribedLanguageCode = allLanguage.filter((item) =>
+    transcodedData && transcodedData.transcript
+      ? item.value === transcodedData.transcript[0]?.language_code
+      : item.value === 'en',
+  );
+
+  const handleDownloadTranscript = (
+    fileType: 'srt' | 'vtt' | 'txt',
+    isTranslation: boolean,
+  ) => {
+    if (processId) {
+      downloadTranscriptMutation(
+        {
+          process_id: processId,
+          type: fileType,
+          origin_translation_iso_code:
+            transcribedLanguageCode.length > 0 && isTranslation
+              ? transcribedLanguageCode[0].value
+              : 'en',
+          target_translation_iso_code: isTranslation
+            ? translationLanguage
+            : null,
+          translated_by: 'gpt',
+        },
+        {
+          onSuccess: (response: any) => {
+            const blob = new Blob([response], {
+              type: 'text/plain',
+            });
+
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = `${videoDetails.transcription_name || ''}(Transcribed - ${
+              isTranslation
+                ? translationTargetLanguage.label
+                : videoDetails.transcribe_language
+            }).${fileType}`;
+            link.click();
+          },
+          onError: (error: any) => {
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: error.response?.data.message || errorLang.tryAgain,
+            });
+          },
+        },
+      );
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={!!processStatus?.statusInPercentage || status !== 'complete'}
+        className="disabled:opacity-50 disabled:pointer-events-none"
+      >
+        <TooltipWrapper content="Download">
+          <Button
+            id="transcription-salina-download-transcript"
+            icon={<Download className="w-5 text-icon-main" />}
+            variant="ghost"
+            className="!text-[14px] hover:bg-hover-icon"
+            childClass={cn(
+              'capitalize font-semibold flex-row-reverse !text-[14px]',
+            )}
+          >
+            {/* {transcriptionLang.button.download} */}
+          </Button>
+        </TooltipWrapper>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="px-2 ">
+        <DropdownMenuItem
+          id="transcription-salina-download-transcript-srt"
+          key="srt"
+          textValue="srt"
+          className={`cursor-pointer `}
+          onClick={() => {
+            handleDownloadTranscript('srt', false);
+          }}
+        >
+          {`Transcribe_${
+            transcribedLanguageCode.length > 0
+              ? transcribedLanguageCode[0].value
+              : 'en'
+          }_SRT`}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          id="transcription-salina-download-transcript-vvt"
+          key="vtt"
+          textValue="vtt"
+          className={`cursor-pointer `}
+          onClick={() => {
+            handleDownloadTranscript('vtt', false);
+          }}
+        >
+          {`Transcribe_${
+            transcribedLanguageCode.length > 0
+              ? transcribedLanguageCode[0].value
+              : 'en'
+          }_VTT`}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          id="transcription-salina-download-transcript-txt"
+          key="txt"
+          textValue="txt"
+          className={`cursor-pointer `}
+          onClick={() => {
+            handleDownloadTranscript('txt', false);
+          }}
+        >
+          {`Transcribe_${
+            transcribedLanguageCode.length > 0
+              ? transcribedLanguageCode[0].value
+              : 'en'
+          }_TXT`}
+        </DropdownMenuItem>
+        {translationTargetLanguage.label && showTranslatedData.length > 0 && (
+          <>
+            <DropdownMenuItem
+              id="translation-salina-download-transcript-srt"
+              key="srt"
+              textValue="srt"
+              className={`cursor-pointer `}
+              onClick={() => {
+                handleDownloadTranscript('srt', true);
+              }}
+            >
+              {`Translate_${translationTargetLanguage.value}_SRT`}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              id="translation-salina-download-transcript-vtt"
+              key="vtt"
+              textValue="vtt"
+              className={`cursor-pointer `}
+              onClick={() => {
+                handleDownloadTranscript('vtt', true);
+              }}
+            >
+              {`Translate_${translationTargetLanguage.value}_VTT`}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              id="translation-salina-download-transcript-txt"
+              key="txt"
+              textValue="txt"
+              className={`cursor-pointer `}
+              onClick={() => {
+                handleDownloadTranscript('txt', true);
+              }}
+            >
+              {`Translate_${translationTargetLanguage.value}_TXT`}
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+export default TrancriptionDownloadButton;
