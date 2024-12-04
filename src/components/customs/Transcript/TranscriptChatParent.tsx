@@ -2,8 +2,9 @@
 import { useSearchParams } from 'react-router-dom';
 import useGetChatrooms from '@/hooks/useGetChatrooms';
 import { useEffect } from 'react';
+import ChatWithDocumentChatrooms from 'chats/ChatWithDocumentChatrooms';
+import ChatroomProvider from 'chats/ChatroomProvider';
 import TranscriptChat from './TranscriptChat';
-import ChatroomProvider from '../Wrappers/ChatroomProvider';
 
 /**
  * Render the chat parent interface, managing chatroom state and interactions.
@@ -12,10 +13,6 @@ import ChatroomProvider from '../Wrappers/ChatroomProvider';
 const TranscriptChatParent = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
-
-  // Chatroom ID for testing
-  // 6715f8ee1738ecccce05c6a8
-  // 6715cb6d5e2704920a051a36
 
   const {
     chatRoomMemo,
@@ -54,11 +51,7 @@ const TranscriptChatParent = () => {
     >
       <div className="w-full">
         {!chatroomIdFromParams ? (
-          // TODO: connect to ChatWithDocumentChatrooms endpoint
-          // <ChatWithDocumentChatrooms chatDrawer />
-          <div className="bg-red-500 text-white w-full h-screen text-center flex items-center justify-center">
-            Connect to ChatWithDocumentChatrooms endpoint
-          </div>
+          <ChatWithDocumentChatrooms chatDrawer />
         ) : (
           <TranscriptChat />
         )}

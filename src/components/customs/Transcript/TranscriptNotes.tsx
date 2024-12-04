@@ -11,6 +11,12 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+
+// Notes Components from mfe_salina_notes
+import ActiveNoteCard from 'notes/ActiveNoteCard';
+import AllNotes from 'notes/AllNotes';
+import NoteSortComponent from 'notes/NoteSortComponent';
+
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -25,14 +31,19 @@ import { Flex } from '../Wrappers';
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
 
-  const { setShowNotes, isNotesClicked, setIsNotesClicked, setActiveNoteId } =
-    transcribeStore([
-      'setShowNotes',
-      'isNotesClicked',
-      'setIsNotesClicked',
-      'activeNoteId',
-      'setActiveNoteId',
-    ]);
+  const {
+    setShowNotes,
+    isNotesClicked,
+    setIsNotesClicked,
+    activeNoteId,
+    setActiveNoteId,
+  } = transcribeStore([
+    'setShowNotes',
+    'isNotesClicked',
+    'setIsNotesClicked',
+    'activeNoteId',
+    'setActiveNoteId',
+  ]);
   const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
     'setShowActivitySidebar',
     'setShowPdfViewer',
@@ -118,11 +129,7 @@ const TranscriptNotes = () => {
           >
             <Icon.Back className="size-[1.5rem] text-icon-main" />
           </div>
-          {/* TODO: Connect to ActiveNoteCard endpoint */}
-          {/* <ActiveNoteCard noteid={activeNoteId} /> */}
-          <div className="bg-lime-300 text-white w-full h-screen text-center flex items-center justify-center">
-            Connect to ActiveNoteCard endpoint
-          </div>
+          <ActiveNoteCard noteid={activeNoteId} />
         </div>
       ) : (
         <div className="h-full">
@@ -177,14 +184,7 @@ const TranscriptNotes = () => {
                     (isInDocument || isInChat) && 'w-5 h-5',
                   )}
                   // @ts-ignore
-
-                  // TODO: Connect to NoteSortComponent endpoint
-                  // sortChildren={<NoteSortComponent />}
-                  sortChildren={
-                    <div className="bg-lime-300 text-white hidden">
-                      Connect to NoteSortComponent endpoint
-                    </div>
-                  }
+                  sortChildren={<NoteSortComponent />}
                   disabled={!(notes.length > 1)}
                 />
                 <p
@@ -202,11 +202,7 @@ const TranscriptNotes = () => {
               (isInDocument || isInChat) && 'pr-4',
             )}
           >
-            {/* TODO: connect to AllNotes endpoint */}
-            {/* <AllNotes /> */}
-            <div className="bg-lime-500 text-white w-full h-full text-center flex items-center justify-center">
-              Connect to AllNotes endpoint
-            </div>
+            <AllNotes />
           </div>
         </div>
       )}

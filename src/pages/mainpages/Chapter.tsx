@@ -23,6 +23,7 @@ import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
+import newTokenService from '@/dataServices/auth/newToken';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Transcript from './Transcript';
 
@@ -31,7 +32,8 @@ import Transcript from './Transcript';
  * processing and rendering individual chapters, and integrating with the video player state.
  */
 const Chapter = () => {
-  const { user } = useAuthStore();
+  const { user, salinaToken, setSalinaToken } = useAuthStore();
+  const { getNewToken } = newTokenService();
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -50,7 +52,6 @@ const Chapter = () => {
   const { splitChapters } = useChapterServices();
   const { isLoading, isChapterAvailable, isChaptersTabDisabled, chaptersData } =
     useChapterData(processId);
-
   const {
     chapter,
     setChapter,
@@ -66,7 +67,6 @@ const Chapter = () => {
     'setActiveChapter',
     'setChapter',
   ]);
-
   const { toast } = useToast();
   const { theme } = useTheme();
 
@@ -152,8 +152,9 @@ const Chapter = () => {
     setIsGenerating(true);
 
     xhr.open('POST', BEBOT.UTILS.CHAPTERS);
-    xhr.timeout = 300000;
+    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 300000;
 
     xhr.onerror = () => {
       window.location.reload();
@@ -162,7 +163,22 @@ const Chapter = () => {
     xhr.ontimeout = () => {
       resetState();
     };
-    xhr.onprogress = () => {
+    xhr.onprogress = async () => {
+      if (xhr.status === 401) {
+        const token = await getNewToken();
+
+        setSalinaToken({
+          access_token: token.access_token,
+          refresh_token: token.refresh_token,
+        });
+
+        xhr.setRequestHeader('Authorization', `Bearer ${token.access_token}`);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        handleQuery();
+
+        return;
+      }
+
       if (xhr.status >= 400) {
         const parse: { message: string; data: []; success: boolean } =
           JSON.parse(xhr.responseText);
