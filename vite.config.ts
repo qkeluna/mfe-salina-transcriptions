@@ -5,7 +5,7 @@ import { defineConfig as defineVitestConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import macrosPlugin from 'vite-plugin-babel-macros';
-import tsconfigPaths from 'vite-tsconfig-paths';
+// import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import federation from '@originjs/vite-plugin-federation';
@@ -54,7 +54,7 @@ const viteConfig = defineViteConfig({
   base: '/transcriptions',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
-    tsconfigPaths(),
+    // tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
 
@@ -62,13 +62,12 @@ const viteConfig = defineViteConfig({
     federation({
       name: 'transcriptions',
       filename: 'remoteEntry.js',
+      remotes: {
+        chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
+        notes: 'https://mfe-staging.salina.app/notes/assets/remoteEntry.js',
+      },
       exposes: {
-        // Test Components
-        './HighlightSelection':
-          './src/components/customs/Transcription/HighlightSelection.tsx',
-        './App': './src/App.tsx',
-
-        // Providers (for testing)
+        // Provider
         './Provider': './src/Provider.tsx',
 
         // Transcript Components
@@ -94,11 +93,12 @@ const viteConfig = defineViteConfig({
         'react-router',
         'react-router-dom',
         'react-query',
-        'react-joyride',
         'socket.io-client',
+        'react-intersection-observer',
+        'react-use-websocket',
         '@radix-ui/react-icons',
-        '@radix-ui/react-select',
         'zustand',
+        'axios',
       ],
     }),
   ],

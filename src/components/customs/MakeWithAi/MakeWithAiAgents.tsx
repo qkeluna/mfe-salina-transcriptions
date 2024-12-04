@@ -23,6 +23,7 @@ import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import MakeWithAiAgentSkeleton from '../Skeletons/MakeWithAiAgentSkeleton';
 import CustomAICard from './CustomAICard';
+import InstructBotObjectives from './InstructBotObjectives';
 
 interface Props {
   sort: string;
@@ -51,7 +52,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
   const [, setCategoryPages] = useState<{ [key: string]: number }>({});
 
   const isVideo =
-    pathname.includes('video') || pathname.includes('transcription');
+    pathname.includes('transcriptions') || pathname.includes('transcription');
   const searchQuery = searchParams.get('ai-query')?.toLowerCase() || '';
   const transcribedId = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
@@ -166,6 +167,18 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     return [];
   }, [selectedAgent]);
 
+  const getMappedPromptVariables = (agent: IAgent) => {
+    if (Array.isArray(agent?.prompt_variables)) {
+      return agent.prompt_variables.map((item: any) => ({
+        key: item.display_name,
+        value: item.value,
+        mode: item.mode,
+        tool: item.tools,
+      }));
+    }
+    return [];
+  };
+
   const filteredFavoriteAgents = useMemo(() => {
     return favoriteAgents;
   }, [favoriteAgents, searchQuery, sort]);
@@ -267,15 +280,11 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                               </AccordionTrigger>
 
                               <AccordionContent className="flex flex-col gap-y-4 pl-4 pr-2.5 mt-4">
-                                {/* TODO: Connect to InstructBotObjectives endpoint */}
-                                {/* <InstructBotObjectives
+                                <InstructBotObjectives
                                   objectiveInput={
                                     getMappedPromptVariables(agent) || []
                                   }
-                                /> */}
-                                <div className="bg-red-800 text-white w-full h-full text-center flex items-center justify-center">
-                                  Connect to InstructBotObjectives endpoint
-                                </div>
+                                />
                                 <Button
                                   variant="secondary"
                                   size="sm"
@@ -424,15 +433,11 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                           </AccordionTrigger>
 
                           <AccordionContent className="flex flex-col gap-y-4 pl-4 pr-2.5 mt-4">
-                            {/* TODO: Connect to InstructBotObjectives endpoint */}
-                            {/* <InstructBotObjectives
+                            <InstructBotObjectives
                               objectiveInput={
                                 getMappedPromptVariables(agent) || []
                               }
-                            /> */}
-                            <div className="bg-red-800 text-white w-full h-full text-center flex items-center justify-center">
-                              Connect to InstructBotObjectives endpoint
-                            </div>
+                            />
                             <Button
                               variant="secondary"
                               size="sm"
