@@ -97,6 +97,7 @@ const viteConfig = defineViteConfig({
         'react-intersection-observer',
         'react-use-websocket',
         '@radix-ui/react-icons',
+        '@radix-ui/react-dropdown-menu',
         'zustand',
         'axios',
       ],
