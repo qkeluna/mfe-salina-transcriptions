@@ -45,6 +45,8 @@ import ContextCleared from 'chats/ContextCleared';
 import MessageBar from 'chats/MessageBar';
 import UploadCard from 'chats/UploadCard';
 
+import Bugsnag from '@bugsnag/js';
+import { createXHRError } from '@/lib/lang/xhrErrors';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -420,6 +422,8 @@ const TranscriptChat = () => {
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+
       window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
@@ -441,6 +445,8 @@ const TranscriptChat = () => {
       }
       const removeFile = messages.splice(-2);
       setMessages(removeFile);
+
+      Bugsnag.notify(error);
     };
     xhr.ontimeout = () => {
       setIsBotTyping(false);
