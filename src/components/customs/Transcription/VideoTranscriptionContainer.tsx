@@ -131,11 +131,11 @@ const VideoTranscriptionContainer = ({
       );
 
       setCloseCaptionDetails(
-        closeCaptions.flat(1).map((item) => {
+        closeCaptions.flat(1).map((item, idx) => {
           const timestamp: ITranscriptTimestamps = {
             _id: item._id,
             proofread: item.proofread,
-            segment_idx: item.segment_idx, // here segment_idx is not fix
+            segment_idx: idx, // here segment_idx is not fix
             timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
             timestamp_cpm: calculateCpm({
               text: item.timestamp_text,

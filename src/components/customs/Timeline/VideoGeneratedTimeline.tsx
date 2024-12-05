@@ -94,12 +94,6 @@ const VideoGeneratedTimeline = memo(
             const currentEnd = updateTimestamp[i].timestamp_end;
             const nextStart = updateTimestamp[i + 1].timestamp_start;
 
-            console.log({
-              addMissingTimestamps: updateTimestamp,
-              currentEnd,
-              nextStart,
-            });
-
             const isAddPadding =
               timestampToSeconds(nextStart!) - timestampToSeconds(currentEnd!) <
               0.5;
@@ -270,8 +264,6 @@ const VideoGeneratedTimeline = memo(
       const segmentAfter = chunkTimestamps[index + 1];
       return segmentAfter._id ? segmentAfter : findNextWithId(index + 1);
     }
-
-    console.log({ closeCaptionDetails, chunkTimestamps });
 
     const timelineChunkCards = useMemo(() => {
       return (

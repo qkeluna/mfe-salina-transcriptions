@@ -100,13 +100,11 @@ export const VideoTimelineCard = memo(
       ),
     );
 
-    const [endTimeToWidth, setEndTimeToWidth] = useState<number>(
-      timestampToWidth('00:00:000', endTime as string, zoomSize),
-    );
+    // const [endTimeToWidth, setEndTimeToWidth] = useState<number>(
+    //   timestampToWidth('00:00:000', endTime as string, zoomSize),
+    // );
 
-    const [right, setRight] = useState<number>(
-      endTimeToWidth - cardAlignmentEnd,
-    );
+    // const [_, setRight] = useState<number>(endTimeToWidth - cardAlignmentEnd);
 
     const cardWidth = useMemo(
       () =>
@@ -349,10 +347,10 @@ export const VideoTimelineCard = memo(
         setCardAlignmentEnd(
           timestampToWidth('00:00:000', timestamp as string, zoomSize),
         );
-        setRight(
-          endTimeToWidth -
-            timestampToWidth('00:00:000', timestamp as string, zoomSize),
-        );
+        // setRight(
+        //   endTimeToWidth -
+        //     timestampToWidth('00:00:000', timestamp as string, zoomSize),
+        // );
       };
       const handleMouseUp = async () => {
         document.removeEventListener('mousemove', handleMouseMove);
@@ -982,20 +980,20 @@ export const VideoTimelineCard = memo(
       document.addEventListener('mouseup', handleMouseUp);
     };
 
-    useEffect(() => {
-      setRight(endTimeToWidth - cardAlignmentEnd);
-    }, [
-      cardAlignmentEnd,
-      endTimeToWidth,
-      closeCaptionDetails,
-      transcription,
-      transcript,
-    ]);
+    // useEffect(() => {
+    //   setRight(endTimeToWidth - cardAlignmentEnd);
+    // }, [
+    //   cardAlignmentEnd,
+    //   endTimeToWidth,
+    //   closeCaptionDetails,
+    //   transcription,
+    //   transcript,
+    // ]);
 
     useEffect(() => {
-      setEndTimeToWidth(
-        timestampToWidth('00:00:000', endTime as string, zoomSize),
-      );
+      // setEndTimeToWidth(
+      //   timestampToWidth('00:00:000', endTime as string, zoomSize),
+      // );
       setCardAlignmentStart(
         timestampToWidth(
           '00:00:000',

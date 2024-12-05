@@ -4,7 +4,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
@@ -33,7 +32,7 @@ export const VideoTimelineAddCard = ({
 }: Props) => {
   const { timestamp_end, timestamp_start } = transcript;
   const [searchParams] = useSearchParams();
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { jumpTime } = useMoveTime();
@@ -49,10 +48,7 @@ export const VideoTimelineAddCard = ({
   ]);
   const { user } = useAuthStore();
 
-  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
-    'closeCaptionDetails',
-    'setCloseCaptionDetails',
-  ]);
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const {
     transcodedData,
@@ -123,8 +119,6 @@ export const VideoTimelineAddCard = ({
         (item) => item._id === newTimestamp._id,
       );
 
-      console.log({ filterRecentlyAdded });
-
       // setCloseCaptionDetails(
       //   updatedCCsegmentIndex.map((item, index) => ({
       //     ...item,
@@ -142,7 +136,7 @@ export const VideoTimelineAddCard = ({
         proofread: filterRecentlyAdded[0].proofread,
       };
 
-      console.log(newSegment);
+      // console.log(newSegment);
 
       const updatedSegment = transcription
         ? transcription
@@ -180,7 +174,7 @@ export const VideoTimelineAddCard = ({
           })
         : [];
 
-      console.log({ updatedTranscript });
+      // console.log({ updatedTranscript });
 
       if (setTranscription) {
         setTranscription(updatedTranscript);
