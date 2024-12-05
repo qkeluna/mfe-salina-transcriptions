@@ -79,6 +79,8 @@ import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
 import { useJoyride } from '@/providers/JoyrideProvider';
+import Bugsnag from '@bugsnag/js';
+import { createXHRError } from '@/lib/lang/xhrErrors';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -540,6 +542,9 @@ const VideoTranscription = () => {
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
+      const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
+      Bugsnag.notify(error);
+
       window.location.reload();
     };
     xhr.onprogress = () => {
