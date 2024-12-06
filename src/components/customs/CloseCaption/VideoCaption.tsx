@@ -293,7 +293,7 @@ const VideoCaption = ({
    * @param {React.ChangeEvent<HTMLParagraphElement>} e - The input change event.
    */
   const handleOnInputChange = (e: any) => {
-    resetReactVirtualized();
+    resetReactVirtualized({ rowIndex: mapedIdx });
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');

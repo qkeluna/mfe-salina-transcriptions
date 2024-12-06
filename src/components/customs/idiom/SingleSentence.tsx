@@ -381,7 +381,7 @@ const SingleSentence = (props: Props) => {
   };
 
   const handleOnInputChange = (e: ContentEditableEvent) => {
-    resetReactVirtualized();
+    resetReactVirtualized({ rowIndex: sentence_idx });
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');

@@ -63,9 +63,9 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     timestamp_text,
     timestamp_start,
     segment_idx,
-
     segments,
   } = data;
+
   const { pathname } = useLocation();
   const { updateTranscript } = syncTranscript();
 
@@ -174,11 +174,11 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   }, []);
 
   const handleOnInputChange = (e: any) => {
+    resetReactVirtualized({ rowIndex: segment_idx });
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
 
-    resetReactVirtualized();
     setEditInfo(value);
   };
 
