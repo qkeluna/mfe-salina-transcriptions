@@ -123,7 +123,7 @@ const MakeWithAiDashboard = () => {
     >
       <div
         className={cn(
-          'relative border-r border-stroke-card w-[300px] min-[1200px]:w-[400px]',
+          'relative border-r border-stroke-card w-[350px]',
           !showMakeWithAiContent && 'bg-hover-icon/50',
         )}
       >
