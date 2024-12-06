@@ -368,7 +368,7 @@ const VideoTimeline = forwardRef(
         <motion.div
           className={cn(
             // w-[calc(100vw-80px)]
-            'group relative flex flex-col overflow-hidden ',
+            'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
             user.token === '' && 'w-screen',
             isInChapter && `w-[${pixelValue}]`,
           )}
