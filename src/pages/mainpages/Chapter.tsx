@@ -25,6 +25,8 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
 import newTokenService from '@/dataServices/auth/newToken';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
+import Bugsnag from '@bugsnag/js';
+import { createXHRError } from '@/lib/lang/xhrErrors';
 import Transcript from './Transcript';
 
 /**
@@ -157,8 +159,11 @@ const Chapter = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
-      window.location.reload();
+      const error = createXHRError(xhr, BEBOT.UTILS.CHAPTERS);
       resetState();
+
+      Bugsnag.notify(error);
+      window.location.reload();
     };
     xhr.ontimeout = () => {
       resetState();
