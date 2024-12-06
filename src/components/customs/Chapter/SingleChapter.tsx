@@ -11,6 +11,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import useMoveTime from '@/hooks/useMoveTime';
 import TimeStamps from '../CloseCaption/TimeStamps';
+import CustomCode from '../CustomElements/CustomCode';
 
 type SingleChapterProps = {
   processId: string;
@@ -149,6 +150,28 @@ const SingleChapter = ({
                   >
                     {children}
                   </p>
+                ),
+                code: ({ node, children, ...props }) => {
+                  const isInline =
+                    node &&
+                    node.position &&
+                    node.position.start.line === node.position.end.line;
+
+                  return (
+                    <CustomCode
+                      inline={isInline}
+                      chatId=""
+                      className="scrollbar border-none bg-[#e7ebef] custom-code"
+                      {...props}
+                    >
+                      {children}
+                    </CustomCode>
+                  );
+                },
+                pre: ({ children, ...props }) => (
+                  <pre className="scrollbar mb-4" {...props}>
+                    {children}
+                  </pre>
                 ),
               }}
             />

@@ -9,7 +9,18 @@ import { IAxios } from '@/lib/typings/IAxios';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import Bugsnag from '@bugsnag/js';
-import axios, { AxiosResponse } from 'axios';
+import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
+// import { newTokenService } from '@/dataServices/auth/newToken';
+
+const URL_WITHOUT_TOAST = [
+  SALINA.TRANSCRIBE.GET_INFO,
+  SALINA.TRANSCRIBE.UPLOAD_LINK,
+  SALINA.TRANSCRIBE.TRANSLATE.GET,
+  BEBOT.CHATROOM.ROOMS,
+  BEBOT.CHAT.HISTORY,
+  BEBOT.CHATROOM.CREATE,
+  BEBOT.UPLOAD.PROGRESS,
+];
 
 const errorRoutesWithoutToast = ({
   errorMessage,
@@ -23,11 +34,7 @@ const errorRoutesWithoutToast = ({
   return (
     (status === 403 && errorMessage === 'User not registered') ||
     status === 500 ||
-    (status === 404 &&
-      (url.includes(SALINA.TRANSCRIBE.TRANSLATE.GET) ||
-        url.includes(BEBOT.CHATROOM.ROOMS) ||
-        url.includes(BEBOT.CHAT.HISTORY) ||
-        url.includes(BEBOT.CHATROOM.CREATE)))
+    (status === 404 && URL_WITHOUT_TOAST.includes(url))
   );
 };
 
