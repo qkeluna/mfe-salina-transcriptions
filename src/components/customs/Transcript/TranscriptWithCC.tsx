@@ -88,7 +88,7 @@ const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
               'flex gap-2',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
-                'bg-background-translated',
+                'bg-transparent',
               isInChapter && 'hidden',
             )}
           >
@@ -118,7 +118,9 @@ const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
                 {isTranslatingTranscript && !hideTranslatedData && (
                   <div className="flex items-center gap-2">
                     <AnimatedLoader className="text-text-paragraph" />
-                    <span>{translatedProgress} %</span>
+                    <span className="text-text-paragraph">
+                      {translatedProgress} %
+                    </span>
                   </div>
                 )}
               </DropdownMenuTrigger>

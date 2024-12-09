@@ -37,7 +37,15 @@ const RenderColumn: React.FC<{
   isVideo?: boolean;
   handleLanguageSelect: (language: LanguageProps) => void;
   isFor?: 'docs' | 'video';
-}> = ({ languageOptions, handleLanguageSelect, columns, isVideo, isFor }) => {
+  hasJoyride?: boolean;
+}> = ({
+  languageOptions,
+  handleLanguageSelect,
+  columns,
+  isVideo,
+  isFor,
+  hasJoyride = false,
+}) => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const { videoDetails } = transcribeStore(['videoDetails']);
@@ -51,9 +59,18 @@ const RenderColumn: React.FC<{
       'setHideTranslatedData',
       'translatedBy',
     ]);
-  const { setLanguageDropdownOpen } = useOnboardingStore();
   const { user } = useAuthStore();
-  const { isTourOpen, setIsTourOpen } = useJoyride();
+
+  // Conditionally use Joyride hooks if hasJoyride is true
+  const joyride = hasJoyride
+    ? useJoyride()
+    : { isTourOpen: false, setIsTourOpen: () => {} };
+  const { isTourOpen, setIsTourOpen } = joyride;
+  const onboardingStore = hasJoyride
+    ? useOnboardingStore()
+    : { setLanguageDropdownOpen: () => {} };
+  const { setLanguageDropdownOpen } = onboardingStore;
+
   const { theme } = useTheme();
 
   const [allTranslatedLanguages, setAllTranslatedLanguages] = useState({});
@@ -282,7 +299,7 @@ const RenderColumn: React.FC<{
                   'bg-[#E7F6FF] focus:bg-[#D3EEFD] text-black focus:text-black',
               )}
               onClick={() => {
-                if (isTourOpen && !user?.salina_walkthrough) {
+                if (hasJoyride && isTourOpen && !user?.salina_walkthrough) {
                   setLanguageDropdownOpen(false);
                   setIsTourOpen(false);
                 }
