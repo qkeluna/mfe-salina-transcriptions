@@ -184,6 +184,10 @@ export const SALINA = {
   GET_LINK_METADATA: `${CONFIG.API_URL}/api-services/youtube/extract_info`,
   ON_DEMAND_TRANSLATE: `${CONFIG.API_URL}/api-services/translate`,
 
+  GET: {
+    UPLOAD_THUMBNAIL: `${CONFIG.SALINA_API_URL_V1}/transcribe/upload_file`,
+  },
+
   ONBOARDING: {
     POST_DETAILES: `${CONFIG.API_URL}/user/onboarding`,
   },

@@ -26,6 +26,7 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import {
   useCreateVideoChatService,
   userVideoInfoService,
+  useUploadVideoFileService,
 } from '@/dataServices/salina';
 import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
@@ -124,6 +125,8 @@ const VideoTranscription = () => {
   ]);
 
   const { getUserVideoInfo } = userVideoInfoService();
+
+  const { useUploadVideoThumbnail } = useUploadVideoFileService();
 
   const [parsedCloseCaption, setParsedCloseCaption] = useState<
     IProgressiveTranslation[]
@@ -977,7 +980,15 @@ const VideoTranscription = () => {
     if (id) {
       const thumbnail = await getVideoThumnailIDB(id);
 
+      console.log({ thumbnail });
+
       if (thumbnail) {
+        useUploadVideoThumbnail({
+          processId: id,
+          thumbnail,
+          thumbnailExtention: 'jpg',
+        });
+
         setTranscodedData(
           {
             thumbnail,
@@ -988,6 +999,7 @@ const VideoTranscription = () => {
         getVideoCover(
           audioVideoLinks?.data?.presigned_url?.raw || videoLink,
         ).then((res: string) => {
+          console.log({ res });
           persistVideoThumbnailIDB(id, res);
           setTranscodedData(
             {
@@ -1004,7 +1016,7 @@ const VideoTranscription = () => {
     if (id) {
       initialThumbnailLoad();
     }
-  }, [id, videoLink, audioVideoLinks]);
+  }, [id]);
 
   useEffect(() => {
     if (id) {
