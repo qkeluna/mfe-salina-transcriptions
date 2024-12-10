@@ -266,6 +266,14 @@ export const SALINA = {
         UPDATE: `${CONFIG.API_URL}/sync/translation`,
       },
     },
+
+    DELETE: {
+      SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/delete_segment`, // close caption
+    },
+
+    POST: {
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+    },
   },
 
   SUMMARY: {

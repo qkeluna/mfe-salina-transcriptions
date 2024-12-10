@@ -2,6 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateSegment, IUpdateTimestamp } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { useMutation } from 'react-query';
 
 const { DELETE, POST } = useAxios();
 
@@ -41,15 +42,21 @@ export const updateSegmentServices = () => {
    * @returns {Promise<Object>} The response data from the API.
    */
   const deteleteSegement = async (payload: DeleteSegementPayload) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = transformPayload(payload);
 
     const response = await DELETE({
-      url: SALINA.TRANSCRIPT.DELETE.SEGMENT,
-      data: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.DELETE.SEGMENT,
+      params: payload,
     });
     return response.data;
+  };
+
+  const deleteSegmentMutation = () => {
+    const mutate = useMutation({
+      mutationFn: deteleteSegement,
+    });
+
+    return mutate;
   };
 
   /**
@@ -78,5 +85,6 @@ export const updateSegmentServices = () => {
     addTranslatedSegment,
     deteleteSegement,
     updateSegment,
+    deleteSegmentMutation,
   };
 };

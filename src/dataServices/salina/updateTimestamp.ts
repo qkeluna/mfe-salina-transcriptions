@@ -2,6 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateTimestamp, IUpdateSegment } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { useMutation } from 'react-query';
 
 type AddSegmentPayloadType = {
   process_id: string;
@@ -102,7 +103,26 @@ export const useUpdateTimestamp = () => {
       data: formData,
     });
 
+    // const response = await POST({
+    //   url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT,
+    //   // headers: {
+    //   //   'Content-Type': 'application/x-www-form-urlencoded',
+    //   // },
+    //   data: payload,
+    // });
+
     return response.data;
+  };
+
+  const addSegmentMutation = () => {
+    const mutate = useMutation({
+      mutationFn: addSegment,
+      onSuccess: (data) => {
+        console.log({ data });
+      },
+    });
+
+    return mutate;
   };
 
   /**
@@ -169,5 +189,6 @@ export const useUpdateTimestamp = () => {
     addTranscribeTimestamp,
     updateTranslateTimestamp,
     deleteTranscribeItem,
+    addSegmentMutation,
   };
 };
