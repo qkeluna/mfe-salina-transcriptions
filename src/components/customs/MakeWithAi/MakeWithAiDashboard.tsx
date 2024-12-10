@@ -12,6 +12,7 @@ import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import ErrorPage from '../errors/ErrorPage';
 import MakeWithAIContent from './MakeWithAIContent';
 import MakeWithAiSidebar from './MakeWithAiSidebar';
@@ -38,10 +39,12 @@ const MakeWithAiDashboard = () => {
   ]);
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const { uploadToApp } = useUploadStore();
+
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
-
   const fileId = searchParams.get('fileId');
+
+  const isDesktop = useMediaQuery('(min-width: 1200px)');
 
   const { mutateAsync: createChatRoomMutation } = useMutation(createChatRoom);
 
@@ -116,15 +119,19 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-[300px_minmax(0px,_1fr)_0px] min-[1200px]:grid-cols-[400px_minmax(0px,_1fr)_0px] text-text-paragraph',
-        !showMakeWithAiContent &&
-          'grid grid-cols-[30px_minmax(0px,_1fr)_0px] min-[1200px]:grid-cols-[30px_minmax(0px,_1fr)_0px]',
+        'grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph',
+        isDesktop && 'grid-cols-[400px_minmax(0px,_1fr)_0px]',
+        !showMakeWithAiContent && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
+        isDesktop &&
+          !showMakeWithAiContent &&
+          'grid-cols-[30px_minmax(0px,_1fr)_0px]',
       )}
     >
       <div
         className={cn(
-          'relative border-r border-stroke-card w-[300px] min-[1200px]:w-[400px]',
+          'relative border-r border-stroke-card w-[300px]',
           !showMakeWithAiContent && 'bg-hover-icon/50',
+          isDesktop && 'w-[400px]',
         )}
       >
         <MakeWithAiSidebar

@@ -29,12 +29,14 @@ import RenderColumn from './RenderColumn';
 interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
   isFor: 'docs' | 'video';
+  hasJoyride?: boolean;
   // handleOpenDropdown: () => void;
 }
 
 const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   languageOptions,
   isFor,
+  hasJoyride = false,
   // handleOpenDropdown,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -249,6 +251,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
           handleLanguageSelect={handleLanguageSelect}
           columns={calculateColumns()}
           isFor={isFor}
+          hasJoyride={hasJoyride}
           // handleOpenDropdown={handleOpenDropdown}
         />
       </div>
