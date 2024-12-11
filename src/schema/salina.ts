@@ -244,7 +244,8 @@ export const StreamUrlRequest = z.object({
 export const TranscribeExportRequestSchema = z.object({
   process_id: z.string().nullable().optional(),
   type: z.enum(['srt', 'vtt', 'txt']),
-  translated_by: z.enum(['yandex', 'google', 'gpt']).optional(),
+  // translated_by: z.enum(['yandex', 'google', 'gpt', '']).optional(),
+  translated_by: z.string().optional(),
   origin_translation_iso_code: z.string().optional(),
   target_translation_iso_code: z.string().optional().nullable(),
 });

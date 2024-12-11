@@ -45,13 +45,9 @@ const syncTranscript = () => {
    * @returns {Promise<Object>} The transcript data along with pagination information.
    */
   const getTranscript = async (payload: ISyncTranscriptionRequestSchema) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET({
-      url: SALINA.NEW_WORKFLOW.SYNC_TRANSCRIPTION,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.GET.SYNC_TRANSCRIPTION,
+      params: payload,
     });
 
     return {
@@ -67,13 +63,9 @@ const syncTranscript = () => {
    * @returns {Promise<Object>} The response from the update operation.
    */
   const updateTranscript = async (payload: IUpdateTranscriptPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST({
-      url: SALINA.TRANSCRIBE.SYNC.UPDATE,
-      data: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.POST.SYNC_TRANSCRIPTION,
+      data: payload,
     });
 
     return response;
@@ -105,12 +97,9 @@ const syncTranscript = () => {
    * @returns {Promise<Object>} The updated sentence data.
    */
   const updateSentence = async (payload: IUpdateSentenceRequest) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<IUpdateSentenceResponse>({
-      url: SALINA.TRANSCRIPT.POST.UPDATE_SENTENCE,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.POST.UPDATE_SENTENCE,
+      data: payload,
     });
     return response.data;
   };

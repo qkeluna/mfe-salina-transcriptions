@@ -13,9 +13,9 @@ import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
 // import { newTokenService } from '@/dataServices/auth/newToken';
 
 const URL_WITHOUT_TOAST = [
-  SALINA.TRANSCRIBE.GET_INFO,
+  SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
   SALINA.TRANSCRIBE.UPLOAD_LINK,
-  SALINA.TRANSCRIBE.TRANSLATE.GET,
+  SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
   BEBOT.CHATROOM.ROOMS,
   BEBOT.CHAT.HISTORY,
   BEBOT.CHATROOM.CREATE,
@@ -80,7 +80,9 @@ export const useAxios = () => {
         (error.response?.data?.error === 'Token expired' ||
           error.response?.data?.error === 'Token not provided' ||
           error.response?.data?.error === 'Invalid token signature' ||
-          error.response?.data?.error === 'Token invalid')
+          error.response?.data?.error === 'Token invalid' ||
+          error.response?.data?.server_response ===
+            'Could not validate credentials')
       ) {
         try {
           const newToken = await newTokenService().getNewToken();
