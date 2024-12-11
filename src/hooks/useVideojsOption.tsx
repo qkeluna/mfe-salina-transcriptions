@@ -141,7 +141,6 @@ export default function useVideojsOption({ url }: { url: string }) {
 
       handleGetVttLink({
         process_id: processIdFromParams!,
-        original_language: 'en',
         ...(translationLanguageFromParams &&
           showTranslatedCloseCaption.length && {
             target_language: translationLanguageFromParams,

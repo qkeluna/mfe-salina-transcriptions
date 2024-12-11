@@ -127,6 +127,10 @@ const ApplyAllButton = () => {
                           });
                         }
                       },
+
+                      onError: () => {
+                        setIsLoadiongTranslationApi(false);
+                      },
                     },
                   );
                 }

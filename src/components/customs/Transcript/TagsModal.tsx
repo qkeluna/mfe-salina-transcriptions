@@ -66,18 +66,22 @@ const TagsModal = () => {
     const newTags: any[] = tagList;
 
     setInputTags('');
+
+    const existing = inputFilter.filter((tag) => tagList.includes(tag));
+
+    if (existing.length) {
+      setExistingTags((prev) => [...new Set([...prev, ...existing])]);
+
+      return;
+    }
+
     try {
       const response = await addTranscribeTagMutation({
-        process_id: processId,
+        process_id: processId!,
         tags: inputFilter,
       });
 
       inputFilter.forEach((spl) => {
-        if (tagList.includes(spl)) {
-          setExistingTags((prev) => [...prev, spl]);
-
-          return;
-        }
         if (spl.trim() !== '') {
           newTags.push(spl);
         }
@@ -109,11 +113,11 @@ const TagsModal = () => {
 
     try {
       const response = await removeTranscribeTagMutation({
-        process_id: processId,
+        process_id: processId!,
         tags: [tagToRemove],
       });
 
-      if (response.status === 200) {
+      if (response.server_response === 'ok') {
         setTagList(updateList);
         setExistingTags([]);
         refetchVideoDetails();

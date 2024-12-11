@@ -267,12 +267,37 @@ export const SALINA = {
       },
     },
 
+    GET: {
+      VIDEO_DETAILS: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
+      DOWNLOAD_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/download_file`,
+      DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
+      VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
+      VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
+      VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribed/translation/show`,
+      GET_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcript/get_sentence`,
+      TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
+      SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
+      FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+    },
+
     DELETE: {
       SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/delete_segment`, // close caption
     },
 
     POST: {
       ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+      UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/update_segment`,
+      SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
+      ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
+      REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
+      CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
+      TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
+      UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
+      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
+    },
+
+    PUT: {
+      UPDATE_TRANSLATION_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/update_segment`,
     },
   },
 
