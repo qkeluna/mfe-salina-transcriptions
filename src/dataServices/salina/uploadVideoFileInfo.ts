@@ -52,17 +52,27 @@ const useUploadVideoFileService = () => {
     return response.data;
   };
 
-  function base64ToBlob(base64: string, mimeType = ''): Blob {
-    const byteCharacters = atob(base64);
-    const byteNumbers = new Array(byteCharacters.length);
+  const base64ToFile = (base64String: string) => {
+    const replacedBase64String = base64String.replace(
+      'data:image/jpeg;base64,',
+      '',
+    );
 
+    // Convert Base64 string to a Blob
+    const byteCharacters = atob(replacedBase64String);
+    const byteNumbers = new Uint8Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
       byteNumbers[i] = byteCharacters.charCodeAt(i);
     }
+    const blob = new Blob([byteNumbers], { type: 'image/jpeg' });
 
-    const byteArray = new Uint8Array(byteNumbers);
-    return new Blob([byteArray], { type: mimeType });
-  }
+    // Create a File object from the Blob
+    const file = new File([blob], 'image.jpeg', { type: 'image/jpeg' });
+
+    // Log the result
+
+    return file;
+  };
 
   const getLinkForThumbnailUpload = async (payload: ThumbnailPayload) => {
     try {
@@ -84,23 +94,17 @@ const useUploadVideoFileService = () => {
   const useUploadVideoThumbnail = async (payload: ThumbnailPayload) => {
     const response = await getLinkForThumbnailUpload(payload);
 
-    // const blob = base64ToBlob(payload.thumbnail as string, 'image/png');
+    const responseFile = base64ToFile(payload.thumbnail as string);
     // console.log({ response });
-
-    // console.log({ blob });
 
     // [new Blob([payload.thumbnail as string])];
 
     return await axios
-      .put(
-        `${response?.presigned_url[0]}`,
-        new Blob([payload.thumbnail as string], { type: 'image/png' }),
-        {
-          headers: {
-            'Content-Type': 'application/binary',
-          },
+      .put(`${response?.presigned_url[0]}`, responseFile, {
+        headers: {
+          'Content-Type': 'application/binary',
         },
-      )
+      })
       .then((res) => {
         console.log({ res });
       });

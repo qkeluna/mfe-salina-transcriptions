@@ -57,6 +57,7 @@ export const useUploadVideo = () => {
   const getVideoLinksDao = async (payload: IGetLinks) => {
     const response = await GET<IGetLinksResponse>({
       url: SALINA.TRANSCRIBE.GET.FILE_URL,
+      // url: SALINA.NEW_WORKFLOW.GET_FILE_URL,
       params: payload,
     });
     return response.data;

@@ -353,7 +353,7 @@ const VideoTranscription = () => {
   }, [id]);
 
   const handleTranscodedAudio = useCallback(async () => {
-    if (audioVideoLinks && audioVideoLinks.data.presigned_url.converted) {
+    if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
       getInitialTranscriptProcess(numberpagescached);
 
       socket.emit('join_room', id || processId || ''); // join processid to transcription_response event
@@ -368,7 +368,7 @@ const VideoTranscription = () => {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                file: audioVideoLinks.data.presigned_url.converted,
+                file: audioVideoLinks.data.presigned_urls.converted,
               }),
             },
           );
@@ -489,12 +489,13 @@ const VideoTranscription = () => {
   const fetchData = useCallback(async () => {
     if (audioVideoLinks) {
       const getAudio = await fetch(
-        audioVideoLinks.data.presigned_url.converted,
+        audioVideoLinks.data.presigned_urls.converted,
       );
 
       const getAudioBlob = await getAudio.blob();
       const audioUrl = URL.createObjectURL(getAudioBlob);
-      const getVideo = await fetch(audioVideoLinks.data.presigned_url.raw);
+      const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
+
       const getVideoBlob = await getVideo.blob();
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
@@ -980,8 +981,6 @@ const VideoTranscription = () => {
     if (id) {
       const thumbnail = await getVideoThumnailIDB(id);
 
-      console.log({ thumbnail });
-
       if (thumbnail) {
         useUploadVideoThumbnail({
           processId: id,
@@ -997,13 +996,18 @@ const VideoTranscription = () => {
         );
       } else {
         getVideoCover(
-          audioVideoLinks?.data?.presigned_url?.raw || videoLink,
+          audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
         ).then((res: string) => {
-          console.log({ res });
           persistVideoThumbnailIDB(id, res);
+          console.log({ res });
+          useUploadVideoThumbnail({
+            processId: id,
+            thumbnail: res,
+            thumbnailExtention: 'jpg',
+          });
           setTranscodedData(
             {
-              thumbnail,
+              res,
             },
             true,
           );
