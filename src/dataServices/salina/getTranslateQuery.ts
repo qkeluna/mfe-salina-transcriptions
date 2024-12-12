@@ -31,6 +31,14 @@ type OnDemandTranslateResponse = {
   };
 };
 
+type TranslateQueryPayload = {
+  transcribe_id: string;
+  target_translation_iso_code: string;
+  // target_translation_iso_code: string;
+  translated_by: string;
+  length?: number;
+};
+
 /**
  * Provides translation-related queries and functions.
  */
@@ -40,13 +48,12 @@ export const useTranslateQuery = () => {
    * @param {any} payload - The payload containing translation data.
    * @returns {Promise<any>} The translation response data.
    */
-  const getUserTranslate = async (payload: any) => {
-    const transformedPayload = transformPayload(payload);
+  const getUserTranslate = async (payload: TranslateQueryPayload) => {
+    // const transformedPayload = transformPayload(payload);
+
     const response = await GET<any>({
-      url: SALINA.TRANSCRIBE.TRANSLATE.GET,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
+      params: payload,
     });
 
     return response.data;

@@ -3,7 +3,6 @@ import { useAxios } from '@/hooks/useAxios';
 import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { transformPayload } from '@/lib/transformPayload';
 import { IChapterGetResponse } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
@@ -72,13 +71,11 @@ export const useChapterServices = () => {
    * @returns {Promise<IChapterGetResponse>} The response data containing chapters.
    */
   const getChapters = async (payload: ChaptersPayloadType) => {
-    const parseToken = transformPayload(payload);
+    // const parseToken = transformPayload(payload);
 
     const response = await GET<IChapterGetResponse>({
-      url: SALINA.TRANSCRIPT.GET.CHAPTERS,
-      params: {
-        token: parseToken,
-      },
+      url: SALINA.TRANSCRIBE.GET.VIDEO_CHAPTERS,
+      params: payload,
     });
 
     if (!response.data) {

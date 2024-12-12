@@ -5,17 +5,21 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   // persistVideoData,
   persistVideoTranscriptIDB,
 } from '@/lib/helpers/localforagehelper';
+import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
+  ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { useState } from 'react';
@@ -74,46 +78,74 @@ const VideoAction = ({
   ]);
   const { theme } = useTheme();
 
+  const { deleteSegmentMutation } = updateSegmentServices();
+  const { mutate: deleteSegment } = deleteSegmentMutation();
+
+  const { getTranscript } = syncTranscript();
+
   const deleteItem = async () => {
-    const updatedSegment = transcription
-      ? transcription
-          .filter((_, idx) => idx === transcription_segment)
-          .map((item) => item.segments)
-          .flat(1)
-      : [];
+    if (processId == null || _id == null) return;
 
-    const updatedSegmentIndex = updatedSegment
-      .filter((cc) => cc._id !== _id)
-      .map((item, index) => ({
-        ...item,
-        segment_idx: index,
-      }));
+    deleteSegment(
+      {
+        process_id: processId || '',
+        segment_id: _id,
+      },
+      {
+        onSuccess: async () => {
+          const transcript = await getTranscript({
+            process_id: processId || '',
+            include_fields: ['description', 'process_status'],
+          });
 
-    const updatedTranscript = transcription
-      ? transcription.map((item, idx) => {
-          if (idx === transcription_segment) {
-            return {
-              ...item,
-              segments: updatedSegmentIndex,
-            };
-          }
-          return item;
-        })
-      : [];
+          const updatedTranscript = parseInitialTranscript(
+            transcript.transcribe_timestamps as ISegments[],
+          );
 
-    setTranscription(updatedTranscript);
+          setTranscription(updatedTranscript);
 
-    await persistVideoTranscriptIDB(
-      processId || '',
-      isTranscriptionComplete,
-      currentTranscriptPage,
-      updatedTranscript,
+          await persistVideoTranscriptIDB(
+            processId || '',
+            isTranscriptionComplete,
+            currentTranscriptPage,
+            updatedTranscript,
+          );
+          setTranscodedData({
+            ...transcodedData,
+
+            transcript: updatedTranscript,
+          });
+
+          resetReactVirtualized();
+        },
+      },
     );
-    setTranscodedData({
-      ...transcodedData,
 
-      transcript: updatedTranscript,
-    });
+    // const updatedSegment = transcription
+    //   ? transcription
+    //       .filter((_, idx) => idx === transcription_segment)
+    //       .map((item) => item.segments)
+    //       .flat(1)
+    //   : [];
+
+    // const updatedSegmentIndex = updatedSegment
+    //   .filter((cc) => cc._id !== _id)
+    //   .map((item, index) => ({
+    //     ...item,
+    //     segment_idx: index,
+    //   }));
+
+    // const updatedTranscript = transcription
+    //   ? transcription.map((item, idx) => {
+    //       if (idx === transcription_segment) {
+    //         return {
+    //           ...item,
+    //           segments: updatedSegmentIndex,
+    //         };
+    //       }
+    //       return item;
+    //     })
+    //   : [];
 
     resetReactVirtualized();
   };

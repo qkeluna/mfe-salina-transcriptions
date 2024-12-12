@@ -115,17 +115,9 @@ export const useTranslateService = () => {
   const applyAllSuggestedChange = async (
     payload: ApplyAllSuggestedChangePayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
-
     const response = await POST({
-      url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_ALL_SUGGESTED_CHANGE,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      data: formData,
+      url: SALINA.TRANSCRIBE.POST.APPLY_ALL_SUGGESTED_CHANGE,
+      data: payload,
     });
 
     return response.data;

@@ -51,13 +51,9 @@ export const useIdiomServices = () => {
    * @returns {Promise<ITranscribedIdiomsResponse>} The response data containing transcribed idioms.
    */
   const getSentence = async (payload: SentencesPayloadType) => {
-    const parseToken = transformPayload(payload);
-
     const response = await GET<ITranscribedIdiomsResponse>({
-      url: SALINA.TRANSCRIPT.GET.SENTENCES,
-      params: {
-        token: parseToken,
-      },
+      url: SALINA.TRANSCRIBE.GET.GET_SENTENCES,
+      params: payload,
     });
 
     return response.data;
@@ -136,13 +132,9 @@ export const useIdiomServices = () => {
    * @returns {Promise<ICommonServerResponseSchema>} The response data from the transcript analysis.
    */
   const transcriptAnalyzer = async (payload: TranscriptAnylyzerPayloadType) => {
-    const parsedToken = transformPayload(payload);
-
     const response = await POST<ICommonServerResponseSchema>({
-      url: SALINA.TRANSCRIPT.POST.TRANSCRIPT_ANALYZER,
-      data: {
-        token: parsedToken,
-      },
+      url: SALINA.TRANSCRIBE.POST.TRANSCRIPT_ANALYZER,
+      data: payload,
     });
 
     return response.data;
@@ -194,13 +186,9 @@ export const useIdiomServices = () => {
   const getTranslatedSentence = async (
     payload: TranslatedSentencePayloadType,
   ) => {
-    const parseToken = transformPayload(payload);
-
     const response = await GET<ITranscribedIdiomsResponse>({
-      url: SALINA.TRANSCRIPT.GET.TRANSLATED_SENTENCE,
-      params: {
-        token: parseToken,
-      },
+      url: SALINA.TRANSCRIBE.GET.TRANSLATED_SENTENCE,
+      params: payload,
     });
 
     return response.data;

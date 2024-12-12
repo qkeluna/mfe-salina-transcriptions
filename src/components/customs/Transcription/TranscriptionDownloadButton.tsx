@@ -30,6 +30,7 @@ const TrancriptionDownloadButton = () => {
     'videoDetails',
   ]);
   const translationLanguage = searchParams.get('translationLanguage');
+  const translationService = searchParams.get('translationService');
 
   const { status, transcodedData } = useVideoStore([
     'status',
@@ -61,14 +62,18 @@ const TrancriptionDownloadButton = () => {
         {
           process_id: processId,
           type: fileType,
-          origin_translation_iso_code:
-            transcribedLanguageCode.length > 0 && isTranslation
-              ? transcribedLanguageCode[0].value
-              : 'en',
-          target_translation_iso_code: isTranslation
-            ? translationLanguage
-            : null,
-          translated_by: 'gpt',
+
+          ...(isTranslation && { origin_translation_iso_code: 'en' }),
+
+          ...(isTranslation &&
+            isTranslation && {
+              target_translation_iso_code: translationLanguage,
+            }),
+
+          ...(translationService &&
+            isTranslation && {
+              translated_by: translationService,
+            }),
         },
         {
           onSuccess: (response: any) => {
