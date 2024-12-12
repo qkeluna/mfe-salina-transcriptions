@@ -1,7 +1,6 @@
 import { useAxios } from '@/hooks/useAxios';
-import { SALINA } from '@/shared/endpoints/endpoints';
-import { transformPayload } from '@/lib/transformPayload';
 import { ITranscribeSchemaResponseSchema } from '@/lib/typings/ISalina';
+import { SALINA } from '@/shared/endpoints/endpoints';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 /**
@@ -21,12 +20,10 @@ const userVideoInfoService = () => {
    * @returns {Promise<any>} The response data from the API.
    */
   const userVideoInfo = async (payload: any) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = transformPayload(payload);
     const response = await GET<ITranscribeSchemaResponseSchema>({
-      url: SALINA.TRANSCRIBE.GET_INFO,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
+      params: payload,
     });
 
     return response.data;

@@ -6,6 +6,13 @@ import {
 } from '@/lib/typings/IDocumentsTranslate';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 
+type TranslatePayload = {
+  process_id: string;
+  origin_translation_iso_code: string;
+  target_translation_iso_code: string;
+  translated_by: string;
+};
+
 const { POST } = useAxios();
 
 /**
@@ -17,13 +24,10 @@ const { POST } = useAxios();
  * @returns {Promise<any>} The response data from the server.
  */
 const userTranslateRequestService = () => {
-  const userTranslateRequest = async (payload: any) => {
-    const transformedPayload = transformPayload(payload);
+  const userTranslateRequest = async (payload: TranslatePayload) => {
     const response = await POST<any>({
-      url: SALINA.TRANSCRIBE.TRANSLATE.CREATE,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION,
+      data: payload,
     });
 
     return response.data;
