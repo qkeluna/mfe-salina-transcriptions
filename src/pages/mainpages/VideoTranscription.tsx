@@ -672,6 +672,12 @@ const VideoTranscription = () => {
                 thumbnail: res,
               });
 
+              useUploadVideoThumbnail({
+                processId: id,
+                thumbnail: res,
+                thumbnailExtention: 'jpg',
+              });
+
               getVideoTranscriptIDB(id).then((value) => {
                 if (value) return;
                 if (value?.isComplete) return;
@@ -791,6 +797,12 @@ const VideoTranscription = () => {
               bebot_room_id: roomId!,
               status: 'complete',
               thumbnail: res,
+            });
+
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
             });
 
             getWaveFormIDB(id).then((value) => {
@@ -999,7 +1011,6 @@ const VideoTranscription = () => {
           audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
         ).then((res: string) => {
           persistVideoThumbnailIDB(id, res);
-          console.log({ res });
           useUploadVideoThumbnail({
             processId: id,
             thumbnail: res,
