@@ -95,7 +95,6 @@ const useUploadVideoFileService = () => {
     const response = await getLinkForThumbnailUpload(payload);
 
     const responseFile = base64ToFile(payload.thumbnail as string);
-    // console.log({ response });
 
     // [new Blob([payload.thumbnail as string])];
 
