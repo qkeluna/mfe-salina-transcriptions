@@ -28,9 +28,7 @@ import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 interface Props {
   transcription?: IProgressiveTranscription[];
   parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
+  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
 }
 
 /**
@@ -199,6 +197,8 @@ const VideoTranscriptionContainer = ({
             };
           });
       });
+
+      console.log({ parsedCloseCaption });
 
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {

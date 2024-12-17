@@ -91,6 +91,7 @@ const VideoCaption = ({
     cpm: 0,
     cpl: 0,
   });
+
   const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
     videoPlayerStore([
       'setIsVideoPlaying',

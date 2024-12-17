@@ -33,8 +33,9 @@ const errorRoutesWithoutToast = ({
 }) => {
   return (
     (status === 403 && errorMessage === 'User not registered') ||
+    (status === 404 && URL_WITHOUT_TOAST.includes(url)) ||
     status === 500 ||
-    (status === 404 && URL_WITHOUT_TOAST.includes(url))
+    errorMessage === 'No Translated Sentence Found'
   );
 };
 

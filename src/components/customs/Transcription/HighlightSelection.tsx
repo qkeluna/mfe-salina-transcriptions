@@ -50,6 +50,7 @@ const HighlightSelection = () => {
         <SelectGroup>
           {highlightOptions.map((option) => (
             <SelectItem
+              key={`${option.value}-${option.name}-highlight-selection`}
               className="cursor-pointer capitalize"
               value={option.value}
             >

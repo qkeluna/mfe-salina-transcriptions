@@ -12,6 +12,7 @@ import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 // import { useVideo } from '@/hooks/useVideo';
 // import { toastLang } from '@/lib/lang/toastLang';
 // import { errorLang } from '@/lib/lang/errorLang';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
   calculateCpl,
@@ -19,17 +20,14 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
-  // extractServerErrorMessage,
-  textAreaValue,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { IProgressiveTranslation } from '@/zustand/stores/videoStore';
 import ContentEditable from 'react-contenteditable';
 import { useSearchParams } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 // import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
@@ -37,18 +35,9 @@ import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
   active?: boolean;
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
 }
 
-const VideoSingleTranslate = ({
-  data,
-  active,
-  parsedCloseCaption,
-  setParsedCloseCaption,
-}: SingleTranscriptProps) => {
+const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
   // const { toast } = useToast();
 
   // console.log({ parsedCloseCaption, data });
@@ -65,7 +54,7 @@ const VideoSingleTranslate = ({
     timestamp_wps,
   } = data;
 
-  const decodedTranslatedText = textAreaValue(timestamp_text);
+  // const decodedTranslatedText = textAreaValue(timestamp_text || '');
 
   const { selectedCCToShow } = transcribeStore([
     'selectedCCToShow',
@@ -79,93 +68,24 @@ const VideoSingleTranslate = ({
 
   const { updateTranslation } = syncTranscript();
 
-  const { selectedPlatform, selectedLanguageValue } = useTranslatedStore([
-    'selectedPlatform',
-    'selectedLanguageValue',
+  const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
+    'parsedCloseCaption',
+    'setParsedCloseCaption',
   ]);
-  const translationLanguage =
-    searchParams.get('translationLanguage') || selectedLanguageValue;
+  const translationLanguage = searchParams.get('translationLanguage');
 
   // const { isUpdatingTimestamp } = useTranslate();
 
   const [isEditing, setIsEditing] = useState(false);
 
   const [editInfo, setEditInfo] = useState({
-    text: decodedTranslatedText,
+    text: timestamp_text,
     wps: 0,
     wpm: 0,
     cps: 0,
     cpm: 0,
     cpl: 0,
   });
-
-  // const [searchParams] = useSearchParams();
-  // const processId = searchParams.get('processId');
-
-  // const {
-  //   mutateAsync: mutateUpdateTimestamp,
-  //   isLoading: isUpdateTimestampLoading,
-  // } = useMutation(updateTranslateTimestamp);
-
-  // const { getVideoDetails } = useVideo();
-
-  // const transcribedLanguageCode = allLanguage.filter(
-  //   (item) => item.label === videoDetails?.transcribe_language,
-  // );
-
-  // const handleUpdateTimestamp = async (payload: IUpdateTimestamp) => {
-  //   const trimmedEditedValue = editInfo.text.trim();
-
-  //   if (trimmedEditedValue === decodedTranslatedText) {
-  //     setIsEditing(false);
-  //     return;
-  //   }
-
-  //   mutateUpdateTimestamp(
-  //     {
-  //       ...payload,
-  //       process_id: processId as string,
-  //       translated_by: selectedPlatform as 'google' | 'sieve' | 'gpt',
-  //       target_translation_iso_code: translationTargetLanguage.value,
-  //     },
-  //     {
-  //       onSuccess: async () => {
-  //         // const language = {
-  //         //   label: selectedLanguageLabel || '',
-  //         //   value: selectedLanguageValue || '',
-  //         // };
-
-  //         try {
-  //           const response = await getTranslations(
-  //             selectedPlatform,
-  //             translationTargetLanguage,
-  //           );
-
-  //           setShowTranslatedCloseCaption(response?.[0].translated_timestamps);
-  //         } catch (error) {
-  //           const { message } = extractServerErrorMessage(error);
-  //           toast({
-  //             variant: 'destructive',
-  //             title: 'Something went wrong!',
-  //             description: message || 'Translations error',
-  //           });
-  //         }
-
-  //         await getVideoDetails({ isChunking: true });
-  //         setIsEditing(false);
-
-  //         // updateStateTimestamp(payload.segment_idx, payload);
-  //       },
-  //       onError: (error: any) => {
-  //         toast({
-  //           variant: 'destructive',
-  //           title: toastLang.error,
-  //           description: error.response?.data.message || errorLang.tryAgain,
-  //         });
-  //       },
-  //     },
-  //   );
-  // };
 
   const handleOnInputChange = (e: any) => {
     // const value = e.currentTarget.textContent!;
@@ -175,6 +95,15 @@ const VideoSingleTranslate = ({
       setEditInfo((prev) => ({
         ...prev,
         text: value.substr(0, MAXIMUM_CHARACTERS_CLOSECAPTION),
+      }));
+
+      return;
+    }
+
+    if (!value.length) {
+      setEditInfo((prev) => ({
+        ...prev,
+        text: ' ',
       }));
 
       return;
@@ -220,92 +149,118 @@ const VideoSingleTranslate = ({
     }));
   };
 
+  const updateTimestampText = (
+    { updatedText }: { updatedText: string },
+    // translations: IProgressiveTranslation[],
+    // outerIndex: number,
+    // segmentIdentifier: number,
+    // newText: string,
+  ) => {
+    // if (translations[outerIndex]) {
+    //   const { segments } = translations[outerIndex];
+
+    //   const segmentToUpdate = segments.find((segment) =>
+    //     typeof segmentIdentifier === 'number'
+    //       ? segment.segment_idx === segmentIdentifier
+    //       : segment._id === segmentIdentifier,
+    //   );
+
+    //   const serviceIdentifiers: any = {
+    //     sieve: 'sieve_translated_timestamps',
+    //     gpt: 'gpt_translated_timestamps',
+    //     google: 'google_translated_timestamps',
+    //   };
+
+    //   const updateTranslationPayload: any = {
+    //     process_id: processId,
+    //     language_code: translationLanguage,
+    //   };
+
+    //   updateTranslationPayload[serviceIdentifiers[selectedPlatform]] = [
+    //     {
+    //       ...segmentToUpdate,
+    //       timestamp_text: newText,
+    //     },
+    //   ];
+
+    //   updateTranslation(updateTranslationPayload);
+
+    //   if (segmentToUpdate) {
+    //     segmentToUpdate.timestamp_text = newText;
+
+    //     if (parsedCloseCaption) {
+    //       const updatedTranslatedCloseCaption = parsedCloseCaption.map(
+    //         (item, index) => {
+    //           if (index === outerIndex) {
+    //             return {
+    //               ...item,
+    //               segments: item.segments.map((segment) => {
+    //                 if (segment.segment_idx === segmentIdentifier) {
+    //                   return {
+    //                     ...segment,
+    //                     timestamp_text: newText,
+    //                   };
+    //                 }
+    //                 return segment;
+    //               }),
+    //             };
+    //           }
+    //           return item;
+    //         },
+    //       );
+
+    //       setParsedCloseCaption(updatedTranslatedCloseCaption);
+    //     }
+    //   }
+    // }
+
+    const translatedSegments = parsedCloseCaption[0].segments;
+
+    const segmentToUpdate = translatedSegments.find(
+      (segment) => segment._id === data._id,
+    );
+
+    const updatedSegment = {
+      ...segmentToUpdate,
+      timestamp_text: updatedText,
+    };
+
+    const updatedTranslatedSegments = translatedSegments.map((segment) =>
+      segment._id === data._id ? updatedSegment : segment,
+    );
+
+    const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+      ...item,
+      segments: updatedTranslatedSegments,
+    }));
+
+    setParsedCloseCaption(
+      updatedParsedCloseCaption as IProgressiveTranslation[],
+    );
+
+    updateTranslation({
+      process_id: processId!,
+      language_code: translationLanguage!,
+      gpt_translated_timestamps: [updatedSegment],
+    });
+  };
+
   const handleSubmit = async () => {
-    if (editInfo.text.trim() === '') {
+    const trimmedEditedValue = editInfo.text.trim();
+
+    if (
+      trimmedEditedValue === '' ||
+      timestamp_text.trim() === trimmedEditedValue
+    ) {
       setEditInfo((prev) => ({
         ...prev,
-        text: decodedTranslatedText,
+        text: timestamp_text,
       }));
       setIsEditing(false);
       return;
     }
 
-    const trimmedEditedValue = editInfo.text.trim();
-
-    if (trimmedEditedValue === decodedTranslatedText) {
-      setIsEditing(false);
-      return;
-    }
-
-    const updateTimestampText = (
-      translations: IProgressiveTranslation[],
-      outerIndex: number,
-      segmentIdentifier: number,
-      newText: string,
-    ) => {
-      if (translations[outerIndex]) {
-        const { segments } = translations[outerIndex];
-
-        const segmentToUpdate = segments.find((segment) =>
-          typeof segmentIdentifier === 'number'
-            ? segment.segment_idx === segmentIdentifier
-            : segment._id === segmentIdentifier,
-        );
-
-        const serviceIdentifiers: any = {
-          sieve: 'sieve_translated_timestamps',
-          gpt: 'gpt_translated_timestamps',
-          google: 'google_translated_timestamps',
-        };
-
-        const updateTranslationPayload: any = {
-          process_id: processId,
-          language_code: translationLanguage,
-        };
-
-        updateTranslationPayload[serviceIdentifiers[selectedPlatform]] = [
-          {
-            ...segmentToUpdate,
-            timestamp_text: newText,
-          },
-        ];
-
-        updateTranslation(updateTranslationPayload);
-
-        if (segmentToUpdate) {
-          segmentToUpdate.timestamp_text = newText;
-
-          if (parsedCloseCaption && setParsedCloseCaption) {
-            setParsedCloseCaption((prevParsedCloseCaption) =>
-              prevParsedCloseCaption.map((item, index) => {
-                if (index === outerIndex) {
-                  return {
-                    ...item,
-                    segments: item.segments.map((segment) => {
-                      if (segment.segment_idx === segmentIdentifier) {
-                        return {
-                          ...segment,
-                          timestamp_text: newText,
-                        };
-                      }
-                      return segment;
-                    }),
-                  };
-                }
-                return item;
-              }),
-            );
-          }
-        }
-      }
-    };
-
-    updateTimestampText(
-      parsedCloseCaption!,
-      data.transcription_segment!,
-      data.segment_idx!,
-      trimmedEditedValue,
-    );
+    updateTimestampText({ updatedText: trimmedEditedValue });
 
     setEditInfo((prev) => ({
       ...prev,
@@ -314,26 +269,6 @@ const VideoSingleTranslate = ({
 
     setIsEditing(false);
   };
-  // finally {
-  //   setIsEditing(false);
-
-  //   showTranslatedTranscript({
-  //     target_translation_iso_code: translationLanguageFromParams!,
-  //   });
-  // }
-
-  // await handleUpdateTimestamp({
-  //   segment_idx,
-  //   process_id: processId as string,
-  //   timestamp_text: editInfo.text,
-  //   timestamp_end,
-  //   timestamp_start,
-  //   origin_translation_iso_code:
-  //     transcribedLanguageCode.length > 0
-  //       ? transcribedLanguageCode[0].value
-  //       : 'en',
-  // });
-  // };
 
   const handleKeyEvent = async (
     event: React.KeyboardEvent<HTMLParagraphElement>,
@@ -407,6 +342,10 @@ const VideoSingleTranslate = ({
                 )}
                 onClick={() => {
                   setIsEditing(true);
+                  setEditInfo((prev) => ({
+                    ...prev,
+                    text: timestamp_text || ' ',
+                  }));
                 }}
                 onBlur={handleSubmit}
                 onKeyDown={handleKeyEvent}

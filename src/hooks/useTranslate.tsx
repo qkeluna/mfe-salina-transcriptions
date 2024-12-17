@@ -261,6 +261,17 @@ const useTranslate = () => {
 
       setTranslatedSentencesDetails(response.data.transcribe_timestamps);
     } catch (error) {
+      const { serverResponse } = extractServerErrorMessage(error);
+
+      if (serverResponse === 'No Translated Sentence Found') {
+        transcriptAnalyzer({
+          process_id: processId!,
+          type: 'idiom',
+          language_code: target_translation_iso_code,
+          model: translatePayload.translated_by,
+        });
+      }
+
       console.error(error);
 
       return error;
@@ -277,6 +288,7 @@ const useTranslate = () => {
     target_translation_iso_code,
     callCC = true,
   }: TranslatePayloadType & { callCC?: boolean }) => {
+    console.log({ target_translation_iso_code, callCC });
     try {
       const response = await getUserTranslate({
         ...translatePayload,
@@ -364,19 +376,28 @@ const useTranslate = () => {
    *
    * @param {SelectedLanguage} language - The target language for the closed captions.
    */
-  const showTranslatedClosedCaption = async (language: SelectedLanguage) => {
+  const showTranslatedClosedCaption = async ({
+    language,
+    target_translation_iso_code,
+  }: {
+    language?: SelectedLanguage;
+    target_translation_iso_code?: string;
+  }) => {
     try {
       const response = await getUserTranslate({
         transcribe_id: processId!,
         // origin_translation_iso_code:
         //   videoDetails?.transcript_detected_iso_code || 'en',
-        target_translation_iso_code: language.value,
+        target_translation_iso_code:
+          target_translation_iso_code || language?.value!,
         translated_by: selectedPlatformZustandVal,
       });
 
       const data = response.data[0];
 
-      setShowTranslatedCloseCaption([...data.translated_timestamps]);
+      // setShowTranslatedCloseCaption([...data.translated_timestamps]);
+
+      console.log({ data });
     } catch (error) {
       console.error(error);
     }
@@ -477,7 +498,9 @@ const useTranslate = () => {
         return;
       }
 
-      await showTranslatedClosedCaption(language);
+      await showTranslatedClosedCaption({
+        language,
+      });
 
       setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);
       setShowTranslatedData(response.data[0].translated_timestamps);
@@ -580,6 +603,7 @@ const useTranslate = () => {
     handleUpdateTimestamp,
     isUpdatingTimestamp,
     handleLanguageSelect,
+    showTranslatedClosedCaption,
   };
 };
 
