@@ -17,7 +17,11 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
+import {
+  IProgressiveTranslation,
+  ISegments,
+  useVideoStore,
+} from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -155,31 +159,35 @@ export const VideoTimelineAddCard = ({
       //   })),
       // );
 
-      const translaedCaptionSegments = parsedCloseCaption[0].segments;
+      let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
 
-      translaedCaptionSegments.splice(
-        newTimestamp.segment_idx === -1 ? 0 : newTimestamp.segment_idx!,
-        0,
-        {
-          _id: `${Math.random()}-${new Date().getTime()}`,
-          segment_idx: newTimestamp.segment_idx!,
-          timestamp_start: newTimestamp.timestamp_start,
-          timestamp_end: newTimestamp.timestamp_end,
-          timestamp_text: '',
-        },
-      );
+      if (parsedCloseCaption.length !== 0) {
+        const translaedCaptionSegments = parsedCloseCaption[0].segments;
 
-      const updateSegementIndex = translaedCaptionSegments.map(
-        (item, index) => ({
+        translaedCaptionSegments.splice(
+          newTimestamp.segment_idx === -1 ? 0 : newTimestamp.segment_idx!,
+          0,
+          {
+            _id: `${Math.random()}-${new Date().getTime()}`,
+            segment_idx: newTimestamp.segment_idx!,
+            timestamp_start: newTimestamp.timestamp_start,
+            timestamp_end: newTimestamp.timestamp_end,
+            timestamp_text: '',
+          },
+        );
+
+        const updateSegementIndex = translaedCaptionSegments.map(
+          (item, index) => ({
+            ...item,
+            segment_idx: index,
+          }),
+        );
+
+        updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
           ...item,
-          segment_idx: index,
-        }),
-      );
-
-      const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-        ...item,
-        segments: updateSegementIndex,
-      }));
+          segments: updateSegementIndex,
+        }));
+      }
 
       // addTranslatedSegment({
       //   language_code: translationLanguage!,
@@ -195,6 +203,8 @@ export const VideoTimelineAddCard = ({
       //   target_translation_iso_code: translationLanguage!,
       // });
 
+      console.log({ newTimestamp });
+
       addSegment(
         {
           process_id: processId || '',
@@ -207,7 +217,7 @@ export const VideoTimelineAddCard = ({
           onSuccess: async () => {
             const response = await getTranscript({
               process_id: processId || '',
-              include_fields: ['description', 'process_status'],
+              fields: ['description', 'process_status'],
             });
 
             const updatedTranscript = parseInitialTranscript(
@@ -215,7 +225,9 @@ export const VideoTimelineAddCard = ({
             );
 
             if (setTranscription) {
-              setParsedCloseCaption(updatedParsedCloseCaption);
+              if (updatedParsedCloseCaption.length !== 0) {
+                setParsedCloseCaption(updatedParsedCloseCaption);
+              }
               setTranscription(updatedTranscript);
 
               navigate(`/transcriptions/closecaption${search}`, {

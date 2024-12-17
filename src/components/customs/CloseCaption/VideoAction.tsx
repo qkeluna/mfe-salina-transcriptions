@@ -19,6 +19,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
+  IProgressiveTranslation,
   ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -89,8 +90,6 @@ const VideoAction = ({
   const deleteItem = async () => {
     if (processId == null || _id == null) return;
 
-    console.log({ intial: parsedCloseCaption });
-
     deleteSegment(
       {
         process_id: processId || '',
@@ -98,33 +97,40 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
-          const currentTranslatedCloseCaption = parsedCloseCaption[0].segments;
+          let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
 
-          // const targetIndex = currentTranslatedCloseCaption.findIndex(
-          //   (item) => item.segment_idx === segment_idx,
-          // );
+          if (parsedCloseCaption.length !== 0) {
+            const currentTranslatedCloseCaption =
+              parsedCloseCaption[0].segments;
 
-          // const updatedCloseCaptionTranslate =
-          //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
+            // const targetIndex = currentTranslatedCloseCaption.findIndex(
+            //   (item) => item.segment_idx === segment_idx,
+            // );
 
-          const updatedCloseCaptionTranslate =
-            currentTranslatedCloseCaption.filter(
-              (item) => item.segment_idx !== segment_idx,
+            // const updatedCloseCaptionTranslate =
+            //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
+
+            const updatedCloseCaptionTranslate =
+              currentTranslatedCloseCaption.filter(
+                (item) => item.segment_idx !== segment_idx,
+              );
+
+            const updateIndex = updatedCloseCaptionTranslate.map(
+              (item, idx) => ({
+                ...item,
+                segment_idx: idx,
+              }),
             );
 
-          const updateIndex = updatedCloseCaptionTranslate.map((item, idx) => ({
-            ...item,
-            segment_idx: idx,
-          }));
-
-          const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-            ...item,
-            segments: updateIndex,
-          }));
+            updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+              ...item,
+              segments: updateIndex,
+            }));
+          }
 
           const transcript = await getTranscript({
             process_id: processId || '',
-            include_fields: ['description', 'process_status'],
+            fields: ['description', 'process_status'],
           });
 
           const updatedTranscript = parseInitialTranscript(
@@ -132,7 +138,10 @@ const VideoAction = ({
           );
 
           setTranscription(updatedTranscript);
-          setParsedCloseCaption(updatedParsedCloseCaption);
+
+          if (updatedParsedCloseCaption.length !== 0) {
+            setParsedCloseCaption(updatedParsedCloseCaption);
+          }
 
           await persistVideoTranscriptIDB(
             processId || '',

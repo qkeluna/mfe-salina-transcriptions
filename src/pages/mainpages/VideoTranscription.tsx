@@ -273,7 +273,7 @@ const VideoTranscription = () => {
     setCall(call + 1);
     const getInitialTranscript = (await getTranscript({
       process_id: id || '',
-      include_fields: ['description', 'process_status'],
+      fields: ['description', 'process_status'],
     })) as {
       transcribe_timestamps: ISegments[];
       description?: string;

@@ -442,7 +442,7 @@ export const GenerateSummaryRequestSchema = z.object({
 
 export const SyncTranscriptionRequestSchema = z.object({
   process_id: z.string(),
-  include_fields: z.array(z.string()),
+  fields: z.array(z.string()),
   page: z.number().optional(),
   timestamp_min_range: z.number().optional(),
 });
