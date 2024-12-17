@@ -203,8 +203,6 @@ export const VideoTimelineAddCard = ({
       //   target_translation_iso_code: translationLanguage!,
       // });
 
-      console.log({ newTimestamp });
-
       addSegment(
         {
           process_id: processId || '',
