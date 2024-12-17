@@ -96,17 +96,23 @@ const useUploadVideoFileService = () => {
 
     const responseFile = base64ToFile(payload.thumbnail as string);
 
-    // [new Blob([payload.thumbnail as string])];
+    try {
+      // [new Blob([payload.thumbnail as string])];
 
-    return await axios
-      .put(`${response?.presigned_url[0]}`, responseFile, {
-        headers: {
-          'Content-Type': 'application/binary',
+      const responseApi = await axios.put(
+        `${response?.presigned_url[0]}`,
+        responseFile,
+        {
+          headers: {
+            'Content-Type': 'application/binary',
+          },
         },
-      })
-      .then((res) => {
-        console.log({ res });
-      });
+      );
+
+      return responseApi;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   // async function PromisedUploadRequest(url: string, file: any) {

@@ -26,9 +26,7 @@ import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 
 interface Props {
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
+  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
 }
 
 /**

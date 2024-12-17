@@ -22,6 +22,7 @@ import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 
 interface Props {
@@ -41,8 +42,12 @@ export const VideoTimelineAddCard = ({
   const navigate = useNavigate();
   const { jumpTime } = useMoveTime();
   const processId = searchParams.get('processId');
+  // const translationLanguage = searchParams.get('translationLanguage');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  // const { addTranslatedSegment } = useTranslateService();
+
+  // const { showTranslatedClosedCaption } = useTranslate();
 
   const { setIsVideoPlaying, isVideoPlaying } = videoPlayerStore([
     'setIsVideoPlaying',
@@ -71,6 +76,11 @@ export const VideoTimelineAddCard = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
     'setTranscription',
+  ]);
+
+  const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
+    'parsedCloseCaption',
+    'setParsedCloseCaption',
   ]);
 
   const isInShareVideo = pathname === '/transcriptions/shared';
@@ -145,6 +155,46 @@ export const VideoTimelineAddCard = ({
       //   })),
       // );
 
+      const translaedCaptionSegments = parsedCloseCaption[0].segments;
+
+      translaedCaptionSegments.splice(
+        newTimestamp.segment_idx === -1 ? 0 : newTimestamp.segment_idx!,
+        0,
+        {
+          _id: `${Math.random()}-${new Date().getTime()}`,
+          segment_idx: newTimestamp.segment_idx!,
+          timestamp_start: newTimestamp.timestamp_start,
+          timestamp_end: newTimestamp.timestamp_end,
+          timestamp_text: '',
+        },
+      );
+
+      const updateSegementIndex = translaedCaptionSegments.map(
+        (item, index) => ({
+          ...item,
+          segment_idx: index,
+        }),
+      );
+
+      const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+        ...item,
+        segments: updateSegementIndex,
+      }));
+
+      // addTranslatedSegment({
+      //   language_code: translationLanguage!,
+      //   process_id: processId!,
+      //   translated_by: 'gpt',
+      //   timestamp_start: newTimestamp.timestamp_start,
+      //   timestamp_end: newTimestamp.timestamp_end,
+      //   segment_idx: newTimestamp.segment_idx!,
+      //   timestamp_text: '',
+      // });
+
+      // showTranslatedClosedCaption({
+      //   target_translation_iso_code: translationLanguage!,
+      // });
+
       addSegment(
         {
           process_id: processId || '',
@@ -165,6 +215,7 @@ export const VideoTimelineAddCard = ({
             );
 
             if (setTranscription) {
+              setParsedCloseCaption(updatedParsedCloseCaption);
               setTranscription(updatedTranscript);
 
               navigate(`/transcriptions/closecaption${search}`, {

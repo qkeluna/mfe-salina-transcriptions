@@ -2,6 +2,7 @@ import { create, StateCreator } from 'zustand';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { IProgressiveTranslation } from './videoStore';
 
 type OnDemandTranslationType = {
   inProgress: boolean;
@@ -77,6 +78,10 @@ interface TranslatedStoreType {
 
   resetTranslatedData: () => void;
   resetTranslatedLanguage: () => void;
+
+  parsedCloseCaption: IProgressiveTranslation[];
+  setParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
+  addParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -99,6 +104,15 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   translationService: 'gpt',
   setTranslationService: (service) => set({ translationService: service }),
+
+  parsedCloseCaption: [],
+  setParsedCloseCaption: (value: IProgressiveTranslation[]) =>
+    set({ parsedCloseCaption: value }),
+
+  addParsedCloseCaption: (value: IProgressiveTranslation[]) =>
+    set((state) => ({
+      parsedCloseCaption: [...state.parsedCloseCaption, ...value],
+    })),
 
   translationTargetLanguage: LanguageInitialValue,
   setTranslationTargetLanguage: (language: SelectedLanguage) =>

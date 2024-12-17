@@ -180,7 +180,7 @@ const useUploadFile = () => {
         file_type: 'mp4',
       });
 
-      const { raw, converted } = videoLinkResponse.data.presigned_url;
+      const { raw, converted } = videoLinkResponse.data.presigned_urls;
 
       if (hasPIP) {
         setShowPip(true);

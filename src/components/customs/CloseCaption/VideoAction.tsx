@@ -73,9 +73,12 @@ const VideoAction = ({
     'currentTranscriptPage',
   ]);
 
-  const { isTranslatingTranscript } = useTranslatedStore([
-    'isTranslatingTranscript',
-  ]);
+  const { isTranslatingTranscript, parsedCloseCaption, setParsedCloseCaption } =
+    useTranslatedStore([
+      'isTranslatingTranscript',
+      'parsedCloseCaption',
+      'setParsedCloseCaption',
+    ]);
   const { theme } = useTheme();
 
   const { deleteSegmentMutation } = updateSegmentServices();
@@ -86,6 +89,8 @@ const VideoAction = ({
   const deleteItem = async () => {
     if (processId == null || _id == null) return;
 
+    console.log({ intial: parsedCloseCaption });
+
     deleteSegment(
       {
         process_id: processId || '',
@@ -93,6 +98,30 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
+          const currentTranslatedCloseCaption = parsedCloseCaption[0].segments;
+
+          // const targetIndex = currentTranslatedCloseCaption.findIndex(
+          //   (item) => item.segment_idx === segment_idx,
+          // );
+
+          // const updatedCloseCaptionTranslate =
+          //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
+
+          const updatedCloseCaptionTranslate =
+            currentTranslatedCloseCaption.filter(
+              (item) => item.segment_idx !== segment_idx,
+            );
+
+          const updateIndex = updatedCloseCaptionTranslate.map((item, idx) => ({
+            ...item,
+            segment_idx: idx,
+          }));
+
+          const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+            ...item,
+            segments: updateIndex,
+          }));
+
           const transcript = await getTranscript({
             process_id: processId || '',
             include_fields: ['description', 'process_status'],
@@ -103,6 +132,7 @@ const VideoAction = ({
           );
 
           setTranscription(updatedTranscript);
+          setParsedCloseCaption(updatedParsedCloseCaption);
 
           await persistVideoTranscriptIDB(
             processId || '',
@@ -110,6 +140,7 @@ const VideoAction = ({
             currentTranscriptPage,
             updatedTranscript,
           );
+
           setTranscodedData({
             ...transcodedData,
 
@@ -120,32 +151,6 @@ const VideoAction = ({
         },
       },
     );
-
-    // const updatedSegment = transcription
-    //   ? transcription
-    //       .filter((_, idx) => idx === transcription_segment)
-    //       .map((item) => item.segments)
-    //       .flat(1)
-    //   : [];
-
-    // const updatedSegmentIndex = updatedSegment
-    //   .filter((cc) => cc._id !== _id)
-    //   .map((item, index) => ({
-    //     ...item,
-    //     segment_idx: index,
-    //   }));
-
-    // const updatedTranscript = transcription
-    //   ? transcription.map((item, idx) => {
-    //       if (idx === transcription_segment) {
-    //         return {
-    //           ...item,
-    //           segments: updatedSegmentIndex,
-    //         };
-    //       }
-    //       return item;
-    //     })
-    //   : [];
 
     resetReactVirtualized();
   };

@@ -13,11 +13,12 @@ import React from 'react';
 import useTranslate from '@/hooks/useTranslate';
 // import { socket } from '@/socket';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
+import { IProgressiveTranslation } from '@/zustand/stores/videoStore';
 import RenderColumn from './RenderColumn';
 
 interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
-  setParsedCloseCaption?: React.Dispatch<React.SetStateAction<any[]>>;
+  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
   isVideo?: boolean;
 }
 
