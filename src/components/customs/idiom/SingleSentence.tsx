@@ -172,8 +172,8 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const { reprocessSuggestedCorrection } = useIdiomServices();
-  const { updateTranslatedSegment, updateTranslatedSetence } =
-    useTranslateService();
+  const { updateTranslatedSegment } = useTranslateService();
+  const { updateSentenceTranslation } = syncTranscript();
   const { showTranslatedTranscript, showTranslatedSentences } = useTranslate();
 
   const { updateTranscript } = syncTranscript();
@@ -351,7 +351,16 @@ const SingleSentence = (props: Props) => {
       );
       const updatedSentence = `${partBeforeTheSuggestedCorrection}${suggested_correction}${partAfterTheSuggestedCorrection}`;
 
-      await updateTranslatedSetence({
+      // await updateTranslatedSetence({
+      //   language: translationLanguageFromParams!,
+      //   model: translationServiceFromParams!,
+      //   process_id: processIdFromParams!,
+      //   sentence: updatedSentence,
+      //   timestamp_start,
+      //   reference,
+      // });
+
+      await updateSentenceTranslation({
         language: translationLanguageFromParams!,
         model: translationServiceFromParams!,
         process_id: processIdFromParams!,

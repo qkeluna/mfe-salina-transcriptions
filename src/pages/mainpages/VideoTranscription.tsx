@@ -844,17 +844,6 @@ const VideoTranscription = () => {
   }, [status]);
 
   useEffect(() => {
-    if (transcription && transcription.length === 1) {
-      const { language_code, language } = transcription[0];
-
-      setInitialVideoLanguage(language!);
-
-      persistVideoDataIDB(id!, {
-        ...transcodedData,
-        language_code,
-      });
-    }
-
     if (transcriptDetails && !chatroomIdFromParams) {
       const initialTranscript = transcriptDetails.slice(0, 2);
 
@@ -874,7 +863,20 @@ const VideoTranscription = () => {
         });
       }
     }
-  }, [transcription, transcriptDetails]);
+  }, [transcriptDetails]);
+
+  useEffect(() => {
+    if (transcription && transcription.length === 1) {
+      const { language_code, language } = transcription[0];
+
+      setInitialVideoLanguage(language!);
+
+      persistVideoDataIDB(id!, {
+        ...transcodedData,
+        language_code,
+      });
+    }
+  }, [transcription]);
 
   useEffect(() => {
     setShowPip(false);
