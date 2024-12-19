@@ -33,9 +33,7 @@ type ActiveKeyInformation = {
 interface Props {
   transcription?: IProgressiveTranscription[];
   parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
+  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
 }
 
 /**
@@ -273,8 +271,8 @@ const VideoTranscriptionOutlet = ({
         )}
       >
         <VideoTranslatedTo
-          parsedCloseCaption={parsedCloseCaption}
-          setParsedCloseCaption={setParsedCloseCaption}
+        // parsedCloseCaption={parsedCloseCaption}
+        // setParsedCloseCaption={setParsedCloseCaption}
         />
       </div>
 

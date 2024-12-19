@@ -87,6 +87,27 @@ const VideoGeneratedTimeline = memo(
             '00:00:00.000',
         );
 
+        if (
+          updateTimestamp[0].timestamp_start !== '00:00:00.000' &&
+          !isFirstPadding
+        ) {
+          const missingTimestamp = {
+            segment_idx: 0,
+            timestamp_text: '',
+            timestamp_start: '00:00:00.000',
+            timestamp_end: updateTimestamp[0].timestamp_start,
+            timestamp_cpm: 0,
+            timestamp_cps: 0,
+            timestamp_wpm: 0,
+            timestamp_wps: 0,
+            proofread: false,
+            timestamp_cpl: 0,
+            transcription_segment: updateTimestamp[0].transcription_segment,
+          };
+
+          updatedTimestamps.push(missingTimestamp);
+        }
+
         for (let i = 0; i < updateTimestamp.length; i++) {
           updatedTimestamps.push(updateTimestamp[i]);
 
@@ -100,7 +121,7 @@ const VideoGeneratedTimeline = memo(
 
             if (currentEnd !== nextStart && !isAddPadding) {
               const missingTimestamp = {
-                segment_idx: null,
+                segment_idx: i + 1,
                 timestamp_text: '',
                 timestamp_start: currentEnd,
                 timestamp_end: nextStart,
@@ -120,7 +141,7 @@ const VideoGeneratedTimeline = memo(
 
         if (lastTimestampEnd < timestampToSeconds(endTime || '00:00:00.000')) {
           const missingTimestamp = {
-            segment_idx: null,
+            segment_idx: updateTimestamp.length,
             timestamp_text: '',
             timestamp_start:
               updateTimestamp[updateTimestamp.length - 1].timestamp_start,
@@ -138,27 +159,6 @@ const VideoGeneratedTimeline = memo(
           };
 
           updatedTimestamps.push(missingTimestamp);
-        }
-
-        if (
-          updateTimestamp[0].timestamp_start !== '00:00:00.000' &&
-          !isFirstPadding
-        ) {
-          const missingTimestamp = {
-            segment_idx: null,
-            timestamp_text: '',
-            timestamp_start: '00:00:00.000',
-            timestamp_end: updateTimestamp[0].timestamp_start,
-            timestamp_cpm: 0,
-            timestamp_cps: 0,
-            timestamp_wpm: 0,
-            timestamp_wps: 0,
-            proofread: false,
-            timestamp_cpl: 0,
-            transcription_segment: updateTimestamp[0].transcription_segment,
-          };
-
-          updatedTimestamps.unshift(missingTimestamp);
         }
       }
 
@@ -277,21 +277,16 @@ const VideoGeneratedTimeline = memo(
           //     item.timestamp_end === transcript.timestamp_end,
           // );
 
-          // eslint-disable-next-line no-param-reassign
-          const indexBefore = index - 1;
-          // const indexBefore = chunkTimestamps[index - 1];
-
           const segmentBefore = findPreviousWithId(index);
           const segmentAfter = findNextWithId(index);
 
-          if (segmentID === null) {
+          if (!transcript._id) {
             return (
               <VideoTimelineAddCard
                 endTime={endTime}
                 transcript={transcript}
                 zoomSize={zoomSize}
                 key={`${index}_ADD_timeline-card`}
-                indexBefore={indexBefore}
               />
             );
           }

@@ -15,43 +15,35 @@ import {
 import { toast } from '@/components/ui/use-toast';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
-import {
-  getVideoTranslationsIDB,
-  persistVideoTranslationIDB,
-} from '@/lib/helpers/localforagehelper';
+import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useJoyride } from '@/providers/JoyrideProvider';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  IProgressiveTranslation,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { useJoyride } from '@/providers/JoyrideProvider';
-import { motion } from 'framer-motion';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
-import VideoLanguage from './VideoLanguage';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
+import VideoLanguage from './VideoLanguage';
 
-interface Props {
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
-}
+// interface Props {
+//   parsedCloseCaption?: IProgressiveTranslation[];
+//   setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
+// }
 
 /**
  * Renders the translated video captions and manages the translation state.
@@ -59,10 +51,7 @@ interface Props {
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
  * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
  */
-const VideoTranslatedTo = ({
-  parsedCloseCaption,
-  setParsedCloseCaption,
-}: Props) => {
+const VideoTranslatedTo = () => {
   const location = useLocation();
   const { socket } = useWebSocket();
   const isMakeWithAi = location.pathname.includes('makewithai');
@@ -94,14 +83,17 @@ const VideoTranslatedTo = ({
     translationTargetLanguage,
     isTranslatingTranscript,
     showTranslatedCloseCaption,
-    setShowTranslatedData,
+    // setShowTranslatedData
     translatedProgress,
     hideTranslatedData,
     setHideTranslatedData,
     setTranslatedProgress,
-    setTranslationTargetLanguage,
-    setShowTranslatedCloseCaption,
+    // setTranslationTargetLanguage,
+    // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
+    parsedCloseCaption,
+    setParsedCloseCaption,
+    addParsedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -114,6 +106,9 @@ const VideoTranslatedTo = ({
     'setTranslationTargetLanguage',
     'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
+    'parsedCloseCaption',
+    'setParsedCloseCaption',
+    'addParsedCloseCaption',
   ]);
 
   const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
@@ -135,40 +130,40 @@ const VideoTranslatedTo = ({
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
 
-  const handleTranslate = async ({
-    language,
-    selectedPlatform,
-  }: {
-    language: SelectedLanguage;
-    selectedPlatform?: string;
-    showTranslated?: boolean;
-  }) => {
-    const persistedTranslation = await getVideoTranslationsIDB(
-      processIdFromParams || '',
-      selectedPlatform || '',
-      language.value,
-    );
+  // const handleTranslate = async ({
+  //   language,
+  //   selectedPlatform,
+  // }: {
+  //   language: SelectedLanguage;
+  //   selectedPlatform?: string;
+  //   showTranslated?: boolean;
+  // }) => {
+  //   const persistedTranslation = await getVideoTranslationsIDB(
+  //     processIdFromParams || '',
+  //     selectedPlatform || '',
+  //     language.value,
+  //   );
 
-    setShowTranslatedData([]);
-    setShowTranslatedCloseCaption([]);
-    setTranslationTargetLanguage(language);
-    if (persistedTranslation) {
-      if (setParsedCloseCaption) {
-        setParsedCloseCaption(persistedTranslation);
-      }
-      setHideTranslatedData(false);
-      setIsTranslatingTranscript(false);
-      setTranslatedProgress(0);
-    } else {
-      setTranslatedProgress(0);
-      setHideTranslatedData(false);
-      setIsTranslatingTranscript(true);
-    }
+  //   setShowTranslatedData([]);
+  //   setShowTranslatedCloseCaption([]);
+  //   setTranslationTargetLanguage(language);
+  //   if (persistedTranslation) {
+  //     if (setParsedCloseCaption) {
+  //       setParsedCloseCaption(persistedTranslation);
+  //     }
+  //     setHideTranslatedData(false);
+  //     setIsTranslatingTranscript(false);
+  //     setTranslatedProgress(0);
+  //   } else {
+  //     setTranslatedProgress(0);
+  //     setHideTranslatedData(false);
+  //     setIsTranslatingTranscript(true);
+  //   }
 
-    showTranslatedSentences({
-      target_translation_iso_code: language.value,
-    });
-  };
+  //   showTranslatedSentences({
+  //     target_translation_iso_code: language.value,
+  //   });
+  // };
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -293,14 +288,14 @@ const VideoTranslatedTo = ({
         return;
       }
 
-      if (setParsedCloseCaption) {
-        const removeLastData = parseData.slice(0, parseData.length - 1);
-        const lastData = parseData[parseData.length - 1];
+      const removeLastData = parseData.slice(0, parseData.length - 1);
 
-        setTranslatedProgress(lastData.percentDoneAsNumber);
+      const lastData = parseData[parseData.length - 1];
 
-        setParsedCloseCaption((prev) => [...prev, ...removeLastData]);
-      }
+      setTranslatedProgress(lastData.percentDoneAsNumber);
+
+      // setParsedCloseCaption([...parsedCloseCaption, ...removeLastData]);
+      addParsedCloseCaption(removeLastData);
     });
 
     socket.on('Status_translated', (data: string) => {
@@ -386,9 +381,14 @@ const VideoTranslatedTo = ({
       value: filterCurrentSelectedLanguage[0].value,
     };
 
-    handleTranslate({
+    // handleTranslate({
+    //   language: filteredLanguage,
+    //   selectedPlatform: translationService!,
+    // });
+
+    handleLanguageSelect({
       language: filteredLanguage,
-      selectedPlatform: translationService!,
+      setParsedCloseCaption,
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 

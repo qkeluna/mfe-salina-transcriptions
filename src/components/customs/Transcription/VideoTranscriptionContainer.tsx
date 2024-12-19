@@ -28,9 +28,7 @@ import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 interface Props {
   transcription?: IProgressiveTranscription[];
   parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
+  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
 }
 
 /**
@@ -131,11 +129,11 @@ const VideoTranscriptionContainer = ({
       );
 
       setCloseCaptionDetails(
-        closeCaptions.flat(1).map((item, idx) => {
+        closeCaptions.flat(1).map((item) => {
           const timestamp: ITranscriptTimestamps = {
             _id: item._id,
             proofread: item.proofread,
-            segment_idx: idx, // here segment_idx is not fix
+            segment_idx: item.segment_idx, // here segment_idx is not fix
             timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
             timestamp_cpm: calculateCpm({
               text: item.timestamp_text,
@@ -199,6 +197,8 @@ const VideoTranscriptionContainer = ({
             };
           });
       });
+
+      console.log({ parsedCloseCaption });
 
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {

@@ -2,6 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateTimestamp, IUpdateSegment } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { useMutation } from 'react-query';
 
 type AddSegmentPayloadType = {
   process_id: string;
@@ -89,39 +90,47 @@ export const useUpdateTimestamp = () => {
    * @returns {Promise<any>} The response data from the API.
    */
   const addSegment = async (payload: AddSegmentPayloadType) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = transformPayload(payload);
 
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
+    // const formData = new FormData();
+    // formData.append('token', transformedPayload);
 
     const response = await POST({
-      url: SALINA.TRANSCRIPT.POST.ADD_SEGMENT,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      data: formData,
+      url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT,
+      data: payload,
     });
+
+    // const response = await POST({
+    //   url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT,
+    //   // headers: {
+    //   //   'Content-Type': 'application/x-www-form-urlencoded',
+    //   // },
+    //   data: payload,
+    // });
 
     return response.data;
   };
 
+  const addSegmentMutation = () => {
+    const mutate = useMutation({
+      mutationFn: addSegment,
+      onSuccess: (data) => {
+        console.log({ data });
+      },
+    });
+
+    return mutate;
+  };
+
   /**
    * Updates the translation timestamp with the provided payload.
-   * @param {IUpdateTimestamp} [payload] - The translation timestamp update data.
+   * @param {IUpdateSegment} [payload] - The translation timestamp update data.
    * @returns {Promise<any>} The response data from the API.
    */
-  const updateTranslateTimestamp = async (payload?: IUpdateTimestamp) => {
-    const transformedPayload = transformPayload(payload);
-
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
-
+  const updateTranslateTimestamp = async (payload: IUpdateSegment) => {
     const response = await POST({
-      url: SALINA.TRANSCRIBE.TRANSLATE.UPDATE_TIMESTAMP,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      data: formData,
+      url: SALINA.TRANSCRIBE.PUT.UPDATE_TRANSLATION_SEGMENT,
+      data: payload,
     });
 
     return response.data;
@@ -169,5 +178,6 @@ export const useUpdateTimestamp = () => {
     addTranscribeTimestamp,
     updateTranslateTimestamp,
     deleteTranscribeItem,
+    addSegmentMutation,
   };
 };

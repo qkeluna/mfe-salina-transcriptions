@@ -56,7 +56,7 @@ export const useInitialTranscriptProcess = ({
     async (page: number) => {
       const getInitialTranscript = (await getTranscript({
         process_id: id || '',
-        include_fields: ['description', 'process_status'],
+        fields: ['description', 'process_status'],
         page,
         timestamp_min_range: 2,
       })) as {

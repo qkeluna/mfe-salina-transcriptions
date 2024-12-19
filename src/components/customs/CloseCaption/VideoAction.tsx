@@ -5,17 +5,22 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   // persistVideoData,
   persistVideoTranscriptIDB,
 } from '@/lib/helpers/localforagehelper';
+import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
+  IProgressiveTranslation,
+  ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { useState } from 'react';
@@ -69,51 +74,92 @@ const VideoAction = ({
     'currentTranscriptPage',
   ]);
 
-  const { isTranslatingTranscript } = useTranslatedStore([
-    'isTranslatingTranscript',
-  ]);
+  const { isTranslatingTranscript, parsedCloseCaption, setParsedCloseCaption } =
+    useTranslatedStore([
+      'isTranslatingTranscript',
+      'parsedCloseCaption',
+      'setParsedCloseCaption',
+    ]);
   const { theme } = useTheme();
 
+  const { deleteSegmentMutation } = updateSegmentServices();
+  const { mutate: deleteSegment } = deleteSegmentMutation();
+
+  const { getTranscript } = syncTranscript();
+
   const deleteItem = async () => {
-    const updatedSegment = transcription
-      ? transcription
-          .filter((_, idx) => idx === transcription_segment)
-          .map((item) => item.segments)
-          .flat(1)
-      : [];
+    if (processId == null || _id == null) return;
 
-    const updatedSegmentIndex = updatedSegment
-      .filter((cc) => cc._id !== _id)
-      .map((item, index) => ({
-        ...item,
-        segment_idx: index,
-      }));
+    deleteSegment(
+      {
+        process_id: processId || '',
+        segment_id: _id,
+      },
+      {
+        onSuccess: async () => {
+          let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
 
-    const updatedTranscript = transcription
-      ? transcription.map((item, idx) => {
-          if (idx === transcription_segment) {
-            return {
+          if (parsedCloseCaption.length !== 0) {
+            const currentTranslatedCloseCaption =
+              parsedCloseCaption[0].segments;
+
+            // const targetIndex = currentTranslatedCloseCaption.findIndex(
+            //   (item) => item.segment_idx === segment_idx,
+            // );
+
+            // const updatedCloseCaptionTranslate =
+            //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
+
+            const updatedCloseCaptionTranslate =
+              currentTranslatedCloseCaption.filter(
+                (item) => item.segment_idx !== segment_idx,
+              );
+
+            const updateIndex = updatedCloseCaptionTranslate.map(
+              (item, idx) => ({
+                ...item,
+                segment_idx: idx,
+              }),
+            );
+
+            updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
               ...item,
-              segments: updatedSegmentIndex,
-            };
+              segments: updateIndex,
+            }));
           }
-          return item;
-        })
-      : [];
 
-    setTranscription(updatedTranscript);
+          const transcript = await getTranscript({
+            process_id: processId || '',
+            fields: ['description', 'process_status'],
+          });
 
-    await persistVideoTranscriptIDB(
-      processId || '',
-      isTranscriptionComplete,
-      currentTranscriptPage,
-      updatedTranscript,
+          const updatedTranscript = parseInitialTranscript(
+            transcript.transcribe_timestamps as ISegments[],
+          );
+
+          setTranscription(updatedTranscript);
+
+          if (updatedParsedCloseCaption.length !== 0) {
+            setParsedCloseCaption(updatedParsedCloseCaption);
+          }
+
+          await persistVideoTranscriptIDB(
+            processId || '',
+            isTranscriptionComplete,
+            currentTranscriptPage,
+            updatedTranscript,
+          );
+
+          setTranscodedData({
+            ...transcodedData,
+
+            transcript: updatedTranscript,
+          });
+
+          resetReactVirtualized();
+        },
+      },
     );
-    setTranscodedData({
-      ...transcodedData,
-
-      transcript: updatedTranscript,
-    });
 
     resetReactVirtualized();
   };

@@ -50,6 +50,7 @@ import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -98,10 +99,11 @@ const ClosedCaptionList = ({
   hideTranslatedData,
   makewithairoute,
   isInChapter,
-  outletContext,
 }: any) => {
   const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
@@ -165,10 +167,7 @@ const ClosedCaptionList = ({
 
   useEffect(() => {
     const handleResize = () => {
-      cache.clearAll();
-      if (listRef.current) {
-        listRef.current.recomputeRowHeights();
-      }
+      resetReactVirtualized();
     };
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -268,10 +267,10 @@ const ClosedCaptionList = ({
                   {translatedItem && (
                     <VideoSingleTranslate
                       key={`${translatedItem._id}`}
-                      parsedCloseCaption={outletContext?.parsedCloseCaption}
-                      setParsedCloseCaption={
-                        outletContext?.setParsedCloseCaption
-                      }
+                      // parsedCloseCaption={outletContext?.parsedCloseCaption}
+                      // setParsedCloseCaption={
+                      //   outletContext?.setParsedCloseCaption
+                      // }
                       active={isActive}
                       data={{
                         ...translatedItem,

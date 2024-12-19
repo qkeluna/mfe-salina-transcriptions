@@ -26,6 +26,7 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import {
   useCreateVideoChatService,
   userVideoInfoService,
+  useUploadVideoFileService,
 } from '@/dataServices/salina';
 import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
@@ -65,7 +66,6 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   IProgressiveTranscription,
-  IProgressiveTranslation,
   ISegments,
   IVideoDataDB,
   IVideoTranscriptionDB,
@@ -117,17 +117,23 @@ const VideoTranscription = () => {
     resetTranslatedData,
     setShowTranslatedCloseCaption,
     setShowTranslatedData,
+    setParsedCloseCaption,
+    parsedCloseCaption,
   } = useTranslatedStore([
     'resetTranslatedData',
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
+    'setParsedCloseCaption',
+    'parsedCloseCaption',
   ]);
 
   const { getUserVideoInfo } = userVideoInfoService();
 
-  const [parsedCloseCaption, setParsedCloseCaption] = useState<
-    IProgressiveTranslation[]
-  >([]);
+  const { useUploadVideoThumbnail } = useUploadVideoFileService();
+
+  // const [parsedCloseCaption, setParsedCloseCaption] = useState<
+  //   IProgressiveTranslation[]
+  // >([]);
 
   const {
     closeCaptionDetails,
@@ -142,6 +148,8 @@ const VideoTranscription = () => {
     videoLink,
     setCurrentCloseCaption,
     isNotesClicked,
+    transcriptDetails,
+    videoDetails,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -155,6 +163,8 @@ const VideoTranscription = () => {
     'videoLink',
     'setCurrentCloseCaption',
     'isNotesClicked',
+    'transcriptDetails',
+    'videoDetails',
   ]);
   const {
     transcodedData,
@@ -236,7 +246,7 @@ const VideoTranscription = () => {
     'showPdfViewer',
     'showMakeWithAiContent',
   ]);
-  const { currentRoomId, setCurrentRoomId } = useChatroomStore();
+  const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
   const { getVideoLinks } = useUploadVideo();
@@ -263,7 +273,7 @@ const VideoTranscription = () => {
     setCall(call + 1);
     const getInitialTranscript = (await getTranscript({
       process_id: id || '',
-      include_fields: ['description', 'process_status'],
+      fields: ['description', 'process_status'],
     })) as {
       transcribe_timestamps: ISegments[];
       description?: string;
@@ -350,7 +360,7 @@ const VideoTranscription = () => {
   }, [id]);
 
   const handleTranscodedAudio = useCallback(async () => {
-    if (audioVideoLinks && audioVideoLinks.data.presigned_url.converted) {
+    if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
       getInitialTranscriptProcess(numberpagescached);
 
       socket.emit('join_room', id || processId || ''); // join processid to transcription_response event
@@ -365,7 +375,7 @@ const VideoTranscription = () => {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                file: audioVideoLinks.data.presigned_url.converted,
+                file: audioVideoLinks.data.presigned_urls.converted,
               }),
             },
           );
@@ -486,13 +496,16 @@ const VideoTranscription = () => {
   const fetchData = useCallback(async () => {
     if (audioVideoLinks) {
       const getAudio = await fetch(
-        audioVideoLinks.data.presigned_url.converted,
+        audioVideoLinks.data.presigned_urls.converted,
       );
+      const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
 
       const getAudioBlob = await getAudio.blob();
-      const audioUrl = URL.createObjectURL(getAudioBlob);
-      const getVideo = await fetch(audioVideoLinks.data.presigned_url.raw);
       const getVideoBlob = await getVideo.blob();
+      // const arrayBuffer = await getVideo.arrayBuffer();
+      // const getVideoBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
+
+      const audioUrl = URL.createObjectURL(getAudioBlob);
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
       if (id) {
@@ -520,7 +533,7 @@ const VideoTranscription = () => {
         );
       }
     }
-  }, [audioVideoLinks]);
+  }, [audioVideoLinks, id]);
 
   const handleQuery = (payload: QueryPayloadType) => {
     setIsBotTyping(true);
@@ -604,6 +617,12 @@ const VideoTranscription = () => {
     try {
       const response = await createChatroomMutation({ is_ai_search: true });
       setCurrentRoomId(response.chat_room_id);
+
+      setSearchParams((prev) => {
+        prev.set('rid', response.chat_room_id!);
+        return prev;
+      });
+
       setTranscodedData(
         {
           bebot_room_id: response.chat_room_id,
@@ -653,47 +672,52 @@ const VideoTranscription = () => {
 
       try {
         const response: any = await mutateCreateFileIdAndRoomId(payload);
+
+        setSearchParams((prev) => {
+          prev.set('fileId', response.file_id);
+          prev.set('rid', response.chat_room_id!);
+          return prev;
+        });
+
         if (id) {
-          if (uploadedFileType === 'audio') {
-            setSearchParams((prev) => {
-              prev.set('fileId', response.file_id);
-              prev.set('roomId', response.chat_room_id!);
-              return prev;
+          getVideoCover(videoLink).then((res: string) => {
+            persistVideoSummaryIDB(id, botResponse);
+            persistVideoDataIDB(id, {
+              ...transcodedData,
+              thumbnail: res,
             });
-          } else {
-            getVideoCover(videoLink).then((res: string) => {
-              persistVideoSummaryIDB(id, botResponse);
-              persistVideoDataIDB(id, {
-                ...transcodedData,
-                thumbnail: res,
-              });
 
-              getVideoTranscriptIDB(id).then((value) => {
-                if (value) return;
-                if (value?.isComplete) return;
-
-                if (transcription) {
-                  persistVideoTranscriptIDB(
-                    id,
-                    true,
-                    numberpagescached,
-                    transcription,
-                  );
-                }
-              });
-
-              setSearchParams((prev) => {
-                prev.set('fileId', response.file_id);
-                prev.set('rid', response.chat_room_id!);
-                if (translationLanguage !== null && !user.salina_walkthrough) {
-                  prev.set('translationLanguage', translationLanguage!);
-                  prev.set('translationService', 'google');
-                  prev.delete('tl');
-                }
-                return prev;
-              });
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
             });
-          }
+
+            getVideoTranscriptIDB(id).then((value) => {
+              if (value) return;
+              if (value?.isComplete) return;
+
+              if (transcription) {
+                persistVideoTranscriptIDB(
+                  id,
+                  true,
+                  numberpagescached,
+                  transcription,
+                );
+              }
+            });
+
+            // setSearchParams((prev) => {
+            //   prev.set('fileId', response.file_id);
+            //   prev.set('rid', response.chat_room_id!);
+            //   if (translationLanguage !== null && !user.salina_walkthrough) {
+            //     prev.set('translationLanguage', translationLanguage!);
+            //     prev.set('translationService', 'google');
+            //     prev.delete('tl');
+            //   }
+            //   return prev;
+            // });
+          });
         }
       } catch (error) {
         const handleBeforeUnload = async (event: BeforeUnloadEvent) => {
@@ -762,7 +786,7 @@ const VideoTranscription = () => {
   ]);
 
   useEffect(() => {
-    if (status === 'complete' && !fileId && !transcodedData.bebot_file_id) {
+    if (status === 'complete' && !fileId && chatroomIdFromParams) {
       createFileIdAndRoomId({
         fileName: transcodedData.file_name || 'onboarding-video',
         processId: id!,
@@ -771,10 +795,10 @@ const VideoTranscription = () => {
         videoSource: transcodedData.file_name,
         uploadedFileType: uploadFileTypeChecker(transcodedData.file_name),
         fileSize: (transcodedData.video_base64 as Blob)?.size || 0,
-        chat_room_id: currentRoomId,
+        ...(chatroomIdFromParams && { chat_room_id: chatroomIdFromParams }),
       });
     }
-  }, [status, transcodedData.video_base64]);
+  }, [status, chatroomIdFromParams]);
 
   useEffect(() => {
     if (status === 'complete' && fileId && roomId) {
@@ -787,6 +811,12 @@ const VideoTranscription = () => {
               bebot_room_id: roomId!,
               status: 'complete',
               thumbnail: res,
+            });
+
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
             });
 
             getWaveFormIDB(id).then((value) => {
@@ -823,18 +853,20 @@ const VideoTranscription = () => {
         ...transcodedData,
         language_code,
       });
-
-      return;
     }
 
-    if (
-      transcription &&
-      transcription.length === 2 &&
-      !transcodedData.bebot_room_id
-    ) {
-      const transcriptTexts = transcription.map((item) => item.text).join(' ');
+    if (transcriptDetails && !chatroomIdFromParams) {
+      const initialTranscript = transcriptDetails.slice(0, 2);
 
-      if (botResponse === '') {
+      const transcriptTexts = initialTranscript
+        .map((item) => item.timestamp_text)
+        .join(' ');
+
+      if (
+        botResponse === '' &&
+        transcriptTexts !== '' &&
+        !videoDetails.description
+      ) {
         getVideoSummaryIDB(id || '').then((value) => {
           if (!value || value === '') {
             handleCreateChatroom(transcriptTexts);
@@ -842,7 +874,7 @@ const VideoTranscription = () => {
         });
       }
     }
-  }, [transcription, botResponse, id]);
+  }, [transcription, transcriptDetails]);
 
   useEffect(() => {
     setShowPip(false);
@@ -978,6 +1010,12 @@ const VideoTranscription = () => {
       const thumbnail = await getVideoThumnailIDB(id);
 
       if (thumbnail) {
+        useUploadVideoThumbnail({
+          processId: id,
+          thumbnail,
+          thumbnailExtention: 'jpg',
+        });
+
         setTranscodedData(
           {
             thumbnail,
@@ -986,12 +1024,17 @@ const VideoTranscription = () => {
         );
       } else {
         getVideoCover(
-          audioVideoLinks?.data?.presigned_url?.raw || videoLink,
+          audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
         ).then((res: string) => {
           persistVideoThumbnailIDB(id, res);
+          useUploadVideoThumbnail({
+            processId: id,
+            thumbnail: res,
+            thumbnailExtention: 'jpg',
+          });
           setTranscodedData(
             {
-              thumbnail,
+              res,
             },
             true,
           );
@@ -1004,7 +1047,7 @@ const VideoTranscription = () => {
     if (id) {
       initialThumbnailLoad();
     }
-  }, [id, videoLink, audioVideoLinks]);
+  }, [id]);
 
   useEffect(() => {
     if (id) {
