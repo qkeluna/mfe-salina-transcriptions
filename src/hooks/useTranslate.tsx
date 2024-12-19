@@ -237,12 +237,11 @@ const useTranslate = () => {
    */
   const showTranslatedSentences = async ({
     target_translation_iso_code,
-    current_timestamp,
   }: TranslatePayloadType) => {
     try {
       const response = await getTranslatedSentence({
-        current_timestamp: current_timestamp || '00:00:00.000',
-        timestamp_min_range: 60,
+        // current_timestamp: current_timestamp || '00:00:00.000',
+        // timestamp_min_range: 60,
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: translatePayload.translated_by,
