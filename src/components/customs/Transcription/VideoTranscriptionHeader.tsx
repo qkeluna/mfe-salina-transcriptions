@@ -32,6 +32,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { Flex } from '../Wrappers';
 import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
@@ -61,6 +62,7 @@ const VideoTranscriptionHeader = () => {
     'setIsHighlightedText',
     'setShowChatroom',
   ]);
+  const { speakerModalOpen } = useTranslatedStore(['speakerModalOpen']);
   const {
     resetMainStore,
     setActivePdfID,
@@ -141,7 +143,10 @@ const VideoTranscriptionHeader = () => {
     <div
       className={cn(
         'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
-        !isInactiveModalOpen && !modalConfig.modalOpen && 'relative z-[60]',
+        !isInactiveModalOpen &&
+          !modalConfig.modalOpen &&
+          !speakerModalOpen &&
+          'relative z-[60]',
       )}
     >
       <div className="p-2">
