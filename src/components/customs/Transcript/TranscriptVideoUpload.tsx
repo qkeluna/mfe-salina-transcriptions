@@ -29,9 +29,10 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
       'currentCloseCaption',
       'selectedCCToShow',
     ]);
-  const { setIsFullscreen, isFullscreen } = videoPlayerStore([
+  const { setIsFullscreen, isFullscreen, insideModal } = videoPlayerStore([
     'setIsFullscreen',
     'isFullscreen',
+    'insideModal',
   ]);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
   const { transcodedData, refetch } = useVideoStore([
@@ -82,7 +83,7 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
                 isFullscreen && 'h-[100%]',
               )}
             >
-              <VideoUploadPlayer />
+              {!insideModal && <VideoUploadPlayer />}
 
               <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (

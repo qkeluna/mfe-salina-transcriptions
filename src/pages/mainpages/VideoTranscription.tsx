@@ -1294,6 +1294,7 @@ const VideoTranscription = () => {
           onGrab={() => {
             if (videoJSPlayerRef) {
               // return true if the player is currently paused
+
               wasPlayingBeforeSeekRef.current = !videoJSPlayerRef.paused();
               videoJSPlayerRef.pause();
             }
