@@ -151,7 +151,7 @@ const VideoCaption = ({
   const activeWordKey = getActiveWordSegment({
     isPrev: true,
     time: videoCurrentTime,
-    wordSegments: wordsArray! as IWordSegments[],
+    wordSegments: wordsArray!,
   });
 
   const handleEditMode = () => {
@@ -416,8 +416,6 @@ const VideoCaption = ({
   }, [isEditing]);
 
   const handleSpeakerChange = useCallback((newSpeaker: string) => {
-    // Here you can implement the logic to update the speaker name
-    // This could involve an API call or state update
     // eslint-disable-next-line no-console
     console.log('Speaker updated:', newSpeaker);
   }, []);
