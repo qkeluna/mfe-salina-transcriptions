@@ -28,7 +28,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -38,6 +38,7 @@ import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
 import VideoHighlightedCaption from './VideoHighlightedCaption';
+import SpeakerCaption from './SpeakerCaption';
 
 interface CaptionProps {
   mapedIdx: number;
@@ -150,7 +151,7 @@ const VideoCaption = ({
   const activeWordKey = getActiveWordSegment({
     isPrev: true,
     time: videoCurrentTime,
-    wordSegments: wordsArray!,
+    wordSegments: wordsArray! as IWordSegments[],
   });
 
   const handleEditMode = () => {
@@ -414,6 +415,13 @@ const VideoCaption = ({
     }
   }, [isEditing]);
 
+  const handleSpeakerChange = useCallback((newSpeaker: string) => {
+    // Here you can implement the logic to update the speaker name
+    // This could involve an API call or state update
+    // eslint-disable-next-line no-console
+    console.log('Speaker updated:', newSpeaker);
+  }, []);
+
   return (
     <div
       className={cn(
@@ -428,6 +436,13 @@ const VideoCaption = ({
           makewithairoute && 'px-0',
         )}
       >
+          <SpeakerCaption 
+  timestamp_start={timestamp_start}
+  timestamp_end={timestamp_end}
+  processId={processId || undefined}
+  onSpeakerChange={handleSpeakerChange}
+/>
+
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
           <p className="font-[600] text-[14px] text-text-paragraph">
             {segment_idx !== null && (mapedIdx + 1).toString().padStart(3, '0')}

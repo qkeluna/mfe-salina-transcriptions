@@ -39,6 +39,7 @@ import ApplyAllButton from '../Translate/ApplyAllButton';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import VideoLanguage from './VideoLanguage';
+import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -94,6 +95,8 @@ const VideoTranslatedTo = () => {
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
+    speakerModalOpen,
+    setSpeakerModalOpen,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -109,6 +112,8 @@ const VideoTranslatedTo = () => {
     'parsedCloseCaption',
     'setParsedCloseCaption',
     'addParsedCloseCaption',
+    'speakerModalOpen',
+    'setSpeakerModalOpen',
   ]);
 
   const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
@@ -533,6 +538,23 @@ const VideoTranslatedTo = () => {
             })}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {status === 'complete' && !translationTargetLanguage.label && (
+          <div className="flex justify-end w-full pr-4">
+            <Button
+              variant="secondary"
+              onClick={() => setSpeakerModalOpen(true)}
+              className="font-semibold r-0"
+            >
+              Detect Speaker
+            </Button>
+            <SpeakerAssignmentModal
+              isOpen={speakerModalOpen}
+              onClose={() => setSpeakerModalOpen(false)}
+              processId={processIdFromParams || ''}
+            />
+          </div>
+        )}
 
         {!hideTranslatedData &&
           selectedMenu === 'figurative language' &&

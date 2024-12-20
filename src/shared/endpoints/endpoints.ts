@@ -235,6 +235,7 @@ export const SALINA = {
     UPLOAD_LINK: `${CONFIG.API_URL}/transcribed/upload_video_url`,
     PROCESS_LINK: `${CONFIG.API_URL}/transcribed/process_video_url`,
     REPROCESS_LINK: `${CONFIG.API_URL}/transcribed/reprocess_yt`,
+    SYNCH_TRANSCRIPT: `${CONFIG.API_URL}/salina_v1/transcribe/sync/transcript`,
     GET_INFO: `${CONFIG.API_URL}/transcribed`,
     FILE_UPLOAD: `${CONFIG.API_URL}/transcribed/create`,
     GET_FILE_URL: `${CONFIG.API_URL}/transcribed/video_stream`,

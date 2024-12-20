@@ -15,6 +15,47 @@ export const TranscribeWordTimestamp = z.object({
   _id: z.string().optional(),
 });
 
+export const SpeakerTranscribeWordTimestamp = z.object({
+  // confidence: z.number(),
+  timestamp_start: z.string(),
+  timestamp_end: z.string(),
+  timestamp_text: z.string(),
+  word_segment_idx: z.number(),
+  _id: z.string().optional(),
+});
+
+export const SpeakerTranscriptTimestamps = z.object({
+  _id: z.string().optional(),
+  speaker: z.string().optional(),
+  proofread: z.boolean().optional(),
+  increment_idx: z.number().optional(),
+  // addTimestamp_idx: z.number().optional(),
+  segment_idx: z.number().nullable(),
+  timestamp_cpl: z.number().optional(),
+  timestamp_cpm: z.number().optional(),
+  timestamp_wpm: z.number().optional(),
+  timestamp_cps: z.number().optional(),
+  timestamp_wps: z.number().optional(),
+  timestamp_end: z.string(),
+  timestamp_start: z.string(),
+  timestamp_text: z.string(),
+  // status: z.string().optional(), // status only use if you add
+  isPendingUpdate: z.boolean().optional(),
+  transcription_segment: z.number().optional(),
+  words: z.array(SpeakerTranscribeWordTimestamp).optional(),
+});
+
+export const TranscribeSchemaResponseSpeakerSchema = z.object({
+  data: z.object({
+    _id: z.string(),
+    transcribe_timestamps: z.array(SpeakerTranscriptTimestamps),
+  }),
+  success: z.boolean(),
+  message: z.string(),
+  server_response: z.string(),
+  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
+});
+
 export const TranscriptTimestamps = z.object({
   _id: z.string().optional(),
   proofread: z.boolean(),

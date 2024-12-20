@@ -82,6 +82,10 @@ interface TranslatedStoreType {
   parsedCloseCaption: IProgressiveTranslation[];
   setParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
   addParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
+
+  // Speaker Modal Open
+  speakerModalOpen: boolean;
+  setSpeakerModalOpen: (value: boolean) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -162,6 +166,9 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   hideTranslatedData: true,
   setHideTranslatedData: (value: boolean) => set({ hideTranslatedData: value }),
+
+  speakerModalOpen: true,
+  setSpeakerModalOpen: (value: boolean) => set({ speakerModalOpen: value }),
 
   chunkTranslatedCloseCaption: [],
   setChunkTranslatedCloseCaption: (value: any[]) =>

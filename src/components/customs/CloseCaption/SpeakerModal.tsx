@@ -1,0 +1,456 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable react/button-has-type */
+/* eslint-disable @typescript-eslint/naming-convention */
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Input, Button } from '@/components/ui';
+import { useState, useEffect, useRef } from 'react';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+// import { getSpeakers } from '@/dataServices/salina/speakerServices';
+import { useToast } from '@/components/ui/use-toast';
+import { TRANSCRIPT_YT } from '@/lib/constants';
+import screenfull from 'screenfull';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
+import { useSearchParams } from 'react-router-dom';
+import { getSpeakers } from '@/dataServices/salina/speakerServices';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import VideoUploadController from '../Video/VideoUploadController';
+import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
+
+interface SpeakerAssignmentModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  processId: string;
+}
+
+interface SpeakerGroup {
+  originalName: string;
+  newName: string;
+  segments: Array<{
+    timestamp_start: string;
+    timestamp_end: string;
+    text?: string;
+    words?: Array<any>;
+  }>;
+}
+
+// Add this near the top of the file, after the interfaces
+const SPEAKER_COLORS = [
+  '#E05044', // red
+  '#4285F4', // blue
+  '#34A853', // green
+  '#FBBC05', // yellow
+  '#AA47BC', // purple
+  '#00ACC1', // cyan
+];
+
+export const SpeakerAssignmentModal = ({
+  isOpen,
+  onClose,
+  processId,
+}: SpeakerAssignmentModalProps) => {
+  const { theme } = useTheme();
+
+  const { setSpeakerModalOpen } = useTranslatedStore([
+    'speakerModalOpen',
+    'setSpeakerModalOpen',
+  ]);
+  // Video Section Setup
+
+  const { setIsFullscreen, isFullscreen } = videoPlayerStore([
+    'setIsFullscreen',
+    'isFullscreen',
+  ]);
+  const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const { videoDetails, currentCloseCaption, selectedCCToShow } =
+    transcribeStore([
+      'videoDetails',
+      'currentCloseCaption',
+      'selectedCCToShow',
+      'closeCaptionDetails',
+    ]);
+
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+
+  const toggleFullscreen = () => {
+    if (videoContainerRef.current && screenfull.isEnabled) {
+      screenfull.toggle(videoContainerRef.current);
+      screenfull.on('change', () => {
+        setIsFullscreen(screenfull.isFullscreen);
+      });
+    }
+  };
+
+  // Params Section Setup
+
+  const [searchParams] = useSearchParams();
+  const fileIdFromParams = searchParams.get('processId');
+
+  // Speaker Section Setup
+
+  const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
+  const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const { setSpeakers, setCurrentProcessId } = useSpeakerStore();
+  const { toast } = useToast();
+
+  // Add this state to track if names have been manually changed
+  const [manuallyChangedNames, setManuallyChangedNames] = useState<Set<number>>(
+    new Set(),
+  );
+
+  const handleClose = () => {
+    setManuallyChangedNames(new Set());
+    setSpeakerModalOpen(false);
+    onClose();
+  };
+
+  useEffect(() => {
+    const fetchAndGroupSpeakers = async () => {
+      if (!processId || !isOpen || !fileIdFromParams) return;
+
+      setIsLoading(true);
+      try {
+        const speakersData = await getSpeakers({
+          process_id: fileIdFromParams,
+        });
+
+        if (!speakersData || speakersData.length === 0) {
+          toast({
+            variant: 'destructive',
+            title: 'No speakers found',
+            description: 'No speaker data available for this process',
+          });
+          setSpeakerGroups([]);
+          return;
+        }
+
+        // Group speakers by their original names
+        const groups = speakersData.reduce<Record<string, SpeakerGroup>>(
+          (acc, speaker) => {
+            const {
+              speaker: originalName = 'Unknown',
+              timestamp_start,
+              timestamp_end,
+              text,
+            } = speaker;
+
+            if (!acc[originalName]) {
+              acc[originalName] = {
+                originalName,
+                newName: originalName,
+                segments: [],
+              };
+            }
+
+            acc[originalName].segments.push({
+              timestamp_start,
+              timestamp_end,
+              text,
+              words: speaker.words,
+            });
+            return acc;
+          },
+          {},
+        );
+
+        setSpeakerGroups(Object.values(groups));
+        setCurrentSpeakerIndex(0);
+      } catch (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to fetch speakers. Please try again.',
+        });
+        setSpeakerGroups([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAndGroupSpeakers();
+  }, [processId, isOpen, toast]);
+
+  useEffect(() => {
+    if (isOpen && processId) {
+      setCurrentProcessId(processId);
+    }
+  }, [isOpen, processId, setCurrentProcessId]);
+
+  const handleNameChange = (newName: string) => {
+    setManuallyChangedNames((prev) => new Set([...prev, currentSpeakerIndex]));
+    setSpeakerGroups((groups) =>
+      groups.map((group, index) =>
+        index === currentSpeakerIndex ? { ...group, newName } : group,
+      ),
+    );
+  };
+
+  const handleNext = () => {
+    if (currentSpeakerIndex < speakerGroups.length - 1) {
+      setCurrentSpeakerIndex((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentSpeakerIndex > 0) {
+      setCurrentSpeakerIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleApply = () => {
+    // Flatten the groups back into individual speaker segments
+    const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) =>
+      group.segments.map((segment) => ({
+        speaker: manuallyChangedNames.has(groupIndex)
+          ? group.newName
+          : `Speaker ${groupIndex + 1}`,
+        timestamp_start: segment.timestamp_start,
+        timestamp_end: segment.timestamp_end,
+      })),
+    );
+
+    setSpeakers(processId, updatedSpeakers);
+    toast({
+      title: 'Success',
+      description: 'Speaker names updated successfully',
+    });
+    handleClose();
+  };
+
+  const currentSpeaker = speakerGroups[currentSpeakerIndex];
+  const isLastSpeaker = currentSpeakerIndex === speakerGroups.length - 1;
+
+  const handleAutoNameSpeakers = () => {
+    // Create new speaker groups with auto-generated names
+    const updatedGroups = speakerGroups.map((group, index) => ({
+      ...group,
+      newName: `Speaker ${index + 1}`,
+    }));
+
+    setSpeakerGroups(updatedGroups);
+
+    // Apply the changes immediately
+    const updatedSpeakers = updatedGroups.flatMap((group) =>
+      group.segments.map((segment) => ({
+        speaker: group.newName,
+        timestamp_start: segment.timestamp_start,
+        timestamp_end: segment.timestamp_end,
+      })),
+    );
+
+    setSpeakers(processId, updatedSpeakers);
+    toast({
+      title: 'Success',
+      description: 'Speakers auto-named successfully',
+    });
+    handleClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="sm:!max-w-[800px]">
+        <DialogTitle className="text-sm font-bold -mt-2">
+          <h2>Identify Speakers</h2>
+        </DialogTitle>
+
+        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-gray-400" />
+
+        {isLoading ? (
+          <div className="py-6 text-text-paragraph">Loading speakers...</div>
+        ) : (
+          <div className="grid gap-4 -mt-3">
+            {currentSpeaker && (
+              <div className="flex flex-row gap-2">
+                <div className="grid grid-row-2 gap-3 w-4/5 pr-4">
+                  {/* Video section */}
+                  <h1 className="text-center text-text-paragraph">
+                    Speaker {currentSpeakerIndex + 1} of {speakerGroups.length}
+                  </h1>
+                  <div
+                    id="video-parent-container"
+                    ref={videoContainerRef}
+                    className={cn(
+                      'w-full md:w-auto relative bg-red-500/0',
+                      videoDetails?.file_type !== TRANSCRIPT_YT && 'h-full',
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'w-full md:w-auto relative aspect-video',
+                        isFullscreen && 'h-full',
+                      )}
+                    >
+                      <VideoUploadPlayer />
+
+                      <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-[32rem]">
+                        {currentCloseCaption && selectedCCToShow !== 'off' && (
+                          <p className="text-white break-words w-[70%] mx-auto">
+                            {currentCloseCaption}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div
+                      className={cn(
+                        'w-80 border-b border-stroke-card pt-2 bg-red-500/0 hidden',
+                        isFullscreen && 'bg-black/50',
+                      )}
+                    >
+                      <VideoUploadController
+                        toggleFullScreen={toggleFullscreen}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Input section */}
+                  <div className="w-full flex flex-row items-center text-text-paragraph">
+                    <span className="text-sm font-medium block mr-1">
+                      Who&apos;s Speaking?
+                    </span>
+                    <Input
+                      value={
+                        manuallyChangedNames.has(currentSpeakerIndex)
+                          ? currentSpeaker.newName
+                          : `Speaker ${currentSpeakerIndex + 1}`
+                      }
+                      onChange={(e) => handleNameChange(e.target.value)}
+                      placeholder="Enter speaker name"
+                    />
+                  </div>
+                </div>
+
+                {/* Text section */}
+                <div className="border-l-2 border-l-gray-400 w-5/6 max-h-[317px] overflow-y-auto space-y-2 p-4 -mt-3 -mb-4 -mr-5">
+                  {currentSpeaker.segments.map((segment, idx) => (
+                    <div
+                      key={`${segment.timestamp_start}-${segment.timestamp_end}`}
+                      className="text-sm"
+                    >
+                      <div className="flex flex-row">
+                        <div className="ml-1 mt-1 text-text-paragraph flex flex-row gap-2">
+                          <h1>▶ </h1> <h1> {idx}</h1>
+                        </div>
+                        {segment.text && (
+                          <div className="ml-4 mt-1 text-text-paragraph">
+                            {segment.words?.map((word) => {
+                              const wordStart = timestampToSeconds(
+                                word.timestamp_start,
+                              );
+                              const wordEnd = timestampToSeconds(
+                                word.timestamp_end,
+                              );
+                              const isCurrentWord =
+                                videoCurrentTime >= wordStart &&
+                                videoCurrentTime <= wordEnd;
+
+                              return (
+                                <span
+                                  key={`word-${word.word_segment_idx}`}
+                                  className={cn(
+                                    'transition-colors duration-100',
+                                    isCurrentWord && 'text-white',
+                                  )}
+                                  style={
+                                    isCurrentWord
+                                      ? {
+                                          backgroundColor:
+                                            SPEAKER_COLORS[
+                                              currentSpeakerIndex %
+                                                SPEAKER_COLORS.length
+                                            ],
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {word.timestamp_text}{' '}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                      <div
+                        className={cn(
+                          'mt-2 mb-4 mr-20 pl-5 text-start text-text-paragraph text-xs flex gap-4',
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            'bg-card-main px-2',
+                            theme === 'light' && 'bg-background-500',
+                          )}
+                        >
+                          {` 🠞 ${segment.timestamp_start}`}{' '}
+                        </div>
+                        <div
+                          className={cn(
+                            'bg-card-main px-2',
+                            theme === 'light' && 'bg-background-500',
+                          )}
+                        >{` 🠜 ${segment.timestamp_end}`}</div>
+                      </div>
+                      <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-gray-400" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-gray-400" />
+        <div
+          className={cn(
+            'bg-card-main p-4 -mx-6 -mb-6 -mt-4 rounded-b-lg text-black',
+            theme === 'light' && 'bg-background-500',
+          )}
+        >
+          <div className="flex justify-between gap-2">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentSpeakerIndex === 0}
+              className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-md hover:bg-red-500/90 hover:text-white"
+            >
+              Previous
+            </Button>
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={handleAutoNameSpeakers}
+                className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-md hover:bg-red-500/90 hover:text-white"
+              >
+                Skip
+              </Button>
+
+              {isLastSpeaker ? (
+                <Button
+                  onClick={handleApply}
+                  className="px-4 py-2 rounded-md hover:bg-red-500/90 hover:text-white"
+                  variant="secondary"
+                >
+                  Update Speakers
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleNext}
+                  variant="secondary"
+                  className="px-4 py-2 rounded-md hover:bg-red-500/90"
+                >
+                  Next
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
