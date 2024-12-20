@@ -27,6 +27,7 @@ import {
   UpdateSentenceRequestSchema,
   UpdateSentenceResponseSchema,
   TranscribeWordTimestamp,
+  TranscribeSchemaResponseSpeakerSchema,
 } from '@/schema/salina';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
@@ -43,6 +44,10 @@ export type ITranscribeSchema = z.infer<typeof TranscribeSchema>;
 
 export type ITranslatedTranscriptResponseSchema = z.infer<
   typeof TranslatedTranscriptResponseSchema
+>;
+
+export type ITranscribeSchemaResponseSpeakerSchema = z.infer<
+  typeof TranscribeSchemaResponseSpeakerSchema
 >;
 
 export type ITranscribeSchemaResponseSchema = z.infer<

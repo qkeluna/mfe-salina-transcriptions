@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax */
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
@@ -34,6 +35,15 @@ interface IUpdateTranslationPayload {
   sieve_translated_timestamp?: any[];
 }
 
+interface IUpdateSentenceTranslationPayload {
+  process_id: string;
+  timestamp_start: string;
+  sentence: string;
+  model: string;
+  language: string;
+  reference: number;
+}
+
 /**
  * Synchronizes transcript operations including fetching and updating transcripts and translations.
  */
@@ -45,9 +55,23 @@ const syncTranscript = () => {
    * @returns {Promise<Object>} The transcript data along with pagination information.
    */
   const getTranscript = async (payload: ISyncTranscriptionRequestSchema) => {
+    const urlParams = new URLSearchParams();
+
+    for (const [key, value] of Object.entries(payload)) {
+      if (Array.isArray(value)) {
+        // Handle array (fields) by appending each value as a separate key
+        value.forEach((item) => {
+          urlParams.append(key, item);
+        });
+      } else {
+        // For non-array fields, append them normally
+        urlParams.append(key, value as string);
+      }
+    }
+
     const response = await GET({
       url: SALINA.TRANSCRIBE.GET.SYNC_TRANSCRIPTION,
-      params: payload,
+      params: urlParams,
     });
 
     return {
@@ -104,11 +128,28 @@ const syncTranscript = () => {
     return response.data;
   };
 
+  /**
+   * Updates a specific sentence based on the provided request.
+   *
+   * @param {IUpdateSentenceRequest} payload - The request payload for updating the sentence.
+   * @returns {Promise<Object>} The updated sentence data.
+   */
+  const updateSentenceTranslation = async (
+    payload: IUpdateSentenceTranslationPayload,
+  ) => {
+    const response = await POST<IUpdateSentenceResponse>({
+      url: SALINA.TRANSCRIBE.POST.UPDATE_SENTENCE,
+      data: payload,
+    });
+    return response.data;
+  };
+
   return {
     updateTranscript,
     updateTranslation,
     getTranscript,
     updateSentence,
+    updateSentenceTranslation,
   };
 };
 

@@ -16,6 +16,16 @@ export const ResponseMetaPaginationSchema = z.object({
   total_pages: z.number(),
 });
 
+export const ResponseMetaPaginationSpeakerSchema = z.object({
+  segment_count: z.number(),
+  total_segment_number: z.number(),
+  timestamp_min_range: z.number(),
+  current_timestamp_start: z.string(),
+  current_timestamp_end: z.string(),
+  page: z.number(),
+  total_number_of_page: z.number(),
+});
+
 export const MetaSchemaResponse = z.object({
   total_number_of_files: z.number(),
   page: z.number(),

@@ -1,0 +1,82 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-await-in-loop */
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { useAxios } from '@/hooks/useAxios';
+import { ITranscribeSchemaResponseSpeakerSchema } from '@/lib/typings/ISalina';
+
+interface WordSegment {
+  word_segment_idx: number;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export interface Speaker {
+  speaker: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  text?: string;
+  words?: WordSegment[];
+}
+
+const { GET } = useAxios();
+
+export type SpeakersPayloadType = {
+  process_id: string | undefined;
+};
+
+export const getSpeakers = async ({ process_id }: { process_id: string }) => {
+  try {
+    let allSpeakers: Array<{
+      speaker: string;
+      timestamp_start: string;
+      timestamp_end: string;
+      text: string;
+      words: WordSegment[];
+    }> = [];
+    let currentPage = 1;
+    let hasMorePages = true;
+
+    while (hasMorePages) {
+      const response = await GET<ITranscribeSchemaResponseSpeakerSchema>({
+        url: SALINA.TRANSCRIBE.SYNCH_TRANSCRIPT,
+        params: {
+          process_id,
+          page: currentPage.toString(),
+        },
+      });
+
+      if (!response?.data?.data?.transcribe_timestamps) {
+        hasMorePages = false;
+        break;
+      }
+
+      const speakers = response.data.data.transcribe_timestamps.map(
+        (segment) => ({
+          speaker: segment?.speaker || 'Unknown',
+          timestamp_start: segment?.timestamp_start || '',
+          timestamp_end: segment?.timestamp_end || '',
+          text: segment?.timestamp_text || '',
+          words:
+            segment?.words?.map((word) => ({
+              word_segment_idx: word.word_segment_idx,
+              timestamp_text: word.timestamp_text,
+              timestamp_start: word.timestamp_start,
+              timestamp_end: word.timestamp_end,
+            })) || [],
+        }),
+      );
+
+      if (speakers.length === 0) {
+        hasMorePages = false;
+      } else {
+        allSpeakers = [...allSpeakers, ...speakers];
+        currentPage++;
+      }
+    }
+
+    return allSpeakers;
+  } catch (error) {
+    return [];
+  }
+};

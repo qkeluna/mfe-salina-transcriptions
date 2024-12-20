@@ -4,7 +4,7 @@ import { markDownElements } from '@/hooks/useMarkDown';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -204,4 +204,4 @@ const TranscriptDescription = ({
   );
 };
 
-export default TranscriptDescription;
+export default memo(TranscriptDescription);
