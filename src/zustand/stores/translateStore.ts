@@ -167,7 +167,7 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   hideTranslatedData: true,
   setHideTranslatedData: (value: boolean) => set({ hideTranslatedData: value }),
 
-  speakerModalOpen: true,
+  speakerModalOpen: false,
   setSpeakerModalOpen: (value: boolean) => set({ speakerModalOpen: value }),
 
   chunkTranslatedCloseCaption: [],
