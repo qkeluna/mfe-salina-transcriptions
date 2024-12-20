@@ -34,6 +34,7 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { videoPlayerStore } from '@/zustand/stores';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
@@ -70,6 +71,9 @@ const VideoTranslatedTo = () => {
     'hasDataSentence',
     'setProgressiveSentence',
   ]);
+
+  const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+
   const { languageDropdownOpen, setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
   const { isTourOpen, setIsTourOpen } = useJoyride();
@@ -543,14 +547,20 @@ const VideoTranslatedTo = () => {
           <div className="flex justify-end w-full pr-4">
             <Button
               variant="secondary"
-              onClick={() => setSpeakerModalOpen(true)}
+              onClick={() => {
+                setSpeakerModalOpen(true);
+                setInsideModal(true);
+              }}
               className="font-semibold r-0"
             >
               Detect Speaker
             </Button>
             <SpeakerAssignmentModal
               isOpen={speakerModalOpen}
-              onClose={() => setSpeakerModalOpen(false)}
+              onClose={() => {
+                setSpeakerModalOpen(false);
+                setInsideModal(false);
+              }}
               processId={processIdFromParams || ''}
             />
           </div>

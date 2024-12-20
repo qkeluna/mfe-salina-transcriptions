@@ -74,7 +74,10 @@ export const SpeakerAssignmentModal = ({
       'closeCaptionDetails',
     ]);
 
-  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+  const { videoCurrentTime, insideModal } = videoPlayerStore([
+    'videoCurrentTime',
+    'insideModal',
+  ]);
 
   const toggleFullscreen = () => {
     if (videoContainerRef.current && screenfull.isEnabled) {
@@ -285,7 +288,7 @@ export const SpeakerAssignmentModal = ({
                         isFullscreen && 'h-full',
                       )}
                     >
-                      <VideoUploadPlayer />
+                      {insideModal && <VideoUploadPlayer />}
 
                       <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-[32rem]">
                         {currentCloseCaption && selectedCCToShow !== 'off' && (
