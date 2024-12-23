@@ -8,14 +8,16 @@ type VideoJSContainerProps = {
 };
 
 const VideoJSContainer = ({ url }: VideoJSContainerProps) => {
-  const { setVideoJSPlayerRef } = videoPlayerStore(['setVideoJSPlayerRef']);
+  const { setVideoJSPlayerRef, videoCurrentTime } = videoPlayerStore([
+    'setVideoJSPlayerRef',
+    'videoCurrentTime',
+  ]);
 
   const videoOptions = useVideojsOption({ url: url! });
 
   const handlePlayerReady = (player: videojs.VideoJsPlayer) => {
-    // console.log('Player is ready:', player);
-
     setVideoJSPlayerRef(player);
+    player.currentTime(videoCurrentTime);
   };
 
   return (

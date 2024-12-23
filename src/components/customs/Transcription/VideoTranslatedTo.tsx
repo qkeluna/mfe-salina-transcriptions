@@ -34,11 +34,13 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { videoPlayerStore } from '@/zustand/stores';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import VideoLanguage from './VideoLanguage';
+import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -69,6 +71,9 @@ const VideoTranslatedTo = () => {
     'hasDataSentence',
     'setProgressiveSentence',
   ]);
+
+  const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+
   const { languageDropdownOpen, setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
   const { isTourOpen, setIsTourOpen } = useJoyride();
@@ -94,6 +99,8 @@ const VideoTranslatedTo = () => {
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
+    speakerModalOpen,
+    setSpeakerModalOpen,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -109,6 +116,8 @@ const VideoTranslatedTo = () => {
     'parsedCloseCaption',
     'setParsedCloseCaption',
     'addParsedCloseCaption',
+    'speakerModalOpen',
+    'setSpeakerModalOpen',
   ]);
 
   const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
@@ -533,6 +542,29 @@ const VideoTranslatedTo = () => {
             })}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {status === 'complete' && !translationTargetLanguage.label && (
+          <div className="flex justify-end w-full pr-4">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSpeakerModalOpen(true);
+                setInsideModal(true);
+              }}
+              className="font-semibold r-0"
+            >
+              Detect Speaker
+            </Button>
+            <SpeakerAssignmentModal
+              isOpen={speakerModalOpen}
+              onClose={() => {
+                setSpeakerModalOpen(false);
+                setInsideModal(false);
+              }}
+              processId={processIdFromParams || ''}
+            />
+          </div>
+        )}
 
         {!hideTranslatedData &&
           selectedMenu === 'figurative language' &&

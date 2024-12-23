@@ -4,7 +4,7 @@ import { IUpdateSegment } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { AxiosRequestHeaders } from 'axios';
 
-const { POST, DELETE } = useAxios();
+const { POST, DELETE, PUT } = useAxios();
 
 type AddTranslatedSegmentPayload = {
   process_id: string;
@@ -67,17 +67,15 @@ export const useTranslateService = () => {
    * @returns {Promise<any>} The response data from the API.
    */
   const updateTranslatedSegment = async (payload: IUpdateSegment) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = transformPayload(payload);
 
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
+    // const formData = new FormData();
+    // formData.append('token', transformedPayload);
 
-    const response = await POST({
-      url: SALINA.TRANSLATED_TRANSCRIPT.POST.UPDATE_SEGMENT,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      data: formData,
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.UPDATE_TRANSLATION_SEGMENT,
+
+      data: payload,
     });
 
     return response.data;
