@@ -21,7 +21,7 @@ export type ICreateChatRoomRequestPayload = z.infer<
   typeof createChatroomRequestSchema
 >;
 export interface ICreateChatRoomResponsePayload {
-  chat_room_id: string;
+  data: string;
 }
 
 export interface IDeleteChatRoomRequestPayload {

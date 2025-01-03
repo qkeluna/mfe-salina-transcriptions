@@ -31,14 +31,10 @@ export const bebotChatroomService = () => {
    * @param {IChatRoomRequestPayload} [payload] - The request payload for fetching chatroom data.
    * @returns {Promise<IChatRoomResponsePayload>} The chatroom response data.
    */
-  const getChatRoomDao = async (payload?: IChatRoomRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
+  const getChatRoomDao = async (payload: IChatRoomRequestPayload) => {
     const response = await GET<IChatRoomResponsePayload>({
       url: BEBOT.CHATROOM.ROOMS,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -121,17 +117,9 @@ export const bebotChatroomService = () => {
    * @returns {Promise<ICreateChatRoomResponsePayload>} The response data for the created chatroom.
    */
   const createChatRoom = async (payload: ICreateChatRoomRequestPayload) => {
-    const formData = new FormData();
-    const transformedPayload = transformPayload(payload);
-
-    formData.append('token', transformedPayload);
-
     const response = await POST<ICreateChatRoomResponsePayload>({
       url: BEBOT.CHATROOM.CREATE,
-      data: formData,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      data: payload,
     });
     return response.data;
   };

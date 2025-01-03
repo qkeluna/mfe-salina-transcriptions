@@ -67,7 +67,7 @@ const MakeWithAiDashboard = () => {
         file_id: fileId!,
         used_in: 'make_with_ai',
       });
-      setChatRoomId(response.chat_room_id);
+      setChatRoomId(response.data);
     } catch (error) {
       console.error(error);
     }
