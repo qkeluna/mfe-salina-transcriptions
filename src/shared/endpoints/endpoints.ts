@@ -111,15 +111,15 @@ export const BEBOT = {
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
   },
   CHATROOM: {
-    CREATE: `${CONFIG.BEBOT_API_URL}/chatroom/create`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
     UPDATE: `${CONFIG.BEBOT_API_URL}/chatroom/update`,
     DELETE: `${CONFIG.BEBOT_API_URL}/chatroom/delete`,
-    ROOMS: `${CONFIG.BEBOT_API_URL}/chatroom/rooms`,
+    ROOMS: `${CONFIG.BEBOT_API_URL_V2}/chatroom/rooms`,
     AUTO_GENERATE: `${CONFIG.BEBOT_API_URL}/chatroom/auto_generate`,
     ADD_REFERENCE: `${CONFIG.BEBOT_API_URL}/chatroom/add_reference`,
   },
   CHAT: {
-    HISTORY: `${CONFIG.BEBOT_API_URL}/chat/history`,
+    HISTORY: `${CONFIG.BEBOT_API_URL_V2}/chat/history`,
     DELETE: `${CONFIG.BEBOT_API_URL}/chat/delete`,
     UPDATE: `${CONFIG.BEBOT_API_URL}/chat/update`,
     SHARE: {
@@ -323,7 +323,7 @@ export const SALINA = {
     LLM_UNIFIED: `${CONFIG.API_URL}/test/unified/query`,
   },
   CHAT: {
-    CREATE_VIDEO_CHAT: `${CONFIG.BEBOT_API_URL}/transcription/create`,
+    CREATE_VIDEO_CHAT: `${CONFIG.BEBOT_API_URL_V2}/upload/transcription/create`,
     CREATE_CHAT_ROOM: `${CONFIG.BEBOT_API_URL}/transcription/chatroom`,
     LLM_CHAT: `${CONFIG.BEBOT_LLM_API_URL}/input/salina/query`,
     LLM_SUGGESTED: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
