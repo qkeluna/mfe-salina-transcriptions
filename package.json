@@ -8,6 +8,7 @@
     "preview": "vite preview --port 5002 --strictPort",
     "serve": "vite preview --port 5002 --strictPort",
     "build": "tsc && vite build",
+    "build-preview": "yarn build && yarn preview",
     "pre-commit": "npx lint-staged",
     "format": "prettier --write src/**/*.ts{,x} ",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore --max-warnings=0",
@@ -19,6 +20,7 @@
   "dependencies": {
     "@blocknote/core": "^0.12.4",
     "@blocknote/react": "^0.12.4",
+    "@bugsnag/browser-performance": "^2.10.1",
     "@bugsnag/js": "^8.1.2",
     "@bugsnag/plugin-react": "^8.1.1",
     "@hookform/resolvers": "^3.4.2",
