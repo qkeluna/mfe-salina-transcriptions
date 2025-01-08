@@ -5,7 +5,6 @@ export const CONFIG = {
   AUTH_API_URL: import.meta.env.VITE_AUTH_API_URL || '',
   isDevelopment: import.meta.env.MODE === 'development',
   SALINA_TRANSCODER_URL: import.meta.env.VITE_SALINA_TRANSCODER_URL,
-  SALINA_URL: import.meta.env.VITE_SALINA_URL,
   ACCESS_SECRET: import.meta.env.VITE_APP_API_ACCESS_TOKEN_SECRET || '',
   BASENAME: import.meta.env.VITE_APP_BASENAME,
   GOOGLE_CLIENT_ID: import.meta.env.VITE_APP_GOOGLE_CLIENT_ID || '',
@@ -25,4 +24,6 @@ export const CONFIG = {
   BUBOY_LLM_API_URL:
     import.meta.env.VITE_BUBOY_LLM_API_URL || 'https://llm-staging.buboy.ai/v1',
   SIEVE_API_KEY: import.meta.env.VITE_SIEVE_API_KEY || '',
+  ASSEMBLYAI_API_KEY: import.meta.env.VITE_ASSEMBLYAI_API_KEY || '',
+  BUGSNAG_API_KEY: import.meta.env.VITE_BUGSNAG_API_KEY || '',
 };
