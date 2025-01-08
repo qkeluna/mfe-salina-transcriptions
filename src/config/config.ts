@@ -15,7 +15,9 @@ export const CONFIG = {
   DATE_ADD_HOUR: 8,
   APP_VERSION: import.meta.env.VITE_APP_VERSION || '',
   BUBOY_API_URL: import.meta.env.VITE_AGENT_BUBOY_API_URL || '',
+  BUBOY_API_URL_V2: import.meta.env.VITE_AGENT_BUBOY_API_URL_V2 || '',
   BEBOT_API_URL: import.meta.env.VITE_BEBOT_API_URL || '',
+  BEBOT_API_URL_V2: import.meta.env.VITE_BEBOT_API_URL_V2 || '',
   BEBOT_LLM_API_URL: import.meta.env.VITE_BEBOT_LLM_API_URL || '',
   WS_URL: import.meta.env.VITE_WS_BASE_URL || 'wss://dl-staging.salina.page/v1',
   WS_LLM_URL:
@@ -23,4 +25,6 @@ export const CONFIG = {
   BUBOY_LLM_API_URL:
     import.meta.env.VITE_BUBOY_LLM_API_URL || 'https://llm-staging.buboy.ai/v1',
   SIEVE_API_KEY: import.meta.env.VITE_SIEVE_API_KEY || '',
+  ASSEMBLYAI_API_KEY: import.meta.env.VITE_ASSEMBLYAI_API_KEY || '',
+  BUGSNAG_API_KEY: import.meta.env.VITE_BUGSNAG_API_KEY || '',
 };

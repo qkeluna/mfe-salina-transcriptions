@@ -37,13 +37,11 @@ export const chatHistoryService = () => {
    * @returns {Promise<IChatHistoryResponsePayload>} The chat history response.
    */
   const getChatHistoryDao = async (payload?: IChatHistoryRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = transformPayload(payload);
 
     const response = await GET<IChatHistoryResponsePayload>({
       url: BEBOT.CHAT.HISTORY,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };

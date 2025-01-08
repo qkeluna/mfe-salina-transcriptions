@@ -41,15 +41,15 @@ import { chatLang } from '@/lib/lang/chatLang';
 import useWebSocketHook from './useWebsocket';
 
 export type CreateFileIdAndRoomIdProps = {
-  type?: string;
   transcriptionName?: string;
+  fileSize?: number;
+  type?: string;
   progressBar: string;
   processId: string;
   fileName: string;
   fileType: string;
   videoSource: string;
   uploadedFileType: string;
-  fileSize?: number;
   chat_room_id?: string;
   to_be_summarized?: boolean;
 };
