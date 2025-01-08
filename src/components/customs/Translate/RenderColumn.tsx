@@ -61,6 +61,8 @@ const RenderColumn: React.FC<{
     ]);
   const { user } = useAuthStore();
 
+  const [selectedLanguage, setSelectedLanguage] = useState<LanguageProps>();
+
   // Conditionally use Joyride hooks if hasJoyride is true
   const joyride = hasJoyride
     ? useJoyride()
@@ -287,6 +289,9 @@ const RenderColumn: React.FC<{
               key={language.value}
               className={cn(
                 'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main',
+                selectedLanguage?.value === language.value &&
+                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
+
                 videoDetails?.transcribe_language === language.label &&
                   !makewithairoute &&
                   'opacity-50 pointer-events-none bg-[#E7F6FF] focus:[#D3EEFD]', // disable
@@ -298,7 +303,9 @@ const RenderColumn: React.FC<{
                   makewithairoute &&
                   'bg-[#E7F6FF] focus:bg-[#D3EEFD] text-black focus:text-black',
               )}
-              onClick={() => {
+              onSelect={(e) => {
+                e.preventDefault();
+
                 if (hasJoyride && isTourOpen && !user?.salina_walkthrough) {
                   setLanguageDropdownOpen(false);
                   setIsTourOpen(false);
@@ -324,9 +331,10 @@ const RenderColumn: React.FC<{
                     return;
                   }
 
+                  setSelectedLanguage(language);
                   handleLanguageSelect(language);
                 }
-              }} // selectedPlatform
+              }}
             >
               {language.index === 0 && (
                 <span

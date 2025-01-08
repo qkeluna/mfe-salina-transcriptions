@@ -35,12 +35,14 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { videoPlayerStore } from '@/zustand/stores';
+import { Switch } from '@/components/ui/switch';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import VideoLanguage from './VideoLanguage';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
+import WordMatchButton from '../Translate/WordMatchButton';
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -481,11 +483,7 @@ const VideoTranslatedTo = () => {
             id="language-dropdown"
             className="translate-x-4 language-dropdown"
           >
-            <VideoLanguageDropdown
-              isVideo
-              languageOptions={allLanguage}
-              setParsedCloseCaption={setParsedCloseCaption}
-            />
+            <VideoLanguageDropdown isVideo languageOptions={allLanguage} />
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -585,33 +583,37 @@ const VideoTranslatedTo = () => {
         {!hideTranslatedData &&
           showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
-            <Button
-              className={cn(
-                'hover:bg-hover-main',
-                !isInSentenceRoute && 'ml-auto',
-                isInChapterRoute && 'hidden',
-              )}
-              id="close-menu-button-videotranslated"
-              icon={
-                <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
-              }
-              variant="ghost"
-              onClick={() => {
-                resetReactVirtualized();
-                setHideTranslatedData(true);
-                if (selectedCCToShow === 'translated') {
-                  setSelectedCCToShow('transcript');
+            <div className="ml-auto flex items-center gap-2 w-fit">
+              <WordMatchButton />
+              <Button
+                className={cn(
+                  'hover:bg-hover-main',
+                  !isInSentenceRoute && 'ml-auto',
+                  isInChapterRoute && 'hidden',
+                )}
+                id="close-menu-button-videotranslated"
+                icon={
+                  <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
                 }
-                setSearchParams(
-                  (prevParams) => {
-                    prevParams.delete('translationLanguage');
-                    prevParams.delete('translationService');
-                    return prevParams;
-                  },
-                  { replace: true },
-                );
-              }}
-            />
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  resetReactVirtualized();
+                  setHideTranslatedData(true);
+                  if (selectedCCToShow === 'translated') {
+                    setSelectedCCToShow('transcript');
+                  }
+                  setSearchParams(
+                    (prevParams) => {
+                      prevParams.delete('translationLanguage');
+                      prevParams.delete('translationService');
+                      return prevParams;
+                    },
+                    { replace: true },
+                  );
+                }}
+              />
+            </div>
           )}
       </div>
 

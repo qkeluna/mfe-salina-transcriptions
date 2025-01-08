@@ -198,8 +198,6 @@ const VideoTranscriptionContainer = ({
           });
       });
 
-      console.log({ parsedCloseCaption });
-
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {
           return {
