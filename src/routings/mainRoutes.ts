@@ -4,6 +4,8 @@ export const MAIN_ROUTES = {
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
 
+  // Main Page Routes
+  CHAT: '/chats/chat',
   CHAT_COLLECTION: '/chats',
   FILES: '/files',
   AGENTS: '/my-agents',

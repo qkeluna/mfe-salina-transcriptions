@@ -12,6 +12,7 @@ import ErrorPage from './components/customs/errors/ErrorPage.tsx';
 Bugsnag.start({
   apiKey: 'b6955dcb263847e9bbda97d42f2408eb', // TODO: change to actual key
   plugins: [new BugsnagPluginReact(React)],
+  enabledReleaseStages: ['staging', 'production'],
 });
 
 const BugsnagErrorBoundary = Bugsnag.getPlugin('react')!.createErrorBoundary();

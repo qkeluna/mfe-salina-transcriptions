@@ -51,7 +51,7 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
-  base: '/transcriptions',
+  // base: '/transcriptions',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     // tsconfigPaths(),
@@ -63,7 +63,8 @@ const viteConfig = defineViteConfig({
       name: 'transcriptions',
       filename: 'remoteEntry.js',
       remotes: {
-        chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
+        // chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
+        chats: 'http://localhost:3001/chats/assets/remoteEntry.js',
         notes: 'https://mfe-staging.salina.app/notes/assets/remoteEntry.js',
       },
       exposes: {

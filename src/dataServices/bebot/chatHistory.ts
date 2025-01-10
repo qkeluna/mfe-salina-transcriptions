@@ -37,13 +37,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<IChatHistoryResponsePayload>} The chat history response.
    */
   const getChatHistoryDao = async (payload?: IChatHistoryRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IChatHistoryResponsePayload>({
       url: BEBOT.CHAT.HISTORY,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -74,16 +70,13 @@ export const chatHistoryService = () => {
           page: pageParam,
         };
         const response = await getChatHistoryDao(pagePayload);
-
         return response;
       },
       {
         enabled: enabled && !!payload,
         getNextPageParam: (lastPage: IChatHistoryResponsePayload) => {
-          const nextPage = (lastPage?.meta?.pagination?.current_page || 0) + 1;
-          return nextPage <= lastPage?.meta?.pagination?.total_pages
-            ? nextPage
-            : null;
+          const nextPage = (lastPage?.metadata?.current_page || 0) + 1;
+          return nextPage <= lastPage?.metadata?.total_pages ? nextPage : null;
         },
         retry,
         keepPreviousData: false,
@@ -99,13 +92,8 @@ export const chatHistoryService = () => {
    * @returns {Promise<IDeleteChatResponsePayload>} The response after deletion.
    */
   const deleteChat = async (payload: IDeleteChatRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await DELETE<IDeleteChatResponsePayload, any>({
-      url: BEBOT.CHAT.DELETE,
-      data: {
-        token: transformedPayload,
-      },
+      url: BEBOT.CHAT.DELETE(payload.chat_id),
     });
     return response.data;
   };

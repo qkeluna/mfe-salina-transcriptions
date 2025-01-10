@@ -665,10 +665,10 @@ const TranscriptChat = () => {
       const response = await createChatroomMutation({
         file_id: fileId!,
       });
-      setCurrentRoomId(response.chat_room_id);
+      setCurrentRoomId(response.data);
       setSearchParams(
         (prev) => {
-          prev.set('rid', response.chat_room_id!);
+          prev.set('rid', response.data!);
           return prev;
         },
         { replace: true },
