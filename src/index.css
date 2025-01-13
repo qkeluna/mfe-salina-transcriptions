@@ -173,3 +173,14 @@
 .active-word {
   background-color: #e05044;
 }
+
+.highlight {
+  background-color: #B4D7FF;
+  padding: 1px;
+  border-radius: 2px;
+}
+
+.highlight.active {
+  background-color: #3C9AFB;
+  color: black;
+}

@@ -509,7 +509,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         <div
           ref={transcriptRef}
           className={cn(
-            'w-[100%] mx-auto bg-red-500/0', // w-[75%]
+            'w-[100%] mx-auto bg-red-500/0 transcript-content', // w-[75%]
             translationTargetLanguage.label &&
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',

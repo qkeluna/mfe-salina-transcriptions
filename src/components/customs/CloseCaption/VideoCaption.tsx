@@ -34,6 +34,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
@@ -109,6 +110,14 @@ const VideoCaption = ({
     'closeCaptionDetails',
     'selectedHighlightOption',
   ]);
+
+  const { searchQuery, currentHighlightIndex, resetCounter, incrementCounter } =
+    useHighlightSearchStore([
+      'searchQuery',
+      'currentHighlightIndex',
+      'resetCounter',
+      'incrementCounter',
+    ]);
 
   const {
     transcodedData,
@@ -348,8 +357,45 @@ const VideoCaption = ({
     });
   };
 
-  const getGroupTranscription = useMemo(() => {
+  const renderHighlightedText = (text: string) => {
+    console.log('searchQuery', searchQuery);
+
+    if (!searchQuery.trim()) return text;
+
+    if (captionDetails.segment_idx === 0) {
+      resetCounter();
+    }
+
+    const regex = new RegExp(`(${searchQuery})`, 'gi');
+    const parts = text.split(regex);
+
+    return parts.map((part, index) => {
+      if (regex.test(part)) {
+        const globalIndex = incrementCounter();
+
+        return (
+          <span
+            key={`highlight-${index}-${globalIndex}`}
+            className={cn(
+              'highlight',
+              currentHighlightIndex === globalIndex - 1 && 'active',
+            )}
+            data-highlight-index={globalIndex - 1}
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
+  const getGroupTranscription = useMemo(() => {    
     if (wordsArray && wordsArray.length > 0) {
+      if (searchQuery) {
+        return <div>{renderHighlightedText(timestamp_text)}</div>;
+      }
+
       return wordsArray.map((textData) => {
         return (
           <span
@@ -434,12 +480,12 @@ const VideoCaption = ({
           makewithairoute && 'px-0',
         )}
       >
-          <SpeakerCaption 
-  timestamp_start={timestamp_start}
-  timestamp_end={timestamp_end}
-  processId={processId || undefined}
-  onSpeakerChange={handleSpeakerChange}
-/>
+        <SpeakerCaption
+          timestamp_start={timestamp_start}
+          timestamp_end={timestamp_end}
+          processId={processId || undefined}
+          onSpeakerChange={handleSpeakerChange}
+        />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
           <p className="font-[600] text-[14px] text-text-paragraph">

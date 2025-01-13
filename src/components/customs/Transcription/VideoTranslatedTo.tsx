@@ -41,6 +41,7 @@ import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import VideoLanguage from './VideoLanguage';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
+import ExpandableSearchBar from './ExpandableSearchBar';
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -543,8 +544,14 @@ const VideoTranslatedTo = () => {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {status === 'complete' && (
+          <div className="flex justify-end w-full">
+            <ExpandableSearchBar contentContainerName="transcript-content" />
+          </div>
+        )}
+
         {status === 'complete' && !translationTargetLanguage.label && (
-          <div className="flex justify-end w-full pr-4">
+          <div className="flex justify-end w-fit pr-4">
             <Button
               variant="secondary"
               onClick={() => {

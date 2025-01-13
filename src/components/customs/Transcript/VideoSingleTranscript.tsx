@@ -31,6 +31,7 @@ import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -73,6 +74,13 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
+  const { searchQuery, currentHighlightIndex, resetCounter, incrementCounter } =
+    useHighlightSearchStore([
+      'searchQuery',
+      'currentHighlightIndex',
+      'resetCounter',
+      'incrementCounter',
+    ]);
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
       'setIsVideoPlaying',
@@ -329,6 +337,39 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     }
   };
 
+  const renderHighlightedText = (text: string) => {
+    console.log('text', text);
+    if (!searchQuery.trim()) return text;
+
+    if (data.segment_idx === 0) {
+      resetCounter();
+    }
+
+    const regex = new RegExp(`(${searchQuery})`, 'gi');
+    const parts = text.split(regex);
+
+    return parts.map((part, index) => {
+      if (regex.test(part)) {
+        const globalIndex = incrementCounter();
+        console.log('globalIndex', globalIndex);
+
+        return (
+          <span
+            key={`highlight-${index}-${globalIndex}`}
+            className={cn(
+              'highlight',
+              currentHighlightIndex === globalIndex - 1 && 'active',
+            )}
+            data-highlight-index={globalIndex - 1}
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   const renderTranscript = () => {
     if (isEditing) {
       return (
@@ -365,6 +406,10 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
           isSaving={isSaving}
         />
       );
+    }
+
+    if (searchQuery) {
+      return <div>{renderHighlightedText(timestamp_text)}</div>;
     }
 
     return (

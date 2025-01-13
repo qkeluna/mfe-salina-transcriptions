@@ -497,7 +497,10 @@ const VideoCloseCaption = () => {
         )}
       >
         <div className="flex gap">
-          <div ref={transcriptRef} className="flex-grow grid">
+          <div
+            ref={transcriptRef}
+            className="flex-grow grid transcript-content"
+          >
             {ClosedCaptionMemo}
           </div>
         </div>
