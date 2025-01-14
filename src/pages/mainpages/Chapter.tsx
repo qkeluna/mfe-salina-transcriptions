@@ -206,7 +206,8 @@ const Chapter = () => {
           duration: 4000,
         });
 
-        resetState();
+        // resetState();
+        setIsGenerating(true);
         return;
       }
 
@@ -246,7 +247,7 @@ const Chapter = () => {
       return;
     }
 
-    if (!isChapterAvailable) {
+    if (!isChapterAvailable && !isGenerating) {
       handleQuery();
     } else if (chaptersData && chaptersData.data?.chapterization_status) {
       const processedChapters = chaptersData.data.chapterization.map(

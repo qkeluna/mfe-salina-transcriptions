@@ -1,8 +1,5 @@
-import { useToast } from '@/components/ui/use-toast';
 import { useAxios } from '@/hooks/useAxios';
 import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
 import { IChapterGetResponse } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
@@ -17,8 +14,6 @@ export type ChaptersPayloadType = {
  * Provides chapter-related services including fetching and splitting chapters.
  */
 export const useChapterServices = () => {
-  const { toast } = useToast();
-
   /**
    * Parse a timestamp string into an array of start and end timestamps.
    *
@@ -71,21 +66,10 @@ export const useChapterServices = () => {
    * @returns {Promise<IChapterGetResponse>} The response data containing chapters.
    */
   const getChapters = async (payload: ChaptersPayloadType) => {
-    // const parseToken = transformPayload(payload);
-
     const response = await GET<IChapterGetResponse>({
       url: SALINA.TRANSCRIBE.GET.VIDEO_CHAPTERS,
       params: payload,
     });
-
-    if (!response.data) {
-      toast({
-        variant: 'destructive',
-        title: toastLang.error,
-        description: errorLang.tryAgain,
-        duration: 4000,
-      });
-    }
 
     return response.data;
   };
