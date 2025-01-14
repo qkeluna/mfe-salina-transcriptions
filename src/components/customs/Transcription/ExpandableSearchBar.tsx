@@ -67,7 +67,11 @@ const ExpandableSearchBar = ({
     }, 0);
   };
 
-  console.log('searchQuery', searchQuery);
+  const handleBlur = () => {
+    if (!searchQuery.trim()) {
+      setIsExpanded(false);
+    }
+  };
 
   return (
     <div className="relative">
@@ -88,10 +92,11 @@ const ExpandableSearchBar = ({
           isExpanded && 'w-[200px] px-3',
         )}
         onChange={handleInputChange}
+        onBlur={handleBlur}
         value={searchQuery}
       />
 
-      {searchQuery && (
+      {searchQuery && isExpanded && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
           <span className="text-xs font-medium text-text-main">
             {currentHighlightIndex + 1}/{totalHighlights}

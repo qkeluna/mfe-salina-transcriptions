@@ -358,8 +358,6 @@ const VideoCaption = ({
   };
 
   const renderHighlightedText = (text: string) => {
-    console.log('searchQuery', searchQuery);
-
     if (!searchQuery.trim()) return text;
 
     if (captionDetails.segment_idx === 0) {
@@ -390,7 +388,7 @@ const VideoCaption = ({
     });
   };
 
-  const getGroupTranscription = useMemo(() => {    
+  const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       if (searchQuery) {
         return <div>{renderHighlightedText(timestamp_text)}</div>;
@@ -442,6 +440,39 @@ const VideoCaption = ({
     activeWordKey,
     selectedHighlightOption,
   ]);
+
+  const renderCaption = () => {
+    if (isEditing) {
+      return (
+        <ContentEditable
+          id="editable-closeCaption"
+          className="outline-none min-h-[2rem]"
+          html={editInfo.text}
+          onChange={handleOnInputChange}
+          onKeyDown={handleEditMode}
+        />
+      );
+    }
+
+    if (
+      active &&
+      (!selectedHighlightOption || selectedHighlightOption !== 'off')
+    ) {
+      return (
+        <VideoHighlightedCaption
+          timestamp_start_init={timestamp_start}
+          timestamp_end_init={timestamp_end}
+          wordsArray={wordsArray}
+        />
+      );
+    }
+
+    if (searchQuery) {
+      return <div>{renderHighlightedText(timestamp_text)}</div>;
+    }
+
+    return getGroupTranscription;
+  };
 
   useEffect(() => {
     if (isEditing) {
@@ -518,7 +549,9 @@ const VideoCaption = ({
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
           >
-            {!isEditing ? (
+            {renderCaption()}
+
+            {/* {!isEditing ? (
               active &&
               (!selectedHighlightOption ||
                 selectedHighlightOption !== 'off') ? (
@@ -538,7 +571,7 @@ const VideoCaption = ({
                 onChange={handleOnInputChange}
                 onKeyDown={handleEditMode}
               />
-            )}
+            )} */}
           </p>
         </div>
 

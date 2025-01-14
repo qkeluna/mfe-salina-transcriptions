@@ -338,7 +338,6 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   };
 
   const renderHighlightedText = (text: string) => {
-    console.log('text', text);
     if (!searchQuery.trim()) return text;
 
     if (data.segment_idx === 0) {
@@ -351,7 +350,6 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     return parts.map((part, index) => {
       if (regex.test(part)) {
         const globalIndex = incrementCounter();
-        console.log('globalIndex', globalIndex);
 
         return (
           <span
