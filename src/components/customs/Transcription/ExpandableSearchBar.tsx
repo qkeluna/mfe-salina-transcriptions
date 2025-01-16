@@ -1,82 +1,81 @@
-/* eslint-disable consistent-return */
-/* eslint-disable jsx-a11y/no-noninteractive-tabindex */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable no-param-reassign */
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui';
 import Icon from '@/assets/icons/Icon';
 import React, { useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { ISegments } from '@/zustand/stores/videoStore';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+
+interface ExpandableSearchBarProps {
+  transcript?: ISegments[];
+  type: 'original' | 'translated';
+  className?: string;
+  placeholder?: string;
+}
 
 const ExpandableSearchBar = ({
-  contentContainerName,
-}: {
-  contentContainerName: string;
-}) => {
+  transcript,
+  type,
+  className,
+  placeholder = 'Find in transcript',
+}: ExpandableSearchBarProps) => {
   const {
-    searchQuery,
+    [type]: {
+      query: searchQuery,
+      currentIndex: currentHighlightIndex,
+      totalHighlights,
+    },
     setSearchQuery,
-    currentHighlightIndex,
     setCurrentHighlightIndex,
-    totalHighlights,
-    setTotalHighlights,
   } = useHighlightSearchStore([
-    'searchQuery',
+    'original',
+    'translated',
     'setSearchQuery',
-    'currentHighlightIndex',
     'setCurrentHighlightIndex',
-    'totalHighlights',
-    'setTotalHighlights',
   ]);
 
+  const { scanTextForHighlights, scrollToHighlight } = useHighlightSearch(type);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const moveHighlight = (direction: 'prev' | 'next') => {
     if (!totalHighlights) return;
 
     let newIndex = currentHighlightIndex;
+
     if (direction === 'next') {
       newIndex = (currentHighlightIndex + 1) % totalHighlights;
-    } else if (direction === 'prev') {
+    } else {
       newIndex =
-        (currentHighlightIndex - 1 + totalHighlights) % totalHighlights;
+        currentHighlightIndex <= 0
+          ? totalHighlights - 1
+          : currentHighlightIndex - 1;
     }
 
-    setCurrentHighlightIndex(newIndex);
-
-    const activeHighlight = document.querySelector(
-      `.highlight[data-highlight-index="${newIndex}"]`,
-    );
-    if (activeHighlight) {
-      activeHighlight.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    setCurrentHighlightIndex(type, newIndex);
+    scrollToHighlight(newIndex);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const newQuery = e.target.value;
-    setSearchQuery(newQuery);
+    setSearchQuery(type, newQuery);
+    setCurrentHighlightIndex(type, -1);
 
-    setCurrentHighlightIndex(-1);
-
-    setTimeout(() => {
-      const highlights = document.querySelectorAll(
-        `.${contentContainerName} .highlight`,
-      );
-      setTotalHighlights(highlights.length);
-    }, 0);
+    if (transcript) {
+      scanTextForHighlights(transcript, newQuery, 'segment_idx');
+    }
   };
 
   const handleBlur = () => {
-    if (!searchQuery.trim()) {
+    if (!searchQuery?.trim()) {
       setIsExpanded(false);
     }
   };
 
   return (
-    <div className="relative">
+    <div className={cn('relative flex items-center gap-2', className)}>
       <Input
-        id="expandable-search-input"
+        id={`expandable-search-input-${type}`}
         icon={
           <SearchIcon
             size={20}
@@ -86,28 +85,29 @@ const ExpandableSearchBar = ({
         }
         iconPosition={!isExpanded ? 'left-1/2 -translate-x-1/2' : ''}
         searchTextOffset="pl-[2.5rem]"
-        placeholder="Find in transcript"
+        placeholder={placeholder}
         className={cn(
           'w-[32px] transition-all duration-300 px-0 ease-in-out bg-background-main text-text-paragraph hover:border-stroke-main focus-within:border-stroke-main',
           isExpanded && 'w-[200px] px-3',
         )}
         onChange={handleInputChange}
         onBlur={handleBlur}
-        value={searchQuery}
+        onFocus={() => setIsExpanded(true)}
+        value={searchQuery || ''}
       />
 
-      {searchQuery && isExpanded && (
+      {searchQuery && isExpanded && totalHighlights > 0 && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
           <span className="text-xs font-medium text-text-main">
             {currentHighlightIndex + 1}/{totalHighlights}
           </span>
           <div className="flex">
             <Icon.ArrowDownHalfTriangle
-              className="cursor-pointer rotate-180 text-icon-main"
+              className="cursor-pointer rotate-180 text-icon-main select-none"
               onClick={() => moveHighlight('prev')}
             />
             <Icon.ArrowDownHalfTriangle
-              className="cursor-pointer text-icon-main"
+              className="cursor-pointer text-icon-main select-none"
               onClick={() => moveHighlight('next')}
             />
           </div>

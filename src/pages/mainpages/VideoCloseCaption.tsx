@@ -294,6 +294,7 @@ const ClosedCaptionList = ({
                           ),
                         }),
                       }}
+                      translatedData={showTranslatedCloseCaption}
                     />
                   )}
                 </div>

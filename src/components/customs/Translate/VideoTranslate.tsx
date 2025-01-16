@@ -30,14 +30,20 @@ import ContentEditable from 'react-contenteditable';
 import { useSearchParams } from 'react-router-dom';
 // import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 
 interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
   active?: boolean;
+  translatedData?: any[];
 }
 
-const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
+const VideoSingleTranslate = ({
+  data,
+  active,
+  translatedData,
+}: SingleTranscriptProps) => {
   // const { toast } = useToast();
 
   // console.log({ parsedCloseCaption, data });
@@ -72,6 +78,14 @@ const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
     'parsedCloseCaption',
     'setParsedCloseCaption',
   ]);
+
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    isActiveSearch,
+    searchQuery,
+  } = useHighlightSearch('translated');
+
   const translationLanguage = searchParams.get('translationLanguage');
 
   // const { isUpdatingTimestamp } = useTranslate();
@@ -287,6 +301,32 @@ const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
   //   }));
   // }, [timestamp_text]);
 
+  const renderContent = () => {
+    if (isEditing) {
+      return (
+        <ContentEditable
+          id="editable-closeCaption-translated"
+          className="captionedit outline-none"
+          html={editInfo.text}
+          onChange={handleOnInputChange}
+        />
+      );
+    }
+
+    if (searchQuery && isActiveSearch) {
+      return renderHighlightedText(
+        editInfo.text || timestamp_text,
+        data.segment_idx!,
+      );
+    }
+
+    return (
+      editInfo.text || (
+        <span className="text-xs opacity-40">[add caption here]</span>
+      )
+    );
+  };
+
   useEffect(() => {
     if (isEditing) {
       const editableElement = document.querySelector(
@@ -304,6 +344,12 @@ const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
       }
     }
   }, [isEditing]);
+
+  useEffect(() => {
+    if (translatedData?.length) {
+      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
+    }
+  }, [translatedData, searchQuery]);
 
   // const active: any = useMemo(() => {
   //   const item = closeCaptionDetails?.find(
@@ -350,7 +396,8 @@ const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
                 onBlur={handleSubmit}
                 onKeyDown={handleKeyEvent}
               >
-                {!isEditing &&
+                {renderContent()}
+                {/* {!isEditing &&
                   (editInfo.text || (
                     <span className="text-xs opacity-40">
                       [add caption here]
@@ -364,7 +411,7 @@ const VideoSingleTranslate = ({ data, active }: SingleTranscriptProps) => {
                     html={editInfo.text}
                     onChange={handleOnInputChange}
                   />
-                )}
+                )} */}
                 {/* {decodedString} */}
               </p>
               {/* {(isUpdatingTimestamp ||

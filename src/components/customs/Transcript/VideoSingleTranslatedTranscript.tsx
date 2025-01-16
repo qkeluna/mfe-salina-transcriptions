@@ -1,9 +1,12 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
+// import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 interface SingleTranscriptTranslatedProps {
@@ -14,6 +17,7 @@ interface SingleTranscriptTranslatedProps {
     timestamp_text: string;
     transcription_segment: number;
   };
+  translatedData: any[];
 }
 
 /**
@@ -22,17 +26,31 @@ interface SingleTranscriptTranslatedProps {
  */
 const VideoSingleTranslatedTranscript = ({
   data,
+  translatedData,
 }: SingleTranscriptTranslatedProps) => {
   const { timestamp_text, timestamp_start } = data;
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    isActiveSearch,
+    searchQuery,
+  } = useHighlightSearch('translated');
+
   const { handleMoveTime } = useMoveTime();
 
   const encodedString = timestamp_text.trim();
 
   const decodedString = textAreaValue(encodedString);
+
+  useEffect(() => {
+    if (translatedData?.length) {
+      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
+    }
+  }, [translatedData, searchQuery]);
 
   return (
     <div
@@ -48,7 +66,10 @@ const VideoSingleTranslatedTranscript = ({
           handleMoveTime({ time: timestampToSeconds(timestamp_start) });
         }}
       >
-        {decodedString}
+        {searchQuery && isActiveSearch
+          ? renderHighlightedText(decodedString, data.segment_idx)
+          : decodedString}
+        {/* {decodedString} */}
       </p>
     </div>
   );

@@ -88,7 +88,7 @@ const VideoTranslatedTo = () => {
   const {
     translationTargetLanguage,
     isTranslatingTranscript,
-    showTranslatedCloseCaption,
+    // showTranslatedCloseCaption,
     // setShowTranslatedData
     translatedProgress,
     hideTranslatedData,
@@ -121,13 +121,19 @@ const VideoTranslatedTo = () => {
     'setSpeakerModalOpen',
   ]);
 
-  const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
-    transcribeStore([
-      'videoDetails',
-      'processStatus',
-      'setSelectedCCToShow',
-      'selectedCCToShow',
-    ]);
+  const {
+    videoDetails,
+    processStatus,
+    setSelectedCCToShow,
+    selectedCCToShow,
+    transcriptDetails,
+  } = transcribeStore([
+    'videoDetails',
+    'processStatus',
+    'setSelectedCCToShow',
+    'selectedCCToShow',
+    'transcriptDetails',
+  ]);
   const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
@@ -429,12 +435,15 @@ const VideoTranslatedTo = () => {
     >
       <div
         className={cn(
-          'relative py-4 px-2 bg-input-and-foreground-main',
+          'relative py-4 px-2 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
           isInChapterRoute && 'hidden',
         )}
       >
         <VideoLanguage />
+        {status === 'complete' && !hideTranslatedData && (
+          <ExpandableSearchBar transcript={transcriptDetails} type="original" />
+        )}
       </div>
 
       <div
@@ -490,6 +499,17 @@ const VideoTranslatedTo = () => {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {status === 'complete' &&
+          !hideTranslatedData &&
+          !isTranslatingTranscript && (
+            <div className="flex justify-end">
+              <ExpandableSearchBar
+                transcript={transcriptDetails}
+                type="translated"
+              />
+            </div>
+          )}
+
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
             asChild
@@ -544,13 +564,16 @@ const VideoTranslatedTo = () => {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {status === 'complete' && (
+        {status === 'complete' && hideTranslatedData && (
           <div className="flex justify-end w-full">
-            <ExpandableSearchBar contentContainerName="transcript-content" />
+            <ExpandableSearchBar
+              transcript={transcriptDetails}
+              type="original"
+            />
           </div>
         )}
 
-        {status === 'complete' && !translationTargetLanguage.label && (
+        {status === 'complete' && hideTranslatedData && (
           <div className="flex justify-end w-fit pr-4">
             <Button
               variant="secondary"
@@ -558,7 +581,7 @@ const VideoTranslatedTo = () => {
                 setSpeakerModalOpen(true);
                 setInsideModal(true);
               }}
-              className="font-semibold r-0"
+              className="font-semibold r-0 select-none"
             >
               Detect Speaker
             </Button>
@@ -590,7 +613,7 @@ const VideoTranslatedTo = () => {
         )}
 
         {!hideTranslatedData &&
-          showTranslatedCloseCaption.length !== 0 &&
+          // showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
             <Button
               className={cn(

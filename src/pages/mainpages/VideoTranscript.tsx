@@ -250,7 +250,10 @@ const TranscriptList = ({
             {translatedItem &&
               translationTargetLanguage.label &&
               !hideTranslatedData && (
-                <VideoSingleTranslatedTranscript data={translatedItem} />
+                <VideoSingleTranslatedTranscript
+                  data={translatedItem}
+                  translatedData={showTranslatedData}
+                />
               )}
           </div>
         )}

@@ -34,7 +34,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
@@ -111,13 +111,12 @@ const VideoCaption = ({
     'selectedHighlightOption',
   ]);
 
-  const { searchQuery, currentHighlightIndex, resetCounter, incrementCounter } =
-    useHighlightSearchStore([
-      'searchQuery',
-      'currentHighlightIndex',
-      'resetCounter',
-      'incrementCounter',
-    ]);
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    isActiveSearch,
+    searchQuery,
+  } = useHighlightSearch('original');
 
   const {
     transcodedData,
@@ -357,41 +356,14 @@ const VideoCaption = ({
     });
   };
 
-  const renderHighlightedText = (text: string) => {
-    if (!searchQuery.trim()) return text;
-
-    if (captionDetails.segment_idx === 0) {
-      resetCounter();
-    }
-
-    const regex = new RegExp(`(${searchQuery})`, 'gi');
-    const parts = text.split(regex);
-
-    return parts.map((part, index) => {
-      if (regex.test(part)) {
-        const globalIndex = incrementCounter();
-
-        return (
-          <span
-            key={`highlight-${index}-${globalIndex}`}
-            className={cn(
-              'highlight',
-              currentHighlightIndex === globalIndex - 1 && 'active',
-            )}
-            data-highlight-index={globalIndex - 1}
-          >
-            {part}
-          </span>
-        );
-      }
-      return part;
-    });
-  };
-
   const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
-      if (searchQuery) {
-        return <div>{renderHighlightedText(timestamp_text)}</div>;
+      if (searchQuery && isActiveSearch) {
+        return (
+          <div>
+            {renderHighlightedText(timestamp_text, segment_idx!)}
+          </div>
+        );
       }
 
       return wordsArray.map((textData) => {
@@ -467,12 +439,25 @@ const VideoCaption = ({
       );
     }
 
-    if (searchQuery) {
-      return <div>{renderHighlightedText(timestamp_text)}</div>;
+    if (searchQuery && isActiveSearch) {
+      return (
+        <div>
+          {renderHighlightedText(
+            captionDetails.timestamp_text,
+            captionDetails.segment_idx!,
+          )}
+        </div>
+      );
     }
 
     return getGroupTranscription;
   };
+
+  useEffect(() => {
+    if (closeCaptionDetails?.length) {
+      scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
+    }
+  }, [closeCaptionDetails, searchQuery]);
 
   useEffect(() => {
     if (isEditing) {

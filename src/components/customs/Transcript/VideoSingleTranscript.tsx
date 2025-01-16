@@ -31,7 +31,7 @@ import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -74,13 +74,14 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
-  const { searchQuery, currentHighlightIndex, resetCounter, incrementCounter } =
-    useHighlightSearchStore([
-      'searchQuery',
-      'currentHighlightIndex',
-      'resetCounter',
-      'incrementCounter',
-    ]);
+
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    isActiveSearch,
+    searchQuery,
+  } = useHighlightSearch('original');
+
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
       'setIsVideoPlaying',
@@ -337,37 +338,6 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     }
   };
 
-  const renderHighlightedText = (text: string) => {
-    if (!searchQuery.trim()) return text;
-
-    if (data.segment_idx === 0) {
-      resetCounter();
-    }
-
-    const regex = new RegExp(`(${searchQuery})`, 'gi');
-    const parts = text.split(regex);
-
-    return parts.map((part, index) => {
-      if (regex.test(part)) {
-        const globalIndex = incrementCounter();
-
-        return (
-          <span
-            key={`highlight-${index}-${globalIndex}`}
-            className={cn(
-              'highlight',
-              currentHighlightIndex === globalIndex - 1 && 'active',
-            )}
-            data-highlight-index={globalIndex - 1}
-          >
-            {part}
-          </span>
-        );
-      }
-      return part;
-    });
-  };
-
   const renderTranscript = () => {
     if (isEditing) {
       return (
@@ -406,8 +376,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       );
     }
 
-    if (searchQuery) {
-      return <div>{renderHighlightedText(timestamp_text)}</div>;
+    if (searchQuery && isActiveSearch) {
+      return (
+        <div>
+          {renderHighlightedText(data.timestamp_text, data.segment_idx)}
+        </div>
+      );
     }
 
     return (
@@ -416,6 +390,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       </div>
     );
   };
+
+  useEffect(() => {
+    if (transcriptDetails?.length) {
+      scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
+    }
+  }, [transcriptDetails, searchQuery]);
 
   useEffect(() => {
     if (isEditing) {

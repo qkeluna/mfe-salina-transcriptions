@@ -66,7 +66,7 @@ import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -106,13 +106,14 @@ const SingleSentence = (props: Props) => {
     'isTranscriptionComplete',
     'numberpagescached',
   ]);
-  const { searchQuery, currentHighlightIndex, resetCounter, incrementCounter } =
-    useHighlightSearchStore([
-      'searchQuery',
-      'currentHighlightIndex',
-      'resetCounter',
-      'incrementCounter',
-    ]);
+
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    isActiveSearch,
+    searchQuery,
+  } = useHighlightSearch('original');
+
   const {
     setTranscription,
     transcription,
@@ -952,55 +953,27 @@ const SingleSentence = (props: Props) => {
     ));
   }, [isEditing, editInfo, isSubmiting, idiomDetection]);
 
-  const renderHighlightedText = useCallback(
-    (text: string) => {
-      if (!searchQuery.trim()) return text;
-
-      const regex = new RegExp(`(${searchQuery})`, 'gi');
-      const parts = text.split(regex);
-
-      if (sentence_idx === 0) {
-        resetCounter();
-      }
-
-      const renderedText = parts.map((part, index) => {
-        if (regex.test(part)) {
-          const globalIndex = incrementCounter();
-
-          return (
-            <span
-              key={`highlight-${index}-${globalIndex}`}
-              className={cn(
-                'highlight',
-                currentHighlightIndex === globalIndex - 1 && 'active',
-              )}
-              data-highlight-index={globalIndex - 1}
-            >
-              {part}
-            </span>
-          );
-        }
-        return part;
-      });
-
-      return <span>{renderedText}</span>;
-    },
-    [
-      searchQuery,
-      resetCounter,
-      incrementCounter,
-      currentHighlightIndex,
-      sentence_idx,
-    ],
-  );
-
   const renderSingleSentence = () => {
-    if (searchQuery) {
-      return renderHighlightedText(sentence);
+    if (searchQuery && isActiveSearch) {
+      return <span>{renderHighlightedText(sentence, sentence_idx)}</span>;
     }
 
     return renderSentence;
   };
+
+  useEffect(() => {
+    if (transcription?.length) {
+      const allSegments = transcription.flatMap((trans) =>
+        trans.segments.map((segment) => ({
+          timestamp_text: segment.timestamp_text,
+          segment_idx: segment.segment_idx,
+          timestamp_start: segment.timestamp_start,
+        })),
+      );
+
+      scanTextForHighlights(allSegments, searchQuery, 'segment_idx');
+    }
+  }, [transcription, searchQuery]);
 
   useEffect(() => {
     socket.on('Status', (data: string) => {
