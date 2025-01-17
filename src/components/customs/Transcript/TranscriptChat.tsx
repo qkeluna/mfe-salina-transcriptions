@@ -666,6 +666,7 @@ const TranscriptChat = () => {
         file_id: fileId!,
       });
       setCurrentRoomId(response.data);
+      setCurrentRoomId(response.data);
       setSearchParams(
         (prev) => {
           prev.set('rid', response.data!);

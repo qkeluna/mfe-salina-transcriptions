@@ -648,8 +648,7 @@ const VideoTranscription = () => {
       const {
         fileName,
         processId: transcribedId,
-        fileType,
-        progressBar,
+
         // videoSource,
         uploadedFileType,
         fileSize,
@@ -658,8 +657,8 @@ const VideoTranscription = () => {
 
       const payload: CreateChatRoomPayload = {
         transcription_id: transcribedId,
-        file_name: fileName,
-        extension: fileType,
+        // file_name: fileName,
+        // extension: fileType,
         file_size: fileSize,
         platform: 'unified',
         chat_room_id,
@@ -667,8 +666,8 @@ const VideoTranscription = () => {
         file: {
           type: uploadedFileType,
           transcription_name: fileName,
-          progress_bar: progressBar,
-          processId: transcribedId,
+          // progress_bar: progressBar,
+          // processId: transcribedId,
         },
       };
 
@@ -676,8 +675,8 @@ const VideoTranscription = () => {
         const response: any = await mutateCreateFileIdAndRoomId(payload);
 
         setSearchParams((prev) => {
-          prev.set('fileId', response.file_id);
-          prev.set('rid', response.chat_room_id!);
+          prev.set('fileId', response.data.file_id);
+          prev.set('rid', response.data.chat_room_id);
           return prev;
         });
 
