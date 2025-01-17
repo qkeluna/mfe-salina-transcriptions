@@ -10,62 +10,65 @@
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
 import { cn } from '@/lib/utils';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useLocation } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 interface PdfViewerProps {
   width?: string;
   showPdfViewer?: boolean;
-}
-
-interface Reference {
-  referenceClick: IReferenceClickPayload;
+  referenceClickProps?: IReferenceClickPayload;
 }
 
 interface PDFWindow extends Window {
   PDFViewerApplication: any;
 }
 
-const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
+const PdfViewer = ({
+  width,
+  showPdfViewer,
+  referenceClickProps,
+}: PdfViewerProps) => {
+  const [, setSearchParams] = useSearchParams();
+
   const pdfRef = useRef<HTMLIFrameElement>(null);
   const ViewerRef = useRef(null);
-  const {
-    // showPdfViewer,
-    setShowPdfViewer,
-    setShowMakeWithAiContent,
-    querySentence,
-    isReferenceClicked,
-  } = useMainStore([
-    'setShowPdfViewer',
-    'setShowMakeWithAiContent',
-    'querySentence',
-    'isReferenceClicked',
-  ]);
-  const { pathname } = useLocation();
 
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
 
-  const getReference = () => {
-    const reference = sessionStorage.getItem('salina-chatroom-reference');
-
-    if (reference) {
-      return JSON.parse(reference) as Reference;
-    }
-    return null;
-  };
+  const [activeReference, setActiveReference] =
+    useState<IReferenceClickPayload | null>(referenceClickProps || null);
 
   useEffect(() => {
-    const reference = getReference();
-    if (reference) {
-      setShowPdfViewer(true);
-    } else {
-      setShowPdfViewer(false);
-    }
+    // Function to get latest reference from sessionStorage
+    const getLatestReference = () => {
+      const storedReference = sessionStorage.getItem(
+        'salina-chatroom-reference',
+      );
+      if (storedReference) {
+        try {
+          const parsedReference = JSON.parse(storedReference);
+          setActiveReference(parsedReference.state.referenceClick);
+        } catch (error) {
+          console.error('Error parsing reference:', error);
+        }
+      }
+    };
+
+    const handleReferenceUpdate = () => {
+      getLatestReference();
+    };
+
+    window.addEventListener('referenceClick', handleReferenceUpdate);
+
+    getLatestReference();
+
+    return () => {
+      window.removeEventListener('referenceClick', handleReferenceUpdate);
+    };
   }, []);
 
   useEffect(() => {
@@ -78,12 +81,6 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
           ease: 'power2.inOut',
         });
       } else {
-        // gsap.to(ViewerRef.current, {
-        //   duration: 0.2,
-        //   x: window.innerWidth,
-        //   opacity: 0,
-        //   ease: 'power2.inOut',
-        // });
         gsap.to(ViewerRef.current, {
           duration: 0.2,
           x: 0,
@@ -103,7 +100,7 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
     if (PDFViewerApplication.initialized && PDFViewerApplication.eventBus) {
       PDFViewerApplication.eventBus.dispatch('find', {
         type: 'find',
-        query: querySentence,
+        query: activeReference?.query_sentence,
         caseSensitive: false,
         findPrevious: false,
         highlightAll: true,
@@ -116,10 +113,9 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
 
   // highlight text in the pdf viewer on reference click
   useEffect(() => {
-    if (!pdfRef.current || querySentence.length === 0 || !isReferenceClicked)
-      return;
+    if (!pdfRef.current || !activeReference?.query_sentence) return;
 
-    if (isReferenceClicked) {
+    if (showPdfViewer) {
       const iframe = pdfRef.current;
 
       const onIframeLoad = (): void => {
@@ -139,7 +135,7 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
         iframe.removeEventListener('load', onIframeLoad);
       };
     }
-  }, [querySentence, isReferenceClicked]);
+  }, [showPdfViewer, activeReference]);
 
   let result: string = '';
 
@@ -165,18 +161,24 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
     >
       <div className="flex items-center justify-between py-2 px-2">
         <div className="font-[600] text-lg truncate w-[90%] text-text-paragraph">
-          {getReference()?.referenceClick?.file_details?.file_name || ''}
+          {activeReference?.file_details?.file_name || ''}
         </div>
 
         <FiX
           className="cursor-pointer"
           size={24}
           onClick={() => {
-            setShowPdfViewer(false);
+            setSearchParams(
+              (prev) => {
+                prev.delete('showPdfViewer');
+                return prev;
+              },
+              { replace: true },
+            );
 
-            if (pathname.includes('makewithai')) {
-              setShowMakeWithAiContent(true);
-            }
+            // if (pathname.includes('makewithai')) {
+            //   setShowMakeWithAiContent(true);
+            // }
           }}
         />
       </div>
@@ -187,9 +189,9 @@ const PdfViewer = ({ width, showPdfViewer }: PdfViewerProps) => {
           !bg-background-main scrollbar rounded-md"
         title="PDF Viewer"
         ref={pdfRef}
-        src={`/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
-          getReference()?.referenceClick?.file_details?.file_url || '',
-        )}#page=${getReference()?.referenceClick?.page}`}
+        src={`/transcriptions/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+          activeReference?.file_details?.file_url || '',
+        )}#page=${activeReference?.page}`}
       />
     </motion.div>
   );

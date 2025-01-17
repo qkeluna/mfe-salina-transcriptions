@@ -243,10 +243,11 @@ const VideoTranscription = () => {
     'showTimeline',
   ]);
   const { user, salinaToken } = useAuthStore();
-  const { selectedModel, showMakeWithAiContent } = useMainStore([
-    'selectedModel',
-    'showMakeWithAiContent',
-  ]);
+  const { selectedModel } = useMainStore(['selectedModel']);
+  // const { selectedModel, showMakeWithAiContent } = useMainStore([
+  //   'selectedModel',
+  //   'showMakeWithAiContent',
+  // ]);
   const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
@@ -1046,6 +1047,8 @@ const VideoTranscription = () => {
     }
   };
 
+  const { referenceClick } = useChatroomStore();
+
   useEffect(() => {
     if (id) {
       initialThumbnailLoad();
@@ -1282,11 +1285,12 @@ const VideoTranscription = () => {
           )}
           {showPdfViewer === 'true' &&
             makewithairoute &&
-            !showMakeWithAiContent && (
+            chatroomIdFromParams && (
               <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
                 <PdfViewer
                   width="w-full"
                   showPdfViewer={showPdfViewer === 'true'}
+                  referenceClickProps={referenceClick}
                 />
               </ResizablePanel>
             )}
