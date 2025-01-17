@@ -112,7 +112,6 @@ const VideoTranslatedTo = () => {
     'hideTranslatedData',
     'setHideTranslatedData',
     'setTranslatedProgress',
-    'setTranslationTargetLanguage',
     'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
     'parsedCloseCaption',
@@ -140,41 +139,6 @@ const VideoTranslatedTo = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
-
-  // const handleTranslate = async ({
-  //   language,
-  //   selectedPlatform,
-  // }: {
-  //   language: SelectedLanguage;
-  //   selectedPlatform?: string;
-  //   showTranslated?: boolean;
-  // }) => {
-  //   const persistedTranslation = await getVideoTranslationsIDB(
-  //     processIdFromParams || '',
-  //     selectedPlatform || '',
-  //     language.value,
-  //   );
-
-  //   setShowTranslatedData([]);
-  //   setShowTranslatedCloseCaption([]);
-  //   setTranslationTargetLanguage(language);
-  //   if (persistedTranslation) {
-  //     if (setParsedCloseCaption) {
-  //       setParsedCloseCaption(persistedTranslation);
-  //     }
-  //     setHideTranslatedData(false);
-  //     setIsTranslatingTranscript(false);
-  //     setTranslatedProgress(0);
-  //   } else {
-  //     setTranslatedProgress(0);
-  //     setHideTranslatedData(false);
-  //     setIsTranslatingTranscript(true);
-  //   }
-
-  //   showTranslatedSentences({
-  //     target_translation_iso_code: language.value,
-  //   });
-  // };
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -400,6 +364,7 @@ const VideoTranslatedTo = () => {
     handleLanguageSelect({
       language: filteredLanguage,
       setParsedCloseCaption,
+      isWordCountMatchPayload: false,
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
@@ -413,6 +378,7 @@ const VideoTranslatedTo = () => {
         handleLanguageSelect({
           language,
           setParsedCloseCaption,
+          isWordCountMatchPayload: false,
         });
       }
     }

@@ -81,6 +81,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -233,6 +234,8 @@ const VideoTranscription = () => {
   const { createChatRoom } = bebotChatroomService();
   const { getTranscript } = syncTranscript();
   const wasPlayingBeforeSeekRef = useRef(false);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
 
@@ -618,15 +621,11 @@ const VideoTranscription = () => {
       const response = await createChatroomMutation({ is_ai_search: true });
       const chatRoomIdResponse = response.data;
 
-      console.log('chatRoomIdResponse', chatRoomIdResponse);
-
       if (!chatRoomIdResponse) {
         return;
       }
 
       setCurrentRoomId(chatRoomIdResponse);
-
-      console.log('response', response);
 
       setSearchParams((prev) => {
         prev.set('rid', chatRoomIdResponse!);
@@ -1176,6 +1175,8 @@ const VideoTranscription = () => {
       if (status === 'complete') return;
 
       const parseData = JSON.parse(data);
+
+      resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
         getUserVideoInfo({ _id: id! });

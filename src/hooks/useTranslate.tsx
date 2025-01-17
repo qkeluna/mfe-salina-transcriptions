@@ -71,6 +71,9 @@ const useTranslate = () => {
     translationTargetLanguage,
     setOnDemandTranslation,
     setHideTranslatedData,
+    isWordCountMatch,
+    toReprocessTranslatedData,
+    isReprocessTranslatedData,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -84,6 +87,9 @@ const useTranslate = () => {
     'setShowTranslatedCloseCaption',
     'translationTargetLanguage',
     'setOnDemandTranslation',
+    'isWordCountMatch',
+    'toReprocessTranslatedData',
+    'isReprocessTranslatedData',
   ]);
 
   const translatePayload = {
@@ -111,6 +117,10 @@ const useTranslate = () => {
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: selectedPlatform || 'gpt',
+      is_reprocess: isReprocessTranslatedData,
+      is_match_word_count: isWordCountMatch,
+      model: selectedPlatformZustandVal,
+      to_reprocess: toReprocessTranslatedData,
       logs_parameter: geoInfo
         ? {
             ip: geoInfo.ip,
@@ -408,16 +418,35 @@ const useTranslate = () => {
    * @param {SelectedLanguage} language - The target language for the translation file.
    * @param {Function} setParsedCloseCaption - Function to set parsed close captions.
    */
-  const createTranslateFile = async (
-    language: SelectedLanguage,
-    setParsedCloseCaption: any,
-  ) => {
+  const createTranslateFile = async ({
+    language,
+    setParsedCloseCaption,
+    isWordCountMatchPayload,
+  }: {
+    language: SelectedLanguage;
+    setParsedCloseCaption: any;
+    isWordCountMatchPayload: boolean;
+  }) => {
+    // "process_id": "string",
+    // "origin_translation_iso_code": "string",
+    // "target_translation_iso_code": "string",
+    // "translated_by": "string",
+    // "is_reprocess": false,
+    // "is_match_word_count": false,
+    // "model": "gpt-4o",
+    // "to_reprocess": []
+
     const payload = {
       process_id: processId!,
       origin_translation_iso_code:
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: 'gpt',
+      is_reprocess: isReprocessTranslatedData,
+      is_match_word_count: isWordCountMatchPayload,
+      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+      to_reprocess: toReprocessTranslatedData,
+
       // logs_parameter: geoInfo
       //   ? {
       //       ip: geoInfo.ip,
@@ -432,6 +461,7 @@ const useTranslate = () => {
       //     }
       //   : undefined,
     };
+
     try {
       const response = await userTranslateRequest(payload);
 
@@ -460,10 +490,15 @@ const useTranslate = () => {
    * @param {SelectedLanguage} language - The target language for the translation transcript.
    * @param {Function} setParsedCloseCaption - Function to set parsed close captions.
    */
-  const handleGetTranslationTranscript = async (
-    language: SelectedLanguage,
-    setParsedCloseCaption: any,
-  ) => {
+  const handleGetTranslationTranscript = async ({
+    language,
+    setParsedCloseCaption,
+    isWordCountMatchPayload,
+  }: {
+    language: SelectedLanguage;
+    setParsedCloseCaption: any;
+    isWordCountMatchPayload: boolean;
+  }) => {
     try {
       setIsTranslatingTranscript(true);
       const response = await getUserTranslate({
@@ -507,10 +542,17 @@ const useTranslate = () => {
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);
     } catch (error) {
-      const { detail } = extractServerErrorMessage(error);
+      const { detail, serverResponse } = extractServerErrorMessage(error);
 
-      if (detail === 'Not Found') {
-        createTranslateFile(language, setParsedCloseCaption);
+      if (
+        detail === 'Not Found' ||
+        serverResponse === 'Translation not found'
+      ) {
+        createTranslateFile({
+          language,
+          setParsedCloseCaption,
+          isWordCountMatchPayload,
+        });
       }
     }
   };
@@ -525,9 +567,11 @@ const useTranslate = () => {
   const handleLanguageSelect = async ({
     language,
     setParsedCloseCaption,
+    isWordCountMatchPayload,
   }: {
     language: SelectedLanguage;
     setParsedCloseCaption: any;
+    isWordCountMatchPayload: boolean;
   }) => {
     setTranslationTargetLanguage(language);
 
@@ -569,7 +613,11 @@ const useTranslate = () => {
           resetReactVirtualized();
         }
       } else {
-        handleGetTranslationTranscript(language, setParsedCloseCaption);
+        handleGetTranslationTranscript({
+          language,
+          setParsedCloseCaption,
+          isWordCountMatchPayload,
+        });
 
         setHideTranslatedData(false);
 
@@ -603,6 +651,7 @@ const useTranslate = () => {
     isUpdatingTimestamp,
     handleLanguageSelect,
     showTranslatedClosedCaption,
+    createTranslateFile,
   };
 };
 

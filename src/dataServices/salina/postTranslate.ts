@@ -11,6 +11,10 @@ type TranslatePayload = {
   origin_translation_iso_code: string;
   target_translation_iso_code: string;
   translated_by: string;
+  is_reprocess: boolean;
+  is_match_word_count: boolean;
+  model: string;
+  to_reprocess: any[];
 };
 
 const { POST } = useAxios();

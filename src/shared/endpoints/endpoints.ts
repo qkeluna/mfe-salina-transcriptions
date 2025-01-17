@@ -278,7 +278,7 @@ export const SALINA = {
       DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
       VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
       VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
-      VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribed/translation/show`,
+      VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/show`,
       GET_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcript/get_sentence`,
       TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,

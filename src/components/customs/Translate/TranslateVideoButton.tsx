@@ -11,9 +11,12 @@ const TranslateVideoButton = ({
   language: SelectedLanguage | null;
 }) => {
   const { handleLanguageSelect } = useTranslate();
-  const { setParsedCloseCaption } = useTranslatedStore([
-    'setParsedCloseCaption',
-  ]);
+  const { setParsedCloseCaption, setIsWordCountMatch, isWordCountMatch } =
+    useTranslatedStore([
+      'setParsedCloseCaption',
+      'setIsWordCountMatch',
+      'isWordCountMatch',
+    ]);
 
   const clickTranslate = () => {
     if (!language) return;
@@ -21,23 +24,29 @@ const TranslateVideoButton = ({
     handleLanguageSelect({
       language,
       setParsedCloseCaption,
+      isWordCountMatchPayload: isWordCountMatch,
     });
-
-    console.log(language);
   };
 
   return (
     <div className="flex justify-end items-center gap-[2rem]">
       <div className="flex items-center gap-2 m-0 p-0">
-        <Checkbox id="match-word-count-checkbox" />
+        <Checkbox
+          checked={isWordCountMatch}
+          onCheckedChange={setIsWordCountMatch}
+          id="match-word-count-checkbox"
+        />
         <label
           htmlFor="match-word-count-checkbox"
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 m-0 pt-[0.1rem]"
+          className="text-sm font-medium cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 m-0 pt-[0.1rem]"
         >
           Match Word Count
         </label>
       </div>
-      <DropdownMenuItem asChild className="rounded-[.3rem] cursor-pointer">
+      <DropdownMenuItem
+        asChild
+        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90"
+      >
         <Button disabled={!language} onClick={clickTranslate}>
           Translate
         </Button>

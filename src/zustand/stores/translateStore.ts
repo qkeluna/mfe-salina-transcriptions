@@ -86,6 +86,15 @@ interface TranslatedStoreType {
   // Speaker Modal Open
   speakerModalOpen: boolean;
   setSpeakerModalOpen: (value: boolean) => void;
+
+  isWordCountMatch: boolean;
+  setIsWordCountMatch: (value: boolean) => void;
+
+  toReprocessTranslatedData: any[];
+  setToReprocessTranslatedData: (value: any[]) => void;
+
+  isReprocessTranslatedData: boolean;
+  setIsReprocessTranslatedData: (value: boolean) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -195,6 +204,17 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set({
       translationTargetLanguage: LanguageInitialValue,
     }),
+
+  isWordCountMatch: false,
+  setIsWordCountMatch: (value: boolean) => set({ isWordCountMatch: value }),
+
+  toReprocessTranslatedData: [],
+  setToReprocessTranslatedData: (value: any[]) =>
+    set({ toReprocessTranslatedData: value }),
+
+  isReprocessTranslatedData: false,
+  setIsReprocessTranslatedData: (value: boolean) =>
+    set({ isReprocessTranslatedData: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);
