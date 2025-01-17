@@ -79,12 +79,8 @@ const VideoSingleTranslate = ({
     'setParsedCloseCaption',
   ]);
 
-  const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    isActiveSearch,
-    searchQuery,
-  } = useHighlightSearch('translated');
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch('translated');
 
   const translationLanguage = searchParams.get('translationLanguage');
 
@@ -313,7 +309,7 @@ const VideoSingleTranslate = ({
       );
     }
 
-    if (searchQuery && isActiveSearch) {
+    if (searchQuery) {
       return renderHighlightedText(
         editInfo.text || timestamp_text,
         data.segment_idx!,

@@ -162,7 +162,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   }, [transcriptDetails, showTranslatedCloseCaption, chapter, processStatus]);
 
   useEffect(() => {
-    if (transcriptDetails && searchQuery && isInChapter) {
+    if (transcriptDetails && searchQuery && isInChapter && hideTranslatedData) {
       const allWords = chapter.chapterize.flatMap((chapterItem) => {
         const wordsInChapter = chapterWords[chapterItem.id] || [];
 
@@ -183,6 +183,39 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     isInChapter,
     chapter.chapterize,
     chapterWords,
+    hideTranslatedData,
+  ]);
+
+  useEffect(() => {
+    if (
+      showTranslatedCloseCaption &&
+      searchQuery &&
+      isInChapter &&
+      !hideTranslatedData
+    ) {
+      const allSentences = chapter.chapterize.flatMap(
+        (chapterItem, globalIndex) => {
+          const sentencesInChapter = chapterSentences[chapterItem.id] || [];
+
+          return sentencesInChapter.map((sentence) => ({
+            timestamp_text: sentence,
+            segment_idx: globalIndex,
+            chapterId: chapterItem.id,
+          }));
+        },
+      );
+
+      if (allSentences.length > 0) {
+        scanTextForHighlights(allSentences, searchQuery, 'segment_idx');
+      }
+    }
+  }, [
+    showTranslatedCloseCaption,
+    searchQuery,
+    isInChapter,
+    chapter.chapterize,
+    chapterSentences,
+    hideTranslatedData,
   ]);
 
   useEffect(() => {

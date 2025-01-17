@@ -392,7 +392,7 @@ const Chapter = () => {
             </div>
           </div>
           <div
-            className="flex-1 overflow-y-auto scrollbar"
+            className="flex-1 overflow-y-auto scrollbar mt-4"
             data-transcript-container
           >
             <Transcript type={hideTranslatedData ? 'original' : 'translated'} />

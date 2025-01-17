@@ -81,6 +81,8 @@ type Props = ITranscribedSentence & {
     React.SetStateAction<IProgressiveTranscription[] | undefined>
   >;
   transcription?: IProgressiveTranscription[];
+  sortedSentences?: any[];
+  translatedSentencesDetails?: ITranscribedSentence[];
 };
 
 /**
@@ -108,13 +110,6 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    isActiveSearch,
-    searchQuery,
-  } = useHighlightSearch('original');
-
-  const {
     setTranscription,
     transcription,
     sentence,
@@ -126,9 +121,14 @@ const SingleSentence = (props: Props) => {
     segments,
     sentenceLanguage,
     isActive,
+    sortedSentences,
+    translatedSentencesDetails,
   } = props;
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
+
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch(isTranslated ? 'translated' : 'original');
 
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
@@ -954,7 +954,7 @@ const SingleSentence = (props: Props) => {
   }, [isEditing, editInfo, isSubmiting, idiomDetection]);
 
   const renderSingleSentence = () => {
-    if (searchQuery && isActiveSearch) {
+    if (searchQuery) {
       return <span>{renderHighlightedText(sentence, sentence_idx)}</span>;
     }
 
@@ -962,18 +962,16 @@ const SingleSentence = (props: Props) => {
   };
 
   useEffect(() => {
-    if (transcription?.length) {
-      const allSegments = transcription.flatMap((trans) =>
-        trans.segments.map((segment) => ({
-          timestamp_text: segment.timestamp_text,
-          segment_idx: segment.segment_idx,
-          timestamp_start: segment.timestamp_start,
-        })),
-      );
+    let transcript: any[] = [];
 
-      scanTextForHighlights(allSegments, searchQuery, 'segment_idx');
+    if (translatedSentencesDetails?.length) {
+      transcript = translatedSentencesDetails;
+    } else {
+      transcript = sortedSentences || [];
     }
-  }, [transcription, searchQuery]);
+
+    scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
+  }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
 
   useEffect(() => {
     socket.on('Status', (data: string) => {

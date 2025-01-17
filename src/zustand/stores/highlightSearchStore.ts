@@ -21,7 +21,6 @@ interface SearchState {
 interface HighlightSearchState {
   original: SearchState;
   translated: SearchState;
-  activeSearch: 'original' | 'translated' | null;
 
   setSearchQuery: (type: 'original' | 'translated', value: string) => void;
   setCurrentHighlightIndex: (
@@ -37,7 +36,6 @@ interface HighlightSearchState {
       | HighlightPosition[]
       | ((prev: HighlightPosition[]) => HighlightPosition[]),
   ) => void;
-  setActiveSearch: (type: 'original' | 'translated' | null) => void;
 }
 
 const initialSearchState: SearchState = {
@@ -57,7 +55,6 @@ export const highlightSearchStore = create<HighlightSearchState>(
     setSearchQuery: (type, value) =>
       set((state) => ({
         [type]: { ...state[type], query: value },
-        activeSearch: value ? type : null,
       })),
 
     setCurrentHighlightIndex: (type, index) =>
@@ -93,8 +90,6 @@ export const highlightSearchStore = create<HighlightSearchState>(
               : positions,
         },
       })),
-
-    setActiveSearch: (type) => set({ activeSearch: type }),
   }),
 );
 

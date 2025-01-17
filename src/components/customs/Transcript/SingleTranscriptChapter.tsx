@@ -76,7 +76,7 @@ const SingleTranscriptChapter = ({
     'currentTranscriptPage',
   ]);
 
-  const { searchQuery, currentHighlightIndex, highlightPositions } =
+  const { searchQuery, currentHighlightIndex, highlightPositions, getRegex } =
     useHighlightSearch('original');
   const { setCurrentHighlightIndex } = useHighlightSearchStore([
     'setCurrentHighlightIndex',
@@ -127,7 +127,7 @@ const SingleTranscriptChapter = ({
   const highlightText = (text: string, wordIndex: number) => {
     if (!searchQuery.trim()) return text;
 
-    const regex = new RegExp(`(${searchQuery})`, 'gi');
+    const regex = getRegex(searchQuery);
     const parts = text.split(regex);
 
     const highlightInfosForWord = highlightPositions.filter(

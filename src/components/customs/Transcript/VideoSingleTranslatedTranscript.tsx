@@ -33,12 +33,8 @@ const VideoSingleTranslatedTranscript = ({
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
-  const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    isActiveSearch,
-    searchQuery,
-  } = useHighlightSearch('translated');
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
 
@@ -66,7 +62,7 @@ const VideoSingleTranslatedTranscript = ({
           handleMoveTime({ time: timestampToSeconds(timestamp_start) });
         }}
       >
-        {searchQuery && isActiveSearch
+        {searchQuery
           ? renderHighlightedText(decodedString, data.segment_idx)
           : decodedString}
         {/* {decodedString} */}

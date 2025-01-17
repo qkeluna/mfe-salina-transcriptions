@@ -127,6 +127,7 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
                 {...item}
                 setTranscription={outletContext?.setTranscription}
                 transcription={outletContext?.transcription}
+                sortedSentences={sortedSentences}
               />
             </div>
 
@@ -137,6 +138,7 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
                     sentenceLanguage={language}
                     isTranslated
                     {...translatedItem}
+                    translatedSentencesDetails={translatedSentencesDetails}
                   />
                 ) : (
                   <div

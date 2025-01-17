@@ -35,8 +35,9 @@ const ExpandableSearchBar = ({
     'setCurrentHighlightIndex',
   ]);
 
-  const { scanTextForHighlights, scrollToHighlight } = useHighlightSearch(type);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const { scanTextForHighlights, scrollToHighlight, resetHighlight } =
+    useHighlightSearch(type);
+  const [isExpanded, setIsExpanded] = useState(!!searchQuery);
 
   const moveHighlight = (direction: 'prev' | 'next') => {
     if (!totalHighlights) return;
@@ -58,6 +59,12 @@ const ExpandableSearchBar = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const newQuery = e.target.value;
+
+    if (!newQuery.trim()) {
+      resetHighlight();
+      return;
+    }
+
     setSearchQuery(type, newQuery);
     setCurrentHighlightIndex(type, -1);
 

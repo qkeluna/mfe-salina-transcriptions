@@ -114,7 +114,6 @@ const VideoCaption = ({
   const {
     scanTextForHighlights,
     renderHighlightedText,
-    isActiveSearch,
     searchQuery,
   } = useHighlightSearch('original');
 
@@ -358,7 +357,7 @@ const VideoCaption = ({
 
   const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
-      if (searchQuery && isActiveSearch) {
+      if (searchQuery) {
         return (
           <div>
             {renderHighlightedText(timestamp_text, segment_idx!)}
@@ -439,7 +438,7 @@ const VideoCaption = ({
       );
     }
 
-    if (searchQuery && isActiveSearch) {
+    if (searchQuery) {
       return (
         <div>
           {renderHighlightedText(

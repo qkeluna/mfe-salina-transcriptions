@@ -16,49 +16,63 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       positions: highlightPositions,
       currentIndex: currentHighlightIndex,
     },
-    activeSearch,
     setHighlightPositions,
     setTotalHighlights,
     setSearchQuery,
-    setActiveSearch,
+    setCurrentHighlightIndex,
   } = useHighlightSearchStore([
     'original',
     'translated',
-    'activeSearch',
     'setHighlightPositions',
     'setTotalHighlights',
     'setSearchQuery',
-    'setActiveSearch',
+    'setCurrentHighlightIndex',
   ]);
 
   const { listRef } = useReactVirtualizedStore(['listRef']);
 
+  const resetHighlight = useCallback(() => {
+    setHighlightPositions(type, []);
+    setTotalHighlights(type, 0);
+    setSearchQuery(type, '');
+    setCurrentHighlightIndex(type, -1);
+  }, [
+    type,
+    setHighlightPositions,
+    setTotalHighlights,
+    setSearchQuery,
+    setCurrentHighlightIndex,
+  ]);
+
+  const getRegex = (query: string) => {
+    const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const isAlphaNumeric = /^[a-zA-Z0-9\s]+$/.test(escapedQuery);
+
+    return isAlphaNumeric
+      ? new RegExp(`(\\b${escapedQuery}\\b)`, 'giu')
+      : new RegExp(`(${escapedQuery})`, 'giu');
+  };
+
   const scanTextForHighlights = useCallback(
     (items: any[], query: string, indexKey: string = 'segment_idx') => {
-      // console.log('items', items);
-
       if (!query.trim()) {
-        setHighlightPositions(type, []);
-        setTotalHighlights(type, 0);
-        setSearchQuery(type, '');
-        setActiveSearch(null);
+        resetHighlight();
         return;
       }
 
       setSearchQuery(type, query);
-      setActiveSearch(type);
 
       const positions: HighlightPosition[] = [];
-      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(escapedQuery, 'giu');
+      const regex = getRegex(query);
 
       items.forEach((item) => {
-        const matches = [...(item.timestamp_text.matchAll(regex) || [])];
-        // console.log('matches', matches);
+        const matches = [
+          ...(indexKey === 'sentence_idx'
+            ? item.sentence.matchAll(regex)
+            : item.timestamp_text.matchAll(regex) || []),
+        ];
 
         matches.forEach((match) => {
-          // console.log('match.index', match.index);
-
           if (match.index !== undefined) {
             positions.push({
               segmentIndex: item[indexKey],
@@ -66,6 +80,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               globalIndex: positions.length,
               text: match[0],
               timestamp_start: item.timestamp_start,
+              ...(item.chapterId !== undefined && {
+                chapterId: item.chapterId,
+              }),
             });
           }
         });
@@ -79,7 +96,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setHighlightPositions,
       setTotalHighlights,
       setSearchQuery,
-      setActiveSearch,
+      resetHighlight,
     ],
   );
 
@@ -88,6 +105,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const highlightElement = document.querySelector(
         `[data-highlight-index="${index}"][data-highlight-type="${type}"]`,
       );
+
+      // const transcriptContainer = document.querySelector(
+      //   '[data-transcript-container]',
+      // );
+
+      // console.log('transcriptContainer', transcriptContainer);
 
       if (!highlightElement) {
         if (listRef?.current) {
@@ -126,16 +149,15 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   const renderHighlightedText = useCallback(
     (text: string, currentIndex: number) => {
-      if (!searchQuery.trim() || activeSearch !== type) return text;
+      if (!searchQuery.trim()) return text;
 
-      const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(`(${escapedQuery})`, 'giu');
+      const regex = getRegex(searchQuery);
 
       const currentHighlights = highlightPositions.filter(
         (highlight) => highlight.segmentIndex === currentIndex,
       );
-      console.log('highlightPositions', highlightPositions);
-      console.log('currentHighlights', currentHighlights);
+      // console.log('highlightPositions', highlightPositions);
+      // console.log('currentHighlights', currentHighlights);
 
       const parts = text.split(regex);
       let highlightIdx = 0;
@@ -143,7 +165,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       return parts.map((part, idx) => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
-          console.log('highlightInfo', highlightInfo);
+          // console.log('highlightInfo', highlightInfo);
 
           return (
             <span
@@ -164,23 +186,19 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         return part;
       });
     },
-    [
-      searchQuery,
-      activeSearch,
-      type,
-      highlightPositions,
-      currentHighlightIndex,
-    ],
+    [searchQuery, type, highlightPositions, currentHighlightIndex],
   );
 
   return {
     scanTextForHighlights,
     renderHighlightedText,
     scrollToHighlight,
-    isActiveSearch: activeSearch === type,
+    isActiveSearch: !!searchQuery,
     searchQuery,
     currentHighlightIndex,
     totalHighlights: highlightPositions.length,
     highlightPositions,
+    resetHighlight,
+    getRegex,
   };
 };

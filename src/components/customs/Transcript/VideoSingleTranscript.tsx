@@ -75,12 +75,8 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     'selectedLanguageValue',
   ]);
 
-  const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    isActiveSearch,
-    searchQuery,
-  } = useHighlightSearch('original');
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch('original');
 
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
@@ -376,7 +372,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       );
     }
 
-    if (searchQuery && isActiveSearch) {
+    if (searchQuery) {
       return (
         <div>
           {renderHighlightedText(data.timestamp_text, data.segment_idx)}
