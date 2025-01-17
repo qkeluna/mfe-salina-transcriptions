@@ -82,6 +82,7 @@ export const useAxios = () => {
           error.response?.data?.error === 'Token not provided' ||
           error.response?.data?.error === 'Invalid token signature' ||
           error.response?.data?.error === 'Token invalid' ||
+          error.response?.data?.detail === 'Could not validate credentials' ||
           error.response?.data?.server_response ===
             'Could not validate credentials')
       ) {
