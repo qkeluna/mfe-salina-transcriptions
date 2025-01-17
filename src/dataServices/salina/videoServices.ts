@@ -29,12 +29,9 @@ export const videoServices = () => {
    * @returns {Promise<ITranscribeSchemaResponseSchema>} The video details response.
    */
   const getVideoDetails = async (payload: VideoDetailsPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await GET<ITranscribeSchemaResponseSchema>({
-      url: SALINA.TRANSCRIBE.GET_INFO,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
+      params: payload,
     });
 
     return response.data;

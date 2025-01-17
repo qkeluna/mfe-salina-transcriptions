@@ -16,6 +16,7 @@ interface Props {
   getChatHistoryDataLoading: boolean;
   getChatHistoryDataRefetching: boolean;
   getChatHistoryRefetch: () => void;
+  showPdfViewer: boolean;
 }
 
 /**
@@ -31,17 +32,13 @@ const MakeWithAIContent = ({
   getChatHistoryDataLoading,
   getChatHistoryDataRefetching,
   getChatHistoryRefetch,
+  showPdfViewer,
 }: Props) => {
   const containerRef = useRef(null);
 
   const { isCardClicked, botResponse, activeTab, setActiveTab } =
     useMakeWithAiStore();
-  const { showPdfViewer, showDocumentChat, showMakeWithAiContent } =
-    useMainStore([
-      'showPdfViewer',
-      'showDocumentChat',
-      'showMakeWithAiContent',
-    ]);
+  const { showDocumentChat } = useMainStore(['showDocumentChat']);
 
   const [parentX, setParentX] = useState(0);
 
@@ -55,10 +52,7 @@ const MakeWithAIContent = ({
 
   return (
     <div
-      className={cn(
-        '',
-        !showMakeWithAiContent && 'border-l-[2px] border-stroke-card',
-      )}
+      className={cn('', showPdfViewer && 'border-l-[2px] border-stroke-card')}
       style={{
         transition: 'transform 0.3s',
         transform: `translateX(${parentX}px)`,

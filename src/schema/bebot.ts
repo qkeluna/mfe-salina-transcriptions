@@ -126,6 +126,7 @@ export const chatroomSchema = z.object({
 
 export const chatroomRequestSchema = z.object({
   file_id: z.string().optional(),
+  transcription_id: z.string().optional(),
   sort: z.string().optional(),
   limit: z.number().optional(),
   title: z.string().optional(),
@@ -138,7 +139,7 @@ export const chatroomRequestSchema = z.object({
 
 export const chatroomResponseSchema = z.object({
   data: z.array(chatroomSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const scrapedLinkSchema = z.object({
@@ -201,6 +202,7 @@ export const chatHistoryRequestSchema = z.object({
   agent_name: z.string().optional(),
   page: z.number().optional(),
   limit: z.number().optional(),
+  sort: z.string().optional(),
 });
 
 export const chatHistoryResponseSchema = z.object({
@@ -208,7 +210,7 @@ export const chatHistoryResponseSchema = z.object({
   file_id: z.object({
     $oid: z.string(),
   }),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const createChatroomRequestSchema = z.object({

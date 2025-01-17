@@ -27,6 +27,8 @@ import newTokenService from '@/dataServices/auth/newToken';
 import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
+import ExpandableSearchBar from '@/components/customs/Transcription/ExpandableSearchBar';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import Transcript from './Transcript';
 
 /**
@@ -47,6 +49,7 @@ const Chapter = () => {
     'translationTargetLanguage',
     'hideTranslatedData',
   ]);
+  const { transcriptDetails } = transcribeStore(['transcriptDetails']);
   const { videoCurrentTime, setShowPip } = videoPlayerStore([
     'videoCurrentTime',
     'setShowPip',
@@ -368,22 +371,32 @@ const Chapter = () => {
 
         <div
           className={cn(
-            'space-y-8 min-w-0 overflow-hidden pb-8 border-l-2',
+            'h-full flex flex-col border-l-2 overflow-auto',
             theme !== 'light' && 'border-l-[1px] border-stroke-card',
           )}
         >
-          <div
-            className={cn(
-              'flex gap-2 px-4 mt-4',
-              translationTargetLanguage.label &&
-                !hideTranslatedData &&
-                'bg-input-and-foreground-main',
-            )}
-          >
-            <LanguageDropdownButton isFor="video" />
+          <div className="min-w-0 ">
+            <div
+              className={cn(
+                'flex gap-2 px-4 my-4 sticky top-0 z-10',
+                translationTargetLanguage.label &&
+                  !hideTranslatedData &&
+                  'bg-input-and-foreground-main',
+              )}
+            >
+              <LanguageDropdownButton isFor="video" />
+              <ExpandableSearchBar
+                transcript={transcriptDetails}
+                type={hideTranslatedData ? 'original' : 'translated'}
+              />
+            </div>
           </div>
-
-          <Transcript />
+          <div
+            className="flex-1 overflow-y-auto scrollbar mt-4"
+            data-transcript-container
+          >
+            <Transcript type={hideTranslatedData ? 'original' : 'translated'} />
+          </div>
         </div>
       </Grid>
     </div>

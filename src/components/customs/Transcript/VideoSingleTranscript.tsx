@@ -31,6 +31,7 @@ import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -73,6 +74,10 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
+
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch('original');
+
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
       'setIsVideoPlaying',
@@ -367,12 +372,26 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       );
     }
 
+    if (searchQuery) {
+      return (
+        <div>
+          {renderHighlightedText(data.timestamp_text, data.segment_idx)}
+        </div>
+      );
+    }
+
     return (
       <div className="w-full flex flex-row flex-wrap">
         {getGroupTranscription}
       </div>
     );
   };
+
+  useEffect(() => {
+    if (transcriptDetails?.length) {
+      scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
+    }
+  }, [transcriptDetails, searchQuery]);
 
   useEffect(() => {
     if (isEditing) {

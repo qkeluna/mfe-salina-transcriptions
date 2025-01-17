@@ -81,6 +81,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
+import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -107,6 +108,7 @@ const VideoTranscription = () => {
   const chatroomIdFromParams = searchParams.get('rid');
   const translationLanguage = searchParams.get('tl');
   const translationService = searchParams.get('translationService');
+  const showPdfViewer = searchParams.get('showPdfViewer');
 
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
@@ -241,11 +243,11 @@ const VideoTranscription = () => {
     'showTimeline',
   ]);
   const { user, salinaToken } = useAuthStore();
-  const { selectedModel, showPdfViewer, showMakeWithAiContent } = useMainStore([
-    'selectedModel',
-    'showPdfViewer',
-    'showMakeWithAiContent',
-  ]);
+  const { selectedModel } = useMainStore(['selectedModel']);
+  // const { selectedModel, showMakeWithAiContent } = useMainStore([
+  //   'selectedModel',
+  //   'showMakeWithAiContent',
+  // ]);
   const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
@@ -616,32 +618,22 @@ const VideoTranscription = () => {
   const handleCreateChatroom = async (transcriptText?: string) => {
     try {
       const response = await createChatroomMutation({ is_ai_search: true });
-      const chatRoomIdResponse = response.data;
-
-      console.log('chatRoomIdResponse', chatRoomIdResponse);
-
-      if (!chatRoomIdResponse) {
-        return;
-      }
-
-      setCurrentRoomId(chatRoomIdResponse);
-
-      console.log('response', response);
+      setCurrentRoomId(response.data);
 
       setSearchParams((prev) => {
-        prev.set('rid', chatRoomIdResponse!);
+        prev.set('rid', response.data!);
         return prev;
       });
 
       setTranscodedData(
         {
-          bebot_room_id: chatRoomIdResponse,
+          bebot_room_id: response.data,
         },
         true,
       );
 
       handleQuery({
-        chat_room_id: chatRoomIdResponse,
+        chat_room_id: response.data,
         transcribed_id: id!,
         message: transcriptText ?? '',
       });
@@ -1054,6 +1046,8 @@ const VideoTranscription = () => {
     }
   };
 
+  const { referenceClick } = useChatroomStore();
+
   useEffect(() => {
     if (id) {
       initialThumbnailLoad();
@@ -1288,15 +1282,17 @@ const VideoTranscription = () => {
               </div>
             </ResizablePanel>
           )}
-          {showPdfViewer && makewithairoute && !showMakeWithAiContent && (
-            <ResizablePanel defaultSize={28} minSize={30} maxSize={32}>
-              {/* TODO: Connect to PdfViewer endpoint */}
-              {/* <PdfViewer width="w-full" /> */}
-              <div className="bg-blue-500 text-white w-full h-screen text-center flex items-center justify-center">
-                Connect to PdfViewer endpoint
-              </div>
-            </ResizablePanel>
-          )}
+          {showPdfViewer === 'true' &&
+            makewithairoute &&
+            chatroomIdFromParams && (
+              <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+                <PdfViewer
+                  width="w-full"
+                  showPdfViewer={showPdfViewer === 'true'}
+                  referenceClickProps={referenceClick}
+                />
+              </ResizablePanel>
+            )}
         </ResizablePanelGroup>
 
         <VideoTimeline

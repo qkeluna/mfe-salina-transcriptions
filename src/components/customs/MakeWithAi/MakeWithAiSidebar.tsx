@@ -21,6 +21,7 @@ import AddAgentsModal from './AddAgentsModal';
 interface Props {
   chatHistoryRefetch: () => void;
   chat: IChat;
+  showPdfViewer: boolean;
 }
 
 /**
@@ -30,10 +31,13 @@ interface Props {
  * @param {Function} chatHistoryRefetch - Function to refetch chat history.
  * @param {IChat} chat - The current chat object containing content and sources.
  */
-const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
+const MakeWithAiSidebar = ({
+  chatHistoryRefetch,
+  chat,
+  showPdfViewer,
+}: Props) => {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [sort, setSort] = useState('');
-  const { showMakeWithAiContent } = useMainStore(['showMakeWithAiContent']);
 
   const {
     botResponse,
@@ -56,7 +60,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   }, [chat, setMessages]);
 
   return (
-    <div className={cn('mt-4', !showMakeWithAiContent && 'z-0 opacity-10')}>
+    <div className={cn('mt-4', showPdfViewer && 'z-0 opacity-10')}>
       <div className="space-y-4 mb-6">
         <h1 className="font-semibold text-xl px-4">
           What do you want to make?
