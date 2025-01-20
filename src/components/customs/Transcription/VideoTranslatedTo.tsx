@@ -97,6 +97,7 @@ const VideoTranslatedTo = () => {
     // setTranslationTargetLanguage,
     // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
+
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
@@ -122,13 +123,11 @@ const VideoTranslatedTo = () => {
   ]);
 
   const {
-    videoDetails,
     processStatus,
     setSelectedCCToShow,
     selectedCCToShow,
     transcriptDetails,
   } = transcribeStore([
-    'videoDetails',
     'processStatus',
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -462,7 +461,7 @@ const VideoTranslatedTo = () => {
           <DropdownMenuTrigger
             disabled={
               isTranslatingTranscript ||
-              processStatus?.statusInPercentage !== '' ||
+              // processStatus?.statusInPercentage !== '' ||
               supportedLanguages.sieve.length === 0 ||
               supportedLanguages.yandex.length === 0 ||
               status !== 'complete'
@@ -600,18 +599,6 @@ const VideoTranslatedTo = () => {
           selectedMenu === 'figurative language' &&
           isInSentenceRoute && <ApplyAllButton />}
 
-        {hideTranslatedData && (
-          <p
-            className={cn(
-              ' font-medium text-[.9rem] hidden',
-              !isInSentenceRoute && 'ml-auto',
-            )}
-          >
-            {videoDetails?.is_youtube_cc ? 'Youtube ' : 'Salina '}
-            Transcript
-          </p>
-        )}
-
         {!hideTranslatedData &&
           // showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
@@ -629,6 +616,7 @@ const VideoTranslatedTo = () => {
               onClick={() => {
                 resetReactVirtualized();
                 setHideTranslatedData(true);
+                setIsTranslatingTranscript(false);
                 if (selectedCCToShow === 'translated') {
                   setSelectedCCToShow('transcript');
                 }
