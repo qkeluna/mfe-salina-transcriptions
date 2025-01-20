@@ -34,6 +34,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
@@ -109,6 +110,12 @@ const VideoCaption = ({
     'closeCaptionDetails',
     'selectedHighlightOption',
   ]);
+
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+  } = useHighlightSearch('original');
 
   const {
     transcodedData,
@@ -350,6 +357,14 @@ const VideoCaption = ({
 
   const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
+      if (searchQuery) {
+        return (
+          <div>
+            {renderHighlightedText(timestamp_text, segment_idx!)}
+          </div>
+        );
+      }
+
       return wordsArray.map((textData) => {
         return (
           <span
@@ -397,6 +412,52 @@ const VideoCaption = ({
     selectedHighlightOption,
   ]);
 
+  const renderCaption = () => {
+    if (isEditing) {
+      return (
+        <ContentEditable
+          id="editable-closeCaption"
+          className="outline-none min-h-[2rem]"
+          html={editInfo.text}
+          onChange={handleOnInputChange}
+          onKeyDown={handleEditMode}
+        />
+      );
+    }
+
+    if (
+      active &&
+      (!selectedHighlightOption || selectedHighlightOption !== 'off')
+    ) {
+      return (
+        <VideoHighlightedCaption
+          timestamp_start_init={timestamp_start}
+          timestamp_end_init={timestamp_end}
+          wordsArray={wordsArray}
+        />
+      );
+    }
+
+    if (searchQuery) {
+      return (
+        <div>
+          {renderHighlightedText(
+            captionDetails.timestamp_text,
+            captionDetails.segment_idx!,
+          )}
+        </div>
+      );
+    }
+
+    return getGroupTranscription;
+  };
+
+  useEffect(() => {
+    if (closeCaptionDetails?.length) {
+      scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
+    }
+  }, [closeCaptionDetails, searchQuery]);
+
   useEffect(() => {
     if (isEditing) {
       const editableElement = document.querySelector(
@@ -434,12 +495,12 @@ const VideoCaption = ({
           makewithairoute && 'px-0',
         )}
       >
-          <SpeakerCaption 
-  timestamp_start={timestamp_start}
-  timestamp_end={timestamp_end}
-  processId={processId || undefined}
-  onSpeakerChange={handleSpeakerChange}
-/>
+        <SpeakerCaption
+          timestamp_start={timestamp_start}
+          timestamp_end={timestamp_end}
+          processId={processId || undefined}
+          onSpeakerChange={handleSpeakerChange}
+        />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
           <p className="font-[600] text-[14px] text-text-paragraph">
@@ -472,7 +533,9 @@ const VideoCaption = ({
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
           >
-            {!isEditing ? (
+            {renderCaption()}
+
+            {/* {!isEditing ? (
               active &&
               (!selectedHighlightOption ||
                 selectedHighlightOption !== 'off') ? (
@@ -492,7 +555,7 @@ const VideoCaption = ({
                 onChange={handleOnInputChange}
                 onKeyDown={handleEditMode}
               />
-            )}
+            )} */}
           </p>
         </div>
 

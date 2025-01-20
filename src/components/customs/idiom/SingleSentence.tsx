@@ -66,6 +66,7 @@ import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -80,6 +81,8 @@ type Props = ITranscribedSentence & {
     React.SetStateAction<IProgressiveTranscription[] | undefined>
   >;
   transcription?: IProgressiveTranscription[];
+  sortedSentences?: any[];
+  translatedSentencesDetails?: ITranscribedSentence[];
 };
 
 /**
@@ -105,6 +108,7 @@ const SingleSentence = (props: Props) => {
     'isTranscriptionComplete',
     'numberpagescached',
   ]);
+
   const {
     setTranscription,
     transcription,
@@ -117,9 +121,14 @@ const SingleSentence = (props: Props) => {
     segments,
     sentenceLanguage,
     isActive,
+    sortedSentences,
+    translatedSentencesDetails,
   } = props;
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
+
+  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+    useHighlightSearch(isTranslated ? 'translated' : 'original');
 
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
@@ -924,7 +933,7 @@ const SingleSentence = (props: Props) => {
     setReprocess(false);
   };
 
-  const renserSentence = useMemo(() => {
+  const renderSentence = useMemo(() => {
     return idiomDetection.map((partOfSentence, index) => (
       <span
         key={index}
@@ -943,6 +952,26 @@ const SingleSentence = (props: Props) => {
       </span>
     ));
   }, [isEditing, editInfo, isSubmiting, idiomDetection]);
+
+  const renderSingleSentence = () => {
+    if (searchQuery) {
+      return <span>{renderHighlightedText(sentence, sentence_idx)}</span>;
+    }
+
+    return renderSentence;
+  };
+
+  useEffect(() => {
+    let transcript: any[] = [];
+
+    if (translatedSentencesDetails?.length) {
+      transcript = translatedSentencesDetails;
+    } else {
+      transcript = sortedSentences || [];
+    }
+
+    scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
+  }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
 
   useEffect(() => {
     socket.on('Status', (data: string) => {
@@ -1017,7 +1046,7 @@ const SingleSentence = (props: Props) => {
           selectedMenu !== 'figurative language' && 'flex',
         )}
       >
-        {renserSentence}
+        {renderSingleSentence()}
       </p>
 
       <AnimatedLoader

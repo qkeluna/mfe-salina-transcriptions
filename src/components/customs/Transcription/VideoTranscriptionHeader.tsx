@@ -146,6 +146,7 @@ const VideoTranscriptionHeader = () => {
         !isInactiveModalOpen &&
           !modalConfig.modalOpen &&
           !speakerModalOpen &&
+          !makewithairoute &&
           'relative z-[60]',
       )}
     >

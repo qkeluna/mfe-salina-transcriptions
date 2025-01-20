@@ -1,5 +1,4 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IAddNotesToChatRequestPayload,
   IAddNotesToChatResponsePayload,
@@ -31,7 +30,7 @@ export const bebotChatroomService = () => {
    * @param {IChatRoomRequestPayload} [payload] - The request payload for fetching chatroom data.
    * @returns {Promise<IChatRoomResponsePayload>} The chatroom response data.
    */
-  const getChatRoomDao = async (payload: IChatRoomRequestPayload) => {
+  const getChatRoomDao = async (payload?: IChatRoomRequestPayload) => {
     const response = await GET<IChatRoomResponsePayload>({
       url: BEBOT.CHATROOM.ROOMS,
       params: payload,
@@ -52,15 +51,22 @@ export const bebotChatroomService = () => {
     payload,
     enabled,
     retry = 3,
+    refetchOnWindowFocus = true,
   }: {
     payload: IChatRoomRequestPayload;
     enabled: boolean;
     retry?: number;
+    refetchOnWindowFocus?: boolean;
   }) => {
     return useQuery<IChatRoomResponsePayload, Error>(
       ['chatrooms', payload],
       () => getChatRoomDao(payload),
-      { enabled, staleTime: Infinity, retry },
+      {
+        enabled,
+        staleTime: Infinity,
+        retry,
+        refetchOnWindowFocus,
+      },
     );
   };
 
@@ -99,10 +105,8 @@ export const bebotChatroomService = () => {
       {
         enabled,
         getNextPageParam: (lastPage: IChatRoomResponsePayload) => {
-          const nextPage = (lastPage?.meta?.pagination?.current_page || 0) + 1;
-          return nextPage <= lastPage?.meta?.pagination?.total_pages
-            ? nextPage
-            : null;
+          const nextPage = (lastPage?.metadata?.current_page || 0) + 1;
+          return nextPage <= lastPage?.metadata?.total_pages ? nextPage : null;
         },
         keepPreviousData: false,
         staleTime,
@@ -131,13 +135,9 @@ export const bebotChatroomService = () => {
    * @returns {Promise<IUpdateChatRoomResponsePayload>} The response data for the updated chatroom.
    */
   const updateChatRoom = async (payload: IUpdateChatRoomRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IUpdateChatRoomResponsePayload>({
       url: BEBOT.CHATROOM.UPDATE,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -149,13 +149,8 @@ export const bebotChatroomService = () => {
    * @returns {Promise<IDeleteChatRoomResponsePayload>} The response data for the deleted chatroom.
    */
   const deleteChatRoom = async (payload: IDeleteChatRoomRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await DELETE<IDeleteChatRoomResponsePayload, any>({
-      url: BEBOT.CHATROOM.DELETE,
-      data: {
-        token: transformedPayload,
-      },
+      url: BEBOT.CHATROOM.DELETE(payload.chat_room_ids),
     });
     return response.data;
   };
@@ -169,17 +164,12 @@ export const bebotChatroomService = () => {
   const autoGenerateChatroomName = async (
     payload: IChatroomAutoGenerateRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IChatRoomAutoGenerateResponsePayload>({
       url: BEBOT.CHATROOM.AUTO_GENERATE,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
-
   /**
    * Adds notes to a chatroom.
    *
@@ -187,13 +177,9 @@ export const bebotChatroomService = () => {
    * @returns {Promise<IAddNotesToChatResponsePayload>} The response data for the added notes.
    */
   const addNotesToChatroom = async (payload: IAddNotesToChatRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IAddNotesToChatResponsePayload>({
       url: BEBOT.CHATROOM.ADD_REFERENCE,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };

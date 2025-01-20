@@ -666,9 +666,10 @@ const TranscriptChat = () => {
         file_id: fileId!,
       });
       setCurrentRoomId(response.data);
+      setCurrentRoomId(response.data);
       setSearchParams(
         (prev) => {
-          prev.set('rid', response.data);
+          prev.set('rid', response.data!);
           return prev;
         },
         { replace: true },
@@ -1059,7 +1060,6 @@ const TranscriptChat = () => {
                       {message.type === 'user' ? (
                         <div>
                           {isLoading ? (
-                            // <AnimatedLoader />
                             <AnimatedLoader className="text-text-paragraph" />
                           ) : (
                             <UserChat
@@ -1213,8 +1213,6 @@ const TranscriptChat = () => {
           {share.isShareMode ? (
             <ShareButton />
           ) : (
-            // TODO: connect to MessageBar endpoint
-
             <MessageBar
               refetchChatroom={chatRoomRefetch}
               id={
@@ -1247,10 +1245,6 @@ const TranscriptChat = () => {
               }
               isTranscriptChat
             />
-
-            // <div className="bg-red-400 text-white flex items-center justify-center w-full h-[140px] max-w-full !min-w-0 absolute md:mr-8 !bottom-0 mr-8 rounded-none left-0">
-            //   Connect to MessageBar endpoint
-            // </div>
           )}
         </div>
       )}
