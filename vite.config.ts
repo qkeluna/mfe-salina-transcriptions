@@ -51,7 +51,7 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
-  // base: '/transcriptions',
+  base: '/transcriptions',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     // tsconfigPaths(),
