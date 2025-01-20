@@ -1026,22 +1026,24 @@ const VideoTranscription = () => {
           true,
         );
       } else {
-        getVideoCover(
-          audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
-        ).then((res: string) => {
-          persistVideoThumbnailIDB(id, res);
-          useUploadVideoThumbnail({
-            processId: id,
-            thumbnail: res,
-            thumbnailExtention: 'jpg',
-          });
-          setTranscodedData(
-            {
-              res,
-            },
-            true,
-          );
-        });
+        if (!audioVideoLinks?.data?.presigned_urls?.raw) return;
+
+        getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
+          (res: string) => {
+            persistVideoThumbnailIDB(id, res);
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
+            });
+            setTranscodedData(
+              {
+                res,
+              },
+              true,
+            );
+          },
+        );
       }
     }
   };
@@ -1052,7 +1054,7 @@ const VideoTranscription = () => {
     if (id) {
       initialThumbnailLoad();
     }
-  }, [id]);
+  }, [id, audioVideoLinks]);
 
   useEffect(() => {
     if (id) {

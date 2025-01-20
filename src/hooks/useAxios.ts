@@ -6,7 +6,7 @@ import { CONFIG } from '@/config/config';
 import newTokenService from '@/dataServices/auth/newToken';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IAxios } from '@/lib/typings/IAxios';
-import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
+import { AUTH, BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import Bugsnag from '@bugsnag/js';
 import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
@@ -106,6 +106,11 @@ export const useAxios = () => {
           // Retry the original request with the new token
           return await instance(originalRequest);
         } catch (tokenRefreshError) {
+          const { url } = (tokenRefreshError as any).response.config;
+
+          if (!url.includes(AUTH.NEW_TOKEN)) {
+            return Promise.reject(tokenRefreshError);
+          }
           const { removeSalinaToken, removeUser } = useAuthStore.getState();
 
           setTimeout(() => {
