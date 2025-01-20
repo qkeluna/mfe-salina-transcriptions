@@ -6,7 +6,7 @@ import { CONFIG } from '@/config/config';
 import newTokenService from '@/dataServices/auth/newToken';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IAxios } from '@/lib/typings/IAxios';
-import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
+import { AUTH, BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import Bugsnag from '@bugsnag/js';
 import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
@@ -72,7 +72,15 @@ export const useAxios = () => {
   );
 
   instance.interceptors.response.use(
-    (response) => {
+    async (response) => {
+      // try {
+      //   const tryNewToken = await newTokenService().getNewToken();
+
+      //   console.log('tryNewToken', tryNewToken);
+      // } catch (err) {
+      //   const { url } = err.response.config;
+      //   console.log('err', url.includes(AUTH.NEW_TOKEN));
+      // }
       return response;
     },
     async (error) => {
@@ -95,17 +103,21 @@ export const useAxios = () => {
             refresh_token: newToken.refresh_token,
           });
 
-          const { salinaToken } = useAuthStore.getState();
-
           // Clone original request to avoid modifying the original request configuration
           const originalRequest = { ...error.config };
 
           // Set the new authorization header
-          originalRequest.headers.Authorization = `Bearer ${salinaToken.access_token}`;
+          originalRequest.headers.Authorization = `Bearer ${newToken.access_token}`;
 
           // Retry the original request with the new token
           return await instance(originalRequest);
         } catch (tokenRefreshError) {
+          const { url } = (tokenRefreshError as any).response.config;
+
+          if (!url.includes(AUTH.NEW_TOKEN)) {
+            return Promise.reject(tokenRefreshError);
+          }
+
           const { removeSalinaToken, removeUser } = useAuthStore.getState();
 
           setTimeout(() => {

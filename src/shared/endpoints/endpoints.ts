@@ -326,7 +326,7 @@ export const SALINA = {
     LLM_UNIFIED: `${CONFIG.API_URL}/test/unified/query`,
   },
   CHAT: {
-    CREATE_VIDEO_CHAT: `${CONFIG.BEBOT_API_URL}/transcription/create`,
+    CREATE_VIDEO_CHAT: `${CONFIG.BEBOT_API_URL_V2}/upload/transcription/create`,
     CREATE_CHAT_ROOM: `${CONFIG.BEBOT_API_URL}/transcription/chatroom`,
     LLM_CHAT: `${CONFIG.BEBOT_LLM_API_URL}/input/salina/query`,
     LLM_SUGGESTED: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,

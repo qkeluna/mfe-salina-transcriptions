@@ -1021,7 +1021,6 @@ const VideoTranscription = () => {
   const initialThumbnailLoad = async () => {
     if (id) {
       const thumbnail = await getVideoThumnailIDB(id);
-
       if (thumbnail) {
         useUploadVideoThumbnail({
           processId: id,
@@ -1036,22 +1035,24 @@ const VideoTranscription = () => {
           true,
         );
       } else {
-        getVideoCover(
-          audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
-        ).then((res: string) => {
-          persistVideoThumbnailIDB(id, res);
-          useUploadVideoThumbnail({
-            processId: id,
-            thumbnail: res,
-            thumbnailExtention: 'jpg',
-          });
-          setTranscodedData(
-            {
-              res,
-            },
-            true,
-          );
-        });
+        if (!audioVideoLinks?.data?.presigned_urls?.raw) return;
+
+        getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
+          (res: string) => {
+            persistVideoThumbnailIDB(id, res);
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
+            });
+            setTranscodedData(
+              {
+                res,
+              },
+              true,
+            );
+          },
+        );
       }
     }
   };
@@ -1062,7 +1063,7 @@ const VideoTranscription = () => {
     if (id) {
       initialThumbnailLoad();
     }
-  }, [id]);
+  }, [id, audioVideoLinks]);
 
   useEffect(() => {
     if (id) {
@@ -1288,9 +1289,7 @@ const VideoTranscription = () => {
           {showTranscriptWithCC && makewithairoute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
               <div className="w-full h-full">
-                <TranscriptWithCC
-                  setParsedCloseCaption={setParsedCloseCaption}
-                />
+                <TranscriptWithCC />
               </div>
             </ResizablePanel>
           )}

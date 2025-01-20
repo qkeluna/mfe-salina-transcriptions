@@ -2,6 +2,9 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
 // import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
@@ -32,6 +35,7 @@ const VideoSingleTranslatedTranscript = ({
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
+  const { theme } = useTheme();
 
   const { scanTextForHighlights, renderHighlightedText, searchQuery } =
     useHighlightSearch('translated');
@@ -49,24 +53,45 @@ const VideoSingleTranslatedTranscript = ({
   }, [translatedData, searchQuery]);
 
   return (
-    <div
-      className={cn(
-        'pt-4 flex px-5 items-start gap-1 bg-background-translated min-w-0',
-        makewithairoute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
-        isInChapter && 'bg-input-and-foreground-main pt-6',
-      )}
-    >
-      <p
-        className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
-        onClick={() => {
-          handleMoveTime({ time: timestampToSeconds(timestamp_start) });
-        }}
+    <div className="pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col">
+      <div
+        className={cn(
+          'flex items-start gap-1 ',
+          makewithairoute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
+          isInChapter && 'bg-input-and-foreground-main pt-6',
+        )}
       >
-        {searchQuery
-          ? renderHighlightedText(decodedString, data.segment_idx)
-          : decodedString}
-        {/* {decodedString} */}
-      </p>
+        <p
+          className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
+          onClick={() => {
+            handleMoveTime({ time: timestampToSeconds(timestamp_start) });
+          }}
+        >
+          {searchQuery
+            ? renderHighlightedText(decodedString, data.segment_idx)
+            : decodedString}
+        </p>
+      </div>
+
+      <div className={cn('flex justify-end items-center mt-auto', 'hidden')}>
+        <Button
+          className="hover:bg-transparent hover:text-text-paragraph text-text-paragraph"
+          size="icon"
+          variant="ghost"
+          icon={<Icon.Reload className="w-4" />}
+          onClick={() => {
+            console.log('reprocess single translated');
+          }}
+        />
+        <p
+          className={cn(
+            'text-[0.75rem] text-black',
+            theme !== 'light' && 'text-[#C4C4C4]',
+          )}
+        >
+          10wc
+        </p>
+      </div>
     </div>
   );
 };

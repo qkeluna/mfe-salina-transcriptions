@@ -26,9 +26,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   const [selectedLanguage, setSelectedLanguage] =
     useState<SelectedLanguage | null>(null);
 
-  const { selectedPlatform, setTranslationTargetLanguage } = useTranslatedStore(
-    ['selectedPlatform', 'setTranslationTargetLanguage'],
-  );
+  const { selectedPlatform } = useTranslatedStore(['selectedPlatform']);
 
   const calculateColumns = () => {
     const totalLanguages = languageOptions.length;
@@ -70,7 +68,6 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
 
   const handleLanguageSelectWrapper = (language: SelectedLanguage) => {
     setSelectedLanguage(language);
-    setTranslationTargetLanguage(language);
   };
 
   return (

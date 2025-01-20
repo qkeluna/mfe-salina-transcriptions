@@ -24,6 +24,7 @@ import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
+import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
@@ -34,15 +35,18 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { videoPlayerStore } from '@/zustand/stores';
-import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import ApplyAllButton from '../Translate/ApplyAllButton';
-import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
-import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import VideoLanguage from './VideoLanguage';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
+import ApplyAllButton from '../Translate/ApplyAllButton';
 import WordMatchButton from '../Translate/WordMatchButton';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ExpandableSearchBar from './ExpandableSearchBar';
+import VideoLanguage from './VideoLanguage';
+import VideoTranslateButton from './VideoTranslateButton';
+
+type Language = {
+  label: string;
+  value: string;
+};
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -76,7 +80,7 @@ const VideoTranslatedTo = () => {
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
 
-  const { languageDropdownOpen, setStepIndex } = useOnboardingStore();
+  const { setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
   const { isTourOpen, setIsTourOpen } = useJoyride();
   const { status } = useVideoStore(['status']);
@@ -91,7 +95,6 @@ const VideoTranslatedTo = () => {
     isTranslatingTranscript,
     // showTranslatedCloseCaption,
     // setShowTranslatedData
-    translatedProgress,
     hideTranslatedData,
     setHideTranslatedData,
     setTranslatedProgress,
@@ -108,7 +111,6 @@ const VideoTranslatedTo = () => {
     'isTranslatingTranscript',
     'showTranslatedCloseCaption',
     'setShowTranslatedData',
-    'translatedProgress',
     'hideTranslatedData',
     'setHideTranslatedData',
     'setTranslatedProgress',
@@ -198,7 +200,7 @@ const VideoTranslatedTo = () => {
     return [];
   }, [allLanguage]);
 
-  const combinedSupportedLanguage = useMemo(() => {
+  const combinedSupportedLanguage: Language[] = useMemo(() => {
     const combined = [
       ...sieveLanguagesMemo,
       ...yandexLanguagesMemo,
@@ -425,42 +427,9 @@ const VideoTranslatedTo = () => {
             'bg-transparent px-0',
         )}
       >
-        <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
-          <DropdownMenuTrigger
-            disabled={
-              isTranslatingTranscript ||
-              processStatus?.statusInPercentage !== '' ||
-              supportedLanguages.sieve.length === 0 ||
-              supportedLanguages.yandex.length === 0 ||
-              status !== 'complete'
-            }
-            className="flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <Button
-              id="target-language-button-videotranslated"
-              className="translate-button bg-background-main text-text-paragraph border-stroke-main hover:bg-hover-main hover:text-text-paragraph"
-              variant="outline"
-              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
-              childClass="flex-row-reverse"
-            >
-              {translationTargetLanguage.label && !hideTranslatedData
-                ? `${translationTargetLanguage.label}`
-                : 'Translate To'}
-            </Button>
-            {isTranslatingTranscript && !hideTranslatedData && (
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <AnimatedLoader className="text-text-paragraph" />
-                <span>{translatedProgress} %</span>
-              </div>
-            )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            id="language-dropdown"
-            className="translate-x-4 language-dropdown"
-          >
-            <VideoLanguageDropdown isVideo languageOptions={allLanguage} />
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <VideoTranslateButton
+          combinedSupportedLanguage={combinedSupportedLanguage}
+        />
 
         {status === 'complete' &&
           !hideTranslatedData &&

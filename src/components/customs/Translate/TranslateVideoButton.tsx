@@ -11,15 +11,22 @@ const TranslateVideoButton = ({
   language: SelectedLanguage | null;
 }) => {
   const { handleLanguageSelect } = useTranslate();
-  const { setParsedCloseCaption, setIsWordCountMatch, isWordCountMatch } =
-    useTranslatedStore([
-      'setParsedCloseCaption',
-      'setIsWordCountMatch',
-      'isWordCountMatch',
-    ]);
+  const {
+    setParsedCloseCaption,
+    setIsWordCountMatch,
+    isWordCountMatch,
+    setTranslationTargetLanguage,
+  } = useTranslatedStore([
+    'setParsedCloseCaption',
+    'setIsWordCountMatch',
+    'isWordCountMatch',
+    'setTranslationTargetLanguage',
+  ]);
 
   const clickTranslate = () => {
     if (!language) return;
+
+    setTranslationTargetLanguage(language);
 
     handleLanguageSelect({
       language,

@@ -26,6 +26,9 @@ const WordMatchButton = () => {
         size="icon"
         variant="ghost"
         icon={<Icon.Reload className="w-4" />}
+        onClick={() => {
+          console.log('reprocess');
+        }}
       />
 
       <Switch
