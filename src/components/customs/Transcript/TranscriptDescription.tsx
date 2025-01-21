@@ -1,37 +1,55 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Button } from '@/components/ui';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTheme } from '@/components/ui/theme-provider';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useSearchParams } from 'react-router-dom';
+import { getVideoSummaryIDB } from '@/lib/helpers/localforagehelper';
+import { useMutation } from 'react-query';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { createXHRError } from '@/lib/lang/xhrErrors';
+import Bugsnag from '@bugsnag/js';
+import { toast } from '@/components/ui/use-toast';
+import { toastLang } from '@/lib/lang/toastLang';
+import { errorLang } from '@/lib/lang/errorLang';
 import VideoTagButton from './VideoTagButton';
+import LazyLoader from '../LazyLoader/LazyLoader';
 
-type Props = {
-  description?: string;
-  createdDate?: string;
-  fileName?: string;
-};
+const TranscriptDescription = () => {
+  const { createChatRoom } = bebotChatroomService();
+  const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
+  const { setCurrentRoomId } = useChatroomStore();
+  const { user, salinaToken } = useAuthStore();
+  const { theme } = useTheme();
 
-/**
- * Render the transcript description with relevant details.
- * @param {string} [description] - The transcript description text.
- * @param {string} [createdDate] - The date the transcript was created.
- * @param {string} [fileName] - The name of the file associated with the transcript.
- */
-const TranscriptDescription = ({
-  description,
-  createdDate,
-  fileName,
-}: Props) => {
-  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { selectedModel } = useMainStore(['selectedModel']);
+  const { videoDetails, transcriptDetails } = transcribeStore([
+    'videoDetails',
+    'transcriptDetails',
+  ]);
+  const { setTranscodedData } = useVideoStore(['setTranscodedData']);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const chatroomIdFromParams = searchParams.get('rid');
+  const processIdFromParams = searchParams.get('processId');
+
   const parentRef = useRef<HTMLDivElement | null>(null);
   const descriptionRef = useRef<HTMLDivElement | null>(null);
-  const { theme } = useTheme();
+
+  const [botResponse, setBotResponse] = useState('');
+  const [isFetchingSummary, setIsFetchingSummary] = useState(false);
 
   const now = new Date();
 
@@ -49,7 +67,7 @@ const TranscriptDescription = ({
   const [hasOverflow, setHasOverflow] = useState(false);
   const [lines, setLines] = useState(1);
   const dateTimeString =
-    createdDate! || (videoDetails?.date_created as string) || newformattedDate;
+    (videoDetails?.date_created as string) || newformattedDate;
   const [datePart] = dateTimeString.split(' ');
   const [year, month, day] = datePart.split('-');
 
@@ -61,44 +79,153 @@ const TranscriptDescription = ({
 
   const formattedDate = dateTime.toLocaleString(DateTime.DATE_MED);
 
+  const handleQuery = (payload: { message: string }) => {
+    const xhr = new XMLHttpRequest();
+
+    setIsFetchingSummary(true);
+
+    // setRefetch(false);
+
+    const endingResponseRegex = /"data": \["usage".*/g;
+
+    const formData = new FormData();
+
+    formData.append('transcribed_id', processIdFromParams!);
+    formData.append('user_id', user ? user._id : '');
+    formData.append('chat_room_id', chatroomIdFromParams!);
+    formData.append('messages', payload.message);
+    formData.append('remaining_tokens', (100000).toString());
+    formData.append('model', selectedModel);
+    formData.append('platform', 'salina');
+    xhr.open('POST', SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
+    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+    xhr.timeout = 300000;
+    xhr.onerror = () => {
+      const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
+      Bugsnag.notify(error);
+
+      window.location.reload();
+    };
+    xhr.onprogress = () => {
+      if (xhr.status === 401) {
+        return;
+      }
+      if (xhr.status >= 400) {
+        const parse: { message: string; data: []; success: boolean } =
+          JSON.parse(xhr.responseText);
+
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || parse.message || errorLang.tryAgain,
+          duration: 4000,
+        });
+
+        return;
+      }
+      if (xhr.status >= 500) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 4000,
+        });
+
+        return;
+      }
+
+      const splitText = xhr.responseText.split('}{');
+      const cleanText = splitText.map((item) =>
+        item
+          .replace(`"content": "`, '')
+          .replace(/"$/, '')
+          .replace('{', '')
+          .replace('}', '')
+          .replace('\\"', '"')
+          .replace('\\n\\n', '\n\n')
+          .replace('\\n', '\n')
+          .replace('\\u', ''),
+      );
+      const joinText = cleanText.join('').replace(/"$/, '');
+
+      setBotResponse(joinText.replace(endingResponseRegex, ''));
+
+      setIsFetchingSummary(false);
+
+      // const found = endingResponseRegex.test(joinText);
+
+      // if (found) {
+      //   setIsFetchingSummary(false);
+      // }
+    };
+    xhr.send(formData);
+  };
+
+  const handleCreateChatroom = async (transcriptText?: string) => {
+    try {
+      const response = await createChatroomMutation({ is_ai_search: true });
+      setCurrentRoomId(response.data);
+
+      setSearchParams((prev) => {
+        prev.set('rid', response.data!);
+        return prev;
+      });
+
+      setTranscodedData(
+        {
+          bebot_room_id: response.data,
+        },
+        true,
+      );
+
+      handleQuery({
+        message: transcriptText ?? '',
+      });
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error(e);
+    }
+  };
+
+  const videoDescriptionMemo = useMemo(() => {
+    return botResponse || videoDetails.description;
+  }, [botResponse, videoDetails.description]);
+
   const viewDescription = () => {
     setModalConfig({
       modalOpen: true,
       modalChildren: (
-        <div className="flex gap-4 flex-col max-h-full bg-red-500/0 overflow-hidden">
-          <div className="break-words w-[95%]">
-            <p className="line-clamp-5 font-semibold text-xl">{fileName}</p>
-          </div>
-          <div className="bg-blue-100/0 max-h-[30rem] scrollbar">
-            <p className="flex items-center gap-3 font-bold text-[.9rem]">
-              Uploaded {formattedDate}
-            </p>
-            <div className="bg-red-500/0">
-              <ReactMarkdown
-                className=""
-                children={description}
-                remarkPlugins={[remarkGfm]}
-                components={markDownElements({
-                  customP:
-                    'line whitespace-wrap mb-6 break-words text-[1rem] leading-[1.5rem]',
-                  customA:
-                    'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
-                  customH1:
-                    'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
-                  customH2:
-                    'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
-                  customH3:
-                    'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
-                  customPre: 'auto w-max-[5rem]',
-                })}
-              />
-            </div>
-          </div>
-        </div>
+        <DescriptionInModal
+          fileName={videoDetails.transcription_name!}
+          formattedDate={formattedDate}
+          videoDescriptionMemo={videoDescriptionMemo!}
+        />
       ),
       modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-6 pb-8 overflow-hidden', // h-[min(70%,45rem)]
     });
   };
+
+  useEffect(() => {
+    if (transcriptDetails && !chatroomIdFromParams && processIdFromParams) {
+      const initialTranscript = transcriptDetails.slice(0, 2);
+
+      const transcriptTexts = initialTranscript
+        .map((item) => item.timestamp_text)
+        .join(' ');
+
+      if (
+        botResponse === '' &&
+        transcriptTexts !== '' &&
+        !videoDetails.description
+      ) {
+        getVideoSummaryIDB(processIdFromParams).then((value) => {
+          if (!value || value === '') {
+            handleCreateChatroom(transcriptTexts);
+          }
+        });
+      }
+    }
+  }, [transcriptDetails, chatroomIdFromParams, processIdFromParams]);
 
   useEffect(() => {
     const observeDivHeight = () => {
@@ -129,7 +256,7 @@ const TranscriptDescription = ({
         observer.unobserve(parentRef.current);
       }
     };
-  }, [description]);
+  }, [videoDetails.description, botResponse]);
 
   return (
     <div
@@ -157,51 +284,99 @@ const TranscriptDescription = ({
           </div>
         </div>
 
-        <div className="h-min bg-red-500/0 ">
-          {!description && (
-            <p className="text-center">No Description Available</p>
-          )}
-          {description && (
-            <div
-              className="bg-red-500/0 h-full"
-              ref={descriptionRef}
-              id="description"
-              style={{
-                ...(hasOverflow && {
-                  overflow: 'hidden',
-                  display: '-webkit-box',
-                  WebkitBoxOrient: 'vertical',
-                  WebkitLineClamp: lines || 1,
-                }),
-              }}
-            >
-              <ReactMarkdown
-                className=""
-                children={description}
-                remarkPlugins={[remarkGfm]}
-                components={markDownElements({
-                  customA:
-                    'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
-                })}
-              />
-            </div>
-          )}
-          {hasOverflow && (
-            <div className="bg-blue-500/0 mt-auto flex justify-end relative">
-              <Button
-                id="see-more-button-transcript"
-                onClick={viewDescription}
-                variant="link"
-                className="text-text-paragraph"
+        {isFetchingSummary ? (
+          <LazyLoader parentClassName="h-min bg-transparent " />
+        ) : (
+          <div className="h-min bg-transparent">
+            {!videoDescriptionMemo && (
+              <p className="text-center">No Description Available</p>
+            )}
+            {videoDescriptionMemo && (
+              <div
+                className="bg-red-500/0 h-full"
+                ref={descriptionRef}
+                id="description"
+                style={{
+                  ...(hasOverflow && {
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitBoxOrient: 'vertical',
+                    WebkitLineClamp: lines || 1,
+                  }),
+                }}
               >
-                See More
-              </Button>
-            </div>
-          )}
-        </div>
+                <ReactMarkdown
+                  className=""
+                  children={videoDescriptionMemo}
+                  remarkPlugins={[remarkGfm]}
+                  components={markDownElements({
+                    customA:
+                      'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
+                  })}
+                />
+              </div>
+            )}
+            {hasOverflow && (
+              <div className="bg-blue-500/0 mt-auto flex justify-end relative">
+                <Button
+                  id="see-more-button-transcript"
+                  onClick={viewDescription}
+                  variant="link"
+                  className="text-text-paragraph"
+                >
+                  See More
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default memo(TranscriptDescription);
+
+type DescriptionInModalProps = {
+  fileName: string;
+  formattedDate: string;
+  videoDescriptionMemo: string;
+};
+
+const DescriptionInModal = ({
+  fileName,
+  formattedDate,
+  videoDescriptionMemo,
+}: DescriptionInModalProps) => {
+  return (
+    <div className="flex gap-4 flex-col max-h-full bg-red-500/0 overflow-hidden">
+      <div className="break-words w-[95%]">
+        <p className="line-clamp-5 font-semibold text-xl">{fileName}</p>
+      </div>
+      <div className="bg-blue-100/0 max-h-[30rem] scrollbar">
+        <p className="flex items-center gap-3 font-bold text-[.9rem]">
+          Uploaded {formattedDate}
+        </p>
+        <div className="bg-red-500/0">
+          <ReactMarkdown
+            className=""
+            children={videoDescriptionMemo}
+            remarkPlugins={[remarkGfm]}
+            components={markDownElements({
+              customP:
+                'line whitespace-wrap mb-6 break-words text-[1rem] leading-[1.5rem]',
+              customA:
+                'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
+              customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
+              customH2:
+                'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
+              customH3:
+                'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
+              customPre: 'auto w-max-[5rem]',
+            })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

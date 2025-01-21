@@ -14,15 +14,11 @@ import VideoUploadPlayer from './VideoUploadPlayer';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import TranscriptDescription from './TranscriptDescription';
 
-interface Props {
-  botResponse?: string;
-}
-
 /**
  * Memoizes the component to optimize performance.
  * Renders the video upload interface with transcription features.
  */
-const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
+const TranscriptVideoUpload = () => {
   const { videoDetails, currentCloseCaption, selectedCCToShow } =
     transcribeStore([
       'videoDetails',
@@ -122,15 +118,11 @@ const TranscriptVideoUpload = memo(({ botResponse }: Props) => {
 
           <ProofreadProgress />
 
-          {refetch ? (
-            <LazyLoader />
-          ) : (
-            <TranscriptDescription description={botResponse} />
-          )}
+          {refetch ? <LazyLoader /> : <TranscriptDescription />}
         </div>
       </div>
     </div>
   );
-});
+};
 
-export default TranscriptVideoUpload;
+export default memo(TranscriptVideoUpload);
