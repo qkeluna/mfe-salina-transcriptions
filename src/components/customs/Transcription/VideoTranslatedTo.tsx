@@ -551,6 +551,7 @@ const VideoTranslatedTo = () => {
                 onClick={() => {
                   resetReactVirtualized();
                   setHideTranslatedData(true);
+                  setIsTranslatingTranscript(false);
                   if (selectedCCToShow === 'translated') {
                     setSelectedCCToShow('transcript');
                   }

@@ -50,7 +50,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
       'translatedProgress',
       'hideTranslatedData',
     ]);
-  const { processStatus } = transcribeStore(['processStatus']);
+  // const { processStatus } = transcribeStore(['processStatus']);
 
   const { isTourOpen } = useJoyride();
   const { languageDropdownOpen } = useOnboardingStore();
@@ -61,7 +61,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
       <DropdownMenuTrigger
         disabled={
           isTranslatingTranscript ||
-          processStatus?.statusInPercentage !== '' ||
+          // processStatus?.statusInPercentage !== '' ||
           supportedLanguages.sieve.length === 0 ||
           supportedLanguages.yandex.length === 0 ||
           status !== 'complete'
