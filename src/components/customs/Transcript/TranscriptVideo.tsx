@@ -107,11 +107,7 @@ const TranscriptVideo = () => {
 
           <ProofreadProgress />
 
-          <TranscriptDescription
-            fileName={videoDetails?.transcription_name}
-            description={videoDetails?.description}
-            createdDate={videoDetails?.date_created as string}
-          />
+          <TranscriptDescription />
         </div>
       </div>
     </div>

@@ -8,7 +8,6 @@ import Icon from '@/assets/icons/Icon';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useTheme } from '@/components/ui/theme-provider';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
-import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -52,7 +51,6 @@ const RenderColumn: React.FC<{
   const [searchParams, setSearchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
-  const processIdFromParams = searchParams.get('processId');
   const { selectedPlatform, setHideTranslatedData, translatedBy } =
     useTranslatedStore([
       'selectedPlatform',
@@ -135,27 +133,27 @@ const RenderColumn: React.FC<{
 
     if (Object.keys(allTranslatedLanguages).length === 0) return false;
 
-    if (isVideo) {
-      const reducer = Object.entries(allTranslatedLanguages!).reduce(
-        (acc, [key, value]) => {
-          // Extract keys of the nested object
-          const nestedKeys = Object.keys(value as { [key: string]: string });
+    // if (isVideo) {
+    //   const reducer = Object.entries(allTranslatedLanguages!).reduce(
+    //     (acc, [key, value]) => {
+    //       // Extract keys of the nested object
+    //       const nestedKeys = Object.keys(value as { [key: string]: string });
 
-          // Assign these keys to the current key in the accumulator object
-          return { ...acc, [key]: nestedKeys };
-        },
-        {},
-      ) as { [key: string]: [] };
+    //       // Assign these keys to the current key in the accumulator object
+    //       return { ...acc, [key]: nestedKeys };
+    //     },
+    //     {},
+    //   ) as { [key: string]: [] };
 
-      const FilterByModel = reducer[`${selectedPlatform}`] as String[];
-      // console.log(FilterByModel);
-      // console.log(language.value);
-      // console.log(FilterByModel.includes(language.value));
+    //   const FilterByModel = reducer[`${selectedPlatform}`] as String[];
+    //   // console.log(FilterByModel);
+    //   // console.log(language.value);
+    //   // console.log(FilterByModel.includes(language.value));
 
-      if (!FilterByModel) return undefined;
+    //   if (!FilterByModel) return undefined;
 
-      return FilterByModel.includes(language.value);
-    }
+    //   return FilterByModel.includes(language.value);
+    // }
 
     const translatedLanguageCode = videoDetails?.translations
       .filter((lang: any) => {
@@ -171,14 +169,20 @@ const RenderColumn: React.FC<{
   };
 
   const getAllTranslations = async () => {
-    const persistedTranslation = await getVideoTranslationsIDB(
-      processIdFromParams || '',
-      'all',
-      'all',
-    );
+    // const persistedTranslation = await getVideoTranslationsIDB(
+    //   processIdFromParams || '',
+    //   'all',
+    //   'all',
+    // );
 
-    if (persistedTranslation?.translations) {
-      setAllTranslatedLanguages(persistedTranslation.translations);
+    // if (persistedTranslation?.translations) {
+    //   setAllTranslatedLanguages(persistedTranslation.translations);
+
+    //   return;
+    // }
+
+    if (videoDetails?.translations) {
+      setAllTranslatedLanguages(videoDetails?.translations);
     }
   };
 

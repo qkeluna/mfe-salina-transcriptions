@@ -92,6 +92,7 @@ const ExpandableSearchBar = ({
         }
         iconPosition={!isExpanded ? 'left-1/2 -translate-x-1/2' : ''}
         searchTextOffset="pl-[2.5rem]"
+        inputEndOffset={searchQuery && totalHighlights > 0 ? '70px' : ''}
         placeholder={placeholder}
         className={cn(
           'w-[32px] transition-all duration-300 px-0 ease-in-out bg-background-main text-text-paragraph hover:border-stroke-main focus-within:border-stroke-main',

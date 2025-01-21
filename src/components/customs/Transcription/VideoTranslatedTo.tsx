@@ -101,6 +101,7 @@ const VideoTranslatedTo = () => {
     // setTranslationTargetLanguage,
     // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
+
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
@@ -124,13 +125,11 @@ const VideoTranslatedTo = () => {
   ]);
 
   const {
-    videoDetails,
     processStatus,
     setSelectedCCToShow,
     selectedCCToShow,
     transcriptDetails,
   } = transcribeStore([
-    'videoDetails',
     'processStatus',
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -531,18 +530,6 @@ const VideoTranslatedTo = () => {
         {!hideTranslatedData &&
           selectedMenu === 'figurative language' &&
           isInSentenceRoute && <ApplyAllButton />}
-
-        {hideTranslatedData && (
-          <p
-            className={cn(
-              ' font-medium text-[.9rem] hidden',
-              !isInSentenceRoute && 'ml-auto',
-            )}
-          >
-            {videoDetails?.is_youtube_cc ? 'Youtube ' : 'Salina '}
-            Transcript
-          </p>
-        )}
 
         {!hideTranslatedData &&
           // showTranslatedCloseCaption.length !== 0 &&

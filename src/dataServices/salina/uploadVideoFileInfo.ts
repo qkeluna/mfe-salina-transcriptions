@@ -97,8 +97,6 @@ const useUploadVideoFileService = () => {
     const responseFile = base64ToFile(payload.thumbnail as string);
 
     try {
-      // [new Blob([payload.thumbnail as string])];
-
       const responseApi = await axios.put(
         `${response?.presigned_url[0]}`,
         responseFile,
