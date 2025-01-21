@@ -9,7 +9,7 @@ const newTokenService = () => {
   const getNewToken = async () => {
     const response = await axios.get<IToken>(AUTH.NEW_TOKEN, {
       headers: {
-        Authorization: `Bearer ${salinaToken.access_token}`,
+        Authorization: `Bearer ${salinaToken.refresh_token}`,
       },
     });
 

@@ -12,11 +12,13 @@ const WordMatchButton = () => {
     translationTargetLanguage,
     isWordCountMatch,
     setIsWordCountMatch,
+    isTranslatingTranscript,
   } = useTranslatedStore([
     'setParsedCloseCaption',
     'translationTargetLanguage',
     'isWordCountMatch',
     'setIsWordCountMatch',
+    'isTranslatingTranscript',
   ]);
 
   return (
@@ -26,6 +28,7 @@ const WordMatchButton = () => {
         size="icon"
         variant="ghost"
         icon={<Icon.Reload className="w-4" />}
+        disabled={isTranslatingTranscript}
         onClick={() => {
           console.log('reprocess');
         }}
@@ -48,7 +51,7 @@ const WordMatchButton = () => {
           console.log('translate 4o');
         }}
       />
-      <p>Match Word Count</p>
+      <p className="text-[.85rem]">Match Word Count</p>
     </div>
   );
 };

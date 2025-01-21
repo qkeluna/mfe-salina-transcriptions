@@ -14,7 +14,7 @@ import {
 } from '@/zustand/stores';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
@@ -96,4 +96,4 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
   );
 };
 
-export default VideoTranslateButton;
+export default memo(VideoTranslateButton);
