@@ -364,12 +364,14 @@ const SingleTranscriptChapter = ({
             )}
           </p>
 
-          <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
-            <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
-            <p className={cn('text-[0.75rem] text-text-paragraph')}>
-              {timestamp_end}
-            </p>
-          </div>
+          {chapterWords && chapterWords.length > 0 && (
+            <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
+              <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
+              <p className={cn('text-[0.75rem] text-text-paragraph')}>
+                {timestamp_end}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -253,7 +253,7 @@ export const SALINA = {
 
     TRANSLATE: {
       CREATE: `${CONFIG.API_URL}/transcribed/translation/create`,
-      GET: `${CONFIG.API_URL}/transcribed/translation/show`,
+      GET: `${CONFIG.API_URL}/transcribe/translation/show`,
       TEXT: `${CONFIG.API_URL}/text_translate`,
       UPDATE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
       ADD_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
