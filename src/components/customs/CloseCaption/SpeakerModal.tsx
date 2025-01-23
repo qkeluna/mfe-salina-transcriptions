@@ -219,6 +219,7 @@ export const SpeakerAssignmentModal = ({
 
     setSpeakers(processId, updatedSpeakers);
     toast({
+      variant: 'success',
       title: 'Success',
       description: 'Speaker names updated successfully',
     });

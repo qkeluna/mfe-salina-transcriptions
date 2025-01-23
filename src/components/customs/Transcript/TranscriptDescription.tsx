@@ -225,7 +225,7 @@ const TranscriptDescription = () => {
         });
       }
     }
-  }, [transcriptDetails, chatroomIdFromParams, processIdFromParams]);
+  }, [transcriptDetails, videoDetails.description]);
 
   useEffect(() => {
     const observeDivHeight = () => {

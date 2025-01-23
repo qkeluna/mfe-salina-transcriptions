@@ -1,26 +1,27 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { Button, Checkbox } from '@/components/ui';
-import useTranslate from '@/hooks/useTranslate';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { useSearchParams } from 'react-router-dom';
 
 const TranslateVideoButton = ({
   language,
 }: {
   language: SelectedLanguage | null;
 }) => {
-  const { handleLanguageSelect } = useTranslate();
+  const [, setSearchParams] = useSearchParams();
+
   const {
-    setParsedCloseCaption,
     setIsWordCountMatch,
     isWordCountMatch,
     setTranslationTargetLanguage,
+    selectedPlatform,
   } = useTranslatedStore([
-    'setParsedCloseCaption',
     'setIsWordCountMatch',
     'isWordCountMatch',
     'setTranslationTargetLanguage',
+    'selectedPlatform',
   ]);
 
   const clickTranslate = () => {
@@ -28,11 +29,28 @@ const TranslateVideoButton = ({
 
     setTranslationTargetLanguage(language);
 
-    handleLanguageSelect({
-      language,
-      setParsedCloseCaption,
-      isWordCountMatchPayload: isWordCountMatch,
-    });
+    // just set the traget language in params for the useEffect hook in 'VideoTranslatedTo.tsx fired to translate to avoid calling the api twice, purpose of that useEffect is to call when reload the page'
+    setSearchParams(
+      (prevParams) => {
+        prevParams.set(
+          'translationLanguage',
+          language.value.toLocaleLowerCase(),
+        );
+
+        prevParams.set(
+          'translationService',
+          selectedPlatform.toLocaleLowerCase(),
+        );
+        return prevParams;
+      },
+      { replace: true },
+    );
+
+    // handleLanguageSelect({
+    //   language,
+    //   setParsedCloseCaption,
+    //   isWordCountMatchPayload: isWordCountMatch,
+    // });
   };
 
   return (

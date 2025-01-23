@@ -594,21 +594,21 @@ const useTranslate = () => {
             target_translation_iso_code: language.value,
           });
 
-          setSearchParams(
-            (prevParams) => {
-              prevParams.set(
-                'translationLanguage',
-                language.value.toLocaleLowerCase(),
-              );
+          // setSearchParams(
+          //   (prevParams) => {
+          //     prevParams.set(
+          //       'translationLanguage',
+          //       language.value.toLocaleLowerCase(),
+          //     );
 
-              prevParams.set(
-                'translationService',
-                selectedPlatformZustandVal.toLocaleLowerCase(),
-              );
-              return prevParams;
-            },
-            { replace: true },
-          );
+          //     prevParams.set(
+          //       'translationService',
+          //       selectedPlatformZustandVal.toLocaleLowerCase(),
+          //     );
+          //     return prevParams;
+          //   },
+          //   { replace: true },
+          // );
 
           resetReactVirtualized();
         }
@@ -623,18 +623,18 @@ const useTranslate = () => {
 
         resetReactVirtualized();
 
-        setSearchParams(
-          (prevParams) => {
-            prevParams.set(
-              'translationLanguage',
-              language.value.toLocaleLowerCase(),
-            );
+        // setSearchParams(
+        //   (prevParams) => {
+        //     prevParams.set(
+        //       'translationLanguage',
+        //       language.value.toLocaleLowerCase(),
+        //     );
 
-            prevParams.set('translationService', 'gpt');
-            return prevParams;
-          },
-          { replace: true },
-        );
+        //     prevParams.set('translationService', 'gpt');
+        //     return prevParams;
+        //   },
+        //   { replace: true },
+        // );
       }
     } catch (err) {
       console.error(err);

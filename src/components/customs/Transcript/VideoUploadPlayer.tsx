@@ -53,7 +53,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     transcodedData.audio_url,
     transcodedData.video_url,
     transcodedData.file_name,
-    videoDetails?.transcription_name,
+    videoDetails,
   ]);
 
   return (

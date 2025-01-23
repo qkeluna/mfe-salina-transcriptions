@@ -216,6 +216,18 @@ const VideoTranslatedTo = () => {
     );
   }, [sieveLanguagesMemo, yandexLanguagesMemo, allLanguage]);
 
+  const handleRemoveTranslationUI = () => {
+    setHideTranslatedData(true);
+    setSearchParams(
+      (prevParams) => {
+        prevParams.delete('translationLanguage');
+        prevParams.delete('translationService');
+        return prevParams;
+      },
+      { replace: true },
+    );
+  };
+
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
       const parseData = JSON.parse(data);
@@ -300,9 +312,10 @@ const VideoTranslatedTo = () => {
         parseData.status ===
           'Something went wrong with the translation process please try again later.'
       ) {
+        handleRemoveTranslationUI();
         toast({
           variant: 'destructive',
-          title: 'Something went wrong!',
+          title: parseData.status || 'Something went wrong!',
           description: parseData.status,
         });
       }
@@ -550,19 +563,11 @@ const VideoTranslatedTo = () => {
                 variant="ghost"
                 onClick={() => {
                   resetReactVirtualized();
-                  setHideTranslatedData(true);
+                  handleRemoveTranslationUI();
                   setIsTranslatingTranscript(false);
                   if (selectedCCToShow === 'translated') {
                     setSelectedCCToShow('transcript');
                   }
-                  setSearchParams(
-                    (prevParams) => {
-                      prevParams.delete('translationLanguage');
-                      prevParams.delete('translationService');
-                      return prevParams;
-                    },
-                    { replace: true },
-                  );
                 }}
               />
             </div>
