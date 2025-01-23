@@ -23,7 +23,7 @@ import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import AllNotes from 'notes/AllNotes';
+import AllNotes from '../Notes/AllNotes';
 import Searchbar from '../CustomElements/Searchbar';
 
 type Props = {

@@ -129,6 +129,7 @@ export const SpeakerAssignmentModal = ({
             description: 'No speaker data available for this process',
           });
           setSpeakerGroups([]);
+          handleClose();
           return;
         }
 

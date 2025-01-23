@@ -10,7 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   Command,
   CommandEmpty,
@@ -49,7 +49,7 @@ const SpeakerCaption = ({
 
   // Find all segments with the same speaker name for the current process
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
-    if (!processId || !currentProcessId) return;
+    if (!processId || !currentProcessId || !oldName) return;
 
     Object.entries(speakers[processId]).forEach(([, segment]) => {
       if (segment.speaker === oldName) {
@@ -111,7 +111,7 @@ const SpeakerCaption = ({
     setSpeakerName(newName);
 
     if (processId) {
-      if (currentProcessId) {
+      if (currentProcessId && oldName) {
         updateAllMatchingSpeakers(newName, oldName);
       } else {
         updateSpeaker(processId, {
@@ -152,31 +152,39 @@ const SpeakerCaption = ({
 
   return (
     <div className="!flex items-center !gap-2">
-      <div className="relative !w-3/5">
+      <div className="relative w-auto min-w-[100px]">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <div className="relative">
-              <Input
-                type="text"
-                placeholder="Add Speaker"
-                icon={<CiMicrophoneOn color="grey" size={18} />}
-                searchTextOffset="pl-7"
-                iconPosition="-left-1"
-                className={cn(
-                  'text-[0.855rem] p-1 px-2 border-transparent bg-transparent shadow-none ml-3 text-text-paragraph',
-                  speakerName && 'pr-8',
-                )}
-                value={speakerName}
-                onChange={handleSpeakerChange}
-                onClick={() => setOpen(true)}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 p-0"
-              >
-                <ChevronsUpDown className="h-3 w-3 hover:text-red-500/90 hover:bg-transparent text-text-paragraph" />
-              </Button>
+              <div className="w-fit">
+                <Input
+                  type="text"
+                  placeholder="Add Speaker"
+                  icon={<CiMicrophoneOn color="grey" size={18} />}
+                  searchTextOffset="pl-7"
+                  iconPosition="-left-1"
+                  className={cn(
+                    'text-[0.855rem] p-1 !px-2 border-transparent bg-transparent shadow-none ml-4 text-text-paragraph',
+                    speakerName && 'pr-8',
+                  )}
+                  value={speakerName}
+                  onChange={handleSpeakerChange}
+                  onClick={() => setOpen(true)}
+                />
+              </div>
+              {speakerName && (
+                <Button
+                  type="button"
+                  onClick={handleRemoveSpeaker}
+                  variant="ghost"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 hover:bg-transparent"
+                >
+                  <IoMdClose
+                    size={16}
+                    className="hover:text-red-500/90 text-text-paragraph"
+                  />
+                </Button>
+              )}
             </div>
           </PopoverTrigger>
           <PopoverContent className="w-[200px] p-0" align="start">
@@ -203,19 +211,6 @@ const SpeakerCaption = ({
             </Command>
           </PopoverContent>
         </Popover>
-        {speakerName && (
-          <Button
-            type="button"
-            onClick={handleRemoveSpeaker}
-            variant="ghost"
-            className="absolute right-8 top-1/2 -translate-y-1/2 h-4 w-4 p-0 hover:bg-transparent"
-          >
-            <IoMdClose
-              size={16}
-              className="hover:text-red-500/90 text-text-paragraph"
-            />
-          </Button>
-        )}
       </div>
     </div>
   );
