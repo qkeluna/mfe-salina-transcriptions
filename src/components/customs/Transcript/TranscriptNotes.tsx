@@ -11,18 +11,15 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-
-// Notes Components from mfe_salina_notes
-import ActiveNoteCard from 'notes/ActiveNoteCard';
-import AllNotes from 'notes/AllNotes';
-import NoteSortComponent from 'notes/NoteSortComponent';
-
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../CustomElements/DropdownSort';
 import Searchbar from '../CustomElements/Searchbar';
 import { Flex } from '../Wrappers';
+import NoteSortComponent from '../Notes/NoteSortComponent';
+import ActiveNoteCard from '../Notes/ActiveNoteCard';
+import AllNotes from '../Notes/AllNotes';
 
 /**
  * Render the transcript notes interface.
@@ -49,7 +46,7 @@ const TranscriptNotes = () => {
     'setShowPdfViewer',
   ]);
   const { createNote, getNotes } = useNotes();
-  const { notes, setNotes } = useNotesStore();
+  const { setNotes } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
@@ -73,7 +70,7 @@ const TranscriptNotes = () => {
   const handleFetchNotes = async () => {
     getNotesMutation(
       {
-        sort: sortTitle || '',
+        sort: sortTitle || 'date-created-desc',
       },
       {
         onSuccess: (res) => {
@@ -185,7 +182,7 @@ const TranscriptNotes = () => {
                   )}
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
-                  disabled={!(notes.length > 1)}
+                  // disabled={!(notes.length > 1)}
                 />
                 <p
                   className={`cursor-pointer m-0 p-0 ${isCreatingNewNote && 'pointer-events-none opacity-30'} hover:bg-hover-main`}

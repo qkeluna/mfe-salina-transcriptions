@@ -153,10 +153,11 @@ export const BEBOT = {
     CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
   },
   FOLDER: {
-    FOLDER: `${CONFIG.BEBOT_API_URL}/folder`,
-    CREATE: `${CONFIG.BEBOT_API_URL}/folder/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/folder/update`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/folder/delete`,
+    FOLDER: `${CONFIG.BEBOT_API_URL_V2}/folder/`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/folder/create`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/folder/update`,
+    DELETE: (folderId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/folder/delete/${folderId}`,
   },
   GOOGLE: {
     CALENDAR_OAUTH_SCREEN: `${CONFIG.BEBOT_API_URL}/google_calendar_oauth/url`,
@@ -195,10 +196,11 @@ export const SALINA = {
     POST_DETAILES: `${CONFIG.API_URL}/user/onboarding`,
   },
   NOTES: {
-    GET_NOTES: `${CONFIG.BEBOT_API_URL}/notes`,
-    CREATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/create`,
-    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/update`,
-    DELETE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/delete`,
+    GET_NOTES: `${CONFIG.BEBOT_API_URL_V2}/note/notes`,
+    CREATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/create`,
+    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
+    DELETE_NOTE: (noteId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
   },
 
   TRANSLATED_TRANSCRIPT: {
