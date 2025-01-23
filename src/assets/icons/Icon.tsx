@@ -22,6 +22,7 @@ import CheckCircle from './CheckCircle';
 import CheckList from './CheckList';
 import CheckOutlined from './CheckOutlined';
 import Chevron from './Chevron';
+import ClockOutlined from './ClockOutlined';
 import Closable from './Closable';
 import Close from './Close';
 import CloseCaption from './CloseCaption';
@@ -49,6 +50,7 @@ import MagicWand from './MagicWand';
 import Menu from './Menu';
 import Message from './Message';
 import MixCloud from './MixCloud';
+import Move from './Move';
 import MovieCamera from './MovieCamera';
 import Navigation from './Navigation';
 import Note from './Note';
@@ -72,6 +74,7 @@ import Reload from './Reload';
 import Result from './Result';
 import Rocket from './Rocket';
 import SalinaBot from './SalinaBot';
+import SalinaFavicon from './SalinaFavicon';
 import SalinaLogo from './SalinaLogo';
 import SalinaLogoUnified from './SalinaLogoUnified';
 import SearchThinIcon from './SearchThinIcon';
@@ -129,6 +132,7 @@ const Icon = {
   CheckList,
   CheckOutlined,
   Chevron,
+  ClockOutlined,
   Closable,
   Close,
   CloseCaption,
@@ -156,6 +160,7 @@ const Icon = {
   Menu,
   Message,
   MixCloud,
+  Move,
   MovieCamera,
   Navigation,
   Note,
@@ -179,6 +184,7 @@ const Icon = {
   Result,
   Rocket,
   SalinaBot,
+  SalinaFavicon,
   SalinaLogo,
   SalinaLogoUnified,
   SearchThinIcon,

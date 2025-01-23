@@ -1,0 +1,247 @@
+/**
+ * AllNotes component fetches and displays a list of notes.
+ *
+ * @param {Object} props - Component properties.
+ * @param {boolean} [props.isPasteToNotes] - Indicates if notes are pasted.
+ * @param {string} [props.contents] - The content of the notes.
+ * @param {boolean} [props.isContextMenu] - Indicates if the context menu is open.
+ * @param {boolean} [props.isTranslate] - Indicates if translation is enabled.
+ */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable react/jsx-no-useless-fragment */
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable no-plusplus */
+/* eslint-disable no-unsafe-optional-chaining */
+/* eslint-disable react/no-unescaped-entities */
+/* eslint-disable no-nested-ternary */
+/* eslint-disable no-underscore-dangle */
+import { useMutation, useQueryClient } from 'react-query';
+import { useEffect } from 'react';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { useNotesStore } from '@/zustand/stores/notesStore';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import { useInView } from 'react-intersection-observer';
+import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toastLang } from '@/lib/lang/toastLang';
+import { toast } from '@/components/ui/use-toast';
+import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
+import SingleNoteCard from './SingleNoteCard';
+import SingleNoteChip from './SingleNoteChip';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+
+interface Props {
+  isPasteToNotes?: boolean;
+  contents?: string;
+  isContextMenu?: boolean;
+  isTranslate?: boolean;
+}
+
+const AllNotes = ({
+  isPasteToNotes,
+  contents,
+  isContextMenu,
+  isTranslate,
+}: Props) => {
+  const { createNote, getInfiniteNotes } = useNotes();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const makewithairoute = pathname.includes('makewithai');
+  const chatroute = pathname.includes('chats');
+  const documentroute = pathname.includes('document');
+  const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
+    useMutation(createNote);
+  const { noteId } = useParams();
+  const { setToggleView, setNotes, notes: notesStore } = useNotesStore();
+  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get('query');
+  const sortQuery = searchParams.get('sort');
+  const pageQuery = searchParams.get('page');
+
+  const { ref, inView } = useInView();
+
+  /**
+   * Retrieves the sort title from session storage.
+   * @returns {string|null} The sort title or null if not found.
+   */
+  const getSortTitle = () => {
+    const item = sessionStorage.getItem('sort-params');
+    if (item) {
+      return JSON.parse(item);
+    }
+    return null;
+  };
+
+  const sortTitle = getSortTitle();
+
+  const {
+    data: infiniteNotesData,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = getInfiniteNotes({
+    keyName: 'all_notes',
+    payload: {
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
+      limit: 12,
+    },
+    isEnabled: !noteId,
+  });
+
+  const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
+
+  /**
+   * Creates a new note with default content.
+   */
+  const handleCreateNewNote = () => {
+    const payload = {
+      title: '',
+      content: 'Write Something Here',
+      tags: [],
+      article_url: '',
+      article_publish_date: '',
+    };
+    createNoteMutation(payload, {
+      onSuccess: (res) => {
+        queryClient.invalidateQueries('all_notes');
+        navigate(`/notes/${res.data._id}`);
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'New note successfully created!',
+        });
+      },
+      onError: () => {
+        toast({
+          variant: 'destructive',
+          title: toastLang.success,
+          description: 'Something went wrong',
+        });
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!noteId) {
+      fetchNextPage();
+    }
+  }, [searchQuery, sortQuery, pageQuery, sortTitle]);
+
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage]);
+
+  useEffect(() => {
+    if (notes.length > 0 && notesStore.length === 0) {
+      setNotes(notes);
+    }
+  }, [notes, setNotes]);
+
+  useEffect(() => {
+    const handleRefetch = () => {
+      refetch();
+    };
+
+    window.addEventListener('refetchNotes', handleRefetch);
+    return () => window.removeEventListener('refetchNotes', handleRefetch);
+  }, [refetch]);
+
+  if ((hasNextPage && isFetchingNextPage) || isLoading) {
+    return (
+      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+        {makewithairoute && isPasteToNotes && (
+          <div className="flex flex-col gap-2 w-full -mt-6">
+            {Array.from({ length: notes.length }, (_, index) => (
+              <Skeleton
+                progressAnimate
+                className="h-10 w-full"
+                key={`skeleton-${index}`}
+              />
+            ))}
+          </div>
+        )}
+        <div
+          // ref={ref}
+          className={cn(
+            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+            (chatroute || documentroute) &&
+              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+          )}
+        >
+          {Array.from({ length: 9 }, (_, index) => (
+            <NotesCardSkeleton key={`skeleton-${index}`} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        'w-full h-full flex flex-col gap-4',
+        isPasteToNotes && 'h-[30rem]',
+      )}
+    >
+      {/* <p className="font-semibold text-lg ">Notes</p> */}
+      {notes?.length === 0 && !isLoading ? (
+        <EmptyDashboard
+          create={handleCreateNewNote}
+          isLoading={isCreatingNewNote}
+        />
+      ) : (
+        <>
+          <div
+            ref={ref}
+            className={cn(
+              'grid gap-4 pb-8',
+              noteId || makewithairoute || chatroute || documentroute
+                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
+                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
+              isPasteToNotes && 'flex flex-col gap-1 pb-0',
+            )}
+          >
+            {/* @ts-ignore */}
+            {true &&
+              notes.map((item, index) => (
+                <div key={`${item}-${index}`}>
+                  {isPasteToNotes ? (
+                    <SingleNoteChip
+                      item={item}
+                      key={item._id}
+                      contents={contents}
+                      isContextMenu={isContextMenu}
+                      isTranslate={isTranslate}
+                    />
+                  ) : (
+                    <SingleNoteCard
+                      item={item}
+                      toggle={setToggleView}
+                      refetch={() => refetch()}
+                      key={item._id}
+                    />
+                  )}
+                </div>
+              ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default AllNotes;
