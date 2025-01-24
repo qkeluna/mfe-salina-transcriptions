@@ -544,9 +544,11 @@ const useTranslate = () => {
     } catch (error) {
       const { detail, serverResponse } = extractServerErrorMessage(error);
 
+      console.log({ detail, serverResponse });
+
       if (
-        detail === 'Not Found' ||
-        serverResponse === 'Translation not found'
+        // detail === 'Not Found'.toLocaleLowerCase() ||
+        serverResponse === 'Not Found'.toLocaleLowerCase()
       ) {
         createTranslateFile({
           language,
