@@ -47,6 +47,7 @@ import UploadCard from 'chats/UploadCard';
 
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
+import { useTheme } from '@/components/ui/theme-provider';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -179,6 +180,8 @@ const TranscriptChat = () => {
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
   const { logsParameter } = useLogStore();
+
+  const { theme } = useTheme();
 
   const {
     data: chatRoomData,
@@ -1244,6 +1247,7 @@ const TranscriptChat = () => {
                 chatroomIsLoading
               }
               isTranscriptChat
+              initialTheme={theme}
             />
           )}
         </div>
