@@ -54,20 +54,3 @@ declare module 'chats/UserChat' {
   const UserChat: any;
   export default UserChat;
 }
-
-// Notes Components
-
-declare module 'notes/AllNotes' {
-  const AllNotes: any;
-  export default AllNotes;
-}
-
-declare module 'notes/ActiveNoteCard' {
-  const ActiveNoteCard: any;
-  export default ActiveNoteCard;
-}
-
-declare module 'notes/NoteSortComponent' {
-  const NoteSortComponent: any;
-  export default NoteSortComponent;
-}

@@ -1,3 +1,5 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
@@ -11,6 +13,8 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { cn } from '@/lib/utils';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 
 interface SingleTranscriptTranslatedProps {
@@ -51,6 +55,12 @@ const SingleTranslatedTranscriptChapter = ({
     activeChapter,
   );
 
+  const { searchQuery, currentHighlightIndex, highlightPositions, getRegex } =
+    useHighlightSearch('translated');
+  const { setCurrentHighlightIndex } = useHighlightSearchStore([
+    'setCurrentHighlightIndex',
+  ]);
+
   const splitSentence = (
     sentencesArr: SentenceTranslate[],
     sentencesPerChunk: number,
@@ -71,13 +81,59 @@ const SingleTranslatedTranscriptChapter = ({
     return chunks;
   };
 
+  const highlightText = (text: string, wordIndex: number) => {
+    if (!searchQuery.trim()) return text;
+
+    const regex = getRegex(searchQuery);
+    const parts = text.split(regex);
+
+    const highlightInfosForWord = highlightPositions.filter(
+      (pos) => pos.chapterId === String(chapterId),
+    );
+
+    let matchIndexInWord = 0;
+
+    return parts.map((part, index) => {
+      if (regex.test(part)) {
+        const highlightInfo = highlightInfosForWord[matchIndexInWord];
+        matchIndexInWord++;
+
+        return (
+          <span
+            key={`highlight-${chapterId}-${wordIndex}-${index}`}
+            className={cn(
+              'highlight',
+              highlightInfo &&
+                currentHighlightIndex === highlightInfo.globalIndex &&
+                'active',
+            )}
+            data-highlight-index={highlightInfo?.globalIndex}
+            data-highlight-type="translated"
+            data-chapter-id={chapterId}
+            onClick={() =>
+              highlightInfo &&
+              setCurrentHighlightIndex('translated', highlightInfo.globalIndex)
+            }
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   const renderTranscription = (sentencesArr: SentenceTranslate[]) => {
     const chunks = splitSentence(sentencesArr, 4);
 
     return chunks.map((chunk, chunkIndex) => (
       <div key={`chunk-${chunkIndex}`} className="mb-4">
         {chunk.map((word, wordIndex) => (
-          <span key={`${wordIndex}`}>{textAreaValue(word)}</span>
+          <span key={`${wordIndex}`}>
+            {searchQuery
+              ? highlightText(textAreaValue(word), wordIndex)
+              : textAreaValue(word)}
+          </span>
         ))}
       </div>
     ));

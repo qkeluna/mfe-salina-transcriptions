@@ -64,28 +64,7 @@ const viteConfig = defineViteConfig({
       filename: 'remoteEntry.js',
       remotes: {
         chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
-        notes: 'https://mfe-staging.salina.app/notes/assets/remoteEntry.js',
-      },
-      exposes: {
-        // Provider
-        './Provider': './src/Provider.tsx',
-
-        // Transcript Components
-        './TagsModal': './src/components/customs/Transcript/TagsModal.tsx',
-        './TranscriptChat':
-          './src/components/customs/Transcript/TranscriptChat.tsx',
-        './TranscriptNotes':
-          './src/components/customs/Transcript/TranscriptNotes.tsx',
-
-        // Translate Components
-        './LanguageDropdown':
-          './src/components/customs/Translate/LanguageDropdown.tsx',
-        './LanguageDropdownButton':
-          './src/components/customs/Translate/LanguageDropdownButton.tsx',
-
-        // MakeWithAI Components
-        './MakeWithAiDashboard':
-          './src/components/customs/MakeWithAi/MakeWithAiDashboard.tsx',
+        // chats: 'http://localhost:3001/chats/assets/remoteEntry.js',
       },
       shared: [
         'react',
@@ -94,10 +73,7 @@ const viteConfig = defineViteConfig({
         'react-router-dom',
         'react-query',
         'socket.io-client',
-        'react-intersection-observer',
         'react-use-websocket',
-        '@radix-ui/react-icons',
-        '@radix-ui/react-dropdown-menu',
         'zustand',
         'axios',
       ],

@@ -3,8 +3,9 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
-import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
 import ErrorPage from '@/components/customs/errors/ErrorPage';
+import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
+import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
 import TranscriptChatParent from '@/components/customs/Transcript/TranscriptChatParent';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
@@ -21,8 +22,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { useToast } from '@/components/ui/use-toast';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import {
   useCreateVideoChatService,
   userVideoInfoService,
@@ -53,13 +52,11 @@ import {
 import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -78,9 +75,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
-import { useJoyride } from '@/providers/JoyrideProvider';
-import Bugsnag from '@bugsnag/js';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -97,8 +91,6 @@ export type QueryPayloadType = {
  */
 const VideoTranscription = () => {
   const { socket } = useWebSocket();
-  const xhr = new XMLHttpRequest();
-  const { toast } = useToast();
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
@@ -107,6 +99,7 @@ const VideoTranscription = () => {
   const chatroomIdFromParams = searchParams.get('rid');
   const translationLanguage = searchParams.get('tl');
   const translationService = searchParams.get('translationService');
+  const showPdfViewer = searchParams.get('showPdfViewer');
 
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
@@ -148,8 +141,6 @@ const VideoTranscription = () => {
     videoLink,
     setCurrentCloseCaption,
     isNotesClicked,
-    transcriptDetails,
-    videoDetails,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -163,15 +154,12 @@ const VideoTranscription = () => {
     'videoLink',
     'setCurrentCloseCaption',
     'isNotesClicked',
-    'transcriptDetails',
-    'videoDetails',
   ]);
   const {
     transcodedData,
     setTranscodedData,
     status,
     setStatus,
-    setRefetch,
     numberpagescached,
     setnumberpagescached,
     setisTranscriptionComplete,
@@ -190,7 +178,6 @@ const VideoTranscription = () => {
     'setTranscodedData',
     'status',
     'setStatus',
-    'setRefetch',
     'numberpagescached',
     'setnumberpagescached',
     'setisTranscriptionComplete',
@@ -230,22 +217,15 @@ const VideoTranscription = () => {
   ]);
 
   const { useCreateVideoChat } = useCreateVideoChatService();
-  const { createChatRoom } = bebotChatroomService();
   const { getTranscript } = syncTranscript();
   const wasPlayingBeforeSeekRef = useRef(false);
-
-  const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
     'showTimeline',
   ]);
-  const { user, salinaToken } = useAuthStore();
-  const { selectedModel, showPdfViewer, showMakeWithAiContent } = useMainStore([
-    'selectedModel',
-    'showPdfViewer',
-    'showMakeWithAiContent',
-  ]);
+  const { user } = useAuthStore();
+
   const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
@@ -261,8 +241,6 @@ const VideoTranscription = () => {
     useMutation(useCreateVideoChat);
 
   const [waveform, setWaveform] = useState<IWaveform>();
-  const [isBotTyping, setIsBotTyping] = useState(false);
-  const [botResponse, setBotResponse] = useState('');
   const [call, setCall] = useState(0);
   const [showOnboardingVideo, setShowOnboardingVideo] = useState(
     !user?.salina_walkthrough,
@@ -343,7 +321,7 @@ const VideoTranscription = () => {
       getVideoSummaryIDB(id || '').then((value) => {
         if (!value || value === '') {
           if (getInitialTranscript.description) {
-            setBotResponse(getInitialTranscript.description);
+            // setBotResponse(getInitialTranscript.description);
             persistVideoSummaryIDB(id || '', getInitialTranscript.description);
           }
         }
@@ -351,13 +329,13 @@ const VideoTranscription = () => {
     }
   };
 
-  useEffect(() => {
-    getVideoSummaryIDB(id || '').then((value) => {
-      if (value && value !== '') {
-        setBotResponse(value);
-      }
-    });
-  }, [id]);
+  // useEffect(() => {
+  //   getVideoSummaryIDB(id || '').then((value) => {
+  //     if (value && value !== '') {
+  //       setBotResponse(value);
+  //     }
+  //   });
+  // }, [id]);
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
@@ -535,121 +513,111 @@ const VideoTranscription = () => {
     }
   }, [audioVideoLinks, id]);
 
-  const handleQuery = (payload: QueryPayloadType) => {
-    setIsBotTyping(true);
+  // const handleQuery = (payload: QueryPayloadType) => {
+  //   setIsBotTyping(true);
 
-    setRefetch(false);
+  //   setRefetch(false);
 
-    const endingResponseRegex = /"data": \["usage".*/g;
+  //   const endingResponseRegex = /"data": \["usage".*/g;
 
-    const formData = new FormData();
+  //   const formData = new FormData();
 
-    formData.append('transcribed_id', payload.transcribed_id!);
-    formData.append('user_id', user ? user._id : '');
-    formData.append('chat_room_id', payload.chat_room_id);
-    formData.append('messages', payload.message);
-    formData.append('remaining_tokens', (100000).toString());
-    formData.append('model', selectedModel);
-    formData.append('platform', 'salina');
-    xhr.open('POST', SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
-    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
-    xhr.timeout = 300000;
-    xhr.onerror = () => {
-      const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
-      Bugsnag.notify(error);
+  //   formData.append('transcribed_id', payload.transcribed_id!);
+  //   formData.append('user_id', user ? user._id : '');
+  //   formData.append('chat_room_id', payload.chat_room_id);
+  //   formData.append('messages', payload.message);
+  //   formData.append('remaining_tokens', (100000).toString());
+  //   formData.append('model', selectedModel);
+  //   formData.append('platform', 'salina');
+  //   xhr.open('POST', SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
+  //   xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+  //   xhr.timeout = 300000;
+  //   xhr.onerror = () => {
+  //     const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
+  //     Bugsnag.notify(error);
 
-      window.location.reload();
-    };
-    xhr.onprogress = () => {
-      if (xhr.status === 401) {
-        return;
-      }
-      if (xhr.status >= 400) {
-        const parse: { message: string; data: []; success: boolean } =
-          JSON.parse(xhr.responseText);
+  //     window.location.reload();
+  //   };
+  //   xhr.onprogress = () => {
+  //     if (xhr.status === 401) {
+  //       return;
+  //     }
+  //     if (xhr.status >= 400) {
+  //       const parse: { message: string; data: []; success: boolean } =
+  //         JSON.parse(xhr.responseText);
 
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: xhr.statusText || parse.message || errorLang.tryAgain,
-          duration: 4000,
-        });
+  //       toast({
+  //         variant: 'destructive',
+  //         title: toastLang.error,
+  //         description: xhr.statusText || parse.message || errorLang.tryAgain,
+  //         duration: 4000,
+  //       });
 
-        return;
-      }
-      if (xhr.status >= 500) {
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: xhr.statusText || errorLang.tryAgain,
-          duration: 4000,
-        });
+  //       return;
+  //     }
+  //     if (xhr.status >= 500) {
+  //       toast({
+  //         variant: 'destructive',
+  //         title: toastLang.error,
+  //         description: xhr.statusText || errorLang.tryAgain,
+  //         duration: 4000,
+  //       });
 
-        return;
-      }
+  //       return;
+  //     }
 
-      const splitText = xhr.responseText.split('}{');
-      const cleanText = splitText.map((item) =>
-        item
-          .replace(`"content": "`, '')
-          .replace(/"$/, '')
-          .replace('{', '')
-          .replace('}', '')
-          .replace('\\"', '"')
-          .replace('\\n\\n', '\n\n')
-          .replace('\\n', '\n')
-          .replace('\\u', ''),
-      );
-      const joinText = cleanText.join('').replace(/"$/, '');
+  //     const splitText = xhr.responseText.split('}{');
+  //     const cleanText = splitText.map((item) =>
+  //       item
+  //         .replace(`"content": "`, '')
+  //         .replace(/"$/, '')
+  //         .replace('{', '')
+  //         .replace('}', '')
+  //         .replace('\\"', '"')
+  //         .replace('\\n\\n', '\n\n')
+  //         .replace('\\n', '\n')
+  //         .replace('\\u', ''),
+  //     );
+  //     const joinText = cleanText.join('').replace(/"$/, '');
 
-      setBotResponse(joinText.replace(endingResponseRegex, ''));
+  //     setBotResponse(joinText.replace(endingResponseRegex, ''));
 
-      const found = endingResponseRegex.test(joinText);
+  //     const found = endingResponseRegex.test(joinText);
 
-      if (found) {
-        setIsBotTyping(false);
-      }
-    };
-    xhr.send(formData);
-  };
+  //     if (found) {
+  //       setIsBotTyping(false);
+  //     }
+  //   };
+  //   xhr.send(formData);
+  // };
 
-  const handleCreateChatroom = async (transcriptText?: string) => {
-    try {
-      const response = await createChatroomMutation({ is_ai_search: true });
-      const chatRoomIdResponse = response.data;
+  // const handleCreateChatroom = async (transcriptText?: string) => {
+  //   try {
+  //     const response = await createChatroomMutation({ is_ai_search: true });
+  //     setCurrentRoomId(response.data);
 
-      console.log('chatRoomIdResponse', chatRoomIdResponse);
+  //     setSearchParams((prev) => {
+  //       prev.set('rid', response.data!);
+  //       return prev;
+  //     });
 
-      if (!chatRoomIdResponse) {
-        return;
-      }
+  //     setTranscodedData(
+  //       {
+  //         bebot_room_id: response.data,
+  //       },
+  //       true,
+  //     );
 
-      setCurrentRoomId(chatRoomIdResponse);
-
-      console.log('response', response);
-
-      setSearchParams((prev) => {
-        prev.set('rid', chatRoomIdResponse!);
-        return prev;
-      });
-
-      setTranscodedData(
-        {
-          bebot_room_id: chatRoomIdResponse,
-        },
-        true,
-      );
-
-      handleQuery({
-        chat_room_id: chatRoomIdResponse,
-        transcribed_id: id!,
-        message: transcriptText ?? '',
-      });
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e);
-    }
-  };
+  //     handleQuery({
+  //       chat_room_id: response.data,
+  //       transcribed_id: id!,
+  //       message: transcriptText ?? '',
+  //     });
+  //   } catch (e) {
+  //     // eslint-disable-next-line no-console
+  //     console.error(e);
+  //   }
+  // };
 
   const createFileIdAndRoomId = useCallback(
     async (params: CreateFileIdAndRoomIdProps) => {
@@ -690,7 +658,7 @@ const VideoTranscription = () => {
 
         if (id) {
           getVideoCover(videoLink).then((res: string) => {
-            persistVideoSummaryIDB(id, botResponse);
+            // persistVideoSummaryIDB(id, botResponse);
             persistVideoDataIDB(id, {
               ...transcodedData,
               thumbnail: res,
@@ -832,7 +800,7 @@ const VideoTranscription = () => {
               if (value) return;
               persistWaveFormIDB(id, waveform!);
             });
-            persistVideoSummaryIDB(id, botResponse);
+            // persistVideoSummaryIDB(id, botResponse);
 
             setTranscodedData(
               {
@@ -842,7 +810,7 @@ const VideoTranscription = () => {
                 status: 'complete',
                 thumbnail: res,
                 waveform,
-                video_summary: botResponse,
+                // video_summary: botResponse,
               },
               true,
             );
@@ -852,27 +820,33 @@ const VideoTranscription = () => {
     }
   }, [status]);
 
-  useEffect(() => {
-    if (transcriptDetails && !chatroomIdFromParams) {
-      const initialTranscript = transcriptDetails.slice(0, 2);
+  // useEffect(() => {
+  //   if (transcriptDetails && !chatroomIdFromParams) {
+  //     const initialTranscript = transcriptDetails.slice(0, 2);
 
-      const transcriptTexts = initialTranscript
-        .map((item) => item.timestamp_text)
-        .join(' ');
+  //     const transcriptTexts = initialTranscript
+  //       .map((item) => item.timestamp_text)
+  //       .join(' ');
 
-      if (
-        botResponse === '' &&
-        transcriptTexts !== '' &&
-        !videoDetails.description
-      ) {
-        getVideoSummaryIDB(id || '').then((value) => {
-          if (!value || value === '') {
-            handleCreateChatroom(transcriptTexts);
-          }
-        });
-      }
-    }
-  }, [transcriptDetails]);
+  //     console.log(
+  //       botResponse === '',
+  //       transcriptTexts !== '',
+  //       !videoDetails.description,
+  //     );
+
+  //     if (
+  //       botResponse === '' &&
+  //       transcriptTexts !== '' &&
+  //       !videoDetails.description
+  //     ) {
+  //       getVideoSummaryIDB(id || '').then((value) => {
+  //         if (!value || value === '') {
+  //           handleCreateChatroom(transcriptTexts);
+  //         }
+  //       });
+  //     }
+  //   }
+  // }, [transcriptDetails, chatroomIdFromParams]);
 
   useEffect(() => {
     if (transcription && transcription.length === 1) {
@@ -902,24 +876,24 @@ const VideoTranscription = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (botResponse !== '' && !isBotTyping) {
-      if (id) {
-        // persistVideoData('files', id, {
-        //   ...transcodedData,
-        //   video_summary: botResponse,
-        // });
-        persistVideoSummaryIDB(id, botResponse);
+  // useEffect(() => {
+  //   if (botResponse !== '' && !isBotTyping) {
+  //     if (id) {
+  //       // persistVideoData('files', id, {
+  //       //   ...transcodedData,
+  //       //   video_summary: botResponse,
+  //       // });
+  //       persistVideoSummaryIDB(id, botResponse);
 
-        setTranscodedData(
-          {
-            video_summary: botResponse,
-          },
-          true,
-        );
-      }
-    }
-  }, [botResponse, isBotTyping]);
+  //       setTranscodedData(
+  //         {
+  //           video_summary: botResponse,
+  //         },
+  //         true,
+  //       );
+  //     }
+  //   }
+  // }, [botResponse, isBotTyping]);
 
   const initialMediasLoad = async () => {
     if (id) {
@@ -1034,31 +1008,35 @@ const VideoTranscription = () => {
           true,
         );
       } else {
-        getVideoCover(
-          audioVideoLinks?.data?.presigned_urls?.raw || videoLink,
-        ).then((res: string) => {
-          persistVideoThumbnailIDB(id, res);
-          useUploadVideoThumbnail({
-            processId: id,
-            thumbnail: res,
-            thumbnailExtention: 'jpg',
-          });
-          setTranscodedData(
-            {
-              res,
-            },
-            true,
-          );
-        });
+        if (!audioVideoLinks?.data?.presigned_urls?.raw) return;
+
+        getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
+          (res: string) => {
+            persistVideoThumbnailIDB(id, res);
+            useUploadVideoThumbnail({
+              processId: id,
+              thumbnail: res,
+              thumbnailExtention: 'jpg',
+            });
+            setTranscodedData(
+              {
+                res,
+              },
+              true,
+            );
+          },
+        );
       }
     }
   };
+
+  const { referenceClick } = useChatroomStore();
 
   useEffect(() => {
     if (id) {
       initialThumbnailLoad();
     }
-  }, [id]);
+  }, [id, audioVideoLinks]);
 
   useEffect(() => {
     if (id) {
@@ -1250,7 +1228,7 @@ const VideoTranscription = () => {
             >
               <div className="w-full h-full">
                 <TranscriptVideoUpload
-                  botResponse={botResponse.replace(/\[\d+\]: #\(\d+\)/g, '')}
+                // botResponse={botResponse.replace(/\[\d+\]: #\(\d+\)/g, '')}
                 />
               </div>
             </ResizablePanel>
@@ -1288,15 +1266,17 @@ const VideoTranscription = () => {
               </div>
             </ResizablePanel>
           )}
-          {showPdfViewer && makewithairoute && !showMakeWithAiContent && (
-            <ResizablePanel defaultSize={28} minSize={30} maxSize={32}>
-              {/* TODO: Connect to PdfViewer endpoint */}
-              {/* <PdfViewer width="w-full" /> */}
-              <div className="bg-blue-500 text-white w-full h-screen text-center flex items-center justify-center">
-                Connect to PdfViewer endpoint
-              </div>
-            </ResizablePanel>
-          )}
+          {showPdfViewer === 'true' &&
+            makewithairoute &&
+            chatroomIdFromParams && (
+              <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+                <PdfViewer
+                  width="w-full"
+                  showPdfViewer={showPdfViewer === 'true'}
+                  referenceClickProps={referenceClick}
+                />
+              </ResizablePanel>
+            )}
         </ResizablePanelGroup>
 
         <VideoTimeline

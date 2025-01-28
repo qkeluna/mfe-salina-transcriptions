@@ -5,6 +5,7 @@ import SingleTranscript from '@/components/customs/Transcript/SingleTranscript';
 import SingleTranscriptChapter from '@/components/customs/Transcript/SingleTranscriptChapter';
 import SingleTranslatedTranscript from '@/components/customs/Transcript/SingleTranslatedTranscript';
 import SingleTranslatedTranscriptChapter from '@/components/customs/Transcript/SingleTranslatedTranscriptChapter';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,7 @@ import { useLocation } from 'react-router-dom';
 
 interface Props {
   className?: string;
+  type?: 'original' | 'translated';
 }
 
 /**
@@ -28,7 +30,7 @@ interface Props {
  * It handles chapter segmentation, active caption highlighting based on video playback time, and manages
  * the fetching and rendering of transcript data.
  */
-const Transcript = ({ className = '' }: Props) => {
+const Transcript = ({ className = '', type = 'original' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
     translationTargetLanguage,
@@ -50,6 +52,8 @@ const Transcript = ({ className = '' }: Props) => {
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
   const { chapter } = useChapterStore(['chapter']);
+
+  const { scanTextForHighlights, searchQuery } = useHighlightSearch(type);
 
   const [chapterWords, setChapterWords] = useState<ChapterWords>({});
   const [chapterSentences, setChapterSentences] =
@@ -156,6 +160,63 @@ const Transcript = ({ className = '' }: Props) => {
     setChapterWords(getChapterWords());
     setChapterSentences(getTranslatedWords());
   }, [transcriptDetails, showTranslatedCloseCaption, chapter, processStatus]);
+
+  useEffect(() => {
+    if (transcriptDetails && searchQuery && isInChapter && hideTranslatedData) {
+      const allWords = chapter.chapterize.flatMap((chapterItem) => {
+        const wordsInChapter = chapterWords[chapterItem.id] || [];
+
+        return wordsInChapter.map((word) => ({
+          timestamp_text: word.timestamp_text,
+          segment_idx: word.word_segment_idx,
+          timestamp_start: word.timestamp_start,
+        }));
+      });
+
+      if (allWords.length > 0) {
+        scanTextForHighlights(allWords, searchQuery, 'segment_idx');
+      }
+    }
+  }, [
+    transcriptDetails,
+    searchQuery,
+    isInChapter,
+    chapter.chapterize,
+    chapterWords,
+    hideTranslatedData,
+  ]);
+
+  useEffect(() => {
+    if (
+      showTranslatedCloseCaption &&
+      searchQuery &&
+      isInChapter &&
+      !hideTranslatedData
+    ) {
+      const allSentences = chapter.chapterize.flatMap(
+        (chapterItem, globalIndex) => {
+          const sentencesInChapter = chapterSentences[chapterItem.id] || [];
+
+          return sentencesInChapter.map((sentence) => ({
+            timestamp_text: sentence,
+            segment_idx: globalIndex,
+            chapterId: chapterItem.id,
+          }));
+        },
+      );
+
+      if (allSentences.length > 0) {
+        scanTextForHighlights(allSentences, searchQuery, 'segment_idx');
+      }
+    }
+  }, [
+    showTranslatedCloseCaption,
+    searchQuery,
+    isInChapter,
+    chapter.chapterize,
+    chapterSentences,
+    hideTranslatedData,
+  ]);
 
   useEffect(() => {
     if (active) {

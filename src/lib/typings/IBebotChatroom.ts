@@ -20,12 +20,15 @@ export type IUpdateChatRoomResponsePayload = z.infer<
 export type ICreateChatRoomRequestPayload = z.infer<
   typeof createChatroomRequestSchema
 >;
+
 export interface ICreateChatRoomResponsePayload {
+  server_response: string;
+  success: boolean;
   data: string;
 }
 
 export interface IDeleteChatRoomRequestPayload {
-  chat_room_ids: string[];
+  chat_room_ids: string;
 }
 
 export interface IDeleteChatRoomResponsePayload {
@@ -35,7 +38,7 @@ export interface IDeleteChatRoomResponsePayload {
 export interface IChatroomAutoGenerateRequestPayload {
   chat_room_id: string;
   chat: string;
-  file_id: string;
+  // file_id: string;
   remaining_tokens: number;
 }
 
@@ -53,4 +56,15 @@ export type IAddNotesToChatRequestPayload = z.infer<
 export interface IAddNotesToChatResponsePayload {
   success: boolean;
   message: string;
+}
+
+export interface IReferenceClickPayload {
+  chat_room_id: string;
+  file_details: {
+    file_id: string;
+    file_name: string;
+    file_url: string;
+  };
+  page: string;
+  query_sentence: string[];
 }

@@ -100,35 +100,39 @@ export const BUBOY = {
 
 export const BEBOT = {
   UPLOAD: {
-    CREATE: `${CONFIG.BEBOT_API_URL}/upload/create`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/upload/delete`,
-    FILES: `${CONFIG.BEBOT_API_URL}/upload/files`,
-    PROGRESS: `${CONFIG.BEBOT_API_URL}/upload/progress_bar`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/upload/update`,
-    GET_URL: `${CONFIG.BEBOT_API_URL}/upload/url`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/upload/create`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/upload/delete`,
+    FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/files`,
+    PROGRESS: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/upload/progress_bar/${fileId}`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/upload/update`,
+    GET_URL: `${CONFIG.BEBOT_API_URL_V2}/upload/url`,
     PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
     UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
   },
   CHATROOM: {
     CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/chatroom/update`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/chatroom/delete`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/update`,
+    DELETE: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chatroom/delete/${fileId}`,
     ROOMS: `${CONFIG.BEBOT_API_URL_V2}/chatroom/rooms`,
-    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL}/chatroom/auto_generate`,
-    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL}/chatroom/add_reference`,
+    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/auto-generate-title`,
+    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/add_reference`,
   },
   CHAT: {
     HISTORY: `${CONFIG.BEBOT_API_URL_V2}/chat/history`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/chat/delete`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/chat/update`,
+    DELETE: (chatId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chat/delete/${chatId}`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/chat/update`,
     SHARE: {
-      CREATE: `${CONFIG.BEBOT_API_URL}/share/create`,
-      HISTORY: `${CONFIG.BEBOT_API_URL}/share/history`,
-      CONTINUE: `${CONFIG.BEBOT_API_URL}/share/continue`,
+      CREATE: `${CONFIG.BEBOT_API_URL_V2}/share/create`,
+      HISTORY: (shareId: string) =>
+        `${CONFIG.BEBOT_API_URL_V2}/share/history/${shareId}`,
+      CONTINUE: `${CONFIG.BEBOT_API_URL_V2}/share/continue`,
     },
-    FEEDBACK: `${CONFIG.BEBOT_API_URL}/chat/feedback`,
-    SELECT_AGENT: `${CONFIG.BEBOT_API_URL}/chat/select_agent`,
+    FEEDBACK: `${CONFIG.BEBOT_API_URL_V2}/chat/feedback`,
+    SELECT_AGENT: `${CONFIG.BEBOT_API_URL_V2}/chat/select_agent`,
   },
   LLM: {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,
@@ -150,10 +154,11 @@ export const BEBOT = {
     CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
   },
   FOLDER: {
-    FOLDER: `${CONFIG.BEBOT_API_URL}/folder`,
-    CREATE: `${CONFIG.BEBOT_API_URL}/folder/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/folder/update`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/folder/delete`,
+    FOLDER: `${CONFIG.BEBOT_API_URL_V2}/folder/`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/folder/create`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/folder/update`,
+    DELETE: (folderId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/folder/delete/${folderId}`,
   },
   GOOGLE: {
     CALENDAR_OAUTH_SCREEN: `${CONFIG.BEBOT_API_URL}/google_calendar_oauth/url`,
@@ -192,10 +197,11 @@ export const SALINA = {
     POST_DETAILES: `${CONFIG.API_URL}/user/onboarding`,
   },
   NOTES: {
-    GET_NOTES: `${CONFIG.BEBOT_API_URL}/notes`,
-    CREATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/create`,
-    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/update`,
-    DELETE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/delete`,
+    GET_NOTES: `${CONFIG.BEBOT_API_URL_V2}/note/notes`,
+    CREATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/create`,
+    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
+    DELETE_NOTE: (noteId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
   },
 
   TRANSLATED_TRANSCRIPT: {
@@ -250,7 +256,7 @@ export const SALINA = {
 
     TRANSLATE: {
       CREATE: `${CONFIG.API_URL}/transcribed/translation/create`,
-      GET: `${CONFIG.API_URL}/transcribed/translation/show`,
+      GET: `${CONFIG.API_URL}/transcribe/translation/show`,
       TEXT: `${CONFIG.API_URL}/text_translate`,
       UPDATE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
       ADD_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
@@ -278,7 +284,7 @@ export const SALINA = {
       DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
       VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
       VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
-      VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribed/translation/show`,
+      VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/show`,
       GET_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcript/get_sentence`,
       TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,

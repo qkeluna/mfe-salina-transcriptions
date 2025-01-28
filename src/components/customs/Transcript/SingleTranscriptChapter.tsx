@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -14,6 +15,7 @@ import {
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useChapterStore } from '@/zustand/stores/chapterStore';
 import {
   transcribeStore,
@@ -32,6 +34,7 @@ import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 
 interface SingleTranscriptProps {
   chapterId: number;
@@ -72,6 +75,13 @@ const SingleTranscriptChapter = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
+
+  const { searchQuery, currentHighlightIndex, highlightPositions, getRegex } =
+    useHighlightSearch('original');
+  const { setCurrentHighlightIndex } = useHighlightSearchStore([
+    'setCurrentHighlightIndex',
+  ]);
+
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const { timestamp_end, timestamp_start } = chapter.chapterize[chapterId];
@@ -114,6 +124,50 @@ const SingleTranscriptChapter = ({
     setIsVideoPlaying(isVideoPlaying);
   };
 
+  const highlightText = (text: string, wordIndex: number) => {
+    if (!searchQuery.trim()) return text;
+
+    const regex = getRegex(searchQuery);
+    const parts = text.split(regex);
+
+    const highlightInfosForWord = highlightPositions.filter(
+      (pos) => pos.timestamp_start === chapterWords[wordIndex]?.timestamp_start,
+    );
+
+    let matchIndexInWord = 0;
+
+    return parts.map((part, index) => {
+      if (regex.test(part)) {
+        const highlightInfo = highlightInfosForWord[matchIndexInWord];
+        // console.log('highlightInfo', highlightInfo);
+
+        matchIndexInWord++;
+
+        return (
+          <span
+            key={`highlight-${chapterId}-${wordIndex}-${index}`}
+            className={cn(
+              'highlight',
+              highlightInfo &&
+                currentHighlightIndex === highlightInfo.globalIndex &&
+                'active',
+            )}
+            data-highlight-index={highlightInfo?.globalIndex}
+            data-highlight-type="original"
+            data-chapter-id={chapterId}
+            onClick={() =>
+              highlightInfo &&
+              setCurrentHighlightIndex('original', highlightInfo.globalIndex)
+            }
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   const getGroupTranscription = () => {
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
@@ -146,13 +200,14 @@ const SingleTranscriptChapter = ({
               moveCurrentTime(textData?.timestamp_start);
             }}
           >
-            {textData.timestamp_text.trim()}
+            {searchQuery
+              ? highlightText(textData.timestamp_text, index)
+              : textData.timestamp_text.trim()}
           </span>
         </span>
       );
     });
   };
-
   /**
    * Submits the edited transcription segment, updating the transcription context and
    * persisting the changes to the IndexedDB.
@@ -309,12 +364,14 @@ const SingleTranscriptChapter = ({
             )}
           </p>
 
-          <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
-            <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
-            <p className={cn('text-[0.75rem] text-text-paragraph')}>
-              {timestamp_end}
-            </p>
-          </div>
+          {chapterWords && chapterWords.length > 0 && (
+            <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
+              <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
+              <p className={cn('text-[0.75rem] text-text-paragraph')}>
+                {timestamp_end}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

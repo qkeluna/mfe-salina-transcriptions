@@ -41,6 +41,7 @@ import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import VideoLanguage from './VideoLanguage';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
+import ExpandableSearchBar from './ExpandableSearchBar';
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -87,7 +88,7 @@ const VideoTranslatedTo = () => {
   const {
     translationTargetLanguage,
     isTranslatingTranscript,
-    showTranslatedCloseCaption,
+    // showTranslatedCloseCaption,
     // setShowTranslatedData
     translatedProgress,
     hideTranslatedData,
@@ -96,6 +97,7 @@ const VideoTranslatedTo = () => {
     // setTranslationTargetLanguage,
     // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
+
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
@@ -120,13 +122,17 @@ const VideoTranslatedTo = () => {
     'setSpeakerModalOpen',
   ]);
 
-  const { videoDetails, processStatus, setSelectedCCToShow, selectedCCToShow } =
-    transcribeStore([
-      'videoDetails',
-      'processStatus',
-      'setSelectedCCToShow',
-      'selectedCCToShow',
-    ]);
+  const {
+    processStatus,
+    setSelectedCCToShow,
+    selectedCCToShow,
+    transcriptDetails,
+  } = transcribeStore([
+    'processStatus',
+    'setSelectedCCToShow',
+    'selectedCCToShow',
+    'transcriptDetails',
+  ]);
   const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
@@ -428,12 +434,15 @@ const VideoTranslatedTo = () => {
     >
       <div
         className={cn(
-          'relative py-4 px-2 bg-input-and-foreground-main',
+          'relative py-4 px-2 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
           isInChapterRoute && 'hidden',
         )}
       >
         <VideoLanguage />
+        {status === 'complete' && !hideTranslatedData && (
+          <ExpandableSearchBar transcript={transcriptDetails} type="original" />
+        )}
       </div>
 
       <div
@@ -452,7 +461,7 @@ const VideoTranslatedTo = () => {
           <DropdownMenuTrigger
             disabled={
               isTranslatingTranscript ||
-              processStatus?.statusInPercentage !== '' ||
+              // processStatus?.statusInPercentage !== '' ||
               supportedLanguages.sieve.length === 0 ||
               supportedLanguages.yandex.length === 0 ||
               status !== 'complete'
@@ -488,6 +497,17 @@ const VideoTranslatedTo = () => {
             />
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {status === 'complete' &&
+          !hideTranslatedData &&
+          !isTranslatingTranscript && (
+            <div className="flex justify-end">
+              <ExpandableSearchBar
+                transcript={transcriptDetails}
+                type="translated"
+              />
+            </div>
+          )}
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
@@ -543,15 +563,24 @@ const VideoTranslatedTo = () => {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {status === 'complete' && !translationTargetLanguage.label && (
-          <div className="flex justify-end w-full pr-4">
+        {status === 'complete' && hideTranslatedData && (
+          <div className="flex justify-end w-full">
+            <ExpandableSearchBar
+              transcript={transcriptDetails}
+              type="original"
+            />
+          </div>
+        )}
+
+        {status === 'complete' && hideTranslatedData && (
+          <div className="flex justify-end w-fit pr-4">
             <Button
               variant="secondary"
               onClick={() => {
                 setSpeakerModalOpen(true);
                 setInsideModal(true);
               }}
-              className="font-semibold r-0"
+              className="font-semibold r-0 select-none"
             >
               Detect Speaker
             </Button>
@@ -570,20 +599,8 @@ const VideoTranslatedTo = () => {
           selectedMenu === 'figurative language' &&
           isInSentenceRoute && <ApplyAllButton />}
 
-        {hideTranslatedData && (
-          <p
-            className={cn(
-              ' font-medium text-[.9rem] hidden',
-              !isInSentenceRoute && 'ml-auto',
-            )}
-          >
-            {videoDetails?.is_youtube_cc ? 'Youtube ' : 'Salina '}
-            Transcript
-          </p>
-        )}
-
         {!hideTranslatedData &&
-          showTranslatedCloseCaption.length !== 0 &&
+          // showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
             <Button
               className={cn(
@@ -599,6 +616,7 @@ const VideoTranslatedTo = () => {
               onClick={() => {
                 resetReactVirtualized();
                 setHideTranslatedData(true);
+                setIsTranslatingTranscript(false);
                 if (selectedCCToShow === 'translated') {
                   setSelectedCCToShow('transcript');
                 }

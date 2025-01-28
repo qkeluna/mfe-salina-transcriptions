@@ -4,6 +4,7 @@ import useGetChatrooms from '@/hooks/useGetChatrooms';
 import { useEffect } from 'react';
 import ChatWithDocumentChatrooms from 'chats/ChatWithDocumentChatrooms';
 import ChatroomProvider from 'chats/ChatroomProvider';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import TranscriptChat from './TranscriptChat';
 
 /**
@@ -27,6 +28,11 @@ const TranscriptChatParent = () => {
     sort,
   } = useGetChatrooms();
 
+  const { videoDetails, setShowChatroom } = transcribeStore([
+    'videoDetails',
+    'setShowChatroom',
+  ]);
+
   useEffect(() => {
     if (chatRoomMemo.length === 1) {
       setSearchParams((prev) => {
@@ -35,6 +41,22 @@ const TranscriptChatParent = () => {
       });
     }
   }, [chatRoomMemo.length]);
+
+  useEffect(() => {
+    const handleCloseChatDrawer = () => {
+      setShowChatroom(false);
+      setSearchParams((prev) => {
+        prev.delete('rid');
+        return prev;
+      });
+    };
+
+    window.addEventListener('closeChatDrawer', handleCloseChatDrawer);
+
+    return () => {
+      window.removeEventListener('closeChatDrawer', handleCloseChatDrawer);
+    };
+  }, [setSearchParams]);
 
   return (
     <ChatroomProvider
@@ -51,7 +73,10 @@ const TranscriptChatParent = () => {
     >
       <div className="w-full">
         {!chatroomIdFromParams ? (
-          <ChatWithDocumentChatrooms chatDrawer />
+          <ChatWithDocumentChatrooms
+            chatDrawer
+            fileName={videoDetails.transcription_name}
+          />
         ) : (
           <TranscriptChat />
         )}

@@ -507,9 +507,9 @@ const useTranslate = () => {
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);
     } catch (error) {
-      const { detail } = extractServerErrorMessage(error);
+      const { serverResponse } = extractServerErrorMessage(error);
 
-      if (detail === 'Not Found') {
+      if (serverResponse === 'Not Found'.toLocaleLowerCase()) {
         createTranslateFile(language, setParsedCloseCaption);
       }
     }

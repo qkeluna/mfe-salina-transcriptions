@@ -18,11 +18,11 @@ export const uploadResponseSchema = z.object({
 export const uploadProgressResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
-  data: z.number(),
-  // status: z.enum(['Processing', 'Done', 'Error']),
-  status: z.string(),
-  message: z.string(),
-  file_url: z.string(),
+  data: z.object({
+    progress: z.number(),
+    status: z.string(),
+    message: z.string(),
+  }),
 });
 
 // Activity Metadata
@@ -126,6 +126,7 @@ export const chatroomSchema = z.object({
 
 export const chatroomRequestSchema = z.object({
   file_id: z.string().optional(),
+  transcription_id: z.string().optional(),
   sort: z.string().optional(),
   limit: z.number().optional(),
   title: z.string().optional(),
@@ -138,7 +139,7 @@ export const chatroomRequestSchema = z.object({
 
 export const chatroomResponseSchema = z.object({
   data: z.array(chatroomSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const scrapedLinkSchema = z.object({
@@ -201,6 +202,7 @@ export const chatHistoryRequestSchema = z.object({
   agent_name: z.string().optional(),
   page: z.number().optional(),
   limit: z.number().optional(),
+  sort: z.string().optional(),
 });
 
 export const chatHistoryResponseSchema = z.object({
@@ -208,7 +210,7 @@ export const chatHistoryResponseSchema = z.object({
   file_id: z.object({
     $oid: z.string(),
   }),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const createChatroomRequestSchema = z.object({
@@ -494,4 +496,19 @@ export const updateTranslatedDocsRequestSchema = z.object({
   edited_sentence: UpdatedTranslatedMarkdownTextSchema,
   language_translation_iso_code: z.string(),
   created_by: z.string(),
+});
+
+// Notes
+export const noteSchema = z.object({
+  _id: z.string(),
+  title: z.string(),
+  content: z.string(),
+  images: z.array(z.string()),
+  tags: z.array(z.string()),
+  article_publish_date: z.string(),
+  article_url: z.string(),
+  website: z.object({ favicon: z.string().optional() }),
+  created_by: z.string(),
+  date_created: z.string(),
+  source_property: z.string(),
 });
