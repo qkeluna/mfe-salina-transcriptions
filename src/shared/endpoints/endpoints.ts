@@ -100,12 +100,13 @@ export const BUBOY = {
 
 export const BEBOT = {
   UPLOAD: {
-    CREATE: `${CONFIG.BEBOT_API_URL}/upload/create`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/upload/delete`,
-    FILES: `${CONFIG.BEBOT_API_URL}/upload/files`,
-    PROGRESS: `${CONFIG.BEBOT_API_URL}/upload/progress_bar`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/upload/update`,
-    GET_URL: `${CONFIG.BEBOT_API_URL}/upload/url`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/upload/create`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/upload/delete`,
+    FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/files`,
+    PROGRESS: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/upload/progress_bar/${fileId}`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/upload/update`,
+    GET_URL: `${CONFIG.BEBOT_API_URL_V2}/upload/url`,
     PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
     UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,

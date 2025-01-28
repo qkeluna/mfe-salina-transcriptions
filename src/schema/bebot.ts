@@ -18,11 +18,11 @@ export const uploadResponseSchema = z.object({
 export const uploadProgressResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
-  data: z.number(),
-  // status: z.enum(['Processing', 'Done', 'Error']),
-  status: z.string(),
-  message: z.string(),
-  file_url: z.string(),
+  data: z.object({
+    progress: z.number(),
+    status: z.string(),
+    message: z.string(),
+  }),
 });
 
 // Activity Metadata
