@@ -4,7 +4,6 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
@@ -21,7 +20,6 @@ import {
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -48,6 +46,8 @@ import UploadCard from 'chats/UploadCard';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
 import { useTheme } from '@/components/ui/theme-provider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { ToastAction } from '@/components/ui/toast';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -85,6 +85,7 @@ const TranscriptChat = () => {
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
 
   const [botResponse, setBotResponse] = useState('');
+  const [isRequestPending, setIsRequestPending] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [clientHeight, setClientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
@@ -175,7 +176,7 @@ const TranscriptChat = () => {
     currentFileId,
     setFileList,
     setCurrentFileId,
-    multipleFileId,
+    // multipleFileId,
   } = useFileStore();
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
@@ -202,7 +203,16 @@ const TranscriptChat = () => {
     data: progressData,
     isError,
     error: progressError,
-  } = getFileProgress(currentFileId!, refetch);
+  } = getFileProgress(
+    currentFileId?.length === 1 &&
+      chatRoomData?.data?.[0]?.files?.length &&
+      chatRoomData?.data?.[0]?.files?.length > 0
+      ? chatRoomData?.data?.[0]?.files
+          ?.filter((file) => file.file_type !== 'note')
+          ?.slice(-1)[0]?._id
+      : currentFileId,
+    refetch,
+  );
 
   const {
     data: chatHistory,
@@ -338,8 +348,13 @@ const TranscriptChat = () => {
     video_source,
     is_suggest_reply = false,
   }: HandleQueryType) => {
+    if (isRequestPending) {
+      return;
+    }
+
     socket.emit('join_room', chatRoomId || '');
 
+    setIsRequestPending(true);
     setIsBotTyping(true);
     setChatStoreBotTyping(true);
     setBotResponse('');
@@ -424,12 +439,19 @@ const TranscriptChat = () => {
     xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
+
+    xhr.onloadend = () => {
+      setIsRequestPending(false);
+    };
+
     xhr.onerror = () => {
       const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
 
       window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
+      setIsRequestPending(false);
+
       if (fileList.length > 0) {
         toast({
           variant: 'destructive',
@@ -454,6 +476,7 @@ const TranscriptChat = () => {
     xhr.ontimeout = () => {
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
+      setIsRequestPending(false);
     };
     xhr.onprogress = async () => {
       if (xhr.status === 401) {
@@ -756,26 +779,31 @@ const TranscriptChat = () => {
   useEffect(() => {
     if (
       progressData &&
-      progressData.data === 100 &&
-      progressData.status === 'Done' &&
+      progressData.data.progress === 100 &&
+      progressData.data.status === 'Done' &&
       refetch
     ) {
       setFileList([]);
       resetUploadState();
       handleShortSummarize({ callShortSummarize: true });
       setRefetch(false);
-    } else if (progressData && progressData?.status === 'Error' && refetch) {
+    } else if (
+      progressData &&
+      progressData?.data.status === 'Error' &&
+      refetch
+    ) {
       setRefetch(false);
       setFileList([]);
-      setErrorMsg(progressData?.message);
+      setErrorMsg(progressData?.data.message);
     } else if (isError && progressError) {
       toast({
         variant: 'destructive',
         title: toastLang.error,
         description: (progressError as any).response?.data.message,
-        duration: Infinity,
+        duration: 2500,
         action: (
           <ToastAction
+            isFileUpload
             altText="Upload again"
             onClick={() => {
               window.location.href = MAIN_ROUTES.DEFAULT;
@@ -787,8 +815,8 @@ const TranscriptChat = () => {
       });
     }
   }, [
-    progressData?.status,
-    progressData?.data,
+    progressData?.data.status,
+    progressData?.data.progress,
     getChatHistoryData.length,
     refetch,
     isError,
@@ -798,7 +826,7 @@ const TranscriptChat = () => {
 
   useEffect(() => {
     if (
-      getChatHistoryData.length === 3 &&
+      getChatHistoryData.length > 1 &&
       !autoGenerateLoading &&
       chatRoomData &&
       chatRoomData?.data.length > 0 &&
@@ -807,21 +835,25 @@ const TranscriptChat = () => {
       // if chat
       if (!generateImage) {
         handleAutoGenerateChatroomName({
-          chat_room_id: currentRoomId || '',
+          chat_room_id: currentRoomId || chatRoomId || '',
           chat: getChatHistoryData[0].content, // first assistant chat
-          file_id: multipleFileId || currentFileId || '',
+          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       } else if (generateImage) {
         // if image generation
         handleAutoGenerateChatroomName({
-          chat_room_id: currentRoomId || '',
+          chat_room_id: currentRoomId || chatRoomId || '',
           chat: getChatHistoryData[1].content, // first user chat
-          file_id: multipleFileId || currentFileId || '',
+          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       }
-      handleUpdateChatroom(currentRoomId!, undefined, selectedModel);
+      handleUpdateChatroom(
+        currentRoomId! || chatRoomId!,
+        undefined,
+        selectedModel,
+      );
     }
   }, [getChatHistoryData, generateImage, useImageGenerator]);
 
@@ -831,10 +863,10 @@ const TranscriptChat = () => {
       setChat({ ...chat, refetch: chatHistoryRefresh });
 
       if (
-        (getChatHistoryData[0].suggested_replies.length > 0 &&
-          isSuggestReply) ||
-        (getChatHistoryData[0].suggested_replies.length === 0 &&
-          !isSuggestReply)
+        getChatHistoryData[0]?.suggested_replies &&
+        (getChatHistoryData[0].suggested_replies.length === 0 ||
+          (getChatHistoryData[0].suggested_replies.length > 0 &&
+            isSuggestReply))
       ) {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
@@ -1069,7 +1101,7 @@ const TranscriptChat = () => {
                               message={message.message}
                               key={message.id}
                               file={message.file}
-                              fileStatus={progressData?.status}
+                              fileStatus={progressData?.data.status}
                               fileProgress={progressData?.data}
                               refetch={refetch}
                               fileProgressMessage={errorMsg}
@@ -1226,7 +1258,7 @@ const TranscriptChat = () => {
               handleQuery={handleQuery}
               setMessages={setMessages}
               refetch={chatHistoryRefresh}
-              fileStatus={progressData?.status}
+              fileStatus={progressData?.data.status}
               fileProgress={progressData?.data}
               progressLoading={refetch}
               chatHistoryLength={getChatHistoryData.length > 2}
@@ -1248,6 +1280,7 @@ const TranscriptChat = () => {
               }
               isTranscriptChat
               initialTheme={theme}
+              isRequestPending={isRequestPending}
             />
           )}
         </div>
