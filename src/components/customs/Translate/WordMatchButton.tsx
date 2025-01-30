@@ -5,7 +5,11 @@ import useTranslate from '@/hooks/useTranslate';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 
 const WordMatchButton = () => {
-  const { createTranslateFile } = useTranslate();
+  const {
+    handleLanguageSelect,
+    createTranslateFile,
+    // handleGetTranslationTranscript,
+  } = useTranslate();
 
   const {
     setParsedCloseCaption,
@@ -13,12 +17,14 @@ const WordMatchButton = () => {
     isWordCountMatch,
     setIsWordCountMatch,
     isTranslatingTranscript,
+    isReprocessingChunk,
   } = useTranslatedStore([
     'setParsedCloseCaption',
     'translationTargetLanguage',
     'isWordCountMatch',
     'setIsWordCountMatch',
     'isTranslatingTranscript',
+    'isReprocessingChunk',
   ]);
 
   return (
@@ -28,27 +34,36 @@ const WordMatchButton = () => {
         size="icon"
         variant="ghost"
         icon={<Icon.Reload className="w-4" />}
-        disabled={isTranslatingTranscript}
+        disabled={isTranslatingTranscript || isReprocessingChunk}
         onClick={() => {
-          console.log('reprocess');
+          createTranslateFile({
+            language: translationTargetLanguage,
+            setParsedCloseCaption,
+            isWordCountMatchPayload: isWordCountMatch,
+            reprocess: true,
+          });
         }}
       />
 
       <Switch
+        disabled={isTranslatingTranscript || isReprocessingChunk}
         checked={isWordCountMatch}
         onCheckedChange={(value) => {
           setIsWordCountMatch(value);
-          if (value) {
-            createTranslateFile({
-              language: translationTargetLanguage,
-              setParsedCloseCaption,
-              isWordCountMatchPayload: value,
-            });
 
-            return;
-          }
+          handleLanguageSelect({
+            language: translationTargetLanguage,
+            setParsedCloseCaption,
+            isWordCountMatchPayload: value,
+            reprocess: true,
+          });
 
-          console.log('translate 4o');
+          // handleGetTranslationTranscript({
+          //   language: translationTargetLanguage,
+          //   setParsedCloseCaption,
+          //   isWordCountMatchPayload: value,
+          //   reprocess: true,
+          // });
         }}
       />
       <p className="text-[.85rem]">Match Word Count</p>

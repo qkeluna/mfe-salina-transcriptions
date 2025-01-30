@@ -66,6 +66,7 @@ const TranscriptDescription = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const [hasOverflow, setHasOverflow] = useState(false);
   const [lines, setLines] = useState(1);
+
   const dateTimeString =
     (videoDetails?.date_created as string) || newformattedDate;
   const [datePart] = dateTimeString.split(' ');
@@ -195,7 +196,7 @@ const TranscriptDescription = () => {
     setModalConfig({
       modalOpen: true,
       modalChildren: (
-        <DescriptionInModal
+        <MemoizedDescriptionInModal
           fileName={videoDetails.transcription_name!}
           formattedDate={formattedDate}
           videoDescriptionMemo={videoDescriptionMemo!}
@@ -206,7 +207,12 @@ const TranscriptDescription = () => {
   };
 
   useEffect(() => {
-    if (transcriptDetails && !chatroomIdFromParams && processIdFromParams) {
+    if (
+      transcriptDetails &&
+      !chatroomIdFromParams &&
+      processIdFromParams &&
+      !isFetchingSummary
+    ) {
       const initialTranscript = transcriptDetails.slice(0, 2);
 
       const transcriptTexts = initialTranscript
@@ -220,6 +226,7 @@ const TranscriptDescription = () => {
       ) {
         getVideoSummaryIDB(processIdFromParams).then((value) => {
           if (!value || value === '') {
+            setIsFetchingSummary(true);
             handleCreateChatroom(transcriptTexts);
           }
         });
@@ -380,3 +387,5 @@ const DescriptionInModal = ({
     </div>
   );
 };
+
+const MemoizedDescriptionInModal = memo(DescriptionInModal);

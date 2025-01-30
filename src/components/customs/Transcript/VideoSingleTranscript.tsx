@@ -480,11 +480,11 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             <div className={cn('flex items-center mt-4 gap-2', '')}>
               <p
                 className={cn(
-                  'text-[0.75rem] text-black hidden',
+                  'text-[0.75rem] text-black',
                   theme !== 'light' && 'text-[#C4C4C4]',
                 )}
               >
-                10wc
+                {timestamp_text.split(' ').length}wc
               </p>
             </div>
           </div>

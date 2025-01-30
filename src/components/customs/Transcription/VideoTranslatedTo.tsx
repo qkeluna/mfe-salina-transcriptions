@@ -35,6 +35,7 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import WordMatchButton from '../Translate/WordMatchButton';
@@ -93,20 +94,17 @@ const VideoTranslatedTo = () => {
   const {
     translationTargetLanguage,
     isTranslatingTranscript,
-    // showTranslatedCloseCaption,
-    // setShowTranslatedData
     hideTranslatedData,
     setHideTranslatedData,
     setTranslatedProgress,
-    // setTranslationTargetLanguage,
-    // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
-
+    setIsReprocessingChunk,
     parsedCloseCaption,
     setParsedCloseCaption,
     addParsedCloseCaption,
     speakerModalOpen,
     setSpeakerModalOpen,
+    isWordCountMatch,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -122,6 +120,8 @@ const VideoTranslatedTo = () => {
     'addParsedCloseCaption',
     'speakerModalOpen',
     'setSpeakerModalOpen',
+    'isWordCountMatch',
+    'setIsReprocessingChunk',
   ]);
 
   const {
@@ -266,6 +266,7 @@ const VideoTranslatedTo = () => {
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+        setIsReprocessingChunk(false);
         setIsTranslatingTranscript(false);
         socket.emit('join_room', processIdFromParams!);
         setTranslatedProgress(0);
@@ -338,10 +339,13 @@ const VideoTranslatedTo = () => {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
-              translationService,
+              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+              // translationService,
               filterCurrentSelectedLanguage[0].value,
               parsedCloseCaption,
             );
+
+            // o1-mini' : 'gpt-4o
           }
         }
       }
@@ -360,32 +364,32 @@ const VideoTranslatedTo = () => {
       yandex: yandexLanguagesMemo,
     });
 
-    if (
-      sieveLanguagesMemo.length === 0 ||
-      yandexLanguagesMemo.length === 0 ||
-      !(translationLanguage && translationService)
-    )
-      return;
+    // if (
+    //   sieveLanguagesMemo.length === 0 ||
+    //   yandexLanguagesMemo.length === 0 ||
+    //   !(translationLanguage && translationService)
+    // )
+    //   return;
 
-    const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
-      (lang) => lang.value.toLowerCase() === translationLanguage,
-    );
+    // const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
+    //   (lang) => lang.value.toLowerCase() === translationLanguage,
+    // );
 
-    const filteredLanguage = {
-      label: filterCurrentSelectedLanguage[0].label,
-      value: filterCurrentSelectedLanguage[0].value,
-    };
+    // const filteredLanguage = {
+    //   label: filterCurrentSelectedLanguage[0].label,
+    //   value: filterCurrentSelectedLanguage[0].value,
+    // };
 
     // handleTranslate({
     //   language: filteredLanguage,
     //   selectedPlatform: translationService!,
     // });
 
-    handleLanguageSelect({
-      language: filteredLanguage,
-      setParsedCloseCaption,
-      isWordCountMatchPayload: false,
-    });
+    // handleLanguageSelect({
+    //   language: filteredLanguage,
+    //   setParsedCloseCaption,
+    //   isWordCountMatchPayload: isWordCountMatch,
+    // });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
   useEffect(() => {
@@ -398,7 +402,7 @@ const VideoTranslatedTo = () => {
         handleLanguageSelect({
           language,
           setParsedCloseCaption,
-          isWordCountMatchPayload: false,
+          isWordCountMatchPayload: isWordCountMatch,
         });
       }
     }

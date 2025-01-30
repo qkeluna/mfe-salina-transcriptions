@@ -7,11 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import {
-  transcribeStore,
-  useTranslatedStore,
-  useVideoStore,
-} from '@/zustand/stores';
+import { useTranslatedStore, useVideoStore } from '@/zustand/stores';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { memo, useMemo } from 'react';
@@ -43,13 +39,18 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
     return null;
   }, [translationLanguageFromParams, combinedSupportedLanguage]);
 
-  const { isTranslatingTranscript, translatedProgress, hideTranslatedData } =
-    useTranslatedStore([
-      'translationTargetLanguage',
-      'isTranslatingTranscript',
-      'translatedProgress',
-      'hideTranslatedData',
-    ]);
+  const {
+    isTranslatingTranscript,
+    translatedProgress,
+    hideTranslatedData,
+    isReprocessingChunk,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'isTranslatingTranscript',
+    'translatedProgress',
+    'hideTranslatedData',
+    'isReprocessingChunk',
+  ]);
   // const { processStatus } = transcribeStore(['processStatus']);
 
   const { isTourOpen } = useJoyride();
@@ -61,6 +62,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
       <DropdownMenuTrigger
         disabled={
           isTranslatingTranscript ||
+          isReprocessingChunk ||
           // processStatus?.statusInPercentage !== '' ||
           supportedLanguages.sieve.length === 0 ||
           supportedLanguages.yandex.length === 0 ||

@@ -31,6 +31,32 @@ interface TranslatedDocsMarkdown {
   original_document_id: string;
 }
 
+export interface TranscriptData {
+  segment_idx: number;
+  segments: Segment[];
+  timestamp_cpl: number;
+  timestamp_cpm: number;
+  timestamp_cps: number;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  timestamp_wpm: number;
+  timestamp_wps: number;
+  transcription_segment: number;
+  is_reprocess?: boolean;
+}
+interface Segment {
+  segment_idx: number;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker: string;
+  _id: string;
+  timestamp_cps: number;
+  timestamp_cpm: number;
+  timestamp_cpl: number;
+}
+
 interface TranslatedStoreType {
   selectedLanguageLabel: string | null;
   setSelectedLanguageLabel: (label: string | null) => void;
@@ -47,8 +73,8 @@ interface TranslatedStoreType {
   isLoadingTranslation: boolean;
   setIsLoadingTranslation: (isLoading: boolean) => void;
 
-  showTranslatedData: [];
-  setShowTranslatedData: (data: any) => void;
+  showTranslatedData: TranscriptData[];
+  setShowTranslatedData: (data: TranscriptData[]) => void;
 
   translatedMarkdownData: TranslatedDocsMarkdown;
   setTranslatedMarkdownData: (value: Partial<TranslatedDocsMarkdown>) => void;
@@ -95,6 +121,9 @@ interface TranslatedStoreType {
 
   isReprocessTranslatedData: boolean;
   setIsReprocessTranslatedData: (value: boolean) => void;
+
+  isReprocessingChunk: boolean;
+  setIsReprocessingChunk: (value: boolean) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -118,7 +147,7 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   translationService: 'gpt',
   setTranslationService: (service) => set({ translationService: service }),
 
-  parsedCloseCaption: [],
+  parsedCloseCaption: [], // this is for the translated version of the transcript
   setParsedCloseCaption: (value: IProgressiveTranslation[]) =>
     set({ parsedCloseCaption: value }),
 
@@ -215,6 +244,10 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   isReprocessTranslatedData: false,
   setIsReprocessTranslatedData: (value: boolean) =>
     set({ isReprocessTranslatedData: value }),
+
+  isReprocessingChunk: false,
+  setIsReprocessingChunk: (value: boolean) =>
+    set({ isReprocessingChunk: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

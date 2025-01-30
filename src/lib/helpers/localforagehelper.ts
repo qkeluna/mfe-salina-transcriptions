@@ -317,6 +317,9 @@ async function getVideoTranslationsIDB(
         const translationsObject = value || {};
         const filteredService = translationsObject.translations[service];
 
+        console.log('value', value);
+        console.log('filteredService', filteredService);
+
         if (filteredService) {
           if (language !== 'all') {
             const filteredLanguage = filteredService[language];
@@ -362,24 +365,38 @@ async function persistVideoTranslationIDB(
   localforage.config({ storeName: 'translations' });
   const savedTranslationServices =
     (await getVideoTranslationsIDB(processId, 'all', 'all')) || {};
-  const savedTranslationsUnderService =
-    (await getVideoTranslationsIDB(processId, service, 'all')) || {};
+  // const savedTranslationsUnderService =
+  //   (await getVideoTranslationsIDB(processId, service, 'all')) || {};
 
-  const finalTranslationCompilation = await savedTranslationsUnderService;
-  finalTranslationCompilation[language] = translation;
+  // const finalTranslationCompilation = await savedTranslationsUnderService;
+  // finalTranslationCompilation[language] = translation;
 
-  const finalServiceCompilation = await savedTranslationServices;
-  finalServiceCompilation.translations = {};
-  finalServiceCompilation.translations[service] =
-    await finalTranslationCompilation;
+  // const finalServiceCompilation = await savedTranslationServices;
+  // finalServiceCompilation.translations = {};
+  // finalServiceCompilation.translations[service] =
+  //   await finalTranslationCompilation;
 
-  return await localforage
-    .setItem(processId, await finalServiceCompilation)
-    .then(async () => {
-      return await localforage.getItem(processId).then((value: any) => {
-        return value;
-      });
+  const notPermanent = {
+    translations: {
+      ...savedTranslationServices.translations,
+      [service]: {
+        ...savedTranslationServices.translations?.[service], // Retain existing service data
+        [language]: translation, // Add or update the specific language
+      },
+    },
+  };
+
+  if (!savedTranslationServices.translations?.[service]) {
+    notPermanent.translations[service] = {
+      [language]: translation,
+    };
+  }
+
+  return await localforage.setItem(processId, notPermanent).then(async () => {
+    return await localforage.getItem(processId).then((value: any) => {
+      return value;
     });
+  });
 }
 
 /**

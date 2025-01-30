@@ -37,6 +37,7 @@ type TranslateQueryPayload = {
   // target_translation_iso_code: string;
   translated_by: string;
   length?: number;
+  model_used?: string;
 };
 
 /**
