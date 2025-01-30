@@ -38,7 +38,7 @@ export interface IDeleteChatRoomResponsePayload {
 export interface IChatroomAutoGenerateRequestPayload {
   chat_room_id: string;
   chat: string;
-  file_id: string;
+  // file_id: string;
   remaining_tokens: number;
 }
 
