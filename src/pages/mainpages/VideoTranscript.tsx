@@ -249,7 +249,7 @@ const TranscriptList = ({
             )}
 
             {((!translatedItem && !hideTranslatedData) ||
-              translatedItem?.is_reprocess) && (
+              (translatedItem?.is_reprocess && !hideTranslatedData)) && (
               <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
                 <LearnComponentSkeleton
                   skeletonNumber={7}

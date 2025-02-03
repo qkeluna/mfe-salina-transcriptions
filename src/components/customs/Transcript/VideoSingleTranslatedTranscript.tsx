@@ -75,7 +75,7 @@ const VideoSingleTranslatedTranscript = ({
     'parsedCloseCaption',
   ]);
 
-  const { createTranslateFile } = useTranslate();
+  const { createTranslateForWordMatchCount } = useTranslate();
 
   const { scanTextForHighlights, renderHighlightedText, searchQuery } =
     useHighlightSearch('translated');
@@ -100,7 +100,7 @@ const VideoSingleTranslatedTranscript = ({
     setIsReprocessingChunk(true);
 
     try {
-      await createTranslateFile({
+      await createTranslateForWordMatchCount({
         language: translationTargetLanguage,
         isWordCountMatchPayload: isWordCountMatch,
         toReprocessData: originalTranscriptData.segments,
