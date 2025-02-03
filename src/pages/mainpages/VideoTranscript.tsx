@@ -22,7 +22,10 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranscriptData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
@@ -49,6 +52,7 @@ import {
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 
 interface Props {
   className?: string;
@@ -99,7 +103,14 @@ const TranscriptList = ({
   makewithairoute,
   isInChapter,
   active,
-}: any) => {
+}: {
+  showTranslatedData: TranscriptData[];
+  translationTargetLanguage: SelectedLanguage;
+  hideTranslatedData: boolean;
+  makewithairoute: boolean;
+  isInChapter: boolean;
+  active: string;
+}) => {
   const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -205,7 +216,7 @@ const TranscriptList = ({
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = transcript[index];
     const translatedItem = showTranslatedData.find(
-      (everyItem: any) => everyItem.segment_idx === item.segment_idx,
+      (everyItem) => everyItem.segment_idx === item.segment_idx,
     );
 
     return (
@@ -237,7 +248,8 @@ const TranscriptList = ({
               <VideoSingleTranscriptContainer data={item} active={active} />
             )}
 
-            {!translatedItem && !hideTranslatedData && (
+            {((!translatedItem && !hideTranslatedData) ||
+              translatedItem?.is_reprocess) && (
               <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
                 <LearnComponentSkeleton
                   skeletonNumber={7}
@@ -249,10 +261,12 @@ const TranscriptList = ({
 
             {translatedItem &&
               translationTargetLanguage.label &&
-              !hideTranslatedData && (
+              !hideTranslatedData &&
+              !translatedItem.is_reprocess && (
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
                   translatedData={showTranslatedData}
+                  originalTranscriptData={item}
                 />
               )}
           </div>

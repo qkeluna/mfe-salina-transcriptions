@@ -11,4 +11,5 @@ export type LanguageProps = {
 
 export type SelectedLanguage = {
   index?: number;
+  firstLetter?: string;
 } & LanguageProps;

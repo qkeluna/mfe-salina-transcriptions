@@ -11,7 +11,6 @@ import Heading from '../Typography/Heading';
 import VideoUploadController from '../Video/VideoUploadController';
 import ProofreadProgress from './ProofreadProgress';
 import VideoUploadPlayer from './VideoUploadPlayer';
-import LazyLoader from '../LazyLoader/LazyLoader';
 import TranscriptDescription from './TranscriptDescription';
 
 /**
@@ -31,10 +30,7 @@ const TranscriptVideoUpload = () => {
     'insideModal',
   ]);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
-  const { transcodedData, refetch } = useVideoStore([
-    'transcodedData',
-    'refetch',
-  ]);
+  const { transcodedData } = useVideoStore(['transcodedData']);
 
   const toggleFullscreen = () => {
     if (videoContainerRef.current) {
@@ -118,7 +114,7 @@ const TranscriptVideoUpload = () => {
 
           <ProofreadProgress />
 
-          {refetch ? <LazyLoader /> : <TranscriptDescription />}
+          <TranscriptDescription />
         </div>
       </div>
     </div>

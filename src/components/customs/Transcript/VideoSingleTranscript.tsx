@@ -459,21 +459,34 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             )}
           </p>
 
-          <div className="flex items-center mt-4 gap-2 bg-red-400/0">
-            <Icon.ArrowLeftTriangle
-              className={cn(
-                'w-3 text-black',
-                theme !== 'light' && 'text-[#C4C4C4]',
-              )}
-            />
-            <p
-              className={cn(
-                'text-[0.75rem] text-black',
-                theme !== 'light' && 'text-[#C4C4C4]',
-              )}
-            >
-              {timestamp_end}
-            </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center mt-4 gap-2">
+              <Icon.ArrowLeftTriangle
+                className={cn(
+                  'w-3 text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              />
+              <p
+                className={cn(
+                  'text-[0.75rem] text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              >
+                {timestamp_end}
+              </p>
+            </div>
+
+            <div className={cn('flex items-center mt-4 gap-2', '')}>
+              <p
+                className={cn(
+                  'text-[0.75rem] text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              >
+                {timestamp_text.split(' ').length}wc
+              </p>
+            </div>
           </div>
         </div>
       </div>

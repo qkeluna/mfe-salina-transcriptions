@@ -30,6 +30,7 @@ import {
 import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { CreateFileIdAndRoomIdProps } from '@/hooks/useUploadFile';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
@@ -219,6 +220,8 @@ const VideoTranscription = () => {
   const { useCreateVideoChat } = useCreateVideoChatService();
   const { getTranscript } = syncTranscript();
   const wasPlayingBeforeSeekRef = useRef(false);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
@@ -993,7 +996,6 @@ const VideoTranscription = () => {
   const initialThumbnailLoad = async () => {
     if (id) {
       const thumbnail = await getVideoThumnailIDB(id);
-
       if (thumbnail) {
         useUploadVideoThumbnail({
           processId: id,
@@ -1155,6 +1157,8 @@ const VideoTranscription = () => {
 
       const parseData = JSON.parse(data);
 
+      resetReactVirtualized();
+
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
         getUserVideoInfo({ _id: id! });
         setStatus('complete');
@@ -1260,9 +1264,7 @@ const VideoTranscription = () => {
           {showTranscriptWithCC && makewithairoute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
               <div className="w-full h-full">
-                <TranscriptWithCC
-                  setParsedCloseCaption={setParsedCloseCaption}
-                />
+                <TranscriptWithCC />
               </div>
             </ResizablePanel>
           )}

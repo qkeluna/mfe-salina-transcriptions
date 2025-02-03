@@ -23,6 +23,7 @@ import {
   IProgressiveTranslation,
 } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
@@ -59,7 +60,10 @@ const VideoTranscriptionContainer = ({
       'setShowTranslatedCloseCaption',
     ]);
 
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
   useEffect(() => {
+    resetReactVirtualized();
     if (transcription) {
       const parsedTranscription = transcription.map((item, index) => {
         return parseInitialTranscript(item.segments, undefined, index);
@@ -169,6 +173,7 @@ const VideoTranscriptionContainer = ({
   }, [transcription]);
 
   useEffect(() => {
+    resetReactVirtualized();
     if (
       parsedCloseCaption &&
       parsedCloseCaption.length > 0 &&
@@ -198,7 +203,7 @@ const VideoTranscriptionContainer = ({
           });
       });
 
-      console.log({ parsedCloseCaption });
+      // console.log({ parsedTranscription });
 
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {

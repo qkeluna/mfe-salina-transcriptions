@@ -113,24 +113,6 @@ const useUploadVideoFileService = () => {
     }
   };
 
-  // async function PromisedUploadRequest(url: string, file: any) {
-  //   return await axios
-  //     .put(`${url}`, file, {
-  //       headers: {
-  //         'Content-Type': 'application/binary',
-  //       },
-  //     })
-  //     .then((response) => {
-  //       console.log('ETag', url, file, response.headers['etag']);
-  //       if (response.headers) {
-  //         return response.headers['etag'];
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       throw new Error(err);
-  //     });
-  // }
-
   return {
     useUploadVideoFile,
     useUploadVideoThumbnail,
