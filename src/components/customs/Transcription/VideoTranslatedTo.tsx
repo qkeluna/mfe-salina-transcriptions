@@ -259,7 +259,7 @@ const VideoTranslatedTo = () => {
         target_translation_iso_code: translationLanguage!,
         translated_by: 'gpt',
         model_used: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
-        ...(segment_idx && { segment_idx }),
+        segment_idx,
       });
 
       const copyData = [...showTranslatedData];
@@ -279,15 +279,7 @@ const VideoTranslatedTo = () => {
 
       // return the original data if empty array
       if (!data.translated_timestamps.length) {
-        const updatedData = copyData.map((item, idx) => {
-          if (idx === segment_idx) {
-            return { ...item, is_reprocess: false };
-          }
-          return item;
-        });
-
-        setShowTranslatedData(updatedData);
-        return;
+        throw new Error('No data found');
       }
 
       const filteredData = copyData.map((item, index) => {
@@ -663,6 +655,7 @@ const VideoTranslatedTo = () => {
                   resetReactVirtualized();
                   handleRemoveTranslationUI();
                   setIsTranslatingTranscript(false);
+                  setIsReprocessingChunk(false);
                   if (selectedCCToShow === 'translated') {
                     setSelectedCCToShow('transcript');
                   }

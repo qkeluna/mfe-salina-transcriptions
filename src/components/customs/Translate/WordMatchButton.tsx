@@ -7,8 +7,9 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 const WordMatchButton = () => {
   const {
     handleLanguageSelect,
-    createTranslateFile,
+    // createTranslateFile,
     // handleGetTranslationTranscript,
+    createTranslateForWordMatchCount,
   } = useTranslate();
 
   const {
@@ -36,7 +37,7 @@ const WordMatchButton = () => {
         icon={<Icon.Reload className="w-4" />}
         disabled={isTranslatingTranscript || isReprocessingChunk}
         onClick={() => {
-          createTranslateFile({
+          createTranslateForWordMatchCount({
             language: translationTargetLanguage,
             setParsedCloseCaption,
             isWordCountMatchPayload: isWordCountMatch,

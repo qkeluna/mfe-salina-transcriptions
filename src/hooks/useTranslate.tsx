@@ -52,8 +52,11 @@ const useTranslate = () => {
   const { mutateAsync: mutateUpdateTimestamp, isLoading: isUpdatingTimestamp } =
     useMutation(updateTranslateTimestamp);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { userTranslateRequest, userTranslateDocsRequest } =
-    userTranslateRequestService();
+  const {
+    userTranslateRequest,
+    userTranslateDocsRequest,
+    userTranslateRequestForWordMathchCount,
+  } = userTranslateRequestService();
   const { getTranslatedSentence, transcriptAnalyzer } = useIdiomServices();
   const { setTranslatedSentencesDetails } = useIdiomsStore([
     'setTranslatedSentencesDetails',
@@ -387,6 +390,83 @@ const useTranslate = () => {
   };
 
   /**
+   * Creates a translation file for a specific language and for word match count.
+   *
+   * @param {SelectedLanguage} language - The target language for the translation file.
+   * @param {Function} setParsedCloseCaption - Function to set parsed close captions.
+   */
+  const createTranslateForWordMatchCount = async ({
+    language,
+    setParsedCloseCaption,
+    isWordCountMatchPayload,
+    reprocess = false,
+    toReprocessData,
+    transcriptSegemtIdx,
+  }: {
+    language: SelectedLanguage;
+    setParsedCloseCaption?: any;
+    isWordCountMatchPayload: boolean;
+    reprocess?: boolean;
+    toReprocessData?: any[];
+    transcriptSegemtIdx?: number;
+  }) => {
+    const payload = {
+      process_id: processId!,
+      origin_translation_iso_code:
+        videoDetails?.transcript_detected_iso_code || 'en',
+      target_translation_iso_code: language.value || 'en',
+      translated_by: 'gpt',
+      is_reprocess: reprocess,
+      is_match_word_count: isWordCountMatchPayload,
+      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+      // to_reprocess: toReprocessData || [],
+      to_reprocess: {
+        ...(typeof transcriptSegemtIdx !== 'undefined' && {
+          transcript_segment_idx: transcriptSegemtIdx,
+        }),
+        ...(toReprocessData && {
+          segments: toReprocessData,
+        }),
+      },
+    };
+
+    try {
+      const response = await userTranslateRequestForWordMathchCount(payload);
+
+      const { data } = response;
+      socket.emit('join_room', data._id);
+
+      if (!toReprocessData) {
+        setTranslatedSentencesDetails([]);
+        setShowTranslatedCloseCaption([]);
+        setShowTranslatedData([]);
+        setIsTranslatingTranscript(true);
+      }
+
+      if (setParsedCloseCaption) {
+        setParsedCloseCaption([]);
+      }
+
+      setSelectedLanguageValue(language.value);
+      setSelectedLanguageLabel(language.label);
+      setTranslationTargetLanguage(language);
+      setHideTranslatedData(false);
+    } catch (error) {
+      console.error(error);
+      setIsTranslatingTranscript(false);
+
+      setSearchParams((prev) => {
+        prev.delete('translationLanguage');
+        prev.delete('translationService');
+        return prev;
+      });
+
+      if (reprocess) {
+        setIsWordCountMatch(!isWordCountMatchPayload);
+      }
+    }
+  };
+  /**
    * Creates a translation file for a specific language.
    *
    * @param {SelectedLanguage} language - The target language for the translation file.
@@ -609,21 +689,34 @@ const useTranslate = () => {
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);
     } catch (error) {
-      const { detail, serverResponse } = extractServerErrorMessage(error);
-
-      console.log({ detail, serverResponse });
+      const { serverResponse } = extractServerErrorMessage(error);
 
       if (
         // detail === 'Not Found'.toLocaleLowerCase() ||
         serverResponse === 'Not Found'.toLocaleLowerCase()
       ) {
+        if (reprocess) {
+          createTranslateForWordMatchCount({
+            language,
+            setParsedCloseCaption,
+            isWordCountMatchPayload,
+            reprocess,
+          });
+
+          return;
+        }
+
         createTranslateFile({
           language,
           setParsedCloseCaption,
           isWordCountMatchPayload,
           reprocess,
         });
+
+        return;
       }
+
+      setIsTranslatingTranscript(false);
     }
   };
 
@@ -740,6 +833,7 @@ const useTranslate = () => {
     showTranslatedClosedCaption,
     createTranslateFile,
     handleGetTranslationTranscript,
+    createTranslateForWordMatchCount,
   };
 };
 

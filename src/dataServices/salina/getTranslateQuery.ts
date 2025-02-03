@@ -68,7 +68,9 @@ export const useTranslateQuery = () => {
       target_translation_iso_code: payload.target_translation_iso_code,
       translated_by: payload.translated_by,
       model: payload.model_used,
-      ...(payload.segment_idx && { segments: payload.segment_idx }),
+      ...(typeof payload.segment_idx === 'number' && {
+        segments: payload.segment_idx,
+      }),
     };
 
     const response = await GET<any>({
