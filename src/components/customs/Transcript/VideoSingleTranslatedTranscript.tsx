@@ -13,7 +13,6 @@ import useTranslate from '@/hooks/useTranslate';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores';
-import { TranscriptData } from '@/zustand/stores/translateStore';
 import { ISegments } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';

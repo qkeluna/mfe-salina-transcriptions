@@ -6,10 +6,8 @@ import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import {
-  getVideoTranslationsIDB,
-  persistVideoTranslationIDB,
-} from '@/lib/helpers/localforagehelper';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
+import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import {
   IDocumentsTranslateRequest,
@@ -22,7 +20,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
