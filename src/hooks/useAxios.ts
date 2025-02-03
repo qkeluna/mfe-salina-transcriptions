@@ -115,6 +115,7 @@ export const useAxios = () => {
           const { url } = (tokenRefreshError as any).response.config;
 
           if (!url.includes(AUTH.NEW_TOKEN)) {
+            Bugsnag.notify(tokenRefreshError as Error);
             return Promise.reject(tokenRefreshError);
           }
 
@@ -168,6 +169,7 @@ Try:
             url,
           })
         ) {
+          Bugsnag.notify(error);
           return Promise.reject(error);
         }
 
