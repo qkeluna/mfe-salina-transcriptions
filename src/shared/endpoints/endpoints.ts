@@ -289,6 +289,7 @@ export const SALINA = {
       TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
       FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+      VIDEO_TRANSLATION_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/reprocessed_chunks`,
     },
 
     DELETE: {
@@ -302,6 +303,8 @@ export const SALINA = {
       ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
       REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
       CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
+      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,

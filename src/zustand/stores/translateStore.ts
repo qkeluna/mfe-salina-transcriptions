@@ -107,7 +107,7 @@ interface TranslatedStoreType {
 
   parsedCloseCaption: IProgressiveTranslation[];
   setParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
-  addParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
+  addParsedCloseCaption: (value: IProgressiveTranslation) => void;
 
   // Speaker Modal Open
   speakerModalOpen: boolean;
@@ -151,9 +151,9 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   setParsedCloseCaption: (value: IProgressiveTranslation[]) =>
     set({ parsedCloseCaption: value }),
 
-  addParsedCloseCaption: (value: IProgressiveTranslation[]) =>
+  addParsedCloseCaption: (value: IProgressiveTranslation) =>
     set((state) => ({
-      parsedCloseCaption: [...state.parsedCloseCaption, ...value],
+      parsedCloseCaption: [...state.parsedCloseCaption, value],
     })),
 
   translationTargetLanguage: LanguageInitialValue,

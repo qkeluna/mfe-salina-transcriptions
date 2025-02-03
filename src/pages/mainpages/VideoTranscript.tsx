@@ -266,7 +266,7 @@ const TranscriptList = ({
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
                   translatedData={showTranslatedData}
-                  originalTranscript={item}
+                  originalTranscriptData={item}
                 />
               )}
           </div>

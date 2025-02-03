@@ -14,7 +14,10 @@ type TranslatePayload = {
   is_reprocess: boolean;
   is_match_word_count: boolean;
   model: string;
-  to_reprocess: any[];
+  to_reprocess: {
+    transcript_segment_idx?: number;
+    segments?: any[];
+  };
 };
 
 const { POST } = useAxios();
@@ -31,6 +34,17 @@ const userTranslateRequestService = () => {
   const userTranslateRequest = async (payload: TranslatePayload) => {
     const response = await POST<any>({
       url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const userTranslateRequestForWordMathchCount = async (
+    payload: TranslatePayload,
+  ) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION_WORD_MATCH_COUNT,
       data: payload,
     });
 
@@ -62,6 +76,7 @@ const userTranslateRequestService = () => {
   return {
     userTranslateRequest,
     userTranslateDocsRequest,
+    userTranslateRequestForWordMathchCount,
   };
 };
 

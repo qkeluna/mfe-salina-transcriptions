@@ -23,6 +23,7 @@ import Bugsnag from '@bugsnag/js';
 import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { errorLang } from '@/lib/lang/errorLang';
+import newTokenService from '@/dataServices/auth/newToken';
 import VideoTagButton from './VideoTagButton';
 import LazyLoader from '../LazyLoader/LazyLoader';
 
@@ -107,10 +108,21 @@ const TranscriptDescription = () => {
 
       window.location.reload();
     };
-    xhr.onprogress = () => {
+    xhr.onprogress = async () => {
       if (xhr.status === 401) {
+        const newToken = await newTokenService().getNewToken();
+        const { setSalinaToken } = useAuthStore.getState();
+
+        setSalinaToken({
+          access_token: newToken.access_token,
+          refresh_token: newToken.refresh_token,
+        });
+        handleQuery({
+          message: payload.message,
+        });
         return;
       }
+
       if (xhr.status >= 400) {
         const parse: { message: string; data: []; success: boolean } =
           JSON.parse(xhr.responseText);

@@ -38,6 +38,7 @@ type TranslateQueryPayload = {
   translated_by: string;
   length?: number;
   model_used?: string;
+  segment_idx?: number;
 };
 
 /**
@@ -55,6 +56,24 @@ export const useTranslateQuery = () => {
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
       params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getUserTranslateBySegment = async (payload: TranslateQueryPayload) => {
+    // const transformedPayload = transformPayload(payload);
+    const newPayload = {
+      process_id: payload.transcribe_id,
+      target_translation_iso_code: payload.target_translation_iso_code,
+      translated_by: payload.translated_by,
+      model: payload.model_used,
+      ...(payload.segment_idx && { segments: payload.segment_idx }),
+    };
+
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION_SEGMENTS,
+      params: newPayload,
     });
 
     return response.data;
@@ -173,5 +192,6 @@ export const useTranslateQuery = () => {
     getEditTranslateProgress,
     getPaginatedTranslateDocs,
     updateTranslatedDocs,
+    getUserTranslateBySegment,
   };
 };

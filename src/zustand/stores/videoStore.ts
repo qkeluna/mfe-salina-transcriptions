@@ -83,6 +83,7 @@ export interface IProgressiveTranscription {
 }
 
 export interface IProgressiveTranslation {
+  is_reprocess?: boolean;
   language_code: string;
   text: string;
   segments: Omit<ISegments, 'words'>[];

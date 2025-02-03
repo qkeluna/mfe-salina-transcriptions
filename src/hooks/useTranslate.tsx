@@ -6,7 +6,10 @@ import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
+import {
+  getVideoTranslationsIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import {
   IDocumentsTranslateRequest,
@@ -75,6 +78,7 @@ const useTranslate = () => {
     isWordCountMatch,
     toReprocessTranslatedData,
     isReprocessTranslatedData,
+    setIsWordCountMatch,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -91,6 +95,7 @@ const useTranslate = () => {
     'isWordCountMatch',
     'toReprocessTranslatedData',
     'isReprocessTranslatedData',
+    'setIsWordCountMatch',
   ]);
 
   const translatePayload = {
@@ -121,7 +126,10 @@ const useTranslate = () => {
       is_reprocess: isReprocessTranslatedData,
       is_match_word_count: isWordCountMatch,
       model: selectedPlatformZustandVal,
-      to_reprocess: toReprocessTranslatedData,
+      to_reprocess: {
+        // transcript_segment_idx: ,
+        segments: toReprocessTranslatedData,
+      },
       logs_parameter: geoInfo
         ? {
             ip: geoInfo.ip,
@@ -393,12 +401,14 @@ const useTranslate = () => {
     isWordCountMatchPayload,
     reprocess = false,
     toReprocessData,
+    transcriptSegemtIdx,
   }: {
     language: SelectedLanguage;
     setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
     toReprocessData?: any[];
+    transcriptSegemtIdx?: number;
   }) => {
     // "process_id": "string",
     // "origin_translation_iso_code": "string",
@@ -418,7 +428,15 @@ const useTranslate = () => {
       is_reprocess: reprocess,
       is_match_word_count: isWordCountMatchPayload,
       model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
-      to_reprocess: toReprocessData || [],
+      // to_reprocess: toReprocessData || [],
+      to_reprocess: {
+        ...(typeof transcriptSegemtIdx !== 'undefined' && {
+          transcript_segment_idx: transcriptSegemtIdx,
+        }),
+        ...(toReprocessData && {
+          segments: toReprocessData,
+        }),
+      },
 
       // process_id: processId!,
       // origin_translation_iso_code:
@@ -457,6 +475,7 @@ const useTranslate = () => {
         setShowTranslatedData([]);
         setIsTranslatingTranscript(true);
       }
+
       if (setParsedCloseCaption) {
         setParsedCloseCaption([]);
       }
@@ -467,6 +486,17 @@ const useTranslate = () => {
       setHideTranslatedData(false);
     } catch (error) {
       console.error(error);
+      setIsTranslatingTranscript(false);
+
+      setSearchParams((prev) => {
+        prev.delete('translationLanguage');
+        prev.delete('translationService');
+        return prev;
+      });
+
+      if (reprocess) {
+        setIsWordCountMatch(!isWordCountMatchPayload);
+      }
     }
   };
 
@@ -521,7 +551,7 @@ const useTranslate = () => {
     reprocess = false,
   }: {
     language: SelectedLanguage;
-    setParsedCloseCaption: any;
+    setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
   }) => {
@@ -561,12 +591,20 @@ const useTranslate = () => {
         return;
       }
 
-      const responseClosedCaption = await showTranslatedClosedCaption({
+      // persistVideoTranslationIDB(
+      //   processId!,
+      //   `gpt-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+      //   // translationService,
+      //   language.value,
+      //   response.data[0].translated_timestamps,
+      // );
+
+      // console.log('30sec Transcript', response.data[0].translated_timestamps);
+
+      await showTranslatedClosedCaption({
         language,
         isWordCountMatchPayload,
       });
-
-      console.log({ responseClosedCaption });
 
       setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);
       setShowTranslatedData(response.data[0].translated_timestamps);
@@ -631,12 +669,6 @@ const useTranslate = () => {
         // selectedPlatformZustandVal,
         `${selectedPlatformZustandVal}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
         language.value,
-      );
-
-      console.log('persistedTranslation', persistedTranslation);
-      console.log(
-        'reprocess',
-        `${selectedPlatformZustandVal}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
       );
 
       if (persistedTranslation) {

@@ -317,9 +317,6 @@ async function getVideoTranslationsIDB(
         const translationsObject = value || {};
         const filteredService = translationsObject.translations[service];
 
-        console.log('value', value);
-        console.log('filteredService', filteredService);
-
         if (filteredService) {
           if (language !== 'all') {
             const filteredLanguage = filteredService[language];
@@ -376,7 +373,7 @@ async function persistVideoTranslationIDB(
   // finalServiceCompilation.translations[service] =
   //   await finalTranslationCompilation;
 
-  const notPermanent = {
+  const combinedAllTranslation = {
     translations: {
       ...savedTranslationServices.translations,
       [service]: {
@@ -386,17 +383,19 @@ async function persistVideoTranslationIDB(
     },
   };
 
-  if (!savedTranslationServices.translations?.[service]) {
-    notPermanent.translations[service] = {
-      [language]: translation,
-    };
-  }
+  // if (!savedTranslationServices.translations?.[service]) {
+  //   combinedAllTranslation.translations[service] = {
+  //     [language]: translation,
+  //   };
+  // }
 
-  return await localforage.setItem(processId, notPermanent).then(async () => {
-    return await localforage.getItem(processId).then((value: any) => {
-      return value;
+  return await localforage
+    .setItem(processId, combinedAllTranslation)
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
     });
-  });
 }
 
 /**

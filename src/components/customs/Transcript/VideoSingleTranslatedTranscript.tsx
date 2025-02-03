@@ -18,14 +18,13 @@ import { ISegments } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-// type DataType = {
-//   segment_idx: number;
-//   timestamp_end: string;
-//   timestamp_start: string;
-//   timestamp_text: string;
-//   transcription_segment: number;
-//   segments: any[];
-// };
+type DataType = {
+  segment_idx: number;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+  transcription_segment: number;
+};
 
 type TranscriptionData = {
   proofread: boolean;
@@ -41,9 +40,9 @@ type TranscriptionData = {
 };
 
 interface SingleTranscriptTranslatedProps {
-  data: TranscriptData;
+  data: DataType;
   translatedData: any[];
-  originalTranscript: TranscriptionData;
+  originalTranscriptData: TranscriptionData;
 }
 
 /**
@@ -53,9 +52,9 @@ interface SingleTranscriptTranslatedProps {
 const VideoSingleTranslatedTranscript = ({
   data,
   translatedData,
-  originalTranscript,
+  originalTranscriptData,
 }: SingleTranscriptTranslatedProps) => {
-  const { timestamp_text, timestamp_start, segments, segment_idx } = data;
+  const { timestamp_text, timestamp_start, segment_idx } = data;
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
@@ -74,6 +73,7 @@ const VideoSingleTranslatedTranscript = ({
     'setShowTranslatedData',
     'isReprocessingChunk',
     'setIsReprocessingChunk',
+    'parsedCloseCaption',
   ]);
 
   const { createTranslateFile } = useTranslate();
@@ -104,7 +104,8 @@ const VideoSingleTranslatedTranscript = ({
       await createTranslateFile({
         language: translationTargetLanguage,
         isWordCountMatchPayload: isWordCountMatch,
-        toReprocessData: originalTranscript.segments,
+        toReprocessData: originalTranscriptData.segments,
+        transcriptSegemtIdx: segment_idx,
         reprocess: true,
       });
     } catch (error) {
@@ -117,16 +118,6 @@ const VideoSingleTranslatedTranscript = ({
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
   }, [translatedData, searchQuery]);
-
-  // if (isReprocessing) {
-  //   return (
-  //     <LearnComponentSkeleton
-  //       skeletonNumber={7}
-  //       parentClassName="p-0 flex flex-col gap-4"
-  //       skeletonClassName="mt-0 w-full"
-  //     />
-  //   );
-  // }
 
   return (
     <div className="pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col">
