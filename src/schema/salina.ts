@@ -316,6 +316,11 @@ export const TranscribeGetRequestSchema = z.object({
   token: z.string().optional(),
 });
 
+export const abortUploadRequestPayload = z.object({
+  upload_id: z.string(),
+  process_id: z.string(),
+});
+
 export const TranscribeGetResponseSchema = ResponseSchema.omit({
   data: true,
 }).extend({

@@ -33,16 +33,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-
-// Chat components from mfe_home_search_chat_ui
-import ShareButton from 'chats/ShareButton';
-import UserChat from 'chats/UserChat';
-import BotChat from 'chats/BotChat';
-import AgentSelected from 'chats/AgentSelected';
-import ContextCleared from 'chats/ContextCleared';
-import MessageBar from 'chats/MessageBar';
-import UploadCard from 'chats/UploadCard';
-
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -52,6 +42,13 @@ import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
+import ShareButton from './ShareButton';
+import UserChat from './UserChat';
+import BotChat from './BotChat';
+import AgentSelected from './AgentSelected';
+import ContextCleared from './ContextCleared';
+import MessageBar from './MessageBar';
+import UploadCard from './UploadCard';
 
 const TranscriptChat = () => {
   const xhr = new XMLHttpRequest();
@@ -130,6 +127,7 @@ const TranscriptChat = () => {
     isVideoAttaching,
     setIsVideoAttaching,
     setIsBotTyping: setChatStoreBotTyping,
+    isLoading: isDeletingChat,
     setIsLoading,
     defaultQuery,
     setDefaultQuery,
@@ -138,6 +136,7 @@ const TranscriptChat = () => {
     'setIsUploadingFile',
     'isVideoAttaching',
     'setIsBotTyping',
+    'isLoading',
     'setIsLoading',
     'defaultQuery',
     'setDefaultQuery',
@@ -1107,11 +1106,6 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
-                              // @ts-ignore
-                              // isMultiple={
-                              //   chatRoomData?.data[0].files.length > 1
-                              // }
-                              // multipleFiles={chatRoomData?.data[0].files}
                             />
                           )}
                         </div>
@@ -1148,9 +1142,7 @@ const TranscriptChat = () => {
                               : []
                           }
                           isSummary={message.isSummary}
-                          // clientHeight={clientHeight}
                           sourceContent={message.sources}
-                          isHideAction
                           isLastMessage={index === messages.length - 1}
                           botResponse={botResponse}
                           initialFootnotes={initialFootnotes}
@@ -1239,10 +1231,10 @@ const TranscriptChat = () => {
             />
           )}
           {share.isShareMode ? (
-            <ShareButton />
+            <ShareButton isDeleting={isDeletingChat} />
           ) : (
             <MessageBar
-              refetchChatroom={chatRoomRefetch}
+              // refetchChatroom={chatRoomRefetch}
               id={
                 getChatHistoryData && getChatHistoryData.length > 0
                   ? getChatHistoryData[0]._id
@@ -1252,7 +1244,7 @@ const TranscriptChat = () => {
               setMessages={setMessages}
               refetch={chatHistoryRefresh}
               fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data}
+              fileProgress={progressData?.data.progress}
               progressLoading={refetch}
               chatHistoryLength={getChatHistoryData.length > 2}
               isBotTyping={isBotTyping}
@@ -1271,7 +1263,6 @@ const TranscriptChat = () => {
                 isRefetchingChatroom ||
                 chatroomIsLoading
               }
-              isTranscriptChat
               initialTheme={theme}
               isRequestPending={isRequestPending}
             />

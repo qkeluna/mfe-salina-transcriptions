@@ -1,17 +1,23 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
+  IAbortUploadRequestPayload,
+  ICompleteUploadRequestPayload,
+  ICompleteUploadResponse,
   ICreateProcessIdRequestPayload,
   ICreateProcessIdResponsePayload,
   ICreateUploadLinksRequestPayload,
+  ICreateUploadLinksResponsePayload,
   IGetLinks,
   IGetLinksResponse,
+  IPushAudioToSieveRequestPayload,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { IWaveform } from '@/zustand/stores/videoStore';
 import { useQuery } from 'react-query';
+import axios from 'axios';
 
-const { GET, POST } = useAxios();
+const { GET, POST, DELETE } = useAxios();
 
 /**
  * Handles video upload operations.
@@ -39,12 +45,9 @@ export const useUploadVideo = () => {
    * @returns {Promise<ICreateProcessIdResponsePayload>} The response containing the upload links.
    */
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-    const response = await GET<ICreateProcessIdResponsePayload>({
+    const response = await GET<ICreateUploadLinksResponsePayload>({
       url: SALINA.NEW_WORKFLOW.UPLOAD_VIDEO,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -110,22 +113,58 @@ export const useUploadVideo = () => {
    * @param {string} process_id - The ID of the process associated with the audio.
    * @returns {Promise<any>} The response from the sieve processing.
    */
-  const pushAudioToSieve = async (file_url: string, process_id: string) => {
-    const transformedPayload = transformPayload({
-      url: file_url,
-      process_id,
-    });
+  const pushAudioToSieve = async (payload: IPushAudioToSieveRequestPayload) => {
+    // const transformedPayload = transformPayload({
+    //   url: file_url,
+    //   process_id,
+    // });
 
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
+    // const formData = new FormData();
+    // formData.append('token', transformedPayload);
 
     const response = await POST<any>({
       url: SALINA.NEW_WORKFLOW.SIEVE,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const promisedUploadRequest = async (url: string, file: any) => {
+    try {
+      const response = await axios.put(`${url}`, file, {
+        headers: {
+          'Content-Type': 'application/binary',
+        },
+      });
+
+      if (response.headers) {
+        return response.headers.etag;
+      }
+      throw new Error('No ETag found in response headers');
+    } catch (err: unknown) {
+      throw new Error((err as Error).message);
+    }
+  };
+
+  const abortUpload = async (payload: IAbortUploadRequestPayload) => {
+    const transformedPayload = transformPayload(payload);
+    const response = await DELETE({
+      url: SALINA.NEW_WORKFLOW.ABORT_UPLOAD,
       params: {
         token: transformedPayload,
       },
     });
+    return response.data;
+  };
 
+  const completeUploadRequest = async (
+    payload: ICompleteUploadRequestPayload,
+  ) => {
+    const response = await POST<ICompleteUploadResponse>({
+      url: SALINA.NEW_WORKFLOW.COMPLETE_UPLOAD,
+      data: payload,
+    });
     return response.data;
   };
 
@@ -136,5 +175,8 @@ export const useUploadVideo = () => {
     getVideoLinks,
     generateWaveform,
     pushAudioToSieve,
+    promisedUploadRequest,
+    abortUpload,
+    completeUploadRequest,
   };
 };

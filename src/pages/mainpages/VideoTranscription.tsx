@@ -7,7 +7,7 @@ import ErrorPage from '@/components/customs/errors/ErrorPage';
 import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
-import TranscriptChatParent from '@/components/customs/Transcript/TranscriptChatParent';
+import TranscriptChatParent from '@/components/customs/TranscriptChat/TranscriptChatParent';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideoUpload from '@/components/customs/Transcript/TranscriptVideoUpload';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
@@ -1242,7 +1242,7 @@ const VideoTranscription = () => {
               <div
                 className={cn(
                   'w-full h-full',
-                  !chatroomIdFromParams && 'border-l border-gray-500',
+                  !chatroomIdFromParams && 'border-l border-stroke-card',
                 )}
               >
                 <TranscriptChatParent />
@@ -1254,7 +1254,7 @@ const VideoTranscription = () => {
               <div
                 className={cn(
                   'w-full h-full',
-                  !isNotesClicked && 'border-l border-gray-500',
+                  !isNotesClicked && 'border-l border-stroke-card',
                 )}
               >
                 <TranscriptNotes />
