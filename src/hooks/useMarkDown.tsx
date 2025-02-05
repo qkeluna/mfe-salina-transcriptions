@@ -237,7 +237,7 @@ export const markDownElements: any = ({
           );
 
           const params = {
-            file_id: [documentId!],
+            file_id: documentId!,
           };
 
           if (

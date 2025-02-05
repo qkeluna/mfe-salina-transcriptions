@@ -43,7 +43,7 @@ const HighlightSelection = () => {
       value={selectedHighlightOption}
       onValueChange={setSelectedHighlightOption}
     >
-      <SelectTrigger className="w-[125px]">
+      <SelectTrigger className="w-[125px] border-stroke-card">
         <SelectValue placeholder="Highlight" />
       </SelectTrigger>
       <SelectContent>

@@ -19,7 +19,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
-  IProgressiveTranslation,
   ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -85,7 +84,8 @@ const VideoAction = ({
   const { deleteSegmentMutation } = updateSegmentServices();
   const { mutate: deleteSegment } = deleteSegmentMutation();
 
-  const { getTranscript } = syncTranscript();
+  const { getTranscript, updateTranscript: updateTranscriptSync } =
+    syncTranscript();
 
   const deleteItem = async () => {
     if (processId == null || _id == null) return;
@@ -97,11 +97,10 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
-          let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
+          let updatedParsedCloseCaption: ISegments[] = [];
 
           if (parsedCloseCaption.length !== 0) {
-            const currentTranslatedCloseCaption =
-              parsedCloseCaption[0].segments;
+            const currentTranslatedCloseCaption = parsedCloseCaption;
 
             // const targetIndex = currentTranslatedCloseCaption.findIndex(
             //   (item) => item.segment_idx === segment_idx,
@@ -122,10 +121,12 @@ const VideoAction = ({
               }),
             );
 
-            updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-              ...item,
-              segments: updateIndex,
-            }));
+            updatedParsedCloseCaption = updateIndex;
+
+            // updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+            //   ...item,
+            //   segments: updateIndex,
+            // }));
           }
 
           const transcript = await getTranscript({
@@ -210,6 +211,10 @@ const VideoAction = ({
         : ccDetails,
     );
 
+    const filterUpdatedCC = updatedCC?.filter(
+      (item: any) => item.segment_idx === segment_idx,
+    );
+
     setCloseCaptionDetails(updatedCC!);
 
     const updatedSegment = transcription
@@ -254,6 +259,13 @@ const VideoAction = ({
 
       transcript: updatedTranscript,
     });
+
+    if (filterUpdatedCC?.length !== 0 && processId) {
+      updateTranscriptSync({
+        process_id: processId!,
+        transcribe_timestamps: filterUpdatedCC!,
+      });
+    }
   };
 
   return (

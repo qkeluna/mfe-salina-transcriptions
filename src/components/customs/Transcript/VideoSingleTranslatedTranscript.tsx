@@ -72,7 +72,6 @@ const VideoSingleTranslatedTranscript = ({
     'setShowTranslatedData',
     'isReprocessingChunk',
     'setIsReprocessingChunk',
-    'parsedCloseCaption',
   ]);
 
   const { createTranslateForWordMatchCount } = useTranslate();

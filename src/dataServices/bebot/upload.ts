@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IGetUrlRequestPayload,
   IUploadRequestPayload,
@@ -27,16 +26,19 @@ export const bebotUploadService = () => {
   const upload = async (payload: IUploadRequestPayload) => {
     const formData = new FormData();
 
-    const { file_upload, ...transformpayload } = payload;
+    const { file_upload, ...otherPayload } = payload;
 
-    const transformedPayload = transformPayload({
-      ...transformpayload,
-    });
+    if (file_upload) {
+      const files = Array.isArray(file_upload) ? file_upload : [file_upload];
+      files.forEach((file) => {
+        formData.append('file_upload', file);
+      });
+    }
 
-    formData.append('token', transformedPayload);
-
-    Array.from(file_upload).forEach((file) => {
-      formData.append('file_upload[]', file);
+    Object.entries(otherPayload).forEach(([key, value]) => {
+      if (value !== undefined) {
+        formData.append(key, value.toString());
+      }
     });
 
     const response = await POST<IUploadResponsePayload>({
@@ -57,11 +59,13 @@ export const bebotUploadService = () => {
    * @returns {Promise<IFilesResponse>} The response data containing the URL.
    */
   const getURL = async (payload: IGetUrlRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IFilesResponse>({
       url: BEBOT.UPLOAD.GET_URL,
-      params: { token: transformedPayload },
+      params: {
+        file_id: payload.file_id,
+        page: payload.page || 1,
+        limit: payload.limit || 10,
+      },
     });
 
     return response.data;

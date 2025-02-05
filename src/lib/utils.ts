@@ -10,6 +10,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const getRelativeDate = (createdDate: string) => {
+  return DateTime.fromISO(createdDate).plus({ hour: 8 }).toRelative();
+};
+
 export const getConvertedDate = (baseDate: Date) => {
   return addHours(new Date(baseDate), 8);
 };

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-restricted-syntax */
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
@@ -80,6 +81,14 @@ const syncTranscript = () => {
     };
   };
 
+  const getTranscriptDetails = async (payload: { process_id: string }) => {
+    const response = await GET({
+      url: SALINA.TRANSCRIBE.GET.SYNC_TRANSCRIPTION,
+      params: payload,
+    });
+    return response.data;
+  };
+
   /**
    * Updates the transcript with the provided payload.
    *
@@ -104,11 +113,17 @@ const syncTranscript = () => {
   const updateTranslation = async (payload: IUpdateTranslationPayload) => {
     const transformedPayload = transformPayload(payload);
 
+    // const { process_id, language_code, ...rest } = payload;
+
     const response = await POST({
       url: SALINA.TRANSCRIBE.SYNC.TRANSLATION.UPDATE,
       params: {
         token: transformedPayload,
+        // process_id,
+        // language_code,
       },
+
+      // data: rest,
     });
 
     return response;
@@ -150,6 +165,7 @@ const syncTranscript = () => {
     getTranscript,
     updateSentence,
     updateSentenceTranslation,
+    getTranscriptDetails,
   };
 };
 

@@ -24,10 +24,47 @@
         }
       });
     </script> -->
+    <script>
+      const isDarkMode =
+        localStorage.getItem('vite-ui-theme') === 'dark' ||
+        (!localStorage.getItem('vite-ui-theme') &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
   </head>
 
   <body>
     <div id="root" class="loader"></div>
+    <!-- <div id="root"></div>
+    <script>
+      fetch('/transcriptions/loader-main.html')
+        .then((response) => response.text())
+        .then((html) => {
+          const root = document.getElementById('root');
+          if (root) {
+            root.innerHTML = html;
+          }
+
+          const skeletonItem = `<div class="h-4 w-[80%] bg-skeleton-main animate-pulse"></div>`;
+          const skeletonContent = Array(4).fill(skeletonItem).join('');
+
+          [
+            'skeleton-grid-transcript',
+            'skeleton-grid-transcript-2',
+            'skeleton-grid-transcript-3',
+          ].forEach((gridId) => {
+            const grid = document.getElementById(gridId);
+            if (grid) {
+              grid.innerHTML = skeletonContent;
+            }
+          });
+        });
+    </script> -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

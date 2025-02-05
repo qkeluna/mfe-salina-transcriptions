@@ -1,8 +1,8 @@
-import { create, StateCreator } from 'zustand';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
-import { IProgressiveTranslation } from './videoStore';
+import { ISegments } from './videoStore';
 
 type OnDemandTranslationType = {
   inProgress: boolean;
@@ -105,9 +105,9 @@ interface TranslatedStoreType {
   resetTranslatedData: () => void;
   resetTranslatedLanguage: () => void;
 
-  parsedCloseCaption: IProgressiveTranslation[];
-  setParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
-  addParsedCloseCaption: (value: IProgressiveTranslation) => void;
+  parsedCloseCaption: ISegments[];
+  setParsedCloseCaption: (value: ISegments[]) => void;
+  addParsedCloseCaption: (value: ISegments) => void;
 
   // Speaker Modal Open
   speakerModalOpen: boolean;
@@ -148,10 +148,10 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   setTranslationService: (service) => set({ translationService: service }),
 
   parsedCloseCaption: [], // this is for the translated version of the transcript
-  setParsedCloseCaption: (value: IProgressiveTranslation[]) =>
+  setParsedCloseCaption: (value: ISegments[]) =>
     set({ parsedCloseCaption: value }),
 
-  addParsedCloseCaption: (value: IProgressiveTranslation) =>
+  addParsedCloseCaption: (value: ISegments) =>
     set((state) => ({
       parsedCloseCaption: [...state.parsedCloseCaption, value],
     })),

@@ -407,7 +407,9 @@ const VideoTranslatedTo = () => {
 
       setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
 
-      addParsedCloseCaption(parseData.data);
+      parseData.data.segments.forEach((item: any) => {
+        addParsedCloseCaption(item);
+      });
     });
 
     socket.on('Status_translated', (data: string) => {

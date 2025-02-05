@@ -13,7 +13,7 @@ const Command = React.forwardRef<HTMLDivElement, CommandProps>(
     <div
       ref={ref}
       className={cn(
-        'flex h-full w-full flex-col overflow-hidden rounded-md bg-white',
+        'flex h-full w-full flex-col overflow-hidden rounded-md bg-background-main',
         className,
       )}
       {...props}
@@ -24,11 +24,11 @@ Command.displayName = 'Command';
 
 const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
   ({ className, ...props }, ref) => (
-    <div className="flex items-center border-b px-3">
+    <div className="flex items-center border-b border-stroke-card px-3">
       <input
         ref={ref}
         className={cn(
-          'flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50  text-black',
+          'flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50 text-text-paragraph',
           className,
         )}
         {...props}
@@ -87,7 +87,7 @@ const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(
     <div
       ref={ref}
       className={cn(
-        'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-gray-100 text-black',
+        'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-hover-icon text-text-paragraph',
         className,
       )}
       role="option"

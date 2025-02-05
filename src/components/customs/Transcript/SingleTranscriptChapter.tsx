@@ -7,6 +7,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { splitTextByCPL } from '@/lib/helpers/splitTextByCpl';
@@ -15,8 +16,8 @@ import {
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useChapterStore } from '@/zustand/stores/chapterStore';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import {
   transcribeStore,
   TranscriptWordProps,
@@ -24,7 +25,6 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  ContextType,
   ISegments,
   IWordSegments,
   useVideoStore,
@@ -33,8 +33,7 @@ import ObjectID from 'bson-objectid';
 import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useSearchParams } from 'react-router-dom';
 
 interface SingleTranscriptProps {
   chapterId: number;
@@ -71,9 +70,16 @@ const SingleTranscriptChapter = ({
     'videoCurrentTime',
     'setVideoCurrentTime',
   ]);
-  const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
+  const {
+    isTranscriptionComplete,
+    currentTranscriptPage,
+    transcription,
+    setTranscription,
+  } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
+    'transcription',
+    'setTranscription',
   ]);
 
   const { searchQuery, currentHighlightIndex, highlightPositions, getRegex } =
@@ -86,8 +92,6 @@ const SingleTranscriptChapter = ({
   const processId = searchParams.get('processId');
   const { timestamp_end, timestamp_start } = chapter.chapterize[chapterId];
   const animationRef = useRef<HTMLSpanElement | null>(null);
-
-  const outletContext = useOutletContext<ContextType>();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState('');
@@ -217,10 +221,8 @@ const SingleTranscriptChapter = ({
 
     const transcription_segment = chapterId;
 
-    const getSegment = outletContext?.transcription
-      ? outletContext?.transcription.filter(
-          (_, index) => index === transcription_segment,
-        )
+    const getSegment = transcription
+      ? transcription.filter((_, index) => index === transcription_segment)
       : [];
 
     const updatedSegment = getSegment.map((item) => {
@@ -273,25 +275,23 @@ const SingleTranscriptChapter = ({
       };
     });
 
-    if (outletContext?.setTranscription) {
-      const updatedTranscript = outletContext?.transcription
-        ? outletContext?.transcription.map((item, index) => {
-            if (index === transcription_segment) {
-              return updatedSegment[0];
-            }
-            return item;
-          })
-        : [];
+    const updatedTranscript = transcription
+      ? transcription.map((item, index) => {
+          if (index === transcription_segment) {
+            return updatedSegment[0];
+          }
+          return item;
+        })
+      : [];
 
-      outletContext?.setTranscription(updatedTranscript);
+    setTranscription(updatedTranscript);
 
-      persistVideoTranscriptIDB(
-        processId || '',
-        isTranscriptionComplete,
-        currentTranscriptPage,
-        updatedTranscript,
-      );
-    }
+    persistVideoTranscriptIDB(
+      processId || '',
+      isTranscriptionComplete,
+      currentTranscriptPage,
+      updatedTranscript,
+    );
   };
 
   const handleKeyEvent = async (

@@ -258,12 +258,12 @@ export const SpeakerAssignmentModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:!max-w-[800px]">
+      <DialogContent className="sm:!max-w-[800px] border-stroke-card">
         <DialogTitle className="text-sm font-bold -mt-2">
           <h2>Identify Speakers</h2>
         </DialogTitle>
 
-        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-gray-400" />
+        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-stroke-card" />
 
         {isLoading ? (
           <div className="py-6 text-text-paragraph">Loading speakers...</div>
@@ -331,7 +331,7 @@ export const SpeakerAssignmentModal = ({
                 </div>
 
                 {/* Text section */}
-                <div className="border-l-2 border-l-gray-400 w-5/6 max-h-[317px] overflow-y-auto space-y-2 p-4 -mt-3 -mb-4 -mr-5">
+                <div className="border-l-2 border-l-stroke-card w-5/6 max-h-[317px] overflow-y-auto space-y-2 p-4 -mt-3 -mb-4 -mr-5 scrollbar">
                   {currentSpeaker.segments.map((segment, idx) => (
                     <div
                       key={`${segment.timestamp_start}-${segment.timestamp_end}`}
@@ -400,7 +400,7 @@ export const SpeakerAssignmentModal = ({
                           )}
                         >{` 🠜 ${segment.timestamp_end}`}</div>
                       </div>
-                      <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-gray-400" />
+                      <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
                     </div>
                   ))}
                 </div>
@@ -409,7 +409,7 @@ export const SpeakerAssignmentModal = ({
           </div>
         )}
 
-        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-gray-400" />
+        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-stroke-card" />
         <div
           className={cn(
             'bg-card-main p-4 -mx-6 -mb-6 -mt-4 rounded-b-lg text-black',
@@ -421,7 +421,7 @@ export const SpeakerAssignmentModal = ({
               variant="outline"
               onClick={handlePrevious}
               disabled={currentSpeakerIndex === 0}
-              className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-md hover:bg-red-500/90 hover:text-white"
+              className="px-4 py-2 bg-white text-black rounded-md hover:bg-red-500/90 hover:text-white"
             >
               Previous
             </Button>
@@ -430,7 +430,7 @@ export const SpeakerAssignmentModal = ({
               <Button
                 variant="outline"
                 onClick={handleAutoNameSpeakers}
-                className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-md hover:bg-red-500/90 hover:text-white"
+                className="px-4 py-2 bg-white text-black rounded-md hover:bg-red-500/90 hover:text-white"
               >
                 Skip
               </Button>

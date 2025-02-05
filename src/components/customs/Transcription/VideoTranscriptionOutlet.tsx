@@ -1,22 +1,19 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useEffect, useMemo, useRef } from 'react';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  IProgressiveTranslation,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
-import { Outlet, useLocation } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import {
+  IProgressiveTranscription,
+  ISegments,
+} from '@/zustand/stores/videoStore';
+import { useEffect, useMemo, useRef } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import VideoTranslatedTo from './VideoTranslatedTo';
 
 type ActiveKeyInformation = {
@@ -32,8 +29,8 @@ type ActiveKeyInformation = {
 
 interface Props {
   transcription?: IProgressiveTranscription[];
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
+  // parsedCloseCaption?: ISegments[];
+  // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
 
 /**
@@ -41,14 +38,8 @@ interface Props {
  * functionalities for the video player.
  *
  * @param {IProgressiveTranscription[]} [props.transcription] - The transcription data.
- * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
- * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
  */
-const VideoTranscriptionOutlet = ({
-  transcription,
-  parsedCloseCaption,
-  setParsedCloseCaption,
-}: Props) => {
+const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { sentenceActiveKey } = useIdiomsStore(['sentenceActiveKey']);
@@ -60,8 +51,6 @@ const VideoTranscriptionOutlet = ({
   const isCloseCaption = pathname === '/transcriptions/closecaption';
   const isInChapter = pathname === '/transcriptions/chapter';
   const isInSentence = pathname === '/transcriptions/sentence';
-
-  const { setTranscription } = useVideoStore(['setTranscription']);
 
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -277,14 +266,14 @@ const VideoTranscriptionOutlet = ({
       </div>
 
       <Outlet
-        context={
-          {
-            setTranscription,
-            transcription,
-            parsedCloseCaption,
-            setParsedCloseCaption,
-          } as ContextType
-        }
+      // context={
+      //   {
+      //     setTranscription,
+      //     transcription,
+      //     parsedCloseCaption,
+      //     setParsedCloseCaption,
+      //   } as unknown as ContextType
+      // }
       />
 
       <div

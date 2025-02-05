@@ -25,12 +25,12 @@ import {
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { IProgressiveTranslation } from '@/zustand/stores/videoStore';
 import ContentEditable from 'react-contenteditable';
 import { useSearchParams } from 'react-router-dom';
 // import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { ISegments } from '@/zustand/stores/videoStore';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 
 interface SingleTranscriptProps {
@@ -166,65 +166,7 @@ const VideoSingleTranslate = ({
     // segmentIdentifier: number,
     // newText: string,
   ) => {
-    // if (translations[outerIndex]) {
-    //   const { segments } = translations[outerIndex];
-
-    //   const segmentToUpdate = segments.find((segment) =>
-    //     typeof segmentIdentifier === 'number'
-    //       ? segment.segment_idx === segmentIdentifier
-    //       : segment._id === segmentIdentifier,
-    //   );
-
-    //   const serviceIdentifiers: any = {
-    //     sieve: 'sieve_translated_timestamps',
-    //     gpt: 'gpt_translated_timestamps',
-    //     google: 'google_translated_timestamps',
-    //   };
-
-    //   const updateTranslationPayload: any = {
-    //     process_id: processId,
-    //     language_code: translationLanguage,
-    //   };
-
-    //   updateTranslationPayload[serviceIdentifiers[selectedPlatform]] = [
-    //     {
-    //       ...segmentToUpdate,
-    //       timestamp_text: newText,
-    //     },
-    //   ];
-
-    //   updateTranslation(updateTranslationPayload);
-
-    //   if (segmentToUpdate) {
-    //     segmentToUpdate.timestamp_text = newText;
-
-    //     if (parsedCloseCaption) {
-    //       const updatedTranslatedCloseCaption = parsedCloseCaption.map(
-    //         (item, index) => {
-    //           if (index === outerIndex) {
-    //             return {
-    //               ...item,
-    //               segments: item.segments.map((segment) => {
-    //                 if (segment.segment_idx === segmentIdentifier) {
-    //                   return {
-    //                     ...segment,
-    //                     timestamp_text: newText,
-    //                   };
-    //                 }
-    //                 return segment;
-    //               }),
-    //             };
-    //           }
-    //           return item;
-    //         },
-    //       );
-
-    //       setParsedCloseCaption(updatedTranslatedCloseCaption);
-    //     }
-    //   }
-    // }
-
-    const translatedSegments = parsedCloseCaption[0].segments;
+    const translatedSegments = parsedCloseCaption;
 
     const segmentToUpdate = translatedSegments.find(
       (segment) => segment._id === data._id,
@@ -239,14 +181,12 @@ const VideoSingleTranslate = ({
       segment._id === data._id ? updatedSegment : segment,
     );
 
-    const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-      ...item,
-      segments: updatedTranslatedSegments,
-    }));
+    // const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+    //   ...item,
+    //   segments: updatedTranslatedSegments,
+    // }));
 
-    setParsedCloseCaption(
-      updatedParsedCloseCaption as IProgressiveTranslation[],
-    );
+    setParsedCloseCaption(updatedTranslatedSegments as ISegments[]);
 
     updateTranslation({
       process_id: processId!,
