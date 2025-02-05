@@ -216,7 +216,7 @@ const VideoTranscription = () => {
   ]);
 
   const { useCreateVideoChat } = useCreateVideoChatService();
-  const { getTranscript, getTranscriptDetails } = syncTranscript();
+  const { getTranscript } = syncTranscript();
   const wasPlayingBeforeSeekRef = useRef(false);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -513,112 +513,6 @@ const VideoTranscription = () => {
       }
     }
   }, [audioVideoLinks, id]);
-
-  // const handleQuery = (payload: QueryPayloadType) => {
-  //   setIsBotTyping(true);
-
-  //   setRefetch(false);
-
-  //   const endingResponseRegex = /"data": \["usage".*/g;
-
-  //   const formData = new FormData();
-
-  //   formData.append('transcribed_id', payload.transcribed_id!);
-  //   formData.append('user_id', user ? user._id : '');
-  //   formData.append('chat_room_id', payload.chat_room_id);
-  //   formData.append('messages', payload.message);
-  //   formData.append('remaining_tokens', (100000).toString());
-  //   formData.append('model', selectedModel);
-  //   formData.append('platform', 'salina');
-  //   xhr.open('POST', SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
-  //   xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
-  //   xhr.timeout = 300000;
-  //   xhr.onerror = () => {
-  //     const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
-  //     Bugsnag.notify(error);
-
-  //     window.location.reload();
-  //   };
-  //   xhr.onprogress = () => {
-  //     if (xhr.status === 401) {
-  //       return;
-  //     }
-  //     if (xhr.status >= 400) {
-  //       const parse: { message: string; data: []; success: boolean } =
-  //         JSON.parse(xhr.responseText);
-
-  //       toast({
-  //         variant: 'destructive',
-  //         title: toastLang.error,
-  //         description: xhr.statusText || parse.message || errorLang.tryAgain,
-  //         duration: 4000,
-  //       });
-
-  //       return;
-  //     }
-  //     if (xhr.status >= 500) {
-  //       toast({
-  //         variant: 'destructive',
-  //         title: toastLang.error,
-  //         description: xhr.statusText || errorLang.tryAgain,
-  //         duration: 4000,
-  //       });
-
-  //       return;
-  //     }
-
-  //     const splitText = xhr.responseText.split('}{');
-  //     const cleanText = splitText.map((item) =>
-  //       item
-  //         .replace(`"content": "`, '')
-  //         .replace(/"$/, '')
-  //         .replace('{', '')
-  //         .replace('}', '')
-  //         .replace('\\"', '"')
-  //         .replace('\\n\\n', '\n\n')
-  //         .replace('\\n', '\n')
-  //         .replace('\\u', ''),
-  //     );
-  //     const joinText = cleanText.join('').replace(/"$/, '');
-
-  //     setBotResponse(joinText.replace(endingResponseRegex, ''));
-
-  //     const found = endingResponseRegex.test(joinText);
-
-  //     if (found) {
-  //       setIsBotTyping(false);
-  //     }
-  //   };
-  //   xhr.send(formData);
-  // };
-
-  // const handleCreateChatroom = async (transcriptText?: string) => {
-  //   try {
-  //     const response = await createChatroomMutation({ is_ai_search: true });
-  //     setCurrentRoomId(response.data);
-
-  //     setSearchParams((prev) => {
-  //       prev.set('rid', response.data!);
-  //       return prev;
-  //     });
-
-  //     setTranscodedData(
-  //       {
-  //         bebot_room_id: response.data,
-  //       },
-  //       true,
-  //     );
-
-  //     handleQuery({
-  //       chat_room_id: response.data,
-  //       transcribed_id: id!,
-  //       message: transcriptText ?? '',
-  //     });
-  //   } catch (e) {
-  //     // eslint-disable-next-line no-console
-  //     console.error(e);
-  //   }
-  // };
 
   const createFileIdAndRoomId = useCallback(
     async (params: CreateFileIdAndRoomIdProps) => {

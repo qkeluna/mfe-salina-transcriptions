@@ -84,7 +84,8 @@ const VideoAction = ({
   const { deleteSegmentMutation } = updateSegmentServices();
   const { mutate: deleteSegment } = deleteSegmentMutation();
 
-  const { getTranscript } = syncTranscript();
+  const { getTranscript, updateTranscript: updateTranscriptSync } =
+    syncTranscript();
 
   const deleteItem = async () => {
     if (processId == null || _id == null) return;
@@ -210,7 +211,9 @@ const VideoAction = ({
         : ccDetails,
     );
 
-    console.log({ updatedCC });
+    const filterUpdatedCC = updatedCC?.filter(
+      (item: any) => item.segment_idx === segment_idx,
+    );
 
     setCloseCaptionDetails(updatedCC!);
 
@@ -256,6 +259,13 @@ const VideoAction = ({
 
       transcript: updatedTranscript,
     });
+
+    if (filterUpdatedCC?.length !== 0 && processId) {
+      updateTranscriptSync({
+        process_id: processId!,
+        transcribe_timestamps: filterUpdatedCC!,
+      });
+    }
   };
 
   return (
