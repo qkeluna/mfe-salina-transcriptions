@@ -125,7 +125,7 @@ const useTranslate = () => {
       translated_by: selectedPlatform || 'gpt',
       is_reprocess: isReprocessTranslatedData,
       is_match_word_count: isWordCountMatch,
-      model: selectedPlatformZustandVal,
+      model: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
       to_reprocess: {
         // transcript_segment_idx: ,
         segments: toReprocessTranslatedData,
