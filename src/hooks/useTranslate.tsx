@@ -306,12 +306,13 @@ const useTranslate = () => {
     target_translation_iso_code,
     callCC = true,
   }: TranslatePayloadType & { callCC?: boolean }) => {
-    console.log({ target_translation_iso_code, callCC });
+    // console.log({ target_translation_iso_code, callCC });
     try {
       const response = await getUserTranslate({
         ...translatePayload,
         target_translation_iso_code,
         length: 30,
+        model_used: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
       });
 
       const progress = response.data[0]?.progress_bar;
