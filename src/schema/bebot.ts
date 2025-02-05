@@ -11,7 +11,9 @@ export const uploadSchema = z.object({
 export const uploadResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
-  files: z.array(uploadSchema),
+  data: z.object({
+    files: z.array(uploadSchema),
+  }),
   chat_room_id: z.string(),
 });
 
@@ -304,6 +306,24 @@ export const selectAgentSchema = z.object({
   file_id: z.array(z.string()).optional(),
 });
 
+export const shareChatDataSchema = z.object({
+  _id: z.string(),
+  share_id: z.string(),
+  messages: z.array(z.string()),
+  file_id: z.array(
+    z.object({
+      file_id: z.string(),
+      type: z.string(),
+      is_used: z.boolean(),
+    }),
+  ),
+  transcription_id: z.string().nullable(),
+  platform: z.string(),
+  file_type: z.string().nullable(),
+  date_created: z.string(),
+  date_updated: z.string(),
+});
+
 export const shareChatSchema = z.object({
   messages: z.array(z.string()).optional(),
   file_id: z.string().nullable().optional(),
@@ -372,9 +392,9 @@ export const fileSchema = z.object({
 
 export const getfileResponseSchema = z.object({
   success: z.string(),
-  data_response: z.string(),
+  server_response: z.string(),
   data: z.array(fileSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
 });
 
 export const continueChatSchema = z.object({

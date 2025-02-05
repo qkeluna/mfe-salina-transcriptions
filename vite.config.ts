@@ -8,7 +8,7 @@ import macrosPlugin from 'vite-plugin-babel-macros';
 // import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
-import federation from '@originjs/vite-plugin-federation';
+// import federation from '@originjs/vite-plugin-federation';
 import type { PluginOption } from 'vite';
 
 function reactVirtualized(): PluginOption {
@@ -59,25 +59,25 @@ const viteConfig = defineViteConfig({
     reactVirtualized(),
 
     // module federation setup
-    federation({
-      name: 'transcriptions',
-      filename: 'remoteEntry.js',
-      remotes: {
-        chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
-        // chats: 'http://localhost:3001/chats/assets/remoteEntry.js',
-      },
-      shared: [
-        'react',
-        'react-dom',
-        'react-router',
-        'react-router-dom',
-        'react-query',
-        'socket.io-client',
-        'react-use-websocket',
-        'zustand',
-        'axios',
-      ],
-    }),
+    // federation({
+    //   name: 'transcriptions',
+    //   filename: 'remoteEntry.js',
+    //   remotes: {
+    //     chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
+    //     // chats: 'http://localhost:3001/chats/assets/remoteEntry.js',
+    //   },
+    //   shared: [
+    //     'react',
+    //     'react-dom',
+    //     'react-router',
+    //     'react-router-dom',
+    //     'react-query',
+    //     'socket.io-client',
+    //     'react-use-websocket',
+    //     'zustand',
+    //     'axios',
+    //   ],
+    // }),
   ],
   resolve: {
     alias: {

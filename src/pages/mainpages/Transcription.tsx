@@ -23,7 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
 import Timeline from '@/components/customs/Timeline/Timeline';
-import TranscriptChat from '@/components/customs/Transcript/TranscriptChat';
+import TranscriptChat from '@/components/customs/TranscriptChat/TranscriptChat';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TranscriptionHeader from '@/components/customs/Transcription/TranscriptionHeader';
