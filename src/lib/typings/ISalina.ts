@@ -28,6 +28,7 @@ import {
   UpdateSentenceResponseSchema,
   TranscribeWordTimestamp,
   TranscribeSchemaResponseSpeakerSchema,
+  abortUploadRequestPayload,
 } from '@/schema/salina';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
@@ -99,18 +100,24 @@ export type ICreateProcessIdResponsePayload = {
 };
 
 export type ICreateUploadLinksRequestPayload = {
-  chunk_size: number;
+  chunk_size?: number;
   process_id: string;
   extension: string;
   file_size: number;
 };
 
 export type ICreateUploadLinksResponsePayload = {
-  process_id: string;
+  success: boolean;
+  server_response: string;
   upload_id: string | null;
   presigned_url: string[];
   is_multipart: boolean;
 };
+
+export interface IPart {
+  PartNumber: number;
+  ETag: string;
+}
 
 export type IGetLinks = {
   process_id: string;
@@ -157,3 +164,22 @@ export type IUpdateSentenceRequest = z.infer<
 export type IUpdateSentenceResponse = z.infer<
   typeof UpdateSentenceResponseSchema
 >;
+
+export type IAbortUploadRequestPayload = z.infer<
+  typeof abortUploadRequestPayload
+>;
+
+export type IPushAudioToSieveRequestPayload = {
+  url: string;
+  process_id: string;
+};
+
+export interface ICompleteUploadRequestPayload {
+  process_id: string;
+  upload_id: string;
+  parts: IPart[];
+}
+
+export interface ICompleteUploadResponse {
+  success: boolean;
+}
