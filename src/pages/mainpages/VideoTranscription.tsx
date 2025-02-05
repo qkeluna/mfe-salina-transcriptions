@@ -111,13 +111,11 @@ const VideoTranscription = () => {
     resetTranslatedData,
     setShowTranslatedCloseCaption,
     setShowTranslatedData,
-    setParsedCloseCaption,
     parsedCloseCaption,
   } = useTranslatedStore([
     'resetTranslatedData',
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
-    'setParsedCloseCaption',
     'parsedCloseCaption',
   ]);
 
@@ -218,7 +216,7 @@ const VideoTranscription = () => {
   ]);
 
   const { useCreateVideoChat } = useCreateVideoChatService();
-  const { getTranscript } = syncTranscript();
+  const { getTranscript, getTranscriptDetails } = syncTranscript();
   const wasPlayingBeforeSeekRef = useRef(false);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -1208,7 +1206,6 @@ const VideoTranscription = () => {
             <VideoTranscriptionContainer
               transcription={transcription}
               parsedCloseCaption={parsedCloseCaption}
-              setParsedCloseCaption={setParsedCloseCaption}
               key="transcript-key"
             />
           </ResizablePanel>

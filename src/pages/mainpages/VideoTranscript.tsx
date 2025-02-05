@@ -333,24 +333,29 @@ const VideoTranscript = ({ className = '' }: Props) => {
     setisTranscriptPaginationCalled,
   });
 
-  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
-    useVideoStore([
-      'setStatus',
-      'currentTranscriptPage',
-      'totalTranscriptPages',
-      'cachedTranscriptions',
-      'setcachedTranscriptions',
-      'setcurrentTranscriptPage',
-      'settotalTranscriptPages',
-      'setTranscription',
-    ]);
+  const {
+    currentTranscriptPage,
+    totalTranscriptPages,
+    cachedTranscriptions,
+    transcription,
+  } = useVideoStore([
+    'setStatus',
+    'currentTranscriptPage',
+    'totalTranscriptPages',
+    'cachedTranscriptions',
+    'setcachedTranscriptions',
+    'setcurrentTranscriptPage',
+    'settotalTranscriptPages',
+    'setTranscription',
+    'transcription',
+  ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const parsedTranscription = useMemo(
     () =>
-      outletContext && outletContext.transcription
-        ? outletContext.transcription.map((item) => {
+      transcription
+        ? transcription.map((item) => {
             return parseInitialTranscript(item.segments);
           })
         : [],

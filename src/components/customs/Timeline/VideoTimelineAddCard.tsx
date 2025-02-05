@@ -17,11 +17,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  IProgressiveTranslation,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -159,10 +155,10 @@ export const VideoTimelineAddCard = ({
       //   })),
       // );
 
-      let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
+      let updatedParsedCloseCaption: ISegments[] = [];
 
       if (parsedCloseCaption.length !== 0) {
-        const translaedCaptionSegments = parsedCloseCaption[0].segments;
+        const translaedCaptionSegments = parsedCloseCaption;
 
         translaedCaptionSegments.splice(
           newTimestamp.segment_idx === -1 ? 0 : newTimestamp.segment_idx!,
@@ -183,10 +179,11 @@ export const VideoTimelineAddCard = ({
           }),
         );
 
-        updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-          ...item,
-          segments: updateSegementIndex,
-        }));
+        updatedParsedCloseCaption = updateSegementIndex;
+        // updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+        //   ...item,
+        //   segments: updateSegementIndex,
+        // }));
       }
 
       // addTranslatedSegment({

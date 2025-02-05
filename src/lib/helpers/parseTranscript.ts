@@ -4,7 +4,6 @@
 /* eslint-disable no-plusplus */
 import {
   IProgressiveTranscription,
-  IProgressiveTranslation,
   ISegments,
 } from '@/zustand/stores/videoStore';
 import {
@@ -209,7 +208,7 @@ export const parseInitialTranscript = (
  * @returns {any[]} The combined segments.
  */
 export const parseTranslation = (
-  translatedSegments: IProgressiveTranslation[],
+  translatedSegments: ISegments[],
   combinedSegmentsInitialValue: any[] = [],
 ) => {
   const initialValue = [...combinedSegmentsInitialValue];
@@ -296,12 +295,12 @@ export const parseTranslation = (
   }
 
   // Extract segments from the data
-  const allSegments: any[] = translatedSegments
-    .map((item) => item.segments)
-    .flat(1);
+  // const allSegments: any[] = translatedSegments
+  //   .map((item) => item.segments)
+  //   .flat(1);
 
   // Remove duplicates
-  const uniqueSegments = removeDuplicates(allSegments);
+  const uniqueSegments = removeDuplicates(translatedSegments);
 
   // Combine segments into 30-second intervals
   const combinedData = combineSegments(uniqueSegments);

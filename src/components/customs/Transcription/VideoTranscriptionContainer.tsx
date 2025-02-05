@@ -1,5 +1,6 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   parseInitialTranscript,
   parseTranslation,
@@ -20,16 +21,15 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
-  IProgressiveTranslation,
+  ISegments,
 } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
   transcription?: IProgressiveTranscription[];
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
+  parsedCloseCaption?: ISegments[];
+  // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
 
 /**
@@ -37,14 +37,13 @@ interface Props {
  * It processes the provided transcription data and parsed close captions, allowing for dynamic updates
  * and rendering of transcription segments.
  *
- * @param {IProgressiveTranscription[]} [props.transcription] - The transcription data to be displayed.
+ * @param {ISegments[]} [props.transcription] - The transcription data to be displayed.
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
- * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to update the parsed close caption state.
+state.
  */
 const VideoTranscriptionContainer = ({
   transcription,
   parsedCloseCaption,
-  setParsedCloseCaption,
 }: Props) => {
   const { setTranscriptDetails, setCloseCaptionDetails, transcriptDetails } =
     transcribeStore([
@@ -181,29 +180,37 @@ const VideoTranscriptionContainer = ({
       transcriptDetails.length > 0
     ) {
       const parsedTranscription = parseTranslation(
-        parsedCloseCaption,
+        parsedCloseCaption as any,
         transcriptDetails,
       );
 
-      const closeCaptions = parsedCloseCaption.map((item, index) => {
-        return item.segments
-          .filter(
-            (segment, idx, self) =>
-              idx ===
-              self.findIndex(
-                (t) => t.timestamp_start === segment.timestamp_start,
-              ),
-          )
-          .map((segment: any) => {
-            return {
-              ...segment,
-              transcription_segment: index,
-              proofread: segment.proofread ? segment.proofread : false,
-            };
-          });
+      const closeCaptions = parsedTranscription.map((item) => {
+        return item.segments.map((segment: any, index: number) => {
+          return {
+            ...segment,
+            transcription_segment: index,
+            proofread: segment.proofread ? segment.proofread : false,
+          };
+        });
       });
 
-      // console.log({ parsedTranscription });
+      // const closeCaptions = parsedCloseCaption.map((item, index) => {
+      //   return item.segments
+      //     .filter(
+      //       (segment, idx, self) =>
+      //         idx ===
+      //         self.findIndex(
+      //           (t) => t.timestamp_start === segment.timestamp_start,
+      //         ),
+      //     )
+      //     .map((segment: any) => {
+      //       return {
+      //         ...segment,
+      //         transcription_segment: index,
+      //         proofread: segment.proofread ? segment.proofread : false,
+      //       };
+      //     });
+      // });
 
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {
@@ -215,51 +222,52 @@ const VideoTranscriptionContainer = ({
         }),
       );
 
-      setShowTranslatedCloseCaption(
-        closeCaptions
-          .flat(1)
-          .filter(
-            (segment, idx, self) =>
-              idx ===
-              self.findIndex(
-                (t) => t.timestamp_start === segment.timestamp_start,
-              ),
-          )
-          .map((item) => {
-            const timestamp: ITranslatedCloseCaption = {
-              segment_idx: item.segment_idx,
-              timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-              timestamp_cpm: calculateCpm({
-                text: item.timestamp_text,
-                endTimeInSec: timestampToSeconds(item.timestamp_end),
-                startTimeInSec: timestampToSeconds(item.timestamp_start),
-              }),
-              timestamp_wpm: calculateWpm({
-                text: item.timestamp_text,
-                endTimeInSec: timestampToSeconds(item.timestamp_end),
-                startTimeInSec: timestampToSeconds(item.timestamp_start),
-              }),
-              timestamp_cps: calculateCps({
-                text: item.timestamp_text,
-                endTimeInSec: timestampToSeconds(item.timestamp_end),
-                startTimeInSec: timestampToSeconds(item.timestamp_start),
-              }),
-              timestamp_wps: calculateWps({
-                text: item.timestamp_text,
-                endTimeInSec: timestampToSeconds(item.timestamp_end),
-                startTimeInSec: timestampToSeconds(item.timestamp_start),
-              }),
-              timestamp_end: item.timestamp_end,
-              timestamp_start: item.timestamp_start,
-              timestamp_text: item.timestamp_text,
-              transcription_segment: item.transcription_segment,
-              words: item.words,
-              _id: item._id,
-            };
+      const finalCloseCaptions = closeCaptions
+        .flat(1)
+        .filter(
+          (segment, idx, self) =>
+            idx ===
+            self.findIndex(
+              (t) => t.timestamp_start === segment.timestamp_start,
+            ),
+        )
+        .map((item) => {
+          const timestamp: ITranslatedCloseCaption = {
+            segment_idx: item.segment_idx,
+            timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+            timestamp_cpm: calculateCpm({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_wpm: calculateWpm({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_cps: calculateCps({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_wps: calculateWps({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_end: item.timestamp_end,
+            timestamp_start: item.timestamp_start,
+            timestamp_text: item.timestamp_text,
+            transcription_segment: item.transcription_segment,
+            ...(item.words && { words: item.words }),
+            _id: item._id,
+            proofread: item.proofread,
+          };
 
-            return timestamp;
-          }),
-      );
+          return timestamp;
+        });
+
+      setShowTranslatedCloseCaption(finalCloseCaptions);
     }
   }, [parsedCloseCaption, transcriptDetails]);
 
@@ -267,8 +275,6 @@ const VideoTranscriptionContainer = ({
     <div>
       <VideoTranscriptionOutlet
         transcription={transcription}
-        parsedCloseCaption={parsedCloseCaption}
-        setParsedCloseCaption={setParsedCloseCaption}
         key="transcript-key-outlet"
       />
     </div>

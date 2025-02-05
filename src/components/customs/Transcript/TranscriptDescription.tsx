@@ -31,7 +31,7 @@ const TranscriptDescription = () => {
   const { createChatRoom } = bebotChatroomService();
   const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
   const { setCurrentRoomId } = useChatroomStore();
-  const { user, salinaToken } = useAuthStore();
+  const { user } = useAuthStore();
   const { theme } = useTheme();
 
   const { selectedModel } = useMainStore(['selectedModel']);
@@ -82,6 +82,7 @@ const TranscriptDescription = () => {
   const formattedDate = dateTime.toLocaleString(DateTime.DATE_MED);
 
   const handleQuery = (payload: { message: string }) => {
+    const { salinaToken } = useAuthStore.getState();
     const xhr = new XMLHttpRequest();
 
     setIsFetchingSummary(true);
@@ -117,6 +118,7 @@ const TranscriptDescription = () => {
           access_token: newToken.access_token,
           refresh_token: newToken.refresh_token,
         });
+
         handleQuery({
           message: payload.message,
         });

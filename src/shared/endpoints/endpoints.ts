@@ -274,6 +274,7 @@ export const SALINA = {
     SYNC: {
       UPDATE: `${CONFIG.API_URL}/sync/transcript`,
       TRANSLATION: {
+        // UPDATE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/sync`,
         UPDATE: `${CONFIG.API_URL}/sync/translation`,
       },
     },

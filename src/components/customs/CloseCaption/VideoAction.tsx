@@ -19,7 +19,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   IProgressiveTranscription,
-  IProgressiveTranslation,
   ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -97,11 +96,10 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
-          let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
+          let updatedParsedCloseCaption: ISegments[] = [];
 
           if (parsedCloseCaption.length !== 0) {
-            const currentTranslatedCloseCaption =
-              parsedCloseCaption[0].segments;
+            const currentTranslatedCloseCaption = parsedCloseCaption;
 
             // const targetIndex = currentTranslatedCloseCaption.findIndex(
             //   (item) => item.segment_idx === segment_idx,
@@ -122,10 +120,12 @@ const VideoAction = ({
               }),
             );
 
-            updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-              ...item,
-              segments: updateIndex,
-            }));
+            updatedParsedCloseCaption = updateIndex;
+
+            // updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
+            //   ...item,
+            //   segments: updateIndex,
+            // }));
           }
 
           const transcript = await getTranscript({
@@ -209,6 +209,8 @@ const VideoAction = ({
         ? { ...ccDetails, proofread: !ccDetails.proofread }
         : ccDetails,
     );
+
+    console.log({ updatedCC });
 
     setCloseCaptionDetails(updatedCC!);
 
