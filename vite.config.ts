@@ -63,7 +63,7 @@ const viteConfig = defineViteConfig({
       name: 'transcriptions',
       filename: 'remoteEntry.js',
       remotes: {
-        chats: 'https://mfe-staging.salina.app/chats/assets/remoteEntry.js',
+        chats: 'https://mfe.salina.app/chats/assets/remoteEntry.js',
         // chats: 'http://localhost:3001/chats/assets/remoteEntry.js',
       },
       shared: [
