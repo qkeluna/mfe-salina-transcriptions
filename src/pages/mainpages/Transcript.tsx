@@ -41,6 +41,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     'hideTranslatedData',
     'showTranslatedCloseCaption',
   ]);
+
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
