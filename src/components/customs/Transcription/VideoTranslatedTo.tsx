@@ -503,7 +503,9 @@ const VideoTranslatedTo = () => {
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
+          !isInChapterRoute &&
           'grid grid-cols-2 px-0 mr-[6px]',
+        isInChapterRoute && 'flex-1',
       )}
     >
       <div
@@ -601,7 +603,12 @@ const VideoTranslatedTo = () => {
         </DropdownMenu>
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-full">
+          <div
+            className={cn(
+              'flex justify-end w-full',
+              isInChapterRoute && 'justify-start',
+            )}
+          >
             <ExpandableSearchBar
               transcript={transcriptDetails}
               type="original"
@@ -610,7 +617,12 @@ const VideoTranslatedTo = () => {
         )}
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-fit pr-4">
+          <div
+            className={cn(
+              'flex justify-end w-fit pr-4',
+              isInChapterRoute && 'hidden',
+            )}
+          >
             <Button
               variant="secondary"
               onClick={() => {
@@ -645,7 +657,7 @@ const VideoTranslatedTo = () => {
                 className={cn(
                   'hover:bg-hover-main',
                   !isInSentenceRoute && 'ml-auto',
-                  isInChapterRoute && 'hidden',
+                  // isInChapterRoute && 'hidden',
                 )}
                 id="close-menu-button-videotranslated"
                 icon={
