@@ -484,7 +484,8 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
                   theme !== 'light' && 'text-[#C4C4C4]',
                 )}
               >
-                {timestamp_text.split(' ').length}wc
+                {timestamp_text.split(' ').filter((item) => item !== '').length}
+                wc
               </p>
             </div>
           </div>
