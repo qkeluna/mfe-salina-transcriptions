@@ -33,7 +33,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
@@ -699,4 +699,4 @@ const VideoTranslatedTo = () => {
   );
 };
 
-export default VideoTranslatedTo;
+export default memo(VideoTranslatedTo);

@@ -368,7 +368,7 @@ const Chapter = () => {
 
         <div
           className={cn(
-            'h-full flex flex-col border-l-2 overflow-auto',
+            'h-full flex flex-col border-l-2 overflow-hidden',
             theme !== 'light' && 'border-l-[1px] border-stroke-card',
           )}
         >

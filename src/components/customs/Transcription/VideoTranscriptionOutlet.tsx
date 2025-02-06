@@ -47,9 +47,9 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   const { pathname } = useLocation();
 
   const isMakeWithAi = pathname.includes('makewithai');
+  const isInChapter = pathname.includes('chapter');
   const isTranscript = pathname === '/transcriptions/transcription';
   const isCloseCaption = pathname === '/transcriptions/closecaption';
-  const isInChapter = pathname === '/transcriptions/chapter';
   const isInSentence = pathname === '/transcriptions/sentence';
 
   const transcriptRef = useRef<HTMLDivElement>(null);
@@ -253,17 +253,14 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         isInChapter && 'h-full overflow-hidden',
       )}
     >
-      <div
-        className={cn(
-          'sticky top-0 z-10',
-          (isMakeWithAi || isInChapter) && 'hidden',
-        )}
-      >
-        <VideoTranslatedTo
-        // parsedCloseCaption={parsedCloseCaption}
-        // setParsedCloseCaption={setParsedCloseCaption}
-        />
-      </div>
+      {!isMakeWithAi && !isInChapter && (
+        <div className="sticky top-0 z-10">
+          <VideoTranslatedTo
+          // parsedCloseCaption={parsedCloseCaption}
+          // setParsedCloseCaption={setParsedCloseCaption}
+          />
+        </div>
+      )}
 
       <Outlet
       // context={
