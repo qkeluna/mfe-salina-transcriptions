@@ -24,11 +24,9 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
 import newTokenService from '@/dataServices/auth/newToken';
-import LanguageDropdownButton from '@/components/customs/Translate/LanguageDropdownButton';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
-import ExpandableSearchBar from '@/components/customs/Transcription/ExpandableSearchBar';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
 import Transcript from './Transcript';
 
 /**
@@ -49,7 +47,6 @@ const Chapter = () => {
     'translationTargetLanguage',
     'hideTranslatedData',
   ]);
-  const { transcriptDetails } = transcribeStore(['transcriptDetails']);
   const { videoCurrentTime, setShowPip } = videoPlayerStore([
     'videoCurrentTime',
     'setShowPip',
@@ -371,24 +368,20 @@ const Chapter = () => {
 
         <div
           className={cn(
-            'h-full flex flex-col border-l-2 overflow-auto',
+            'h-full flex flex-col border-l-2 overflow-hidden',
             theme !== 'light' && 'border-l-[1px] border-stroke-card',
           )}
         >
-          <div className="min-w-0 ">
+          <div className="min-w-0">
             <div
               className={cn(
-                'flex gap-2 px-4 my-4 sticky top-0 z-10',
+                'flex gap-2 px-4 sticky top-0 z-10',
                 translationTargetLanguage.label &&
                   !hideTranslatedData &&
                   'bg-input-and-foreground-main',
               )}
             >
-              <LanguageDropdownButton isFor="video" />
-              <ExpandableSearchBar
-                transcript={transcriptDetails}
-                type={hideTranslatedData ? 'original' : 'translated'}
-              />
+              <VideoTranslatedTo />
             </div>
           </div>
           <div

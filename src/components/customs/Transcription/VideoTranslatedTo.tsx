@@ -33,7 +33,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
@@ -530,7 +530,9 @@ const VideoTranslatedTo = () => {
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
+          !isInChapterRoute &&
           'grid grid-cols-2 px-0 mr-[6px]',
+        isInChapterRoute && 'flex-1',
       )}
     >
       <div
@@ -628,7 +630,12 @@ const VideoTranslatedTo = () => {
         </DropdownMenu>
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-full">
+          <div
+            className={cn(
+              'flex justify-end w-full',
+              isInChapterRoute && 'justify-start',
+            )}
+          >
             <ExpandableSearchBar
               transcript={transcriptDetails}
               type="original"
@@ -637,7 +644,12 @@ const VideoTranslatedTo = () => {
         )}
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-fit pr-4">
+          <div
+            className={cn(
+              'flex justify-end w-fit pr-4',
+              isInChapterRoute && 'hidden',
+            )}
+          >
             <Button
               variant="secondary"
               onClick={() => {
@@ -672,7 +684,7 @@ const VideoTranslatedTo = () => {
                 className={cn(
                   'hover:bg-hover-main',
                   !isInSentenceRoute && 'ml-auto',
-                  isInChapterRoute && 'hidden',
+                  // isInChapterRoute && 'hidden',
                 )}
                 id="close-menu-button-videotranslated"
                 icon={
@@ -714,4 +726,4 @@ const VideoTranslatedTo = () => {
   );
 };
 
-export default VideoTranslatedTo;
+export default memo(VideoTranslatedTo);
