@@ -468,8 +468,6 @@ const UploadCard = ({
           status: 'inCreateProcessId',
           processId,
         });
-
-        console.log('processId', processId);
       }
     } catch (error) {
       console.error(error);
@@ -552,7 +550,6 @@ const UploadCard = ({
 
     try {
       const response = await uploadMutation(commonPayload);
-      console.log('response', response.data);
 
       getUploadedProgess({ fileId: response.data.files[0].file_id });
 
@@ -619,9 +616,7 @@ const UploadCard = ({
 
     try {
       const response: any = await mutateCreateFileIdAndRoomId(payload);
-      console.log('response', response);
       const fileId = response.data.file_id;
-      console.log('fileId', fileId);
       // const roomId = upload.chatroomId;
       getUploadedProgess({
         fileId,
