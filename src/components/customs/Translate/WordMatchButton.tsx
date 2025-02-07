@@ -70,7 +70,7 @@ const WordMatchButton = () => {
           // });
         }}
       />
-      <p className="text-[.85rem] whitespace-nowrap">Word Match</p>
+      <p className="text-[.85rem] whitespace-nowrap">Match Word Count</p>
     </div>
   );
 };
