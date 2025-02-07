@@ -41,6 +41,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     'hideTranslatedData',
     'showTranslatedCloseCaption',
   ]);
+
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
@@ -240,7 +241,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     return (
       <div
         className={cn(
-          'w-[75%] mx-auto mt-10 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
+          'w-[75%] mx-auto mt-2 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
           isInChapter && 'w-[90%]',
         )}
       >

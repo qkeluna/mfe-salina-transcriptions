@@ -235,7 +235,7 @@ const TranscriptDescription = () => {
 
       if (
         botResponse === '' &&
-        transcriptTexts !== '' &&
+        initialTranscript.length === 2 &&
         !videoDetails.description
       ) {
         getVideoSummaryIDB(processIdFromParams).then((value) => {
@@ -246,7 +246,7 @@ const TranscriptDescription = () => {
         });
       }
     }
-  }, [transcriptDetails, videoDetails.description]);
+  }, [transcriptDetails]);
 
   useEffect(() => {
     const observeDivHeight = () => {

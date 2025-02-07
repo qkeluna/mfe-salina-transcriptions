@@ -124,6 +124,7 @@ const SingleSentence = (props: Props) => {
     sortedSentences,
     translatedSentencesDetails,
   } = props;
+
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
 
@@ -175,6 +176,7 @@ const SingleSentence = (props: Props) => {
     'setDefaultQuery',
     'isBotTyping',
   ]);
+
   const { selectedMenu, setIsReprocessCalled } = useIdiomsStore([
     'selectedMenu',
     'setIsReprocessCalled',
@@ -417,6 +419,58 @@ const SingleSentence = (props: Props) => {
       return;
     }
 
+    if (isTranslated) {
+      // console.log('isTranslated', sentence, segments);
+
+      const segmentArray = editInfo.split(' ');
+      const segmentLength = segments.length;
+      const wordsPerSegment = Math.ceil(segmentArray.length / segmentLength);
+
+      const updatedSegmentsWords = Array.from(
+        { length: segmentLength },
+        (_, index) => {
+          const start = index * wordsPerSegment;
+          const end = start + wordsPerSegment;
+          return segmentArray.slice(start, end).join(' ');
+        },
+      );
+
+      const updatedSentenceTranlationSegments = segments.map((item, index) => {
+        return {
+          ...item,
+          timestamp_text: updatedSegmentsWords[index],
+        };
+      });
+
+      try {
+        const applySegments = updatedSentenceTranlationSegments.map((item) => {
+          updateTranslatedSegment({
+            process_id: processIdFromParams!,
+            segment_id: item._id,
+            segment_text: item.timestamp_text,
+            language_code: translationLanguageFromParams!,
+            translated_by: translationServiceFromParams!,
+            timestamp_start: item.timestamp_start,
+            timestamp_end: item.timestamp_end,
+          });
+        });
+
+        await Promise.all(applySegments);
+
+        setTimeout(async () => {
+          await showTranslatedSentences({
+            target_translation_iso_code: translationLanguageFromParams!,
+          });
+          setIsSubmiting(false);
+        }, 1000);
+      } catch (error) {
+        setIsSubmiting(false);
+        console.error(error);
+      }
+
+      return;
+    }
+
     const segmentArray = editInfo.split(' ');
     const segmentLength = segments.length;
     const wordsPerSegment = Math.ceil(segmentArray.length / segmentLength);
@@ -549,6 +603,8 @@ const SingleSentence = (props: Props) => {
           <p
             className="cursor-pointer"
             onClick={() => {
+              // if (!isTranslated) {
+              // }
               setEditInfo(sentence);
               setIsEditing(true);
               moveCurrentTime(timestamp_start);

@@ -715,34 +715,6 @@ const VideoTranscription = () => {
     }
   }, [status]);
 
-  // useEffect(() => {
-  //   if (transcriptDetails && !chatroomIdFromParams) {
-  //     const initialTranscript = transcriptDetails.slice(0, 2);
-
-  //     const transcriptTexts = initialTranscript
-  //       .map((item) => item.timestamp_text)
-  //       .join(' ');
-
-  //     console.log(
-  //       botResponse === '',
-  //       transcriptTexts !== '',
-  //       !videoDetails.description,
-  //     );
-
-  //     if (
-  //       botResponse === '' &&
-  //       transcriptTexts !== '' &&
-  //       !videoDetails.description
-  //     ) {
-  //       getVideoSummaryIDB(id || '').then((value) => {
-  //         if (!value || value === '') {
-  //           handleCreateChatroom(transcriptTexts);
-  //         }
-  //       });
-  //     }
-  //   }
-  // }, [transcriptDetails, chatroomIdFromParams]);
-
   useEffect(() => {
     if (transcription && transcription.length === 1) {
       const { language_code, language } = transcription[0];
@@ -762,33 +734,7 @@ const VideoTranscription = () => {
     setResetPlayerState();
     resetTranslatedData();
     setCurrentCloseCaption('');
-    if (!id) return;
-
-    if (id) {
-      // setProcessId(id);
-      //   getTranscript(30);
-      // handleTranscodedAudio();
-    }
   }, []);
-
-  // useEffect(() => {
-  //   if (botResponse !== '' && !isBotTyping) {
-  //     if (id) {
-  //       // persistVideoData('files', id, {
-  //       //   ...transcodedData,
-  //       //   video_summary: botResponse,
-  //       // });
-  //       persistVideoSummaryIDB(id, botResponse);
-
-  //       setTranscodedData(
-  //         {
-  //           video_summary: botResponse,
-  //         },
-  //         true,
-  //       );
-  //     }
-  //   }
-  // }, [botResponse, isBotTyping]);
 
   const initialMediasLoad = async () => {
     if (id) {
@@ -801,14 +747,6 @@ const VideoTranscription = () => {
         ? URL.createObjectURL(audioBase64 as Blob)
         : '';
       const video_source = new File([new Blob([videoBase64])], 'input');
-
-      // setPlayerLink({
-      //   file_name: transcodedData.file_name,
-      //   audioUrl,
-      //   videoUrl,
-      // });
-
-      // setVideoLink(videoUrl);
 
       setTranscodedData(
         {
@@ -1121,10 +1059,8 @@ const VideoTranscription = () => {
               minSize={resizablePanelWidth({ sizeContainer: 'min' })}
               maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
             >
-              <div className="w-full h-full">
-                <TranscriptVideoUpload
-                // botResponse={botResponse.replace(/\[\d+\]: #\(\d+\)/g, '')}
-                />
+              <div className="w-full h-full ">
+                <TranscriptVideoUpload />
               </div>
             </ResizablePanel>
           )}

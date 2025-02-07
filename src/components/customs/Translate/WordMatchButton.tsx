@@ -3,14 +3,11 @@ import { Button } from '@/components/ui';
 import { Switch } from '@/components/ui/switch';
 import useTranslate from '@/hooks/useTranslate';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useState } from 'react';
 
 const WordMatchButton = () => {
-  const {
-    handleLanguageSelect,
-    // createTranslateFile,
-    // handleGetTranslationTranscript,
-    createTranslateForWordMatchCount,
-  } = useTranslate();
+  const { handleLanguageSelect, createTranslateForWordMatchCount } =
+    useTranslate();
 
   const {
     setParsedCloseCaption,
@@ -28,6 +25,8 @@ const WordMatchButton = () => {
     'isReprocessingChunk',
   ]);
 
+  const [isLoading, setIsLoading] = useState(false);
+
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -35,19 +34,23 @@ const WordMatchButton = () => {
         size="icon"
         variant="ghost"
         icon={<Icon.Reload className="w-4" />}
-        disabled={isTranslatingTranscript || isReprocessingChunk}
-        onClick={() => {
-          createTranslateForWordMatchCount({
+        disabled={isTranslatingTranscript || isReprocessingChunk || isLoading}
+        onClick={async () => {
+          setIsLoading(true);
+          await createTranslateForWordMatchCount({
             language: translationTargetLanguage,
+
             setParsedCloseCaption,
             isWordCountMatchPayload: isWordCountMatch,
             reprocess: true,
           });
+
+          setIsLoading(false);
         }}
       />
 
       <Switch
-        disabled={isTranslatingTranscript || isReprocessingChunk}
+        disabled={isTranslatingTranscript || isReprocessingChunk || isLoading}
         checked={isWordCountMatch}
         onCheckedChange={(value) => {
           setIsWordCountMatch(value);
@@ -67,7 +70,7 @@ const WordMatchButton = () => {
           // });
         }}
       />
-      <p className="text-[.85rem]">Match Word Count</p>
+      <p className="text-[.85rem] whitespace-nowrap">Match Word Count</p>
     </div>
   );
 };

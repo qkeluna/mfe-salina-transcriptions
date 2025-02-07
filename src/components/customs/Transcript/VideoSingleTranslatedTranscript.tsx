@@ -98,16 +98,32 @@ const VideoSingleTranslatedTranscript = ({
     setShowTranslatedData(updatedData);
     setIsReprocessingChunk(true);
 
-    try {
-      await createTranslateForWordMatchCount({
-        language: translationTargetLanguage,
-        isWordCountMatchPayload: isWordCountMatch,
-        toReprocessData: originalTranscriptData.segments,
-        transcriptSegemtIdx: segment_idx,
-        reprocess: true,
+    // const IdsTobeReprocessed = originalTranscriptData.segments.map((item) => {
+    //   return {
+    //     _id: item._id,
+    //   };
+    // });
+
+    // console.log(originalTranscriptData.segments);
+
+    const response = await createTranslateForWordMatchCount({
+      language: translationTargetLanguage,
+      isWordCountMatchPayload: isWordCountMatch,
+      toReprocessData: originalTranscriptData.segments,
+      transcriptSegemtIdx: segment_idx,
+      reprocess: true,
+    });
+
+    if (response === 'error') {
+      const updateDataWhenError = updatedData.map((item) => {
+        if (item.segment_idx === segment_idx) {
+          return { ...item, is_reprocess: false };
+        }
+        return item;
       });
-    } catch (error) {
-      console.log('error', error);
+
+      setShowTranslatedData(updateDataWhenError);
+      setIsReprocessingChunk(false);
     }
   };
 
@@ -152,7 +168,7 @@ const VideoSingleTranslatedTranscript = ({
             theme !== 'light' && 'text-[#C4C4C4]',
           )}
         >
-          {timestamp_text.split(' ').length}wc
+          {timestamp_text.split(' ').filter((item) => item !== '').length}wc
         </p>
       </div>
     </div>
