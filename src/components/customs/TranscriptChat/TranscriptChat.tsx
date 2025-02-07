@@ -660,7 +660,6 @@ const TranscriptChat = () => {
         const latestFile =
           chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
 
-        setRefetch(false);
         handleQuery({
           platform: getChatHistoryData[0].platform,
           file_id: latestFile._id,
@@ -771,6 +770,7 @@ const TranscriptChat = () => {
       );
       setSelectedPlatform(getChatHistoryData[0].platform);
     }
+
     handleShortSummarize({});
   }, [getChatHistoryData]);
 

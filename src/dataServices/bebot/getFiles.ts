@@ -17,7 +17,9 @@ type UploadVideoFilePayload = {
     type: string;
     transcription_name: string;
   };
+  chat_room_id?: string;
 };
+
 type UploadVideoFileResponse = {
   data: {
     file_id: string;

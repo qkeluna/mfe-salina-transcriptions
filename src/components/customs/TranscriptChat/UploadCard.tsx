@@ -852,6 +852,7 @@ const UploadCard = ({
                   ).toLocaleLowerCase(),
                   transcription_name: upload.file.name,
                 },
+                chat_room_id: isInChatRoom!,
               },
               {
                 onSuccess: async (response) => {
