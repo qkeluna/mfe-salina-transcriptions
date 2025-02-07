@@ -9,7 +9,7 @@ import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { ContextType } from '@/zustand/stores/videoStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import { ITranscribedSentence } from '@/lib/typings/ISalina';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
@@ -25,10 +25,15 @@ type SentencesProps = {
  * @param {Object} outletContext - The context for the outlet.
  * @param {any} active - The active state for the component.
  */
-const Sentences = ({ outletContext, active }: SentencesProps) => {
+const Sentences = ({ active }: SentencesProps) => {
   const { sentencesMemo, language } = useSentenceProvider() as any;
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
+
+  const { setTranscription, transcription } = useVideoStore([
+    'setTranscription',
+    'transcription',
+  ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
     'hideTranslatedData',
@@ -125,8 +130,8 @@ const Sentences = ({ outletContext, active }: SentencesProps) => {
                 isActive={isActive}
                 sentenceLanguage={language}
                 {...item}
-                setTranscription={outletContext?.setTranscription}
-                transcription={outletContext?.transcription}
+                setTranscription={setTranscription}
+                transcription={transcription}
                 sortedSentences={sortedSentences}
               />
             </div>

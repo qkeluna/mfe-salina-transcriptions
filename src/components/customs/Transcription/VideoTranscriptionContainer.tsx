@@ -63,6 +63,7 @@ const VideoTranscriptionContainer = ({
 
   useEffect(() => {
     resetReactVirtualized();
+
     if (transcription) {
       const parsedTranscription = transcription.map((item, index) => {
         return parseInitialTranscript(item.segments, undefined, index);

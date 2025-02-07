@@ -420,9 +420,9 @@ const useTranslate = () => {
       is_match_word_count: isWordCountMatchPayload,
       model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
       // to_reprocess: toReprocessData || [],
-      to_reprocess: {
-        ...(typeof transcriptSegemtIdx !== 'undefined' && {
-          transcript_segment_idx: transcriptSegemtIdx,
+      update_segments: {
+        ...(typeof transcriptSegemtIdx === 'number' && {
+          paragraph_idx: transcriptSegemtIdx,
         }),
         ...(toReprocessData && {
           segments: toReprocessData,
@@ -455,15 +455,17 @@ const useTranslate = () => {
       console.error(error);
       setIsTranslatingTranscript(false);
 
-      setSearchParams((prev) => {
-        prev.delete('translationLanguage');
-        prev.delete('translationService');
-        return prev;
-      });
+      // setSearchParams((prev) => {
+      //   prev.delete('translationLanguage');
+      //   prev.delete('translationService');
+      //   return prev;
+      // });
 
       if (reprocess) {
-        setIsWordCountMatch(!isWordCountMatchPayload);
+        setIsWordCountMatch(isWordCountMatchPayload);
       }
+
+      return 'error';
     }
   };
   /**
@@ -681,6 +683,10 @@ const useTranslate = () => {
       await showTranslatedClosedCaption({
         language,
         isWordCountMatchPayload,
+      });
+
+      showTranslatedSentences({
+        target_translation_iso_code: language.value,
       });
 
       setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);

@@ -37,6 +37,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
+import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import WordMatchButton from '../Translate/WordMatchButton';
@@ -147,6 +148,8 @@ const VideoTranslatedTo = () => {
   } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
+
+  const { getTranslationProgress } = userTranslateRequestService();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -313,6 +316,33 @@ const VideoTranslatedTo = () => {
     }
   };
 
+  const handleGetTranslationProgress = async () => {
+    // setIsReprocessingChunk(false);
+    // setIsTranslatingTranscript(false);
+    try {
+      const response = await getTranslationProgress({
+        process_id: processIdFromParams!,
+        target_translation_iso_code: translationLanguage!,
+      });
+
+      const progressPercent = response.data.progress_percent_whole;
+      setTranslatedProgress(progressPercent);
+
+      if (progressPercent === 100) {
+        setIsReprocessingChunk(false);
+        setIsTranslatingTranscript(false);
+      }
+
+      if (translationLanguage) {
+        showTranslatedSentences({
+          target_translation_iso_code: translationLanguage!,
+        });
+      }
+    } catch (error) {
+      console.error({ error });
+    }
+  };
+
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
       const parseData = JSON.parse(data);
@@ -381,8 +411,8 @@ const VideoTranslatedTo = () => {
       }
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        setIsReprocessingChunk(false);
-        setIsTranslatingTranscript(false);
+        // setIsReprocessingChunk(false);
+        // setIsTranslatingTranscript(false);
 
         socket.emit('join_room', processIdFromParams!);
         setTranslatedProgress(0);
@@ -391,11 +421,8 @@ const VideoTranslatedTo = () => {
           setIsTourOpen(true);
         }
 
-        if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-          });
-        }
+        handleGetTranslationProgress();
+
         return;
       }
 
@@ -405,7 +432,7 @@ const VideoTranslatedTo = () => {
 
       // const lastData = parseData[parseData.length - 1];
 
-      setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
+      // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
 
       parseData.data.segments.forEach((item: any) => {
         addParsedCloseCaption(item);

@@ -18,7 +18,7 @@ import { useSearchParams } from 'react-router-dom';
  * @param {Object} params - The parameters for the hook.
  * @param {string} params.url - The URL of the video to be played.
  */
-export default function useVideojsOption({ url }: { url: string }) {
+function useVideojsOption({ url }: { url: string }) {
   const [searchParams] = useSearchParams();
 
   const translationLanguageFromParams = searchParams.get('translationLanguage');
@@ -155,7 +155,9 @@ export default function useVideojsOption({ url }: { url: string }) {
 
   useEffect(() => {
     handleFetchSynchronously();
-  }, [processIdFromParams, status, showTranslatedCloseCaption]);
+  }, [processIdFromParams, status, translationLanguageFromParams]); // showTranslatedCloseCaption
 
   return videoOptions;
 }
+
+export default useVideojsOption;

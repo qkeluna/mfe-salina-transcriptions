@@ -13,7 +13,15 @@ const VideoJSContainer = ({ url }: VideoJSContainerProps) => {
     'videoCurrentTime',
   ]);
 
+  // const videoOptions = useMemo(() => {
+  //   return useVideojsOption({ url: url! });
+  // }, [url]);
+
   const videoOptions = useVideojsOption({ url: url! });
+
+  // const videoOptions = useCallback(() => {
+  //   return useVideojsOption({ url: url! });
+  // }, [url]);
 
   const handlePlayerReady = (player: videojs.VideoJsPlayer) => {
     setVideoJSPlayerRef(player);
