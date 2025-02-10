@@ -5,7 +5,9 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import syncTranscript, {
+  IUpdateTimestampPayload,
+} from '@/dataServices/salina/new-workflow/syncTranscript';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -169,40 +171,123 @@ const VideoAction = ({
    * Toggle the proofread status of multiple segments in the transcription.
    * Updates the transcription state with the modified segments.
    */
-  const handleMultipleProofRead = () => {
+  const handleMultipleProofRead = async () => {
     setFollowUpButton(false);
 
-    let allSegments = transcription
-      ? transcription.map((item) => item.segments).flat(1)
-      : [];
+    const arrayToBeUpdated = [];
+
+    const allSegments = closeCaptionDetails;
 
     for (let i = segment_idx!; i >= 0; i--) {
-      allSegments = allSegments?.map((ccDetails) =>
-        ccDetails.segment_idx === i
-          ? { ...ccDetails, proofread: !ccDetails.proofread }
-          : ccDetails,
+      arrayToBeUpdated.push(
+        allSegments?.find((item) => item.segment_idx === i),
       );
     }
 
-    const updateTranscript = transcription?.map((item) => {
-      const segmentLength = item.segments.length;
-      const a = allSegments.slice(0, segmentLength);
-      allSegments.splice(0, segmentLength);
+    const updatedArray = arrayToBeUpdated.map((item) => ({
+      ...item,
+      proofread: !item?.proofread,
+    }));
 
+    const updatedSegments = allSegments?.map((segment) => {
+      const updatedItem = updatedArray.find(
+        (item) => item.segment_idx === segment.segment_idx,
+      );
+
+      if (updatedItem) {
+        return { ...segment, proofread: updatedItem.proofread };
+      }
+
+      return segment;
+    });
+
+    const updateTranscript = transcription?.map((_, index) => {
+      const segments = updatedSegments?.filter(
+        (item) => item.transcription_segment === index,
+      );
+
+      return parseInitialTranscript(segments as ISegments[], undefined, index);
+    });
+
+    const updatedTranscript = updateTranscript?.flat(1).map((item) => {
       return {
         ...item,
-        segments: a,
+        segments: item.segments,
       };
     });
 
-    setTranscription(updateTranscript);
+    try {
+      if (updatedTranscript) {
+        if (updatedArray.length !== 0 && processId) {
+          await updateTranscriptSync({
+            process_id: processId!,
+            transcribe_timestamps: updatedArray as IUpdateTimestampPayload[],
+          });
+
+          persistVideoTranscriptIDB(
+            processId || '',
+            isTranscriptionComplete,
+            currentTranscriptPage,
+            updatedTranscript,
+          ).then();
+
+          setTranscodedData({
+            ...transcodedData,
+
+            transcript: updatedTranscript,
+          });
+
+          setTranscription(updatedTranscript);
+        }
+      }
+    } catch (error) {
+      const reverseUpdatedArray = updatedArray.map((item) => ({
+        ...item,
+        proofread: !item.proofread,
+      }));
+
+      const reverseUpdatedSegments = allSegments?.map((segment) => {
+        const updatedItem = reverseUpdatedArray.find(
+          (item) => item.segment_idx === segment.segment_idx,
+        );
+
+        if (updatedItem) {
+          return { ...segment, proofread: updatedItem.proofread };
+        }
+
+        return segment;
+      });
+
+      const reverseUpdateParsedTranscript = transcription?.map((_, index) => {
+        const segments = reverseUpdatedSegments?.filter(
+          (item) => item.transcription_segment === index,
+        );
+
+        return parseInitialTranscript(
+          segments as ISegments[],
+          undefined,
+          index,
+        );
+      });
+
+      const reverseUpdatedTranscript = reverseUpdateParsedTranscript
+        ?.flat(1)
+        .map((item) => {
+          return {
+            ...item,
+            segments: item.segments,
+          };
+        });
+
+      setTranscription(reverseUpdatedTranscript);
+    }
   };
 
   /**
    * Update the proofread status of the current caption segment and its corresponding details.
    * Toggles the proofread state and updates the transcription data accordingly.
    */
-  const handleUpdateProofRead = () => {
+  const handleUpdateProofRead = async () => {
     setFollowUpButton(false);
 
     const updatedCC = closeCaptionDetails?.map((ccDetails: any) =>
@@ -248,23 +333,62 @@ const VideoAction = ({
 
     setTranscription(updatedTranscript);
 
-    persistVideoTranscriptIDB(
-      processId || '',
-      isTranscriptionComplete,
-      currentTranscriptPage,
-      updatedTranscript,
-    ).then();
-    setTranscodedData({
-      ...transcodedData,
+    try {
+      if (filterUpdatedCC?.length !== 0 && processId) {
+        await updateTranscriptSync({
+          process_id: processId!,
+          transcribe_timestamps: filterUpdatedCC!,
+        });
 
-      transcript: updatedTranscript,
-    });
+        persistVideoTranscriptIDB(
+          processId || '',
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedTranscript,
+        ).then();
+        setTranscodedData({
+          ...transcodedData,
+          transcript: updatedTranscript,
+        });
+      }
+    } catch (error) {
+      const reverseCC = closeCaptionDetails?.map((ccDetails: any) =>
+        ccDetails.segment_idx === segment_idx
+          ? { ...ccDetails, proofread: !ccDetails.proofread }
+          : ccDetails,
+      );
 
-    if (filterUpdatedCC?.length !== 0 && processId) {
-      updateTranscriptSync({
-        process_id: processId!,
-        transcribe_timestamps: filterUpdatedCC!,
+      setCloseCaptionDetails(reverseCC!);
+
+      const getAllSegments = transcription
+        ? transcription
+            .filter((_, idx) => idx === transcription_segment)
+            .map((item) => item.segments)
+            .flat(1)
+        : [];
+
+      const reverseSegments = getAllSegments.map((item) => {
+        if (item.segment_idx === segment_idx) {
+          return {
+            ...item,
+            proofread: !item.proofread || false,
+          };
+        }
+        return item;
       });
+
+      const reverseTranscript = transcription
+        ? transcription.map((item, idx) => {
+            if (idx === transcription_segment) {
+              return {
+                ...item,
+                segments: reverseSegments,
+              };
+            }
+            return item;
+          })
+        : [];
+      setTranscription(reverseTranscript);
     }
   };
 

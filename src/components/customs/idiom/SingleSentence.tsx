@@ -150,10 +150,12 @@ const SingleSentence = (props: Props) => {
     [idioms, idiomAdded],
   );
 
-  const { translationTargetLanguage, hideTranslatedData } = useTranslatedStore([
-    'translationTargetLanguage',
-    'hideTranslatedData',
-  ]);
+  const { translationTargetLanguage, hideTranslatedData, isWordCountMatch } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'hideTranslatedData',
+      'isWordCountMatch',
+    ]);
 
   const { jumpTime } = useMoveTime();
 
@@ -185,7 +187,7 @@ const SingleSentence = (props: Props) => {
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { updateTranslatedSegment } = useTranslateService();
   const { updateSentenceTranslation } = syncTranscript();
-  const { showTranslatedTranscript, showTranslatedSentences } = useTranslate();
+  const { handleGetTranslationTranscript } = useTranslate();
 
   const { updateTranscript } = syncTranscript();
 
@@ -345,6 +347,8 @@ const SingleSentence = (props: Props) => {
           segment_text: updatedSegment.timestamp_text.trim(),
           language_code: translationLanguageFromParams!,
           translated_by: translationServiceFromParams!,
+          timestamp_start: updatedSegment.timestamp_start,
+          timestamp_end: updatedSegment.timestamp_end,
         });
       });
 
@@ -380,8 +384,11 @@ const SingleSentence = (props: Props) => {
         reference,
       });
 
-      await showTranslatedTranscript({
-        target_translation_iso_code: translationLanguageFromParams!,
+      await handleGetTranslationTranscript({
+        // target_translation_iso_code: translationLanguageFromParams!,
+        language: translationTargetLanguage!,
+        setParsedCloseCaption: setTranscription,
+        isWordCountMatchPayload: isWordCountMatch,
       });
 
       setInProgress(false);
@@ -458,8 +465,13 @@ const SingleSentence = (props: Props) => {
         await Promise.all(applySegments);
 
         setTimeout(async () => {
-          await showTranslatedSentences({
-            target_translation_iso_code: translationLanguageFromParams!,
+          // await showTranslatedSentences({
+          //   target_translation_iso_code: translationLanguageFromParams!,
+          // });
+          await handleGetTranslationTranscript({
+            language: translationTargetLanguage!,
+            setParsedCloseCaption: setTranscription,
+            isWordCountMatchPayload: isWordCountMatch,
           });
           setIsSubmiting(false);
         }, 1000);
@@ -641,8 +653,9 @@ const SingleSentence = (props: Props) => {
         if (
           (status === 'applied' && isTranslated) ||
           (reference == null && isTranslated)
-        )
+        ) {
           return [editInfo];
+        }
 
         const detectedFigureOfSpeech = isTranslated ? translated_fos : fos;
 
@@ -664,7 +677,11 @@ const SingleSentence = (props: Props) => {
               key={`${detectedFigureOfSpeech}-${idiomIndex}`}
             >
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild className="">
+                <DropdownMenuTrigger
+                  onClick={(e) => e.stopPropagation()}
+                  asChild
+                  className=""
+                >
                   <ContextMenuTrigger
                     className={cn(
                       'data-[state=open]:bg-[#FBD0D0] bg-primary-100 cursor-pointer px-1 hover:bg-[#FBD0D0] text-black rounded-md',
@@ -980,11 +997,24 @@ const SingleSentence = (props: Props) => {
 
     parts.push(editInfo.slice(lastIndex));
     return parts;
-  }, [editInfo, idioms, selectedMenu, combinedIdioms, isTranslated, sentence]);
+  }, [
+    editInfo,
+    idioms,
+    selectedMenu,
+    combinedIdioms,
+    isTranslated,
+    sentence,
+    reprocess,
+  ]);
 
   const callShowTranslatedSentence = async () => {
-    await showTranslatedSentences({
-      target_translation_iso_code: translationLanguageFromParams!,
+    // await showTranslatedSentences({
+    //   target_translation_iso_code: translationLanguageFromParams!,
+    // });
+    await handleGetTranslationTranscript({
+      language: translationTargetLanguage!,
+      setParsedCloseCaption: setTranscription,
+      isWordCountMatchPayload: isWordCountMatch,
     });
     setReprocess(false);
   };
@@ -1033,7 +1063,7 @@ const SingleSentence = (props: Props) => {
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (parseData.status === 'regenerated') {
+      if (parseData.status_translated === 'regenerated') {
         callShowTranslatedSentence();
       }
     });
