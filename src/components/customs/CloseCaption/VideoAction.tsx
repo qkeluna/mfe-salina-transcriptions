@@ -171,7 +171,7 @@ const VideoAction = ({
    * Toggle the proofread status of multiple segments in the transcription.
    * Updates the transcription state with the modified segments.
    */
-  const handleMultipleProofRead = () => {
+  const handleMultipleProofRead = async () => {
     setFollowUpButton(false);
 
     const arrayToBeUpdated = [];
@@ -207,14 +207,6 @@ const VideoAction = ({
       );
 
       return parseInitialTranscript(segments as ISegments[], undefined, index);
-
-      // const segmentLength = item.segments.length;
-      // const a = updatedSegments?.slice(0, segmentLength);
-      // updatedSegments?.splice(0, segmentLength);
-      // return {
-      //   ...item,
-      //   segments: a,
-      // };
     });
 
     const updatedTranscript = updateTranscript?.flat(1).map((item) => {
@@ -224,28 +216,70 @@ const VideoAction = ({
       };
     });
 
-    if (updatedTranscript) {
-      persistVideoTranscriptIDB(
-        processId || '',
-        isTranscriptionComplete,
-        currentTranscriptPage,
-        updatedTranscript,
-      ).then();
+    try {
+      if (updatedTranscript) {
+        if (updatedArray.length !== 0 && processId) {
+          await updateTranscriptSync({
+            process_id: processId!,
+            transcribe_timestamps: updatedArray as IUpdateTimestampPayload[],
+          });
 
-      setTranscodedData({
-        ...transcodedData,
+          persistVideoTranscriptIDB(
+            processId || '',
+            isTranscriptionComplete,
+            currentTranscriptPage,
+            updatedTranscript,
+          ).then();
 
-        transcript: updatedTranscript,
+          setTranscodedData({
+            ...transcodedData,
+
+            transcript: updatedTranscript,
+          });
+
+          setTranscription(updatedTranscript);
+        }
+      }
+    } catch (error) {
+      const reverseUpdatedArray = updatedArray.map((item) => ({
+        ...item,
+        proofread: !item.proofread,
+      }));
+
+      const reverseUpdatedSegments = allSegments?.map((segment) => {
+        const updatedItem = reverseUpdatedArray.find(
+          (item) => item.segment_idx === segment.segment_idx,
+        );
+
+        if (updatedItem) {
+          return { ...segment, proofread: updatedItem.proofread };
+        }
+
+        return segment;
       });
 
-      setTranscription(updatedTranscript);
+      const reverseUpdateParsedTranscript = transcription?.map((_, index) => {
+        const segments = reverseUpdatedSegments?.filter(
+          (item) => item.transcription_segment === index,
+        );
 
-      if (updatedArray.length !== 0 && processId) {
-        updateTranscriptSync({
-          process_id: processId!,
-          transcribe_timestamps: updatedArray as IUpdateTimestampPayload[],
+        return parseInitialTranscript(
+          segments as ISegments[],
+          undefined,
+          index,
+        );
+      });
+
+      const reverseUpdatedTranscript = reverseUpdateParsedTranscript
+        ?.flat(1)
+        .map((item) => {
+          return {
+            ...item,
+            segments: item.segments,
+          };
         });
-      }
+
+      setTranscription(reverseUpdatedTranscript);
     }
   };
 
@@ -253,7 +287,7 @@ const VideoAction = ({
    * Update the proofread status of the current caption segment and its corresponding details.
    * Toggles the proofread state and updates the transcription data accordingly.
    */
-  const handleUpdateProofRead = () => {
+  const handleUpdateProofRead = async () => {
     setFollowUpButton(false);
 
     const updatedCC = closeCaptionDetails?.map((ccDetails: any) =>
@@ -299,23 +333,62 @@ const VideoAction = ({
 
     setTranscription(updatedTranscript);
 
-    persistVideoTranscriptIDB(
-      processId || '',
-      isTranscriptionComplete,
-      currentTranscriptPage,
-      updatedTranscript,
-    ).then();
-    setTranscodedData({
-      ...transcodedData,
+    try {
+      if (filterUpdatedCC?.length !== 0 && processId) {
+        await updateTranscriptSync({
+          process_id: processId!,
+          transcribe_timestamps: filterUpdatedCC!,
+        });
 
-      transcript: updatedTranscript,
-    });
+        persistVideoTranscriptIDB(
+          processId || '',
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedTranscript,
+        ).then();
+        setTranscodedData({
+          ...transcodedData,
+          transcript: updatedTranscript,
+        });
+      }
+    } catch (error) {
+      const reverseCC = closeCaptionDetails?.map((ccDetails: any) =>
+        ccDetails.segment_idx === segment_idx
+          ? { ...ccDetails, proofread: !ccDetails.proofread }
+          : ccDetails,
+      );
 
-    if (filterUpdatedCC?.length !== 0 && processId) {
-      updateTranscriptSync({
-        process_id: processId!,
-        transcribe_timestamps: filterUpdatedCC!,
+      setCloseCaptionDetails(reverseCC!);
+
+      const getAllSegments = transcription
+        ? transcription
+            .filter((_, idx) => idx === transcription_segment)
+            .map((item) => item.segments)
+            .flat(1)
+        : [];
+
+      const reverseSegments = getAllSegments.map((item) => {
+        if (item.segment_idx === segment_idx) {
+          return {
+            ...item,
+            proofread: !item.proofread || false,
+          };
+        }
+        return item;
       });
+
+      const reverseTranscript = transcription
+        ? transcription.map((item, idx) => {
+            if (idx === transcription_segment) {
+              return {
+                ...item,
+                segments: reverseSegments,
+              };
+            }
+            return item;
+          })
+        : [];
+      setTranscription(reverseTranscript);
     }
   };
 

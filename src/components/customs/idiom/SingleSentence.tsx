@@ -187,8 +187,7 @@ const SingleSentence = (props: Props) => {
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { updateTranslatedSegment } = useTranslateService();
   const { updateSentenceTranslation } = syncTranscript();
-  const { showTranslatedSentences, handleGetTranslationTranscript } =
-    useTranslate();
+  const { handleGetTranslationTranscript } = useTranslate();
 
   const { updateTranscript } = syncTranscript();
 
@@ -466,8 +465,13 @@ const SingleSentence = (props: Props) => {
         await Promise.all(applySegments);
 
         setTimeout(async () => {
-          await showTranslatedSentences({
-            target_translation_iso_code: translationLanguageFromParams!,
+          // await showTranslatedSentences({
+          //   target_translation_iso_code: translationLanguageFromParams!,
+          // });
+          await handleGetTranslationTranscript({
+            language: translationTargetLanguage!,
+            setParsedCloseCaption: setTranscription,
+            isWordCountMatchPayload: isWordCountMatch,
           });
           setIsSubmiting(false);
         }, 1000);
@@ -993,11 +997,24 @@ const SingleSentence = (props: Props) => {
 
     parts.push(editInfo.slice(lastIndex));
     return parts;
-  }, [editInfo, idioms, selectedMenu, combinedIdioms, isTranslated, sentence]);
+  }, [
+    editInfo,
+    idioms,
+    selectedMenu,
+    combinedIdioms,
+    isTranslated,
+    sentence,
+    reprocess,
+  ]);
 
   const callShowTranslatedSentence = async () => {
-    await showTranslatedSentences({
-      target_translation_iso_code: translationLanguageFromParams!,
+    // await showTranslatedSentences({
+    //   target_translation_iso_code: translationLanguageFromParams!,
+    // });
+    await handleGetTranslationTranscript({
+      language: translationTargetLanguage!,
+      setParsedCloseCaption: setTranscription,
+      isWordCountMatchPayload: isWordCountMatch,
     });
     setReprocess(false);
   };
@@ -1046,7 +1063,7 @@ const SingleSentence = (props: Props) => {
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (parseData.status === 'regenerated') {
+      if (parseData.status_translated === 'regenerated') {
         callShowTranslatedSentence();
       }
     });
