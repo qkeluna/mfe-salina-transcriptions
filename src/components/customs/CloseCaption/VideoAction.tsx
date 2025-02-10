@@ -5,7 +5,9 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import syncTranscript, {
+  IUpdateTimestampPayload,
+} from '@/dataServices/salina/new-workflow/syncTranscript';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -172,30 +174,79 @@ const VideoAction = ({
   const handleMultipleProofRead = () => {
     setFollowUpButton(false);
 
-    let allSegments = transcription
-      ? transcription.map((item) => item.segments).flat(1)
-      : [];
+    const arrayToBeUpdated = [];
+
+    const allSegments = closeCaptionDetails;
 
     for (let i = segment_idx!; i >= 0; i--) {
-      allSegments = allSegments?.map((ccDetails) =>
-        ccDetails.segment_idx === i
-          ? { ...ccDetails, proofread: !ccDetails.proofread }
-          : ccDetails,
+      arrayToBeUpdated.push(
+        allSegments?.find((item) => item.segment_idx === i),
       );
     }
 
-    const updateTranscript = transcription?.map((item) => {
-      const segmentLength = item.segments.length;
-      const a = allSegments.slice(0, segmentLength);
-      allSegments.splice(0, segmentLength);
+    const updatedArray = arrayToBeUpdated.map((item) => ({
+      ...item,
+      proofread: !item?.proofread,
+    }));
 
+    const updatedSegments = allSegments?.map((segment) => {
+      const updatedItem = updatedArray.find(
+        (item) => item.segment_idx === segment.segment_idx,
+      );
+
+      if (updatedItem) {
+        return { ...segment, proofread: updatedItem.proofread };
+      }
+
+      return segment;
+    });
+
+    const updateTranscript = transcription?.map((_, index) => {
+      const segments = updatedSegments?.filter(
+        (item) => item.transcription_segment === index,
+      );
+
+      return parseInitialTranscript(segments as ISegments[], undefined, index);
+
+      // const segmentLength = item.segments.length;
+      // const a = updatedSegments?.slice(0, segmentLength);
+      // updatedSegments?.splice(0, segmentLength);
+      // return {
+      //   ...item,
+      //   segments: a,
+      // };
+    });
+
+    const updatedTranscript = updateTranscript?.flat(1).map((item) => {
       return {
         ...item,
-        segments: a,
+        segments: item.segments,
       };
     });
 
-    setTranscription(updateTranscript);
+    if (updatedTranscript) {
+      persistVideoTranscriptIDB(
+        processId || '',
+        isTranscriptionComplete,
+        currentTranscriptPage,
+        updatedTranscript,
+      ).then();
+
+      setTranscodedData({
+        ...transcodedData,
+
+        transcript: updatedTranscript,
+      });
+
+      setTranscription(updatedTranscript);
+
+      if (updatedArray.length !== 0 && processId) {
+        updateTranscriptSync({
+          process_id: processId!,
+          transcribe_timestamps: updatedArray as IUpdateTimestampPayload[],
+        });
+      }
+    }
   };
 
   /**

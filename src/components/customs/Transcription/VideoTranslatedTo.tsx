@@ -110,6 +110,7 @@ const VideoTranslatedTo = () => {
     isWordCountMatch,
     setShowTranslatedData,
     showTranslatedData,
+    setTranslationTargetLanguage,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -128,6 +129,7 @@ const VideoTranslatedTo = () => {
     'isWordCountMatch',
     'setIsReprocessingChunk',
     'showTranslatedData',
+    'setTranslationTargetLanguage',
   ]);
 
   const {
@@ -515,6 +517,7 @@ const VideoTranslatedTo = () => {
           lang.value.toLowerCase() === translationLanguage.toLowerCase(),
       );
       if (language) {
+        setTranslationTargetLanguage(language);
         handleLanguageSelect({
           language,
           setParsedCloseCaption,

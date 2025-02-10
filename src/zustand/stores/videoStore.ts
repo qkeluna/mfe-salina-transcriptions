@@ -53,7 +53,7 @@ export interface IWaveform {
 export interface IWordSegments {
   timestamp_end: string;
   timestamp_start: string;
-  confidence: number;
+  confidence?: number;
   timestamp_text: string;
   word_segment_idx: number;
   _id?: string;

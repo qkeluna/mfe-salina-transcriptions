@@ -12,17 +12,18 @@ import { IWordSegments } from '@/zustand/stores/videoStore';
 
 const { GET, POST } = useAxios();
 
-interface IUpdateTimestampPayload {
+export interface IUpdateTimestampPayload {
   _id?: string;
   segment_idx: number;
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
   proofread?: boolean;
+
   words?: IWordSegments[];
 }
 
-interface IUpdateTranscriptPayload {
+export interface IUpdateTranscriptPayload {
   process_id: string;
   remove_tags?: string[];
   transcribe_timestamps?: IUpdateTimestampPayload[];
@@ -153,7 +154,7 @@ const syncTranscript = () => {
     payload: IUpdateSentenceTranslationPayload,
   ) => {
     const response = await POST<IUpdateSentenceResponse>({
-      url: SALINA.TRANSCRIBE.POST.UPDATE_SENTENCE,
+      url: SALINA.TRANSCRIBE.POST.UPDATE_SENTENCE_TRANSLATION,
       data: payload,
     });
     return response.data;
