@@ -1088,7 +1088,6 @@ const MessageBar = ({
                           setModalConfig({
                             modalChildren: (
                               <UploadCardModal
-                                fromChat
                                 callBackFunc={() => {
                                   closeModal();
                                 }}

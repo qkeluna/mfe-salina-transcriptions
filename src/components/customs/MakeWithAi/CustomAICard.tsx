@@ -7,7 +7,9 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { getImageUrl } from '@/lib/helpers/renderAvatar';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 // eslint-disable-next-line import/extensions
 import { useEffect, useState } from 'react';
@@ -40,6 +42,10 @@ const CustomAICard = ({
   const isFavorite = favoriteAgents.some((agent: any) => agent.key === title);
   const [favorite, setFavorite] = useState<boolean>(isFavorite);
 
+  const { salinaToken } = useAuthStore.getState();
+
+  const titleId = title?.trim().toLowerCase().replace(/\s+/g, '-');
+
   const toggleFavorite = () => {
     setFavorite(!favorite);
 
@@ -68,6 +74,7 @@ const CustomAICard = ({
 
   return (
     <div
+      id={`${titleId}-card`}
       className={cn(
         'p-2 hover:bg-hover-main cursor-pointer flex items-center gap-4 rounded-md duration-300 w-full',
         selectedAgent?.agent_name === title && 'bg-hover-card rounded-md',
@@ -75,7 +82,10 @@ const CustomAICard = ({
       onClick={onClick}
     >
       <Avatar className="self-start mt-1 size-4">
-        <AvatarImage src={avatar} alt="avatar" />
+        <AvatarImage
+          src={getImageUrl(avatar || '', salinaToken.access_token)}
+          alt="avatar"
+        />
         <AvatarFallback className="flex items-center justify-center w-full bg-white border border-black/30">
           <Icon.AgentDefaultIcon className="size-4" />
         </AvatarFallback>
@@ -87,7 +97,7 @@ const CustomAICard = ({
           </p>
           {favorite ? (
             <FaStar
-              id={`${title?.trim().toLowerCase().replace(/\s+/g, '-')}-favorite-icon`}
+              id={`${titleId}-favorite-icon`}
               className="w-5 h-5 text-yellow-300 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
@@ -96,7 +106,7 @@ const CustomAICard = ({
             />
           ) : (
             <FaRegStar
-              id={`${title?.trim().toLowerCase().replace(/\s+/g, '-')}-favorite-icon`}
+              id={`${titleId}-favorite-icon`}
               className="w-5 h-5 text-gray-500 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();

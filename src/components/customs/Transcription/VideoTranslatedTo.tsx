@@ -326,11 +326,13 @@ const VideoTranslatedTo = () => {
       });
 
       const progressPercent = response.data.progress_percent_whole;
-      setTranslatedProgress(progressPercent);
+      const wholeNumberPercentage = Math.floor(Number(progressPercent));
+      setTranslatedProgress(wholeNumberPercentage);
 
-      if (progressPercent === 100) {
+      if (wholeNumberPercentage === 100) {
         setIsReprocessingChunk(false);
         setIsTranslatingTranscript(false);
+        setTranslatedProgress(0);
       }
 
       if (translationLanguage) {
@@ -415,7 +417,6 @@ const VideoTranslatedTo = () => {
         // setIsTranslatingTranscript(false);
 
         socket.emit('join_room', processIdFromParams!);
-        setTranslatedProgress(0);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
           setIsTourOpen(true);

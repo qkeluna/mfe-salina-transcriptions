@@ -103,7 +103,7 @@ export type ICreateUploadLinksRequestPayload = {
   chunk_size?: number;
   process_id: string;
   extension: string;
-  file_size: number;
+  file_size?: number;
 };
 
 export type ICreateUploadLinksResponsePayload = {
@@ -114,9 +114,42 @@ export type ICreateUploadLinksResponsePayload = {
   is_multipart: boolean;
 };
 
+export type ICreateUploadLinksResponse = {
+  success: boolean;
+  server_response: string;
+  upload_id: string | null;
+  presigned_url: string[];
+  is_multipart: boolean;
+};
+
 export interface IPart {
   PartNumber: number;
   ETag: string;
+}
+
+export interface ICompleteUploadRequestPayload {
+  process_id: string;
+  upload_id: string;
+  parts: IPart[];
+}
+
+export interface ICompleteUploadResponse {
+  success: boolean;
+}
+
+export interface IProcessVideoRequestPayload {
+  process_id: string;
+}
+
+export interface IProcessVideoResponse {
+  success: boolean;
+  data: {
+    presigned_url: {
+      raw: string;
+      converted: string;
+    };
+    file_name: string;
+  };
 }
 
 export type IGetLinks = {
@@ -134,6 +167,16 @@ export type IGetLinksResponse = {
   };
   success: boolean;
 };
+
+export type IPushAudioToSieveRequestPayload = {
+  url: string;
+  process_id: string;
+};
+
+export type IAbortUploadRequestPayload = z.infer<
+  typeof abortUploadRequestPayload
+>;
+
 export type ITranscribedIdiomsResponse = z.infer<
   typeof TranscribeTimestampIdiomResponseSchema
 >;
@@ -164,22 +207,3 @@ export type IUpdateSentenceRequest = z.infer<
 export type IUpdateSentenceResponse = z.infer<
   typeof UpdateSentenceResponseSchema
 >;
-
-export type IAbortUploadRequestPayload = z.infer<
-  typeof abortUploadRequestPayload
->;
-
-export type IPushAudioToSieveRequestPayload = {
-  url: string;
-  process_id: string;
-};
-
-export interface ICompleteUploadRequestPayload {
-  process_id: string;
-  upload_id: string;
-  parts: IPart[];
-}
-
-export interface ICompleteUploadResponse {
-  success: boolean;
-}
