@@ -387,7 +387,7 @@ const TranscriptChat = () => {
       formData.append('youtube_link', video_source!);
     }
 
-    if (file_id) {
+    if (file_id && file_id.length > 1) {
       formData.append('file_id', file_id);
     }
     formData.append('user_id', user ? user._id : '');
@@ -660,7 +660,6 @@ const TranscriptChat = () => {
         const latestFile =
           chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
 
-        setRefetch(false);
         handleQuery({
           platform: getChatHistoryData[0].platform,
           file_id: latestFile._id,
@@ -712,6 +711,7 @@ const TranscriptChat = () => {
     if (
       getChatHistoryData &&
       getChatHistoryData.length > 0 &&
+      getChatHistoryData[0].agent_name &&
       getChatHistoryData[0].agent_name.length > 0
     ) {
       if (
@@ -770,6 +770,7 @@ const TranscriptChat = () => {
       );
       setSelectedPlatform(getChatHistoryData[0].platform);
     }
+
     handleShortSummarize({});
   }, [getChatHistoryData]);
 
@@ -1209,7 +1210,7 @@ const TranscriptChat = () => {
                       uploadFrom="chat"
                       key={item.title}
                       upload={item}
-                      currentChatRoomId={uploadToApp.currentChatRoomId}
+                      // currentChatRoomId={chatRoomId!}
                     />
                   );
                 })}

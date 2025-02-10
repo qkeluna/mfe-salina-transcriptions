@@ -2,17 +2,32 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { modalLang } from '@/lib/lang/modalLang';
 import { useEffect, useState } from 'react';
+// import { useLocation } from 'react-router-dom';
+// import { MessageType } from '@/lib/typings/IBebotChatHistory';
 import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import Heading from '../Typography/Heading';
 import SubHeading from '../Typography/SubHeading';
 import FromComputer from './FromComputer';
 
 interface Props {
+  isInHomeCard?: boolean;
+  // setMessages?: React.Dispatch<React.SetStateAction<MessageType[]>>;
+  canUploadDocuments?: boolean;
   canUploadVideos?: boolean;
+  multipleFiles?: boolean;
 }
 
-const UploadVideo = ({ canUploadVideos }: Props) => {
+const UploadVideo = ({
+  isInHomeCard,
+  // setMessages,
+  canUploadDocuments,
+  multipleFiles,
+  canUploadVideos,
+}: Props) => {
+  // const location = useLocation();
   const { resetState: resetUploadStore } = useUploadStore();
+  // const { pathname } = location;
+  // const isInMyFiles = isInHomeCard || pathname.includes('/files');
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );
@@ -45,13 +60,25 @@ const UploadVideo = ({ canUploadVideos }: Props) => {
             <br />
           </>
         )}
+
+        {canUploadDocuments && (
+          <div className="mt-4 mb-6">
+            <p className="text-sm text-[#697586CC] font-normal !m-0">
+              {modalLang.uploadFiles.subHeading}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* UPLOAD FROM COMPUTER */}
       {activeMode !== 'link' && (
         <FromComputer
+          canUploadDocuments={canUploadDocuments}
           canUploadVideos={canUploadVideos}
           setActiveMode={setActiveMode}
+          isInHomeCard={isInHomeCard}
+          // setMessages={setMessages}
+          multipleFiles={multipleFiles}
         />
       )}
 
