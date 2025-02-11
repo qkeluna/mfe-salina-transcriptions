@@ -27,7 +27,7 @@ import {
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
@@ -41,18 +41,14 @@ import {
 import { useInView } from 'react-intersection-observer';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
+import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import {
-  useLocation,
-  useOutletContext,
-  useSearchParams,
-} from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 
 interface Props {
   className?: string;
