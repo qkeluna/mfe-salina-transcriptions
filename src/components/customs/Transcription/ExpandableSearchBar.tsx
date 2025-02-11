@@ -87,7 +87,10 @@ const ExpandableSearchBar = ({
           <SearchIcon
             size={20}
             className="aspect-square text-[#7B7B80] cursor-pointer"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={() => {
+              setSearchQuery(type, '');
+              setIsExpanded(!isExpanded);
+            }}
           />
         }
         iconPosition={!isExpanded ? 'left-1/2 -translate-x-1/2' : ''}
