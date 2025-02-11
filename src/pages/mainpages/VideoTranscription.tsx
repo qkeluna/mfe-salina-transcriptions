@@ -91,7 +91,7 @@ export type QueryPayloadType = {
  * copying links, and onboarding.
  */
 const VideoTranscription = () => {
-  const { socket } = useWebSocket();
+  const { socket, websocketIsConnected } = useWebSocket();
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
@@ -867,8 +867,12 @@ const VideoTranscription = () => {
   useEffect(() => {
     if (id) {
       initialThumbnailLoad();
+
+      if (websocketIsConnected) {
+        socket.emit('join_room', id || processId || '');
+      }
     }
-  }, [id, audioVideoLinks]);
+  }, [id, audioVideoLinks, websocketIsConnected]);
 
   useEffect(() => {
     if (id) {
