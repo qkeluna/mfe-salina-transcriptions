@@ -335,12 +335,12 @@ const VideoTranslatedTo = () => {
         setIsReprocessingChunk(false);
         setIsTranslatingTranscript(false);
         setTranslatedProgress(0);
-      }
 
-      if (translationLanguage) {
-        showTranslatedSentences({
-          target_translation_iso_code: translationLanguage!,
-        });
+        if (translationLanguage) {
+          showTranslatedSentences({
+            target_translation_iso_code: translationLanguage!,
+          });
+        }
       }
     } catch (error) {
       console.error({ error });

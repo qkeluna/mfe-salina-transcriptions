@@ -319,7 +319,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const [searchParams] = useSearchParams();
   const id = searchParams.get('processId');
 
-  const outletContext = useOutletContext<ContextType>();
   const { processStatus } = transcribeStore([
     'transcriptDetails',
     'processStatus',
@@ -359,7 +358,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             return parseInitialTranscript(item.segments);
           })
         : [],
-    [outletContext?.transcription],
+    [transcription],
   );
 
   const transcriptDetailsMemo = useMemo(() => {
