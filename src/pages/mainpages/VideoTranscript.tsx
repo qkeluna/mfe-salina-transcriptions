@@ -27,7 +27,7 @@ import {
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
@@ -44,11 +44,7 @@ import VideoSingleTranscriptContainer from '@/components/customs/Transcript/Vide
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import {
-  useLocation,
-  useOutletContext,
-  useSearchParams,
-} from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
