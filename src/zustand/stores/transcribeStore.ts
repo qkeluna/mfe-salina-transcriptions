@@ -55,7 +55,7 @@ interface TranscribeState {
   closeCaptionDetails?: ITranscriptTimestamps[];
   chunkedCloseCaptionDetails?: ITranscriptTimestamps[];
   transcriptDetails: any[];
-  videoDetails: ITranscribeSchema;
+  videoDetails: ITranscribeSchema | undefined;
   videoLink: string;
   processId: string | undefined;
 
@@ -123,7 +123,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   closeCaptionDetails: [],
   chunkedCloseCaptionDetails: [],
   transcriptDetails: [],
-  videoDetails: {} as ITranscribeSchema, // Ensure a proper type here
+  videoDetails: undefined as ITranscribeSchema | undefined, // Ensure a proper type here
   videoLink: '',
   processId: undefined,
 

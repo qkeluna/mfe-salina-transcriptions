@@ -83,10 +83,10 @@ const TrancriptionDownloadButton = () => {
 
             const link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob);
-            link.download = `${videoDetails.transcription_name || ''}(Transcribed - ${
+            link.download = `${videoDetails?.transcription_name || ''}(Transcribed - ${
               isTranslation
                 ? translationTargetLanguage.label
-                : videoDetails.transcribe_language
+                : videoDetails?.transcribe_language
             }).${fileType}`;
             link.click();
           },

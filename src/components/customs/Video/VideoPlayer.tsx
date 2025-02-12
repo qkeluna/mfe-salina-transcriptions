@@ -166,7 +166,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
     if (!playerRef.current) {
       const mediaType =
-        uploadFileTypeChecker(videoDetails?.transcription_name) === 'audio';
+        uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
 
       const videoElement = document.createElement('video-js');
       // const videoElement = document.createElement(

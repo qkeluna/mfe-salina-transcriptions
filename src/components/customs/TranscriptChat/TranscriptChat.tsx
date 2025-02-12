@@ -333,12 +333,14 @@ const TranscriptChat = () => {
     }
   };
 
-  const getEndpoint = (file_id: string) => {
-    if (selectedSearchSource?.key === 'any' && file_id === '') {
-      return BEBOT.LLM.WEB_SEARCH;
+  const getEndpoint = () => {
+    if (
+      selectedSearchSource?.key === undefined ||
+      selectedSearchSource?.key === 'salina'
+    ) {
+      return BEBOT.LLM.UNIFIED_QUERY;
     }
-
-    return BEBOT.LLM.UNIFIED_QUERY;
+    return BEBOT.LLM.WEB_SEARCH;
   };
 
   const handleQuery = ({
@@ -443,7 +445,7 @@ const TranscriptChat = () => {
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
-    const endpoint = getEndpoint(file_id);
+    const endpoint = getEndpoint();
     xhr.open('POST', endpoint);
 
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);

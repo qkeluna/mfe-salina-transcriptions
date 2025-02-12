@@ -38,6 +38,7 @@ const TranscriptDescription = () => {
     'videoDetails',
     'transcriptDetails',
   ]);
+
   const { setTranscodedData } = useVideoStore(['setTranscodedData']);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -202,15 +203,15 @@ const TranscriptDescription = () => {
   };
 
   const videoDescriptionMemo = useMemo(() => {
-    return botResponse || videoDetails.description;
-  }, [botResponse, videoDetails.description]);
+    return botResponse || videoDetails?.description;
+  }, [botResponse, videoDetails?.description]);
 
   const viewDescription = () => {
     setModalConfig({
       modalOpen: true,
       modalChildren: (
         <MemoizedDescriptionInModal
-          fileName={videoDetails.transcription_name!}
+          fileName={videoDetails?.transcription_name!}
           formattedDate={formattedDate}
           videoDescriptionMemo={videoDescriptionMemo!}
         />
@@ -220,12 +221,7 @@ const TranscriptDescription = () => {
   };
 
   useEffect(() => {
-    if (
-      transcriptDetails &&
-      !chatroomIdFromParams &&
-      processIdFromParams &&
-      !isFetchingSummary
-    ) {
+    if (transcriptDetails && processIdFromParams && !isFetchingSummary) {
       const initialTranscript = transcriptDetails.slice(0, 2);
 
       const transcriptTexts = initialTranscript
@@ -235,6 +231,7 @@ const TranscriptDescription = () => {
       if (
         botResponse === '' &&
         initialTranscript.length === 2 &&
+        videoDetails &&
         !videoDetails.description
       ) {
         setIsFetchingSummary(true);
@@ -245,7 +242,7 @@ const TranscriptDescription = () => {
         // });
       }
     }
-  }, [transcriptDetails]);
+  }, [transcriptDetails, videoDetails]);
 
   useEffect(() => {
     const observeDivHeight = () => {
@@ -276,7 +273,7 @@ const TranscriptDescription = () => {
         observer.unobserve(parentRef.current);
       }
     };
-  }, [videoDetails.description, botResponse]);
+  }, [videoDetails?.description, botResponse]);
 
   return (
     <div

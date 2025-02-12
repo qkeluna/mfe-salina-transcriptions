@@ -75,7 +75,7 @@ const TranscriptChatParent = () => {
         {!chatroomIdFromParams ? (
           <ChatWithDocumentChatrooms
             chatDrawer
-            fileName={videoDetails.transcription_name}
+            fileName={videoDetails?.transcription_name!}
           />
         ) : (
           <TranscriptChat />

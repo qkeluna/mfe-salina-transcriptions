@@ -772,13 +772,15 @@ const VideoTranscription = () => {
   };
 
   const initailSummaryAndTranscriptLoad = async () => {
+    if (transcription && transcription.length > 0) return;
+
     if (id) {
-      const video_summary = await getVideoSummaryIDB(id);
+      // const video_summary = await getVideoSummaryIDB(id);
       const transcript: IVideoTranscriptionDB = await getVideoTranscriptIDB(id);
 
       setTranscodedData(
         {
-          video_summary,
+          // video_summary,
           transcript: transcript?.data || [],
           id,
         },
@@ -792,9 +794,9 @@ const VideoTranscription = () => {
       if (
         !transcript ||
         !transcript.data ||
-        !transcript.isComplete ||
-        !video_summary ||
-        video_summary === ''
+        !transcript.isComplete
+        // !video_summary ||
+        // video_summary === ''
       ) {
         getInitialTranscriptProcess(1);
       } else {
@@ -945,7 +947,7 @@ const VideoTranscription = () => {
           console.log(err);
         });
     }
-  }, [id, audioVideoLinks]);
+  }, [id, audioVideoLinks, transcription]);
 
   useEffect(() => {
     if (waveformRef.current && waveform && transcodedData.audio_base64) {
