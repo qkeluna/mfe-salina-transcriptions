@@ -1,17 +1,16 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-named-as-default */
 // import { Button } from '@/components/ui';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { TRANSCRIPT_YT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useRef } from 'react';
 import screenfull from 'screenfull';
-import { TRANSCRIPT_YT } from '@/lib/constants';
 import Heading from '../Typography/Heading';
-import ProofreadProgress from './ProofreadProgress';
-import TranscriptDescription from './TranscriptDescription';
-import VideoPlayer from './VideoPlayer';
 import Controller from '../Video/Controller';
+import ProofreadProgress from './ProofreadProgress';
+import VideoPlayer from './VideoPlayer';
 
 /**
  * Render the video transcript interface, including video player and controls.
@@ -107,7 +106,7 @@ const TranscriptVideo = () => {
 
           <ProofreadProgress />
 
-          <TranscriptDescription />
+          {/* <TranscriptDescription /> */}
         </div>
       </div>
     </div>

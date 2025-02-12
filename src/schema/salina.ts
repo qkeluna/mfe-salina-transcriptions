@@ -7,7 +7,7 @@ import {
 } from './common';
 
 export const TranscribeWordTimestamp = z.object({
-  confidence: z.number(),
+  confidence: z.number().optional(),
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),

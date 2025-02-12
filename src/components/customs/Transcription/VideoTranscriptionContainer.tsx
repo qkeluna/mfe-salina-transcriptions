@@ -65,110 +65,127 @@ const VideoTranscriptionContainer = ({
     resetReactVirtualized();
 
     if (transcription) {
-      const parsedTranscription = transcription.map((item, index) => {
-        return parseInitialTranscript(item.segments, undefined, index);
+      const getAllSegments = transcription.map((item) => item.segments);
+
+      const parsedTranscripts = parseInitialTranscript(getAllSegments.flat(1));
+
+      // console.log({ parsedTranscripts });
+
+      const transcripts = parsedTranscripts.flat(1).map((item, index) => {
+        return {
+          timestamp_text: item.text,
+          segment_idx: index,
+          timestamp_cpl: calculateCpl({ text: item.text }),
+          timestamp_cpm: calculateCpm({
+            text: item.text,
+            endTimeInSec: timestampToSeconds(
+              item.segments[item.segments.length - 1].timestamp_end,
+            ),
+            startTimeInSec: timestampToSeconds(
+              item.segments[0].timestamp_start,
+            ),
+          }),
+          timestamp_cps: calculateCps({
+            text: item.text,
+            endTimeInSec: timestampToSeconds(
+              item.segments[item.segments.length - 1].timestamp_end,
+            ),
+            startTimeInSec: timestampToSeconds(
+              item.segments[0].timestamp_start,
+            ),
+          }),
+          timestamp_wpm: calculateWpm({
+            text: item.text,
+            endTimeInSec: timestampToSeconds(
+              item.segments[item.segments.length - 1].timestamp_end,
+            ),
+            startTimeInSec: timestampToSeconds(
+              item.segments[0].timestamp_start,
+            ),
+          }),
+          timestamp_wps: calculateWps({
+            text: item.text,
+            endTimeInSec: timestampToSeconds(
+              item.segments[item.segments.length - 1].timestamp_end,
+            ),
+            startTimeInSec: timestampToSeconds(
+              item.segments[0].timestamp_start,
+            ),
+          }),
+          timestamp_end: item.segments[item.segments.length - 1].timestamp_end,
+
+          timestamp_start: item.segments[0].timestamp_start,
+
+          transcription_segment: item.transcription_segment,
+          segments: item.segments,
+        };
       });
 
-      const closeCaptions = transcription.map((item, index) => {
-        return item.segments.map((segment: any) => {
+      const closeCaptions = parsedTranscripts.map((item) => {
+        return item.segments.map((segment) => {
           return {
             ...segment,
-            transcription_segment: index,
+            transcription_segment: item.transcription_segment,
             proofread: segment.proofread ? segment.proofread : false,
           };
         });
       });
 
-      setTranscriptDetails(
-        parsedTranscription.flat(1).map((item, index) => {
-          return {
-            timestamp_text: item.text,
-            segment_idx: index,
-            timestamp_cpl: calculateCpl({ text: item.text }),
-            timestamp_cpm: calculateCpm({
-              text: item.text,
-              endTimeInSec: timestampToSeconds(
-                item.segments[item.segments.length - 1].timestamp_end,
-              ),
-              startTimeInSec: timestampToSeconds(
-                item.segments[0].timestamp_start,
-              ),
-            }),
-            timestamp_cps: calculateCps({
-              text: item.text,
-              endTimeInSec: timestampToSeconds(
-                item.segments[item.segments.length - 1].timestamp_end,
-              ),
-              startTimeInSec: timestampToSeconds(
-                item.segments[0].timestamp_start,
-              ),
-            }),
-            timestamp_wpm: calculateWpm({
-              text: item.text,
-              endTimeInSec: timestampToSeconds(
-                item.segments[item.segments.length - 1].timestamp_end,
-              ),
-              startTimeInSec: timestampToSeconds(
-                item.segments[0].timestamp_start,
-              ),
-            }),
-            timestamp_wps: calculateWps({
-              text: item.text,
-              endTimeInSec: timestampToSeconds(
-                item.segments[item.segments.length - 1].timestamp_end,
-              ),
-              startTimeInSec: timestampToSeconds(
-                item.segments[0].timestamp_start,
-              ),
-            }),
-            timestamp_end:
-              item.segments[item.segments.length - 1].timestamp_end,
+      const flatCloseCaption = closeCaptions.flat(1).map((item) => {
+        const timestamp: ITranscriptTimestamps = {
+          _id: item._id,
+          proofread: item.proofread,
+          segment_idx: item.segment_idx, // here segment_idx is not fix
+          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+          timestamp_cpm: calculateCpm({
+            text: item.timestamp_text,
+            endTimeInSec: timestampToSeconds(item.timestamp_end),
+            startTimeInSec: timestampToSeconds(item.timestamp_start),
+          }),
+          timestamp_wpm: calculateWpm({
+            text: item.timestamp_text,
+            endTimeInSec: timestampToSeconds(item.timestamp_end),
+            startTimeInSec: timestampToSeconds(item.timestamp_start),
+          }),
+          timestamp_cps: calculateCps({
+            text: item.timestamp_text,
+            endTimeInSec: timestampToSeconds(item.timestamp_end),
+            startTimeInSec: timestampToSeconds(item.timestamp_start),
+          }),
+          timestamp_wps: calculateWps({
+            text: item.timestamp_text,
+            endTimeInSec: timestampToSeconds(item.timestamp_end),
+            startTimeInSec: timestampToSeconds(item.timestamp_start),
+          }),
+          timestamp_end: item.timestamp_end,
+          timestamp_start: item.timestamp_start,
+          timestamp_text: item.timestamp_text,
+          transcription_segment: item.transcription_segment,
+          words: item.words,
+        };
 
-            timestamp_start: item.segments[0].timestamp_start,
+        return timestamp;
+      });
 
-            transcription_segment: item.transcription_segment,
-            segments: item.segments,
-          };
-        }),
-      );
+      // const parsedTranscription = transcription.map((item, index) => {
+      //   return parseInitialTranscript(item.segments, undefined, index);
+      // });
 
-      setCloseCaptionDetails(
-        closeCaptions.flat(1).map((item) => {
-          const timestamp: ITranscriptTimestamps = {
-            _id: item._id,
-            proofread: item.proofread,
-            segment_idx: item.segment_idx, // here segment_idx is not fix
-            timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-            timestamp_cpm: calculateCpm({
-              text: item.timestamp_text,
-              endTimeInSec: timestampToSeconds(item.timestamp_end),
-              startTimeInSec: timestampToSeconds(item.timestamp_start),
-            }),
-            timestamp_wpm: calculateWpm({
-              text: item.timestamp_text,
-              endTimeInSec: timestampToSeconds(item.timestamp_end),
-              startTimeInSec: timestampToSeconds(item.timestamp_start),
-            }),
-            timestamp_cps: calculateCps({
-              text: item.timestamp_text,
-              endTimeInSec: timestampToSeconds(item.timestamp_end),
-              startTimeInSec: timestampToSeconds(item.timestamp_start),
-            }),
-            timestamp_wps: calculateWps({
-              text: item.timestamp_text,
-              endTimeInSec: timestampToSeconds(item.timestamp_end),
-              startTimeInSec: timestampToSeconds(item.timestamp_start),
-            }),
-            timestamp_end: item.timestamp_end,
-            timestamp_start: item.timestamp_start,
-            timestamp_text: item.timestamp_text,
-            transcription_segment: item.transcription_segment,
-            words: item.words,
-          };
+      // console.log({ parsedTranscription, closeCaptions });
 
-          return timestamp;
-        }),
-      );
+      // const closeCaptions = transcription.map((item, index) => {
+      //   return item.segments.map((segment: any) => {
+      //     return {
+      //       ...segment,
+      //       transcription_segment: index,
+      //       proofread: segment.proofread ? segment.proofread : false,
+      //     };
+      //   });
+      // });
+
+      setTranscriptDetails(transcripts);
+
+      setCloseCaptionDetails(flatCloseCaption);
     }
   }, [transcription]);
 
