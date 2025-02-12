@@ -118,9 +118,9 @@ const useTranslate = () => {
     selectedPlatform: string = 'gpt',
   ) => {
     const payload = {
-      process_id: processId || videoDetails?._id,
+      process_id: processId || videoDetails?._id!,
       origin_translation_iso_code:
-        videoDetails?.transcript_detected_iso_code || 'en',
+        videoDetails?.transcript_detected_iso_code! || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: selectedPlatform || 'gpt',
       is_reprocess: isReprocessTranslatedData,
