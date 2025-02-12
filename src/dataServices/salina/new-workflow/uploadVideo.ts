@@ -35,6 +35,7 @@ type PushJobPayload = {
   process_id: string;
   url: string;
   file_id: string;
+  chat_room_id?: string;
 };
 
 type UploadVideoFilePayload = {

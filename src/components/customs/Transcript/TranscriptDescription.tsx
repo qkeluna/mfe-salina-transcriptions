@@ -1,31 +1,30 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
+import { toast } from '@/components/ui/use-toast';
+import newTokenService from '@/dataServices/auth/newToken';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { createXHRError } from '@/lib/lang/xhrErrors';
 import { cn } from '@/lib/utils';
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import Bugsnag from '@bugsnag/js';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { useTheme } from '@/components/ui/theme-provider';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useSearchParams } from 'react-router-dom';
-import { getVideoSummaryIDB } from '@/lib/helpers/localforagehelper';
 import { useMutation } from 'react-query';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { SALINA } from '@/shared/endpoints/endpoints';
-import { createXHRError } from '@/lib/lang/xhrErrors';
-import Bugsnag from '@bugsnag/js';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import newTokenService from '@/dataServices/auth/newToken';
-import VideoTagButton from './VideoTagButton';
+import { useSearchParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
+import VideoTagButton from './VideoTagButton';
 
 const TranscriptDescription = () => {
   const { createChatRoom } = bebotChatroomService();
@@ -238,12 +237,12 @@ const TranscriptDescription = () => {
         initialTranscript.length === 2 &&
         !videoDetails.description
       ) {
-        getVideoSummaryIDB(processIdFromParams).then((value) => {
-          if (!value || value === '') {
-            setIsFetchingSummary(true);
-            handleCreateChatroom(transcriptTexts);
-          }
-        });
+        setIsFetchingSummary(true);
+        handleCreateChatroom(transcriptTexts);
+        // getVideoSummaryIDB(processIdFromParams).then((value) => {
+        //   if (!value || value === '') {
+        //   }
+        // });
       }
     }
   }, [transcriptDetails]);

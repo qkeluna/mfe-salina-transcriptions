@@ -96,6 +96,7 @@ const VideoTranscription = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
+  const tmpFileId = searchParams.get('tmpFileId');
   const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
   const translationLanguage = searchParams.get('tl');
@@ -230,7 +231,7 @@ const VideoTranscription = () => {
   const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
-  const { getVideoLinks } = useUploadVideo();
+  const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
   const { data: audioVideoLinks, isLoading: isLoadingGetVideoApi } =
     getVideoLinks({
@@ -864,15 +865,44 @@ const VideoTranscription = () => {
 
   const { referenceClick } = useChatroomStore();
 
+  const pushToSieve = async ({
+    url,
+    tmpfileId,
+    processid,
+  }: {
+    url: string;
+    tmpfileId: string;
+    processid: string;
+  }) => {
+    await pushAudioToSieve({
+      process_id: processid,
+      url,
+      file_id: tmpfileId,
+    });
+
+    setSearchParams((prev) => {
+      prev.delete('tmpFileId');
+      return prev;
+    });
+  };
+
   useEffect(() => {
     if (id) {
       initialThumbnailLoad();
 
       if (websocketIsConnected) {
         socket.emit('join_room', id || processId || '');
+
+        if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
+          pushToSieve({
+            url: audioVideoLinks.data.presigned_urls.converted,
+            tmpfileId: tmpFileId,
+            processid: id,
+          });
+        }
       }
     }
-  }, [id, audioVideoLinks, websocketIsConnected]);
+  }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
 
   useEffect(() => {
     if (id) {
