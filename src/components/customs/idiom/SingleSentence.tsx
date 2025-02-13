@@ -147,7 +147,7 @@ const SingleSentence = (props: Props) => {
           ...idiom,
           ...idiomAdded[index],
         })),
-    [idioms, idiomAdded],
+    [idioms, idiomAdded, sentence],
   );
 
   const { translationTargetLanguage, hideTranslatedData, isWordCountMatch } =
@@ -609,7 +609,7 @@ const SingleSentence = (props: Props) => {
   };
 
   const idiomDetection = useMemo(() => {
-    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms)
+    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms) {
       return [
         [
           <p
@@ -626,6 +626,7 @@ const SingleSentence = (props: Props) => {
           </p>,
         ],
       ];
+    }
 
     // render idioms if there is idioms in response
     const parts = [];
@@ -654,7 +655,7 @@ const SingleSentence = (props: Props) => {
           (status === 'applied' && isTranslated) ||
           (reference == null && isTranslated)
         ) {
-          return [editInfo];
+          return [sentence];
         }
 
         const detectedFigureOfSpeech = isTranslated ? translated_fos : fos;
@@ -664,9 +665,9 @@ const SingleSentence = (props: Props) => {
 
         const paddingXandY = '1rem';
 
-        const idiomDetectedInSentence = editInfo.slice(startIndex, endIndex);
+        const idiomDetectedInSentence = sentence.slice(startIndex, endIndex);
 
-        const sentenceBeforeFos = editInfo.slice(lastIndex, startIndex);
+        const sentenceBeforeFos = sentence.slice(lastIndex, startIndex);
 
         parts.push(sentenceBeforeFos);
 
@@ -967,7 +968,7 @@ const SingleSentence = (props: Props) => {
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
                                 onClick={() =>
                                   handleUpdateSentence({
-                                    sentence: editInfo,
+                                    sentence,
                                     suggested_correction: suggested_correction!,
                                     translated_replace_phrase_end_index,
                                     translated_replace_phrase_start_index,
@@ -995,7 +996,7 @@ const SingleSentence = (props: Props) => {
       },
     );
 
-    parts.push(editInfo.slice(lastIndex));
+    parts.push(sentence.slice(lastIndex));
     return parts;
   }, [
     editInfo,
@@ -1024,7 +1025,11 @@ const SingleSentence = (props: Props) => {
       <span
         key={index}
         className="break-words text-[15px] text-text-paragraph min-w-0"
-        onBlur={handleSubmit}
+        onBlur={() => {
+          if (selectedMenu !== 'off') return;
+
+          handleSubmit();
+        }}
         onKeyDown={handleKeyEvent}
       >
         <RenderEditableSentence
@@ -1037,7 +1042,7 @@ const SingleSentence = (props: Props) => {
         />
       </span>
     ));
-  }, [isEditing, editInfo, isSubmiting, idiomDetection]);
+  }, [isEditing, editInfo, isSubmiting, idiomDetection, sentence]);
 
   const renderSingleSentence = () => {
     if (searchQuery) {
@@ -1058,6 +1063,10 @@ const SingleSentence = (props: Props) => {
 
     scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
   }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
+
+  // useEffect(() => {
+  //   setEditInfo(sentence);
+  // }, [sentence]);
 
   useEffect(() => {
     socket.on('Status', (data: string) => {

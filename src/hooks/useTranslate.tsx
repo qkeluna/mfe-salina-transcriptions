@@ -636,7 +636,6 @@ const useTranslate = () => {
     reprocess?: boolean;
   }) => {
     try {
-      setIsTranslatingTranscript(true);
       const response = await getUserTranslate({
         transcribe_id: processId!,
         // origin_translation_iso_code:
@@ -799,6 +798,7 @@ const useTranslate = () => {
           resetReactVirtualized();
         }
       } else {
+        setIsTranslatingTranscript(true);
         handleGetTranslationTranscript({
           language,
           setParsedCloseCaption,

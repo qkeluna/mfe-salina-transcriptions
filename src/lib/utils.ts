@@ -3,6 +3,7 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { addHours, format as fnsFormat, intervalToDuration } from 'date-fns';
 import { DateTime } from 'luxon';
+import { TRANSLATION_SERVICE } from './constants';
 
 const date = new Date();
 
@@ -116,3 +117,6 @@ export const getDateComparisonResult = (dateCreated: string) => {
 export const getFileExtension = (fileName: string): string => {
   return fileName.split('.').pop() || '';
 };
+
+export const getTranslationService = (isWordCountMatch: boolean): string =>
+  isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O;
