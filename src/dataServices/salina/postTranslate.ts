@@ -93,6 +93,7 @@ const userTranslateRequestService = () => {
   const getTranslationProgress = async (payload: {
     process_id: string;
     target_translation_iso_code: string;
+    used_model?: string;
   }) => {
     const response = await GET<GetTranslationProgressResponse>({
       url: SALINA.TRANSCRIBE.GET.TRANSLATION_PROGRESS,

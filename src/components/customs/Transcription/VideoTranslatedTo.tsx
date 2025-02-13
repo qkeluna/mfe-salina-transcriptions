@@ -22,7 +22,7 @@ import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -325,6 +325,7 @@ const VideoTranslatedTo = () => {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguage!,
+        used_model: getTranslationService(isWordCountMatch),
       });
 
       const progressPercent = response.data.progress_percent_whole;
