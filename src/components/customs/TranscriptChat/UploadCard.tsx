@@ -94,7 +94,9 @@ const UploadCard = ({
   const { singleFile, setCurrentFileId } = useFileStore();
   const [uploadedInfo, setUploadedInfo] = useState<ITranscribeSchema>();
   const { setOpenUploadVideoModal } = useMainStore(['setOpenUploadVideoModal']);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const socketConnectionRef = useRef<{ [fileId: string]: NodeJS.Timeout }>({});
 
   const {
     createProcessId,
@@ -112,6 +114,7 @@ const UploadCard = ({
   const { mutateAsync: getVideoLinksAsyncMutation } = getVideoLinksMutation();
 
   const isInChatRoom = searchParams.get('rid');
+  const source = searchParams.get('source');
 
   const [progressBar, setProgressBar] = useState({
     transcribeProgress: 0,
@@ -810,6 +813,13 @@ const UploadCard = ({
     }
   };
 
+  useEffect(() => {
+    if (searchParams.has('source')) {
+      searchParams.delete('source');
+      setSearchParams(searchParams);
+    }
+  }, [source]);
+
   // * call the necessary function based on their current status
   useEffect(() => {
     if (!loaded) return;
@@ -935,10 +945,58 @@ const UploadCard = ({
           }
         }
       });
+
+      // fallback to API if no response from websocket after 60 seconds
+      socketConnectionRef.current[fileId] = setTimeout(() => {
+        socket.off(`extraction_status_${fileId}`);
+
+        const pollInterval = setInterval(async () => {
+          try {
+            const response = await getFileProgressDao({ file_id: fileId });
+            const responseData = response.data;
+
+            setProgressBar((prev) => ({
+              ...prev,
+              transcriptProgress: responseData.progress,
+            }));
+            setDisplayCurrentStatus(responseData.status);
+
+            if (
+              responseData.progress === 100 &&
+              responseData.status === 'Done'
+            ) {
+              clearInterval(pollInterval);
+              setIsUploaded(true);
+              setCurrentStatus(undefined);
+
+              if (callBackFunc) {
+                callBackFunc({
+                  message: upload.title!,
+                  clearUpload: handleFilterUploads,
+                });
+              }
+            }
+          } catch (error) {
+            console.error(error);
+
+            clearInterval(pollInterval);
+          }
+        }, 3000);
+
+        socketConnectionRef.current[fileId] = pollInterval;
+      }, 60000);
     }
 
     return () => {
       socket.off(`extraction_status_${fileId}`);
+
+      // clear the timeout and interval
+      const timerId = socketConnectionRef.current[fileId];
+      if (timerId) {
+        clearTimeout(timerId);
+        clearInterval(timerId);
+        delete socketConnectionRef.current[fileId];
+      }
     };
   }, [fileId]);
 
