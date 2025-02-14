@@ -171,7 +171,6 @@ const TranscriptChat = () => {
   ]);
   const {
     fileList,
-    currentFileId,
     setFileList,
     setCurrentFileId,
     // multipleFileId,
@@ -202,13 +201,11 @@ const TranscriptChat = () => {
     isError,
     error: progressError,
   } = getFileProgress(
-    currentFileId?.length === 1 &&
-      chatRoomData?.data?.[0]?.files?.length &&
-      chatRoomData?.data?.[0]?.files?.length > 0
-      ? chatRoomData?.data?.[0]?.files
-          ?.filter((file) => file.file_type !== 'note')
-          ?.slice(-1)[0]?._id
-      : currentFileId,
+    chatRoomData?.data?.[0]?.files?.length &&
+      chatRoomData?.data?.[0]?.files?.length > 0 &&
+      chatRoomData?.data?.[0]?.files
+        ?.filter((file) => file.file_type !== 'note')
+        ?.slice(-1)[0]?._id,
     refetch,
   );
 
@@ -668,12 +665,19 @@ const TranscriptChat = () => {
       getChatHistoryData[0].files.length === 1
     ) {
       if (callShortSummarize) {
+        const fileID =
+          chatRoomData?.data?.[0]?.files?.length &&
+          chatRoomData?.data?.[0]?.files?.length > 0 &&
+          chatRoomData?.data?.[0]?.files
+            ?.filter((file) => file.file_type !== 'note')
+            ?.slice(-1)[0]?._id;
+
         setIsUploadingFile(false);
         setRefetch(false);
 
         handleQuery({
           platform: getChatHistoryData[0].platform,
-          file_id: currentFileId!,
+          file_id: fileID,
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage: generateImage as boolean,
           mode: 'short_summarize',
@@ -833,6 +837,7 @@ const TranscriptChat = () => {
     isError,
     progressError,
     getChatHistoryData,
+    chatRoomData,
   ]);
 
   useEffect(() => {
