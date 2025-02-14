@@ -76,6 +76,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
+import { useFileStore } from '@/zustand/stores/fileStore';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -227,7 +228,7 @@ const VideoTranscription = () => {
     'showTimeline',
   ]);
   const { user } = useAuthStore();
-
+  const { setCurrentFileId } = useFileStore();
   const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
@@ -551,6 +552,8 @@ const VideoTranscription = () => {
           prev.set('rid', response.data.chat_room_id);
           return prev;
         });
+
+        setCurrentFileId(response.data.file_id);
 
         if (id) {
           getVideoCover(videoLink).then((res: string) => {
