@@ -172,6 +172,7 @@ const TranscriptChat = () => {
   const {
     fileList,
     setFileList,
+    currentFileId,
     setCurrentFileId,
     // multipleFileId,
   } = useFileStore();
@@ -201,11 +202,13 @@ const TranscriptChat = () => {
     isError,
     error: progressError,
   } = getFileProgress(
-    chatRoomData?.data?.[0]?.files?.length &&
-      chatRoomData?.data?.[0]?.files?.length > 0 &&
-      chatRoomData?.data?.[0]?.files
-        ?.filter((file) => file.file_type !== 'note')
-        ?.slice(-1)[0]?._id,
+    currentFileId?.length === 1 &&
+      chatRoomData?.data?.[0]?.files?.length &&
+      chatRoomData?.data?.[0]?.files?.length > 0
+      ? chatRoomData?.data?.[0]?.files?.filter(
+          (file) => file.file_type !== 'note',
+        )?.[0]?._id
+      : currentFileId,
     refetch,
   );
 
@@ -665,19 +668,12 @@ const TranscriptChat = () => {
       getChatHistoryData[0].files.length === 1
     ) {
       if (callShortSummarize) {
-        const fileID =
-          chatRoomData?.data?.[0]?.files?.length &&
-          chatRoomData?.data?.[0]?.files?.length > 0 &&
-          chatRoomData?.data?.[0]?.files
-            ?.filter((file) => file.file_type !== 'note')
-            ?.slice(-1)[0]?._id;
-
         setIsUploadingFile(false);
         setRefetch(false);
 
         handleQuery({
           platform: getChatHistoryData[0].platform,
-          file_id: fileID,
+          file_id: currentFileId!,
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage: generateImage as boolean,
           mode: 'short_summarize',
@@ -730,7 +726,7 @@ const TranscriptChat = () => {
         setCurrentFileId(latestFile);
       }
     }
-  }, []);
+  }, [chatRoomData]);
 
   useEffect(() => {
     if (
@@ -871,7 +867,7 @@ const TranscriptChat = () => {
         selectedModel,
       );
     }
-  }, [getChatHistoryData, generateImage, useImageGenerator]);
+  }, [getChatHistoryData, generateImage, useImageGenerator, chatRoomData]);
 
   useEffect(() => {
     if (getChatHistoryData && getChatHistoryData.length > 0) {
