@@ -186,7 +186,20 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  const getUserTranslateParagraph = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    translated_by: string;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
   return {
+    getUserTranslateParagraph,
     getUserTranslateQuery,
     getUserTranslate,
     getOnDemandTranslate,

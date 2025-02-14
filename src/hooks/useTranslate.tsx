@@ -42,7 +42,7 @@ const useTranslate = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
 
-  const { getUserTranslate } = useTranslateQuery();
+  const { getUserTranslate, getUserTranslateParagraph } = useTranslateQuery();
 
   const processId = searchParams.get('processId');
 
@@ -636,16 +636,22 @@ const useTranslate = () => {
     reprocess?: boolean;
   }) => {
     try {
-      const response = await getUserTranslate({
-        transcribe_id: processId!,
-        // origin_translation_iso_code:
-        //   videoDetails?.transcript_detected_iso_code || 'en',
+      // const response = await getUserTranslate({
+      //   transcribe_id: processId!,
+      //   // origin_translation_iso_code:
+      //   //   videoDetails?.transcript_detected_iso_code || 'en',
+      //   target_translation_iso_code: language.value,
+      //   translated_by: 'gpt',
+      //   model_used: isWordCountMatchPayload
+      //     ? TRANSLATION_SERVICE.O1MINI
+      //     : TRANSLATION_SERVICE.GPT4O,
+      //   length: 30,
+      // });
+
+      const response = await getUserTranslateParagraph({
+        process_id: processId!,
         target_translation_iso_code: language.value,
         translated_by: 'gpt',
-        model_used: isWordCountMatchPayload
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
-        length: 30,
       });
 
       const progress = response.data[0]?.progress_bar;
@@ -699,7 +705,7 @@ const useTranslate = () => {
 
       if (
         // detail === 'Not Found'.toLocaleLowerCase() ||
-        serverResponse === 'Not Found'.toLocaleLowerCase()
+        serverResponse === 'Not Found'.trim().toLocaleLowerCase()
       ) {
         if (reprocess) {
           createTranslateForWordMatchCount({

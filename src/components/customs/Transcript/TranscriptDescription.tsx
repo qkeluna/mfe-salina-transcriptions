@@ -242,7 +242,7 @@ const TranscriptDescription = () => {
         // });
       }
     }
-  }, [transcriptDetails, videoDetails]);
+  }, [transcriptDetails, videoDetails, isFetchingSummary]);
 
   useEffect(() => {
     const observeDivHeight = () => {

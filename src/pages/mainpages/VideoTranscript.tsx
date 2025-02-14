@@ -38,15 +38,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useInView } from 'react-intersection-observer';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
-import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 
@@ -312,38 +310,23 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
-  const [searchParams] = useSearchParams();
-  const id = searchParams.get('processId');
+  // const [searchParams] = useSearchParams();
+  // const id = searchParams.get('processId');
 
   const { processStatus } = transcribeStore([
     'transcriptDetails',
     'processStatus',
   ]);
 
-  const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
-    useState<boolean>(false);
+  // const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
+  //   useState<boolean>(false);
 
-  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-    id,
-    setisTranscriptPaginationCalled,
-  });
+  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+  //   id,
+  //   setisTranscriptPaginationCalled,
+  // });
 
-  const {
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-    transcription,
-  } = useVideoStore([
-    'setStatus',
-    'currentTranscriptPage',
-    'totalTranscriptPages',
-    'cachedTranscriptions',
-    'setcachedTranscriptions',
-    'setcurrentTranscriptPage',
-    'settotalTranscriptPages',
-    'setTranscription',
-    'transcription',
-  ]);
+  const { transcription } = useVideoStore(['transcription']);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -453,66 +436,67 @@ const VideoTranscript = ({ className = '' }: Props) => {
     );
   }
 
-  const { ref: __, inView: bottomInview } = useInView({
-    // bottomRef
-    threshold: 0,
-  });
-  const { inView: topInview } = useInView({
-    threshold: 0,
-  });
+  // const { ref: __, inView: bottomInview } = useInView({
+  //   // bottomRef
+  //   threshold: 0,
+  // });
+  // const { inView: topInview } = useInView({
+  //   threshold: 0,
+  // });
 
-  useEffect(() => {
-    getInitialTranscriptProcess(1);
-  }, []);
+  // useEffect(() => {
+  //   getInitialTranscriptProcess(1);
+  // }, []);
 
-  useEffect(() => {
-    let timeout: any;
-    if (bottomInview) {
-      if (!isTranscriptPaginationCalled) {
-        if (
-          currentTranscriptPage !== totalTranscriptPages &&
-          currentTranscriptPage >= 1 &&
-          totalTranscriptPages !== 1
-        ) {
-          // timeout = setTimeout(() => {
-          //   getInitialTranscriptProcess(currentTranscriptPage + 1);
-          // }, 1500);
-        }
-      } else {
-        if (isTranscriptPaginationCalled) {
-          setisTranscriptPaginationCalled(false);
-        }
-      }
-    } else {
-      if (isTranscriptPaginationCalled) {
-        setisTranscriptPaginationCalled(false);
-      }
-    }
+  // useEffect(() => {
+  //   let timeout: any;
+  //   if (bottomInview) {
+  //     if (!isTranscriptPaginationCalled) {
+  //       if (
+  //         currentTranscriptPage !== totalTranscriptPages &&
+  //         currentTranscriptPage >= 1 &&
+  //         totalTranscriptPages !== 1
+  //       ) {
+  //         // timeout = setTimeout(() => {
+  //         //   getInitialTranscriptProcess(currentTranscriptPage + 1);
+  //         // }, 1500);
+  //       }
+  //     } else {
+  //       if (isTranscriptPaginationCalled) {
+  //         setisTranscriptPaginationCalled(false);
+  //       }
+  //     }
+  //   } else {
+  //     if (isTranscriptPaginationCalled) {
+  //       setisTranscriptPaginationCalled(false);
+  //     }
+  //   }
 
-    return () => {
-      if (timeout) {
-        clearTimeout(timeout);
-      }
-    };
-  }, [
-    bottomInview,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-    isTranscriptPaginationCalled,
-  ]);
-  useEffect(() => {
-    if (topInview) {
-      if (currentTranscriptPage > 1) {
-        getInitialTranscriptProcess(currentTranscriptPage - 1);
-      }
-    }
-  }, [
-    topInview,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-  ]);
+  //   return () => {
+  //     if (timeout) {
+  //       clearTimeout(timeout);
+  //     }
+  //   };
+  // }, [
+  //   bottomInview,
+  //   currentTranscriptPage,
+  //   totalTranscriptPages,
+  //   cachedTranscriptions,
+  //   isTranscriptPaginationCalled,
+  // ]);
+
+  // useEffect(() => {
+  //   if (topInview) {
+  //     if (currentTranscriptPage > 1) {
+  //       getInitialTranscriptProcess(currentTranscriptPage - 1);
+  //     }
+  //   }
+  // }, [
+  //   topInview,
+  //   currentTranscriptPage,
+  //   totalTranscriptPages,
+  //   cachedTranscriptions,
+  // ]);
 
   return (
     <div
