@@ -266,12 +266,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
         );
 
         return {
-          words: wordSegments,
+          _id: filterEmptySegment[index]._id,
           timestamp_text: item,
           segment_idx: filterEmptySegment[index].segment_idx,
           timestamp_end: filterEmptySegment[index].timestamp_end,
           timestamp_start: filterEmptySegment[index].timestamp_start,
-          _id: filterEmptySegment[index]._id,
+          words: wordSegments,
         };
       })
       .filter((i: any) => i.timestamp_text !== '');
@@ -279,7 +279,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     const updatedSegment = {
       ...data,
       segments: chunkEditText,
-      text: editInfo,
+      // text: editInfo,
       timestamp_text: editInfo,
     };
 

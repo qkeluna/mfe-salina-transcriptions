@@ -1117,12 +1117,7 @@ const VideoTranscription = () => {
       const transcriptParagraphsData = transcriptParagraphs.data.map((item) => {
         return {
           language_code: '',
-          segments: item.segments.map((segment: any) => {
-            return {
-              ...segment,
-              _id: segment.id,
-            };
-          }),
+          segments: item.segments,
           text: item.text,
         };
       });

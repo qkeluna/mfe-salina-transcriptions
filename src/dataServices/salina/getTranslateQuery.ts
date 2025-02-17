@@ -41,6 +41,15 @@ type TranslateQueryPayload = {
   segment_idx?: number;
 };
 
+type TranslateParagrapResponse = {
+  success: boolean;
+  message: string;
+  server_response: string;
+  data: {
+    translated_timestamps: any[];
+  };
+};
+
 /**
  * Provides translation-related queries and functions.
  */
@@ -190,8 +199,9 @@ export const useTranslateQuery = () => {
     process_id: string;
     target_translation_iso_code: string;
     translated_by: string;
+    // model_used: string;
   }) => {
-    const response = await GET<any>({
+    const response = await GET<TranslateParagrapResponse>({
       url: SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
       params: payload,
     });

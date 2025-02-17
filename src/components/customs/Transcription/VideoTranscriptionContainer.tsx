@@ -69,11 +69,18 @@ const VideoTranscriptionContainer = ({
     if (transcription) {
       // const getAllSegments = transcription.map((item) => item.segments);
 
+      const renamedText = transcription.map((item: any) => {
+        return {
+          ...item,
+          text: item.text || item.timestamp_text,
+        };
+      });
+
       // const parsedTranscripts = parseInitialTranscript(getAllSegments.flat(1));
 
       // console.log({ parsedTranscripts });
 
-      const transcripts = transcription.map((item, index) => {
+      const transcripts = renamedText.map((item, index) => {
         return {
           timestamp_text: item.text,
           segment_idx: index,
@@ -124,7 +131,7 @@ const VideoTranscriptionContainer = ({
       });
 
       const closeCaptions = transcripts.map((item) => {
-        return item.segments.map((segment) => {
+        return item.segments.map((segment: ISegments) => {
           return {
             ...segment,
             transcription_segment: item.transcription_segment,

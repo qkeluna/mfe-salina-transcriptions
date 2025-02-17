@@ -50,10 +50,9 @@ const TranscriptDescription = () => {
   const descriptionRef = useRef<HTMLDivElement | null>(null);
 
   const [botResponse, setBotResponse] = useState('');
-  const [isFetchingSummary, setIsFetchingSummary] = useState(false);
+  const isFetchingSummary = useRef<boolean>(false);
 
   const now = new Date();
-
   const year1 = now.getFullYear();
   const month1 = String(now.getMonth() + 1).padStart(2, '0');
   const day1 = String(now.getDate()).padStart(2, '0');
@@ -85,7 +84,7 @@ const TranscriptDescription = () => {
     const { salinaToken } = useAuthStore.getState();
     const xhr = new XMLHttpRequest();
 
-    setIsFetchingSummary(true);
+    isFetchingSummary.current = true;
 
     // setRefetch(false);
 
@@ -163,9 +162,13 @@ const TranscriptDescription = () => {
       );
       const joinText = cleanText.join('').replace(/"$/, '');
 
-      setBotResponse(joinText.replace(endingResponseRegex, ''));
+      const removeEndingText = joinText.replace(endingResponseRegex, '');
 
-      setIsFetchingSummary(false);
+      if (cleanText) {
+        // setIsFetchingSummary(false);
+        isFetchingSummary.current = false;
+        setBotResponse(removeEndingText);
+      }
 
       // const found = endingResponseRegex.test(joinText);
 
@@ -221,20 +224,16 @@ const TranscriptDescription = () => {
   };
 
   useEffect(() => {
-    if (transcriptDetails && processIdFromParams && !isFetchingSummary) {
+    if (transcriptDetails.length > 0 && !isFetchingSummary.current) {
       const initialTranscript = transcriptDetails.slice(0, 2);
 
       const transcriptTexts = initialTranscript
         .map((item) => item.timestamp_text)
         .join(' ');
 
-      if (
-        botResponse === '' &&
-        initialTranscript.length === 2 &&
-        videoDetails &&
-        !videoDetails.description
-      ) {
-        setIsFetchingSummary(true);
+      if (botResponse === '' && videoDetails && !videoDetails.description) {
+        isFetchingSummary.current = true;
+        setBotResponse('123');
         handleCreateChatroom(transcriptTexts);
         // getVideoSummaryIDB(processIdFromParams).then((value) => {
         //   if (!value || value === '') {
@@ -242,7 +241,7 @@ const TranscriptDescription = () => {
         // });
       }
     }
-  }, [transcriptDetails, videoDetails, isFetchingSummary]);
+  }, [transcriptDetails, videoDetails]);
 
   useEffect(() => {
     const observeDivHeight = () => {
@@ -301,7 +300,7 @@ const TranscriptDescription = () => {
           </div>
         </div>
 
-        {isFetchingSummary ? (
+        {isFetchingSummary.current ? (
           <LazyLoader parentClassName="h-min bg-transparent " />
         ) : (
           <div className="h-min bg-transparent">
