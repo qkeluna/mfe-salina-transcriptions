@@ -16,6 +16,7 @@ const URL_WITHOUT_TOAST = [
   SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
   SALINA.TRANSCRIBE.UPLOAD_LINK,
   SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
+  SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
   BEBOT.CHATROOM.ROOMS,
   BEBOT.CHAT.HISTORY,
   BEBOT.CHATROOM.CREATE,
@@ -159,8 +160,6 @@ Try:
 
         const { status } = error.response;
         const { url } = error.response.config;
-
-        console.log({ error });
 
         if (
           errorRoutesWithoutToast({

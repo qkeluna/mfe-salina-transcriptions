@@ -8,7 +8,8 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { IWordSegments } from '@/zustand/stores/videoStore';
+import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
+import { useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
 
@@ -19,7 +20,6 @@ export interface IUpdateTimestampPayload {
   timestamp_start: string;
   timestamp_end: string;
   proofread?: boolean;
-
   words?: IWordSegments[];
 }
 
@@ -45,6 +45,16 @@ interface IUpdateSentenceTranslationPayload {
   language: string;
   reference: number;
 }
+
+interface ITranscriptParagraphsResponse {
+  segments: ISegments[];
+  text: string;
+  transcription_segment: number;
+}
+
+type TranscriptParagraphsResponseType = {
+  data: ITranscriptParagraphsResponse[];
+};
 
 /**
  * Synchronizes transcript operations including fetching and updating transcripts and translations.
@@ -160,7 +170,35 @@ const syncTranscript = () => {
     return response.data;
   };
 
+  const getTranscriptParagraphs = async (payload: { processId: string }) => {
+    const response = await GET<TranscriptParagraphsResponseType>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_PARAGRAPH,
+      params: { _id: payload.processId },
+    });
+
+    return response.data;
+  };
+
+  const useTranscriptParagraphsQuery = ({
+    payload,
+    enable,
+  }: {
+    payload: { processId: string };
+    enable: boolean;
+  }) => {
+    const responseQuery = useQuery<TranscriptParagraphsResponseType, Error>({
+      queryKey: ['transcript-paragraphs'],
+      queryFn: () => getTranscriptParagraphs(payload),
+      enabled: enable,
+      // staleTime: Infinity,
+    });
+
+    return responseQuery;
+  };
+
   return {
+    useTranscriptParagraphsQuery,
+    getTranscriptParagraphs,
     updateTranscript,
     updateTranslation,
     getTranscript,

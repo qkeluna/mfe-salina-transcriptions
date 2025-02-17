@@ -58,10 +58,12 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
     showTranslatedCloseCaption,
     setShowTranslatedCloseCaption,
     isTranslatingTranscript,
+    isWordCountMatch,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'isTranslatingTranscript',
     'setShowTranslatedCloseCaption',
+    'isWordCountMatch',
   ]);
   const { showTranslatedTranscript, showTranslatedSentences } = useTranslate();
 
@@ -144,11 +146,13 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
         showTranslatedTranscript({
           target_translation_iso_code: translationLanguageFromParams!,
           callCC: false,
+          isWordCountMatchPayload: isWordCountMatch,
         });
 
         showTranslatedSentences({
           target_translation_iso_code: translationLanguageFromParams!,
           current_timestamp: currentTimestamp!,
+          isWordCountMatchPayload: isWordCountMatch,
         });
       }
     }

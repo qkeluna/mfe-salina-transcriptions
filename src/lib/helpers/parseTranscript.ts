@@ -320,8 +320,14 @@ export const parseTranslation = (
   //   .map((item) => item.segments)
   //   .flat(1);
 
+  const sortedData = translatedSegments.sort((a, b) => {
+    if (a.segment_idx === null) return 1; // Move `null` to the end
+    if (b.segment_idx === null) return -1;
+    return a.segment_idx - b.segment_idx;
+  });
+
   // Remove duplicates
-  const uniqueSegments = removeDuplicates(translatedSegments);
+  const uniqueSegments = removeDuplicates(sortedData);
 
   // Combine segments into 30-second intervals
   const combinedData = combineSegments(uniqueSegments);

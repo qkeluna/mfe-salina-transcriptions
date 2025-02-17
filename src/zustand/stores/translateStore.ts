@@ -151,10 +151,26 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   setParsedCloseCaption: (value: ISegments[]) =>
     set({ parsedCloseCaption: value }),
 
+  // addParsedCloseCaption: (value: ISegments) =>
+  //   set((state) => ({
+  //     parsedCloseCaption: [...state.parsedCloseCaption, value],
+  //   })),
+
   addParsedCloseCaption: (value: ISegments) =>
-    set((state) => ({
-      parsedCloseCaption: [...state.parsedCloseCaption, value],
-    })),
+    set((state) => {
+      const existingIndex = state.parsedCloseCaption.findIndex(
+        (seg) => seg.segment_idx === value.segment_idx,
+      );
+
+      if (existingIndex !== -1) {
+        // Update existing segment
+        const updatedCaptions = [...state.parsedCloseCaption];
+        updatedCaptions[existingIndex] = value;
+        return { parsedCloseCaption: updatedCaptions };
+      }
+      // Add new segment
+      return { parsedCloseCaption: [...state.parsedCloseCaption, value] };
+    }),
 
   translationTargetLanguage: LanguageInitialValue,
   setTranslationTargetLanguage: (language: SelectedLanguage) =>

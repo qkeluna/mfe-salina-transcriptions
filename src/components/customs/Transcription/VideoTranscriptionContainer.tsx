@@ -1,10 +1,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import {
-  parseInitialTranscript,
-  parseTranslation,
-} from '@/lib/helpers/parseTranscript';
+import { parseTranslation } from '@/lib/helpers/parseTranscript';
 import {
   calculateCpl,
   calculateCpm,
@@ -13,10 +10,7 @@ import {
   calculateWps,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import {
-  ITranscriptTimestamps,
-  ITranslatedCloseCaption,
-} from '@/lib/typings/ISalina';
+import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
@@ -31,6 +25,14 @@ interface Props {
   parsedCloseCaption?: ISegments[];
   // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
+
+// type SegmentTypeFromWeb = {
+//   timestamp_start: string;
+//   timestamp_end: string;
+//   text: string;
+//   words: string[];
+//   proofread: boolean;
+// };
 
 /**
  * Handles the display and management of video transcriptions.
@@ -65,13 +67,20 @@ const VideoTranscriptionContainer = ({
     resetReactVirtualized();
 
     if (transcription) {
-      const getAllSegments = transcription.map((item) => item.segments);
+      // const getAllSegments = transcription.map((item) => item.segments);
 
-      const parsedTranscripts = parseInitialTranscript(getAllSegments.flat(1));
+      const renamedText = transcription.map((item: any) => {
+        return {
+          ...item,
+          text: item.text || item.timestamp_text,
+        };
+      });
+
+      // const parsedTranscripts = parseInitialTranscript(getAllSegments.flat(1));
 
       // console.log({ parsedTranscripts });
 
-      const transcripts = parsedTranscripts.flat(1).map((item, index) => {
+      const transcripts = renamedText.map((item, index) => {
         return {
           timestamp_text: item.text,
           segment_idx: index,
@@ -116,13 +125,13 @@ const VideoTranscriptionContainer = ({
 
           timestamp_start: item.segments[0].timestamp_start,
 
-          transcription_segment: item.transcription_segment,
+          transcription_segment: index,
           segments: item.segments,
         };
       });
 
-      const closeCaptions = parsedTranscripts.map((item) => {
-        return item.segments.map((segment) => {
+      const closeCaptions = transcripts.map((item) => {
+        return item.segments.map((segment: ISegments) => {
           return {
             ...segment,
             transcription_segment: item.transcription_segment,
@@ -131,8 +140,12 @@ const VideoTranscriptionContainer = ({
         });
       });
 
+      // const flatCloseCaption = closeCaptions.flat(1);
+
+      // console.log({ flatCloseCaption });
+
       const flatCloseCaption = closeCaptions.flat(1).map((item) => {
-        const timestamp: ITranscriptTimestamps = {
+        const timestamp = {
           _id: item._id,
           proofread: item.proofread,
           segment_idx: item.segment_idx, // here segment_idx is not fix
@@ -166,6 +179,8 @@ const VideoTranscriptionContainer = ({
 
         return timestamp;
       });
+
+      // console.log({ flatCloseCaption });
 
       // const parsedTranscription = transcription.map((item, index) => {
       //   return parseInitialTranscript(item.segments, undefined, index);
