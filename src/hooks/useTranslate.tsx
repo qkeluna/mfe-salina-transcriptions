@@ -259,7 +259,7 @@ const useTranslate = () => {
     target_translation_iso_code,
     isWordCountMatchPayload,
   }: TranslatePayloadType) => {
-    const modelUsedPayload = isWordCountMatchPayload ? 'o1-mini' : 'gpt';
+    const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
 
     try {
       const response = await getTranslatedSentence({
@@ -267,8 +267,8 @@ const useTranslate = () => {
         // timestamp_min_range: 60,
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
-        translated_by: translatePayload.translated_by,
-        model_used: modelUsedPayload,
+        translated_by: modelUsedPayload,
+        // model_used: modelUsedPayload,
       });
 
       if (response.data.transcribe_timestamps.length === 0) {
@@ -656,7 +656,7 @@ const useTranslate = () => {
       const response = await getUserTranslateParagraph({
         process_id: processId!,
         target_translation_iso_code: language.value,
-        translated_by: isWordCountMatchPayload ? 'o1-mini' : 'gpt',
+        translated_by: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt',
         // model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt',
       });
 
@@ -720,7 +720,7 @@ const useTranslate = () => {
 
       console.log({ serverResponse, detail });
 
-      if (serverResponse === undefined || detail === undefined) {
+      if (serverResponse === undefined) {
         setIsTranslatingTranscript(false);
       }
 
