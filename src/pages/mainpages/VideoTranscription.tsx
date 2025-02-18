@@ -83,6 +83,7 @@ export type QueryPayloadType = {
 
 type TranscriptionTranscriptResponseType = {
   segment: {
+    _id: string;
     segment_idx: number;
     timestamp_end: string;
     timestamp_start: string;
@@ -1063,6 +1064,7 @@ const VideoTranscription = () => {
           language_code: '',
           segments: item.segment.map((segment) => {
             return {
+              _id: segment._id,
               segment_idx: segment.segment_idx,
               timestamp_end: segment.timestamp_end,
               timestamp_start: segment.timestamp_start,
@@ -1121,6 +1123,8 @@ const VideoTranscription = () => {
           text: item.text,
         };
       });
+
+      setStatus('complete');
 
       persistVideoTranscriptIDB(id!, true, 0, transcriptParagraphsData);
       setCallParagraph(false);
