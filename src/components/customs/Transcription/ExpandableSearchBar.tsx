@@ -28,11 +28,13 @@ const ExpandableSearchBar = ({
     },
     setSearchQuery,
     setCurrentHighlightIndex,
+    setHideFOSHeader,
   } = useHighlightSearchStore([
     'original',
     'translated',
     'setSearchQuery',
     'setCurrentHighlightIndex',
+    'setHideFOSHeader',
   ]);
 
   const { scanTextForHighlights, scrollToHighlight, resetHighlight } =
@@ -76,6 +78,7 @@ const ExpandableSearchBar = ({
   const handleBlur = () => {
     if (!searchQuery?.trim()) {
       setIsExpanded(false);
+      setHideFOSHeader(false);
     }
   };
 
@@ -90,6 +93,7 @@ const ExpandableSearchBar = ({
             onClick={() => {
               setSearchQuery(type, '');
               setIsExpanded(!isExpanded);
+              setHideFOSHeader(!isExpanded);
             }}
           />
         }

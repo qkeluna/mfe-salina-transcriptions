@@ -37,6 +37,7 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import WordMatchButton from '../Translate/WordMatchButton';
@@ -143,6 +144,7 @@ const VideoTranslatedTo = () => {
   const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
+  const { hideFOSHeader } = useHighlightSearchStore(['hideFOSHeader']);
 
   const { getTranslationProgress } = userTranslateRequestService();
 
@@ -586,24 +588,48 @@ const VideoTranslatedTo = () => {
               supportedLanguages.yandex.length === 0
             }
             className={cn(
-              'flex items-center gap-2 focus-visible:outline-none ml-auto',
+              'flex items-center gap-2 focus-visible:outline-none ', // ml-auto
               !isInSentenceRoute && 'hidden',
             )}
           >
-            <Button
-              id="selected-menu-button-videotranslated"
-              className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
-              variant="outline"
-              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
-              childClass="flex-row-reverse"
-              disabled={
-                isTranslatingTranscript ||
-                processStatus?.statusInPercentage !== '' ||
-                !hasDataSentence
-              }
-            >
-              {selectedMenu}
-            </Button>
+            {hideFOSHeader &&
+            !hideTranslatedData &&
+            translationTargetLanguage.label ? (
+              <Button
+                id="selected-menu-button-videotranslated"
+                className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+                variant="outline"
+                icon={<Icon.ThreeVerticalDots className="w-4" />}
+                childClass="flex-row-reverse"
+                disabled={
+                  isTranslatingTranscript ||
+                  processStatus?.statusInPercentage !== '' ||
+                  !hasDataSentence
+                }
+              />
+            ) : (
+              <Button
+                id="selected-menu-button-videotranslated"
+                className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+                variant="outline"
+                icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
+                childClass="flex-row-reverse"
+                disabled={
+                  isTranslatingTranscript ||
+                  processStatus?.statusInPercentage !== '' ||
+                  !hasDataSentence
+                }
+              >
+                <p
+                  className={cn(
+                    '',
+                    selectedMenu === 'figurative language' && 'truncate w-24',
+                  )}
+                >
+                  {selectedMenu}
+                </p>
+              </Button>
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             {idiomsLang.menu.map((itemMenu) => {
@@ -614,6 +640,9 @@ const VideoTranslatedTo = () => {
                   className={cn(
                     'capitalize cursor-pointer',
                     itemMenu.disable && 'pointer-events-none opacity-50',
+                    hideFOSHeader &&
+                      itemMenu.label === selectedMenu &&
+                      'bg-hover-dropdown',
                   )}
                   onClick={() => {
                     setSelectedMenu(itemMenu.label as MenuType);
@@ -679,32 +708,36 @@ const VideoTranslatedTo = () => {
         {!hideTranslatedData &&
           // showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
-            <div className="ml-auto flex items-center gap-2 w-fit">
-              <WordMatchButton />
-              <Button
-                className={cn(
-                  'hover:bg-hover-main',
-                  !isInSentenceRoute && 'ml-auto',
-                  // isInChapterRoute && 'hidden',
-                )}
-                id="close-menu-button-videotranslated"
-                icon={
-                  <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
-                }
-                size="icon"
-                variant="ghost"
-                onClick={() => {
-                  resetReactVirtualized();
-                  handleRemoveTranslationUI();
-                  setIsTranslatingTranscript(false);
-                  setIsReprocessingChunk(false);
-                  if (selectedCCToShow === 'translated') {
-                    setSelectedCCToShow('transcript');
-                  }
-                }}
-              />
+            // <div className="ml-auto flex items-center gap-2 w-fit">
+            <div className="flex items-center gap-2 w-fit">
+              <WordMatchButton isInSentenceTranslated={isInSentenceRoute} />
             </div>
           )}
+
+        {!hideTranslatedData && translationTargetLanguage.label && (
+          <Button
+            className={cn(
+              'hover:bg-hover-main ml-auto',
+              // !isInSentenceRoute && 'ml-auto',
+              // isInChapterRoute && 'hidden',
+            )}
+            id="close-menu-button-videotranslated"
+            icon={
+              <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
+            }
+            size="icon"
+            variant="ghost"
+            onClick={() => {
+              resetReactVirtualized();
+              handleRemoveTranslationUI();
+              setIsTranslatingTranscript(false);
+              setIsReprocessingChunk(false);
+              if (selectedCCToShow === 'translated') {
+                setSelectedCCToShow('transcript');
+              }
+            }}
+          />
+        )}
       </div>
 
       {status !== 'complete' && !translationTargetLanguage.label && (

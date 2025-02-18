@@ -2,10 +2,15 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Switch } from '@/components/ui/switch';
 import useTranslate from '@/hooks/useTranslate';
+import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 
-const WordMatchButton = () => {
+interface Props {
+  isInSentenceTranslated?: boolean;
+}
+
+const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
   const { handleLanguageSelect, createTranslateForWordMatchCount } =
     useTranslate();
 
@@ -26,6 +31,13 @@ const WordMatchButton = () => {
   ]);
 
   const [isLoading, setIsLoading] = useState(false);
+
+  const renderText = () => {
+    if (isInSentenceTranslated && isWordCountMatch) {
+      return 'Matched';
+    }
+    return 'Match Word Count';
+  };
 
   return (
     <div className="flex items-center gap-2">
@@ -70,7 +82,14 @@ const WordMatchButton = () => {
           // });
         }}
       />
-      <p className="text-[.85rem] whitespace-nowrap">Match Word Count</p>
+      <p
+        className={cn(
+          'text-[.85rem] whitespace-nowrap',
+          isInSentenceTranslated && !isWordCountMatch && 'hidden',
+        )}
+      >
+        {renderText()}
+      </p>
     </div>
   );
 };
