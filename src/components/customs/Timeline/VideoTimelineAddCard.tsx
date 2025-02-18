@@ -9,7 +9,6 @@ import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -64,19 +63,12 @@ export const VideoTimelineAddCard = ({
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-    setTranscription,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
-    'isTranscriptionComplete',
-    'currentTranscriptPage',
-    'setTranscription',
-  ]);
+  const { isTranscriptionComplete, currentTranscriptPage, setTranscription } =
+    useVideoStore([
+      'isTranscriptionComplete',
+      'currentTranscriptPage',
+      'setTranscription',
+    ]);
 
   const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
     'parsedCloseCaption',
