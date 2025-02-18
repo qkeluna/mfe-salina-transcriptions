@@ -63,6 +63,7 @@ const VideoAction = ({
     'closeCaptionDetails',
     'setCloseCaptionDetails',
   ]);
+
   const {
     transcodedData,
     setTranscodedData,
@@ -84,10 +85,34 @@ const VideoAction = ({
   const { theme } = useTheme();
 
   const { deleteSegmentMutation } = updateSegmentServices();
-  const { mutate: deleteSegment } = deleteSegmentMutation();
+  const { mutate: deleteSegment, isLoading: isDeletingSegment } =
+    deleteSegmentMutation();
 
-  const { getTranscript, updateTranscript: updateTranscriptSync } =
-    syncTranscript();
+  const { updateTranscript: updateTranscriptSync } = syncTranscript();
+
+  function mergeSegments(segments: ISegments[]) {
+    return Object.values(
+      segments.reduce<
+        Record<
+          number,
+          { text: string; segments: ISegments[]; language_code: string }
+        >
+      >((acc, segment) => {
+        const key = segment.transcription_segment;
+        if (!acc[key!]) {
+          acc[key!] = {
+            text: segment.timestamp_text,
+            segments: [segment],
+            language_code: segment.language_code || '',
+          };
+        } else {
+          acc[key!].text += ` ${segment.timestamp_text}`;
+          acc[key!].segments.push(segment);
+        }
+        return acc;
+      }, {}),
+    );
+  }
 
   const deleteItem = async () => {
     if (processId == null || _id == null) return;
@@ -104,13 +129,6 @@ const VideoAction = ({
           if (parsedCloseCaption.length !== 0) {
             const currentTranslatedCloseCaption = parsedCloseCaption;
 
-            // const targetIndex = currentTranslatedCloseCaption.findIndex(
-            //   (item) => item.segment_idx === segment_idx,
-            // );
-
-            // const updatedCloseCaptionTranslate =
-            //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
-
             const updatedCloseCaptionTranslate =
               currentTranslatedCloseCaption.filter(
                 (item) => item.segment_idx !== segment_idx,
@@ -124,23 +142,22 @@ const VideoAction = ({
             );
 
             updatedParsedCloseCaption = updateIndex;
-
-            // updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-            //   ...item,
-            //   segments: updateIndex,
-            // }));
           }
 
-          const transcript = await getTranscript({
-            process_id: processId || '',
-            fields: ['description', 'process_status'],
-          });
+          const clonedArray = closeCaptionDetails;
 
-          const updatedTranscript = parseInitialTranscript(
-            transcript.transcribe_timestamps as ISegments[],
+          const filteredArray = clonedArray
+            ?.filter((item) => item._id !== _id)
+            .map((item, idx) => {
+              return {
+                ...item,
+                segment_idx: idx,
+              };
+            });
+
+          const updatedTranscription = mergeSegments(
+            filteredArray as ISegments[],
           );
-
-          setTranscription(updatedTranscript);
 
           if (updatedParsedCloseCaption.length !== 0) {
             setParsedCloseCaption(updatedParsedCloseCaption);
@@ -150,14 +167,10 @@ const VideoAction = ({
             processId || '',
             isTranscriptionComplete,
             currentTranscriptPage,
-            updatedTranscript,
+            updatedTranscription,
           );
 
-          setTranscodedData({
-            ...transcodedData,
-
-            transcript: updatedTranscript,
-          });
+          setTranscription(updatedTranscription);
 
           resetReactVirtualized();
         },
@@ -411,6 +424,8 @@ const VideoAction = ({
           />
         }
         variant="ghost"
+        // loading={isDeletingSegment}
+        disabled={isDeletingSegment}
         onClick={deleteItem}
       />
 

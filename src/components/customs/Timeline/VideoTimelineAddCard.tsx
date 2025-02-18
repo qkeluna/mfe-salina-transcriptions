@@ -60,7 +60,7 @@ export const VideoTimelineAddCard = ({
   const { mutate: addSegment, isLoading: isAddingSegment } =
     addSegmentMutation();
 
-  const { getTranscript } = syncTranscript();
+  const { getTranscriptParagraphs } = syncTranscript();
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
@@ -210,21 +210,29 @@ export const VideoTimelineAddCard = ({
         },
         {
           onSuccess: async () => {
-            const response = await getTranscript({
-              process_id: processId || '',
-              fields: ['description', 'process_status'],
+            const response = await getTranscriptParagraphs({
+              processId: processId || '',
             });
 
-            const updatedTranscript = parseInitialTranscript(
-              response.transcribe_timestamps as ISegments[],
+            if (!response.data.length) return;
+
+            const updatedResponseTranscript = response.data;
+
+            const transcriptParagraphsData = updatedResponseTranscript.map(
+              (item) => {
+                return {
+                  language_code: '',
+                  segments: item.segments,
+                  text: item.text,
+                };
+              },
             );
 
             if (setTranscription) {
               if (updatedParsedCloseCaption.length !== 0) {
                 setParsedCloseCaption(updatedParsedCloseCaption);
               }
-              setTranscription(updatedTranscript);
-
+              setTranscription(transcriptParagraphsData);
               navigate(`/transcriptions/closecaption${search}`, {
                 state: { ...state },
               });
@@ -233,12 +241,11 @@ export const VideoTimelineAddCard = ({
                   time: timestampToSeconds(newTimestamp.timestamp_start),
                 });
               }, 500);
-
               await persistVideoTranscriptIDB(
                 processId || '',
                 isTranscriptionComplete,
                 currentTranscriptPage,
-                updatedTranscript,
+                transcriptParagraphsData,
               ).then(() => {
                 // if (processId) {
                 //   updateTranscript({
@@ -247,15 +254,7 @@ export const VideoTimelineAddCard = ({
                 //   });
                 // }
               });
-
               setIsLoading(false);
-
-              setTranscodedData({
-                ...transcodedData,
-
-                transcript: updatedTranscript,
-              });
-
               resetReactVirtualized();
             }
           },

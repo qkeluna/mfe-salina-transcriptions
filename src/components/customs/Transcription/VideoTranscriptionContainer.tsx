@@ -76,17 +76,19 @@ const VideoTranscriptionContainer = ({
         };
       });
 
-      // const parsedTranscripts = parseInitialTranscript(getAllSegments.flat(1));
-
-      // console.log({ parsedTranscripts });
-
       const transcripts = renamedText.map((item, index) => {
+        const combinedTextSegments = item.segments
+          .map((segment: ISegments) => {
+            return segment.timestamp_text;
+          })
+          .join(' ');
+
         return {
-          timestamp_text: item.text,
+          timestamp_text: combinedTextSegments,
           segment_idx: index,
-          timestamp_cpl: calculateCpl({ text: item.text }),
+          timestamp_cpl: calculateCpl({ text: combinedTextSegments }),
           timestamp_cpm: calculateCpm({
-            text: item.text,
+            text: combinedTextSegments,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -95,7 +97,7 @@ const VideoTranscriptionContainer = ({
             ),
           }),
           timestamp_cps: calculateCps({
-            text: item.text,
+            text: combinedTextSegments,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -104,7 +106,7 @@ const VideoTranscriptionContainer = ({
             ),
           }),
           timestamp_wpm: calculateWpm({
-            text: item.text,
+            text: combinedTextSegments,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -113,7 +115,7 @@ const VideoTranscriptionContainer = ({
             ),
           }),
           timestamp_wps: calculateWps({
-            text: item.text,
+            text: combinedTextSegments,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -139,10 +141,6 @@ const VideoTranscriptionContainer = ({
           };
         });
       });
-
-      // const flatCloseCaption = closeCaptions.flat(1);
-
-      // console.log({ flatCloseCaption });
 
       const flatCloseCaption = closeCaptions.flat(1).map((item) => {
         const timestamp = {
