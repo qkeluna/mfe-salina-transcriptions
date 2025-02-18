@@ -220,7 +220,7 @@ export const SALINA = {
 
   TRANSLATED_TRANSCRIPT: {
     POST: {
-      ADD_SEGMENT: `${CONFIG.API_URL}/transcript/translation/add_segment`,
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/translation/sentence/update`,
       APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.API_URL}/transcript/sentence/apply_all`,
@@ -228,6 +228,7 @@ export const SALINA = {
 
     DELETE: {
       DELETE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/delete_segment`,
+      SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/delete_segment`,
     },
   },
 
