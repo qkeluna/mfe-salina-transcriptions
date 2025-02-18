@@ -8,6 +8,7 @@ import { useTheme } from '@/components/ui/theme-provider';
 import syncTranscript, {
   IUpdateTimestampPayload,
 } from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -54,6 +55,7 @@ const VideoAction = ({
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -83,6 +85,13 @@ const VideoAction = ({
       'setParsedCloseCaption',
     ]);
   const { theme } = useTheme();
+
+  const { deleteTranslatedSegmentMutation } = useTranslateService();
+
+  const {
+    mutate: deleteTranslatedSegment,
+    isLoading: isDeletingTranslatedSegment,
+  } = deleteTranslatedSegmentMutation();
 
   const { deleteSegmentMutation } = updateSegmentServices();
   const { mutate: deleteSegment, isLoading: isDeletingSegment } =
@@ -114,7 +123,7 @@ const VideoAction = ({
     );
   }
 
-  const deleteItem = async () => {
+  const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
 
     deleteSegment(
@@ -124,26 +133,6 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
-          let updatedParsedCloseCaption: ISegments[] = [];
-
-          if (parsedCloseCaption.length !== 0) {
-            const currentTranslatedCloseCaption = parsedCloseCaption;
-
-            const updatedCloseCaptionTranslate =
-              currentTranslatedCloseCaption.filter(
-                (item) => item.segment_idx !== segment_idx,
-              );
-
-            const updateIndex = updatedCloseCaptionTranslate.map(
-              (item, idx) => ({
-                ...item,
-                segment_idx: idx,
-              }),
-            );
-
-            updatedParsedCloseCaption = updateIndex;
-          }
-
           const clonedArray = closeCaptionDetails;
 
           const filteredArray = clonedArray
@@ -159,10 +148,6 @@ const VideoAction = ({
             filteredArray as ISegments[],
           );
 
-          if (updatedParsedCloseCaption.length !== 0) {
-            setParsedCloseCaption(updatedParsedCloseCaption);
-          }
-
           await persistVideoTranscriptIDB(
             processId || '',
             isTranscriptionComplete,
@@ -176,7 +161,54 @@ const VideoAction = ({
         },
       },
     );
+  };
 
+  const handleDeleteTranslatedSegment = async () => {
+    let updatedParsedCloseCaption: ISegments[] = [];
+    let deletedTranslatedSegment: ISegments[] = [];
+
+    if (parsedCloseCaption.length !== 0) {
+      const currentTranslatedCloseCaption = parsedCloseCaption;
+
+      const updatedCloseCaptionTranslate = currentTranslatedCloseCaption.filter(
+        (item) => item.segment_idx !== segment_idx,
+      );
+
+      deletedTranslatedSegment = currentTranslatedCloseCaption.filter(
+        (item) => item.segment_idx === segment_idx,
+      );
+
+      const updateIndex = updatedCloseCaptionTranslate.map((item, idx) => ({
+        ...item,
+        segment_idx: idx,
+      }));
+
+      updatedParsedCloseCaption = updateIndex;
+    }
+
+    if (deletedTranslatedSegment.length !== 0) {
+      deleteTranslatedSegment(
+        {
+          process_id: processId || '',
+          segment_id: deletedTranslatedSegment[0]._id || '',
+          language_code: translationLanguage || '',
+          translated_by: 'gpt',
+        },
+        {
+          onSuccess: async () => {
+            if (updatedParsedCloseCaption.length !== 0) {
+              setParsedCloseCaption(updatedParsedCloseCaption);
+            }
+          },
+        },
+      );
+    }
+  };
+
+  const deleteItem = async () => {
+    if (processId == null || _id == null) return;
+    handleDeleteSegment();
+    handleDeleteTranslatedSegment();
     resetReactVirtualized();
   };
 
@@ -425,7 +457,7 @@ const VideoAction = ({
         }
         variant="ghost"
         // loading={isDeletingSegment}
-        disabled={isDeletingSegment}
+        disabled={isDeletingSegment || isDeletingTranslatedSegment}
         onClick={deleteItem}
       />
 
