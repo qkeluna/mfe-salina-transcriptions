@@ -4,13 +4,13 @@ import { Switch } from '@/components/ui/switch';
 import useTranslate from '@/hooks/useTranslate';
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useState } from 'react';
 
 interface Props {
   isInSentenceTranslated?: boolean;
+  isInDropdown?: boolean;
 }
 
-const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
+const WordMatchButton = ({ isInSentenceTranslated, isInDropdown }: Props) => {
   const { handleLanguageSelect, createTranslateForWordMatchCount } =
     useTranslate();
 
@@ -21,6 +21,8 @@ const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
     setIsWordCountMatch,
     isTranslatingTranscript,
     isReprocessingChunk,
+    isWordCountLoading,
+    setIsWordCountLoading,
   } = useTranslatedStore([
     'setParsedCloseCaption',
     'translationTargetLanguage',
@@ -28,9 +30,9 @@ const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
     'setIsWordCountMatch',
     'isTranslatingTranscript',
     'isReprocessingChunk',
+    'isWordCountLoading',
+    'setIsWordCountLoading',
   ]);
-
-  const [isLoading, setIsLoading] = useState(false);
 
   const renderText = () => {
     if (isInSentenceTranslated && isWordCountMatch) {
@@ -42,13 +44,19 @@ const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
   return (
     <div className="flex items-center gap-2">
       <Button
-        className="hover:bg-transparent hover:text-text-paragraph"
+        className={cn(
+          'hover:bg-transparent hover:text-text-paragraph',
+          isInDropdown && 'hidden',
+          isInSentenceTranslated && isWordCountMatch && 'order-3',
+        )}
         size="icon"
         variant="ghost"
         icon={<Icon.Reload className="w-4" />}
-        disabled={isTranslatingTranscript || isReprocessingChunk || isLoading}
+        disabled={
+          isTranslatingTranscript || isReprocessingChunk || isWordCountLoading
+        }
         onClick={async () => {
-          setIsLoading(true);
+          setIsWordCountLoading(true);
           await createTranslateForWordMatchCount({
             language: translationTargetLanguage,
 
@@ -57,12 +65,18 @@ const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
             reprocess: true,
           });
 
-          setIsLoading(false);
+          setIsWordCountLoading(false);
         }}
       />
 
       <Switch
-        disabled={isTranslatingTranscript || isReprocessingChunk || isLoading}
+        className={cn(
+          '',
+          isInSentenceTranslated && isWordCountMatch && 'order-1',
+        )}
+        disabled={
+          isTranslatingTranscript || isReprocessingChunk || isWordCountLoading
+        }
         checked={isWordCountMatch}
         onCheckedChange={(value) => {
           setIsWordCountMatch(value);
@@ -85,6 +99,7 @@ const WordMatchButton = ({ isInSentenceTranslated }: Props) => {
       <p
         className={cn(
           'text-[.85rem] whitespace-nowrap',
+          isInSentenceTranslated && isWordCountMatch && 'order-2',
           isInSentenceTranslated && !isWordCountMatch && 'hidden',
         )}
       >

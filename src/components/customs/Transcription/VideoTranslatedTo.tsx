@@ -10,6 +10,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/use-toast';
@@ -109,6 +112,9 @@ const VideoTranslatedTo = () => {
     setSpeakerModalOpen,
     isWordCountMatch,
     setTranslationTargetLanguage,
+    isReprocessingChunk,
+    isWordCountLoading,
+    setIsWordCountLoading,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -128,6 +134,9 @@ const VideoTranslatedTo = () => {
     'setIsReprocessingChunk',
     'showTranslatedData',
     'setTranslationTargetLanguage',
+    'isReprocessingChunk',
+    'isWordCountLoading',
+    'setIsWordCountLoading',
   ]);
 
   const {
@@ -141,7 +150,11 @@ const VideoTranslatedTo = () => {
     'selectedCCToShow',
     'transcriptDetails',
   ]);
-  const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
+  const {
+    showTranslatedSentences,
+    handleLanguageSelect,
+    createTranslateForWordMatchCount,
+  } = useTranslate();
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
   const { hideFOSHeader } = useHighlightSearchStore(['hideFOSHeader']);
@@ -155,6 +168,9 @@ const VideoTranslatedTo = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
+
+  const displayResponsiveButton =
+    hideFOSHeader && !hideTranslatedData && translationTargetLanguage.label;
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -592,12 +608,10 @@ const VideoTranslatedTo = () => {
               !isInSentenceRoute && 'hidden',
             )}
           >
-            {hideFOSHeader &&
-            !hideTranslatedData &&
-            translationTargetLanguage.label ? (
+            {displayResponsiveButton ? (
               <Button
                 id="selected-menu-button-videotranslated"
-                className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+                className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph p-3"
                 variant="outline"
                 icon={<Icon.ThreeVerticalDots className="w-4" />}
                 childClass="flex-row-reverse"
@@ -624,6 +638,9 @@ const VideoTranslatedTo = () => {
                   className={cn(
                     '',
                     selectedMenu === 'figurative language' && 'truncate w-24',
+                    selectedMenu === 'figurative language' &&
+                      isWordCountMatch &&
+                      'truncate w-14',
                   )}
                 >
                   {selectedMenu}
@@ -631,32 +648,71 @@ const VideoTranslatedTo = () => {
               </Button>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            {idiomsLang.menu.map((itemMenu) => {
-              return (
-                <DropdownMenuItem
-                  id={`${itemMenu.label}-item-translatedTo`}
-                  key={`${itemMenu.label}-key-translatedTo`}
-                  className={cn(
-                    'capitalize cursor-pointer',
-                    itemMenu.disable && 'pointer-events-none opacity-50',
-                    hideFOSHeader &&
-                      itemMenu.label === selectedMenu &&
-                      'bg-hover-dropdown',
-                  )}
-                  onClick={() => {
-                    setSelectedMenu(itemMenu.label as MenuType);
+          {displayResponsiveButton ? (
+            <DropdownMenuContent>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="capitalize">
+                  {selectedMenu}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {idiomsLang.menu.map((itemMenu) => {
+                    return (
+                      <DropdownMenuItem
+                        id={`${itemMenu.label}-item-translatedTo`}
+                        key={`${itemMenu.label}-key-translatedTo`}
+                        className={cn(
+                          'capitalize cursor-pointer',
+                          itemMenu.disable && 'pointer-events-none opacity-50',
+                          hideFOSHeader &&
+                            itemMenu.label === selectedMenu &&
+                            'bg-hover-dropdown',
+                        )}
+                        onClick={() => {
+                          setSelectedMenu(itemMenu.label as MenuType);
 
-                    if (itemMenu.label === 'figurative language') {
-                      socket.emit('join_room', processIdFromParams!);
-                    }
-                  }}
-                >
-                  {itemMenu.label}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
+                          if (itemMenu.label === 'figurative language') {
+                            socket.emit('join_room', processIdFromParams!);
+                          }
+                        }}
+                      >
+                        {itemMenu.label}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuItem>
+                {displayResponsiveButton && <WordMatchButton isInDropdown />}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          ) : (
+            <DropdownMenuContent>
+              {idiomsLang.menu.map((itemMenu) => {
+                return (
+                  <DropdownMenuItem
+                    id={`${itemMenu.label}-item-translatedTo`}
+                    key={`${itemMenu.label}-key-translatedTo`}
+                    className={cn(
+                      'capitalize cursor-pointer',
+                      itemMenu.disable && 'pointer-events-none opacity-50',
+                      hideFOSHeader &&
+                        itemMenu.label === selectedMenu &&
+                        'bg-hover-dropdown',
+                    )}
+                    onClick={() => {
+                      setSelectedMenu(itemMenu.label as MenuType);
+
+                      if (itemMenu.label === 'figurative language') {
+                        socket.emit('join_room', processIdFromParams!);
+                      }
+                    }}
+                  >
+                    {itemMenu.label}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          )}
         </DropdownMenu>
 
         {status === 'complete' && hideTranslatedData && (
@@ -705,11 +761,38 @@ const VideoTranslatedTo = () => {
           selectedMenu === 'figurative language' &&
           isInSentenceRoute && <ApplyAllButton />}
 
-        {!hideTranslatedData &&
+        {displayResponsiveButton && isWordCountMatch && (
+          <Button
+            className="hover:bg-transparent hover:text-text-paragraph"
+            size="icon"
+            variant="ghost"
+            icon={<Icon.Reload className="w-4" />}
+            disabled={
+              isTranslatingTranscript ||
+              isReprocessingChunk ||
+              isWordCountLoading
+            }
+            onClick={async () => {
+              setIsWordCountLoading(true);
+              await createTranslateForWordMatchCount({
+                language: translationTargetLanguage,
+
+                setParsedCloseCaption,
+                isWordCountMatchPayload: isWordCountMatch,
+                reprocess: true,
+              });
+
+              setIsWordCountLoading(false);
+            }}
+          />
+        )}
+
+        {!hideFOSHeader &&
+          !hideTranslatedData &&
           // showTranslatedCloseCaption.length !== 0 &&
           translationTargetLanguage.label && (
             // <div className="ml-auto flex items-center gap-2 w-fit">
-            <div className="flex items-center gap-2 w-fit">
+            <div className="ml-auto flex items-center gap-2 w-fit">
               <WordMatchButton isInSentenceTranslated={isInSentenceRoute} />
             </div>
           )}
