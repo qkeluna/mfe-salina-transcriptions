@@ -173,7 +173,7 @@ const syncTranscript = () => {
   const getTranscriptParagraphs = async (payload: { processId: string }) => {
     const response = await GET<TranscriptParagraphsResponseType>({
       url: SALINA.TRANSCRIBE.GET.TRANSRIPT_PARAGRAPH,
-      params: { _id: payload.processId },
+      params: { process_id: payload.processId },
     });
 
     return response.data;
