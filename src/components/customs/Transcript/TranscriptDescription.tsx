@@ -216,7 +216,7 @@ const TranscriptDescription = () => {
         console.error(e);
       }
     } else {
-      handleSetRoomId(currentRoomId, transcriptText);
+      handleSetRoomId(currentRoomId!, transcriptText);
     }
   };
 
