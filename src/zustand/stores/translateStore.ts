@@ -124,6 +124,9 @@ interface TranslatedStoreType {
 
   isReprocessingChunk: boolean;
   setIsReprocessingChunk: (value: boolean) => void;
+
+  isWordCountLoading: boolean;
+  setIsWordCountLoading: (value: boolean) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -264,6 +267,9 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   isReprocessingChunk: false,
   setIsReprocessingChunk: (value: boolean) =>
     set({ isReprocessingChunk: value }),
+
+  isWordCountLoading: false,
+  setIsWordCountLoading: (value: boolean) => set({ isWordCountLoading: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);
