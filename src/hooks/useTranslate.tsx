@@ -830,22 +830,6 @@ const useTranslate = () => {
             isWordCountMatchPayload,
           });
 
-          // setSearchParams(
-          //   (prevParams) => {
-          //     prevParams.set(
-          //       'translationLanguage',
-          //       language.value.toLocaleLowerCase(),
-          //     );
-
-          //     prevParams.set(
-          //       'translationService',
-          //       selectedPlatformZustandVal.toLocaleLowerCase(),
-          //     );
-          //     return prevParams;
-          //   },
-          //   { replace: true },
-          // );
-
           resetReactVirtualized();
         }
       } else {

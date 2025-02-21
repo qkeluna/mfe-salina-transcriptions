@@ -225,24 +225,6 @@ const VideoTranscriptionContainer = ({
         });
       });
 
-      // const closeCaptions = parsedCloseCaption.map((item, index) => {
-      //   return item.segments
-      //     .filter(
-      //       (segment, idx, self) =>
-      //         idx ===
-      //         self.findIndex(
-      //           (t) => t.timestamp_start === segment.timestamp_start,
-      //         ),
-      //     )
-      //     .map((segment: any) => {
-      //       return {
-      //         ...segment,
-      //         transcription_segment: index,
-      //         proofread: segment.proofread ? segment.proofread : false,
-      //       };
-      //     });
-      // });
-
       setShowTranslatedData(
         parsedTranscription.map((item, index) => {
           return {

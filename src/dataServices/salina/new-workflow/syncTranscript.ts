@@ -234,7 +234,7 @@ const syncTranscript = () => {
 
       keepPreviousData: true,
       enabled: enable,
-      staleTime: Infinity,
+      // staleTime: Infinity,
     });
 
     return responseQuery;

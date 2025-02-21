@@ -1023,6 +1023,7 @@ const VideoTranscription = () => {
         parseData.status === 'idiom extraction complete' ||
         parseData.status === 'sentence complete - fixing'
       ) {
+        console.log('callParagraph', callParagraph);
         setCallParagraph(true);
       }
     });
@@ -1030,7 +1031,7 @@ const VideoTranscription = () => {
     return () => {
       socket.off('Status'); // Clean up the socket listener
     };
-  }, [callParagraph]);
+  }, [callParagraph, id]);
 
   useEffect(() => {
     if (status === 'complete' && id) {
@@ -1057,7 +1058,13 @@ const VideoTranscription = () => {
     //   setTranscription(transcriptParagraphsData);
     // }
 
-    if (!transcriptParagraphs) return;
+    if (
+      !transcriptParagraphs ||
+      transcriptParagraphs?.pages[0].data.length === 0
+    ) {
+      setCallParagraph(false);
+      return;
+    }
 
     const data = transcriptParagraphs.pages
       .flatMap((queryPage) => queryPage.data)
