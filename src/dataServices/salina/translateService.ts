@@ -2,7 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateSegment } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { AxiosRequestHeaders } from 'axios';
+import { useMutation } from 'react-query';
 
 const { POST, DELETE, PUT } = useAxios();
 
@@ -127,20 +127,24 @@ export const useTranslateService = () => {
   const deleteTranslatedSegment = async (
     payload: DeleteTranslatedSegmentPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await DELETE({
-      url: SALINA.TRANSLATED_TRANSCRIPT.DELETE.DELETE_SEGMENT,
-      data: {
-        token: transformedPayload,
-      },
-      headers: {} as AxiosRequestHeaders,
+      url: SALINA.TRANSLATED_TRANSCRIPT.DELETE.SEGMENT_TRANSLATION,
+      params: payload,
     });
     return response.data;
   };
 
+  const deleteTranslatedSegmentMutation = () => {
+    const mutate = useMutation({
+      mutationFn: deleteTranslatedSegment,
+    });
+
+    return mutate;
+  };
+
   return {
     applyAllSuggestedChange,
+    deleteTranslatedSegmentMutation,
     updateTranslatedSetence,
     deleteTranslatedSegment,
     addTranslatedSegment,

@@ -15,6 +15,18 @@ import {
   timestampToSeconds,
 } from './stringHelpers';
 
+function removeDuplicates(segments: Omit<ISegments, 'words'>[]) {
+  const seen = new Set<string | number>(); // Stores unique timestamp_start values
+
+  return segments.filter((segment) => {
+    if (seen.has(segment.timestamp_start)) {
+      return false; // Duplicate found, exclude from result
+    }
+    seen.add(segment.timestamp_start); // Mark timestamp as seen
+    return true; // Include in result
+  });
+}
+
 /**
  * Parse transcription segments into structured transcript segments.
  * @param {ISegments[]} transcriptionSegments - The segments of the transcription to parse.
@@ -166,13 +178,15 @@ export const parseInitialTranscript = (
 ) => {
   if (initialTranscript.length === 0) return [];
 
+  const uniqueSegments = removeDuplicates(initialTranscript);
+
   const bundledSegments: IProgressiveTranscription[] = [];
   let currentBundle: ISegments[] = [];
   let bundleStartTime = timestampToSeconds(
     initialTranscript[0].timestamp_start,
   );
 
-  initialTranscript.forEach((segment) => {
+  uniqueSegments.forEach((segment) => {
     const segmentStartTime = timestampToSeconds(segment.timestamp_start);
 
     if (segmentStartTime - bundleStartTime < limit) {
@@ -198,7 +212,14 @@ export const parseInitialTranscript = (
     });
   }
 
-  return bundledSegments;
+  const addTranscriptionSegement = bundledSegments.map((item, idx) => {
+    return {
+      ...item,
+      transcription_segment: idx,
+    };
+  });
+
+  return addTranscriptionSegement;
 };
 
 /**
@@ -215,13 +236,13 @@ export const parseTranslation = (
 
   if (initialValue.length === 0) return [];
 
-  function removeDuplicates(segments: Omit<ISegments, 'words'>[]) {
-    return segments.filter(
-      (segment, idx, self) =>
-        idx ===
-        self.findIndex((t) => t?.timestamp_start === segment?.timestamp_start),
-    );
-  }
+  // function removeDuplicates(segments: Omit<ISegments, 'words'>[]) {
+  //   return segments.filter(
+  //     (segment, idx, self) =>
+  //       idx ===
+  //       self.findIndex((t) => t?.timestamp_start === segment?.timestamp_start),
+  //   );
+  // }
 
   function combineSegments(segments: Omit<ISegments, 'words'>[]) {
     const combinedSegments: any[] = [];
@@ -299,8 +320,14 @@ export const parseTranslation = (
   //   .map((item) => item.segments)
   //   .flat(1);
 
+  const sortedData = translatedSegments.sort((a, b) => {
+    if (a.segment_idx === null) return 1; // Move `null` to the end
+    if (b.segment_idx === null) return -1;
+    return a.segment_idx - b.segment_idx;
+  });
+
   // Remove duplicates
-  const uniqueSegments = removeDuplicates(translatedSegments);
+  const uniqueSegments = removeDuplicates(sortedData);
 
   // Combine segments into 30-second intervals
   const combinedData = combineSegments(uniqueSegments);

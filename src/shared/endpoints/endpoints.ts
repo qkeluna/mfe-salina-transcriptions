@@ -146,6 +146,16 @@ export const BEBOT = {
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
+
+    // New Endpoints
+    NORMAL_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/chat/`,
+    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`,
+    GENERATE_IMAGE: `${CONFIG.BEBOT_LLM_API_URL_V1}/images/generate`,
+    CHAT_WITH_FILE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/chat`,
+    CHAT_WITH_FILE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/summarize`,
+    CHAT_WITH_FILE_MICROSUMMARIZE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/microsummarize`,
+    CHAT_WITH_AGENT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chat`,
+    CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
   },
   SUMMARIZER: {
     CREATE: '/summarizer/create',
@@ -210,7 +220,7 @@ export const SALINA = {
 
   TRANSLATED_TRANSCRIPT: {
     POST: {
-      ADD_SEGMENT: `${CONFIG.API_URL}/transcript/translation/add_segment`,
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/translation/sentence/update`,
       APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.API_URL}/transcript/sentence/apply_all`,
@@ -218,6 +228,7 @@ export const SALINA = {
 
     DELETE: {
       DELETE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/delete_segment`,
+      SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/delete_segment`,
     },
   },
 
@@ -296,6 +307,8 @@ export const SALINA = {
       FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
       VIDEO_TRANSLATION_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/reprocessed_chunks`,
       TRANSLATION_PROGRESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/get_translation_progress`,
+      TRANSRIPT_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/paragraphs`,
+      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
     },
 
     DELETE: {

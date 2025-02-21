@@ -114,9 +114,9 @@ export const useUpdateTimestamp = () => {
   const addSegmentMutation = () => {
     const mutate = useMutation({
       mutationFn: addSegment,
-      onSuccess: (data) => {
-        console.log({ data });
-      },
+      // onSuccess: (data) => {
+      //   console.log({ data });
+      // },
     });
 
     return mutate;

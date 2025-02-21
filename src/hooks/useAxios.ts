@@ -16,6 +16,7 @@ const URL_WITHOUT_TOAST = [
   SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
   SALINA.TRANSCRIBE.UPLOAD_LINK,
   SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
+  SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
   BEBOT.CHATROOM.ROOMS,
   BEBOT.CHAT.HISTORY,
   BEBOT.CHATROOM.CREATE,
@@ -34,7 +35,7 @@ const errorRoutesWithoutToast = ({
   return (
     (status === 403 && errorMessage === 'User not registered') ||
     (status === 404 && URL_WITHOUT_TOAST.includes(url)) ||
-    status === 500 ||
+    // status === 500 ||
     errorMessage === 'No Translated Sentence Found'
   );
 };
@@ -159,8 +160,6 @@ Try:
 
         const { status } = error.response;
         const { url } = error.response.config;
-
-        console.log({ error });
 
         if (
           errorRoutesWithoutToast({

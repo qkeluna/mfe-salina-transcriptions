@@ -41,6 +41,23 @@ type TranslateQueryPayload = {
   segment_idx?: number;
 };
 
+type TranslateParagrapResponse = {
+  success: boolean;
+  message: string;
+  server_response: string;
+  data: {
+    translated_timestamps: any[];
+  };
+  metadata: {
+    from_: null;
+    limit: number;
+    page: number;
+    to: null;
+    total: number;
+    total_pages: number;
+  };
+};
+
 /**
  * Provides translation-related queries and functions.
  */
@@ -186,7 +203,23 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  const getUserTranslateParagraph = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    translated_by: string;
+    skip?: number;
+    limit?: number;
+    // model_used: string;
+  }) => {
+    const response = await GET<TranslateParagrapResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
   return {
+    getUserTranslateParagraph,
     getUserTranslateQuery,
     getUserTranslate,
     getOnDemandTranslate,

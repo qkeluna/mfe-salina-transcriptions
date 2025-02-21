@@ -10,9 +10,6 @@ import {
   useLinkUploadService,
   userVideoInfoService,
 } from '@/dataServices/salina';
-import useCreateVideoChatService, {
-  CreateChatRoomPayload,
-} from '@/dataServices/salina/createVideoChat';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { PromisedUploadRequest } from '@/hooks/useUploadNewWorkflow';
 import { useVideoChunk } from '@/hooks/useVideoChunk';
@@ -26,7 +23,6 @@ import { videoType } from '@/lib/static/videoType';
 import {
   formatBytes,
   getFileTypeForTranscript,
-  getHostname,
   getTotalPercentage,
   uploadFileTypeChecker,
 } from '@/lib/helpers/stringHelpers';
@@ -49,37 +45,11 @@ import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { useTheme } from '@/components/ui/theme-provider';
 import Icon from '@/assets/icons/Icon';
 import { chatLang } from '@/lib/lang/chatLang';
+import { transcriptionProcessLang } from '@/lib/lang/transcriptionProcessLang';
 import Avatar from './Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import BodyText from '../Typography/BodyText';
 import { Flex } from '../Wrappers';
-
-// interface IVideo {
-//   id: string;
-//   video_url: string;
-//   audio_url: string;
-//   file_name: string;
-//   source_file_type: string;
-//   created_at: string;
-//   video_base64?: string | ArrayBuffer | Blob | null;
-//   audio_base64?: string | ArrayBuffer | Blob | null;
-//   thumbnail?: string;
-//   bebot_room_id?: string;
-// }
-
-type CreateFileIdAndRoomIdProps = {
-  type?: string;
-  transcriptionName?: string;
-  progressBar: string;
-  processId: string;
-  fileName: string;
-  fileType: string;
-  videoSource: string;
-  uploadedFileType: string;
-  fileSize?: number;
-  chat_room_id?: string;
-  to_be_summarized?: boolean;
-};
 
 type RedirectPath = {
   path: string;
@@ -95,6 +65,7 @@ type FileCardProps = {
   callBackFunc?: (params: CallbackParams) => void;
   uploadFrom?: 'myFiles' | 'homeBlock' | 'chat' | 'chatAgent';
   isHistory?: boolean;
+  currentChatRoomId?: string;
   isInAgents?: boolean;
 };
 
@@ -113,16 +84,19 @@ const UploadCard = ({
   callBackFunc,
   uploadFrom,
   isHistory,
+  currentChatRoomId,
   isInAgents,
 }: FileCardProps) => {
   const { socket } = useWebSocket();
   const { logsParameter: geoInfo } = useLogStore();
   const { userVideoInfo } = userVideoInfoService();
   const { setUploadToApp, uploadToApp } = useUploadStore();
-  const { singleFile } = useFileStore();
+  const { singleFile, setCurrentFileId } = useFileStore();
   const [uploadedInfo, setUploadedInfo] = useState<ITranscribeSchema>();
   const { setOpenUploadVideoModal } = useMainStore(['setOpenUploadVideoModal']);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const socketConnectionRef = useRef<{ [fileId: string]: NodeJS.Timeout }>({});
 
   const {
     createProcessId,
@@ -140,6 +114,7 @@ const UploadCard = ({
   const { mutateAsync: getVideoLinksAsyncMutation } = getVideoLinksMutation();
 
   const isInChatRoom = searchParams.get('rid');
+  const source = searchParams.get('source');
 
   const [progressBar, setProgressBar] = useState({
     transcribeProgress: 0,
@@ -180,20 +155,22 @@ const UploadCard = ({
 
   // * FFMPEG ***********************
 
-  const [displayCurrentStatus, setDisplayCurrentStatus] = useState('');
+  const [displayCurrentStatus, setDisplayCurrentStatus] = useState(
+    transcriptionProcessLang.createProcessID,
+  );
   const [isUploaded, setIsUploaded] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<UploadStatus>();
   const [fileId, setFileId] = useState('');
 
   const { getFileProgressDao } = uploadProgressService();
-  const { useCreateVideoChat } = useCreateVideoChatService();
+  // const { useCreateVideoChat } = useCreateVideoChatService();
   const { useLinkUpload } = useLinkUploadService();
 
   const { upload: FileUpload } = bebotUploadService();
 
   const { mutateAsync } = useMutation(useLinkUpload);
-  const { mutateAsync: mutateCreateFileIdAndRoomId } =
-    useMutation(useCreateVideoChat);
+  // const { mutateAsync: mutateCreateFileIdAndRoomId } =
+  //   useMutation(useCreateVideoChat);
   const { mutateAsync: getFileProgressStatus } =
     useMutation(getFileProgressDao);
   const { mutateAsync: uploadMutation } = useMutation(FileUpload);
@@ -230,6 +207,8 @@ const UploadCard = ({
     file: File;
   }) => {
     try {
+      setDisplayCurrentStatus(transcriptionProcessLang.createS3Link);
+
       const response = await getUploadLinks({
         process_id: params.process_id,
         chunk_size: 10 * 1024 * 1024,
@@ -237,6 +216,12 @@ const UploadCard = ({
         // extension: 'mp4',
         file_size: params.videoBlob.size,
       });
+
+      setDisplayCurrentStatus(
+        transcriptionProcessLang.transcoding(
+          uploadFileTypeChecker(params.file.name).toLocaleLowerCase(),
+        ),
+      );
 
       setuploadID(response.upload_id!);
 
@@ -277,6 +262,8 @@ const UploadCard = ({
     file: File;
   }) => {
     try {
+      setDisplayCurrentStatus(transcriptionProcessLang.uploadS3);
+
       const response = await getUploadLinks({
         process_id: params.process_id,
         // extension: getFileExtension(params.file.name),
@@ -295,6 +282,9 @@ const UploadCard = ({
       );
     } catch (error) {
       console.log(error);
+      setDisplayCurrentStatus(
+        transcriptionProcessLang.error('uploading audio'),
+      );
     }
   };
 
@@ -446,6 +436,8 @@ const UploadCard = ({
 
   // * Create Process Id for the uploaded video
   const handleCreateProcessId = async ({ file }: { file: File }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.createProcessID);
+
     try {
       if (upload.type === 'video') {
         const response = await createProcessId({
@@ -482,29 +474,7 @@ const UploadCard = ({
       });
 
       setDisplayCurrentStatus(responseProgress.data.status);
-
-      // setProgressBar((prev) => ({
-      //   ...prev,
-      //   transcriptProgress: responseProgress.data,
-      // }));
-
-      // if (responseProgress.data !== 100 || responseProgress.status !== 'Done') {
-      //   setTimeout(() => getUploadedProgess({ fileId }), 700);
-
-      //   return;
-      // }
-
-      // setIsUploaded(true);
-      // setCurrentStatus(undefined);
     } catch (error) {
-      // const { message } = extractServerErrorMessage(error);
-      // toast({
-      //   variant: 'destructive',
-      //   title: UPLOAD_LANG.transcript.error.title,
-      //   description:
-      //     message || UPLOAD_LANG.transcript.error.description(upload.title),
-      // });
-
       console.error(error);
 
       if (
@@ -548,6 +518,10 @@ const UploadCard = ({
       commonPayload.chat_room_id = isInChatRoom;
     }
 
+    if (currentChatRoomId) {
+      commonPayload.chat_room_id = currentChatRoomId!;
+    }
+
     try {
       const response = await uploadMutation(commonPayload);
 
@@ -558,86 +532,14 @@ const UploadCard = ({
         fileId: response.data.files[0].file_id,
       });
       setFileId(response.data.files[0].file_id);
+      setCurrentFileId(response.data.files[0].file_id);
 
       socket.emit('join_room', response.data.files[0].file_id);
     } catch (error) {
-      // const update = uploadToApp.UploadedFiles.filter(
-      //   (item) => item.title !== upload.title,
-      // );
-
       if (uploadToApp.uploadedTo !== 'chatwithdocs') {
         handleFilterUploads();
       }
 
-      // toast({
-      //   variant: 'destructive',
-      //   title: serverResponse || UPLOAD_LANG.fileUpload.error.title,
-      //   description:
-      //     message || UPLOAD_LANG.fileUpload.error.description(upload.title),
-      // });
-      console.error(error);
-    }
-  };
-
-  // * generate roomId and fileId for the uploaded file, video, and link to be ready for chat with them with own chatroom
-  const createFileIdAndRoomId = async (params: CreateFileIdAndRoomIdProps) => {
-    const {
-      fileName,
-      processId,
-      fileType,
-      progressBar,
-      videoSource,
-      uploadedFileType,
-      fileSize,
-    } = params;
-
-    const payload: CreateChatRoomPayload = {
-      transcription_id: processId,
-      file_name: fileName,
-      extension: fileType,
-      file_size: fileSize,
-      platform: 'unified',
-
-      file: {
-        type: uploadedFileType ?? getHostname(videoSource),
-        transcription_name: fileName,
-        progress_bar: progressBar,
-        processId,
-      },
-    };
-
-    if (upload.to_be_summarized) {
-      payload.to_be_summarized = true;
-    }
-
-    if (isInChatRoom) {
-      payload.chat_room_id = isInChatRoom;
-    }
-
-    try {
-      const response: any = await mutateCreateFileIdAndRoomId(payload);
-      const fileId = response.data.file_id;
-      // const roomId = upload.chatroomId;
-      getUploadedProgess({
-        fileId,
-        // roomId,
-        // processId,
-        // fileType: uploadedFileType ?? getHostname(videoSource),
-      });
-
-      setCurrentStatus({ status: 'inTranscript', fileId });
-
-      setFileId(fileId);
-      socket.emit('join_room', fileId);
-    } catch (error) {
-      // const { message, serverResponse } = extractServerErrorMessage(error);
-
-      // toast({
-      //   variant: 'destructive',
-      //   title: serverResponse || UPLOAD_LANG.createChatroom.error.title,
-      //   description:
-      //     message || UPLOAD_LANG.createChatroom.error.description(upload.title),
-      // });
       console.error(error);
     }
   };
@@ -645,10 +547,8 @@ const UploadCard = ({
   // * get video information specially for transcribing video for the progressbar, recursion function
   const getVideoInfo = async ({
     processId,
-    fileName,
   }: {
     processId: string;
-    fileName?: string;
     hasVideoLink?: boolean;
     hasPIP?: boolean;
   }) => {
@@ -671,21 +571,6 @@ const UploadCard = ({
       const progressStatus = transcription.process_status;
       const displayStatus = transcription.current_process;
 
-      // if (progressStatus === 'locked') {
-      //   setCurrentStateInWords(progressStatus);
-
-      //   toast({
-      //     variant: 'default',
-      //     title: chatWithVideo.noToken.error.title,
-      //     description: chatWithVideo.creating.error.description,
-      //   });
-      //   resetZustandBot();
-
-      //   redirectToHome();
-
-      //   return '';
-      // }
-
       setUploadedInfo(transcription);
 
       setDisplayCurrentStatus(displayStatus || chatLang.fileUploading);
@@ -703,38 +588,13 @@ const UploadCard = ({
         return;
       }
 
-      // transcriptAnalyzer({ process_id: responseProcessId, type: 'idiom' });
-
       setCurrentStatus({
         status: 'inTranscribe',
         processId: responseProcessId,
       });
-
-      const neededParams: CreateFileIdAndRoomIdProps = {
-        fileName: transcription.transcription_name! || fileName!,
-        processId: transcription._id,
-        fileType: transcription.file_type,
-        progressBar: transcription.progress_bar.percentDone,
-        uploadedFileType: transcription.upload_file_type!,
-        videoSource: transcription.video_source,
-        fileSize: transcription.file_size_in_bytes!,
-      };
-
-      createFileIdAndRoomId(neededParams);
     } catch (error) {
       console.error(error);
-      // const { message, serverResponse } = extractServerErrorMessage(error);
-
-      // toast({
-      //   variant: 'destructive',
-      //   title: serverResponse || UPLOAD_LANG.getVideoInformation.error.title,
-      //   description:
-      //     message ||
-      //     UPLOAD_LANG.getVideoInformation.error.description(upload.title),
-      // });
     }
-
-    // return '';
   };
 
   const PushToSieveProcess = async ({
@@ -746,10 +606,13 @@ const UploadCard = ({
     processId: string;
     fileId: string;
   }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.pushTranscription);
+
     await pushAudioToSieve({
       process_id: processId,
       url: presigned_url,
       file_id: fileId,
+      chat_room_id: isInChatRoom!,
     })
       .then(async () => {
         if (videoBase64 && audioBase64) {
@@ -767,42 +630,20 @@ const UploadCard = ({
             }),
             await persistVideoBase64IDB(processID, videoBase64),
             await persistAudioBase64IDB(processID, audioBase64),
-          ]).then(() => {
-            setTimeout(async () => {
-              // if (upload.type === 'video') {
-              //   await createFileIdAndRoomId({
-              //     fileName: upload.title || 'input.mp4',
-              //     processId: processID,
-              //     fileType: upload.type || 'video',
-              //     progressBar: '100%',
-              //     uploadedFileType: upload.type || 'video',
-              //     videoSource: upload.title || 'input.mp4',
-              //     fileSize: upload.file.size,
-              //   });
-              // }
-              // if (callBackFunc) {
-              //   callBackFunc({
-              //     message: upload.title!,
-              //     clearUpload: handleFilterUploads,
-              //   });
-              // }
-            }, 2000);
-          });
+          ]);
         }
       })
       .catch(async (error) => {
-        // if (error.response.data.error === "Token expired") {
-        //   const response = await getNewToken();
-        //   if (!response) return;
-        //   PushToSieveProcess(, response?.access_token);
-        //   return;
-        // }
-
         console.log(error);
+        setDisplayCurrentStatus(
+          transcriptionProcessLang.error('preparing transcript'),
+        );
       });
   };
 
   const GetFileURLProcess = ({ fileId }: { fileId: string }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.createFileID);
+
     getVideoLinksAsyncMutation(
       {
         process_id: processID,
@@ -819,26 +660,26 @@ const UploadCard = ({
           }
         },
         onError: async (error: any) => {
-          // if (error.response.data.error === "Token expired") {
-          //   const response = await getNewToken();
-          //   if (!response) return;
-          //   GetFileURLProcess(response.access_token);
-          //   return;
-          // }
-
           console.log(error);
+          setDisplayCurrentStatus(
+            transcriptionProcessLang.error('creating file'),
+          );
         },
       },
     );
   };
 
   const CompleteUploadProcess = async () => {
+    setDisplayCurrentStatus(transcriptionProcessLang.completeUpload);
+
     await CompleteUploadRequest({
       upload_id: uploadID,
       process_id: processID,
       parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
     })
       .then(async (response) => {
+        setDisplayCurrentStatus(transcriptionProcessLang.createFileID);
+
         if (response.success === true) {
           if (upload.type === 'video' && upload.file) {
             uploadVideoFile(
@@ -856,9 +697,21 @@ const UploadCard = ({
               },
               {
                 onSuccess: async (response) => {
+                  const fileId = response.data.file_id;
+
                   GetFileURLProcess({
-                    fileId: response.data.file_id,
+                    fileId,
                   });
+
+                  setFileId(fileId);
+                  setCurrentFileId(fileId);
+                  socket.emit('join_room', fileId);
+                },
+
+                onError: () => {
+                  setDisplayCurrentStatus(
+                    transcriptionProcessLang.error('creating file'),
+                  );
                 },
               },
             );
@@ -881,77 +734,12 @@ const UploadCard = ({
         }
       })
       .catch(async (error) => {
-        // if (error.message === "Token expired") {
-        //   const response = await getNewToken();
-        //   if (!response) return;
-        //   CompleteUploadProcess(response.access_token);
-        //   return;
-        // }
         console.log(error);
+        setDisplayCurrentStatus(
+          transcriptionProcessLang.error('completing upload'),
+        );
       });
   };
-
-  // * first to call when uploading video or audio files
-  // const uploadVideoFile = async ({ file }: { file: File }) => {
-  //   // const splitText = files[0].title?.split('.');
-  //   // const fileType = splitText[splitText.length - 1];
-
-  //   const payload = {
-  //     data: {
-  //       app_from: 'unified_app',
-  //       transcription_name: file.name,
-  //     },
-  //     file,
-  //   };
-
-  //   try {
-  //     const response = await mutateUploadVideo(payload);
-  //     getVideoInfo({ processId: response.process_id });
-
-  //     setCurrentStatus({
-  //       status: 'inTranscribe',
-  //       processId: response.process_id,
-  //     });
-  //   } catch (error) {
-  //     // const update = uploadToApp.UploadedFiles.filter(
-  //     //   (item) => item.title !== upload.title,
-  //     // );
-
-  //     handleFilterUploads();
-
-  //     toast({
-  //       variant: 'destructive',
-  //       title: UPLOAD_LANG.videUpload.error.title,
-  //       description: UPLOAD_LANG.videUpload.error.description(upload.title),
-  //     });
-  //   }
-  // };
-
-  // * process the link after downloading from dlp to be ready for transcribing '
-  // const processLink = async ({ processId }: { processId: string }) => {
-  //   try {
-  //     const response = await mutateAsyncProcessVid({
-  //       process_id: processId,
-  //     });
-
-  //     getVideoInfo({ processId: response.process_id });
-
-  //     setCurrentStatus({
-  //       status: 'inTranscribe',
-  //       processId: response.process_id,
-  //     });
-  //   } catch (error) {
-  //     console.error(error);
-  //     // const { message, serverResponse } = extractServerErrorMessage(error);
-
-  //     // toast({
-  //     //   variant: 'destructive',
-  //     //   title: serverResponse || UPLOAD_LANG.linkProcess.error.title,
-  //     //   description:
-  //     //     message || UPLOAD_LANG.linkProcess.error.description(upload.title),
-  //     // });
-  //   }
-  // };
 
   // * first to call when uploading links 'YouTube Link and other supported links'
   const uploadLink = async ({ link }: LinkProps) => {
@@ -966,31 +754,16 @@ const UploadCard = ({
       if (response.cached) {
         getVideoInfo({ processId: response.process_id! });
 
-        // setProgressBar((prev) => ({
-        //   ...prev,
-        //   dlpProgress: 100,
-        // }));
         return;
       }
-
-      // setSocketUrl({
-      //   dlp: `${SALINA.WEBSOCKET.DL_PROGRESS}${response.process_id}`,
-      // });
 
       setCurrentStatus({
         status: 'inDlp',
         processId: response.process_id!,
       });
-
-      // setTimeout(() => {
-      //   state.link = '';
-      // }, 1500);
     } catch (error) {
       setOpenUploadVideoModal(false);
 
-      // const update = uploadToApp.UploadedFiles.filter(
-      //   (item) => item.title !== upload.title,
-      // );
       let redirect: RedirectPath = { path: '' };
 
       if (uploadFrom === 'chat') {
@@ -1001,12 +774,6 @@ const UploadCard = ({
 
       handleFilterUploads(redirect);
 
-      // toast({
-      //   variant: 'destructive',
-      //   title: serverResponse || UPLOAD_LANG.linkUpload.error.title,
-      //   description:
-      //     message || UPLOAD_LANG.linkUpload.error.description(upload.title),
-      // });
       console.error(error);
     }
   };
@@ -1046,34 +813,16 @@ const UploadCard = ({
     }
   };
 
-  // const saveVideoForTranscoding = async () => {
-  //   if (upload.type === 'video') {
-  // await generateVideoThumbnails(upload.file, 2, 'file').then(
-  //   (res: string[]) => {
-  //     setTranscodedData({
-  //       id: '',
-  //       video_url: URL.createObjectURL(upload.file!),
-  //       audio_url: '',
-  //       file_name: upload.file.name || 'input.mp3',
-  //       source_file_type: upload.file.type || 'video/mp4',
-  //       created_at: new Date().toISOString(),
-  //       thumbnail: res[1],
-  //       video_source: upload.file,
-  //     });
-  //     navigate(MAIN_ROUTES.VIDEO_TRANSCRIPTION);
-  //   },
-  // );
-  //   }
-  // };
+  useEffect(() => {
+    if (searchParams.has('source')) {
+      searchParams.delete('source');
+      setSearchParams(searchParams);
+    }
+  }, [source]);
 
   // * call the necessary function based on their current status
   useEffect(() => {
     if (!loaded) return;
-    // if (upload.currentStatus === 'transcribe') {
-    //   getVideoInfo({ processId: upload.processId! });
-
-    //   return;
-    // }
 
     if (upload.currentStatus === 'transcript') {
       getUploadedProgess({ fileId: upload.fileId! });
@@ -1096,13 +845,9 @@ const UploadCard = ({
   // * update the file status
   useEffect(() => {
     // * remove the file that is already successfully uploaded and do you neccesarry logic callback function is also provided
-
     handleFinishedUpload();
 
-    // console.log(upload, currentStatus);
-
     if (currentStatus?.status === 'inCreateProcessId') {
-      // console.log('dlp', currentStatus);
       const update = uploadToApp.UploadedFiles.map((item) => {
         if (item.title === upload.title) {
           return {
@@ -1117,7 +862,6 @@ const UploadCard = ({
     }
 
     if (currentStatus?.status === 'inDlp') {
-      // console.log('dlp', currentStatus);
       const update = uploadToApp.UploadedFiles.map((item) => {
         if (item.title === upload.title) {
           return {
@@ -1132,7 +876,6 @@ const UploadCard = ({
     }
 
     if (currentStatus?.status === 'inTranscribe') {
-      // console.log('transcribe', currentStatus);
       const update = uploadToApp.UploadedFiles.map((item) => {
         if (item.title === upload.title) {
           return {
@@ -1147,7 +890,6 @@ const UploadCard = ({
     }
 
     if (currentStatus?.status === 'inTranscript') {
-      // console.log('transcipt', currentStatus);
       const update = uploadToApp.UploadedFiles.map((item) => {
         if (item.title === upload.title) {
           return {
@@ -1203,10 +945,58 @@ const UploadCard = ({
           }
         }
       });
+
+      // fallback to API if no response from websocket after 60 seconds
+      socketConnectionRef.current[fileId] = setTimeout(() => {
+        socket.off(`extraction_status_${fileId}`);
+
+        const pollInterval = setInterval(async () => {
+          try {
+            const response = await getFileProgressDao({ file_id: fileId });
+            const responseData = response.data;
+
+            setProgressBar((prev) => ({
+              ...prev,
+              transcriptProgress: responseData.progress,
+            }));
+            setDisplayCurrentStatus(responseData.status);
+
+            if (
+              responseData.progress === 100 &&
+              responseData.status === 'Done'
+            ) {
+              clearInterval(pollInterval);
+              setIsUploaded(true);
+              setCurrentStatus(undefined);
+
+              if (callBackFunc) {
+                callBackFunc({
+                  message: upload.title!,
+                  clearUpload: handleFilterUploads,
+                });
+              }
+            }
+          } catch (error) {
+            console.error(error);
+
+            clearInterval(pollInterval);
+          }
+        }, 3000);
+
+        socketConnectionRef.current[fileId] = pollInterval;
+      }, 60000);
     }
 
     return () => {
       socket.off(`extraction_status_${fileId}`);
+
+      // clear the timeout and interval
+      const timerId = socketConnectionRef.current[fileId];
+      if (timerId) {
+        clearTimeout(timerId);
+        clearInterval(timerId);
+        delete socketConnectionRef.current[fileId];
+      }
     };
   }, [fileId]);
 
@@ -1229,18 +1019,6 @@ const UploadCard = ({
               status: 'inTranscribe',
               processId: upload.processId!,
             });
-
-            const neededParams: CreateFileIdAndRoomIdProps = {
-              fileName: upload.title!,
-              processId: processID,
-              fileType: upload.type,
-              progressBar: '100%',
-              uploadedFileType: upload.type,
-              videoSource: upload.title!,
-              fileSize: 1,
-            };
-
-            createFileIdAndRoomId(neededParams);
           } else {
             setProgressBar((prev) => ({
               ...prev,
@@ -1258,7 +1036,6 @@ const UploadCard = ({
         if (totalChunkSize === chunckParts.length) {
           setTimeout(() => {
             CompleteUploadProcess();
-            console.log('complete upload process');
           }, 1000);
         }
       }

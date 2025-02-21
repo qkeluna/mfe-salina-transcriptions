@@ -8,6 +8,7 @@ import { useTheme } from '@/components/ui/theme-provider';
 import syncTranscript, {
   IUpdateTimestampPayload,
 } from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -54,6 +55,7 @@ const VideoAction = ({
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -63,6 +65,7 @@ const VideoAction = ({
     'closeCaptionDetails',
     'setCloseCaptionDetails',
   ]);
+
   const {
     transcodedData,
     setTranscodedData,
@@ -83,13 +86,44 @@ const VideoAction = ({
     ]);
   const { theme } = useTheme();
 
+  const { deleteTranslatedSegmentMutation } = useTranslateService();
+
+  const {
+    mutate: deleteTranslatedSegment,
+    isLoading: isDeletingTranslatedSegment,
+  } = deleteTranslatedSegmentMutation();
+
   const { deleteSegmentMutation } = updateSegmentServices();
-  const { mutate: deleteSegment } = deleteSegmentMutation();
+  const { mutate: deleteSegment, isLoading: isDeletingSegment } =
+    deleteSegmentMutation();
 
-  const { getTranscript, updateTranscript: updateTranscriptSync } =
-    syncTranscript();
+  const { updateTranscript: updateTranscriptSync } = syncTranscript();
 
-  const deleteItem = async () => {
+  function mergeSegments(segments: ISegments[]) {
+    return Object.values(
+      segments.reduce<
+        Record<
+          number,
+          { text: string; segments: ISegments[]; language_code: string }
+        >
+      >((acc, segment) => {
+        const key = segment.transcription_segment;
+        if (!acc[key!]) {
+          acc[key!] = {
+            text: segment.timestamp_text,
+            segments: [segment],
+            language_code: segment.language_code || '',
+          };
+        } else {
+          acc[key!].text += ` ${segment.timestamp_text}`;
+          acc[key!].segments.push(segment);
+        }
+        return acc;
+      }, {}),
+    );
+  }
+
+  const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
 
     deleteSegment(
@@ -99,71 +133,82 @@ const VideoAction = ({
       },
       {
         onSuccess: async () => {
-          let updatedParsedCloseCaption: ISegments[] = [];
+          const clonedArray = closeCaptionDetails;
 
-          if (parsedCloseCaption.length !== 0) {
-            const currentTranslatedCloseCaption = parsedCloseCaption;
-
-            // const targetIndex = currentTranslatedCloseCaption.findIndex(
-            //   (item) => item.segment_idx === segment_idx,
-            // );
-
-            // const updatedCloseCaptionTranslate =
-            //   currentTranslatedCloseCaption.slice(targetIndex, targetIndex + 1);
-
-            const updatedCloseCaptionTranslate =
-              currentTranslatedCloseCaption.filter(
-                (item) => item.segment_idx !== segment_idx,
-              );
-
-            const updateIndex = updatedCloseCaptionTranslate.map(
-              (item, idx) => ({
+          const filteredArray = clonedArray
+            ?.filter((item) => item._id !== _id)
+            .map((item, idx) => {
+              return {
                 ...item,
                 segment_idx: idx,
-              }),
-            );
+              };
+            });
 
-            updatedParsedCloseCaption = updateIndex;
-
-            // updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-            //   ...item,
-            //   segments: updateIndex,
-            // }));
-          }
-
-          const transcript = await getTranscript({
-            process_id: processId || '',
-            fields: ['description', 'process_status'],
-          });
-
-          const updatedTranscript = parseInitialTranscript(
-            transcript.transcribe_timestamps as ISegments[],
+          const updatedTranscription = mergeSegments(
+            filteredArray as ISegments[],
           );
-
-          setTranscription(updatedTranscript);
-
-          if (updatedParsedCloseCaption.length !== 0) {
-            setParsedCloseCaption(updatedParsedCloseCaption);
-          }
 
           await persistVideoTranscriptIDB(
             processId || '',
             isTranscriptionComplete,
             currentTranscriptPage,
-            updatedTranscript,
+            updatedTranscription,
           );
 
-          setTranscodedData({
-            ...transcodedData,
-
-            transcript: updatedTranscript,
-          });
+          setTranscription(updatedTranscription);
 
           resetReactVirtualized();
         },
       },
     );
+  };
 
+  const handleDeleteTranslatedSegment = async () => {
+    let updatedParsedCloseCaption: ISegments[] = [];
+    let deletedTranslatedSegment: ISegments[] = [];
+
+    if (parsedCloseCaption.length !== 0) {
+      const currentTranslatedCloseCaption = parsedCloseCaption;
+
+      const updatedCloseCaptionTranslate = currentTranslatedCloseCaption.filter(
+        (item) => item.segment_idx !== segment_idx,
+      );
+
+      deletedTranslatedSegment = currentTranslatedCloseCaption.filter(
+        (item) => item.segment_idx === segment_idx,
+      );
+
+      const updateIndex = updatedCloseCaptionTranslate.map((item, idx) => ({
+        ...item,
+        segment_idx: idx,
+      }));
+
+      updatedParsedCloseCaption = updateIndex;
+    }
+
+    if (deletedTranslatedSegment.length !== 0) {
+      deleteTranslatedSegment(
+        {
+          process_id: processId || '',
+          segment_id: deletedTranslatedSegment[0]._id || '',
+          language_code: translationLanguage || '',
+          translated_by: 'gpt',
+        },
+        {
+          onSuccess: async () => {
+            if (updatedParsedCloseCaption.length !== 0) {
+              setParsedCloseCaption(updatedParsedCloseCaption);
+            }
+          },
+        },
+      );
+    }
+  };
+
+  const deleteItem = async () => {
+    if (processId == null || _id == null) return;
+    handleDeleteSegment();
+    handleDeleteTranslatedSegment();
     resetReactVirtualized();
   };
 
@@ -411,6 +456,8 @@ const VideoAction = ({
           />
         }
         variant="ghost"
+        // loading={isDeletingSegment}
+        disabled={isDeletingSegment || isDeletingTranslatedSegment}
         onClick={deleteItem}
       />
 

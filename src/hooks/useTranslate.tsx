@@ -28,6 +28,7 @@ type TranslatePayloadType = {
   target_translation_iso_code: string;
   current_timestamp?: string;
   showLoading?: boolean;
+  isWordCountMatchPayload?: boolean;
 };
 
 /**
@@ -42,7 +43,7 @@ const useTranslate = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
 
-  const { getUserTranslate } = useTranslateQuery();
+  const { getUserTranslate, getUserTranslateParagraph } = useTranslateQuery();
 
   const processId = searchParams.get('processId');
 
@@ -79,6 +80,7 @@ const useTranslate = () => {
     toReprocessTranslatedData,
     isReprocessTranslatedData,
     setIsWordCountMatch,
+    addParsedCloseCaption,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -96,6 +98,7 @@ const useTranslate = () => {
     'toReprocessTranslatedData',
     'isReprocessTranslatedData',
     'setIsWordCountMatch',
+    'addParsedCloseCaption',
   ]);
 
   const translatePayload = {
@@ -118,9 +121,9 @@ const useTranslate = () => {
     selectedPlatform: string = 'gpt',
   ) => {
     const payload = {
-      process_id: processId || videoDetails?._id,
+      process_id: processId || videoDetails?._id!,
       origin_translation_iso_code:
-        videoDetails?.transcript_detected_iso_code || 'en',
+        videoDetails?.transcript_detected_iso_code! || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: selectedPlatform || 'gpt',
       is_reprocess: isReprocessTranslatedData,
@@ -256,14 +259,18 @@ const useTranslate = () => {
    */
   const showTranslatedSentences = async ({
     target_translation_iso_code,
+    isWordCountMatchPayload,
   }: TranslatePayloadType) => {
+    const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
+
     try {
       const response = await getTranslatedSentence({
         // current_timestamp: current_timestamp || '00:00:00.000',
         // timestamp_min_range: 60,
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
-        translated_by: translatePayload.translated_by,
+        translated_by: modelUsedPayload,
+        // model_used: modelUsedPayload,
       });
 
       if (response.data.transcribe_timestamps.length === 0) {
@@ -271,7 +278,7 @@ const useTranslate = () => {
           process_id: processId!,
           type: 'idiom',
           language_code: target_translation_iso_code,
-          model: translatePayload.translated_by,
+          model: modelUsedPayload,
         });
 
         return;
@@ -286,7 +293,7 @@ const useTranslate = () => {
           process_id: processId!,
           type: 'idiom',
           language_code: target_translation_iso_code,
-          model: translatePayload.translated_by,
+          model: modelUsedPayload,
         });
       }
 
@@ -304,7 +311,7 @@ const useTranslate = () => {
    */
   const showTranslatedTranscript = async ({
     target_translation_iso_code,
-    callCC = true,
+    // callCC = true,
   }: TranslatePayloadType & { callCC?: boolean }) => {
     // console.log({ target_translation_iso_code, callCC });
     try {
@@ -315,29 +322,29 @@ const useTranslate = () => {
         model_used: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
       });
 
-      const progress = response.data[0]?.progress_bar;
+      // const progress = response.data[0]?.progress_bar;
 
-      if (progress === null) {
-        setTimeout(() => {
-          showTranslatedTranscript({ target_translation_iso_code });
-        }, 1000);
-        return;
-      }
+      // if (progress === null) {
+      //   setTimeout(() => {
+      //     showTranslatedTranscript({ target_translation_iso_code });
+      //   }, 1000);
+      //   return;
+      // }
 
-      if (progress === undefined) {
-        setTranslatedProgress(response.data.progress_bar.percentDoneAsNumber);
-        setTimeout(() => {
-          showTranslatedTranscript({ target_translation_iso_code });
-        }, 1000);
+      // if (progress === undefined) {
+      //   setTranslatedProgress(response.data.progress_bar.percentDoneAsNumber);
+      //   setTimeout(() => {
+      //     showTranslatedTranscript({ target_translation_iso_code });
+      //   }, 1000);
 
-        return;
-      }
+      //   return;
+      // }
 
-      if (callCC) {
-        await showTranslatedCloseCaption({ target_translation_iso_code });
-      }
+      // if (callCC) {
+      //   await showTranslatedCloseCaption({ target_translation_iso_code });
+      // }
 
-      await showTranslatedSentences({ target_translation_iso_code });
+      // await showTranslatedSentences({ target_translation_iso_code });
 
       setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);
       setShowTranslatedData(response.data[0].translated_timestamps);
@@ -629,78 +636,108 @@ const useTranslate = () => {
     setParsedCloseCaption,
     isWordCountMatchPayload,
     reprocess = false,
+    page = 1,
   }: {
     language: SelectedLanguage;
     setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
+    page?: number;
   }) => {
     try {
-      setIsTranslatingTranscript(true);
-      const response = await getUserTranslate({
-        transcribe_id: processId!,
-        // origin_translation_iso_code:
-        //   videoDetails?.transcript_detected_iso_code || 'en',
+      // const response = await getUserTranslate({
+      //   transcribe_id: processId!,
+      //   // origin_translation_iso_code:
+      //   //   videoDetails?.transcript_detected_iso_code || 'en',
+      //   target_translation_iso_code: language.value,
+      //   translated_by: 'gpt',
+      //   model_used: isWordCountMatchPayload
+      //     ? TRANSLATION_SERVICE.O1MINI
+      //     : TRANSLATION_SERVICE.GPT4O,
+      //   length: 30,
+      // });
+
+      const response = await getUserTranslateParagraph({
+        process_id: processId!,
         target_translation_iso_code: language.value,
-        translated_by: 'gpt',
-        model_used: isWordCountMatchPayload
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
-        length: 30,
+        translated_by: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt',
+        // model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt',
+        skip: page,
       });
 
-      const progress = response.data[0]?.progress_bar;
+      const translatedData = response.data.translated_timestamps;
 
-      if (progress === null) {
-        setTimeout(() => {
-          showTranslatedTranscript({
-            target_translation_iso_code: language.value,
-          });
-        }, 1000);
-        return;
-      }
+      const allSegments = translatedData.flatMap((item) => item.segments);
 
-      if (progress === undefined) {
-        setTranslatedProgress(response.data.progress_bar.percentDoneAsNumber);
-        setTimeout(() => {
-          showTranslatedTranscript({
-            target_translation_iso_code: language.value,
-          });
-        }, 1000);
-
-        return;
-      }
-
-      // persistVideoTranslationIDB(
-      //   processId!,
-      //   `gpt-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-      //   // translationService,
-      //   language.value,
-      //   response.data[0].translated_timestamps,
-      // );
-
-      // console.log('30sec Transcript', response.data[0].translated_timestamps);
-
-      await showTranslatedClosedCaption({
-        language,
-        isWordCountMatchPayload,
+      allSegments.forEach((segment) => {
+        addParsedCloseCaption(segment);
       });
+
+      const { page: currentPage, total_pages: totalPages } = response.metadata;
+
+      if (currentPage !== totalPages) {
+        const currentProgress = Math.floor((currentPage / totalPages) * 100);
+
+        setTranslatedProgress(currentProgress);
+        await handleGetTranslationTranscript({
+          language,
+          setParsedCloseCaption,
+          isWordCountMatchPayload,
+          reprocess,
+          page: currentPage + 1,
+        });
+
+        return;
+      }
 
       showTranslatedSentences({
         target_translation_iso_code: language.value,
+        isWordCountMatchPayload,
       });
 
-      setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);
-      setShowTranslatedData(response.data[0].translated_timestamps);
-      setTranslatedBy(response.data[0].translations);
+      // setTranslatedProgress(response.data[0].progress_bar.percentDoneAsNumber);
+
+      // setShowTranslatedData(response.data.translated_timestamps);
+
+      // setTranslatedBy(response.data[0].translations);
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);
+
+      if (translatedData.length === 0) {
+        if (reprocess) {
+          createTranslateForWordMatchCount({
+            language,
+            setParsedCloseCaption,
+            isWordCountMatchPayload,
+            reprocess,
+          });
+
+          return;
+        }
+
+        createTranslateFile({
+          language,
+          setParsedCloseCaption,
+          isWordCountMatchPayload,
+          reprocess,
+        });
+      }
     } catch (error) {
-      const { serverResponse } = extractServerErrorMessage(error);
+      const { serverResponse, detail } = extractServerErrorMessage(error);
+
+      console.log({ serverResponse, detail });
+
+      if (serverResponse === undefined) {
+        setIsTranslatingTranscript(false);
+      }
+
+      const errorMessages = ['Sentence not found', 'Not Found'];
 
       if (
-        // detail === 'Not Found'.toLocaleLowerCase() ||
-        serverResponse === 'Not Found'.toLocaleLowerCase()
+        errorMessages.includes(serverResponse.toLowerCase()) ||
+        errorMessages.includes(serverResponse) ||
+        errorMessages.includes(detail.toLowerCase()) ||
+        errorMessages.includes(detail)
       ) {
         if (reprocess) {
           createTranslateForWordMatchCount({
@@ -722,7 +759,6 @@ const useTranslate = () => {
 
         return;
       }
-
       setIsTranslatingTranscript(false);
     }
   };
@@ -778,27 +814,13 @@ const useTranslate = () => {
 
           showTranslatedSentences({
             target_translation_iso_code: language.value,
+            isWordCountMatchPayload,
           });
-
-          // setSearchParams(
-          //   (prevParams) => {
-          //     prevParams.set(
-          //       'translationLanguage',
-          //       language.value.toLocaleLowerCase(),
-          //     );
-
-          //     prevParams.set(
-          //       'translationService',
-          //       selectedPlatformZustandVal.toLocaleLowerCase(),
-          //     );
-          //     return prevParams;
-          //   },
-          //   { replace: true },
-          // );
 
           resetReactVirtualized();
         }
       } else {
+        setIsTranslatingTranscript(true);
         handleGetTranslationTranscript({
           language,
           setParsedCloseCaption,
@@ -841,6 +863,7 @@ const useTranslate = () => {
     createTranslateFile,
     handleGetTranslationTranscript,
     createTranslateForWordMatchCount,
+    showTranslatedCloseCaption,
   };
 };
 

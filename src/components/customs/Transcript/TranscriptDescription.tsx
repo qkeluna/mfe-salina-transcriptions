@@ -1,36 +1,35 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
+import { toast } from '@/components/ui/use-toast';
+import newTokenService from '@/dataServices/auth/newToken';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { createXHRError } from '@/lib/lang/xhrErrors';
 import { cn } from '@/lib/utils';
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import Bugsnag from '@bugsnag/js';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { useTheme } from '@/components/ui/theme-provider';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useSearchParams } from 'react-router-dom';
-import { getVideoSummaryIDB } from '@/lib/helpers/localforagehelper';
 import { useMutation } from 'react-query';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { SALINA } from '@/shared/endpoints/endpoints';
-import { createXHRError } from '@/lib/lang/xhrErrors';
-import Bugsnag from '@bugsnag/js';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import newTokenService from '@/dataServices/auth/newToken';
-import VideoTagButton from './VideoTagButton';
+import { useSearchParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
+import VideoTagButton from './VideoTagButton';
 
 const TranscriptDescription = () => {
   const { createChatRoom } = bebotChatroomService();
   const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
-  const { setCurrentRoomId } = useChatroomStore();
+  const { currentRoomId, setCurrentRoomId } = useChatroomStore();
   const { user } = useAuthStore();
   const { theme } = useTheme();
 
@@ -39,6 +38,7 @@ const TranscriptDescription = () => {
     'videoDetails',
     'transcriptDetails',
   ]);
+
   const { setTranscodedData } = useVideoStore(['setTranscodedData']);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,10 +50,9 @@ const TranscriptDescription = () => {
   const descriptionRef = useRef<HTMLDivElement | null>(null);
 
   const [botResponse, setBotResponse] = useState('');
-  const [isFetchingSummary, setIsFetchingSummary] = useState(false);
+  const isFetchingSummary = useRef<boolean>(false);
 
   const now = new Date();
-
   const year1 = now.getFullYear();
   const month1 = String(now.getMonth() + 1).padStart(2, '0');
   const day1 = String(now.getDate()).padStart(2, '0');
@@ -85,7 +84,7 @@ const TranscriptDescription = () => {
     const { salinaToken } = useAuthStore.getState();
     const xhr = new XMLHttpRequest();
 
-    setIsFetchingSummary(true);
+    isFetchingSummary.current = true;
 
     // setRefetch(false);
 
@@ -163,9 +162,13 @@ const TranscriptDescription = () => {
       );
       const joinText = cleanText.join('').replace(/"$/, '');
 
-      setBotResponse(joinText.replace(endingResponseRegex, ''));
+      const removeEndingText = joinText.replace(endingResponseRegex, '');
 
-      setIsFetchingSummary(false);
+      if (cleanText) {
+        // setIsFetchingSummary(false);
+        isFetchingSummary.current = false;
+        setBotResponse(removeEndingText);
+      }
 
       // const found = endingResponseRegex.test(joinText);
 
@@ -176,42 +179,57 @@ const TranscriptDescription = () => {
     xhr.send(formData);
   };
 
+  const handleSetRoomId = (
+    roomId: string,
+    transcriptText: string | undefined,
+  ) => {
+    setCurrentRoomId(roomId);
+
+    setSearchParams((prev) => {
+      prev.set('rid', roomId);
+      return prev;
+    });
+
+    setTranscodedData(
+      {
+        bebot_room_id: roomId,
+      },
+      true,
+    );
+
+    handleQuery({
+      message: transcriptText ?? '',
+    });
+  };
+
   const handleCreateChatroom = async (transcriptText?: string) => {
-    try {
-      const response = await createChatroomMutation({ is_ai_search: true });
-      setCurrentRoomId(response.data);
+    const storedRoomId = currentRoomId;
 
-      setSearchParams((prev) => {
-        prev.set('rid', response.data!);
-        return prev;
-      });
+    if (!storedRoomId) {
+      try {
+        const response = await createChatroomMutation({ is_ai_search: true });
+        const roomId = response.data;
 
-      setTranscodedData(
-        {
-          bebot_room_id: response.data,
-        },
-        true,
-      );
-
-      handleQuery({
-        message: transcriptText ?? '',
-      });
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e);
+        handleSetRoomId(roomId, transcriptText);
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e);
+      }
+    } else {
+      handleSetRoomId(currentRoomId!, transcriptText);
     }
   };
 
   const videoDescriptionMemo = useMemo(() => {
-    return botResponse || videoDetails.description;
-  }, [botResponse, videoDetails.description]);
+    return botResponse || videoDetails?.description;
+  }, [botResponse, videoDetails?.description]);
 
   const viewDescription = () => {
     setModalConfig({
       modalOpen: true,
       modalChildren: (
         <MemoizedDescriptionInModal
-          fileName={videoDetails.transcription_name!}
+          fileName={videoDetails?.transcription_name!}
           formattedDate={formattedDate}
           videoDescriptionMemo={videoDescriptionMemo!}
         />
@@ -221,32 +239,24 @@ const TranscriptDescription = () => {
   };
 
   useEffect(() => {
-    if (
-      transcriptDetails &&
-      !chatroomIdFromParams &&
-      processIdFromParams &&
-      !isFetchingSummary
-    ) {
+    if (transcriptDetails.length > 0 && !isFetchingSummary.current) {
       const initialTranscript = transcriptDetails.slice(0, 2);
 
       const transcriptTexts = initialTranscript
         .map((item) => item.timestamp_text)
         .join(' ');
 
-      if (
-        botResponse === '' &&
-        initialTranscript.length === 2 &&
-        !videoDetails.description
-      ) {
-        getVideoSummaryIDB(processIdFromParams).then((value) => {
-          if (!value || value === '') {
-            setIsFetchingSummary(true);
-            handleCreateChatroom(transcriptTexts);
-          }
-        });
+      if (botResponse === '' && videoDetails && !videoDetails.description) {
+        isFetchingSummary.current = true;
+        setBotResponse('123');
+        handleCreateChatroom(transcriptTexts);
+        // getVideoSummaryIDB(processIdFromParams).then((value) => {
+        //   if (!value || value === '') {
+        //   }
+        // });
       }
     }
-  }, [transcriptDetails]);
+  }, [transcriptDetails, videoDetails]);
 
   useEffect(() => {
     const observeDivHeight = () => {
@@ -277,7 +287,7 @@ const TranscriptDescription = () => {
         observer.unobserve(parentRef.current);
       }
     };
-  }, [videoDetails.description, botResponse]);
+  }, [videoDetails?.description, botResponse]);
 
   return (
     <div
@@ -305,7 +315,7 @@ const TranscriptDescription = () => {
           </div>
         </div>
 
-        {isFetchingSummary ? (
+        {isFetchingSummary.current ? (
           <LazyLoader parentClassName="h-min bg-transparent " />
         ) : (
           <div className="h-min bg-transparent">

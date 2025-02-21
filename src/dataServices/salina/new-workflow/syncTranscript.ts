@@ -8,7 +8,8 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { IWordSegments } from '@/zustand/stores/videoStore';
+import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
+import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
 
@@ -19,7 +20,6 @@ export interface IUpdateTimestampPayload {
   timestamp_start: string;
   timestamp_end: string;
   proofread?: boolean;
-
   words?: IWordSegments[];
 }
 
@@ -45,6 +45,26 @@ interface IUpdateSentenceTranslationPayload {
   language: string;
   reference: number;
 }
+
+interface ITranscriptParagraphsResponse {
+  segments: ISegments[];
+  text: string;
+  transcription_segment: number;
+}
+
+type TranscriptParagraphsResponseType = {
+  success: boolean;
+  server_response: string;
+  data: ITranscriptParagraphsResponse[];
+  metadata: {
+    from_: null;
+    limit: 10;
+    page: 1;
+    to: null;
+    total: 13;
+    total_pages: 2;
+  };
+};
 
 /**
  * Synchronizes transcript operations including fetching and updating transcripts and translations.
@@ -160,7 +180,70 @@ const syncTranscript = () => {
     return response.data;
   };
 
+  type Payload = { processId: string; skip?: number; limit?: number };
+
+  const getTranscriptParagraphs = async (payload: Payload) => {
+    const response = await GET<TranscriptParagraphsResponseType>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_PARAGRAPH,
+      params: { process_id: payload.processId, skip: payload.skip },
+    });
+
+    return response.data;
+  };
+
+  const useTranscriptParagraphsQuery = ({
+    payload,
+    enable,
+  }: {
+    payload: Payload;
+    enable: boolean;
+  }) => {
+    const responseQuery = useQuery<TranscriptParagraphsResponseType, Error>({
+      queryKey: ['transcript-paragraphs', payload.skip],
+      queryFn: () => getTranscriptParagraphs(payload),
+      enabled: enable,
+      // staleTime: Infinity,
+    });
+
+    return responseQuery;
+  };
+
+  const getInfiniteTranscripts = ({
+    payload,
+    enable,
+  }: {
+    payload: Payload;
+    enable: boolean;
+  }) => {
+    const responseQuery = useInfiniteQuery({
+      queryKey: ['transcript-paragraphs', payload.skip],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: Payload = {
+          ...payload,
+          skip: pageParam || payload.skip,
+        };
+
+        const response = await getTranscriptParagraphs(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.metadata.page || 0) + 1;
+        return nextPage <= lastPage.metadata.total_pages ? nextPage : null;
+      },
+
+      keepPreviousData: true,
+      enabled: enable,
+      // staleTime: Infinity,
+    });
+
+    return responseQuery;
+  };
+
   return {
+    getInfiniteTranscripts,
+    useTranscriptParagraphsQuery,
+    getTranscriptParagraphs,
     updateTranscript,
     updateTranslation,
     getTranscript,

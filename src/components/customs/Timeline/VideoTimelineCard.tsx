@@ -933,14 +933,10 @@ export const VideoTimelineCard = memo(
             })
           : [];
 
+        // console.log({ updatedTranscript });
+
         if (setTranscription) {
           setTranscription(updatedTranscript);
-
-          // persistVideoData('files', processId || '', {
-          //   ...transcodedData,
-
-          //   transcript: updatedTranscript,
-          // });
 
           persistVideoTranscriptIDB(
             processId || '',

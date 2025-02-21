@@ -247,7 +247,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'bg-red-500/0 h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
+        'h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
         showTimeline && 'h-[calc(100svh-13.5rem)]',
         isMakeWithAi && 'h-full pb-0',
         isInChapter && 'h-full overflow-hidden',
@@ -255,23 +255,11 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
     >
       {!isMakeWithAi && !isInChapter && (
         <div className="sticky top-0 z-10">
-          <VideoTranslatedTo
-          // parsedCloseCaption={parsedCloseCaption}
-          // setParsedCloseCaption={setParsedCloseCaption}
-          />
+          <VideoTranslatedTo />
         </div>
       )}
 
-      <Outlet
-      // context={
-      //   {
-      //     setTranscription,
-      //     transcription,
-      //     parsedCloseCaption,
-      //     setParsedCloseCaption,
-      //   } as unknown as ContextType
-      // }
-      />
+      <Outlet />
 
       <div
         className={cn(

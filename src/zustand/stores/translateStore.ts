@@ -124,6 +124,9 @@ interface TranslatedStoreType {
 
   isReprocessingChunk: boolean;
   setIsReprocessingChunk: (value: boolean) => void;
+
+  isWordCountLoading: boolean;
+  setIsWordCountLoading: (value: boolean) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -151,10 +154,26 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   setParsedCloseCaption: (value: ISegments[]) =>
     set({ parsedCloseCaption: value }),
 
+  // addParsedCloseCaption: (value: ISegments) =>
+  //   set((state) => ({
+  //     parsedCloseCaption: [...state.parsedCloseCaption, value],
+  //   })),
+
   addParsedCloseCaption: (value: ISegments) =>
-    set((state) => ({
-      parsedCloseCaption: [...state.parsedCloseCaption, value],
-    })),
+    set((state) => {
+      const existingIndex = state.parsedCloseCaption.findIndex(
+        (seg) => seg.segment_idx === value.segment_idx,
+      );
+
+      if (existingIndex !== -1) {
+        // Update existing segment
+        const updatedCaptions = [...state.parsedCloseCaption];
+        updatedCaptions[existingIndex] = value;
+        return { parsedCloseCaption: updatedCaptions };
+      }
+      // Add new segment
+      return { parsedCloseCaption: [...state.parsedCloseCaption, value] };
+    }),
 
   translationTargetLanguage: LanguageInitialValue,
   setTranslationTargetLanguage: (language: SelectedLanguage) =>
@@ -248,6 +267,9 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   isReprocessingChunk: false,
   setIsReprocessingChunk: (value: boolean) =>
     set({ isReprocessingChunk: value }),
+
+  isWordCountLoading: false,
+  setIsWordCountLoading: (value: boolean) => set({ isWordCountLoading: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

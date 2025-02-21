@@ -15,7 +15,7 @@ const SentenceContainer = () => {
   const { sentenceActiveKey } = useIdiomsStore(['sentenceActiveKey']);
 
   return (
-    <div className="h-min-[100%] bg-red-500/0 transcript-content">
+    <div className="h-[100%] bg-red-500/0 transcript-content">
       <SentenceProvider>
         <Sentences active={sentenceActiveKey} outletContext={outletContext} />
       </SentenceProvider>

@@ -312,6 +312,7 @@ const VideoSingleTranslate = ({
     >
       <div className="h-full items-start gap-2 w-full bg-green-500/0">
         <div className="w-full h-full bg-red-500/0">
+          <div className="h-[2.75rem] invisible" />
           <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
             <div className="w-full flex gap-2 items-center">
               <p

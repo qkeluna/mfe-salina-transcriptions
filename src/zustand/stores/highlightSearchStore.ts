@@ -36,6 +36,9 @@ interface HighlightSearchState {
       | HighlightPosition[]
       | ((prev: HighlightPosition[]) => HighlightPosition[]),
   ) => void;
+
+  hideFOSHeader: boolean;
+  setHideFOSHeader: (value: boolean) => void;
 }
 
 const initialSearchState: SearchState = {
@@ -90,6 +93,9 @@ export const highlightSearchStore = create<HighlightSearchState>(
               : positions,
         },
       })),
+
+    hideFOSHeader: false,
+    setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
   }),
 );
 
