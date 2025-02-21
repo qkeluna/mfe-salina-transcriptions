@@ -29,7 +29,7 @@ import VideoTagButton from './VideoTagButton';
 const TranscriptDescription = () => {
   const { createChatRoom } = bebotChatroomService();
   const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
-  const { setCurrentRoomId } = useChatroomStore();
+  const { currentRoomId, setCurrentRoomId } = useChatroomStore();
   const { user } = useAuthStore();
   const { theme } = useTheme();
 
@@ -179,30 +179,20 @@ const TranscriptDescription = () => {
     xhr.send(formData);
   };
 
-  const handleCreateChatroom = async (transcriptText?: string) => {
-    const storedRoomId = sessionStorage.get('currentRoomId');
-    let roomId: string | undefined;
-
-    if (!storedRoomId) {
-      try {
-        const response = await createChatroomMutation({ is_ai_search: true });
-        roomId = response.data;
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error(e);
-      }
-    }
-
-    setCurrentRoomId(storedRoomId || roomId);
+  const handleSetRoomId = (
+    roomId: string,
+    transcriptText: string | undefined,
+  ) => {
+    setCurrentRoomId(roomId);
 
     setSearchParams((prev) => {
-      prev.set('rid', storedRoomId || roomId);
+      prev.set('rid', roomId);
       return prev;
     });
 
     setTranscodedData(
       {
-        bebot_room_id: storedRoomId || roomId,
+        bebot_room_id: roomId,
       },
       true,
     );
@@ -210,6 +200,24 @@ const TranscriptDescription = () => {
     handleQuery({
       message: transcriptText ?? '',
     });
+  };
+
+  const handleCreateChatroom = async (transcriptText?: string) => {
+    const storedRoomId = currentRoomId;
+
+    if (!storedRoomId) {
+      try {
+        const response = await createChatroomMutation({ is_ai_search: true });
+        const roomId = response.data;
+
+        handleSetRoomId(roomId, transcriptText);
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e);
+      }
+    } else {
+      handleSetRoomId(currentRoomId, transcriptText);
+    }
   };
 
   const videoDescriptionMemo = useMemo(() => {
