@@ -83,12 +83,12 @@ export type QueryPayloadType = {
 };
 
 type TranscriptionTranscriptResponseType = {
-  segment: {
+  segments: {
     _id: string;
     segment_idx: number;
     timestamp_end: string;
     timestamp_start: string;
-    text: string;
+    timestamp_text: string;
     words: IWordSegments[];
   }[];
   status: string;
@@ -967,6 +967,7 @@ const VideoTranscription = () => {
         // setTimeout(() => {
         //   setCallParagraph(false);
         // }, 100);
+        persistVideoTranscriptIDB(id!, true, 0, transcription!);
 
         setCallParagraph(false);
       }
@@ -977,7 +978,7 @@ const VideoTranscription = () => {
     return () => {
       socket.off('transcription_response');
     };
-  }, []);
+  }, [transcription]);
 
   useEffect(() => {
     socket.on('transcription_transcript_response', (data: string) => {
@@ -987,16 +988,30 @@ const VideoTranscription = () => {
         data,
       ) as TranscriptionTranscriptResponseType[];
 
+      // language_code: string;
+      // segments: {
+      //     _id: string;
+      //     segment_idx: number;
+      //     timestamp_end: string;
+      //     timestamp_start: string;
+      //     timestamp_text: string;
+      //     words: IWordSegments[];
+      // }[];
+      // text: string;
+      // timestamp_end: string;
+      // timestamp_start: string;
+      // transcription_segment: number;
+
       const mappedData = parseData.map((item, index) => {
         return {
           language_code: '',
-          segments: item.segment.map((segment) => {
+          segments: item.segments.map((segment) => {
             return {
               _id: segment._id,
               segment_idx: segment.segment_idx,
               timestamp_end: segment.timestamp_end,
               timestamp_start: segment.timestamp_start,
-              timestamp_text: segment.text,
+              timestamp_text: segment.timestamp_text,
               words: segment.words,
             };
           }),
@@ -1015,23 +1030,23 @@ const VideoTranscription = () => {
     };
   }, []);
 
-  useEffect(() => {
-    socket.on('Status', (data: string) => {
-      const parseData = JSON.parse(data);
+  // useEffect(() => {
+  //   socket.on('Status', (data: string) => {
+  //     const parseData = JSON.parse(data);
 
-      if (
-        parseData.status === 'idiom extraction complete' ||
-        parseData.status === 'sentence complete - fixing'
-      ) {
-        console.log('callParagraph', callParagraph);
-        setCallParagraph(true);
-      }
-    });
+  //     if (
+  //       parseData.status === 'idiom extraction complete' ||
+  //       parseData.status === 'sentence complete - fixing'
+  //     ) {
+  //       console.log('callParagraph', callParagraph);
+  //       setCallParagraph(true);
+  //     }
+  //   });
 
-    return () => {
-      socket.off('Status'); // Clean up the socket listener
-    };
-  }, [callParagraph, id]);
+  //   return () => {
+  //     socket.off('Status'); // Clean up the socket listener
+  //   };
+  // }, [callParagraph, id]);
 
   useEffect(() => {
     if (status === 'complete' && id) {
