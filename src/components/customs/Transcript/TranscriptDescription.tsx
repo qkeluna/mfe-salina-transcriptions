@@ -180,29 +180,36 @@ const TranscriptDescription = () => {
   };
 
   const handleCreateChatroom = async (transcriptText?: string) => {
-    try {
-      const response = await createChatroomMutation({ is_ai_search: true });
-      setCurrentRoomId(response.data);
+    const storedRoomId = sessionStorage.get('currentRoomId');
+    let roomId: string | undefined;
 
-      setSearchParams((prev) => {
-        prev.set('rid', response.data!);
-        return prev;
-      });
-
-      setTranscodedData(
-        {
-          bebot_room_id: response.data,
-        },
-        true,
-      );
-
-      handleQuery({
-        message: transcriptText ?? '',
-      });
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e);
+    if (!storedRoomId) {
+      try {
+        const response = await createChatroomMutation({ is_ai_search: true });
+        roomId = response.data;
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e);
+      }
     }
+
+    setCurrentRoomId(storedRoomId || roomId);
+
+    setSearchParams((prev) => {
+      prev.set('rid', storedRoomId || roomId);
+      return prev;
+    });
+
+    setTranscodedData(
+      {
+        bebot_room_id: storedRoomId || roomId,
+      },
+      true,
+    );
+
+    handleQuery({
+      message: transcriptText ?? '',
+    });
   };
 
   const videoDescriptionMemo = useMemo(() => {
