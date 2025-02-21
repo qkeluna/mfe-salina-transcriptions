@@ -715,6 +715,26 @@ const useTranslate = () => {
       // setTranslatedBy(response.data[0].translations);
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);
+
+      if (translatedData.length === 0) {
+        if (reprocess) {
+          createTranslateForWordMatchCount({
+            language,
+            setParsedCloseCaption,
+            isWordCountMatchPayload,
+            reprocess,
+          });
+
+          return;
+        }
+
+        createTranslateFile({
+          language,
+          setParsedCloseCaption,
+          isWordCountMatchPayload,
+          reprocess,
+        });
+      }
     } catch (error) {
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
