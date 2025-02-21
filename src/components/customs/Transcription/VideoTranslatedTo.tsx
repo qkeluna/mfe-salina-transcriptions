@@ -485,6 +485,7 @@ const VideoTranslatedTo = () => {
       }
     }
   }, [
+    isTranslatingTranscript,
     parsedCloseCaption,
     translationService,
     combinedSupportedLanguage,

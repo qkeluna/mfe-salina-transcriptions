@@ -729,7 +729,7 @@ const VideoTranscription = () => {
         // video_summary === ''
       ) {
         setCallParagraph(true);
-        cachePage.current = transcript.numberpagescached + 1;
+        cachePage.current = transcript.numberpagescached + 1 || 1;
         // const [initalTranscript, setInitialTranscript] = useState<IProgressiveTranscription[]>([]);
         setInitialTranscript(transcript.data);
         setTranscription(transcript.data);
