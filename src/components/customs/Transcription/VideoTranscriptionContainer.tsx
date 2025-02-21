@@ -330,16 +330,12 @@ const VideoTranscriptionContainer = ({
     resetReactVirtualized();
 
     if (transcription) {
-      // const getAllSegments = transcription.map((item) => item.segments);
-
       const renamedText = transcription.map((item: any) => {
         return {
           ...item,
           text: item.text || item.timestamp_text,
         };
       });
-
-      console.log({ transcription });
 
       const transcripts = renamedText.map((item, index) => {
         const combinedTextSegments = item.segments

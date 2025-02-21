@@ -48,6 +48,14 @@ type TranslateParagrapResponse = {
   data: {
     translated_timestamps: any[];
   };
+  metadata: {
+    from_: null;
+    limit: number;
+    page: number;
+    to: null;
+    total: number;
+    total_pages: number;
+  };
 };
 
 /**
@@ -199,6 +207,8 @@ export const useTranslateQuery = () => {
     process_id: string;
     target_translation_iso_code: string;
     translated_by: string;
+    skip?: number;
+    limit?: number;
     // model_used: string;
   }) => {
     const response = await GET<TranslateParagrapResponse>({
