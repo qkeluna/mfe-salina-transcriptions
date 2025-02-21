@@ -141,13 +141,13 @@ const SentenceProvider = ({ children }: any) => {
         IdiomsResponse?.data.transcribe_timestamps[0].idioms === undefined) ? (
         <div
           className={cn(
-            '',
+            'h-full',
             translationTargetLanguage.label &&
               !hideTranslatedData &&
               'grid grid-cols-2',
           )}
         >
-          <div className="">
+          <div className="h-full scrollbar">
             {progressiveSentence.map((sentence, idx) => {
               return (
                 <div
@@ -173,7 +173,7 @@ const SentenceProvider = ({ children }: any) => {
                 </div>
               );
             })}
-            <LazyLoader parentClassName="bg-transparent" />
+            {/* <LazyLoader parentClassName="bg-transparent" /> */}
           </div>
 
           {translationTargetLanguage.label && !hideTranslatedData && (
