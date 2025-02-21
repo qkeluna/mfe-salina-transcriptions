@@ -249,7 +249,6 @@ const VideoTranscription = () => {
   ]);
   const { user } = useAuthStore();
   const { setCurrentFileId } = useFileStore();
-  const { setCurrentRoomId } = useChatroomStore();
   const { setIsTourOpen } = useJoyride();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
@@ -869,7 +868,7 @@ const VideoTranscription = () => {
               getUserVideoInfo({ _id: id });
               setStatus('complete');
             }
-            setCurrentRoomId(data.bebot_room_id);
+            // setCurrentRoomId(data.bebot_room_id);
 
             // if (!data.bebot_file_id && !data.bebot_room_id) {
             //   socket.emit('join_room', id || processId || '');

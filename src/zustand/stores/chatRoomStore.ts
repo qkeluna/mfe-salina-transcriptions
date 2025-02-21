@@ -19,7 +19,7 @@ export interface ChatroomStoreState {
   currentChatId: string;
   setCurrentChatId: (value: string) => void;
   currentRoomId?: string;
-  setCurrentRoomId: (value?: string) => void;
+  setCurrentRoomId: (value: string) => void;
   isSuggestReply: boolean;
   setIsSuggestReply: (value: boolean) => void;
   selectedAgent?: string;
@@ -49,9 +49,9 @@ export const useChatroomStore = create<ChatroomStoreState>()(
       const initialCurrentRoomId = sessionStorage.getItem('currentRoomId');
       return {
         currentRoomId: initialCurrentRoomId || undefined,
-        setCurrentRoomId: (value?: string) => {
+        setCurrentRoomId: (value: string) => {
           set({ currentRoomId: value });
-          sessionStorage.setItem('currentRoomId', value || '');
+          sessionStorage.setItem('currentRoomId', value);
         },
         isSuggestReply: true,
         setIsSuggestReply: (value: boolean) => set({ isSuggestReply: value }),
