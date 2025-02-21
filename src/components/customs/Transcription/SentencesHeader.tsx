@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
@@ -33,12 +33,14 @@ interface HeaderProps {
   processIdFromParams: string | null;
   isTranslatingTranscript: boolean;
   hideTranslatedData: boolean;
+  isWordCountLoading: boolean;
 }
 
 const SentencesHeader = ({
   processIdFromParams,
   isTranslatingTranscript,
   hideTranslatedData,
+  isWordCountLoading,
 }: HeaderProps) => {
   const { socket } = useWebSocket();
   const { pathname } = useLocation();
@@ -52,24 +54,13 @@ const SentencesHeader = ({
 
   const { processStatus } = transcribeStore(['processStatus']);
 
-  const { isWordCountMatch } = useTranslatedStore(['isWordCountMatch']);
+  const { isReprocessingChunk } = useTranslatedStore(['isReprocessingChunk']);
 
   const { hideFOSHeader } = useHighlightSearchStore(['hideFOSHeader']);
 
   const { supportedLanguages } = useSupportedLanguageStore();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [badgeCount, setBadgeCount] = useState<number>();
-
-  useEffect(() => {
-    if (isInSentenceRoute) {
-      if (isWordCountMatch && selectedMenu === 'figurative language') {
-        setBadgeCount(2);
-      } else {
-        setBadgeCount(1);
-      }
-    } else if (!isInSentenceRoute && isWordCountMatch) setBadgeCount(1);
-  }, [pathname, selectedMenu, isWordCountMatch]);
 
   if (!hideTranslatedData) {
     return (
@@ -77,32 +68,26 @@ const SentencesHeader = ({
         <HoverCard>
           <HoverCardTrigger>
             <PopoverTrigger
+              className="flex items-center focus-visible:outline-none"
               disabled={
                 isTranslatingTranscript ||
-                processStatus?.statusInPercentage !== '' ||
-                supportedLanguages.sieve.length === 0 ||
-                supportedLanguages.yandex.length === 0
+                isReprocessingChunk ||
+                isWordCountLoading
               }
-              className="flex items-center focus-visible:outline-none"
             >
               <div className="relative">
                 <Button
-                  id="selected-menu-button-videotranslated"
+                  id="more-button-videotranslated"
                   className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph px-2"
                   variant="outline"
                   icon={<Icon.ThreeVerticalDots className="w-4" />}
                   childClass="flex-row-reverse"
                   disabled={
                     isTranslatingTranscript ||
-                    processStatus?.statusInPercentage !== '' ||
-                    !hasDataSentence
+                    isReprocessingChunk ||
+                    isWordCountLoading
                   }
                 />
-                <span className="absolute top-[-2px] right-[-5px] flex size-4 items-center">
-                  <span className="absolute size-4 rounded-full bg-accent-main text-white text-[10px] py-[1px]">
-                    {badgeCount}
-                  </span>
-                </span>
               </div>
             </PopoverTrigger>
           </HoverCardTrigger>

@@ -485,6 +485,7 @@ const VideoTranslatedTo = () => {
       }
     }
   }, [
+    isTranslatingTranscript,
     parsedCloseCaption,
     translationService,
     combinedSupportedLanguage,
@@ -571,6 +572,7 @@ const VideoTranslatedTo = () => {
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={isTranslatingTranscript}
           hideTranslatedData={hideTranslatedData}
+          isWordCountLoading={isWordCountLoading}
         />
 
         {status === 'complete' && hideTranslatedData && (
