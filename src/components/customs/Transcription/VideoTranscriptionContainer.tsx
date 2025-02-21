@@ -63,6 +63,269 @@ const VideoTranscriptionContainer = ({
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
+  // const sample = [
+  //   {
+  //     timestamp_text: 'Attorney Christina',
+  //     segment_idx: 0,
+  //     timestamp_cpl: 902,
+  //     timestamp_cpm: 858.0397628182769,
+  //     timestamp_cps: 14.30066271363795,
+  //     timestamp_wpm: 143.6408028664743,
+  //     timestamp_wps: 2.394013381107905,
+  //     timestamp_end: '00:01:03.263',
+  //     timestamp_start: '00:00:00.189',
+  //     transcription_segment: 0,
+  //     segments: [
+  //       {
+  //         _id: '67b8056693ca744e089f3a48',
+  //         segment_idx: 0,
+  //         timestamp_end: '00:00:01.905',
+  //         timestamp_start: '00:00:00.001',
+  //         timestamp_text: 'Attorney Christina Conti, International',
+  //         words: [
+  //           {
+  //             word_segment_idx: 0,
+  //             timestamp_text: 'Attorney',
+  //             timestamp_start: '00:00:00.695',
+  //             timestamp_end: '00:00:00.951',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 1,
+  //             timestamp_text: 'Christina',
+  //             timestamp_start: '00:00:00.983',
+  //             timestamp_end: '00:00:01.391',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 2,
+  //             timestamp_text: 'Conti,',
+  //             timestamp_start: '00:00:01.463',
+  //             timestamp_end: '00:00:02.055',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 3,
+  //             timestamp_text: 'International',
+  //             timestamp_start: '00:00:02.175',
+  //             timestamp_end: '00:00:02.599',
+  //             speaker: 'A',
+  //           },
+  //         ],
+  //       },
+  //       {
+  //         _id: '67b8056asdasd',
+  //         segment_idx: 1,
+  //         timestamp_end: '00:00:04.855',
+  //         timestamp_start: '00:00:02.687',
+  //         timestamp_text: 'Criminal Court or ICC Assistant to',
+  //         words: [
+  //           {
+  //             word_segment_idx: 0,
+  //             timestamp_text: 'Criminal',
+  //             timestamp_start: '00:00:02.687',
+  //             timestamp_end: '00:00:03.103',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 1,
+  //             timestamp_text: 'Court',
+  //             timestamp_start: '00:00:03.159',
+  //             timestamp_end: '00:00:03.351',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 2,
+  //             timestamp_text: 'or',
+  //             timestamp_start: '00:00:03.383',
+  //             timestamp_end: '00:00:03.551',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 3,
+  //             timestamp_text: 'ICC',
+  //             timestamp_start: '00:00:03.583',
+  //             timestamp_end: '00:00:04.231',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 4,
+  //             timestamp_text: 'Assistant',
+  //             timestamp_start: '00:00:04.303',
+  //             timestamp_end: '00:00:04.615',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 5,
+  //             timestamp_text: 'to',
+  //             timestamp_start: '00:00:04.655',
+  //             timestamp_end: '00:00:04.855',
+  //             speaker: 'A',
+  //           },
+  //         ],
+  //       },
+  //       {
+  //         _id: '67b8056693ca744e089f3a49',
+  //         segment_idx: 1,
+  //         timestamp_end: '00:00:04.855',
+  //         timestamp_start: '00:00:02.687',
+  //         timestamp_text: 'Criminal Court or ICC Assistant to',
+  //         words: [
+  //           {
+  //             word_segment_idx: 0,
+  //             timestamp_text: 'Criminal',
+  //             timestamp_start: '00:00:02.687',
+  //             timestamp_end: '00:00:03.103',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 1,
+  //             timestamp_text: 'Court',
+  //             timestamp_start: '00:00:03.159',
+  //             timestamp_end: '00:00:03.351',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 2,
+  //             timestamp_text: 'or',
+  //             timestamp_start: '00:00:03.383',
+  //             timestamp_end: '00:00:03.551',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 3,
+  //             timestamp_text: 'ICC',
+  //             timestamp_start: '00:00:03.583',
+  //             timestamp_end: '00:00:04.231',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 4,
+  //             timestamp_text: 'Assistant',
+  //             timestamp_start: '00:00:04.303',
+  //             timestamp_end: '00:00:04.615',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 5,
+  //             timestamp_text: 'to',
+  //             timestamp_start: '00:00:04.655',
+  //             timestamp_end: '00:00:04.855',
+  //             speaker: 'A',
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   },
+
+  //   {
+  //     timestamp_text: 'serve the people we give glory to God.',
+  //     segment_idx: 2,
+  //     timestamp_cpl: 38,
+  //     timestamp_cpm: 1250.0000000000014,
+  //     timestamp_cps: 20.833333333333357,
+  //     timestamp_wpm: 263.15789473684237,
+  //     timestamp_wps: 4.3859649122807065,
+  //     timestamp_end: '00:01:56.175',
+  //     timestamp_start: '00:01:54.351',
+  //     transcription_segment: 2,
+  //     segments: [
+  //       {
+  //         _id: '67b8056693ca744e089f3a6e',
+  //         segment_idx: 2,
+  //         timestamp_end: '00:01:56.175',
+  //         timestamp_start: '00:01:54.351',
+  //         timestamp_text: 'serve the people we give glory to God.',
+  //         words: [
+  //           {
+  //             word_segment_idx: 0,
+  //             timestamp_text: 'serve',
+  //             timestamp_start: '00:01:54.351',
+  //             timestamp_end: '00:01:54.599',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 1,
+  //             timestamp_text: 'the',
+  //             timestamp_start: '00:01:54.647',
+  //             timestamp_end: '00:01:54.807',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 2,
+  //             timestamp_text: 'people',
+  //             timestamp_start: '00:01:54.831',
+  //             timestamp_end: '00:01:55.183',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 3,
+  //             timestamp_text: 'we',
+  //             timestamp_start: '00:01:55.279',
+  //             timestamp_end: '00:01:55.487',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 4,
+  //             timestamp_text: 'give',
+  //             timestamp_start: '00:01:55.511',
+  //             timestamp_end: '00:01:55.671',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 5,
+  //             timestamp_text: 'glory',
+  //             timestamp_start: '00:01:55.703',
+  //             timestamp_end: '00:01:55.951',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 6,
+  //             timestamp_text: 'to',
+  //             timestamp_start: '00:01:55.983',
+  //             timestamp_end: '00:01:56.103',
+  //             speaker: 'A',
+  //           },
+  //           {
+  //             word_segment_idx: 7,
+  //             timestamp_text: 'God.',
+  //             timestamp_start: '00:01:56.119',
+  //             timestamp_end: '00:01:56.175',
+  //             speaker: 'A',
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   },
+  // ];
+
+  // const adjustAndCombineSegments = (data: typeof sample) => {
+  //   let globalSegmentIdx = 0;
+
+  //   return data.map((item) => {
+  //     const combinedText = item.segments.map((s) => s.timestamp_text).join(' ');
+  //     const timestampStart = item.segments[0]?.timestamp_start || '';
+  //     const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
+
+  //     return {
+  //       ...item,
+  //       segment_idx: globalSegmentIdx++,
+  //       timestamp_text: combinedText, // Merged text from all segments
+  //       timestamp_start: timestampStart, // Start from first segment
+  //       timestamp_end: timestampEnd, // End from last segment
+  //       segments: item.segments.map((segment) => ({
+  //         ...segment,
+  //         segment_idx: globalSegmentIdx++, // Ensure incremental indexing
+  //       })),
+  //     };
+  //   });
+  // };
+
+  // // Run the function to get updated data
+  // const updatedSample = adjustAndCombineSegments(sample);
+
+  // console.log({ updatedSample });
+
   useEffect(() => {
     resetReactVirtualized();
 
@@ -75,6 +338,8 @@ const VideoTranscriptionContainer = ({
           text: item.text || item.timestamp_text,
         };
       });
+
+      console.log({ transcription });
 
       const transcripts = renamedText.map((item, index) => {
         const combinedTextSegments = item.segments
