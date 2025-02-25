@@ -155,8 +155,8 @@ const SpeakerCaption = ({
       <div className="relative w-auto min-w-[100px]">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <div className="relative">
-              <div className="w-fit">
+            <div className="relative w-fit">
+              <div className="relative w-fit group/input">
                 <Input
                   type="text"
                   placeholder="Add Speaker"
@@ -171,20 +171,21 @@ const SpeakerCaption = ({
                   onChange={handleSpeakerChange}
                   onClick={() => setOpen(true)}
                 />
+                {speakerName && (
+                  <Button
+                    type="button"
+                    onClick={handleRemoveSpeaker}
+                    variant="ghost"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
+                   hover:bg-transparent opacity-0 group-hover/input:opacity-100 transition-opacity duration-200"
+                  >
+                    <IoMdClose
+                      size={16}
+                      className="hover:text-red-500/90 text-text-paragraph"
+                    />
+                  </Button>
+                )}
               </div>
-              {speakerName && (
-                <Button
-                  type="button"
-                  onClick={handleRemoveSpeaker}
-                  variant="ghost"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 hover:bg-transparent"
-                >
-                  <IoMdClose
-                    size={16}
-                    className="hover:text-red-500/90 text-text-paragraph"
-                  />
-                </Button>
-              )}
             </div>
           </PopoverTrigger>
           <PopoverContent className="w-[200px] p-0" align="start">

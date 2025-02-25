@@ -18,6 +18,9 @@ import { getSpeakers } from '@/dataServices/salina/speakerServices';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import useMoveTime from '@/hooks/useMoveTime';
+import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
+import { BiSolidRightArrow } from 'react-icons/bi';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
@@ -60,6 +63,7 @@ export const SpeakerAssignmentModal = ({
     'setSpeakerModalOpen',
   ]);
   // Video Section Setup
+  const { jumpTime } = useMoveTime();
 
   const { setIsFullscreen, isFullscreen } = videoPlayerStore([
     'setIsFullscreen',
@@ -74,9 +78,10 @@ export const SpeakerAssignmentModal = ({
       'closeCaptionDetails',
     ]);
 
-  const { videoCurrentTime, insideModal } = videoPlayerStore([
+  const { videoCurrentTime, insideModal, isVideoPlaying } = videoPlayerStore([
     'videoCurrentTime',
     'insideModal',
+    'isVideoPlaying',
   ]);
 
   const toggleFullscreen = () => {
@@ -185,6 +190,21 @@ export const SpeakerAssignmentModal = ({
     }
   }, [isOpen, processId, setCurrentProcessId]);
 
+  useEffect(() => {
+    if (isOpen && speakerGroups.length > 0) {
+      const firstSpeaker = speakerGroups[0];
+      if (firstSpeaker?.segments.length > 0) {
+        const firstTimestamp = firstSpeaker.segments[0].timestamp_start;
+        const newTime = timestampToSeconds(firstTimestamp);
+
+        jumpTime({
+          time: newTime,
+          playVideo: true,
+        });
+      }
+    }
+  }, [isOpen]);
+
   const handleNameChange = (newName: string) => {
     setManuallyChangedNames((prev) => new Set([...prev, currentSpeakerIndex]));
     setSpeakerGroups((groups) =>
@@ -196,13 +216,37 @@ export const SpeakerAssignmentModal = ({
 
   const handleNext = () => {
     if (currentSpeakerIndex < speakerGroups.length - 1) {
-      setCurrentSpeakerIndex((prev) => prev + 1);
+      const nextIndex = currentSpeakerIndex + 1;
+      setCurrentSpeakerIndex(nextIndex);
+
+      if (speakerGroups[nextIndex]?.segments.length > 0) {
+        const firstTimestamp =
+          speakerGroups[nextIndex].segments[0].timestamp_start;
+        const newTime = timestampToSeconds(firstTimestamp);
+
+        jumpTime({
+          time: newTime,
+          playVideo: isVideoPlaying,
+        });
+      }
     }
   };
 
   const handlePrevious = () => {
     if (currentSpeakerIndex > 0) {
-      setCurrentSpeakerIndex((prev) => prev - 1);
+      const prevIndex = currentSpeakerIndex - 1;
+      setCurrentSpeakerIndex(prevIndex);
+
+      if (speakerGroups[prevIndex]?.segments.length > 0) {
+        const firstTimestamp =
+          speakerGroups[prevIndex].segments[0].timestamp_start;
+        const newTime = timestampToSeconds(firstTimestamp);
+
+        jumpTime({
+          time: newTime,
+          playVideo: isVideoPlaying,
+        });
+      }
     }
   };
 
@@ -223,6 +267,7 @@ export const SpeakerAssignmentModal = ({
       variant: 'success',
       title: 'Success',
       description: 'Speaker names updated successfully',
+      duration: 3000,
     });
     handleClose();
   };
@@ -338,8 +383,9 @@ export const SpeakerAssignmentModal = ({
                       className="text-sm"
                     >
                       <div className="flex flex-row">
-                        <div className="ml-1 mt-1 text-text-paragraph flex flex-row gap-2">
-                          <h1>▶ </h1> <h1> {idx}</h1>
+                        <div className="ml-1 mt-1 text-text-paragraph flex flex-row items-center gap-2">
+                          <BiSolidRightArrow size={14} />
+                          <h1>{idx}</h1>
                         </div>
                         {segment.text && (
                           <div className="ml-4 mt-1 text-text-paragraph">
@@ -387,18 +433,28 @@ export const SpeakerAssignmentModal = ({
                       >
                         <div
                           className={cn(
-                            'bg-card-main px-2',
+                            'bg-card-main px-2 flex items-center gap-1', // Added flex & items-center
                             theme === 'light' && 'bg-background-500',
                           )}
                         >
-                          {` 🠞 ${segment.timestamp_start}`}{' '}
+                          <IoMdArrowRoundForward
+                            className="text-text-paragraph"
+                            size={14}
+                          />
+                          <span>{segment.timestamp_start}</span>
                         </div>
                         <div
                           className={cn(
-                            'bg-card-main px-2',
+                            'bg-card-main px-2 flex items-center gap-1', // Added flex & items-center
                             theme === 'light' && 'bg-background-500',
                           )}
-                        >{` 🠜 ${segment.timestamp_end}`}</div>
+                        >
+                          <IoMdArrowRoundBack
+                            className="text-text-paragraph"
+                            size={14}
+                          />
+                          <span>{segment.timestamp_end}</span>
+                        </div>
                       </div>
                       <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
                     </div>
