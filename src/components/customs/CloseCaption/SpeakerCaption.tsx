@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+// import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { Input, Button } from '@/components/ui';
 import { CiMicrophoneOn } from 'react-icons/ci';
 import { IoMdClose } from 'react-icons/io';
@@ -23,6 +23,7 @@ interface SpeakerCaptionProps {
   timestamp_start: string;
   timestamp_end: string;
   processId?: string;
+  segment_idx: number;
   onSpeakerChange?: (speaker: string) => void;
 }
 
@@ -30,6 +31,7 @@ const SpeakerCaption = ({
   timestamp_start,
   timestamp_end,
   processId,
+  segment_idx,
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
@@ -68,6 +70,7 @@ const SpeakerCaption = ({
       speaker: '',
       timestamp_start,
       timestamp_end,
+      segment_idx,
     });
 
     setSpeakerName('');
@@ -85,25 +88,37 @@ const SpeakerCaption = ({
       return;
     }
 
+    // Old logic using timestamps
+    /*
     const currentSegmentStart = timestampToSeconds(timestamp_start);
     const currentSegmentEnd = timestampToSeconds(timestamp_end);
 
     const matchingSpeaker = Object.values(speakers[processId]).find(
-      (segment) => {
-        const speakerStart = timestampToSeconds(segment.timestamp_start);
-        const speakerEnd = timestampToSeconds(segment.timestamp_end);
-        return (
-          (currentSegmentStart >= speakerStart &&
-            currentSegmentStart <= speakerEnd) ||
-          (currentSegmentEnd >= speakerStart && currentSegmentEnd <= speakerEnd)
-        );
-      },
+        (segment) => {
+            const speakerStart = timestampToSeconds(segment.timestamp_start);
+            const speakerEnd = timestampToSeconds(segment.timestamp_end);
+            return (
+                (currentSegmentStart >= speakerStart &&
+                    currentSegmentStart <= speakerEnd) ||
+                (currentSegmentEnd >= speakerStart && currentSegmentEnd <= speakerEnd)
+            );
+        },
+    );
+
+    if (matchingSpeaker) {
+        setSpeakerName(matchingSpeaker.speaker);
+    }
+    */
+
+    // New logic using segment_idx
+    const matchingSpeaker = Object.values(speakers[processId]).find(
+      (segment) => segment.segment_idx === segment_idx, // Match by segment_idx
     );
 
     if (matchingSpeaker) {
       setSpeakerName(matchingSpeaker.speaker);
     }
-  }, [processId, timestamp_start, timestamp_end, speakers]);
+  }, [processId, segment_idx, speakers]); // Added segment_idx to dependencies
 
   const handleSpeakerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
@@ -118,6 +133,7 @@ const SpeakerCaption = ({
           speaker: newName,
           timestamp_start,
           timestamp_end,
+          segment_idx,
         });
       }
     }
@@ -144,6 +160,7 @@ const SpeakerCaption = ({
         speaker: selectedName,
         timestamp_start,
         timestamp_end,
+        segment_idx,
       });
     }
 

@@ -6,6 +6,7 @@ interface SpeakerSegment {
   speaker: string;
   timestamp_start: string;
   timestamp_end: string;
+  segment_idx: number;
 }
 
 interface SpeakerState {
@@ -31,7 +32,7 @@ export const useSpeakerStore = create<SpeakerState>()(
             ...state.speakers,
             [processId]: {
               ...processSegments,
-              [`${segment.timestamp_start}-${segment.timestamp_end}`]: {
+              [`${segment.segment_idx}`]: {
                 ...segment,
                 speaker: segment.speaker,
               },
@@ -43,7 +44,7 @@ export const useSpeakerStore = create<SpeakerState>()(
         const speakerMap = speakers.reduce<Record<string, SpeakerSegment>>(
           (acc, segment) => ({
             ...acc,
-            [`${segment.timestamp_start}-${segment.timestamp_end}`]: segment,
+            [`${segment.segment_idx}`]: segment,
           }),
           {},
         );

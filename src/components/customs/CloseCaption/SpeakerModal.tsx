@@ -37,11 +37,11 @@ interface SpeakerGroup {
     timestamp_start: string;
     timestamp_end: string;
     text?: string;
+    segment_idx: number;
     words?: Array<any>;
   }>;
 }
 
-// Add this near the top of the file, after the interfaces
 const SPEAKER_COLORS = [
   '#E05044', // red
   '#4285F4', // blue
@@ -50,6 +50,14 @@ const SPEAKER_COLORS = [
   '#AA47BC', // purple
   '#00ACC1', // cyan
 ];
+
+/* interface Segment {
+  timestamp_start: string;
+  timestamp_end: string;
+  text?: string;
+  words?: any[];
+  segment_idx: number;
+} */
 
 export const SpeakerAssignmentModal = ({
   isOpen,
@@ -100,13 +108,14 @@ export const SpeakerAssignmentModal = ({
 
   // Speaker Section Setup
 
+  // const textSectionRef = useRef<HTMLDivElement | null>(null);
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const { setSpeakers, setCurrentProcessId } = useSpeakerStore();
   const { toast } = useToast();
 
-  // Add this state to track if names have been manually changed
+  // track if names have been manually changed
   const [manuallyChangedNames, setManuallyChangedNames] = useState<Set<number>>(
     new Set(),
   );
@@ -145,6 +154,7 @@ export const SpeakerAssignmentModal = ({
               speaker: originalName = 'Unknown',
               timestamp_start,
               timestamp_end,
+              segment_idx,
               text,
             } = speaker;
 
@@ -159,6 +169,7 @@ export const SpeakerAssignmentModal = ({
             acc[originalName].segments.push({
               timestamp_start,
               timestamp_end,
+              segment_idx,
               text,
               words: speaker.words,
             });
@@ -204,6 +215,13 @@ export const SpeakerAssignmentModal = ({
       }
     }
   }, [isOpen]);
+
+  const handleJumpTime = () => {
+    /* jumpTime({
+      time: firstTimestamp,
+      playVideo: true,
+    }); */
+  };
 
   const handleNameChange = (newName: string) => {
     setManuallyChangedNames((prev) => new Set([...prev, currentSpeakerIndex]));
@@ -253,13 +271,22 @@ export const SpeakerAssignmentModal = ({
   const handleApply = () => {
     // Flatten the groups back into individual speaker segments
     const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) =>
-      group.segments.map((segment) => ({
-        speaker: manuallyChangedNames.has(groupIndex)
+      group.segments.map((segment) => {
+        const speakerName = manuallyChangedNames.has(groupIndex)
           ? group.newName
-          : `Speaker ${groupIndex + 1}`,
-        timestamp_start: segment.timestamp_start,
-        timestamp_end: segment.timestamp_end,
-      })),
+          : `Speaker ${groupIndex + 1}`;
+
+        /* console.log(
+          `Speaker Name: ${speakerName}, Segment Index: ${segment.segment_idx}, Segment Index: ${segment.timestamp_start}`,
+        ); */
+
+        return {
+          speaker: speakerName,
+          timestamp_start: segment.timestamp_start,
+          timestamp_end: segment.timestamp_end,
+          segment_idx: segment.segment_idx, // This should work if segment is of type Segment
+        };
+      }),
     );
 
     setSpeakers(processId, updatedSpeakers);
@@ -275,6 +302,29 @@ export const SpeakerAssignmentModal = ({
   const currentSpeaker = speakerGroups[currentSpeakerIndex];
   const isLastSpeaker = currentSpeakerIndex === speakerGroups.length - 1;
 
+  useEffect(() => {
+    if (!currentSpeaker) return;
+
+    // Find the segment that matches the current video time
+    const activeSegmentIndex = currentSpeaker.segments.findIndex(
+      (segment) =>
+        videoCurrentTime >= timestampToSeconds(segment.timestamp_start) &&
+        videoCurrentTime <= timestampToSeconds(segment.timestamp_end),
+    );
+
+    if (activeSegmentIndex !== -1) {
+      const activeSegmentElement = document.getElementById(
+        `segment-${currentSpeakerIndex}-${activeSegmentIndex}`,
+      );
+
+      if (activeSegmentElement) {
+        activeSegmentElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }
+  }, [videoCurrentTime, currentSpeakerIndex]);
   const handleAutoNameSpeakers = () => {
     // Create new speaker groups with auto-generated names
     const updatedGroups = speakerGroups.map((group, index) => ({
@@ -290,6 +340,7 @@ export const SpeakerAssignmentModal = ({
         speaker: group.newName,
         timestamp_start: segment.timestamp_start,
         timestamp_end: segment.timestamp_end,
+        segment_idx: segment.segment_idx,
       })),
     );
 
@@ -314,7 +365,7 @@ export const SpeakerAssignmentModal = ({
           <div className="py-6 text-text-paragraph">Loading speakers...</div>
         ) : (
           <div className="grid gap-4 -mt-3">
-            {currentSpeaker && (
+            {currentSpeaker ? (
               <div className="flex flex-row gap-2">
                 <div className="grid grid-row-2 gap-3 w-4/5 pr-4">
                   {/* Video section */}
@@ -377,91 +428,98 @@ export const SpeakerAssignmentModal = ({
 
                 {/* Text section */}
                 <div className="border-l-2 border-l-stroke-card w-5/6 max-h-[317px] overflow-y-auto space-y-2 p-4 -mt-3 -mb-4 -mr-5 scrollbar">
-                  {currentSpeaker.segments.map((segment, idx) => (
-                    <div
-                      key={`${segment.timestamp_start}-${segment.timestamp_end}`}
-                      className="text-sm"
-                    >
-                      <div className="flex flex-row">
-                        <div className="ml-1 mt-1 text-text-paragraph flex flex-row items-center gap-2">
-                          <BiSolidRightArrow size={14} />
-                          <h1>{idx}</h1>
-                        </div>
-                        {segment.text && (
-                          <div className="ml-4 mt-1 text-text-paragraph">
-                            {segment.words?.map((word) => {
-                              const wordStart = timestampToSeconds(
-                                word.timestamp_start,
-                              );
-                              const wordEnd = timestampToSeconds(
-                                word.timestamp_end,
-                              );
-                              const isCurrentWord =
-                                videoCurrentTime >= wordStart &&
-                                videoCurrentTime <= wordEnd;
-
-                              return (
-                                <span
-                                  key={`word-${word.word_segment_idx}`}
-                                  className={cn(
-                                    'transition-colors duration-100',
-                                    isCurrentWord && 'text-white',
-                                  )}
-                                  style={
-                                    isCurrentWord
-                                      ? {
-                                          backgroundColor:
-                                            SPEAKER_COLORS[
-                                              currentSpeakerIndex %
-                                                SPEAKER_COLORS.length
-                                            ],
-                                        }
-                                      : undefined
-                                  }
-                                >
-                                  {word.timestamp_text}{' '}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
+                  {currentSpeaker.segments.map((segment, idx) => {
+                    // const newTime = timestampToSeconds(segment.timestamp_start);
+                    return (
                       <div
-                        className={cn(
-                          'mt-2 mb-4 mr-20 pl-5 text-start text-text-paragraph text-xs flex gap-4',
-                        )}
+                        role="button" // Indicate that this div acts like a button
+                        tabIndex={0} // Make the div focusable
+                        id={`segment-${currentSpeakerIndex}-${idx}`} // Unique ID for scrolling
+                        key={`${segment.timestamp_start}-${segment.timestamp_end}`}
+                        className="text-sm cursor-pointer"
+                        onClick={() => handleJumpTime()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            handleJumpTime();
+                          }
+                        }}
                       >
-                        <div
-                          className={cn(
-                            'bg-card-main px-2 flex items-center gap-1', // Added flex & items-center
-                            theme === 'light' && 'bg-background-500',
+                        <div className="flex flex-row">
+                          <div className="ml-1 mt-1 text-text-paragraph flex flex-row items-center gap-2">
+                            <BiSolidRightArrow size={14} />
+                            <h1>{idx}</h1>
+                          </div>
+                          {segment.text && (
+                            <div className="ml-4 mt-1 text-text-paragraph">
+                              {segment.words?.map((word) => {
+                                const wordStart = timestampToSeconds(
+                                  word.timestamp_start,
+                                );
+                                const wordEnd = timestampToSeconds(
+                                  word.timestamp_end,
+                                );
+                                const isCurrentWord =
+                                  videoCurrentTime >= wordStart &&
+                                  videoCurrentTime <= wordEnd;
+                                return (
+                                  <span
+                                    key={`word-${word.word_segment_idx}`}
+                                    className={cn(
+                                      'transition-colors duration-100',
+                                      isCurrentWord && 'text-white',
+                                    )}
+                                    style={
+                                      isCurrentWord
+                                        ? {
+                                            backgroundColor:
+                                              SPEAKER_COLORS[
+                                                currentSpeakerIndex %
+                                                  SPEAKER_COLORS.length
+                                              ],
+                                          }
+                                        : undefined
+                                    }
+                                  >
+                                    {word.timestamp_text}{' '}
+                                  </span>
+                                );
+                              })}
+                            </div>
                           )}
-                        >
-                          <IoMdArrowRoundForward
-                            className="text-text-paragraph"
-                            size={14}
-                          />
-                          <span>{segment.timestamp_start}</span>
                         </div>
-                        <div
-                          className={cn(
-                            'bg-card-main px-2 flex items-center gap-1', // Added flex & items-center
-                            theme === 'light' && 'bg-background-500',
-                          )}
-                        >
-                          <IoMdArrowRoundBack
-                            className="text-text-paragraph"
-                            size={14}
-                          />
-                          <span>{segment.timestamp_end}</span>
+                        <div className="mt-2 mb-4 mr-20 pl-5 text-start text-text-paragraph text-xs flex gap-4">
+                          <div
+                            className={cn(
+                              'bg-card-main px-2 flex items-center gap-1',
+                              theme === 'light' && 'bg-background-500',
+                            )}
+                          >
+                            <IoMdArrowRoundForward
+                              className="text-text-paragraph"
+                              size={14}
+                            />
+                            <span>{segment.timestamp_start}</span>
+                          </div>
+                          <div
+                            className={cn(
+                              'bg-card-main px-2 flex items-center gap-1',
+                              theme === 'light' && 'bg-background-500',
+                            )}
+                          >
+                            <IoMdArrowRoundBack
+                              className="text-text-paragraph"
+                              size={14}
+                            />
+                            <span>{segment.timestamp_end}</span>
+                          </div>
                         </div>
+                        <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
                       </div>
-                      <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         )}
 
