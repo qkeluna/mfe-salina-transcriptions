@@ -186,6 +186,7 @@ export const bebotChatroomService = () => {
 
   return {
     getChatRoom,
+    getChatRoomDao,
     createChatRoom,
     updateChatRoom,
     getInfiniteChatrooms,

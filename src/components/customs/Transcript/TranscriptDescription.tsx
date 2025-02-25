@@ -5,6 +5,7 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
@@ -20,18 +22,21 @@ import Bugsnag from '@bugsnag/js';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { useMutation } from 'react-query';
+import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import VideoTagButton from './VideoTagButton';
 
 const TranscriptDescription = () => {
-  const { createChatRoom } = bebotChatroomService();
-  const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
-  const { currentRoomId, setCurrentRoomId } = useChatroomStore();
+  const queryClient = useQueryClient();
+
+  const { getChatRoomDao } = bebotChatroomService();
+  // const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
+  const { setCurrentRoomId } = useChatroomStore();
   const { user } = useAuthStore();
   const { theme } = useTheme();
+  const { setCurrentFileId } = useFileStore();
 
   const { selectedModel } = useMainStore(['selectedModel']);
   const { videoDetails, transcriptDetails } = transcribeStore([
@@ -45,6 +50,7 @@ const TranscriptDescription = () => {
 
   const chatroomIdFromParams = searchParams.get('rid');
   const processIdFromParams = searchParams.get('processId');
+  const fileIdFromParams = searchParams.get('fileId');
 
   const parentRef = useRef<HTMLDivElement | null>(null);
   const descriptionRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +85,42 @@ const TranscriptDescription = () => {
   });
 
   const formattedDate = dateTime.toLocaleString(DateTime.DATE_MED);
+
+  const handleGetChatRoom = async ({
+    roomId,
+    fileId,
+  }: {
+    roomId?: string;
+    fileId?: string;
+  }) => {
+    try {
+      // const response = await getChatRoomDao({ {roomId && ...(chat_room_id: roomId)} });
+      const response = await getChatRoomDao({
+        ...(roomId && { chat_room_id: roomId }),
+        ...(fileId && { file_id: fileId }),
+      });
+
+      const fileIds = response.data[0].file_id;
+      const responseRoomId = response.data[0]._id;
+
+      if (Array.isArray(fileIds)) {
+        const latestFileId = fileIds[0].file_id;
+        setCurrentFileId(latestFileId);
+
+        setSearchParams((prev) => {
+          prev.set('fileId', latestFileId);
+          return prev;
+        });
+      }
+
+      setSearchParams((prev) => {
+        prev.set('rid', responseRoomId);
+        return prev;
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const handleQuery = (payload: { message: string }) => {
     const { salinaToken } = useAuthStore.getState();
@@ -170,11 +212,14 @@ const TranscriptDescription = () => {
         setBotResponse(removeEndingText);
       }
 
-      // const found = endingResponseRegex.test(joinText);
+      const found = endingResponseRegex.test(joinText);
 
-      // if (found) {
-      //   setIsFetchingSummary(false);
-      // }
+      if (found) {
+        // setIsFetchingSummary(false);
+        queryClient.invalidateQueries({
+          queryKey: [`${baseQueryKeyVideoDetails}`],
+        });
+      }
     };
     xhr.send(formData);
   };
@@ -190,6 +235,10 @@ const TranscriptDescription = () => {
       return prev;
     });
 
+    if (roomId) {
+      handleGetChatRoom({ roomId });
+    }
+
     setTranscodedData(
       {
         bebot_room_id: roomId,
@@ -203,21 +252,23 @@ const TranscriptDescription = () => {
   };
 
   const handleCreateChatroom = async (transcriptText?: string) => {
-    const storedRoomId = currentRoomId;
+    // const storedRoomId = chatroomIdFromParams;
 
-    if (!storedRoomId) {
-      try {
-        const response = await createChatroomMutation({ is_ai_search: true });
-        const roomId = response.data;
+    handleSetRoomId(chatroomIdFromParams!, transcriptText);
 
-        handleSetRoomId(roomId, transcriptText);
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error(e);
-      }
-    } else {
-      handleSetRoomId(currentRoomId!, transcriptText);
-    }
+    // if (!storedRoomId) {
+    //   try {
+    //     const response = await createChatroomMutation({ is_ai_search: true });
+    //     const roomId = response.data;
+
+    //     handleSetRoomId(roomId, transcriptText);
+    //   } catch (e) {
+    //     // eslint-disable-next-line no-console
+    //     console.error(e);
+    //   }
+    // } else {
+    //   handleSetRoomId(storedRoomId!, transcriptText);
+    // }
   };
 
   const videoDescriptionMemo = useMemo(() => {
@@ -237,6 +288,12 @@ const TranscriptDescription = () => {
       modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-6 pb-8 overflow-hidden', // h-[min(70%,45rem)]
     });
   };
+
+  useEffect(() => {
+    if (fileIdFromParams) {
+      handleGetChatRoom({ fileId: fileIdFromParams });
+    }
+  }, [fileIdFromParams]);
 
   useEffect(() => {
     if (transcriptDetails.length > 0 && !isFetchingSummary.current) {

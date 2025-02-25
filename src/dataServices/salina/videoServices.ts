@@ -20,6 +20,8 @@ type ReprocessLinkPayload = {
   process_id: string;
 };
 
+export const baseQueryKeyVideoDetails = 'video_detail';
+
 /**
  * Provides video-related services for fetching and reprocessing video details.
  */
@@ -61,7 +63,7 @@ export const videoServices = () => {
     retry?: number;
   }) => {
     return useQuery<ITranscribeSchemaResponseSchema, Error>({
-      queryKey: ['video_details', { id: payload._id }],
+      queryKey: [`${baseQueryKeyVideoDetails}`, { id: payload._id }],
       queryFn: () => getVideoDetails(payload),
       enabled,
       refetchInterval,

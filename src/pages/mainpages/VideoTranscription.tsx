@@ -22,16 +22,11 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import {
-  useCreateVideoChatService,
-  useUploadVideoFileService,
-} from '@/dataServices/salina';
-import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
+import { useUploadVideoFileService } from '@/dataServices/salina';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { CreateFileIdAndRoomIdProps } from '@/hooks/useUploadFile';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
 import {
@@ -55,7 +50,6 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useFileStore } from '@/zustand/stores/fileStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -71,7 +65,6 @@ import {
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
 
@@ -155,7 +148,6 @@ const VideoTranscription = () => {
     showTranscriptWithCC,
     showNotes,
     showChatroom,
-    videoLink,
     setCurrentCloseCaption,
     isNotesClicked,
   } = transcribeStore([
@@ -168,7 +160,6 @@ const VideoTranscription = () => {
     'showTranscriptWithCC',
     'showNotes',
     'showChatroom',
-    'videoLink',
     'setCurrentCloseCaption',
     'isNotesClicked',
   ]);
@@ -217,7 +208,7 @@ const VideoTranscription = () => {
     'wasPlayingBeforeSeek',
   ]);
 
-  const { useCreateVideoChat } = useCreateVideoChatService();
+  // const { useCreateVideoChat } = useCreateVideoChatService();
   const { getInfiniteTranscripts } = syncTranscript();
   const { getVideoDetailsQuery } = videoServices();
 
@@ -251,7 +242,6 @@ const VideoTranscription = () => {
     'showTimeline',
   ]);
   const { user } = useAuthStore();
-  const { setCurrentFileId } = useFileStore();
   const { setIsTourOpen } = useJoyride();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
@@ -261,8 +251,8 @@ const VideoTranscription = () => {
     retry: 0,
   });
 
-  const { mutateAsync: mutateCreateFileIdAndRoomId } =
-    useMutation(useCreateVideoChat);
+  // const { mutateAsync: mutateCreateFileIdAndRoomId } =
+  //   useMutation(useCreateVideoChat);
 
   const [waveform, setWaveform] = useState<IWaveform>();
   // const [call, setCall] = useState(0);
@@ -446,89 +436,89 @@ const VideoTranscription = () => {
     }
   }, [audioVideoLinks, id]);
 
-  const createFileIdAndRoomId = useCallback(
-    async (params: CreateFileIdAndRoomIdProps) => {
-      const {
-        fileName,
-        processId: transcribedId,
+  // const createFileIdAndRoomId = useCallback(
+  //   async (params: CreateFileIdAndRoomIdProps) => {
+  //     const {
+  //       fileName,
+  //       processId: transcribedId,
 
-        // videoSource,
-        uploadedFileType,
-        fileSize,
-        chat_room_id,
-      } = params;
+  //       // videoSource,
+  //       uploadedFileType,
+  //       fileSize,
+  //       chat_room_id,
+  //     } = params;
 
-      const payload: CreateChatRoomPayload = {
-        transcription_id: transcribedId,
-        // file_name: fileName,
-        // extension: fileType,
-        file_size: fileSize,
-        platform: 'unified',
-        chat_room_id,
+  //     const payload: CreateChatRoomPayload = {
+  //       transcription_id: transcribedId,
+  //       // file_name: fileName,
+  //       // extension: fileType,
+  //       file_size: fileSize,
+  //       platform: 'unified',
+  //       chat_room_id,
 
-        file: {
-          type: uploadedFileType,
-          transcription_name: fileName,
-          // progress_bar: progressBar,
-          // processId: transcribedId,
-        },
-      };
+  //       file: {
+  //         type: uploadedFileType,
+  //         transcription_name: fileName,
+  //         // progress_bar: progressBar,
+  //         // processId: transcribedId,
+  //       },
+  //     };
 
-      try {
-        const response: any = await mutateCreateFileIdAndRoomId(payload);
+  //     try {
+  //       const response: any = await mutateCreateFileIdAndRoomId(payload);
 
-        setSearchParams((prev) => {
-          prev.set('fileId', response.data.file_id);
-          prev.set('rid', response.data.chat_room_id);
-          return prev;
-        });
+  //       setSearchParams((prev) => {
+  //         prev.set('fileId', response.data.file_id);
+  //         prev.set('rid', response.data.chat_room_id);
+  //         return prev;
+  //       });
 
-        setCurrentFileId(response.data.file_id);
+  //       setCurrentFileId(response.data.file_id);
 
-        if (id) {
-          getVideoCover(videoLink).then((res: string) => {
-            // persistVideoSummaryIDB(id, botResponse);
-            persistVideoDataIDB(id, {
-              ...transcodedData,
-              thumbnail: res,
-            });
+  //       if (id) {
+  //         getVideoCover(videoLink).then((res: string) => {
+  //           // persistVideoSummaryIDB(id, botResponse);
+  //           persistVideoDataIDB(id, {
+  //             ...transcodedData,
+  //             thumbnail: res,
+  //           });
 
-            useUploadVideoThumbnail({
-              processId: id,
-              thumbnail: res,
-              thumbnailExtention: 'jpg',
-            });
-          });
-        }
-      } catch (error) {
-        const handleBeforeUnload = async (event: BeforeUnloadEvent) => {
-          event.preventDefault();
-        };
+  //           useUploadVideoThumbnail({
+  //             processId: id,
+  //             thumbnail: res,
+  //             thumbnailExtention: 'jpg',
+  //           });
+  //         });
+  //       }
+  //     } catch (error) {
+  //       const handleBeforeUnload = async (event: BeforeUnloadEvent) => {
+  //         event.preventDefault();
+  //       };
 
-        window.addEventListener('beforeunload', handleBeforeUnload);
+  //       window.addEventListener('beforeunload', handleBeforeUnload);
 
-        return () => {
-          window.removeEventListener('beforeunload', handleBeforeUnload);
-        };
-      }
-    },
-    [transcription, id],
-  );
+  //       return () => {
+  //         window.removeEventListener('beforeunload', handleBeforeUnload);
+  //       };
+  //     }
+  //   },
+  //   [transcription, id],
+  // );
 
-  useEffect(() => {
-    if (status === 'complete' && !fileId && chatroomIdFromParams) {
-      createFileIdAndRoomId({
-        fileName: transcodedData.file_name || 'onboarding-video',
-        processId: id!,
-        fileType: (transcodedData.video_base64 as Blob)?.type || 'video/mp4',
-        progressBar: '100%',
-        videoSource: transcodedData.file_name,
-        uploadedFileType: uploadFileTypeChecker(transcodedData.file_name),
-        fileSize: (transcodedData.video_base64 as Blob)?.size || 0,
-        ...(chatroomIdFromParams && { chat_room_id: chatroomIdFromParams }),
-      });
-    }
-  }, [status, chatroomIdFromParams]);
+  // useEffect(() => {
+  //   if (status === 'complete' && !fileId && chatroomIdFromParams) {
+  //     createFileIdAndRoomId({
+  //       fileName: transcodedData.file_name || 'onboarding-video',
+  //       processId: id!,
+  //       fileType: (transcodedData.video_base64 as Blob)?.type || 'video/mp4',
+  //       progressBar: '100%',
+  //       videoSource: transcodedData.file_name,
+  //       uploadedFileType: uploadFileTypeChecker(transcodedData.file_name),
+  //       fileSize: (transcodedData.video_base64 as Blob)?.size || 0,
+  //       ...(chatroomIdFromParams && { chat_room_id: chatroomIdFromParams }),
+  //     });
+  //   }
+  // }, [status, chatroomIdFromParams]);
 
   useEffect(() => {
     setShowPip(false);

@@ -187,7 +187,8 @@ const SingleSentence = (props: Props) => {
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { updateTranslatedSegment } = useTranslateService();
   const { updateSentenceTranslation } = syncTranscript();
-  const { handleGetTranslationTranscript } = useTranslate();
+  const { handleGetTranslationTranscript, showTranslatedSentences } =
+    useTranslate();
 
   const { updateTranscript } = syncTranscript();
 
@@ -379,16 +380,21 @@ const SingleSentence = (props: Props) => {
 
       await updateSentenceTranslation({
         language: translationLanguageFromParams!,
-        model: translationServiceFromParams!,
+        model: isWordCountMatch ? 'gpt_o1-mini' : translationServiceFromParams!,
         process_id: processIdFromParams!,
         sentence: updatedSentence,
         timestamp_start,
         reference,
       });
 
-      await handleGetTranslationTranscript({
-        // target_translation_iso_code: translationLanguageFromParams!,
-        language: translationTargetLanguage!,
+      // await handleGetTranslationTranscript({
+      //   // target_translation_iso_code: translationLanguageFromParams!,
+      //   language: translationTargetLanguage!,
+      //   isWordCountMatchPayload: isWordCountMatch,
+      // });
+
+      await showTranslatedSentences({
+        target_translation_iso_code: translationLanguageFromParams!,
         isWordCountMatchPayload: isWordCountMatch,
       });
 
@@ -457,7 +463,9 @@ const SingleSentence = (props: Props) => {
             segment_id: item._id,
             segment_text: item.timestamp_text,
             language_code: translationLanguageFromParams!,
-            translated_by: translationServiceFromParams!,
+            translated_by: isWordCountMatch
+              ? 'o1-mini'
+              : translationServiceFromParams!,
             timestamp_start: item.timestamp_start,
             timestamp_end: item.timestamp_end,
           });
