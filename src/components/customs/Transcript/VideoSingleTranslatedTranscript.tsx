@@ -96,7 +96,6 @@ const VideoSingleTranslatedTranscript = ({
     });
 
     setShowTranslatedData(updatedData);
-    setIsReprocessingChunk(true);
 
     // const IdsTobeReprocessed = originalTranscriptData.segments.map((item) => {
     //   return {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable no-console */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
@@ -78,9 +79,12 @@ const useTranslate = () => {
     setHideTranslatedData,
     isWordCountMatch,
     toReprocessTranslatedData,
-    isReprocessTranslatedData,
     setIsWordCountMatch,
     addParsedCloseCaption,
+    setParsedCloseCaption,
+    setIsReprocessingTranslation,
+    setIsReprocessingChunk,
+    parsedCloseCaption,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -96,9 +100,12 @@ const useTranslate = () => {
     'setOnDemandTranslation',
     'isWordCountMatch',
     'toReprocessTranslatedData',
-    'isReprocessTranslatedData',
     'setIsWordCountMatch',
     'addParsedCloseCaption',
+    'setParsedCloseCaption',
+    'setIsReprocessingTranslation',
+    'setIsReprocessingChunk',
+    'parsedCloseCaption',
   ]);
 
   const translatePayload = {
@@ -126,7 +133,7 @@ const useTranslate = () => {
         videoDetails?.transcript_detected_iso_code! || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: selectedPlatform || 'gpt',
-      is_reprocess: isReprocessTranslatedData,
+      is_reprocess: true,
       is_match_word_count: isWordCountMatch,
       model: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
       to_reprocess: {
@@ -405,14 +412,12 @@ const useTranslate = () => {
    */
   const createTranslateForWordMatchCount = async ({
     language,
-    setParsedCloseCaption,
     isWordCountMatchPayload,
     reprocess = false,
     toReprocessData,
     transcriptSegemtIdx,
   }: {
     language: SelectedLanguage;
-    setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
     toReprocessData?: any[];
@@ -427,7 +432,6 @@ const useTranslate = () => {
       is_reprocess: reprocess,
       is_match_word_count: isWordCountMatchPayload,
       model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
-      // to_reprocess: toReprocessData || [],
       update_segments: {
         ...(typeof transcriptSegemtIdx === 'number' && {
           paragraph_idx: transcriptSegemtIdx,
@@ -438,22 +442,24 @@ const useTranslate = () => {
       },
     };
 
+    const clonedParseCC = parsedCloseCaption;
+
+    if (toReprocessData) {
+      setIsReprocessingChunk(true);
+    } else {
+      setIsReprocessingTranslation(true);
+      setTranslatedSentencesDetails([]);
+      setShowTranslatedCloseCaption([]);
+      setShowTranslatedData([]);
+      setIsTranslatingTranscript(true);
+      setParsedCloseCaption([]);
+    }
+
     try {
       const response = await userTranslateRequestForWordMathchCount(payload);
 
       const { data } = response;
       socket.emit('join_room', data._id);
-
-      if (!toReprocessData) {
-        setTranslatedSentencesDetails([]);
-        setShowTranslatedCloseCaption([]);
-        setShowTranslatedData([]);
-        setIsTranslatingTranscript(true);
-      }
-
-      if (setParsedCloseCaption) {
-        setParsedCloseCaption([]);
-      }
 
       setSelectedLanguageValue(language.value);
       setSelectedLanguageLabel(language.label);
@@ -473,6 +479,12 @@ const useTranslate = () => {
         setIsWordCountMatch(isWordCountMatchPayload);
       }
 
+      setIsReprocessingTranslation(false);
+
+      if (!toReprocessData) {
+        setParsedCloseCaption(clonedParseCC);
+      }
+
       return 'error';
     }
   };
@@ -484,14 +496,12 @@ const useTranslate = () => {
    */
   const createTranslateFile = async ({
     language,
-    setParsedCloseCaption,
     isWordCountMatchPayload,
     reprocess = false,
     toReprocessData,
     transcriptSegemtIdx,
   }: {
     language: SelectedLanguage;
-    setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
     toReprocessData?: any[];
@@ -550,6 +560,8 @@ const useTranslate = () => {
       //   : undefined,
     };
 
+    // const clonedParseCC = parsedCloseCaption;
+
     try {
       const response = await userTranslateRequest(payload);
 
@@ -572,18 +584,24 @@ const useTranslate = () => {
       setTranslationTargetLanguage(language);
       setHideTranslatedData(false);
     } catch (error) {
-      console.error(error);
       setIsTranslatingTranscript(false);
 
+      if (reprocess) {
+        setIsWordCountMatch(!isWordCountMatchPayload);
+      }
+      // if (clonedParseCC) {
+      //   setParsedCloseCaption(clonedParseCC);
+      //   setTranslationTargetLanguage(clonedLanguage);
+      //   console.log({ clonedLanguage });
+      //   return;
+      // }
+
+      setHideTranslatedData(true);
       setSearchParams((prev) => {
         prev.delete('translationLanguage');
         prev.delete('translationService');
         return prev;
       });
-
-      if (reprocess) {
-        setIsWordCountMatch(!isWordCountMatchPayload);
-      }
     }
   };
 
@@ -633,13 +651,11 @@ const useTranslate = () => {
    */
   const handleGetTranslationTranscript = async ({
     language,
-    setParsedCloseCaption,
     isWordCountMatchPayload,
     reprocess = false,
     page = 1,
   }: {
     language: SelectedLanguage;
-    setParsedCloseCaption?: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
     page?: number;
@@ -681,7 +697,6 @@ const useTranslate = () => {
         setTranslatedProgress(currentProgress);
         await handleGetTranslationTranscript({
           language,
-          setParsedCloseCaption,
           isWordCountMatchPayload,
           reprocess,
           page: currentPage + 1,
@@ -707,7 +722,6 @@ const useTranslate = () => {
         if (reprocess) {
           createTranslateForWordMatchCount({
             language,
-            setParsedCloseCaption,
             isWordCountMatchPayload,
             reprocess,
           });
@@ -717,7 +731,6 @@ const useTranslate = () => {
 
         createTranslateFile({
           language,
-          setParsedCloseCaption,
           isWordCountMatchPayload,
           reprocess,
         });
@@ -742,7 +755,6 @@ const useTranslate = () => {
         if (reprocess) {
           createTranslateForWordMatchCount({
             language,
-            setParsedCloseCaption,
             isWordCountMatchPayload,
             reprocess,
           });
@@ -752,7 +764,6 @@ const useTranslate = () => {
 
         createTranslateFile({
           language,
-          setParsedCloseCaption,
           isWordCountMatchPayload,
           reprocess,
         });
@@ -768,16 +779,13 @@ const useTranslate = () => {
    *
    * @param {Object} params - The parameters for language selection.
    * @param {SelectedLanguage} params.language - The selected language.
-   * @param {Function} params.setParsedCloseCaption - Function to set parsed close captions.
    */
   const handleLanguageSelect = async ({
     language,
-    setParsedCloseCaption,
     isWordCountMatchPayload,
     reprocess = false,
   }: {
     language: SelectedLanguage;
-    setParsedCloseCaption: any;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
   }) => {
@@ -821,9 +829,13 @@ const useTranslate = () => {
         }
       } else {
         setIsTranslatingTranscript(true);
+        setTranslatedSentencesDetails([]);
+        setShowTranslatedCloseCaption([]);
+        setShowTranslatedData([]);
+        setParsedCloseCaption([]);
+
         handleGetTranslationTranscript({
           language,
-          setParsedCloseCaption,
           isWordCountMatchPayload,
           reprocess,
         });

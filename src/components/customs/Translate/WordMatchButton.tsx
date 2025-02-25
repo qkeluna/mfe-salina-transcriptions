@@ -26,7 +26,6 @@ const WordMatchButton = ({
     useTranslate();
 
   const {
-    setParsedCloseCaption,
     translationTargetLanguage,
     isWordCountMatch,
     setIsWordCountMatch,
@@ -35,7 +34,6 @@ const WordMatchButton = ({
     isWordCountLoading,
     setIsWordCountLoading,
   } = useTranslatedStore([
-    'setParsedCloseCaption',
     'translationTargetLanguage',
     'isWordCountMatch',
     'setIsWordCountMatch',
@@ -70,8 +68,6 @@ const WordMatchButton = ({
           setIsWordCountLoading(true);
           await createTranslateForWordMatchCount({
             language: translationTargetLanguage,
-
-            setParsedCloseCaption,
             isWordCountMatchPayload: isWordCountMatch,
             reprocess: true,
           });
@@ -97,7 +93,6 @@ const WordMatchButton = ({
 
                 handleLanguageSelect({
                   language: translationTargetLanguage,
-                  setParsedCloseCaption,
                   isWordCountMatchPayload: value,
                   reprocess: true,
                 });
@@ -129,7 +124,6 @@ const WordMatchButton = ({
 
             handleLanguageSelect({
               language: translationTargetLanguage,
-              setParsedCloseCaption,
               isWordCountMatchPayload: value,
               reprocess: true,
             });

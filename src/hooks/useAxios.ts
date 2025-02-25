@@ -35,7 +35,6 @@ const errorRoutesWithoutToast = ({
   return (
     (status === 403 && errorMessage === 'User not registered') ||
     (status === 404 && URL_WITHOUT_TOAST.includes(url)) ||
-    // status === 500 ||
     errorMessage === 'No Translated Sentence Found'
   );
 };
@@ -173,6 +172,7 @@ Try:
         }
 
         const toastMessage = message || serverResponse || detail;
+        console.log({ toastMessage });
 
         toast({
           variant: 'destructive',
@@ -181,7 +181,17 @@ Try:
             description: toastMessage,
           }),
         });
+
+        return Promise.reject(error);
       }
+
+      toast({
+        variant: 'destructive',
+        title: 'Something went wrong',
+        // ...(toastMessage && {
+        //   description: toastMessage,
+        // }),
+      });
 
       Bugsnag.notify(error);
       return Promise.reject(error);

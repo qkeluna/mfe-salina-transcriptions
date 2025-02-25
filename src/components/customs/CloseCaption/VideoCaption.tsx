@@ -354,7 +354,6 @@ const VideoCaption = ({
 
   const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
-
       return wordsArray.map((textData) => {
         return (
           <span
@@ -421,8 +420,8 @@ const VideoCaption = ({
     ) {
       return (
         <VideoHighlightedCaption
-          timestamp_start_init={timestamp_start}
-          timestamp_end_init={timestamp_end}
+          // timestamp_start_init={timestamp_start}
+          // timestamp_end_init={timestamp_end}
           wordsArray={wordsArray}
         />
       );

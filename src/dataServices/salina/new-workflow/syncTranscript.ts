@@ -140,11 +140,9 @@ const syncTranscript = () => {
       url: SALINA.TRANSCRIBE.SYNC.TRANSLATION.UPDATE,
       params: {
         token: transformedPayload,
-        // process_id,
-        // language_code,
       },
 
-      // data: rest,
+      // data: payload,
     });
 
     return response;
@@ -235,6 +233,7 @@ const syncTranscript = () => {
       keepPreviousData: true,
       enabled: enable,
       // staleTime: Infinity,
+      retry: 0,
     });
 
     return responseQuery;

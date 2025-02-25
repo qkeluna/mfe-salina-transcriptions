@@ -173,7 +173,7 @@ const SentenceProvider = ({ children }: any) => {
                 </div>
               );
             })}
-            {/* <LazyLoader parentClassName="bg-transparent" /> */}
+            <LazyLoader parentClassName="bg-transparent" />
           </div>
 
           {translationTargetLanguage.label && !hideTranslatedData && (

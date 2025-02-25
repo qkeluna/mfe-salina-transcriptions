@@ -3,6 +3,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { ITranscribeSchemaResponseSchema } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { transcribeStore } from '@/zustand/stores';
 import { useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
@@ -23,6 +24,8 @@ type ReprocessLinkPayload = {
  * Provides video-related services for fetching and reprocessing video details.
  */
 export const videoServices = () => {
+  const { setVideoDetails } = transcribeStore(['setVideoDetails']);
+
   /**
    * Fetches video details based on the provided payload.
    * @param {VideoDetailsPayload} payload - The details of the video to fetch.
@@ -63,6 +66,10 @@ export const videoServices = () => {
       enabled,
       refetchInterval,
       retry,
+      onSuccess: (data) => {
+        setVideoDetails(data.data[0]);
+      },
+      refetchOnWindowFocus: false,
     });
   };
 

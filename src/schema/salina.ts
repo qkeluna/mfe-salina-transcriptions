@@ -383,7 +383,7 @@ export const TranscribeTimestampSegment = z.object({
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
-  transcribe_word_timestamps: z.array(TranscribeWordTimestamp),
+  words: z.array(TranscribeWordTimestamp),
   start_index: z.number(),
   end_index: z.number(),
 });

@@ -8,7 +8,6 @@ import {
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { useTranslatedStore, useVideoStore } from '@/zustand/stores';
-import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -44,18 +43,19 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
     translatedProgress,
     hideTranslatedData,
     isReprocessingChunk,
+    isReprocessingTranslation,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
     'translatedProgress',
     'hideTranslatedData',
     'isReprocessingChunk',
+    'isReprocessingTranslation',
   ]);
   // const { processStatus } = transcribeStore(['processStatus']);
 
   const { isTourOpen } = useJoyride();
   const { languageDropdownOpen } = useOnboardingStore();
-  const { supportedLanguages } = useSupportedLanguageStore();
   const { status } = useVideoStore(['status']);
   return (
     <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
@@ -63,9 +63,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
         disabled={
           isTranslatingTranscript ||
           isReprocessingChunk ||
-          // processStatus?.statusInPercentage !== '' ||
-          supportedLanguages.sieve.length === 0 ||
-          supportedLanguages.yandex.length === 0 ||
+          isReprocessingTranslation ||
           status !== 'complete'
         }
         className="flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"

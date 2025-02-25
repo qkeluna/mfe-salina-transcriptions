@@ -10,22 +10,30 @@ const TranslateVideoButton = ({
 }: {
   language: SelectedLanguage | null;
 }) => {
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const {
     setIsWordCountMatch,
     isWordCountMatch,
     setTranslationTargetLanguage,
     selectedPlatform,
+    setLastTranslationOrigin,
   } = useTranslatedStore([
     'setIsWordCountMatch',
     'isWordCountMatch',
     'setTranslationTargetLanguage',
     'selectedPlatform',
+    'setLastTranslationOrigin',
   ]);
 
   const clickTranslate = () => {
     if (!language) return;
+
+    const lastTranslationOrigin = searchParams.get('translationLanguage');
+
+    if (lastTranslationOrigin) {
+      setLastTranslationOrigin(lastTranslationOrigin);
+    }
 
     setTranslationTargetLanguage(language);
 
@@ -45,12 +53,6 @@ const TranslateVideoButton = ({
       },
       { replace: true },
     );
-
-    // handleLanguageSelect({
-    //   language,
-    //   setParsedCloseCaption,
-    //   isWordCountMatchPayload: isWordCountMatch,
-    // });
   };
 
   return (

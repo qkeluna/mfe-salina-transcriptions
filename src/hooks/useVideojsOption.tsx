@@ -1,6 +1,5 @@
 import Icon from '@/assets/icons/Icon';
 import { Track } from '@/components/customs/Video/VideoPlayer';
-import { userVideoInfoService } from '@/dataServices/salina';
 import {
   getVttLink,
   IGetVttLinkRequestPayload,
@@ -25,15 +24,17 @@ function useVideojsOption({ url }: { url: string }) {
   const translationServiceFromParams = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
 
-  const { getUserVideoInfo } = userVideoInfoService();
-
   const { videoDetails } = transcribeStore(['videoDetails']);
   const { status } = useVideoStore(['status']);
-  const { showTranslatedCloseCaption, translationTargetLanguage } =
-    useTranslatedStore([
-      'showTranslatedCloseCaption',
-      'translationTargetLanguage',
-    ]);
+  const {
+    showTranslatedCloseCaption,
+    translationTargetLanguage,
+    isTranslatingTranscript,
+  } = useTranslatedStore([
+    'showTranslatedCloseCaption',
+    'translationTargetLanguage',
+    'isTranslatingTranscript',
+  ]);
 
   const [vttLink, setVttLink] = useState({
     original: '',
@@ -113,7 +114,7 @@ function useVideojsOption({ url }: { url: string }) {
           src: vttLink.original,
           srclang: '',
           label: videoDetails?.transcribe_language,
-          default: true,
+          mode: 'showing',
         },
         vttLink.translated && {
           kind: 'captions',
@@ -129,6 +130,7 @@ function useVideojsOption({ url }: { url: string }) {
     videoDetails,
     translationLanguageFromParams,
     translationTargetLanguage,
+    status,
   ]);
 
   /**
@@ -136,9 +138,11 @@ function useVideojsOption({ url }: { url: string }) {
    * Calls handleGetVttLink with the appropriate payload if conditions are met.
    */
   const handleFetchSynchronously = async () => {
-    if (processIdFromParams && status === 'complete') {
-      await getUserVideoInfo({ _id: processIdFromParams });
-
+    if (
+      processIdFromParams &&
+      status === 'complete' &&
+      !isTranslatingTranscript
+    ) {
       handleGetVttLink({
         process_id: processIdFromParams!,
         ...(translationLanguageFromParams &&
@@ -155,7 +159,7 @@ function useVideojsOption({ url }: { url: string }) {
 
   useEffect(() => {
     handleFetchSynchronously();
-  }, [processIdFromParams, status, translationLanguageFromParams]); // showTranslatedCloseCaption
+  }, [processIdFromParams, status, isTranslatingTranscript]); // showTranslatedCloseCaption
 
   return videoOptions;
 }

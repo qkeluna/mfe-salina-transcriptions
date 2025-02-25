@@ -1,8 +1,8 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ITranscribeWordTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
@@ -12,8 +12,8 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
-  timestamp_start_init: string;
-  timestamp_end_init: string;
+  // timestamp_start_init: string;
+  // timestamp_end_init: string;
   wordsArray: ITranscribeWordTimestamps[] | undefined;
 };
 
@@ -25,14 +25,15 @@ type Props = {
  * @param {ITranscribeWordTimestamps[]} wordsArray - An array of words with their timestamps.
  */
 const VideoHighlightedCaption = ({
-  timestamp_start_init,
-  timestamp_end_init,
+  // timestamp_start_init,
+  // timestamp_end_init,
   wordsArray,
 }: Props) => {
-  const start = timestampToSeconds(timestamp_start_init);
-  const end = timestampToSeconds(timestamp_end_init);
+  // const start = timestampToSeconds(timestamp_start_init);
+  // const end = timestampToSeconds(timestamp_end_init);
   const { jumpTime } = useMoveTime();
   const wordsParentRef = useRef<HTMLDivElement>(null);
+  const { getActiveWordSegment } = useActiveKeyWord();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -40,13 +41,20 @@ const VideoHighlightedCaption = ({
     'selectedHighlightOption',
   ]);
 
-  const activeWordKey: any = useMemo(() => {
-    const item: any = wordsArray?.find(
-      ({ timestamp_end, timestamp_start }: any) =>
-        isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
-    );
+  // const activeWordKey = useMemo(() => {
+  //   const item = wordsArray?.find(({ timestamp_end, timestamp_start }) =>
+  //     isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
+  //   );
 
-    return item;
+  //   return item;
+  // }, [videoCurrentTime]);
+
+  const activeWordKey = useMemo(() => {
+    return getActiveWordSegment({
+      time: videoCurrentTime,
+      wordSegments: wordsArray!,
+      isPrev: true,
+    });
   }, [videoCurrentTime]);
 
   const [motionStyle, setMotionStyle] = useState({
@@ -62,7 +70,7 @@ const VideoHighlightedCaption = ({
    *
    * @returns {JSX.Element} The rendered words or a placeholder if no words are available.
    */
-  const renderWords = () => {
+  const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData: any) => {
         return (
@@ -70,9 +78,12 @@ const VideoHighlightedCaption = ({
             className={cn(
               'inline-flex items-center justify-center',
               selectedHighlightOption === 'option3' &&
-                activeWordKey?.word_segment_idx >= textData.word_segment_idx &&
-                timestampToSeconds(textData.timestamp_start) >= start &&
-                timestampToSeconds(textData.timestamp_end) <= end &&
+                // activeWordKey?.word_segment_idx >= textData.word_segment_idx &&
+                // timestampToSeconds(textData.timestamp_start) >= start &&
+                // timestampToSeconds(textData.timestamp_end) <= end &&
+
+                timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+                  timestampToSeconds(textData.timestamp_start) &&
                 'text-white bg-[#E05044]',
             )}
             onClick={() => {
@@ -84,12 +95,12 @@ const VideoHighlightedCaption = ({
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center',
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center',
                 selectedHighlightOption === 'option1' &&
-                  activeWordKey?.word_segment_idx ===
-                    textData.word_segment_idx &&
-                  timestampToSeconds(textData.timestamp_start) >= start &&
-                  timestampToSeconds(textData.timestamp_end) <= end &&
+                  timestampToSeconds(textData.timestamp_start) >=
+                    timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+                  timestampToSeconds(textData.timestamp_end) <=
+                    timestampToSeconds(activeWordKey?.timestamp_end || '') &&
                   'text-white bg-[#E05044]',
               )}
             >
@@ -101,11 +112,15 @@ const VideoHighlightedCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  };
+  }, [activeWordKey]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(
-      (item) => activeWordKey?.word_segment_idx === item.word_segment_idx,
+      (item) =>
+        timestampToSeconds(item.timestamp_start) >=
+          timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+        timestampToSeconds(item.timestamp_end) <=
+          timestampToSeconds(activeWordKey?.timestamp_end || ''),
     );
 
     const wordElement =
@@ -130,7 +145,7 @@ const VideoHighlightedCaption = ({
 
   return (
     <div ref={wordsParentRef}>
-      {renderWords()}
+      {renderWords}
 
       {selectedHighlightOption === 'option2' && (
         <motion.span

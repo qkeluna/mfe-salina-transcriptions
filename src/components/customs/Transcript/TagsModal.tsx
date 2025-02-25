@@ -3,13 +3,13 @@ import Heading from '@/components/customs/Typography/Heading';
 import { Button, Input } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
-import { userVideoInfoService } from '@/dataServices/salina';
 import transcriptTags from '@/dataServices/salina/transcriptTags';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { toastLang } from '@/lib/lang/toastLang';
+import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { IoClose } from 'react-icons/io5';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -19,10 +19,12 @@ import { useLocation, useSearchParams } from 'react-router-dom';
  * Fetches video details and allows adding or removing tags.
  */
 const TagsModal = () => {
-  const { setVideoDetails } = transcribeStore(['setVideoDetails']);
-  const { userVideoInfo } = userVideoInfoService();
+  const { videoDetails, setVideoDetails } = transcribeStore([
+    'videoDetails',
+    'setVideoDetails',
+  ]);
 
-  const [tagList, setTagList] = useState<any[]>([]);
+  const [tagList, setTagList] = useState<any[]>(() => videoDetails?.tags || []);
 
   const [inputTags, setInputTags] = useState<string>('');
   const [existingTags, setExistingTags] = useState<string[]>([]);
@@ -35,8 +37,6 @@ const TagsModal = () => {
 
   const { addTranscribeTag, removeTranscribeTag } = transcriptTags();
 
-  const { mutateAsync } = useMutation(userVideoInfo);
-
   const { theme } = useTheme();
 
   const { mutateAsync: addTranscribeTagMutation, isLoading } =
@@ -44,19 +44,6 @@ const TagsModal = () => {
 
   const { mutateAsync: removeTranscribeTagMutation } =
     useMutation(removeTranscribeTag);
-
-  const refetchVideoDetails = async () => {
-    const payload = {
-      _id: processId,
-    };
-    try {
-      const response = await mutateAsync(payload);
-      setVideoDetails(response.data[0]);
-      setTagList(response.data[0].tags || []);
-    } catch (error: any) {
-      console.error(error);
-    }
-  };
 
   const addTags = async () => {
     if (!inputTags) return;
@@ -95,6 +82,11 @@ const TagsModal = () => {
 
       if (response.status === 200) {
         setTagList(newTags);
+        const updatedTags = {
+          ...videoDetails,
+          tags: newTags,
+        };
+        setVideoDetails(updatedTags as ITranscribeSchema);
       }
     } catch (error: any) {
       setTagList(tagList);
@@ -120,7 +112,13 @@ const TagsModal = () => {
       if (response.server_response === 'ok') {
         setTagList(updateList);
         setExistingTags([]);
-        refetchVideoDetails();
+
+        const updatedTags = {
+          ...videoDetails,
+          tags: updateList,
+        };
+
+        setVideoDetails(updatedTags as ITranscribeSchema);
 
         toast({
           variant: 'success',
@@ -138,10 +136,6 @@ const TagsModal = () => {
       });
     }
   };
-
-  useEffect(() => {
-    refetchVideoDetails();
-  }, []);
 
   return (
     <div className="flex flex-col gap-3 pb-2">

@@ -24,12 +24,12 @@ import {
 } from '@/components/ui/resizable';
 import {
   useCreateVideoChatService,
-  userVideoInfoService,
   useUploadVideoFileService,
 } from '@/dataServices/salina';
 import { CreateChatRoomPayload } from '@/dataServices/salina/createVideoChat';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import { videoServices } from '@/dataServices/salina/videoServices';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { CreateFileIdAndRoomIdProps } from '@/hooks/useUploadFile';
 import { copyText } from '@/lib/helpers/copyText';
@@ -55,6 +55,7 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFileStore } from '@/zustand/stores/fileStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -73,7 +74,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
-import { useFileStore } from '@/zustand/stores/fileStore';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -138,8 +138,6 @@ const VideoTranscription = () => {
     'setShowTranslatedData',
     'parsedCloseCaption',
   ]);
-
-  const { getUserVideoInfo } = userVideoInfoService();
 
   const { useUploadVideoThumbnail } = useUploadVideoFileService();
 
@@ -221,11 +219,16 @@ const VideoTranscription = () => {
 
   const { useCreateVideoChat } = useCreateVideoChatService();
   const { getInfiniteTranscripts } = syncTranscript();
+  const { getVideoDetailsQuery } = videoServices();
 
-  // const { data: transcriptParagraphs } = useTranscriptParagraphsQuery({
-  //   payload: { processId: id || '', skip: 1 },
-  //   enable: callParagraph,
-  // });
+  const { data: transcriptionApiData, isError: isTranscriptionApiError } =
+    getVideoDetailsQuery({
+      payload: {
+        _id: id!,
+      },
+      enabled: !!id,
+      retry: 0,
+    });
 
   const {
     data: transcriptParagraphs,
@@ -236,7 +239,7 @@ const VideoTranscription = () => {
       processId: id || '',
       ...(cachePage.current && { skip: cachePage.current }),
     },
-    enable: callParagraph,
+    enable: callParagraph && !!transcriptionApiData,
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -253,11 +256,10 @@ const VideoTranscription = () => {
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
-  const { data: audioVideoLinks, isLoading: isLoadingGetVideoApi } =
-    getVideoLinks({
-      payload: { process_id: id || '', file_type: 'mp4' },
-      retry: 0,
-    });
+  const { data: audioVideoLinks } = getVideoLinks({
+    payload: { process_id: id || '', file_type: 'mp4' },
+    retry: 0,
+  });
 
   const { mutateAsync: mutateCreateFileIdAndRoomId } =
     useMutation(useCreateVideoChat);
@@ -496,31 +498,6 @@ const VideoTranscription = () => {
               thumbnail: res,
               thumbnailExtention: 'jpg',
             });
-
-            // getVideoTranscriptIDB(id).then((value) => {
-            //   if (value) return;
-            //   if (value?.isComplete) return;
-
-            //   if (transcription) {
-            //     persistVideoTranscriptIDB(
-            //       id,
-            //       true,
-            //       numberpagescached,
-            //       transcription,
-            //     );
-            //   }
-            // });
-
-            // setSearchParams((prev) => {
-            //   prev.set('fileId', response.file_id);
-            //   prev.set('rid', response.chat_room_id!);
-            //   if (translationLanguage !== null && !user.salina_walkthrough) {
-            //     prev.set('translationLanguage', translationLanguage!);
-            //     prev.set('translationService', 'google');
-            //     prev.delete('tl');
-            //   }
-            //   return prev;
-            // });
           });
         }
       } catch (error) {
@@ -538,57 +515,6 @@ const VideoTranscription = () => {
     [transcription, id],
   );
 
-  // useEffect(() => {
-  //   if (status === 'complete' && id && !transcodedData.transcript) {
-  //     persistVideoDataIDB(id, {
-  //       ...transcodedData,
-  //       status,
-  //     });
-
-  //     if (!isTranscriptionComplete) {
-  //       getVideoTranscriptIDB(id || '').then((value) => {
-  //         if (value) return;
-  //         if (value?.isComplete) return;
-  //         if (currentTranscriptPage === 1 && totalTranscriptPages === 1) {
-  //           /** This condition checks if transcript is from websocket since websocket is not paginated, current page and total page state is default to one */
-  //           persistVideoTranscriptIDB(
-  //             id,
-  //             true,
-  //             numberpagescached,
-  //             transcription || [],
-  //           );
-  //         } else if (
-  //           currentTranscriptPage === totalTranscriptPages &&
-  //           currentTranscriptPage !== 1 &&
-  //           totalTranscriptPages !== 1
-  //         ) {
-  //           /** This condition checks if transcript is from api syncer, it checks if current page is already in the last page, hence same value as the total page. It also checks if total page and current page is both not equals one because it is always defaultly equals */
-  //           persistVideoTranscriptIDB(
-  //             id,
-  //             true,
-  //             numberpagescached,
-  //             transcription || [],
-  //           );
-  //         }
-  //       });
-
-  //       setTranscodedData(
-  //         {
-  //           transcript: transcription,
-  //           status,
-  //         },
-  //         true,
-  //       );
-  //     }
-  //   }
-  // }, [
-  //   status,
-  //   numberpagescached,
-  //   totalTranscriptPages,
-  //   currentTranscriptPage,
-  //   isTranscriptionComplete,
-  // ]);
-
   useEffect(() => {
     if (status === 'complete' && !fileId && chatroomIdFromParams) {
       createFileIdAndRoomId({
@@ -603,62 +529,6 @@ const VideoTranscription = () => {
       });
     }
   }, [status, chatroomIdFromParams]);
-
-  // useEffect(() => {
-  //   if (status === 'complete' && fileId && roomId) {
-  //     if (id) {
-  //       if (!transcodedData.thumbnail) {
-  //         getVideoCover(videoLink).then((res: string) => {
-  //           persistVideoDataIDB(id, {
-  //             ...transcodedData,
-  //             bebot_file_id: fileId!,
-  //             bebot_room_id: roomId!,
-  //             status: 'complete',
-  //             thumbnail: res,
-  //           });
-
-  //           useUploadVideoThumbnail({
-  //             processId: id,
-  //             thumbnail: res,
-  //             thumbnailExtention: 'jpg',
-  //           });
-
-  //           getWaveFormIDB(id).then((value) => {
-  //             if (value) return;
-  //             persistWaveFormIDB(id, waveform!);
-  //           });
-  //           // persistVideoSummaryIDB(id, botResponse);
-
-  //           setTranscodedData(
-  //             {
-  //               bebot_file_id: fileId,
-  //               transcript: transcription,
-  //               bebot_room_id: roomId!,
-  //               status: 'complete',
-  //               thumbnail: res,
-  //               waveform,
-  //               // video_summary: botResponse,
-  //             },
-  //             true,
-  //           );
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [status]);
-
-  // useEffect(() => {
-  //   if (transcription && transcription.length === 1) {
-  //     const { language_code, language } = transcription[0];
-
-  //     setInitialVideoLanguage(language!);
-
-  //     persistVideoDataIDB(id!, {
-  //       ...transcodedData,
-  //       language_code,
-  //     });
-  //   }
-  // }, [transcription]);
 
   useEffect(() => {
     setShowPip(false);
@@ -776,7 +646,13 @@ const VideoTranscription = () => {
           true,
         );
       } else {
-        if (!audioVideoLinks?.data?.presigned_urls?.raw) return;
+        if (
+          !audioVideoLinks?.data?.presigned_urls?.raw ||
+          uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
+        )
+          return;
+
+        console.log('get video cover');
 
         getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
           (res: string) => {
@@ -865,7 +741,6 @@ const VideoTranscription = () => {
               (data?.status && data?.status === 'complete') ||
               (transcript && transcript?.isComplete)
             ) {
-              getUserVideoInfo({ _id: id });
               setStatus('complete');
             }
             // setCurrentRoomId(data.bebot_room_id);
@@ -960,7 +835,6 @@ const VideoTranscription = () => {
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        getUserVideoInfo({ _id: id! });
         setStatus('complete');
         // setCallParagraph(true);
         // setTimeout(() => {
@@ -1125,15 +999,18 @@ const VideoTranscription = () => {
     }
   }, [user?.salina_walkthrough, fileId]);
 
-  if (
-    (!audioVideoLinks && !isLoadingGetVideoApi) ||
-    ((fileId === null ||
-      fileId === '' ||
-      fileId === undefined ||
-      fileId === 'null') &&
-      !isInTranscriptionRoute)
-  )
+  // if (
+  //   (!audioVideoLinks && !isLoadingGetVideoApi) ||
+  //   ((fileId === null ||
+  //     fileId === '' ||
+  //     fileId === undefined ||
+  //     fileId === 'null') &&
+  //     !isInTranscriptionRoute)
+  // )
+  //   return <ErrorPage />;
+  if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
+  }
 
   return (
     <div className="w-full h-full bg-red-500/0">

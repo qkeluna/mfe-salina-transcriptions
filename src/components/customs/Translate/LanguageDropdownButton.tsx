@@ -40,7 +40,6 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     // setHideTranslatedData,
     // setTranslatedProgress,
     // setTranslationTargetLanguage,
-    setShowTranslatedCloseCaption,
     // setShowTranslatedData,
     // setIsTranslatingTranscript,
     setSelectedPlatform,
@@ -53,7 +52,6 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     'setHideTranslatedData',
     'setTranslatedProgress',
     'setTranslationTargetLanguage',
-    'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
     'setIsTranslatingTranscript',
     'setSelectedPlatform',
@@ -201,7 +199,6 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
 
     handleLanguageSelect({
       language: filteredLanguage,
-      setParsedCloseCaption: setShowTranslatedCloseCaption,
       isWordCountMatchPayload: isWordCountMatch,
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);

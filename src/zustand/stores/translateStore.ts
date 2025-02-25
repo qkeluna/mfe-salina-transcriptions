@@ -119,14 +119,17 @@ interface TranslatedStoreType {
   toReprocessTranslatedData: any[];
   setToReprocessTranslatedData: (value: any[]) => void;
 
-  isReprocessTranslatedData: boolean;
-  setIsReprocessTranslatedData: (value: boolean) => void;
+  isReprocessingTranslation: boolean;
+  setIsReprocessingTranslation: (value: boolean) => void;
 
   isReprocessingChunk: boolean;
   setIsReprocessingChunk: (value: boolean) => void;
 
   isWordCountLoading: boolean;
   setIsWordCountLoading: (value: boolean) => void;
+
+  lastTranslationOrigin: string;
+  setLastTranslationOrigin: (value: string) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -253,16 +256,20 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
       translationTargetLanguage: LanguageInitialValue,
     }),
 
-  isWordCountMatch: false,
-  setIsWordCountMatch: (value: boolean) => set({ isWordCountMatch: value }),
+  isWordCountMatch:
+    sessionStorage.getItem('isWordCountMatch') === 'true' || false,
+  setIsWordCountMatch: (value: boolean) => {
+    sessionStorage.setItem('isWordCountMatch', `${value}`);
+    set({ isWordCountMatch: value });
+  },
 
   toReprocessTranslatedData: [],
   setToReprocessTranslatedData: (value: any[]) =>
     set({ toReprocessTranslatedData: value }),
 
-  isReprocessTranslatedData: false,
-  setIsReprocessTranslatedData: (value: boolean) =>
-    set({ isReprocessTranslatedData: value }),
+  isReprocessingTranslation: false,
+  setIsReprocessingTranslation: (value: boolean) =>
+    set({ isReprocessingTranslation: value }),
 
   isReprocessingChunk: false,
   setIsReprocessingChunk: (value: boolean) =>
@@ -270,6 +277,10 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   isWordCountLoading: false,
   setIsWordCountLoading: (value: boolean) => set({ isWordCountLoading: value }),
+
+  lastTranslationOrigin: '',
+  setLastTranslationOrigin: (value: string) =>
+    set({ lastTranslationOrigin: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

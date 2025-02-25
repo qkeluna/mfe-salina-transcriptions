@@ -346,7 +346,9 @@ const SingleSentence = (props: Props) => {
           segment_id: updatedSegment._id,
           segment_text: updatedSegment.timestamp_text.trim(),
           language_code: translationLanguageFromParams!,
-          translated_by: translationServiceFromParams!,
+          translated_by: isWordCountMatch
+            ? 'o1-mini'
+            : translationServiceFromParams!,
           timestamp_start: updatedSegment.timestamp_start,
           timestamp_end: updatedSegment.timestamp_end,
         });
@@ -387,7 +389,6 @@ const SingleSentence = (props: Props) => {
       await handleGetTranslationTranscript({
         // target_translation_iso_code: translationLanguageFromParams!,
         language: translationTargetLanguage!,
-        setParsedCloseCaption: setTranscription,
         isWordCountMatchPayload: isWordCountMatch,
       });
 
@@ -470,7 +471,6 @@ const SingleSentence = (props: Props) => {
           // });
           await handleGetTranslationTranscript({
             language: translationTargetLanguage!,
-            setParsedCloseCaption: setTranscription,
             isWordCountMatchPayload: isWordCountMatch,
           });
           setIsSubmiting(false);
@@ -1014,7 +1014,6 @@ const SingleSentence = (props: Props) => {
     // });
     await handleGetTranslationTranscript({
       language: translationTargetLanguage!,
-      setParsedCloseCaption: setTranscription,
       isWordCountMatchPayload: isWordCountMatch,
     });
     setReprocess(false);
