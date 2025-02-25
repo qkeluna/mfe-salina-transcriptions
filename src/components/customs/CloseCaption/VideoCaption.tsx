@@ -485,12 +485,13 @@ const VideoCaption = ({
           makewithairoute && 'px-0',
         )}
       >
-        <SpeakerCaption
-          timestamp_start={timestamp_start}
-          timestamp_end={timestamp_end}
-          processId={processId || undefined}
-          onSpeakerChange={handleSpeakerChange}
-        />
+<SpeakerCaption
+  timestamp_start={timestamp_start}
+  timestamp_end={timestamp_end}
+  processId={processId || undefined}
+  onSpeakerChange={handleSpeakerChange}
+  segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
+/>
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
           <p className="font-[600] text-[14px] text-text-paragraph">
