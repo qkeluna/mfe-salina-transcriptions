@@ -232,7 +232,7 @@ const syncTranscript = () => {
 
       keepPreviousData: true,
       enabled: enable,
-      // staleTime: Infinity,
+      staleTime: Infinity,
       retry: 0,
     });
 

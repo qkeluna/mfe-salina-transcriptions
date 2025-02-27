@@ -109,7 +109,7 @@ const VideoTranscription = () => {
   const translationService = searchParams.get('translationService');
   const showPdfViewer = searchParams.get('showPdfViewer');
 
-  const [callParagraph, setCallParagraph] = useState(false);
+  // const [callParagraph, setCallParagraph] = useState(false);
   const cachePage = useRef<number | null>(null);
   const [initalTranscript, setInitialTranscript] = useState<
     IProgressiveTranscription[]
@@ -225,12 +225,14 @@ const VideoTranscription = () => {
     data: transcriptParagraphs,
     hasNextPage: isParagraphHasNextPage,
     fetchNextPage: fetchNextPageParagraphs,
+    refetch: refetchParagraphs,
   } = getInfiniteTranscripts({
     payload: {
       processId: id || '',
       ...(cachePage.current && { skip: cachePage.current }),
     },
-    enable: callParagraph && !!transcriptionApiData,
+    // enable: callParagraph && !!transcriptionApiData,
+    enable: !!transcriptionApiData,
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -587,7 +589,8 @@ const VideoTranscription = () => {
         // !video_summary ||
         // video_summary === ''
       ) {
-        setCallParagraph(true);
+        // setCallParagraph(true);
+        refetchParagraphs();
         cachePage.current = transcript.numberpagescached + 1 || 1;
         // const [initalTranscript, setInitialTranscript] = useState<IProgressiveTranscription[]>([]);
         setInitialTranscript(transcript.data);
@@ -832,7 +835,7 @@ const VideoTranscription = () => {
         // }, 100);
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
 
-        setCallParagraph(false);
+        // setCallParagraph(false);
       }
 
       // setTranscription([parseData], true);
@@ -940,7 +943,7 @@ const VideoTranscription = () => {
       !transcriptParagraphs ||
       transcriptParagraphs?.pages[0].data.length === 0
     ) {
-      setCallParagraph(false);
+      // setCallParagraph(false);
       return;
     }
 
@@ -969,7 +972,7 @@ const VideoTranscription = () => {
     setTranscription(combinedData);
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      setCallParagraph(false);
+      // setCallParagraph(false);
       persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
       return;
     }
