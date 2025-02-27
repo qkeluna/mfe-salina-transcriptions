@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 import {
@@ -92,6 +93,11 @@ const App = () => {
 
     return () => observer.disconnect();
   }, []);
+
+  if (!user.token && !user._id) {
+    window.location.href = '/login';
+    return null;
+  }
 
   return (
     <Provider>
