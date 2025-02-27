@@ -18,6 +18,8 @@ export interface Speaker {
   segment_idx: number;
   text?: string;
   words?: WordSegment[];
+  currentPage: number;
+  lastPage: number;
 }
 
 const { GET } = useAxios();
@@ -48,7 +50,10 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         },
       });
 
-      if (!response?.data?.data?.transcribe_timestamps) {
+      if (
+        !response?.data?.meta?.pagination?.total_number_of_page ||
+        currentPage >= response.data.meta.pagination.total_number_of_page
+      ) {
         hasMorePages = false;
         break;
       }
@@ -70,12 +75,8 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         }),
       );
 
-      if (speakers.length === 0) {
-        hasMorePages = false;
-      } else {
-        allSpeakers = [...allSpeakers, ...speakers];
-        currentPage++;
-      }
+      allSpeakers = [...allSpeakers, ...speakers];
+      currentPage++;
     }
 
     return allSpeakers;

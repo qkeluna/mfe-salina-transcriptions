@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { scrapedLinkSchema } from './bebot';
 import {
   ResponseMetaPaginationSchema,
+  ResponseMetaPaginationSpeakerSchema,
   ResponseMetaSchema,
   ResponseSchema,
 } from './common';
@@ -53,7 +54,7 @@ export const TranscribeSchemaResponseSpeakerSchema = z.object({
   success: z.boolean(),
   message: z.string(),
   server_response: z.string(),
-  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
+  meta: z.object({ pagination: ResponseMetaPaginationSpeakerSchema }),
 });
 
 export const TranscriptTimestamps = z.object({

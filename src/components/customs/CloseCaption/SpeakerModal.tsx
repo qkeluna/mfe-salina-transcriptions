@@ -141,6 +141,7 @@ export const SpeakerAssignmentModal = ({
             variant: 'destructive',
             title: 'No speakers found',
             description: 'No speaker data available for this process',
+            duration: 3000,
           });
           setSpeakerGroups([]);
           handleClose();
@@ -185,6 +186,7 @@ export const SpeakerAssignmentModal = ({
           variant: 'destructive',
           title: 'Error',
           description: 'Failed to fetch speakers. Please try again.',
+          duration: 3000,
         });
         setSpeakerGroups([]);
       } finally {
@@ -348,6 +350,7 @@ export const SpeakerAssignmentModal = ({
     toast({
       title: 'Success',
       description: 'Speakers auto-named successfully',
+      duration: 3000,
     });
     handleClose();
   };
@@ -432,11 +435,11 @@ export const SpeakerAssignmentModal = ({
                     // const newTime = timestampToSeconds(segment.timestamp_start);
                     return (
                       <div
-                        role="button" // Indicate that this div acts like a button
-                        tabIndex={0} // Make the div focusable
-                        id={`segment-${currentSpeakerIndex}-${idx}`} // Unique ID for scrolling
+                        role="button"
+                        tabIndex={0}
+                        id={`segment-${currentSpeakerIndex}-${idx}`}
                         key={`${segment.timestamp_start}-${segment.timestamp_end}`}
-                        className="text-sm cursor-pointer"
+                        className="text-sm cursor-default" // cursor-pointer
                         onClick={() => handleJumpTime()}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
