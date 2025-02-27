@@ -374,7 +374,7 @@ export const SALINA = {
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
     SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
     PUSH: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
-    GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/utils/summarization`,
+    GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/summary/generate`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
     VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
   },
