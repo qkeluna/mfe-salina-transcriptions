@@ -158,7 +158,9 @@ function useVideojsOption({ url }: { url: string }) {
   };
 
   useEffect(() => {
-    handleFetchSynchronously();
+    setTimeout(() => {
+      handleFetchSynchronously();
+    }, 3000);
   }, [processIdFromParams, status, isTranslatingTranscript]); // showTranslatedCloseCaption
 
   return videoOptions;

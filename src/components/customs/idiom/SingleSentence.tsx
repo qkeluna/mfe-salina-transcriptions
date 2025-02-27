@@ -72,13 +72,6 @@ import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import RenderEditableSentence from './RenderEditableSentence';
 
-// const original = '[1]hello sentence update[2] sentence over [3]the sentence';
-
-// const updated = '[1]hello sentence update[2]asd sentence over [3]the sentence';
-
-// for i in range(0, len(original)):
-//   if updated[i] ==
-
 type Props = ITranscribedSentence & {
   isActive?: boolean;
   isTranslated?: boolean;
