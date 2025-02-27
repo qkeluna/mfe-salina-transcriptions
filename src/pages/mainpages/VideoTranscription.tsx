@@ -43,7 +43,10 @@ import {
   persistVideoTranscriptIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
-import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import {
+  decompressBase64,
+  uploadFileTypeChecker,
+} from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -850,25 +853,13 @@ const VideoTranscription = () => {
     socket.on('transcription_transcript_response', (data: string) => {
       if (status === 'complete') return;
 
-      const parseData = JSON.parse(
-        data,
+      const parseData = JSON.parse(data) as string;
+
+      const decompressedData = decompressBase64(
+        parseData,
       ) as TranscriptionTranscriptResponseType[];
 
-      // language_code: string;
-      // segments: {
-      //     _id: string;
-      //     segment_idx: number;
-      //     timestamp_end: string;
-      //     timestamp_start: string;
-      //     timestamp_text: string;
-      //     words: IWordSegments[];
-      // }[];
-      // text: string;
-      // timestamp_end: string;
-      // timestamp_start: string;
-      // transcription_segment: number;
-
-      const mappedData = parseData.map((item, index) => {
+      const mappedData = decompressedData.map((item, index) => {
         return {
           language_code: '',
           segments: item.segments.map((segment) => {
