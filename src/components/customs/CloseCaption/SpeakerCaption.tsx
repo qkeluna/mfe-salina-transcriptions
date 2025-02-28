@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Input, Button } from '@/components/ui';
@@ -20,8 +22,9 @@ import {
 } from '@/components/ui/command';
 
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -65,13 +68,19 @@ const SpeakerCaption = ({
     'transcription',
     'setTranscription',
   ]);
-  const { setTranscodedData } = useVideoStore([
+
+  /*  const {
+    transcodedData,
+    setTranscodedData,
+    isTranscriptionComplete,
+    currentTranscriptPage,
+  } = useVideoStore([
     'transcodedData',
     'setTranscodedData',
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-
+*/
   const { updateTranscript } = syncTranscript();
   const previousSpeakerNameRef = useRef<string | null>(null);
   const [inputValue, setInputValue] = useState('');
@@ -119,24 +128,18 @@ const SpeakerCaption = ({
         ? `${newName} [orig: ${oldOriginalName}]`
         : newName;
 
-    // Check if speakers[processId] exists before using Object.entries
     // If speakers[processId] doesn't exist, initialize it with the current segment
-    if (
-      !speakers[processId] ||
-      !Object.values(speakers[processId]).some(
-        (seg) => seg.segment_idx === segment_idx,
-      )
-    ) {
+    if (!speakers[processId]) {
       updateSpeaker(processId, {
         speaker: formattedNewName,
         timestamp_start,
         timestamp_end,
         segment_idx,
       });
-      console.log(speakers[processId]);
       return;
     }
-    console.log(speakers[processId]);
+
+    // Update all matching speakers
     Object.entries(speakers[processId]).forEach(([, segment]) => {
       if (getUserSpeakerName(segment.speaker) === getUserSpeakerName(oldName)) {
         updateSpeaker(processId, {
@@ -193,10 +196,82 @@ const SpeakerCaption = ({
     setInputValue(e.target.value);
   };
 
+  // Move the heavy processing to a separate function
+  const updateTranscriptionAndAPI = (
+    currentTranscription: any[],
+    currentTranscriptionSegment: number,
+    oldSpeakerName: string,
+    newFormattedName: string,
+  ) => {
+    // First, find all segments with the same speaker name
+    const updatedTranscript = [...currentTranscription];
+    const currentPage = updatedTranscript[currentTranscriptionSegment];
+
+    if (currentPage && currentPage.segments) {
+      // Find all segments with matching speaker names
+      const matchingSegments = currentPage.segments
+        .filter(
+          (segment: any) =>
+            getUserSpeakerName(segment.speaker || '') ===
+            getUserSpeakerName(oldSpeakerName),
+        )
+        .map((segment: any) => ({
+          ...segment,
+          speaker: newFormattedName,
+        }));
+
+      // Update each matching segment in the transcription
+      matchingSegments.forEach((updatedSegment: any) => {
+        const segmentIndex = currentPage.segments.findIndex(
+          (item: any) => item._id === updatedSegment._id,
+        );
+        if (segmentIndex !== -1) {
+          currentPage.segments[segmentIndex] = updatedSegment;
+        }
+      });
+
+      // Update the transcription state
+      setTranscription(updatedTranscript);
+
+      /*
+      // Set a new timer for API update (500ms delay)
+        // Sync with API if needed - update all matching segments
+        if (matchingSegments.length > 0 && processId) {
+          // First persist to IndexedDB
+          persistVideoTranscriptIDB(
+            processId,
+            isTranscriptionComplete,
+            currentTranscriptPage,
+            updatedTranscript,
+          ).then(() => {
+            // Then update the API with all matching segments
+            updateTranscript({
+              process_id: processId,
+              transcribe_timestamps: matchingSegments,
+            });
+          });
+
+          // Update transcoded data if available
+          if (setTranscodedData && transcodedData) {
+            setTranscodedData({
+              ...transcodedData,
+              transcript: updatedTranscript,
+            });
+          }
+        }
+      */
+    }
+  };
+
   // Process updates only when the input loses focus
   const handleInputBlur = () => {
     const newName = inputValue;
     const oldName = speakerName;
+
+    // Skip processing if no change was made
+    if (newName === getUserSpeakerName(oldName)) {
+      return;
+    }
 
     // Store the original name if this is the first edit
     if (previousSpeakerNameRef.current === null) {
@@ -215,7 +290,7 @@ const SpeakerCaption = ({
 
     setSpeakerName(formattedNewName);
 
-    // Update the store with the formatted name
+    // Update the store with the formatted name - this is fast
     if (processId) {
       if (currentProcessId && oldName) {
         updateAllMatchingSpeakers(newName, oldName);
@@ -229,47 +304,17 @@ const SpeakerCaption = ({
       }
     }
 
-    // Update transcription data for all matching speakers
+    // Performance bottleneck might be here - optimize transcription updates
     if (transcription && transcription_segment !== undefined && processId) {
-      // First, find all segments with the same speaker name
-      const updatedTranscription = [...transcription];
-      const currentPage = updatedTranscription[transcription_segment];
-
-      if (currentPage && currentPage.segments) {
-        // Find all segments with matching speaker names
-        const matchingSegments = currentPage.segments
-          .filter(
-            (segment) =>
-              getUserSpeakerName(segment.speaker || '') ===
-              getUserSpeakerName(oldName),
-          )
-          .map((segment) => ({
-            ...segment,
-            speaker: formattedNewName,
-          }));
-
-        // Update each matching segment in the transcription
-        matchingSegments.forEach((updatedSegment) => {
-          const segmentIndex = currentPage.segments.findIndex(
-            (item) => item._id === updatedSegment._id,
-          );
-          if (segmentIndex !== -1) {
-            currentPage.segments[segmentIndex] = updatedSegment;
-          }
-        });
-
-        // Update the transcription state
-        // setTranscription(updatedTranscription);
-        console.log(updatedTranscription);
-        console.log(matchingSegments);
-        // Sync all updated segments with the API
-        if (matchingSegments.length > 0) {
-          /* (updateTranscript({
-            process_id: processId,
-            transcribe_timestamps: matchingSegments,
-          }); */
-        }
-      }
+      // Create a new function to handle the heavy processing asynchronously
+      setTimeout(() => {
+        updateTranscriptionAndAPI(
+          transcription,
+          transcription_segment,
+          oldName,
+          formattedNewName,
+        );
+      }, 0);
     }
 
     onSpeakerChange?.(newName);
