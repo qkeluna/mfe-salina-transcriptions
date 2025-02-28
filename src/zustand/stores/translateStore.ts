@@ -130,6 +130,12 @@ interface TranslatedStoreType {
 
   lastTranslationOrigin: string;
   setLastTranslationOrigin: (value: string) => void;
+
+  vttLink: {
+    original: string;
+    translated: string;
+  };
+  setVttLink: (value: { original: string; translated: string }) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -144,6 +150,11 @@ interface TranslatedStoreType {
 const LanguageInitialValue = {
   label: '',
   value: '',
+};
+
+const vttLinkInitialValue = {
+  original: '',
+  translated: '',
 };
 
 const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
@@ -281,6 +292,10 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   lastTranslationOrigin: '',
   setLastTranslationOrigin: (value: string) =>
     set({ lastTranslationOrigin: value }),
+
+  vttLink: vttLinkInitialValue,
+  setVttLink: (value: { original: string; translated: string }) =>
+    set({ vttLink: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

@@ -9,13 +9,12 @@ import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { ITranscribedSentence } from '@/lib/typings/ISalina';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 
 type SentencesProps = {
-  outletContext: ContextType;
   active: any;
 };
 
