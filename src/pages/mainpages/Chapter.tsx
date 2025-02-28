@@ -1,3 +1,7 @@
+/* eslint-disable no-nested-ternary */
+/* eslint-disable prefer-destructuring */
+/* eslint-disable no-lonely-if */
+/* eslint-disable no-plusplus */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
@@ -27,7 +31,15 @@ import newTokenService from '@/dataServices/auth/newToken';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
 import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
+import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
 import Transcript from './Transcript';
+
+interface StreamingChapter {
+  title: string;
+  content: string;
+  timestamp: string;
+  isComplete: boolean;
+}
 
 /**
  * This component handles the display and management of video chapters, fetching chapter data,
@@ -75,6 +87,12 @@ const Chapter = () => {
   const chapterListRef = useRef<HTMLDivElement | null>(null);
   const [isProcessingComplete, setIsProcessingComplete] = useState(false);
 
+  const isFetchStarted = useRef(false);
+
+  const [streamingChapters, setStreamingChapters] = useState<
+    StreamingChapter[]
+  >([]);
+
   const active: any = useMemo(() => {
     const item = chapter.chapterize?.find(
       ({ timestamp_end, timestamp_start }) =>
@@ -90,56 +108,72 @@ const Chapter = () => {
    * @param {string[]} data - An array of strings representing the raw chapter data.
    */
   const handleOnProgress = (data: string[]) => {
-    if (!data || data.length === 0) {
-      return;
+    if (!data || data.length === 0) return;
+
+    const cleanText = data
+      .map((item) =>
+        item
+          .replace(`"content": "`, '')
+          .replace(
+            /"data": \[\], "message": "Streaming has successfully generated", "success": true/,
+            '',
+          )
+          .replace(/"$/, '')
+          .replace('{', '')
+          .replace('}', '')
+          .replace('"', '')
+          .replace('\\n\\n', '\n\n')
+          .replace('\\n', '\n\n')
+          .replace('\\u', ''),
+      )
+      .join('');
+
+    const chapterSections = cleanText.split(/(?=###)/);
+
+    const chapters = chapterSections
+      .map((section) => {
+        if (!section.trim()) return null;
+
+        const cleanSection = section.replace(/^###\s*/, '');
+
+        const splitPattern = /\\n\\n|\n\n/;
+        const parts = cleanSection.split(splitPattern);
+
+        const title = parts[0]?.trim() || '';
+
+        let content = parts.slice(1).join('\n\n');
+        let timestamp = '';
+        const timestampMatch = cleanSection.match(/\n?(\d+\.\d+-\d+\.\d+)/);
+
+        if (timestampMatch) {
+          timestamp = timestampMatch[1];
+          content = content.replace(/\n?\d+\.\d+-\d+\.\d+/, '');
+        }
+
+        return {
+          title: title || '',
+          content: content?.trim() || '',
+          timestamp,
+          isComplete: !!timestamp,
+        };
+      })
+      .filter(Boolean);
+
+    if (chapters.length > 0) {
+      setStreamingChapters(chapters as StreamingChapter[]);
     }
-
-    const cleanText = data.map((item) =>
-      item
-        .replace(`"content": "`, '')
-        .replace(/"$/, '')
-        .replace('{', '')
-        .replace('}', '')
-        .replace('\\"', '"')
-        .replace('\\n\\n', '\n\n')
-        .replace('\\n', '\n')
-        .replace('\\u', ''),
-    );
-
-    const joinText = cleanText
-      .join('')
-      .replace(/"$/, '')
-      .replace(
-        /"data": \[\], "message": "Streaming has successfully generated", "success": true/,
-        '',
-      );
-
-    const chapterSections = joinText.split(/(?=###)/);
-
-    const chapters = chapterSections.map((item, index) => {
-      const cleanItem = item.replace(/^###\s*/, '');
-
-      const [title, ...rest] = cleanItem.split('\n');
-      const content = rest.join('\n');
-
-      const timestampMatch = content.match(/(\d+(?:\.\d+)?-\d+(?:\.\d+)?)$/);
-      const timestamp = timestampMatch ? timestampMatch[1] : '';
-
-      const chapterText = content
-        .replace(/(\d+(?:\.\d+)?-\d+(?:\.\d+)?)$/, '')
-        .trim();
-
-      return splitChapters(index, `${title}\n\n${chapterText}`, timestamp);
-    });
-
-    const combinedChapters = chapters.flat();
-    setChapter({
-      chapterize: combinedChapters,
-      processID: processId!,
-      isDone: true,
-    });
-    setAllChapters(combinedChapters);
   };
+
+  const displayChapters = useMemo(() => {
+    return streamingChapters.map((chap, index) => ({
+      id: index,
+      title: chap.title.trim(),
+      summary: [chap.content.trim()],
+      timestamp_start: convertSecondsToTimestamp(+chap.timestamp.split('-')[0]),
+      timestamp_end: convertSecondsToTimestamp(+chap.timestamp.split('-')[1]),
+      isActive: false,
+    }));
+  }, [streamingChapters]);
 
   const resetState = () => {
     setAllChapters([]);
@@ -225,12 +259,20 @@ const Chapter = () => {
 
       const splitText = xhr.responseText.split('}{');
       handleOnProgress(splitText);
+
+      if (
+        xhr.responseText.includes(
+          '"message": "Streaming has successfully generated"',
+        )
+      ) {
+        setIsGenerating(false);
+        setIsProcessingComplete(true);
+      }
     };
 
     xhr.onload = () => {
       if (xhr.status === 200) {
         setIsGenerating(false);
-        setIsProcessingComplete(true);
       }
     };
 
@@ -242,10 +284,34 @@ const Chapter = () => {
     xhr.send(JSON.stringify(requestData));
   };
 
+  useEffect(() => {
+    if (streamingChapters.length > 0 && isProcessingComplete) {
+      const finalChapters = streamingChapters.map((chap, index) => ({
+        id: index,
+        title: chap.title.trim(),
+        summary: [chap.content.trim()],
+        timestamp_start: convertSecondsToTimestamp(
+          +chap.timestamp.split('-')[0],
+        ),
+        timestamp_end: convertSecondsToTimestamp(+chap.timestamp.split('-')[1]),
+        isActive: false,
+      }));
+
+      setChapter({
+        chapterize: finalChapters,
+        processID: processId!,
+        isDone: true,
+      });
+      setAllChapters(finalChapters);
+    }
+  }, [streamingChapters, isProcessingComplete]);
+
   const fetchData = async () => {
     if (isChaptersTabDisabled) {
       return;
     }
+
+    isFetchStarted.current = true;
 
     if (!isChapterAvailable && !isGenerating) {
       handleQuery();
@@ -306,14 +372,11 @@ const Chapter = () => {
     }
 
     setShowPip(false);
-  }, [
-    processId,
-    isGenerating,
-    isProcessingComplete,
-    isLoading,
-    isChapterAvailable,
-    chaptersData,
-  ]);
+
+    return () => {
+      isFetchStarted.current = false;
+    };
+  }, [processId, isLoading]);
 
   return (
     <div
@@ -323,15 +386,44 @@ const Chapter = () => {
       )}
     >
       <Grid colsStart={2} className="h-full">
-        <div className={cn('space-y-10 mt-[90px] min-w-0 overflow-hidden')}>
-          {isGenerating ? (
-            Array.from({ length: 3 }).map((_, idx) => {
-              return (
-                <ChapterSkeleton
-                  key={`chapter-skeleton-key-${Math.random() + idx}`}
+        <div
+          className={cn(
+            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-4',
+            displayChapters.length > 0 && 'px-4',
+          )}
+        >
+          {isLoading ? (
+            Array.from({ length: 3 }).map((_, idx) => (
+              <ChapterSkeleton
+                key={`chapter-skeleton-key-${Math.random() + idx}`}
+              />
+            ))
+          ) : displayChapters.length > 0 ? (
+            displayChapters.map((chap, index) => (
+              <div
+                id={`chap-${chap.timestamp_start}`}
+                key={`chap-${index}-${chap.timestamp_start}`}
+              >
+                <SingleChapter
+                  processId={processId!}
+                  chapterNumber={index + 1}
+                  title={chap.title}
+                  summary={chap.summary}
+                  timestamp_start={chap.timestamp_start}
+                  timestamp_end={chap.timestamp_end}
+                  nextTimeStart={
+                    index + 1 < displayChapters.length
+                      ? displayChapters[index + 1].timestamp_start
+                      : displayChapters[displayChapters.length - 1]
+                          .timestamp_start
+                  }
+                  previousTimeEnd={
+                    index > 0 ? displayChapters[index - 1].timestamp_end : '0'
+                  }
+                  active={activeChapter}
                 />
-              );
-            })
+              </div>
+            ))
           ) : (
             <div
               ref={chapterListRef}
