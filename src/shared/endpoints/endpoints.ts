@@ -165,7 +165,7 @@ export const BEBOT = {
     SUGGESTED_REPLIES: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
     CONTEXT_CLEARED: `${CONFIG.BEBOT_LLM_API_URL_V1}/helpers/clear-context`,
     MODEL: '/model',
-    CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
+    CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/chapters/generate`,
   },
   FOLDER: {
     FOLDER: `${CONFIG.BEBOT_API_URL_V2}/folder/`,
