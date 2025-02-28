@@ -450,11 +450,11 @@ export const TranscribeTimestampIdiomResponseSchema =
       language_code: z.string(),
       transcribe_timestamps: z.array(TranscribeTimestampSentence),
     }),
-    meta: z.object({
-      total_segment_number: z.number(),
-      timestamp_min_range: z.number(),
-      current_timestamp_start: z.string(),
-      timestamp_end: z.string(),
+    metadata: z.object({
+      total_timestamps: z.number(),
+      total_pages: z.number(),
+      current_page: z.number(),
+      items_per_page: z.number(),
     }),
   });
 

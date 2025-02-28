@@ -1,13 +1,13 @@
 import Icon from '@/assets/icons/Icon';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
+import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 
@@ -19,7 +19,7 @@ const SentenceProvider = ({ children }: any) => {
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
 
-  const { transcriptAnalyzer, getSentenceQueryData } = useIdiomServices();
+  const { transcriptAnalyzer, getInfiniteSentences } = useIdiomServices();
   const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
     useIdiomsStore([
       'refetchApi',
@@ -33,33 +33,40 @@ const SentenceProvider = ({ children }: any) => {
     'translationTargetLanguage',
   ]);
 
-  const { videoCurrentTime, videoDuration } = videoPlayerStore([
-    'videoCurrentTime',
-    'videoDuration',
-  ]);
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { mutateAsync: postTranscriptAnalyzer } =
     useMutation(transcriptAnalyzer);
 
-  const secondsToMinutes = (seconds: number) => {
-    return Math.floor(seconds / 60);
-  };
+  // const {
+  //   response: IdiomsResponse,
+  //   refetch: refetchSentenceApi,
+  //   error: sentenceApiError,
+  //   isLoading: isFirstLoad,
+  // } = getSentenceQueryData({
+  //   queryKey: ['idiom_sentence', `${secondsToMinutes(videoDuration) + 1}`],
+  //   payload: {
+  //     process_id: processIdFromParams!,
+  //     current_timestamp: '00:00:00.000',
+  //     timestamp_min_range: secondsToMinutes(videoDuration) + 1,
+  //   },
+  //   enabled: true,
+  //   // refetchInterval: refetchApi || (!websocketIsConnected && 1000),
+  //   refetchInterval: false,
+  // });
 
   const {
-    response: IdiomsResponse,
+    data: infiniteSentencesData,
     refetch: refetchSentenceApi,
     error: sentenceApiError,
     isLoading: isFirstLoad,
-  } = getSentenceQueryData({
-    queryKey: ['idiom_sentence', `${secondsToMinutes(videoDuration) + 1}`],
+    fetchNextPage: fetchNextPageSentence,
+    hasNextPage: isSentenceHasNextPage,
+  } = getInfiniteSentences({
     payload: {
       process_id: processIdFromParams!,
-      current_timestamp: '00:00:00.000',
-      timestamp_min_range: secondsToMinutes(videoDuration) + 1,
+      page: 1,
     },
-    enabled: true,
-    // refetchInterval: refetchApi || (!websocketIsConnected && 1000),
-    refetchInterval: false,
   });
 
   const handlePostTranscriptAnalyzer = async () => {
@@ -74,10 +81,20 @@ const SentenceProvider = ({ children }: any) => {
   };
 
   const sentencesMemo = useMemo(() => {
-    return IdiomsResponse?.data.transcribe_timestamps.map((item) => {
-      return item;
-    });
-  }, [IdiomsResponse]);
+    if (
+      !infiniteSentencesData ||
+      infiniteSentencesData?.pages[0].data.transcribe_timestamps.length === 0
+    ) {
+      // setCallParagraph(false);
+      return [];
+    }
+
+    return infiniteSentencesData.pages
+      .flatMap((queryPage) => queryPage.data.transcribe_timestamps)
+      .map((item) => {
+        return item;
+      });
+  }, [infiniteSentencesData]);
 
   const contextValue = useMemo(
     () => ({
@@ -85,9 +102,9 @@ const SentenceProvider = ({ children }: any) => {
       refetchSentenceApi,
       sentenceApiError,
       isFirstLoad,
-      language: IdiomsResponse?.data.language,
+      language: infiniteSentencesData?.pages?.[0]?.data.language,
     }),
-    [sentencesMemo, IdiomsResponse],
+    [sentencesMemo, infiniteSentencesData],
   );
 
   useEffect(() => {
@@ -113,18 +130,18 @@ const SentenceProvider = ({ children }: any) => {
   }, [processIdFromParams, translationLanguageFromParams]);
 
   useEffect(() => {
-    if (
-      IdiomsResponse &&
-      IdiomsResponse?.data.transcribe_timestamps.length > 0
-    ) {
+    if (sentencesMemo && sentencesMemo.length > 0) {
       setHasDataSentence(true);
     }
-  }, [isFirstLoad, IdiomsResponse?.data.transcribe_timestamps.length]);
+
+    if (isSentenceHasNextPage) {
+      fetchNextPageSentence();
+    }
+  }, [infiniteSentencesData]);
 
   useEffect(() => {
-    const item = IdiomsResponse?.data.transcribe_timestamps?.find(
-      ({ timestamp_end, timestamp_start }) =>
-        isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
+    const item = sentencesMemo.find(({ timestamp_end, timestamp_start }) =>
+      isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
     setSentenceActiveKey(item?.timestamp_start || '');
@@ -136,9 +153,8 @@ const SentenceProvider = ({ children }: any) => {
 
   return (
     <SentenceContextProvider.Provider value={contextValue}>
-      {IdiomsResponse?.data.transcribe_timestamps.length === 0 ||
-      (IdiomsResponse?.data.transcribe_timestamps.length !== 0 &&
-        IdiomsResponse?.data.transcribe_timestamps[0].idioms === undefined) ? (
+      {sentencesMemo.length === 0 ||
+      (sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined) ? (
         <div
           className={cn(
             'h-full',
