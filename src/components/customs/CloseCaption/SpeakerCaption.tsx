@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { Input, Button } from '@/components/ui';
 import { CiMicrophoneOn } from 'react-icons/ci';
 import { IoMdClose } from 'react-icons/io';
@@ -25,6 +25,7 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { debounce } from 'lodash';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -52,6 +53,25 @@ const getOriginalSpeakerName = (formattedName: string): string => {
   return match ? match[1] : formattedName; // If no [orig:] tag, assume the whole name is original
 };
 
+/**
+ * Determines if a speaker name should be displayed as empty
+ * (when it only contains the original speaker name)
+ */
+const shouldDisplayAsEmpty = (speakerName: string): boolean => {
+  const userPart = getUserSpeakerName(speakerName);
+  const originalPart = getOriginalSpeakerName(speakerName);
+  return userPart === originalPart && originalPart === speakerName;
+};
+
+/**
+ * Gets the display name for UI purposes
+ */
+const getDisplayName = (speakerName: string): string => {
+  return shouldDisplayAsEmpty(speakerName)
+    ? ''
+    : getUserSpeakerName(speakerName);
+};
+
 const SpeakerCaption = ({
   timestamp_start,
   timestamp_end,
@@ -62,14 +82,28 @@ const SpeakerCaption = ({
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
-  const [speakerName, setSpeakerName] = useState('');
-  const [open, setOpen] = useState(false);
-  const { transcription, setTranscription } = useVideoStore([
-    'transcription',
-    'setTranscription',
-  ]);
+  // Memoize uniqueSpeakers to prevent recalculation on every render
+  const uniqueSpeakers = useCallback(() => {
+    if (!processId) return [];
+    return Array.from(
+      new Set(
+        Object.values(speakers[processId] || {}).map((segment) =>
+          getUserSpeakerName(segment.speaker),
+        ),
+      ),
+    ).filter(Boolean);
+  }, [processId, speakers]);
 
-  /*  const {
+  // Use a single state object instead of multiple states
+  const [state, setState] = useState({
+    speakerName: '',
+    inputValue: '',
+    open: false,
+  });
+  // current situation - just fixed bug where the update matching speaker includes matched speaker names even when its just the og. then fixed it again by making it ensure the current segment is always updated
+  // one problem noticed is that when blank, the speaker in updatedTranscript/matching segments is blank, the original speaker is not show when it should be: if blank just leave original speaker
+  /*
+  const {
     transcodedData,
     setTranscodedData,
     isTranscriptionComplete,
@@ -81,73 +115,86 @@ const SpeakerCaption = ({
     'currentTranscriptPage',
   ]);
 */
-  const { updateTranscript } = syncTranscript();
   const previousSpeakerNameRef = useRef<string | null>(null);
-  const [inputValue, setInputValue] = useState('');
+  const { transcription, setTranscription } = useVideoStore([
+    'transcription',
+    'setTranscription',
+  ]);
+  const { updateTranscript } = syncTranscript();
 
-  // Get segment data from transcription
-  const getSegmentSpeakerData = useCallback(() => {
+  // Memoize segment data lookup
+  const segmentData = useMemo(() => {
     if (!transcription || transcription_segment === undefined || !segment_id) {
       return null;
     }
-    // transcription page
     const currentTranscriptionPage = transcription[transcription_segment];
     if (!currentTranscriptionPage?.segments) {
       return null;
     }
-
-    // segment by ID
-    const segment = currentTranscriptionPage.segments.find(
-      (item) => item._id === segment_id.toString(),
+    return (
+      currentTranscriptionPage.segments.find(
+        (item) => item._id === segment_id.toString(),
+      ) || null
     );
-
-    return segment || null;
   }, [transcription, transcription_segment, segment_id]);
 
-  // Get unique speaker names from the current process
-  const uniqueSpeakers = processId
-    ? Array.from(
-        new Set(
-          Object.values(speakers[processId] || {}).map((segment) =>
-            getUserSpeakerName(segment.speaker),
-          ),
-        ),
-      ).filter(Boolean) // Remove empty strings
-    : [];
+  // Use a debounced function for API updates
+  const debouncedUpdateAPI = useCallback(
+    debounce((updatedTranscript, matchingSegments) => {
+      // API update logic here
+      // This prevents multiple rapid API calls
+    }, 500),
+    [processId],
+  );
 
-  // Find all segments with the same speaker name for the current process
+  // Clean, simple version of updateAllMatchingSpeakers
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
-    if (!processId || !currentProcessId || !oldName) return;
+    if (!processId || !oldName) return;
 
-    // Get the original name if it exists
+    // Skip the update if the names are the same
+    if (newName === getUserSpeakerName(oldName)) return;
+
+    // Get the original name
     const oldOriginalName = getOriginalSpeakerName(oldName);
 
-    // Format the new name to preserve the original
+    // Format the new name
     const formattedNewName =
       oldOriginalName !== oldName && oldOriginalName !== newName
         ? `${newName} [orig: ${oldOriginalName}]`
         : newName;
 
-    // If speakers[processId] doesn't exist, initialize it with the current segment
-    if (!speakers[processId]) {
-      updateSpeaker(processId, {
-        speaker: formattedNewName,
-        timestamp_start,
-        timestamp_end,
-        segment_idx,
-      });
-      return;
-    }
+    // Update the current segment
+    updateSpeaker(processId, {
+      speaker: formattedNewName,
+      timestamp_start,
+      timestamp_end,
+      segment_idx,
+    });
 
-    // Update all matching speakers
-    Object.entries(speakers[processId]).forEach(([, segment]) => {
-      if (getUserSpeakerName(segment.speaker) === getUserSpeakerName(oldName)) {
+    // Update all other segments with matching speaker names
+    // Skip this if the old name is just the original speaker name
+    if (speakers[processId] && !shouldDisplayAsEmpty(oldName)) {
+      const userOldName = getUserSpeakerName(oldName);
+
+      Object.values(speakers[processId]).forEach((segment) => {
+        const segmentSpeakerName = getUserSpeakerName(segment.speaker);
+
+        // Skip the current segment, non-matching speakers, and speakers that are just original names
+        if (
+          segment.segment_idx === segment_idx ||
+          segmentSpeakerName !== userOldName ||
+          shouldDisplayAsEmpty(segment.speaker)
+        ) {
+          return;
+        }
+
+        // Update the matching segment
         updateSpeaker(processId, {
           ...segment,
           speaker: formattedNewName,
         });
-      }
-    });
+      });
+    }
   };
 
   const handleRemoveSpeaker = () => {
@@ -160,17 +207,23 @@ const SpeakerCaption = ({
       segment_idx,
     });
 
-    setSpeakerName('');
+    setState((prev) => ({
+      ...prev,
+      speakerName: '',
+      inputValue: '',
+    }));
     onSpeakerChange?.('');
   };
 
   // Initialize speaker name from transcription data
   useEffect(() => {
-    const segmentData = getSegmentSpeakerData();
     if (segmentData && segmentData.speaker) {
-      setSpeakerName(segmentData.speaker);
+      setState((prev) => ({
+        ...prev,
+        speakerName: segmentData.speaker || '',
+      }));
     }
-  }, [getSegmentSpeakerData]);
+  }, [segmentData]);
 
   // Initialize speaker name from store
   useEffect(() => {
@@ -182,19 +235,20 @@ const SpeakerCaption = ({
     );
 
     if (matchingSpeaker) {
-      setSpeakerName(matchingSpeaker.speaker);
+      setState((prev) => ({
+        ...prev,
+        speakerName: matchingSpeaker.speaker,
+      }));
     }
   }, [processId, segment_idx, speakers]); // Added segment_idx to dependencies
 
   // Initialize inputValue when speakerName changes
   useEffect(() => {
-    setInputValue(getUserSpeakerName(speakerName));
-  }, [speakerName]);
-
-  // Handle input changes without formatting or API updates
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value);
-  };
+    setState((prev) => ({
+      ...prev,
+      inputValue: getDisplayName(state.speakerName),
+    }));
+  }, [state.speakerName]);
 
   // Move the heavy processing to a separate function
   const updateTranscriptionAndAPI = (
@@ -208,17 +262,53 @@ const SpeakerCaption = ({
     const currentPage = updatedTranscript[currentTranscriptionSegment];
 
     if (currentPage && currentPage.segments) {
-      // Find all segments with matching speaker names
+      console.log('Old speaker name:', oldSpeakerName);
+      console.log(
+        'getUserSpeakerName(oldSpeakerName):',
+        getUserSpeakerName(oldSpeakerName),
+      );
+
+      // Log all segments before filtering
+      console.log(
+        'All segments before filtering:',
+        currentPage.segments.map((s: any) => ({
+          id: s._id,
+          speaker: s.speaker,
+          getUserSpeakerName: getUserSpeakerName(s.speaker || ''),
+          shouldDisplayAsEmpty: shouldDisplayAsEmpty(s.speaker || ''),
+        })),
+      );
+
       const matchingSegments = currentPage.segments
-        .filter(
-          (segment: any) =>
+        .filter((segment: any) => {
+          const speakerMatches =
             getUserSpeakerName(segment.speaker || '') ===
-            getUserSpeakerName(oldSpeakerName),
-        )
+            getUserSpeakerName(oldSpeakerName);
+          const notEmpty = !shouldDisplayAsEmpty(segment.speaker || '');
+          const isCurrentSegment = segment._id === segment_id;
+
+          console.log(
+            'Segment:',
+            segment._id,
+            'Speaker:',
+            segment.speaker,
+            'Matches:',
+            speakerMatches,
+            'Not Empty:',
+            notEmpty,
+            'Is Current:',
+            isCurrentSegment,
+          );
+
+          // Include if it matches AND (it's not empty OR it's the current segment)
+          return speakerMatches && (notEmpty || isCurrentSegment);
+        })
         .map((segment: any) => ({
           ...segment,
           speaker: newFormattedName,
         }));
+
+      console.log('Matching segments after filtering:', matchingSegments);
 
       // Update each matching segment in the transcription
       matchingSegments.forEach((updatedSegment: any) => {
@@ -229,58 +319,56 @@ const SpeakerCaption = ({
           currentPage.segments[segmentIndex] = updatedSegment;
         }
       });
-
+      /*
       // Update the transcription state
       setTranscription(updatedTranscript);
-
-      /*
-      // Set a new timer for API update (500ms delay)
-        // Sync with API if needed - update all matching segments
-        if (matchingSegments.length > 0 && processId) {
-          // First persist to IndexedDB
-          persistVideoTranscriptIDB(
-            processId,
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscript,
-          ).then(() => {
-            // Then update the API with all matching segments
-            updateTranscript({
-              process_id: processId,
-              transcribe_timestamps: matchingSegments,
-            });
+      console.log(matchingSegments);
+      console.log(updatedTranscript);
+      console.log(matchingSegments.length);
+      if (matchingSegments.length > 0 && processId) {
+        // First persist to IndexedDB
+        console.log('Hello');
+        persistVideoTranscriptIDB(
+          processId,
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedTranscript,
+        ).then(() => {
+          // Then update the API with all matching segments
+          updateTranscript({
+            process_id: processId,
+            transcribe_timestamps: matchingSegments,
           });
+        });
 
-          // Update transcoded data if available
-          if (setTranscodedData && transcodedData) {
-            setTranscodedData({
-              ...transcodedData,
-              transcript: updatedTranscript,
-            });
-          }
+        // Update transcoded data if available
+        if (setTranscodedData && transcodedData) {
+          setTranscodedData({
+            ...transcodedData,
+            transcript: updatedTranscript,
+          });
         }
-      */
+    
+      }
+              */
     }
   };
 
-  // Process updates only when the input loses focus
-  const handleInputBlur = () => {
-    const newName = inputValue;
-    const oldName = speakerName;
+  // Optimize handleInputBlur to use batch updates and async processing
+  const handleInputBlur = async () => {
+    const newName = state.inputValue;
+    const oldName = state.speakerName;
 
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
       return;
     }
 
-    // Store the original name if this is the first edit
-    if (previousSpeakerNameRef.current === null) {
-      previousSpeakerNameRef.current = oldName;
-    }
-
     // Get the original name
     const originalName =
-      getOriginalSpeakerName(oldName) || previousSpeakerNameRef.current;
+      getOriginalSpeakerName(oldName) ||
+      previousSpeakerNameRef.current ||
+      oldName;
 
     // Format the new name to preserve the original
     const formattedNewName =
@@ -288,12 +376,25 @@ const SpeakerCaption = ({
         ? `${newName} [orig: ${originalName}]`
         : newName;
 
-    setSpeakerName(formattedNewName);
+    // Batch state updates
+    setState((prev) => ({
+      ...prev,
+      speakerName: formattedNewName,
+      inputValue: newName,
+    }));
 
-    // Update the store with the formatted name - this is fast
+    // Store original name reference
+    if (previousSpeakerNameRef.current === null) {
+      previousSpeakerNameRef.current = oldName;
+    }
+
+    // Update the store with the formatted name
     if (processId) {
       if (currentProcessId && oldName) {
-        updateAllMatchingSpeakers(newName, oldName);
+        // Use requestIdleCallback for non-critical updates
+        requestIdleCallback(() => {
+          updateAllMatchingSpeakers(newName, oldName);
+        });
       } else {
         updateSpeaker(processId, {
           speaker: formattedNewName,
@@ -304,17 +405,16 @@ const SpeakerCaption = ({
       }
     }
 
-    // Performance bottleneck might be here - optimize transcription updates
+    // Use requestAnimationFrame for UI-blocking operations
     if (transcription && transcription_segment !== undefined && processId) {
-      // Create a new function to handle the heavy processing asynchronously
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         updateTranscriptionAndAPI(
           transcription,
           transcription_segment,
           oldName,
           formattedNewName,
         );
-      }, 0);
+      });
     }
 
     onSpeakerChange?.(newName);
@@ -324,16 +424,23 @@ const SpeakerCaption = ({
     handleRemoveSpeaker();
 
     // Get the original name if it exists
-    const originalName = getOriginalSpeakerName(speakerName);
+    const originalName = getOriginalSpeakerName(state.speakerName);
 
     // Format the new name to preserve the original
     const formattedName =
-      originalName !== selectedName && originalName !== speakerName
+      originalName !== selectedName && originalName !== state.speakerName
         ? `${selectedName} [orig: ${originalName}]`
         : selectedName;
 
-    setSpeakerName(formattedName);
-    setOpen(false);
+    setState((prev) => ({
+      ...prev,
+      speakerName: formattedName,
+      inputValue: selectedName,
+    }));
+    setState((prev) => ({
+      ...prev,
+      open: false,
+    }));
 
     if (processId) {
       updateSpeaker(processId, {
@@ -348,12 +455,15 @@ const SpeakerCaption = ({
   };
 
   // Display only the user-friendly part of the name
-  const displayName = getUserSpeakerName(speakerName);
+  const displayName = getDisplayName(state.speakerName);
 
   return (
     <div className="!flex items-center !gap-2">
       <div className="relative w-auto min-w-[100px]">
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover
+          open={state.open}
+          onOpenChange={(open) => setState((prev) => ({ ...prev, open }))}
+        >
           <PopoverTrigger asChild>
             <div className="relative w-fit">
               <div className="relative w-fit group/input">
@@ -365,14 +475,24 @@ const SpeakerCaption = ({
                   iconPosition="-left-1"
                   className={cn(
                     'text-[0.855rem] p-1 !px-2 border-transparent bg-transparent shadow-none ml-4 text-text-paragraph',
-                    inputValue && 'pr-8',
+                    state.inputValue && 'pr-8',
                   )}
-                  value={inputValue}
-                  onChange={handleInputChange}
+                  value={state.inputValue}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      inputValue: e.target.value,
+                    }))
+                  }
                   onBlur={handleInputBlur}
-                  onClick={() => setOpen(true)}
+                  onClick={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      open: true,
+                    }))
+                  }
                 />
-                {inputValue && (
+                {state.inputValue && (
                   <Button
                     type="button"
                     onClick={handleRemoveSpeaker}
@@ -394,7 +514,7 @@ const SpeakerCaption = ({
               <CommandInput placeholder="Search speaker..." />
               <CommandEmpty>No speaker found.</CommandEmpty>
               <CommandGroup>
-                {uniqueSpeakers.map((speaker) => (
+                {uniqueSpeakers().map((speaker) => (
                   <CommandItem
                     key={speaker}
                     value={speaker}
