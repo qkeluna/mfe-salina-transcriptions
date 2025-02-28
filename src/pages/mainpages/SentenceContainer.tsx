@@ -2,7 +2,11 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Sentences from '@/components/customs/idiom/Sentences';
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
+
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable react/no-unknown-property */
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { memo } from 'react';
 
 /**
  * This component serves as a container for displaying sentences related to idioms.
@@ -20,4 +24,4 @@ const SentenceContainer = () => {
   );
 };
 
-export default SentenceContainer;
+export default memo(SentenceContainer);

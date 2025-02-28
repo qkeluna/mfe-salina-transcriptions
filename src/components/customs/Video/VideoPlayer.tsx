@@ -152,14 +152,19 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
   // const { transcodedData } = useVideoStore(['transcodedData']);
   const { videoDetails } = transcribeStore(['videoDetails']);
-  const { setVideoCurrentTime, setVideoDuration, videoPlayer, setVideoPlayer } =
-    videoPlayerStore([
-      'setVideoCurrentTime',
-      'setVideoDuration',
-      // 'videoCurrentTime',
-      'setVideoPlayer',
-      'videoPlayer',
-    ]);
+  const {
+    setVideoCurrentTime,
+    setVideoDuration,
+    videoPlayer,
+    setVideoPlayer,
+    setIsVideoPlaying,
+  } = videoPlayerStore([
+    'setVideoCurrentTime',
+    'setVideoDuration',
+    'setVideoPlayer',
+    'videoPlayer',
+    'setIsVideoPlaying',
+  ]);
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
@@ -264,6 +269,13 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         controlGroup.appendChild(
           player.controlBar.getChild('customPlaybackButton').el(),
         );
+      });
+
+      player.on('play', () => {
+        setIsVideoPlaying(true);
+      });
+      player.on('pause', () => {
+        setIsVideoPlaying(false);
       });
 
       player.on('loadedmetadata', () => {

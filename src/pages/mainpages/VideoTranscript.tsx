@@ -436,68 +436,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     );
   }
 
-  // const { ref: __, inView: bottomInview } = useInView({
-  //   // bottomRef
-  //   threshold: 0,
-  // });
-  // const { inView: topInview } = useInView({
-  //   threshold: 0,
-  // });
-
-  // useEffect(() => {
-  //   getInitialTranscriptProcess(1);
-  // }, []);
-
-  // useEffect(() => {
-  //   let timeout: any;
-  //   if (bottomInview) {
-  //     if (!isTranscriptPaginationCalled) {
-  //       if (
-  //         currentTranscriptPage !== totalTranscriptPages &&
-  //         currentTranscriptPage >= 1 &&
-  //         totalTranscriptPages !== 1
-  //       ) {
-  //         // timeout = setTimeout(() => {
-  //         //   getInitialTranscriptProcess(currentTranscriptPage + 1);
-  //         // }, 1500);
-  //       }
-  //     } else {
-  //       if (isTranscriptPaginationCalled) {
-  //         setisTranscriptPaginationCalled(false);
-  //       }
-  //     }
-  //   } else {
-  //     if (isTranscriptPaginationCalled) {
-  //       setisTranscriptPaginationCalled(false);
-  //     }
-  //   }
-
-  //   return () => {
-  //     if (timeout) {
-  //       clearTimeout(timeout);
-  //     }
-  //   };
-  // }, [
-  //   bottomInview,
-  //   currentTranscriptPage,
-  //   totalTranscriptPages,
-  //   cachedTranscriptions,
-  //   isTranscriptPaginationCalled,
-  // ]);
-
-  // useEffect(() => {
-  //   if (topInview) {
-  //     if (currentTranscriptPage > 1) {
-  //       getInitialTranscriptProcess(currentTranscriptPage - 1);
-  //     }
-  //   }
-  // }, [
-  //   topInview,
-  //   currentTranscriptPage,
-  //   totalTranscriptPages,
-  //   cachedTranscriptions,
-  // ]);
-
   return (
     <div
       className={cn(
