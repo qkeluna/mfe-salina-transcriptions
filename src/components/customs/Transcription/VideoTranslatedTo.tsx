@@ -128,13 +128,13 @@ const VideoTranslatedTo = () => {
       'selectedCCToShow',
       'transcriptDetails',
     ]);
+
   const {
     showTranslatedSentences,
     handleLanguageSelect,
     createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
-
   const { getTranslationProgress } = userTranslateRequestService();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();

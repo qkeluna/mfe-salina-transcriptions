@@ -23,6 +23,7 @@ import {
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
 import { useUploadVideoFileService } from '@/dataServices/salina';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { videoServices } from '@/dataServices/salina/videoServices';
@@ -136,7 +137,7 @@ const VideoTranscription = () => {
   ]);
 
   const { useUploadVideoThumbnail } = useUploadVideoFileService();
-
+  const { handleGetVttLink } = getFileLinksService();
   // const [parsedCloseCaption, setParsedCloseCaption] = useState<
   //   IProgressiveTranslation[]
   // >([]);
@@ -235,7 +236,7 @@ const VideoTranscription = () => {
       ...(cachePage.current && { skip: cachePage.current }),
     },
     // enable: callParagraph && !!transcriptionApiData,
-    enable: !!transcriptionApiData,
+    enable: !!transcriptionApiData && transcription?.length === 0,
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -838,6 +839,10 @@ const VideoTranscription = () => {
         // }, 100);
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
 
+        handleGetVttLink({
+          process_id: id!,
+        });
+
         // setCallParagraph(false);
       }
 
@@ -913,23 +918,6 @@ const VideoTranscription = () => {
   }, [status]);
 
   useEffect(() => {
-    // if (
-    //   transcriptParagraphs?.data.length &&
-    //   transcriptParagraphs.data.length > 0
-    // ) {
-    //   const transcriptParagraphsData = transcriptParagraphs.data.map((item) => {
-    //     return {
-    //       language_code: '',
-    //       segments: item.segments,
-    //       text: item.text,
-    //     };
-    //   });
-    //   setStatus('complete');
-    //   persistVideoTranscriptIDB(id!, true, 0, transcriptParagraphsData);
-    //   setCallParagraph(false);
-    //   setTranscription(transcriptParagraphsData);
-    // }
-
     if (
       !transcriptParagraphs ||
       transcriptParagraphs?.pages[0].data.length === 0
