@@ -121,8 +121,6 @@ const Chapter = () => {
           .replace(/"$/, '')
           .replace('{', '')
           .replace('}', '')
-          .replace('"', '')
-          .replace('/', '')
           .replace('\\n\\n', '\n\n')
           .replace('\\n', '\n\n')
           .replace('\\u', ''),
