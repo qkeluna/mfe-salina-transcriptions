@@ -269,7 +269,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     >
       <div
         className={cn(
-          'h-[100%] pb-10',
+          'h-[100%] pb-4',
           (makewithairoute || isInChapter) && 'scrollbar',
         )}
       >
