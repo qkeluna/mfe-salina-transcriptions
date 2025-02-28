@@ -489,7 +489,9 @@ const VideoCaption = ({
   timestamp_end={timestamp_end}
   processId={processId || undefined}
   onSpeakerChange={handleSpeakerChange}
-  segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
+  segment_idx={captionDetails.segment_idx !== null ? captionDetails.segment_idx : 0}
+  segment_id={captionDetails._id || '0'}
+  transcription_segment={captionDetails.transcription_segment}
 />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">

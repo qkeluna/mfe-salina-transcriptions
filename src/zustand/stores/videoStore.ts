@@ -63,6 +63,7 @@ export interface ISegments {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
+  speaker?: string;
   words?: IWordSegments[];
   segment_idx: number;
   _id?: string | undefined;
