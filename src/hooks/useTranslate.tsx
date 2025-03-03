@@ -21,6 +21,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
@@ -63,6 +64,8 @@ const useTranslate = () => {
   const { setTranslatedSentencesDetails } = useIdiomsStore([
     'setTranslatedSentencesDetails',
   ]);
+
+  const { handleGetVttLink } = getFileLinksService();
 
   const {
     setTranslatedBy,
@@ -281,11 +284,23 @@ const useTranslate = () => {
       });
 
       if (response.data.transcribe_timestamps.length === 0) {
-        transcriptAnalyzer({
+        await transcriptAnalyzer({
           process_id: processId!,
           type: 'idiom',
           language_code: target_translation_iso_code,
           model: modelUsedPayload,
+        });
+
+        handleGetVttLink({
+          process_id: processId!,
+          ...(target_translation_iso_code &&
+            showTranslatedCloseCaption.length && {
+              target_language: target_translation_iso_code,
+            }),
+          ...(modelUsedPayload &&
+            showTranslatedCloseCaption.length && {
+              translation_model: modelUsedPayload,
+            }),
         });
 
         return;
@@ -296,11 +311,23 @@ const useTranslate = () => {
       const { serverResponse } = extractServerErrorMessage(error);
 
       if (serverResponse === 'No Translated Sentence Found') {
-        transcriptAnalyzer({
+        await transcriptAnalyzer({
           process_id: processId!,
           type: 'idiom',
           language_code: target_translation_iso_code,
           model: modelUsedPayload,
+        });
+
+        handleGetVttLink({
+          process_id: processId!,
+          ...(target_translation_iso_code &&
+            showTranslatedCloseCaption.length && {
+              target_language: target_translation_iso_code,
+            }),
+          ...(modelUsedPayload &&
+            showTranslatedCloseCaption.length && {
+              translation_model: modelUsedPayload,
+            }),
         });
       }
 
@@ -827,6 +854,18 @@ const useTranslate = () => {
 
           resetReactVirtualized();
         }
+
+        handleGetVttLink({
+          process_id: processId!,
+          ...(language.label &&
+            showTranslatedCloseCaption.length && {
+              target_language: language.value,
+            }),
+          ...(selectedPlatformZustandVal &&
+            showTranslatedCloseCaption.length && {
+              translation_model: selectedPlatformZustandVal,
+            }),
+        });
       } else {
         setIsTranslatingTranscript(true);
         setTranslatedSentencesDetails([]);

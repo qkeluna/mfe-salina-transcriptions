@@ -121,7 +121,6 @@ const Chapter = () => {
           .replace(/"$/, '')
           .replace('{', '')
           .replace('}', '')
-          .replace('"', '')
           .replace('\\n\\n', '\n\n')
           .replace('\\n', '\n\n')
           .replace('\\u', ''),
@@ -427,7 +426,7 @@ const Chapter = () => {
           ) : (
             <div
               ref={chapterListRef}
-              className="space-y-8 min-w-0 overflow-y-auto scrollbar h-full pb-24 px-4"
+              className="space-y-8 min-w-0 overflow-y-auto scrollbar h-full pb-4 px-4"
             >
               {allChapters.map((chap, index) => (
                 <div

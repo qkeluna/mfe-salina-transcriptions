@@ -4,18 +4,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { videoPlayerStore } from '@/zustand/stores';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 
 type SentencesProps = {
-  outletContext: ContextType;
   active: any;
 };
 
@@ -27,6 +27,7 @@ type SentencesProps = {
  */
 const Sentences = ({ active }: SentencesProps) => {
   const { sentencesMemo, language } = useSentenceProvider() as any;
+  // const { language } = useSentenceProvider() as any;
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
@@ -34,6 +35,8 @@ const Sentences = ({ active }: SentencesProps) => {
     'setTranscription',
     'transcription',
   ]);
+
+  const { isVideoPlaying } = videoPlayerStore(['isVideoPlaying']);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
     'hideTranslatedData',
@@ -107,7 +110,7 @@ const Sentences = ({ active }: SentencesProps) => {
       <CellMeasurer
         cache={cache}
         columnIndex={0}
-        key={key}
+        // key={key}
         parent={parent}
         rowIndex={index}
         style={style}
@@ -223,15 +226,23 @@ const Sentences = ({ active }: SentencesProps) => {
             height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
             rowCount={sentencesMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
-            scrollToIndex={active && calculateIndex(active)}
+            scrollToIndex={
+              !isVideoPlaying && active ? calculateIndex(active) : undefined
+            }
             rowRenderer={rowRenderer} // Function to render each row
             scrollToAlignment="start" // Ensures the active item is centered
-            scrollingResetTimeInterval={150} // Smooth scroll effect
+            // scrollingResetTimeInterval={150} // Smooth scroll effect
           />
         );
       }}
     </AutoSizer>
+
+    // <div className="h-[10rem] scrollbar">
+    //   {sortedSentences.map((item) => {
+    //     return <p>div</p>;
+    //   })}
+    // </div>
   );
 };
 
-export default Sentences;
+export default memo(Sentences);

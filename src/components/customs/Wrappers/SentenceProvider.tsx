@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 
@@ -18,7 +19,7 @@ const SentenceProvider = ({ children }: any) => {
   const [searchParams] = useSearchParams();
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
-
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { transcriptAnalyzer, getInfiniteSentences } = useIdiomServices();
   const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
     useIdiomsStore([
@@ -137,6 +138,8 @@ const SentenceProvider = ({ children }: any) => {
     if (isSentenceHasNextPage) {
       fetchNextPageSentence();
     }
+
+    resetReactVirtualized();
   }, [infiniteSentencesData]);
 
   useEffect(() => {
@@ -205,7 +208,7 @@ const SentenceProvider = ({ children }: any) => {
   );
 };
 
-export default SentenceProvider;
+export default memo(SentenceProvider);
 
 export const useSentenceProvider = () => {
   const context = useContext(SentenceContextProvider);
