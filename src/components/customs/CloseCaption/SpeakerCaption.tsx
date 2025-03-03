@@ -47,10 +47,23 @@ const getUserSpeakerName = (formattedName: string): string => {
 
 /**
  * Extracts the original name from a formatted speaker name
+ * Handles nested [orig: ] tags
  */
 const getOriginalSpeakerName = (formattedName: string): string => {
-  const match = formattedName.match(/\[orig: (.*?)\]$/);
-  return match ? match[1] : formattedName; // If no [orig:] tag, assume the whole name is original
+  // Handle nested [orig: ] tags by recursively extracting
+  const extractOriginal = (name: string): string => {
+    const match = name.match(/\[orig: (.*?)\]$/);
+    if (!match) return name;
+
+    // If we find another [orig: ] tag in the extracted part, extract again
+    if (match[1].includes('[orig:')) {
+      return extractOriginal(match[1]);
+    }
+
+    return match[1];
+  };
+
+  return extractOriginal(formattedName);
 };
 
 /**
@@ -102,7 +115,7 @@ const SpeakerCaption = ({
   });
   // current situation - just fixed bug where the update matching speaker includes matched speaker names even when its just the og. then fixed it again by making it ensure the current segment is always updated
   // one problem noticed is that when blank, the speaker in updatedTranscript/matching segments is blank, the original speaker is not show when it should be: if blank just leave original speaker
-  /*
+
   const {
     transcodedData,
     setTranscodedData,
@@ -114,7 +127,7 @@ const SpeakerCaption = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-*/
+
   const previousSpeakerNameRef = useRef<string | null>(null);
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
@@ -200,8 +213,15 @@ const SpeakerCaption = ({
   const handleRemoveSpeaker = () => {
     if (!processId) return;
 
+    // Get the original name
+    const originalName =
+      getOriginalSpeakerName(state.speakerName) ||
+      previousSpeakerNameRef.current ||
+      '';
+
+    // When removing, set to original name (will display as blank)
     updateSpeaker(processId, {
-      speaker: '',
+      speaker: originalName,
       timestamp_start,
       timestamp_end,
       segment_idx,
@@ -209,9 +229,63 @@ const SpeakerCaption = ({
 
     setState((prev) => ({
       ...prev,
-      speakerName: '',
+      speakerName: originalName,
       inputValue: '',
     }));
+
+    // Update the transcription and API
+    if (transcription && transcription_segment !== undefined && processId) {
+      const updatedTranscript = [...transcription];
+      const currentPage = updatedTranscript[transcription_segment];
+
+      if (currentPage && currentPage.segments) {
+        // Find the current segment
+        const segmentIndex = currentPage.segments.findIndex(
+          (item: any) => item._id === segment_id,
+        );
+
+        if (segmentIndex !== -1) {
+          // Update the segment with the original name
+          currentPage.segments[segmentIndex] = {
+            ...currentPage.segments[segmentIndex],
+            speaker: originalName,
+          };
+
+          // Create an array with just the current segment for API update
+          const segmentForAPI = [currentPage.segments[segmentIndex]];
+          console.log(updatedTranscript);
+          console.log(segmentForAPI);
+          // Update the transcription state
+          setTranscription(updatedTranscript);
+
+          // Persist to IndexedDB and update API
+          if (processId) {
+            persistVideoTranscriptIDB(
+              processId,
+              isTranscriptionComplete,
+              currentTranscriptPage,
+              updatedTranscript,
+            ).then(() => {
+              // Update the API with just the current segment
+              updateTranscript({
+                process_id: processId,
+                transcribe_timestamps: segmentForAPI,
+              });
+            });
+            console.log(updatedTranscript);
+
+            // Update transcoded data if available
+            if (setTranscodedData && transcodedData) {
+              setTranscodedData({
+                ...transcodedData,
+                transcript: updatedTranscript,
+              });
+            }
+          }
+        }
+      }
+    }
+
     onSpeakerChange?.('');
   };
 
@@ -268,17 +342,6 @@ const SpeakerCaption = ({
         getUserSpeakerName(oldSpeakerName),
       );
 
-      // Log all segments before filtering
-      console.log(
-        'All segments before filtering:',
-        currentPage.segments.map((s: any) => ({
-          id: s._id,
-          speaker: s.speaker,
-          getUserSpeakerName: getUserSpeakerName(s.speaker || ''),
-          shouldDisplayAsEmpty: shouldDisplayAsEmpty(s.speaker || ''),
-        })),
-      );
-
       const matchingSegments = currentPage.segments
         .filter((segment: any) => {
           const speakerMatches =
@@ -286,29 +349,26 @@ const SpeakerCaption = ({
             getUserSpeakerName(oldSpeakerName);
           const notEmpty = !shouldDisplayAsEmpty(segment.speaker || '');
           const isCurrentSegment = segment._id === segment_id;
+          const isNewNameBlank =
+            newFormattedName === getOriginalSpeakerName(newFormattedName);
 
-          console.log(
-            'Segment:',
-            segment._id,
-            'Speaker:',
-            segment.speaker,
-            'Matches:',
-            speakerMatches,
-            'Not Empty:',
-            notEmpty,
-            'Is Current:',
-            isCurrentSegment,
-          );
+          // Always include the current segment
+          if (isCurrentSegment) {
+            return true;
+          }
 
-          // Include if it matches AND (it's not empty OR it's the current segment)
-          return speakerMatches && (notEmpty || isCurrentSegment);
+          // If new name is blank, don't include other segments
+          if (isNewNameBlank) {
+            return false;
+          }
+
+          // Otherwise, include if it matches AND it's not empty
+          return speakerMatches && notEmpty;
         })
         .map((segment: any) => ({
           ...segment,
           speaker: newFormattedName,
         }));
-
-      console.log('Matching segments after filtering:', matchingSegments);
 
       // Update each matching segment in the transcription
       matchingSegments.forEach((updatedSegment: any) => {
@@ -319,6 +379,8 @@ const SpeakerCaption = ({
           currentPage.segments[segmentIndex] = updatedSegment;
         }
       });
+      console.log(matchingSegments);
+      console.log(updatedTranscript);
       /*
       // Update the transcription state
       setTranscription(updatedTranscript);
@@ -356,7 +418,7 @@ const SpeakerCaption = ({
 
   // Optimize handleInputBlur to use batch updates and async processing
   const handleInputBlur = async () => {
-    const newName = state.inputValue;
+    const newName = state.inputValue.trim();
     const oldName = state.speakerName;
 
     // Skip processing if no change was made
@@ -364,17 +426,26 @@ const SpeakerCaption = ({
       return;
     }
 
-    // Get the original name
+    // Get the original name - extract the deepest original name
     const originalName =
       getOriginalSpeakerName(oldName) ||
       previousSpeakerNameRef.current ||
       oldName;
 
     // Format the new name to preserve the original
-    const formattedNewName =
-      originalName !== newName && newName !== ''
-        ? `${newName} [orig: ${originalName}]`
-        : newName;
+    let formattedNewName;
+
+    if (newName === '') {
+      // If input is blank, use only the original name
+      formattedNewName = originalName;
+    } else if (originalName !== newName) {
+      // If there's a new name different from original, format with [orig: ]
+      // Make sure we're not creating nested tags
+      formattedNewName = `${newName} [orig: ${originalName}]`;
+    } else {
+      // If new name matches original, just use that
+      formattedNewName = newName;
+    }
 
     // Batch state updates
     setState((prev) => ({
