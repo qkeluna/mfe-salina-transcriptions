@@ -4,12 +4,9 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -17,17 +14,15 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  IProgressiveTranslation,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ISegments } from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
+import { useQueryClient } from 'react-query';
 
 interface Props {
   transcript: ITranscriptTimestamps;
@@ -39,6 +34,8 @@ export const VideoTimelineAddCard = ({
   zoomSize,
   endTime,
 }: Props) => {
+  const queryClient = useQueryClient();
+
   const { timestamp_end, timestamp_start } = transcript;
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
@@ -46,10 +43,10 @@ export const VideoTimelineAddCard = ({
   const navigate = useNavigate();
   const { jumpTime } = useMoveTime();
   const processId = searchParams.get('processId');
-  // const translationLanguage = searchParams.get('translationLanguage');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  // const { addTranslatedSegment } = useTranslateService();
+  const { addTranslatedSegment } = useTranslateService();
 
   // const { showTranslatedClosedCaption } = useTranslate();
 
@@ -64,23 +61,16 @@ export const VideoTimelineAddCard = ({
   const { mutate: addSegment, isLoading: isAddingSegment } =
     addSegmentMutation();
 
-  const { getTranscript } = syncTranscript();
+  // const { getTranscriptParagraphs } = syncTranscript();
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-    setTranscription,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
-    'isTranscriptionComplete',
-    'currentTranscriptPage',
-    'setTranscription',
-  ]);
+  // const { isTranscriptionComplete, currentTranscriptPage, setTranscription } =
+  //   useVideoStore([
+  //     'isTranscriptionComplete',
+  //     'currentTranscriptPage',
+  //     'setTranscription',
+  //   ]);
 
   const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
     'parsedCloseCaption',
@@ -111,58 +101,24 @@ export const VideoTimelineAddCard = ({
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
 
-  const handleAddTimestamp = async (newTimestamp: ITranscriptTimestamps) => {
-    if (isVideoPlaying) {
-      setIsVideoPlaying(false);
-    }
+  const handleAddTranslationSegment = async (
+    newTimestamp: ITranscriptTimestamps,
+  ) => {
+    try {
+      await addTranslatedSegment({
+        language_code: translationLanguage!,
+        process_id: processId!,
+        translated_by: 'gpt',
+        timestamp_start: newTimestamp.timestamp_start,
+        timestamp_end: newTimestamp.timestamp_end,
+        segment_idx: newTimestamp.segment_idx!,
+        timestamp_text: '',
+      });
 
-    setIsLoading(true);
-
-    // console.log({ oldTranscript: transcription });
-
-    if (newTimestamp && closeCaptionDetails) {
-      // const clonedCloseCaptionDetails = [...closeCaptionDetails];
-
-      // const findIndexCCPosition = clonedCloseCaptionDetails.findIndex(
-      //   (item) => item.timestamp_start === newTimestamp.timestamp_end,
-      // );
-
-      // console.log({
-      //   clonedCloseCaptionDetails,
-      //   findIndexCCPosition: findIndexCCPosition + 1,
-      //   end: newTimestamp.timestamp_end,
-      // });
-
-      // clonedCloseCaptionDetails.splice(
-      //   findIndexCCPosition === -1 ? 0 : findIndexCCPosition,
-      //   0,
-      //   newTimestamp,
-      // );
-
-      // const updatedCCsegmentIndex = clonedCloseCaptionDetails.map(
-      //   (item, idx) => ({
-      //     ...item,
-      //     segment_idx: idx,
-      //   }),
-      // );
-
-      // const filterRecentlyAdded = updatedCCsegmentIndex.filter(
-      //   (item) => item._id === newTimestamp._id,
-      // );
-
-      // console.log({ filterRecentlyAdded });
-
-      // setCloseCaptionDetails(
-      //   updatedCCsegmentIndex.map((item, index) => ({
-      //     ...item,
-      //     segment_idx: index,
-      //   })),
-      // );
-
-      let updatedParsedCloseCaption: IProgressiveTranslation[] = [];
+      let updatedParsedCloseCaption: ISegments[] = [];
 
       if (parsedCloseCaption.length !== 0) {
-        const translaedCaptionSegments = parsedCloseCaption[0].segments;
+        const translaedCaptionSegments = parsedCloseCaption;
 
         translaedCaptionSegments.splice(
           newTimestamp.segment_idx === -1 ? 0 : newTimestamp.segment_idx!,
@@ -183,25 +139,30 @@ export const VideoTimelineAddCard = ({
           }),
         );
 
-        updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-          ...item,
-          segments: updateSegementIndex,
-        }));
+        updatedParsedCloseCaption = updateSegementIndex;
       }
 
-      // addTranslatedSegment({
-      //   language_code: translationLanguage!,
-      //   process_id: processId!,
-      //   translated_by: 'gpt',
-      //   timestamp_start: newTimestamp.timestamp_start,
-      //   timestamp_end: newTimestamp.timestamp_end,
-      //   segment_idx: newTimestamp.segment_idx!,
-      //   timestamp_text: '',
-      // });
+      if (updatedParsedCloseCaption.length !== 0) {
+        setParsedCloseCaption(updatedParsedCloseCaption);
+      }
+    } catch (error) {
+      console.log({ error });
+    }
+  };
 
-      // showTranslatedClosedCaption({
-      //   target_translation_iso_code: translationLanguage!,
-      // });
+  const handleAddTimestamp = async (newTimestamp: ITranscriptTimestamps) => {
+    if (isVideoPlaying) {
+      setIsVideoPlaying(false);
+    }
+
+    setIsLoading(true);
+
+    // console.log({ oldTranscript: transcription });
+
+    if (newTimestamp && closeCaptionDetails) {
+      if (translationLanguage) {
+        handleAddTranslationSegment(newTimestamp);
+      }
 
       addSegment(
         {
@@ -213,54 +174,60 @@ export const VideoTimelineAddCard = ({
         },
         {
           onSuccess: async () => {
-            const response = await getTranscript({
-              process_id: processId || '',
-              fields: ['description', 'process_status'],
+            // const response = await getTranscriptParagraphs({
+            //   processId: processId || '',
+            // });
+            // if (!response.data.length) return;
+            // const updatedResponseTranscript = response.data;
+            // const transcriptParagraphsData = updatedResponseTranscript.map(
+            //   (item) => {
+            //     return {
+            //       language_code: '',
+            //       segments: item.segments,
+            //       text: item.text,
+            //     };
+            //   },
+            // );
+            // if (setTranscription) {
+            //   setTranscription(transcriptParagraphsData);
+            //   navigate(`/transcriptions/closecaption${search}`, {
+            //     state: { ...state },
+            //   });
+            //   setTimeout(() => {
+            //     jumpTime({
+            //       time: timestampToSeconds(newTimestamp.timestamp_start),
+            //     });
+            //   }, 500);
+            //   await persistVideoTranscriptIDB(
+            //     processId || '',
+            //     isTranscriptionComplete,
+            //     currentTranscriptPage,
+            //     transcriptParagraphsData,
+            //   ).then(() => {
+            //     // if (processId) {
+            //     //   updateTranscript({
+            //     //     process_id: processId,
+            //     //     transcribe_timestamps: [newSegment!],
+            //     //   });
+            //     // }
+            //   });
+            //   setIsLoading(false);
+            //   resetReactVirtualized();
+            // }
+
+            navigate(`/transcriptions/closecaption${search}`, {
+              state: { ...state },
+            });
+            await queryClient.invalidateQueries({
+              queryKey: ['transcript-paragraphs'],
             });
 
-            const updatedTranscript = parseInitialTranscript(
-              response.transcribe_timestamps as ISegments[],
-            );
+            jumpTime({
+              time: timestampToSeconds(newTimestamp.timestamp_start),
+            });
 
-            if (setTranscription) {
-              if (updatedParsedCloseCaption.length !== 0) {
-                setParsedCloseCaption(updatedParsedCloseCaption);
-              }
-              setTranscription(updatedTranscript);
-
-              navigate(`/transcriptions/closecaption${search}`, {
-                state: { ...state },
-              });
-              setTimeout(() => {
-                jumpTime({
-                  time: timestampToSeconds(newTimestamp.timestamp_start),
-                });
-              }, 500);
-
-              await persistVideoTranscriptIDB(
-                processId || '',
-                isTranscriptionComplete,
-                currentTranscriptPage,
-                updatedTranscript,
-              ).then(() => {
-                // if (processId) {
-                //   updateTranscript({
-                //     process_id: processId,
-                //     transcribe_timestamps: [newSegment!],
-                //   });
-                // }
-              });
-
-              setIsLoading(false);
-
-              setTranscodedData({
-                ...transcodedData,
-
-                transcript: updatedTranscript,
-              });
-
-              resetReactVirtualized();
-            }
+            setIsLoading(false);
+            resetReactVirtualized();
           },
 
           onError: () => {
@@ -268,39 +235,6 @@ export const VideoTimelineAddCard = ({
           },
         },
       );
-
-      // const updatedSegment = transcription
-      //   ? transcription
-      //       .filter((_, index) => index === newTimestamp.transcription_segment)
-      //       .map((item) => item.segments)
-      //       .flat(1)
-      //   : [];
-
-      // // console.log({ updatedSegment });
-
-      // const findIndexTracriptCCPosition = updatedSegment.findIndex(
-      //   (item) => item.timestamp_start === newTimestamp.timestamp_end,
-      // );
-
-      // updatedSegment.splice(
-      //   findIndexTracriptCCPosition === -1 ? 0 : findIndexTracriptCCPosition,
-      //   0,
-      //   newSegment,
-      // );
-
-      // const updatedTranscript = transcription
-      //   ? transcription.map((item, index) => {
-      //       if (index === newTimestamp.transcription_segment) {
-      //         return {
-      //           ...item,
-      //           segments: updatedSegment,
-      //         };
-      //       }
-      //       return item;
-      //     })
-      //   : [];
-
-      // console.log({ updatedTranscript });
     }
   };
 

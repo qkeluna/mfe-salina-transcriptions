@@ -1,8 +1,8 @@
-import { create, StateCreator } from 'zustand';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
-import { IProgressiveTranslation } from './videoStore';
+import { ISegments } from './videoStore';
 
 type OnDemandTranslationType = {
   inProgress: boolean;
@@ -31,6 +31,32 @@ interface TranslatedDocsMarkdown {
   original_document_id: string;
 }
 
+export interface TranscriptData {
+  segment_idx: number;
+  segments: Segment[];
+  timestamp_cpl: number;
+  timestamp_cpm: number;
+  timestamp_cps: number;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  timestamp_wpm: number;
+  timestamp_wps: number;
+  transcription_segment: number;
+  is_reprocess?: boolean;
+}
+interface Segment {
+  segment_idx: number;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker: string;
+  _id: string;
+  timestamp_cps: number;
+  timestamp_cpm: number;
+  timestamp_cpl: number;
+}
+
 interface TranslatedStoreType {
   selectedLanguageLabel: string | null;
   setSelectedLanguageLabel: (label: string | null) => void;
@@ -47,8 +73,8 @@ interface TranslatedStoreType {
   isLoadingTranslation: boolean;
   setIsLoadingTranslation: (isLoading: boolean) => void;
 
-  showTranslatedData: [];
-  setShowTranslatedData: (data: any) => void;
+  showTranslatedData: TranscriptData[];
+  setShowTranslatedData: (data: TranscriptData[]) => void;
 
   translatedMarkdownData: TranslatedDocsMarkdown;
   setTranslatedMarkdownData: (value: Partial<TranslatedDocsMarkdown>) => void;
@@ -79,13 +105,37 @@ interface TranslatedStoreType {
   resetTranslatedData: () => void;
   resetTranslatedLanguage: () => void;
 
-  parsedCloseCaption: IProgressiveTranslation[];
-  setParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
-  addParsedCloseCaption: (value: IProgressiveTranslation[]) => void;
+  parsedCloseCaption: ISegments[];
+  setParsedCloseCaption: (value: ISegments[]) => void;
+  addParsedCloseCaption: (value: ISegments) => void;
 
   // Speaker Modal Open
   speakerModalOpen: boolean;
   setSpeakerModalOpen: (value: boolean) => void;
+
+  isWordCountMatch: boolean;
+  setIsWordCountMatch: (value: boolean) => void;
+
+  toReprocessTranslatedData: any[];
+  setToReprocessTranslatedData: (value: any[]) => void;
+
+  isReprocessingTranslation: boolean;
+  setIsReprocessingTranslation: (value: boolean) => void;
+
+  isReprocessingChunk: boolean;
+  setIsReprocessingChunk: (value: boolean) => void;
+
+  isWordCountLoading: boolean;
+  setIsWordCountLoading: (value: boolean) => void;
+
+  lastTranslationOrigin: string;
+  setLastTranslationOrigin: (value: string) => void;
+
+  vttLink: {
+    original: string;
+    translated: string;
+  };
+  setVttLink: (value: { original: string; translated: string }) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -102,6 +152,11 @@ const LanguageInitialValue = {
   value: '',
 };
 
+const vttLinkInitialValue = {
+  original: '',
+  translated: '',
+};
+
 const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   selectedPlatform: 'gpt',
   setSelectedPlatform: (platform) => set({ selectedPlatform: platform }),
@@ -109,14 +164,30 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   translationService: 'gpt',
   setTranslationService: (service) => set({ translationService: service }),
 
-  parsedCloseCaption: [],
-  setParsedCloseCaption: (value: IProgressiveTranslation[]) =>
+  parsedCloseCaption: [], // this is for the translated version of the transcript
+  setParsedCloseCaption: (value: ISegments[]) =>
     set({ parsedCloseCaption: value }),
 
-  addParsedCloseCaption: (value: IProgressiveTranslation[]) =>
-    set((state) => ({
-      parsedCloseCaption: [...state.parsedCloseCaption, ...value],
-    })),
+  // addParsedCloseCaption: (value: ISegments) =>
+  //   set((state) => ({
+  //     parsedCloseCaption: [...state.parsedCloseCaption, value],
+  //   })),
+
+  addParsedCloseCaption: (value: ISegments) =>
+    set((state) => {
+      const existingIndex = state.parsedCloseCaption.findIndex(
+        (seg) => seg.segment_idx === value.segment_idx,
+      );
+
+      if (existingIndex !== -1) {
+        // Update existing segment
+        const updatedCaptions = [...state.parsedCloseCaption];
+        updatedCaptions[existingIndex] = value;
+        return { parsedCloseCaption: updatedCaptions };
+      }
+      // Add new segment
+      return { parsedCloseCaption: [...state.parsedCloseCaption, value] };
+    }),
 
   translationTargetLanguage: LanguageInitialValue,
   setTranslationTargetLanguage: (language: SelectedLanguage) =>
@@ -195,6 +266,36 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set({
       translationTargetLanguage: LanguageInitialValue,
     }),
+
+  isWordCountMatch:
+    sessionStorage.getItem('isWordCountMatch') === 'true' || false,
+  setIsWordCountMatch: (value: boolean) => {
+    sessionStorage.setItem('isWordCountMatch', `${value}`);
+    set({ isWordCountMatch: value });
+  },
+
+  toReprocessTranslatedData: [],
+  setToReprocessTranslatedData: (value: any[]) =>
+    set({ toReprocessTranslatedData: value }),
+
+  isReprocessingTranslation: false,
+  setIsReprocessingTranslation: (value: boolean) =>
+    set({ isReprocessingTranslation: value }),
+
+  isReprocessingChunk: false,
+  setIsReprocessingChunk: (value: boolean) =>
+    set({ isReprocessingChunk: value }),
+
+  isWordCountLoading: false,
+  setIsWordCountLoading: (value: boolean) => set({ isWordCountLoading: value }),
+
+  lastTranslationOrigin: '',
+  setLastTranslationOrigin: (value: string) =>
+    set({ lastTranslationOrigin: value }),
+
+  vttLink: vttLinkInitialValue,
+  setVttLink: (value: { original: string; translated: string }) =>
+    set({ vttLink: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

@@ -40,9 +40,6 @@ interface Props {
   transcription?: IProgressiveTranscription[];
 }
 
-const viewportWidth = window.innerWidth;
-const pixelValue = viewportWidth - 68;
-
 const VideoTimeline = forwardRef(
   (
     {
@@ -79,6 +76,8 @@ const VideoTimeline = forwardRef(
     const isInChapter = pathname.includes('chapter');
 
     const [scroll, setScroll] = useState(true);
+    const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
+    const pixelValue = viewportWidth - 68;
 
     const handleOnZoom = (type: 'in' | 'out' | 'reset') => {
       setIsVideoPlaying(false);
@@ -217,6 +216,18 @@ const VideoTimeline = forwardRef(
     //     timelineRef.current.scrollLeft = durationToPixel(videoCurrentTime);
     //   }
     // }, [videoCurrentTime, scroll]);
+
+    useEffect(() => {
+      const handleResize = () => {
+        setViewportWidth(window.innerWidth);
+      };
+
+      window.addEventListener('resize', handleResize);
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
+    }, []);
 
     useEffect(() => {
       if (timelineRef.current && videoCurrentTime !== undefined && scroll) {

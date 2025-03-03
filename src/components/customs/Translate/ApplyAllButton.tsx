@@ -18,7 +18,6 @@ import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
 const ApplyAllButton = () => {
-  const [openModal, setOpenModal] = useState(false);
   const { applyAllSuggestedChange } = useTranslateService();
   const { showTranslatedSentences } = useTranslate();
   const { mutate: apllyAllChange, isLoading: apiLoading } = useMutation(
@@ -34,9 +33,12 @@ const ApplyAllButton = () => {
   const [isLoadiongTranslationApi, setIsLoadiongTranslationApi] =
     useState(false);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
-    'translatedSentencesDetails',
-  ]);
+  const { translatedSentencesDetails, isApplyModalOpen, setIsApplyModalOpen } =
+    useIdiomsStore([
+      'translatedSentencesDetails',
+      'isApplyModalOpen',
+      'setIsApplyModalOpen',
+    ]);
 
   const applied = translatedSentencesDetails.every((sentence) => {
     if (sentence.idioms) {
@@ -54,14 +56,14 @@ const ApplyAllButton = () => {
         icon={
           <Icon.CheckList className="text-icon-main size-5 group-hover:text-black" />
         }
-        onClick={() => setOpenModal(true)}
+        onClick={() => setIsApplyModalOpen(true)}
       />
 
       <Dialog
-        open={openModal}
+        open={isApplyModalOpen}
         onOpenChange={() => {
           if (isLoadiongTranslationApi) return;
-          setOpenModal(!openModal);
+          setIsApplyModalOpen(!isApplyModalOpen);
         }}
       >
         <DialogContent className="sm:max-w-[435px] border-stroke-card">
@@ -86,7 +88,7 @@ const ApplyAllButton = () => {
             <Button
               disabled={isLoadiongTranslationApi}
               variant="outline"
-              onClick={() => setOpenModal(false)}
+              onClick={() => setIsApplyModalOpen(false)}
             >
               Cancel
             </Button>
@@ -114,7 +116,7 @@ const ApplyAllButton = () => {
                             target_translation_iso_code:
                               translationLanguageFromParams!,
                           });
-                          setOpenModal(false);
+                          setIsApplyModalOpen(false);
 
                           setTimeout(() => {
                             setIsLoadiongTranslationApi(false);

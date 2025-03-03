@@ -3,12 +3,17 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { addHours, format as fnsFormat, intervalToDuration } from 'date-fns';
 import { DateTime } from 'luxon';
+import { TRANSLATION_SERVICE } from './constants';
 
 const date = new Date();
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+export const getRelativeDate = (createdDate: string) => {
+  return DateTime.fromISO(createdDate).plus({ hour: 8 }).toRelative();
+};
 
 export const getConvertedDate = (baseDate: Date) => {
   return addHours(new Date(baseDate), 8);
@@ -107,3 +112,11 @@ export const getDateComparisonResult = (dateCreated: string) => {
   // Return the relative time otherwise
   return createdDate.toRelative({ locale: 'en', style: 'long' });
 };
+
+// get File Extension
+export const getFileExtension = (fileName: string): string => {
+  return fileName.split('.').pop() || '';
+};
+
+export const getTranslationService = (isWordCountMatch: boolean): string =>
+  isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O;

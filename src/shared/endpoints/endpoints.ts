@@ -94,7 +94,7 @@ export const BUBOY = {
   },
 
   MAKEWITHAI: {
-    AGENTS: `${CONFIG.BUBOY_API_URL}/make_with_ai/get_agents`,
+    AGENTS: `${CONFIG.BUBOY_API_URL_V2}/buboy/make-with-ai`,
   },
 };
 
@@ -110,6 +110,10 @@ export const BEBOT = {
     PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
     UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
+    VIDEO_FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/transcription/create`,
+  },
+  GET: {
+    FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/files`,
   },
   CHATROOM: {
     CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
@@ -139,9 +143,19 @@ export const BEBOT = {
     UNIFIED_QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/query`,
     AI_SEARCH: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/search-query`,
     ON_DEMAND: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/on-demand-search-query`,
-    MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
+    MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/make-with-ai/`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
+
+    // New Endpoints
+    NORMAL_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/chat/`,
+    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`,
+    GENERATE_IMAGE: `${CONFIG.BEBOT_LLM_API_URL_V1}/images/generate`,
+    CHAT_WITH_FILE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/chat`,
+    CHAT_WITH_FILE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/summarize`,
+    CHAT_WITH_FILE_MICROSUMMARIZE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/microsummarize`,
+    CHAT_WITH_AGENT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chat`,
+    CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
   },
   SUMMARIZER: {
     CREATE: '/summarizer/create',
@@ -149,9 +163,9 @@ export const BEBOT = {
   },
   UTILS: {
     SUGGESTED_REPLIES: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
-    CONTEXT_CLEARED: `${CONFIG.BEBOT_LLM_API_URL}/utils/clear-context`,
+    CONTEXT_CLEARED: `${CONFIG.BEBOT_LLM_API_URL_V1}/helpers/clear-context`,
     MODEL: '/model',
-    CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
+    CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/chapters/generate`,
   },
   FOLDER: {
     FOLDER: `${CONFIG.BEBOT_API_URL_V2}/folder/`,
@@ -206,7 +220,7 @@ export const SALINA = {
 
   TRANSLATED_TRANSCRIPT: {
     POST: {
-      ADD_SEGMENT: `${CONFIG.API_URL}/transcript/translation/add_segment`,
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/translation/sentence/update`,
       APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.API_URL}/transcript/sentence/apply_all`,
@@ -214,6 +228,7 @@ export const SALINA = {
 
     DELETE: {
       DELETE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/delete_segment`,
+      SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/delete_segment`,
     },
   },
 
@@ -274,6 +289,7 @@ export const SALINA = {
     SYNC: {
       UPDATE: `${CONFIG.API_URL}/sync/transcript`,
       TRANSLATION: {
+        // UPDATE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/sync`,
         UPDATE: `${CONFIG.API_URL}/sync/translation`,
       },
     },
@@ -289,6 +305,10 @@ export const SALINA = {
       TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
       FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+      VIDEO_TRANSLATION_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/reprocessed_chunks`,
+      TRANSLATION_PROGRESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/get_translation_progress`,
+      TRANSRIPT_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/paragraphs`,
+      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
     },
 
     DELETE: {
@@ -302,6 +322,8 @@ export const SALINA = {
       ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
       REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
       CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
+      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
@@ -342,19 +364,23 @@ export const SALINA = {
   },
 
   NEW_WORKFLOW: {
-    CREATE_PROCESS_ID: `${CONFIG.API_URL}/transcribed/process_id`,
-    UPLOAD_VIDEO: `${CONFIG.API_URL}/transcribed/upload_file`,
-    COMPLETE_UPLOAD: `${CONFIG.API_URL}/transcribed/complete_upload`,
-    GET_FILE_URL: `${CONFIG.API_URL}/transcribed/get_file_url`,
+    CREATE_PROCESS_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/process_id`,
+    UPLOAD_VIDEO: `${CONFIG.SALINA_API_URL_V1}/transcribe/upload_file`,
+    COMPLETE_UPLOAD: `${CONFIG.SALINA_API_URL_V1}/transcribe/complete_upload`,
+    PROCESS_VIDEO: `${CONFIG.API_URL}/transcribed/process_video`,
+    GET_FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+    ABORT_UPLOAD: `${CONFIG.API_URL}/transcribed/abort_upload`,
     GET_JSON_WAVEFORM: `${CONFIG.API_URL}/api-services/waveform/json`,
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
-    SIEVE: `${CONFIG.API_URL}/sieve/job/push`,
-    GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/utils/summarization`,
+    SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
+    PUSH: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
+    GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/summary/generate`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
-    GET_VTT_LINK: `${CONFIG.API_URL}/subtitle`,
+    VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
   },
 };
 
 export const NEW_WORKFLOW = {
   push: `${CONFIG.API_URL}/sieve/job/push`,
+  ABORT_UPLOAD: `${CONFIG.API_URL}/sieve/job/abort`,
 };

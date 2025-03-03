@@ -1,22 +1,19 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useEffect, useMemo, useRef } from 'react';
-import {
-  ContextType,
-  IProgressiveTranscription,
-  IProgressiveTranslation,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
-import { Outlet, useLocation } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import {
+  IProgressiveTranscription,
+  ISegments,
+} from '@/zustand/stores/videoStore';
+import { useEffect, useMemo, useRef } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import VideoTranslatedTo from './VideoTranslatedTo';
 
 type ActiveKeyInformation = {
@@ -32,8 +29,8 @@ type ActiveKeyInformation = {
 
 interface Props {
   transcription?: IProgressiveTranscription[];
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
+  // parsedCloseCaption?: ISegments[];
+  // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
 
 /**
@@ -41,14 +38,8 @@ interface Props {
  * functionalities for the video player.
  *
  * @param {IProgressiveTranscription[]} [props.transcription] - The transcription data.
- * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
- * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
  */
-const VideoTranscriptionOutlet = ({
-  transcription,
-  parsedCloseCaption,
-  setParsedCloseCaption,
-}: Props) => {
+const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { sentenceActiveKey } = useIdiomsStore(['sentenceActiveKey']);
@@ -56,12 +47,10 @@ const VideoTranscriptionOutlet = ({
   const { pathname } = useLocation();
 
   const isMakeWithAi = pathname.includes('makewithai');
+  const isInChapter = pathname.includes('chapter');
   const isTranscript = pathname === '/transcriptions/transcription';
   const isCloseCaption = pathname === '/transcriptions/closecaption';
-  const isInChapter = pathname === '/transcriptions/chapter';
   const isInSentence = pathname === '/transcriptions/sentence';
-
-  const { setTranscription } = useVideoStore(['setTranscription']);
 
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -258,34 +247,19 @@ const VideoTranscriptionOutlet = ({
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'bg-red-500/0 h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
+        'h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
         showTimeline && 'h-[calc(100svh-13.5rem)]',
         isMakeWithAi && 'h-full pb-0',
         isInChapter && 'h-full overflow-hidden',
       )}
     >
-      <div
-        className={cn(
-          'sticky top-0 z-10',
-          (isMakeWithAi || isInChapter) && 'hidden',
-        )}
-      >
-        <VideoTranslatedTo
-        // parsedCloseCaption={parsedCloseCaption}
-        // setParsedCloseCaption={setParsedCloseCaption}
-        />
-      </div>
+      {!isMakeWithAi && !isInChapter && (
+        <div className="sticky top-0 z-10">
+          <VideoTranslatedTo />
+        </div>
+      )}
 
-      <Outlet
-        context={
-          {
-            setTranscription,
-            transcription,
-            parsedCloseCaption,
-            setParsedCloseCaption,
-          } as ContextType
-        }
-      />
+      <Outlet />
 
       <div
         className={cn(

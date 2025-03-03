@@ -22,18 +22,24 @@ import CheckCircle from './CheckCircle';
 import CheckList from './CheckList';
 import CheckOutlined from './CheckOutlined';
 import Chevron from './Chevron';
+import CircledClose from './CircledClose';
 import ClockOutlined from './ClockOutlined';
 import Closable from './Closable';
 import Close from './Close';
 import CloseCaption from './CloseCaption';
+import CloseCircleOutlined from './CloseCircleOutlined';
 import Connect from './Connect';
+import Copy from './Copy';
 import CopyWithAi from './CopyWithAi';
 import Crayon from './Crayon';
 import Dailymotion from './Dailymotion';
+import DeleteIcon from './DeleteIcon';
 import DeleteOutlined from './DeleteOutlined';
+import Dislike from './Dislike';
 import Document from './Document';
 import DoubleRightArrow from './DoubleRightArrow';
 import Download from './Download';
+import DownloadOutlinedThin from './DownloadOutlinedThin';
 import Drag from './Drag';
 import ErrorPageIcon from './ErrorPageIcon';
 import ExpandArrow from './ExpandArrow';
@@ -82,8 +88,13 @@ import Share from './Share';
 import SortIcon from './SortIcon';
 import SoundCloud from './SoundCloud';
 import SpeechToText from './SpeechToText';
+import Spreaker from './Spreaker';
+import Stack from './Stack';
 import StarFilledIcon from './StarFilledIcon';
+import SyncOutlined from './SyncOutlined';
 import Tags from './Tags';
+import ThreeVerticalDots from './ThreeVerticalDots';
+import Trash from './Trash';
 import Tunein from './Tunein';
 import Twitch from './Twitch';
 import UnderConstruction from './UnderConstruction';
@@ -94,6 +105,7 @@ import Video from './Video';
 import Video2 from './Video2';
 import Video2NoBG from './Video2NoBG';
 import VideoToggle from './VideoToggle';
+import Vimeo from './Vimeo';
 import Voice from './Voice';
 import VolumeHigh from './VolumeHigh';
 import WarningIcon from './WarningIcon';
@@ -132,18 +144,24 @@ const Icon = {
   CheckList,
   CheckOutlined,
   Chevron,
+  CircledClose,
   ClockOutlined,
   Closable,
   Close,
   CloseCaption,
+  CloseCircleOutlined,
   Connect,
+  Copy,
   CopyWithAi,
   Crayon,
   Dailymotion,
+  DeleteIcon,
   DeleteOutlined,
+  Dislike,
   Document,
   DoubleRightArrow,
   Download,
+  DownloadOutlinedThin,
   Drag,
   ErrorPageIcon,
   ExpandArrow,
@@ -192,8 +210,13 @@ const Icon = {
   SortIcon,
   SoundCloud,
   SpeechToText,
+  Spreaker,
+  Stack,
   StarFilledIcon,
+  SyncOutlined,
   Tags,
+  ThreeVerticalDots,
+  Trash,
   Tunein,
   Twitch,
   UnderConstruction,
@@ -204,6 +227,7 @@ const Icon = {
   Video2,
   Video2NoBG,
   VideoToggle,
+  Vimeo,
   Voice,
   VolumeHigh,
   WarningIcon,

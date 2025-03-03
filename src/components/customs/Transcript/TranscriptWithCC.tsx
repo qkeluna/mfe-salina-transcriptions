@@ -1,3 +1,10 @@
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
@@ -5,35 +12,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useState } from 'react';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useLocation } from 'react-router-dom';
-import { Button } from '@/components/ui';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import Icon from '@/assets/icons/Icon';
-import { cn } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { allLanguage } from '@/lib/static/languages/Languages';
-import { IProgressiveTranslation } from '@/zustand/stores/videoStore';
+import { cn } from '@/lib/utils';
 import VideoCloseCaption from '@/pages/mainpages/VideoCloseCaption';
 import VideoTranscript from '@/pages/mainpages/VideoTranscript';
-import { Flex } from '../Wrappers';
-import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
+import { Flex } from '../Wrappers';
 
-interface Props {
-  setParsedCloseCaption?: (value: IProgressiveTranslation[]) => void;
-}
-
-/**
- * Render the transcript with closed caption options and manage the selection state.
- * @param {Function} setParsedCloseCaption - Function to set the parsed close caption data.
- */
-const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
+const TranscriptWithCC = () => {
   const [isCCSelected, setIsCCSelected] = useState(true);
 
   const { pathname } = useLocation();
@@ -123,11 +114,7 @@ const TranscriptWithCC = ({ setParsedCloseCaption }: Props) => {
                 )}
               </DropdownMenuTrigger>
               <DropdownMenuContent className="-translate-x-4 translate-y-2">
-                <VideoLanguageDropdown
-                  isVideo
-                  languageOptions={allLanguage}
-                  setParsedCloseCaption={setParsedCloseCaption}
-                />
+                <VideoLanguageDropdown isVideo languageOptions={allLanguage} />
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

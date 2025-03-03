@@ -33,13 +33,11 @@ const createStoreWithSelectors = <T extends GenericState>(
 
 export type ContextType = {
   setTranscription: React.Dispatch<
-    React.SetStateAction<IProgressiveTranscription[] | undefined>
+    React.SetStateAction<ISegments[] | undefined>
   >;
-  transcription?: IProgressiveTranscription[];
-  parsedCloseCaption?: IProgressiveTranslation[];
-  setParsedCloseCaption: React.Dispatch<
-    React.SetStateAction<IProgressiveTranslation[]>
-  >;
+  transcription?: ISegments[];
+  parsedCloseCaption?: ISegments[];
+  setParsedCloseCaption: React.Dispatch<React.SetStateAction<ISegments[]>>;
 };
 
 export interface IWaveform {
@@ -55,7 +53,7 @@ export interface IWaveform {
 export interface IWordSegments {
   timestamp_end: string;
   timestamp_start: string;
-  confidence: number;
+  confidence?: number;
   timestamp_text: string;
   word_segment_idx: number;
   _id?: string;
@@ -83,6 +81,7 @@ export interface IProgressiveTranscription {
 }
 
 export interface IProgressiveTranslation {
+  is_reprocess?: boolean;
   language_code: string;
   text: string;
   segments: Omit<ISegments, 'words'>[];

@@ -33,16 +33,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-
-// Chat components from mfe_home_search_chat_ui
-import ShareButton from 'chats/ShareButton';
-import UserChat from 'chats/UserChat';
-import BotChat from 'chats/BotChat';
-import AgentSelected from 'chats/AgentSelected';
-import ContextCleared from 'chats/ContextCleared';
-import MessageBar from 'chats/MessageBar';
-import UploadCard from 'chats/UploadCard';
-
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/lang/xhrErrors';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -52,6 +42,13 @@ import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
+import ShareButton from './ShareButton';
+import UserChat from './UserChat';
+import BotChat from './BotChat';
+import AgentSelected from './AgentSelected';
+import ContextCleared from './ContextCleared';
+import MessageBar from './MessageBar';
+import UploadCard from './UploadCard';
 
 const TranscriptChat = () => {
   const xhr = new XMLHttpRequest();
@@ -130,6 +127,7 @@ const TranscriptChat = () => {
     isVideoAttaching,
     setIsVideoAttaching,
     setIsBotTyping: setChatStoreBotTyping,
+    isLoading: isDeletingChat,
     setIsLoading,
     defaultQuery,
     setDefaultQuery,
@@ -138,6 +136,7 @@ const TranscriptChat = () => {
     'setIsUploadingFile',
     'isVideoAttaching',
     'setIsBotTyping',
+    'isLoading',
     'setIsLoading',
     'defaultQuery',
     'setDefaultQuery',
@@ -172,10 +171,10 @@ const TranscriptChat = () => {
   ]);
   const {
     fileList,
-    currentFileId,
     setFileList,
+    currentFileId,
     setCurrentFileId,
-    // multipleFileId,
+    setMultipleFileId,
   } = useFileStore();
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
@@ -206,9 +205,9 @@ const TranscriptChat = () => {
     currentFileId?.length === 1 &&
       chatRoomData?.data?.[0]?.files?.length &&
       chatRoomData?.data?.[0]?.files?.length > 0
-      ? chatRoomData?.data?.[0]?.files
-          ?.filter((file) => file.file_type !== 'note')
-          ?.slice(-1)[0]?._id
+      ? chatRoomData?.data?.[0]?.files?.filter(
+          (file) => file.file_type !== 'note',
+        )?.[0]?._id
       : currentFileId,
     refetch,
   );
@@ -334,6 +333,30 @@ const TranscriptChat = () => {
     }
   };
 
+  const getEndpoint = (
+    isGenerateImage: boolean,
+    file_id: string,
+    agent_name: string | undefined,
+  ) => {
+    if (isGenerateImage || useImageGenerator) {
+      return BEBOT.LLM.GENERATE_IMAGE;
+    }
+
+    if (selectedSearchSource && selectedSearchSource.key !== 'salina') {
+      return BEBOT.LLM.WEB_SEARCH;
+    }
+
+    if (agent_name && agent_name !== '') {
+      return BEBOT.LLM.CHAT_WITH_AGENT;
+    }
+
+    if (file_id) {
+      return BEBOT.LLM.CHAT_WITH_FILE;
+    }
+
+    return BEBOT.LLM.NORMAL_CHAT;
+  };
+
   const handleQuery = ({
     platform = 'bebot',
     chat_room_id,
@@ -346,6 +369,7 @@ const TranscriptChat = () => {
     transcribed_id,
     video_source,
     is_suggest_reply = false,
+    endpoint,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -360,6 +384,8 @@ const TranscriptChat = () => {
     setRefetch(false);
 
     const formData = new FormData();
+    const currentEndpoint =
+      endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
     setMessages((prev) => [
       ...prev,
@@ -388,7 +414,7 @@ const TranscriptChat = () => {
       formData.append('youtube_link', video_source!);
     }
 
-    if (file_id) {
+    if (file_id && file_id.length > 1) {
       formData.append('file_id', file_id);
     }
     formData.append('user_id', user ? user._id : '');
@@ -435,7 +461,9 @@ const TranscriptChat = () => {
       formData.append('platform', platform || selectedPlatform);
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
-    xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+
+    xhr.open('POST', currentEndpoint);
+
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
 
@@ -444,7 +472,7 @@ const TranscriptChat = () => {
     };
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+      const error = createXHRError(xhr, currentEndpoint);
 
       window.location.reload();
       setIsBotTyping(false);
@@ -498,6 +526,7 @@ const TranscriptChat = () => {
           transcribed_id,
           video_source,
           is_suggest_reply,
+          endpoint: currentEndpoint,
         });
 
         return;
@@ -543,6 +572,7 @@ const TranscriptChat = () => {
         xhr.responseText.includes('{"data": [{"file_id":') ||
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
+        xhr.responseText.includes('"data": [') ||
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
@@ -657,14 +687,10 @@ const TranscriptChat = () => {
       if (callShortSummarize) {
         setIsUploadingFile(false);
         setRefetch(false);
-        const chatroomDataFiles = chatRoomData.data[0].files || [];
-        const latestFile =
-          chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
 
-        setRefetch(false);
         handleQuery({
           platform: getChatHistoryData[0].platform,
-          file_id: latestFile._id,
+          file_id: currentFileId!,
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage: generateImage as boolean,
           mode: 'short_summarize',
@@ -673,6 +699,7 @@ const TranscriptChat = () => {
           file_type: getChatHistoryData[0].files?.[0].file_type || '',
           video_source: getChatHistoryData[0].files?.[0].video_source || '',
           is_suggest_reply: isSuggestReply,
+          endpoint: BEBOT.LLM.CHAT_WITH_FILE_MICROSUMMARIZE,
         });
       } else if (!isInDocumentTranslateAI) {
         setUploadToApp({
@@ -690,7 +717,6 @@ const TranscriptChat = () => {
         file_id: fileId!,
       });
       setCurrentRoomId(response.data);
-      setCurrentRoomId(response.data);
       setSearchParams(
         (prev) => {
           prev.set('rid', response.data!);
@@ -706,13 +732,27 @@ const TranscriptChat = () => {
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
+
+      if (chatRoomData.data[0].files && chatRoomData.data[0].files.length > 0) {
+        setFileList([]);
+        const usedFiles = Array.isArray(chatRoomData?.data[0]?.file_id)
+          ? chatRoomData?.data[0]?.file_id?.filter(
+              (f: { is_used: boolean; file_id: string }) => f.is_used,
+            )
+          : [];
+
+        const fileIds = usedFiles?.map((f: any) => f.file_id);
+        const fileIdsString = `[${fileIds?.join(', ')}]`;
+        setMultipleFileId(fileIdsString);
+      }
     }
-  }, []);
+  }, [chatRoomData]);
 
   useEffect(() => {
     if (
       getChatHistoryData &&
       getChatHistoryData.length > 0 &&
+      getChatHistoryData[0].agent_name &&
       getChatHistoryData[0].agent_name.length > 0
     ) {
       if (
@@ -757,20 +797,14 @@ const TranscriptChat = () => {
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
       setSelectedPlatform(getChatHistoryData[0].platform);
-      setCurrentFileId(
-        getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '',
-      );
-      setCurrentFileId(
-        getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '',
-      );
-      setSelectedPlatform(getChatHistoryData[0].platform);
+      // setCurrentFileId(
+      //   getChatHistoryData[0].file_id &&
+      //     getChatHistoryData[0].file_id.length > 0
+      //     ? getChatHistoryData[0].file_id[0]
+      //     : '',
+      // );
     }
+
     handleShortSummarize({});
   }, [getChatHistoryData]);
 
@@ -819,6 +853,7 @@ const TranscriptChat = () => {
     isError,
     progressError,
     getChatHistoryData,
+    chatRoomData,
   ]);
 
   useEffect(() => {
@@ -852,7 +887,7 @@ const TranscriptChat = () => {
         selectedModel,
       );
     }
-  }, [getChatHistoryData, generateImage, useImageGenerator]);
+  }, [getChatHistoryData, generateImage, useImageGenerator, chatRoomData]);
 
   useEffect(() => {
     if (getChatHistoryData && getChatHistoryData.length > 0) {
@@ -983,6 +1018,12 @@ const TranscriptChat = () => {
     }
   }, [chatRoomId]);
 
+  useEffect(() => {
+    if (fileId) {
+      setCurrentFileId(fileId);
+    }
+  }, [fileId]);
+
   if (
     (chatRoomData === undefined && !chatroomIsLoading) ||
     (chatHistoryError && !isLoading) ||
@@ -1107,11 +1148,6 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
-                              // @ts-ignore
-                              // isMultiple={
-                              //   chatRoomData?.data[0].files.length > 1
-                              // }
-                              // multipleFiles={chatRoomData?.data[0].files}
                             />
                           )}
                         </div>
@@ -1148,9 +1184,7 @@ const TranscriptChat = () => {
                               : []
                           }
                           isSummary={message.isSummary}
-                          // clientHeight={clientHeight}
                           sourceContent={message.sources}
-                          isHideAction
                           isLastMessage={index === messages.length - 1}
                           botResponse={botResponse}
                           initialFootnotes={initialFootnotes}
@@ -1217,7 +1251,7 @@ const TranscriptChat = () => {
                       uploadFrom="chat"
                       key={item.title}
                       upload={item}
-                      currentChatRoomId={uploadToApp.currentChatRoomId}
+                      currentChatRoomId={chatRoomId!}
                     />
                   );
                 })}
@@ -1239,10 +1273,10 @@ const TranscriptChat = () => {
             />
           )}
           {share.isShareMode ? (
-            <ShareButton />
+            <ShareButton isDeleting={isDeletingChat} />
           ) : (
             <MessageBar
-              refetchChatroom={chatRoomRefetch}
+              // refetchChatroom={chatRoomRefetch}
               id={
                 getChatHistoryData && getChatHistoryData.length > 0
                   ? getChatHistoryData[0]._id
@@ -1252,7 +1286,7 @@ const TranscriptChat = () => {
               setMessages={setMessages}
               refetch={chatHistoryRefresh}
               fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data}
+              fileProgress={progressData?.data.progress}
               progressLoading={refetch}
               chatHistoryLength={getChatHistoryData.length > 2}
               isBotTyping={isBotTyping}
@@ -1271,7 +1305,6 @@ const TranscriptChat = () => {
                 isRefetchingChatroom ||
                 chatroomIsLoading
               }
-              isTranscriptChat
               initialTheme={theme}
               isRequestPending={isRequestPending}
             />

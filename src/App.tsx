@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 import {
@@ -26,6 +27,7 @@ import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
+import { useReactVirtualizeHelpers } from './hooks/useReactVirtualizeHelpers';
 
 const App = () => {
   const { modalConfig, closeModal, share, setShare } = useMainStore([
@@ -34,6 +36,7 @@ const App = () => {
     'share',
     'setShare',
   ]);
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { agentId } = useAgentListStore(['agentId']);
   const { previousButton, setPreviousButton } = shareStore();
   const { user, salinaToken } = useAuthStore();
@@ -80,6 +83,21 @@ const App = () => {
       fetchData();
     }
   }, [logsParameter]);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      resetReactVirtualized();
+    });
+
+    observer.observe(document.documentElement);
+
+    return () => observer.disconnect();
+  }, []);
+
+  if (!user.token && !user._id) {
+    window.location.href = '/login';
+    return null;
+  }
 
   return (
     <Provider>

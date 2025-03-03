@@ -24,6 +24,8 @@ import { useInfiniteQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
+let isUpdating = false;
+
 /**
  * Creates a service for managing chat history operations.
  *
@@ -105,13 +107,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<IUpdateChatRoomResponsePayload>} The response after updating.
    */
   const updateChat = async (payload: IUpdateChatRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IUpdateChatRoomResponsePayload>({
       url: BEBOT.CHAT.UPDATE,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -125,15 +123,20 @@ export const chatHistoryService = () => {
   const updateActivityMetadata = async (
     payload: IUpdateActivityMetadataRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
+    if (isUpdating) {
+      return;
+    }
 
-    const response = await POST<IUpdateChatRoomResponsePayload>({
-      url: BEBOT.CHAT.UPDATE,
-      data: {
-        token: transformedPayload,
-      },
-    });
-    return response.data;
+    isUpdating = true;
+
+    try {
+      await POST<IUpdateChatRoomResponsePayload>({
+        url: BEBOT.CHAT.UPDATE,
+        data: payload,
+      });
+    } finally {
+      isUpdating = false;
+    }
   };
 
   /**
@@ -143,13 +146,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<IChatFeedbackResponsePayload>} The response after providing feedback.
    */
   const chatFeedback = async (payload: IChatFeedbackRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IChatFeedbackResponsePayload>({
       url: BEBOT.CHAT.FEEDBACK,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -161,13 +160,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<ISelectAgentResponsePayload>} The response after selecting an agent.
    */
   const selectAgent = async (payload: ISelectAgentRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<ISelectAgentResponsePayload>({
       url: BEBOT.CHAT.SELECT_AGENT,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -179,13 +174,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<IContinueChatResponsePayload>} The response after continuing the chat.
    */
   const continueChat = async (payload: IContinueChatRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IContinueChatResponsePayload>({
       url: BEBOT.CHAT.SHARE.CONTINUE,
-      data: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -197,13 +188,9 @@ export const chatHistoryService = () => {
    * @returns {Promise<IShareChatResponsePayload>} The response after sharing the chat.
    */
   const shareChat = async (payload: IShareChatRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<IShareChatResponsePayload>({
       url: BEBOT.CHAT.SHARE.CREATE,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -216,11 +203,8 @@ export const chatHistoryService = () => {
    */
   const getSharedChatDao = async (payload: ISharedChatRequestPayload) => {
     const response = await GET<ISharedChatResponsePayload>({
-      url: `${BEBOT.CHAT.SHARE.HISTORY}`,
-      params: {
-        share_id: payload.share_id,
-        page: payload.page,
-      },
+      url: BEBOT.CHAT.SHARE.HISTORY(payload.share_id),
+      // params: payload,
     });
     return response.data;
   };
@@ -257,10 +241,8 @@ export const chatHistoryService = () => {
       {
         enabled,
         getNextPageParam: (lastPage: ISharedChatResponsePayload) => {
-          const nextPage = (lastPage?.meta?.pagination?.current_page || 0) + 1;
-          return nextPage <= lastPage?.meta?.pagination?.total_pages
-            ? nextPage
-            : null;
+          const nextPage = (lastPage?.metadata?.current_page || 0) + 1;
+          return nextPage <= lastPage?.metadata?.total_pages ? nextPage : null;
         },
         keepPreviousData: false,
         staleTime: Infinity,

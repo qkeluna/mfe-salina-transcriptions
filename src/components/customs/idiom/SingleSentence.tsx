@@ -124,6 +124,7 @@ const SingleSentence = (props: Props) => {
     sortedSentences,
     translatedSentencesDetails,
   } = props;
+
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
 
@@ -146,13 +147,15 @@ const SingleSentence = (props: Props) => {
           ...idiom,
           ...idiomAdded[index],
         })),
-    [idioms, idiomAdded],
+    [idioms, idiomAdded, sentence],
   );
 
-  const { translationTargetLanguage, hideTranslatedData } = useTranslatedStore([
-    'translationTargetLanguage',
-    'hideTranslatedData',
-  ]);
+  const { translationTargetLanguage, hideTranslatedData, isWordCountMatch } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'hideTranslatedData',
+      'isWordCountMatch',
+    ]);
 
   const { jumpTime } = useMoveTime();
 
@@ -175,6 +178,7 @@ const SingleSentence = (props: Props) => {
     'setDefaultQuery',
     'isBotTyping',
   ]);
+
   const { selectedMenu, setIsReprocessCalled } = useIdiomsStore([
     'selectedMenu',
     'setIsReprocessCalled',
@@ -183,7 +187,8 @@ const SingleSentence = (props: Props) => {
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { updateTranslatedSegment } = useTranslateService();
   const { updateSentenceTranslation } = syncTranscript();
-  const { showTranslatedTranscript, showTranslatedSentences } = useTranslate();
+  const { handleGetTranslationTranscript, showTranslatedSentences } =
+    useTranslate();
 
   const { updateTranscript } = syncTranscript();
 
@@ -342,7 +347,11 @@ const SingleSentence = (props: Props) => {
           segment_id: updatedSegment._id,
           segment_text: updatedSegment.timestamp_text.trim(),
           language_code: translationLanguageFromParams!,
-          translated_by: translationServiceFromParams!,
+          translated_by: isWordCountMatch
+            ? 'o1-mini'
+            : translationServiceFromParams!,
+          timestamp_start: updatedSegment.timestamp_start,
+          timestamp_end: updatedSegment.timestamp_end,
         });
       });
 
@@ -371,15 +380,22 @@ const SingleSentence = (props: Props) => {
 
       await updateSentenceTranslation({
         language: translationLanguageFromParams!,
-        model: translationServiceFromParams!,
+        model: isWordCountMatch ? 'gpt_o1-mini' : translationServiceFromParams!,
         process_id: processIdFromParams!,
         sentence: updatedSentence,
         timestamp_start,
         reference,
       });
 
-      await showTranslatedTranscript({
+      // await handleGetTranslationTranscript({
+      //   // target_translation_iso_code: translationLanguageFromParams!,
+      //   language: translationTargetLanguage!,
+      //   isWordCountMatchPayload: isWordCountMatch,
+      // });
+
+      await showTranslatedSentences({
         target_translation_iso_code: translationLanguageFromParams!,
+        isWordCountMatchPayload: isWordCountMatch,
       });
 
       setInProgress(false);
@@ -414,6 +430,64 @@ const SingleSentence = (props: Props) => {
       setIsEditing(false);
       setIsSubmiting(false);
       setEditInfo(sentence);
+      return;
+    }
+
+    if (isTranslated) {
+      // console.log('isTranslated', sentence, segments);
+
+      const segmentArray = editInfo.split(' ');
+      const segmentLength = segments.length;
+      const wordsPerSegment = Math.ceil(segmentArray.length / segmentLength);
+
+      const updatedSegmentsWords = Array.from(
+        { length: segmentLength },
+        (_, index) => {
+          const start = index * wordsPerSegment;
+          const end = start + wordsPerSegment;
+          return segmentArray.slice(start, end).join(' ');
+        },
+      );
+
+      const updatedSentenceTranlationSegments = segments.map((item, index) => {
+        return {
+          ...item,
+          timestamp_text: updatedSegmentsWords[index],
+        };
+      });
+
+      try {
+        const applySegments = updatedSentenceTranlationSegments.map((item) => {
+          updateTranslatedSegment({
+            process_id: processIdFromParams!,
+            segment_id: item._id,
+            segment_text: item.timestamp_text,
+            language_code: translationLanguageFromParams!,
+            translated_by: isWordCountMatch
+              ? 'o1-mini'
+              : translationServiceFromParams!,
+            timestamp_start: item.timestamp_start,
+            timestamp_end: item.timestamp_end,
+          });
+        });
+
+        await Promise.all(applySegments);
+
+        setTimeout(async () => {
+          // await showTranslatedSentences({
+          //   target_translation_iso_code: translationLanguageFromParams!,
+          // });
+          await handleGetTranslationTranscript({
+            language: translationTargetLanguage!,
+            isWordCountMatchPayload: isWordCountMatch,
+          });
+          setIsSubmiting(false);
+        }, 1000);
+      } catch (error) {
+        setIsSubmiting(false);
+        console.error(error);
+      }
+
       return;
     }
 
@@ -543,12 +617,14 @@ const SingleSentence = (props: Props) => {
   };
 
   const idiomDetection = useMemo(() => {
-    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms)
+    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms) {
       return [
         [
           <p
             className="cursor-pointer"
             onClick={() => {
+              // if (!isTranslated) {
+              // }
               setEditInfo(sentence);
               setIsEditing(true);
               moveCurrentTime(timestamp_start);
@@ -558,6 +634,7 @@ const SingleSentence = (props: Props) => {
           </p>,
         ],
       ];
+    }
 
     // render idioms if there is idioms in response
     const parts = [];
@@ -585,8 +662,9 @@ const SingleSentence = (props: Props) => {
         if (
           (status === 'applied' && isTranslated) ||
           (reference == null && isTranslated)
-        )
-          return [editInfo];
+        ) {
+          return [sentence];
+        }
 
         const detectedFigureOfSpeech = isTranslated ? translated_fos : fos;
 
@@ -595,9 +673,9 @@ const SingleSentence = (props: Props) => {
 
         const paddingXandY = '1rem';
 
-        const idiomDetectedInSentence = editInfo.slice(startIndex, endIndex);
+        const idiomDetectedInSentence = sentence.slice(startIndex, endIndex);
 
-        const sentenceBeforeFos = editInfo.slice(lastIndex, startIndex);
+        const sentenceBeforeFos = sentence.slice(lastIndex, startIndex);
 
         parts.push(sentenceBeforeFos);
 
@@ -608,7 +686,11 @@ const SingleSentence = (props: Props) => {
               key={`${detectedFigureOfSpeech}-${idiomIndex}`}
             >
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild className="">
+                <DropdownMenuTrigger
+                  onClick={(e) => e.stopPropagation()}
+                  asChild
+                  className=""
+                >
                   <ContextMenuTrigger
                     className={cn(
                       'data-[state=open]:bg-[#FBD0D0] bg-primary-100 cursor-pointer px-1 hover:bg-[#FBD0D0] text-black rounded-md',
@@ -894,7 +976,7 @@ const SingleSentence = (props: Props) => {
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
                                 onClick={() =>
                                   handleUpdateSentence({
-                                    sentence: editInfo,
+                                    sentence,
                                     suggested_correction: suggested_correction!,
                                     translated_replace_phrase_end_index,
                                     translated_replace_phrase_start_index,
@@ -922,13 +1004,25 @@ const SingleSentence = (props: Props) => {
       },
     );
 
-    parts.push(editInfo.slice(lastIndex));
+    parts.push(sentence.slice(lastIndex));
     return parts;
-  }, [editInfo, idioms, selectedMenu, combinedIdioms, isTranslated, sentence]);
+  }, [
+    editInfo,
+    idioms,
+    selectedMenu,
+    combinedIdioms,
+    isTranslated,
+    sentence,
+    reprocess,
+  ]);
 
   const callShowTranslatedSentence = async () => {
-    await showTranslatedSentences({
-      target_translation_iso_code: translationLanguageFromParams!,
+    // await showTranslatedSentences({
+    //   target_translation_iso_code: translationLanguageFromParams!,
+    // });
+    await handleGetTranslationTranscript({
+      language: translationTargetLanguage!,
+      isWordCountMatchPayload: isWordCountMatch,
     });
     setReprocess(false);
   };
@@ -938,7 +1032,11 @@ const SingleSentence = (props: Props) => {
       <span
         key={index}
         className="break-words text-[15px] text-text-paragraph min-w-0"
-        onBlur={handleSubmit}
+        onBlur={() => {
+          if (selectedMenu !== 'off') return;
+
+          handleSubmit();
+        }}
         onKeyDown={handleKeyEvent}
       >
         <RenderEditableSentence
@@ -951,7 +1049,7 @@ const SingleSentence = (props: Props) => {
         />
       </span>
     ));
-  }, [isEditing, editInfo, isSubmiting, idiomDetection]);
+  }, [isEditing, editInfo, isSubmiting, idiomDetection, sentence]);
 
   const renderSingleSentence = () => {
     if (searchQuery) {
@@ -973,11 +1071,15 @@ const SingleSentence = (props: Props) => {
     scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
   }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
 
+  // useEffect(() => {
+  //   setEditInfo(sentence);
+  // }, [sentence]);
+
   useEffect(() => {
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (parseData.status === 'regenerated') {
+      if (parseData.status_translated === 'regenerated') {
         callShowTranslatedSentence();
       }
     });

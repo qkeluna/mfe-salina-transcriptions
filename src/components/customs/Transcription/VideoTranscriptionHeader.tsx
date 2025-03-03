@@ -33,6 +33,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { Flex } from '../Wrappers';
 import HighlightSelection from './HighlightSelection';
 import TranscriptInProgressModal from './TranscriptInProgressModal';
@@ -89,6 +90,7 @@ const VideoTranscriptionHeader = () => {
       'setShowPip',
       'setIsVideoPlaying',
     ]);
+  const { isApplyModalOpen } = useIdiomsStore(['isApplyModalOpen']);
   const { user } = useAuthStore();
   const { state, search, pathname } = useLocation();
   const navigate = useNavigate();
@@ -143,7 +145,8 @@ const VideoTranscriptionHeader = () => {
     <div
       className={cn(
         'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
-        !isInactiveModalOpen &&
+        !isApplyModalOpen &&
+          !isInactiveModalOpen &&
           !modalConfig.modalOpen &&
           !speakerModalOpen &&
           !makewithairoute &&

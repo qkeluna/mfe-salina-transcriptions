@@ -266,12 +266,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
         );
 
         return {
-          words: wordSegments,
+          _id: filterEmptySegment[index]._id,
           timestamp_text: item,
           segment_idx: filterEmptySegment[index].segment_idx,
           timestamp_end: filterEmptySegment[index].timestamp_end,
           timestamp_start: filterEmptySegment[index].timestamp_start,
-          _id: filterEmptySegment[index]._id,
+          words: wordSegments,
         };
       })
       .filter((i: any) => i.timestamp_text !== '');
@@ -279,7 +279,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     const updatedSegment = {
       ...data,
       segments: chunkEditText,
-      text: editInfo,
+      // text: editInfo,
       timestamp_text: editInfo,
     };
 
@@ -459,21 +459,35 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             )}
           </p>
 
-          <div className="flex items-center mt-4 gap-2 bg-red-400/0">
-            <Icon.ArrowLeftTriangle
-              className={cn(
-                'w-3 text-black',
-                theme !== 'light' && 'text-[#C4C4C4]',
-              )}
-            />
-            <p
-              className={cn(
-                'text-[0.75rem] text-black',
-                theme !== 'light' && 'text-[#C4C4C4]',
-              )}
-            >
-              {timestamp_end}
-            </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center mt-4 gap-2">
+              <Icon.ArrowLeftTriangle
+                className={cn(
+                  'w-3 text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              />
+              <p
+                className={cn(
+                  'text-[0.75rem] text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              >
+                {timestamp_end}
+              </p>
+            </div>
+
+            <div className={cn('flex items-center mt-4 gap-2', '')}>
+              <p
+                className={cn(
+                  'text-[0.75rem] text-black',
+                  theme !== 'light' && 'text-[#C4C4C4]',
+                )}
+              >
+                {timestamp_text.split(' ').filter((item) => item !== '').length}
+                wc
+              </p>
+            </div>
           </div>
         </div>
       </div>

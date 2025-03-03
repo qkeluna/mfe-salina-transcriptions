@@ -37,6 +37,25 @@ type TranslateQueryPayload = {
   // target_translation_iso_code: string;
   translated_by: string;
   length?: number;
+  model_used?: string;
+  segment_idx?: number;
+};
+
+type TranslateParagrapResponse = {
+  success: boolean;
+  message: string;
+  server_response: string;
+  data: {
+    translated_timestamps: any[];
+  };
+  metadata: {
+    from_: null;
+    limit: number;
+    page: number;
+    to: null;
+    total: number;
+    total_pages: number;
+  };
 };
 
 /**
@@ -54,6 +73,26 @@ export const useTranslateQuery = () => {
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
       params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getUserTranslateBySegment = async (payload: TranslateQueryPayload) => {
+    // const transformedPayload = transformPayload(payload);
+    const newPayload = {
+      process_id: payload.transcribe_id,
+      target_translation_iso_code: payload.target_translation_iso_code,
+      translated_by: payload.translated_by,
+      model: payload.model_used,
+      ...(typeof payload.segment_idx === 'number' && {
+        segments: payload.segment_idx,
+      }),
+    };
+
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION_SEGMENTS,
+      params: newPayload,
     });
 
     return response.data;
@@ -164,7 +203,23 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  const getUserTranslateParagraph = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    translated_by: string;
+    skip?: number;
+    limit?: number;
+    // model_used: string;
+  }) => {
+    const response = await GET<TranslateParagrapResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
   return {
+    getUserTranslateParagraph,
     getUserTranslateQuery,
     getUserTranslate,
     getOnDemandTranslate,
@@ -172,5 +227,6 @@ export const useTranslateQuery = () => {
     getEditTranslateProgress,
     getPaginatedTranslateDocs,
     updateTranslatedDocs,
+    getUserTranslateBySegment,
   };
 };

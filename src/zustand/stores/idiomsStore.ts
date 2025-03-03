@@ -28,6 +28,9 @@ type IdiomsStoreType = {
 
   progressiveSentence: string[];
   setProgressiveSentence: (value: string[]) => void;
+
+  isApplyModalOpen: boolean;
+  setIsApplyModalOpen: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -60,6 +63,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
     set((state) => ({
       progressiveSentence: [...state.progressiveSentence, ...value],
     })),
+
+  isApplyModalOpen: false,
+  setIsApplyModalOpen: (value) => set({ isApplyModalOpen: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

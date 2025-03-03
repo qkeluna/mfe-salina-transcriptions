@@ -11,11 +11,35 @@ type TranslatePayload = {
   origin_translation_iso_code: string;
   target_translation_iso_code: string;
   translated_by: string;
+  is_reprocess: boolean;
+  is_match_word_count: boolean;
+  model: string;
+  to_reprocess: {
+    transcript_segment_idx?: number;
+    segments?: any[];
+  };
 };
 
-const { POST } = useAxios();
+type TranslateWordMatchPayload = Omit<TranslatePayload, 'to_reprocess'> & {
+  update_segments: {
+    transcript_segment_idx?: number;
+    segments?: any[];
+  };
+};
+
+type GetTranslationProgressResponse = {
+  success: boolean;
+  server_response: string;
+  data: {
+    progress_percent_whole: number;
+    process_id: string;
+  };
+};
+
+const { POST, GET } = useAxios();
 
 /**
+
  * Handles user translation requests.
  *
  * Transforms the provided payload and sends a request to create a translation.
@@ -27,6 +51,17 @@ const userTranslateRequestService = () => {
   const userTranslateRequest = async (payload: TranslatePayload) => {
     const response = await POST<any>({
       url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const userTranslateRequestForWordMathchCount = async (
+    payload: TranslateWordMatchPayload,
+  ) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION_WORD_MATCH_COUNT,
       data: payload,
     });
 
@@ -55,9 +90,24 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  const getTranslationProgress = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    used_model?: string;
+  }) => {
+    const response = await GET<GetTranslationProgressResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSLATION_PROGRESS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
   return {
+    getTranslationProgress,
     userTranslateRequest,
     userTranslateDocsRequest,
+    userTranslateRequestForWordMathchCount,
   };
 };
 

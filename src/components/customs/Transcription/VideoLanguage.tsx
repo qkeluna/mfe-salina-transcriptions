@@ -1,9 +1,6 @@
 import { Button } from '@/components/ui';
-import { userVideoInfoService } from '@/dataServices/salina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
 /**
  * Displays the current transcription language
@@ -11,18 +8,8 @@ import { useSearchParams } from 'react-router-dom';
  * defaults to the initial video language or 'English' if none is available.
  */
 const VideoLanguage = () => {
-  const { getUserVideoInfo } = userVideoInfoService();
-  const [searchParams] = useSearchParams();
   const { videoDetails } = transcribeStore(['videoDetails']);
   const { initialVideoLanguage } = useVideoStore(['initialVideoLanguage']);
-
-  const processIdFromParams = searchParams.get('processId');
-
-  useEffect(() => {
-    if (processIdFromParams) {
-      getUserVideoInfo({ _id: processIdFromParams });
-    }
-  }, [processIdFromParams]);
 
   return (
     <Button

@@ -24,6 +24,18 @@
         }
       });
     </script> -->
+    <script>
+      const isDarkMode =
+        localStorage.getItem('vite-ui-theme') === 'dark' ||
+        (!localStorage.getItem('vite-ui-theme') &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
   </head>
 
   <body>

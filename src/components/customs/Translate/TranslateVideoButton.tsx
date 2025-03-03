@@ -1,0 +1,85 @@
+/* eslint-disable jsx-a11y/label-has-associated-control */
+import { Button, Checkbox } from '@/components/ui';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useSearchParams } from 'react-router-dom';
+
+const TranslateVideoButton = ({
+  language,
+}: {
+  language: SelectedLanguage | null;
+}) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const {
+    setIsWordCountMatch,
+    isWordCountMatch,
+    setTranslationTargetLanguage,
+    selectedPlatform,
+    setLastTranslationOrigin,
+  } = useTranslatedStore([
+    'setIsWordCountMatch',
+    'isWordCountMatch',
+    'setTranslationTargetLanguage',
+    'selectedPlatform',
+    'setLastTranslationOrigin',
+  ]);
+
+  const clickTranslate = () => {
+    if (!language) return;
+
+    const lastTranslationOrigin = searchParams.get('translationLanguage');
+
+    if (lastTranslationOrigin) {
+      setLastTranslationOrigin(lastTranslationOrigin);
+    }
+
+    setTranslationTargetLanguage(language);
+
+    // just set the traget language in params for the useEffect hook in 'VideoTranslatedTo.tsx fired to translate to avoid calling the api twice, purpose of that useEffect is to call when reload the page'
+    setSearchParams(
+      (prevParams) => {
+        prevParams.set(
+          'translationLanguage',
+          language.value.toLocaleLowerCase(),
+        );
+
+        prevParams.set(
+          'translationService',
+          selectedPlatform.toLocaleLowerCase(),
+        );
+        return prevParams;
+      },
+      { replace: true },
+    );
+  };
+
+  return (
+    <div className="flex justify-end items-center gap-[2rem]">
+      <div className="flex items-center gap-2 m-0 p-0">
+        <Checkbox
+          checked={isWordCountMatch}
+          onCheckedChange={setIsWordCountMatch}
+          id="match-word-count-checkbox"
+        />
+        <label
+          htmlFor="match-word-count-checkbox"
+          className="text-sm font-medium cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 m-0 pt-[0.1rem]"
+        >
+          Match Word Count
+        </label>
+      </div>
+      <DropdownMenuItem
+        asChild
+        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90"
+      >
+        <Button disabled={!language} onClick={clickTranslate}>
+          Translate
+        </Button>
+      </DropdownMenuItem>
+    </div>
+  );
+};
+
+export default TranslateVideoButton;

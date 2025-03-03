@@ -22,9 +22,12 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranscriptData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
@@ -35,20 +38,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useInView } from 'react-intersection-observer';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import {
-  useLocation,
-  useOutletContext,
-  useSearchParams,
-} from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
 
 interface Props {
   className?: string;
@@ -99,7 +97,14 @@ const TranscriptList = ({
   makewithairoute,
   isInChapter,
   active,
-}: any) => {
+}: {
+  showTranslatedData: TranscriptData[];
+  translationTargetLanguage: SelectedLanguage;
+  hideTranslatedData: boolean;
+  makewithairoute: boolean;
+  isInChapter: boolean;
+  active: string;
+}) => {
   const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -205,7 +210,7 @@ const TranscriptList = ({
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = transcript[index];
     const translatedItem = showTranslatedData.find(
-      (everyItem: any) => everyItem.segment_idx === item.segment_idx,
+      (everyItem) => everyItem.segment_idx === item.segment_idx,
     );
 
     return (
@@ -237,7 +242,8 @@ const TranscriptList = ({
               <VideoSingleTranscriptContainer data={item} active={active} />
             )}
 
-            {!translatedItem && !hideTranslatedData && (
+            {((!translatedItem && !hideTranslatedData) ||
+              (translatedItem?.is_reprocess && !hideTranslatedData)) && (
               <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
                 <LearnComponentSkeleton
                   skeletonNumber={7}
@@ -249,10 +255,12 @@ const TranscriptList = ({
 
             {translatedItem &&
               translationTargetLanguage.label &&
-              !hideTranslatedData && (
+              !hideTranslatedData &&
+              !translatedItem.is_reprocess && (
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
                   translatedData={showTranslatedData}
+                  originalTranscriptData={item}
                 />
               )}
           </div>
@@ -302,45 +310,34 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
-  const [searchParams] = useSearchParams();
-  const id = searchParams.get('processId');
+  // const [searchParams] = useSearchParams();
+  // const id = searchParams.get('processId');
 
-  const outletContext = useOutletContext<ContextType>();
   const { processStatus } = transcribeStore([
     'transcriptDetails',
     'processStatus',
   ]);
 
-  const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
-    useState<boolean>(false);
+  // const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
+  //   useState<boolean>(false);
 
-  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-    id,
-    setisTranscriptPaginationCalled,
-  });
+  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+  //   id,
+  //   setisTranscriptPaginationCalled,
+  // });
 
-  const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
-    useVideoStore([
-      'setStatus',
-      'currentTranscriptPage',
-      'totalTranscriptPages',
-      'cachedTranscriptions',
-      'setcachedTranscriptions',
-      'setcurrentTranscriptPage',
-      'settotalTranscriptPages',
-      'setTranscription',
-    ]);
+  const { transcription } = useVideoStore(['transcription']);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const parsedTranscription = useMemo(
     () =>
-      outletContext && outletContext.transcription
-        ? outletContext.transcription.map((item) => {
+      transcription
+        ? transcription.map((item) => {
             return parseInitialTranscript(item.segments);
           })
         : [],
-    [outletContext?.transcription],
+    [transcription],
   );
 
   const transcriptDetailsMemo = useMemo(() => {
@@ -438,67 +435,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       </div>
     );
   }
-
-  const { ref: __, inView: bottomInview } = useInView({
-    // bottomRef
-    threshold: 0,
-  });
-  const { inView: topInview } = useInView({
-    threshold: 0,
-  });
-
-  useEffect(() => {
-    getInitialTranscriptProcess(1);
-  }, []);
-
-  useEffect(() => {
-    let timeout: any;
-    if (bottomInview) {
-      if (!isTranscriptPaginationCalled) {
-        if (
-          currentTranscriptPage !== totalTranscriptPages &&
-          currentTranscriptPage >= 1 &&
-          totalTranscriptPages !== 1
-        ) {
-          // timeout = setTimeout(() => {
-          //   getInitialTranscriptProcess(currentTranscriptPage + 1);
-          // }, 1500);
-        }
-      } else {
-        if (isTranscriptPaginationCalled) {
-          setisTranscriptPaginationCalled(false);
-        }
-      }
-    } else {
-      if (isTranscriptPaginationCalled) {
-        setisTranscriptPaginationCalled(false);
-      }
-    }
-
-    return () => {
-      if (timeout) {
-        clearTimeout(timeout);
-      }
-    };
-  }, [
-    bottomInview,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-    isTranscriptPaginationCalled,
-  ]);
-  useEffect(() => {
-    if (topInview) {
-      if (currentTranscriptPage > 1) {
-        getInitialTranscriptProcess(currentTranscriptPage - 1);
-      }
-    }
-  }, [
-    topInview,
-    currentTranscriptPage,
-    totalTranscriptPages,
-    cachedTranscriptions,
-  ]);
 
   return (
     <div

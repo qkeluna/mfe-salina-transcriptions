@@ -45,7 +45,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     }
 
     setPlayerLink({
-      file_name: videoDetails?.transcription_name,
+      file_name: videoDetails?.transcription_name!,
       audioUrl: transcodedData.audio_url,
       videoUrl: transcodedData.video_url as string,
     });
@@ -53,7 +53,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     transcodedData.audio_url,
     transcodedData.video_url,
     transcodedData.file_name,
-    videoDetails?.transcription_name,
+    videoDetails,
   ]);
 
   return (
@@ -62,7 +62,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
       className={cn(' relative isolate rounded-md h-full w-full bg-red-500/0')}
     >
       {(videoDetails?.transcription_name?.includes('.mp3') ||
-        uploadFileTypeChecker(videoDetails?.transcription_name) ===
+        uploadFileTypeChecker(videoDetails?.transcription_name!) ===
           'audio') && (
         <Icon.AudioSound
           className={cn(

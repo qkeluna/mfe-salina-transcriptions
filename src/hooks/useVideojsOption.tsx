@@ -1,14 +1,9 @@
 import Icon from '@/assets/icons/Icon';
 import { Track } from '@/components/customs/Video/VideoPlayer';
-import { userVideoInfoService } from '@/dataServices/salina';
-import {
-  getVttLink,
-  IGetVttLinkRequestPayload,
-} from '@/dataServices/salina/new-workflow/vttFileService';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 /**
@@ -18,46 +13,17 @@ import { useSearchParams } from 'react-router-dom';
  * @param {Object} params - The parameters for the hook.
  * @param {string} params.url - The URL of the video to be played.
  */
-export default function useVideojsOption({ url }: { url: string }) {
+function useVideojsOption({ url }: { url: string }) {
   const [searchParams] = useSearchParams();
 
   const translationLanguageFromParams = searchParams.get('translationLanguage');
-  const translationServiceFromParams = searchParams.get('translationService');
-  const processIdFromParams = searchParams.get('processId');
-
-  const { getUserVideoInfo } = userVideoInfoService();
 
   const { videoDetails } = transcribeStore(['videoDetails']);
   const { status } = useVideoStore(['status']);
-  const { showTranslatedCloseCaption, translationTargetLanguage } =
-    useTranslatedStore([
-      'showTranslatedCloseCaption',
-      'translationTargetLanguage',
-    ]);
-
-  const [vttLink, setVttLink] = useState({
-    original: '',
-    translated: '',
-  });
-
-  /**
-   * Fetches VTT links for captions based on the provided payload.
-   * Updates the state with original and translated VTT links.
-   *
-   * @param {IGetVttLinkRequestPayload} payload - The payload containing parameters for fetching VTT links.
-   */
-  const handleGetVttLink = async (payload: IGetVttLinkRequestPayload) => {
-    try {
-      const response = await getVttLink(payload);
-
-      setVttLink({
-        original: response.original,
-        translated: response.translated,
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  const { translationTargetLanguage, vttLink } = useTranslatedStore([
+    'translationTargetLanguage',
+    'vttLink',
+  ]);
 
   /**
    * Generates video player options based on current state and parameters.
@@ -113,7 +79,7 @@ export default function useVideojsOption({ url }: { url: string }) {
           src: vttLink.original,
           srclang: '',
           label: videoDetails?.transcribe_language,
-          default: true,
+          mode: 'showing',
         },
         vttLink.translated && {
           kind: 'captions',
@@ -129,33 +95,10 @@ export default function useVideojsOption({ url }: { url: string }) {
     videoDetails,
     translationLanguageFromParams,
     translationTargetLanguage,
+    status,
   ]);
-
-  /**
-   * Fetches user video information and VTT links synchronously based on parameters.
-   * Calls handleGetVttLink with the appropriate payload if conditions are met.
-   */
-  const handleFetchSynchronously = async () => {
-    if (processIdFromParams && status === 'complete') {
-      await getUserVideoInfo({ _id: processIdFromParams });
-
-      handleGetVttLink({
-        process_id: processIdFromParams!,
-        ...(translationLanguageFromParams &&
-          showTranslatedCloseCaption.length && {
-            target_language: translationLanguageFromParams,
-          }),
-        ...(translationServiceFromParams &&
-          showTranslatedCloseCaption.length && {
-            translation_model: translationServiceFromParams,
-          }),
-      });
-    }
-  };
-
-  useEffect(() => {
-    handleFetchSynchronously();
-  }, [processIdFromParams, status, showTranslatedCloseCaption]);
 
   return videoOptions;
 }
+
+export default useVideojsOption;

@@ -74,7 +74,7 @@ const SingleChapter = ({
         </p>
 
         <div className="space-y-3 w-full">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-center">
             <ReactMarkdown
               children={title}
               remarkPlugins={[remarkGfm]}
@@ -177,13 +177,23 @@ const SingleChapter = ({
             />
           ))}
 
-          <TimeStamps
-            nextStart={nextTimeStart}
-            prevEnd={previousTimeEnd}
-            payload={{ process_id: processId, timestamp_end, timestamp_start }}
-            start={timestamp_start}
-            end={timestamp_end}
-          />
+          {timestamp_start && (
+            <TimeStamps
+              nextStart={nextTimeStart}
+              prevEnd={previousTimeEnd}
+              payload={{
+                process_id: processId,
+                timestamp_end,
+                timestamp_start,
+              }}
+              start={timestamp_start}
+              end={
+                timestamp_end === 'NaN:NaN:000NaN'
+                  ? '00:00:00.000'
+                  : timestamp_end
+              }
+            />
+          )}
         </div>
       </div>
     </div>

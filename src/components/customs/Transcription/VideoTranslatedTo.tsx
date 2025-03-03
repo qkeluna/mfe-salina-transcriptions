@@ -7,41 +7,46 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 import { toast } from '@/components/ui/use-toast';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
+import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
-import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
+import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
+import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { videoPlayerStore } from '@/zustand/stores';
-import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import ApplyAllButton from '../Translate/ApplyAllButton';
-import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
-import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import VideoLanguage from './VideoLanguage';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ExpandableSearchBar from './ExpandableSearchBar';
+import SentencesHeader from './SentencesHeader';
+import VideoLanguage from './VideoLanguage';
+import VideoTranslateButton from './VideoTranslateButton';
+
+type Language = {
+  label: string;
+  value: string;
+};
 
 // interface Props {
 //   parsedCloseCaption?: IProgressiveTranslation[];
@@ -58,25 +63,15 @@ const VideoTranslatedTo = () => {
   const location = useLocation();
   const { socket } = useWebSocket();
   const isMakeWithAi = location.pathname.includes('makewithai');
-  const isInSentenceRoute = location.pathname.includes('sentence');
   const isInChapterRoute = location.pathname.includes('chapter');
 
-  const {
-    selectedMenu,
-    setSelectedMenu,
-    hasDataSentence,
-    setProgressiveSentence,
-  } = useIdiomsStore([
-    'selectedMenu',
-    'setSelectedMenu',
-    'hasDataSentence',
-    'setProgressiveSentence',
-  ]);
+  const { setProgressiveSentence } = useIdiomsStore(['setProgressiveSentence']);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
 
-  const { languageDropdownOpen, setStepIndex } = useOnboardingStore();
+  const { setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
+  // const { getUserTranslateBySegment } = useTranslateQuery();
   const { isTourOpen, setIsTourOpen } = useJoyride();
   const { status } = useVideoStore(['status']);
 
@@ -88,54 +83,59 @@ const VideoTranslatedTo = () => {
   const {
     translationTargetLanguage,
     isTranslatingTranscript,
-    // showTranslatedCloseCaption,
-    // setShowTranslatedData
-    translatedProgress,
     hideTranslatedData,
     setHideTranslatedData,
     setTranslatedProgress,
-    // setTranslationTargetLanguage,
-    // setShowTranslatedCloseCaption,
     setIsTranslatingTranscript,
-
+    setIsReprocessingChunk,
     parsedCloseCaption,
-    setParsedCloseCaption,
     addParsedCloseCaption,
     speakerModalOpen,
     setSpeakerModalOpen,
+    isWordCountMatch,
+    setTranslationTargetLanguage,
+    isReprocessingChunk,
+    isWordCountLoading,
+    setIsWordCountLoading,
+    setIsReprocessingTranslation,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
     'showTranslatedCloseCaption',
     'setShowTranslatedData',
-    'translatedProgress',
     'hideTranslatedData',
     'setHideTranslatedData',
     'setTranslatedProgress',
-    'setTranslationTargetLanguage',
     'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
     'parsedCloseCaption',
-    'setParsedCloseCaption',
     'addParsedCloseCaption',
     'speakerModalOpen',
     'setSpeakerModalOpen',
+    'isWordCountMatch',
+    'setIsReprocessingChunk',
+    'showTranslatedData',
+    'setTranslationTargetLanguage',
+    'isReprocessingChunk',
+    'isWordCountLoading',
+    'setIsWordCountLoading',
+    'setIsReprocessingTranslation',
   ]);
 
+  const { setSelectedCCToShow, selectedCCToShow, transcriptDetails } =
+    transcribeStore([
+      'setSelectedCCToShow',
+      'selectedCCToShow',
+      'transcriptDetails',
+    ]);
+
   const {
-    processStatus,
-    setSelectedCCToShow,
-    selectedCCToShow,
-    transcriptDetails,
-  } = transcribeStore([
-    'processStatus',
-    'setSelectedCCToShow',
-    'selectedCCToShow',
-    'transcriptDetails',
-  ]);
-  const { showTranslatedSentences, handleLanguageSelect } = useTranslate();
-  const { supportedLanguages, setSupportedLanguages } =
-    useSupportedLanguageStore();
+    showTranslatedSentences,
+    handleLanguageSelect,
+    createTranslateForWordMatchCount,
+  } = useTranslate();
+  const { setSupportedLanguages } = useSupportedLanguageStore();
+  const { getTranslationProgress } = userTranslateRequestService();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -144,41 +144,6 @@ const VideoTranslatedTo = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
-
-  // const handleTranslate = async ({
-  //   language,
-  //   selectedPlatform,
-  // }: {
-  //   language: SelectedLanguage;
-  //   selectedPlatform?: string;
-  //   showTranslated?: boolean;
-  // }) => {
-  //   const persistedTranslation = await getVideoTranslationsIDB(
-  //     processIdFromParams || '',
-  //     selectedPlatform || '',
-  //     language.value,
-  //   );
-
-  //   setShowTranslatedData([]);
-  //   setShowTranslatedCloseCaption([]);
-  //   setTranslationTargetLanguage(language);
-  //   if (persistedTranslation) {
-  //     if (setParsedCloseCaption) {
-  //       setParsedCloseCaption(persistedTranslation);
-  //     }
-  //     setHideTranslatedData(false);
-  //     setIsTranslatingTranscript(false);
-  //     setTranslatedProgress(0);
-  //   } else {
-  //     setTranslatedProgress(0);
-  //     setHideTranslatedData(false);
-  //     setIsTranslatingTranscript(true);
-  //   }
-
-  //   showTranslatedSentences({
-  //     target_translation_iso_code: language.value,
-  //   });
-  // };
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -232,7 +197,7 @@ const VideoTranslatedTo = () => {
     return [];
   }, [allLanguage]);
 
-  const combinedSupportedLanguage = useMemo(() => {
+  const combinedSupportedLanguage: Language[] = useMemo(() => {
     const combined = [
       ...sieveLanguagesMemo,
       ...yandexLanguagesMemo,
@@ -248,6 +213,60 @@ const VideoTranslatedTo = () => {
       a.label.localeCompare(b.label),
     );
   }, [sieveLanguagesMemo, yandexLanguagesMemo, allLanguage]);
+
+  // const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
+  //   (lang) => lang.value.toLowerCase() === translationLanguage,
+  // );
+
+  const filterCurrentSelectedLanguage = useMemo(() => {
+    return combinedSupportedLanguage.filter(
+      (lang) => lang.value.toLowerCase() === translationLanguage,
+    );
+  }, [combinedSupportedLanguage, translationLanguage]);
+
+  const handleRemoveTranslationUI = () => {
+    setHideTranslatedData(true);
+
+    setSearchParams(
+      (prevParams) => {
+        prevParams.delete('translationLanguage');
+        prevParams.delete('translationService');
+        return prevParams;
+      },
+      { replace: true },
+    );
+  };
+
+  const handleGetTranslationProgress = async () => {
+    // setIsReprocessingChunk(false);
+    // setIsTranslatingTranscript(false);
+    try {
+      const response = await getTranslationProgress({
+        process_id: processIdFromParams!,
+        target_translation_iso_code: translationLanguage!,
+        used_model: getTranslationService(isWordCountMatch),
+      });
+
+      const progressPercent = response.data.progress_percent_whole;
+      const wholeNumberPercentage = Math.floor(Number(progressPercent));
+      setTranslatedProgress(wholeNumberPercentage);
+
+      if (wholeNumberPercentage === 100) {
+        setIsTranslatingTranscript(false);
+        setIsReprocessingTranslation(false);
+        setTranslatedProgress(0);
+
+        if (translationLanguage) {
+          showTranslatedSentences({
+            target_translation_iso_code: translationLanguage!,
+            isWordCountMatchPayload: isWordCountMatch,
+          });
+        }
+      }
+    } catch (error) {
+      console.error({ error });
+    }
+  };
 
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
@@ -282,35 +301,49 @@ const VideoTranslatedTo = () => {
   useEffect(() => {
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
+      // as {
+      //   data?: {
+      //     transcript_segment_idx?: number;
+      //     segments: any[];
+      //     language: string;
+      //     text: string;
+      //   };
+      //   process_type?: string;
+      //   progress_info?: string;
+      //   status?: string;
+      // };
 
-      setIsTranslatingTranscript(true);
+      // setIsTranslatingTranscript(true);
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        setIsTranslatingTranscript(false);
+        // setIsReprocessingChunk(false);
+        // setIsTranslatingTranscript(false);
+
         socket.emit('join_room', processIdFromParams!);
-        setTranslatedProgress(0);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
           setIsTourOpen(true);
         }
 
-        if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-          });
-        }
+        setIsReprocessingChunk(false);
+
+        handleGetTranslationProgress();
+
         return;
       }
 
-      const removeLastData = parseData.slice(0, parseData.length - 1);
+      // const removeLastData = parseData.slice(0, parseData.length - 1);
 
-      const lastData = parseData[parseData.length - 1];
+      // console.log({ removeLastData });
 
-      setTranslatedProgress(lastData.percentDoneAsNumber);
+      // const lastData = parseData[parseData.length - 1];
 
-      // setParsedCloseCaption([...parsedCloseCaption, ...removeLastData]);
-      addParsedCloseCaption(removeLastData);
+      // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
+
+      parseData.data.segments.forEach((item: any) => {
+        addParsedCloseCaption(item);
+      });
     });
 
     socket.on('Status_translated', (data: string) => {
@@ -323,6 +356,7 @@ const VideoTranslatedTo = () => {
         if (translationLanguage) {
           showTranslatedSentences({
             target_translation_iso_code: translationLanguage!,
+            isWordCountMatchPayload: isWordCountMatch,
           });
         }
       }
@@ -333,9 +367,10 @@ const VideoTranslatedTo = () => {
         parseData.status ===
           'Something went wrong with the translation process please try again later.'
       ) {
+        handleRemoveTranslationUI();
         toast({
           variant: 'destructive',
-          title: 'Something went wrong!',
+          title: parseData.status || 'Something went wrong!',
           description: parseData.status,
         });
       }
@@ -345,65 +380,32 @@ const VideoTranslatedTo = () => {
       socket.off('translate');
       socket.off('Status_translated');
     };
-  }, [processIdFromParams, translationLanguage, isTourOpen]);
+  }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
 
   useEffect(() => {
     if (!isTranslatingTranscript) {
       if (parsedCloseCaption && parsedCloseCaption.length > 0) {
         if (translationService) {
-          const filterCurrentSelectedLanguage =
-            combinedSupportedLanguage.filter(
-              (lang) => lang.value.toLowerCase() === translationLanguage,
-            );
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
-              translationService,
+              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+              // translationService,
               filterCurrentSelectedLanguage[0].value,
               parsedCloseCaption,
             );
+
+            // o1-mini' : 'gpt-4o
           }
         }
       }
     }
-  }, [
-    parsedCloseCaption,
-    isTranslatingTranscript,
-    translationService,
-    combinedSupportedLanguage,
-    processIdFromParams,
-  ]);
+  }, [isTranslatingTranscript, parsedCloseCaption]);
 
   useEffect(() => {
     setSupportedLanguages({
       sieve: sieveLanguagesMemo,
       yandex: yandexLanguagesMemo,
-    });
-
-    if (
-      sieveLanguagesMemo.length === 0 ||
-      yandexLanguagesMemo.length === 0 ||
-      !(translationLanguage && translationService)
-    )
-      return;
-
-    const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
-      (lang) => lang.value.toLowerCase() === translationLanguage,
-    );
-
-    const filteredLanguage = {
-      label: filterCurrentSelectedLanguage[0].label,
-      value: filterCurrentSelectedLanguage[0].value,
-    };
-
-    // handleTranslate({
-    //   language: filteredLanguage,
-    //   selectedPlatform: translationService!,
-    // });
-
-    handleLanguageSelect({
-      language: filteredLanguage,
-      setParsedCloseCaption,
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
@@ -414,9 +416,10 @@ const VideoTranslatedTo = () => {
           lang.value.toLowerCase() === translationLanguage.toLowerCase(),
       );
       if (language) {
+        setTranslationTargetLanguage(language);
         handleLanguageSelect({
           language,
-          setParsedCloseCaption,
+          isWordCountMatchPayload: isWordCountMatch,
         });
       }
     }
@@ -429,7 +432,9 @@ const VideoTranslatedTo = () => {
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
+          !isInChapterRoute &&
           'grid grid-cols-2 px-0 mr-[6px]',
+        isInChapterRoute && 'flex-1',
       )}
     >
       <div
@@ -457,46 +462,9 @@ const VideoTranslatedTo = () => {
             'bg-transparent px-0',
         )}
       >
-        <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
-          <DropdownMenuTrigger
-            disabled={
-              isTranslatingTranscript ||
-              // processStatus?.statusInPercentage !== '' ||
-              supportedLanguages.sieve.length === 0 ||
-              supportedLanguages.yandex.length === 0 ||
-              status !== 'complete'
-            }
-            className="flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <Button
-              id="target-language-button-videotranslated"
-              className="translate-button bg-background-main text-text-paragraph border-stroke-main hover:bg-hover-main hover:text-text-paragraph"
-              variant="outline"
-              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
-              childClass="flex-row-reverse"
-            >
-              {translationTargetLanguage.label && !hideTranslatedData
-                ? `${translationTargetLanguage.label}`
-                : 'Translate To'}
-            </Button>
-            {isTranslatingTranscript && !hideTranslatedData && (
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <AnimatedLoader className="text-text-paragraph" />
-                <span>{translatedProgress} %</span>
-              </div>
-            )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            id="language-dropdown"
-            className="translate-x-4 language-dropdown"
-          >
-            <VideoLanguageDropdown
-              isVideo
-              languageOptions={allLanguage}
-              setParsedCloseCaption={setParsedCloseCaption}
-            />
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <VideoTranslateButton
+          combinedSupportedLanguage={combinedSupportedLanguage}
+        />
 
         {status === 'complete' &&
           !hideTranslatedData &&
@@ -509,62 +477,20 @@ const VideoTranslatedTo = () => {
             </div>
           )}
 
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger
-            asChild
-            disabled={
-              isTranslatingTranscript ||
-              processStatus?.statusInPercentage !== '' ||
-              supportedLanguages.sieve.length === 0 ||
-              supportedLanguages.yandex.length === 0
-            }
-            className={cn(
-              'flex items-center gap-2 focus-visible:outline-none ml-auto',
-              !isInSentenceRoute && 'hidden',
-            )}
-          >
-            <Button
-              id="selected-menu-button-videotranslated"
-              className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
-              variant="outline"
-              icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
-              childClass="flex-row-reverse"
-              disabled={
-                isTranslatingTranscript ||
-                processStatus?.statusInPercentage !== '' ||
-                !hasDataSentence
-              }
-            >
-              {selectedMenu}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            {idiomsLang.menu.map((itemMenu) => {
-              return (
-                <DropdownMenuItem
-                  id={`${itemMenu.label}-item-translatedTo`}
-                  key={`${itemMenu.label}-key-translatedTo`}
-                  className={cn(
-                    'capitalize cursor-pointer',
-                    itemMenu.disable && 'pointer-events-none opacity-50',
-                  )}
-                  onClick={() => {
-                    setSelectedMenu(itemMenu.label as MenuType);
-
-                    if (itemMenu.label === 'figurative language') {
-                      socket.emit('join_room', processIdFromParams!);
-                    }
-                  }}
-                >
-                  {itemMenu.label}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <SentencesHeader
+          processIdFromParams={processIdFromParams}
+          isTranslatingTranscript={isTranslatingTranscript}
+          hideTranslatedData={hideTranslatedData}
+          isWordCountLoading={isWordCountLoading}
+        />
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-full">
+          <div
+            className={cn(
+              'flex justify-end w-full',
+              isInChapterRoute && 'justify-start',
+            )}
+          >
             <ExpandableSearchBar
               transcript={transcriptDetails}
               type="original"
@@ -573,7 +499,12 @@ const VideoTranslatedTo = () => {
         )}
 
         {status === 'complete' && hideTranslatedData && (
-          <div className="flex justify-end w-fit pr-4">
+          <div
+            className={cn(
+              'flex justify-end w-fit pr-4',
+              isInChapterRoute && 'hidden',
+            )}
+          >
             <Button
               variant="secondary"
               onClick={() => {
@@ -595,42 +526,62 @@ const VideoTranslatedTo = () => {
           </div>
         )}
 
-        {!hideTranslatedData &&
-          selectedMenu === 'figurative language' &&
-          isInSentenceRoute && <ApplyAllButton />}
+        {!hideTranslatedData && translationTargetLanguage.label && (
+          <div className="ml-auto flex items-center w-fit">
+            <HoverCard>
+              <HoverCardTrigger>
+                <Button
+                  className="hover:bg-transparent hover:text-text-paragraph"
+                  size="icon"
+                  variant="ghost"
+                  icon={<Icon.Reload className="w-4" />}
+                  disabled={
+                    isTranslatingTranscript ||
+                    isReprocessingChunk ||
+                    isWordCountLoading
+                  }
+                  onClick={async () => {
+                    setIsWordCountLoading(true);
+                    await createTranslateForWordMatchCount({
+                      language: translationTargetLanguage,
+                      isWordCountMatchPayload: isWordCountMatch,
+                      reprocess: true,
+                    });
 
-        {!hideTranslatedData &&
-          // showTranslatedCloseCaption.length !== 0 &&
-          translationTargetLanguage.label && (
-            <Button
-              className={cn(
-                'hover:bg-hover-main',
-                !isInSentenceRoute && 'ml-auto',
-                isInChapterRoute && 'hidden',
-              )}
-              id="close-menu-button-videotranslated"
-              icon={
-                <Icon.Close className="aspect-auto w-[1rem] text-icon-main hover:text-icon-main" />
-              }
-              variant="ghost"
-              onClick={() => {
-                resetReactVirtualized();
-                setHideTranslatedData(true);
-                setIsTranslatingTranscript(false);
-                if (selectedCCToShow === 'translated') {
-                  setSelectedCCToShow('transcript');
-                }
-                setSearchParams(
-                  (prevParams) => {
-                    prevParams.delete('translationLanguage');
-                    prevParams.delete('translationService');
-                    return prevParams;
-                  },
-                  { replace: true },
-                );
-              }}
-            />
-          )}
+                    setIsWordCountLoading(false);
+                  }}
+                />
+              </HoverCardTrigger>
+              <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
+            </HoverCard>
+
+            <HoverCard>
+              <HoverCardTrigger>
+                <Button
+                  className={cn(
+                    'hover:bg-transparent',
+                    // isInSentenceRoute && 'ml-auto',
+                    // isInChapterRoute && 'hidden',
+                  )}
+                  id="close-menu-button-videotranslated"
+                  icon={<FiX size={24} />}
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => {
+                    resetReactVirtualized();
+                    handleRemoveTranslationUI();
+                    setIsTranslatingTranscript(false);
+                    setIsReprocessingChunk(false);
+                    if (selectedCCToShow === 'translated') {
+                      setSelectedCCToShow('transcript');
+                    }
+                  }}
+                />
+              </HoverCardTrigger>
+              <HoverCardContent className="w-fit">Close</HoverCardContent>
+            </HoverCard>
+          </div>
+        )}
       </div>
 
       {status !== 'complete' && !translationTargetLanguage.label && (
@@ -653,4 +604,4 @@ const VideoTranslatedTo = () => {
   );
 };
 
-export default VideoTranslatedTo;
+export default memo(VideoTranslatedTo);

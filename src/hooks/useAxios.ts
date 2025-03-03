@@ -16,6 +16,7 @@ const URL_WITHOUT_TOAST = [
   SALINA.TRANSCRIBE.GET.VIDEO_DETAILS,
   SALINA.TRANSCRIBE.UPLOAD_LINK,
   SALINA.TRANSCRIBE.GET.VIDEO_TRANSLATION,
+  SALINA.TRANSCRIBE.GET.TRANSRIPT_TRANSLATION_PARAGRAPH,
   BEBOT.CHATROOM.ROOMS,
   BEBOT.CHAT.HISTORY,
   BEBOT.CHATROOM.CREATE,
@@ -34,7 +35,6 @@ const errorRoutesWithoutToast = ({
   return (
     (status === 403 && errorMessage === 'User not registered') ||
     (status === 404 && URL_WITHOUT_TOAST.includes(url)) ||
-    status === 500 ||
     errorMessage === 'No Translated Sentence Found'
   );
 };
@@ -72,7 +72,15 @@ export const useAxios = () => {
   );
 
   instance.interceptors.response.use(
-    (response) => {
+    async (response) => {
+      // try {
+      //   const tryNewToken = await newTokenService().getNewToken();
+
+      //   console.log('tryNewToken', tryNewToken);
+      // } catch (err) {
+      //   const { url } = err.response.config;
+      //   console.log('err', url.includes(AUTH.NEW_TOKEN));
+      // }
       return response;
     },
     async (error) => {
@@ -95,13 +103,11 @@ export const useAxios = () => {
             refresh_token: newToken.refresh_token,
           });
 
-          const { salinaToken } = useAuthStore.getState();
-
           // Clone original request to avoid modifying the original request configuration
           const originalRequest = { ...error.config };
 
           // Set the new authorization header
-          originalRequest.headers.Authorization = `Bearer ${salinaToken.access_token}`;
+          originalRequest.headers.Authorization = `Bearer ${newToken.access_token}`;
 
           // Retry the original request with the new token
           return await instance(originalRequest);
@@ -112,6 +118,7 @@ export const useAxios = () => {
             Bugsnag.notify(tokenRefreshError as Error);
             return Promise.reject(tokenRefreshError);
           }
+
           const { removeSalinaToken, removeUser } = useAuthStore.getState();
 
           setTimeout(() => {
@@ -153,8 +160,6 @@ Try:
         const { status } = error.response;
         const { url } = error.response.config;
 
-        console.log({ error });
-
         if (
           errorRoutesWithoutToast({
             errorMessage: message || serverResponse || detail,
@@ -167,6 +172,7 @@ Try:
         }
 
         const toastMessage = message || serverResponse || detail;
+        console.log({ toastMessage });
 
         toast({
           variant: 'destructive',
@@ -175,7 +181,17 @@ Try:
             description: toastMessage,
           }),
         });
+
+        return Promise.reject(error);
       }
+
+      toast({
+        variant: 'destructive',
+        title: 'Something went wrong',
+        // ...(toastMessage && {
+        //   description: toastMessage,
+        // }),
+      });
 
       Bugsnag.notify(error);
       return Promise.reject(error);

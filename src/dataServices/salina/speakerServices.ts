@@ -15,8 +15,11 @@ export interface Speaker {
   speaker: string;
   timestamp_start: string;
   timestamp_end: string;
+  segment_idx: number;
   text?: string;
   words?: WordSegment[];
+  currentPage: number;
+  lastPage: number;
 }
 
 const { GET } = useAxios();
@@ -32,6 +35,7 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
       timestamp_start: string;
       timestamp_end: string;
       text: string;
+      segment_idx: number;
       words: WordSegment[];
     }> = [];
     let currentPage = 1;
@@ -46,7 +50,10 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         },
       });
 
-      if (!response?.data?.data?.transcribe_timestamps) {
+      if (
+        !response?.data?.meta?.pagination?.total_number_of_page ||
+        currentPage >= response.data.meta.pagination.total_number_of_page
+      ) {
         hasMorePages = false;
         break;
       }
@@ -56,7 +63,8 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
           speaker: segment?.speaker || 'Unknown',
           timestamp_start: segment?.timestamp_start || '',
           timestamp_end: segment?.timestamp_end || '',
-          text: segment?.timestamp_text || '',
+          text: String(segment?.timestamp_text || ''),
+          segment_idx: segment.segment_idx !== null ? segment.segment_idx : -1,
           words:
             segment?.words?.map((word) => ({
               word_segment_idx: word.word_segment_idx,
@@ -67,12 +75,8 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         }),
       );
 
-      if (speakers.length === 0) {
-        hasMorePages = false;
-      } else {
-        allSpeakers = [...allSpeakers, ...speakers];
-        currentPage++;
-      }
+      allSpeakers = [...allSpeakers, ...speakers];
+      currentPage++;
     }
 
     return allSpeakers;

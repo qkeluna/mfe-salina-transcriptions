@@ -28,6 +28,7 @@ import {
   UpdateSentenceResponseSchema,
   TranscribeWordTimestamp,
   TranscribeSchemaResponseSpeakerSchema,
+  abortUploadRequestPayload,
 } from '@/schema/salina';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
@@ -88,6 +89,7 @@ export type HandleQueryType = {
   video_source?: string;
   file_type?: string;
   is_suggest_reply: boolean;
+  endpoint?: string;
 };
 
 export type ICreateProcessIdRequestPayload = z.infer<
@@ -99,18 +101,57 @@ export type ICreateProcessIdResponsePayload = {
 };
 
 export type ICreateUploadLinksRequestPayload = {
-  chunk_size: number;
+  chunk_size?: number;
   process_id: string;
   extension: string;
-  file_size: number;
+  file_size?: number;
 };
 
 export type ICreateUploadLinksResponsePayload = {
-  process_id: string;
+  success: boolean;
+  server_response: string;
   upload_id: string | null;
   presigned_url: string[];
   is_multipart: boolean;
 };
+
+export type ICreateUploadLinksResponse = {
+  success: boolean;
+  server_response: string;
+  upload_id: string | null;
+  presigned_url: string[];
+  is_multipart: boolean;
+};
+
+export interface IPart {
+  PartNumber: number;
+  ETag: string;
+}
+
+export interface ICompleteUploadRequestPayload {
+  process_id: string;
+  upload_id: string;
+  parts: IPart[];
+}
+
+export interface ICompleteUploadResponse {
+  success: boolean;
+}
+
+export interface IProcessVideoRequestPayload {
+  process_id: string;
+}
+
+export interface IProcessVideoResponse {
+  success: boolean;
+  data: {
+    presigned_url: {
+      raw: string;
+      converted: string;
+    };
+    file_name: string;
+  };
+}
 
 export type IGetLinks = {
   process_id: string;
@@ -127,6 +168,16 @@ export type IGetLinksResponse = {
   };
   success: boolean;
 };
+
+export type IPushAudioToSieveRequestPayload = {
+  url: string;
+  process_id: string;
+};
+
+export type IAbortUploadRequestPayload = z.infer<
+  typeof abortUploadRequestPayload
+>;
+
 export type ITranscribedIdiomsResponse = z.infer<
   typeof TranscribeTimestampIdiomResponseSchema
 >;

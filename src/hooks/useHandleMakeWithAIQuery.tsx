@@ -139,12 +139,21 @@ export const useHandleMakeWithAIQuery = () => {
         return;
       }
       if (xhr.status >= 400 && xhr.status !== 401) {
-        const parse: { detail: string; data: []; success: boolean } =
-          JSON.parse(xhr.responseText);
+        const parse: {
+          detail: string;
+          data: [];
+          success: boolean;
+          message: string;
+        } = JSON.parse(xhr.responseText);
+
         toast({
           variant: 'destructive',
           title: toastLang.error,
-          description: xhr.statusText || parse.detail || errorLang.tryAgain,
+          description:
+            parse.message ||
+            xhr.statusText ||
+            parse.detail ||
+            errorLang.tryAgain,
           duration: 2500,
         });
 

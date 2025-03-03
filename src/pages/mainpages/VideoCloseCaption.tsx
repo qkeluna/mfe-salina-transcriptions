@@ -16,11 +16,24 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
+import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import {
+  calculateWpm,
+  calculateWps,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
@@ -30,27 +43,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  calculateWpm,
-  calculateWps,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
-import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
-import {
-  useLocation,
-  useOutletContext,
-  useSearchParams,
-} from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
-import { useTheme } from '@/components/ui/theme-provider';
-import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { useLocation, useOutletContext } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import { useInitialTranscriptProcess } from '@/hooks/useInitialTranscriptProcess';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -334,8 +329,8 @@ const ClosedCaptionList = ({
  */
 const VideoCloseCaption = () => {
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const [searchParams] = useSearchParams();
-  const id = searchParams.get('processId');
+  // const [searchParams] = useSearchParams();
+  // const id = searchParams.get('processId');
   const outletContext = useOutletContext<ContextType>();
 
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
@@ -346,10 +341,10 @@ const VideoCloseCaption = () => {
     'closeCaptionDetails',
   ]);
 
-  const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-    id,
-    setisTranscriptPaginationCalled,
-  });
+  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
+  //   id,
+  //   setisTranscriptPaginationCalled,
+  // });
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -386,9 +381,9 @@ const VideoCloseCaption = () => {
     threshold: 0,
   });
 
-  useEffect(() => {
-    getInitialTranscriptProcess(1);
-  }, []);
+  // useEffect(() => {
+  //   getInitialTranscriptProcess(1);
+  // }, []);
 
   useEffect(() => {
     let timeout: any;

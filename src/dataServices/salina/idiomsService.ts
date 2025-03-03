@@ -5,7 +5,7 @@ import {
   ICommonServerResponseSchema,
 } from '@/lib/typings/ISalina';
 import { NEW_WORKFLOW, SALINA } from '@/shared/endpoints/endpoints';
-import { useQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
 
@@ -20,6 +20,7 @@ type SentencesPayloadType = {
 export type TranslatedSentencePayloadType = {
   target_translation_iso_code: string;
   translated_by: string;
+  // model_used: string;
 } & SentencesPayloadType;
 
 type TranscriptAnylyzerPayloadType = {
@@ -126,6 +127,37 @@ export const useIdiomServices = () => {
     };
   };
 
+  const getInfiniteSentences = ({
+    payload,
+  }: {
+    payload: SentencesPayloadType;
+  }) => {
+    const responseInfiniteQuery = useInfiniteQuery({
+      queryKey: ['transcript-sentences', payload.page],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+
+        const response = await getSentence(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.metadata.current_page || 0) + 1;
+        return nextPage <= lastPage.metadata.total_pages ? nextPage : null;
+      },
+
+      keepPreviousData: true,
+      enabled: true,
+      staleTime: Infinity,
+      retry: 0,
+    });
+
+    return responseInfiniteQuery;
+  };
+
   /**
    * Analyzes the transcript based on the provided payload.
    * @param {TranscriptAnylyzerPayloadType} payload - The payload containing parameters for transcript analysis.
@@ -195,6 +227,7 @@ export const useIdiomServices = () => {
   };
 
   return {
+    getInfiniteSentences,
     reprocessSuggestedCorrection,
     getSentenceQueryData,
     getTranslatedSentence,

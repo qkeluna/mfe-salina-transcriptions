@@ -37,13 +37,13 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     isTranslatingTranscript,
     translatedProgress,
     hideTranslatedData,
-    setHideTranslatedData,
-    setTranslatedProgress,
-    setTranslationTargetLanguage,
-    setShowTranslatedCloseCaption,
-    setShowTranslatedData,
-    setIsTranslatingTranscript,
+    // setHideTranslatedData,
+    // setTranslatedProgress,
+    // setTranslationTargetLanguage,
+    // setShowTranslatedData,
+    // setIsTranslatingTranscript,
     setSelectedPlatform,
+    isWordCountMatch,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -52,15 +52,15 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     'setHideTranslatedData',
     'setTranslatedProgress',
     'setTranslationTargetLanguage',
-    'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
     'setIsTranslatingTranscript',
     'setSelectedPlatform',
+    'isWordCountMatch',
   ]);
   const { supportedLanguages, setSupportedLanguages } =
     useSupportedLanguageStore();
 
-  const { showTranslatedTranscript } = useTranslate();
+  const { handleLanguageSelect } = useTranslate(); // showTranslatedTranscript
 
   const { processStatus } = transcribeStore(['processStatus']);
 
@@ -139,33 +139,33 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     );
   }, [sieveLanguagesMemo, yandexLanguagesMemo, allLanguage]);
 
-  const handleTranslate = async ({
-    language,
-  }: {
-    language: SelectedLanguage;
-    selectedPlatform?: string;
-    showTranslated?: boolean;
-  }) => {
-    // setSelectedLanguage(language);
+  // const handleTranslate = async ({
+  //   language,
+  // }: {
+  //   language: SelectedLanguage;
+  //   selectedPlatform?: string;
+  //   showTranslated?: boolean;
+  // }) => {
+  //   // setSelectedLanguage(language);
 
-    // const response = await postTranslate(selectedPlatform, language);
-    // let data = response[0];
+  //   // const response = await postTranslate(selectedPlatform, language);
+  //   // let data = response[0];
 
-    // if (!data) {
-    //   data = response;
-    // }
+  //   // if (!data) {
+  //   //   data = response;
+  //   // }
 
-    setShowTranslatedData([]);
-    setShowTranslatedCloseCaption([]);
-    setTranslationTargetLanguage(language);
-    showTranslatedTranscript({
-      target_translation_iso_code: language.value,
-    });
+  //   setShowTranslatedData([]);
+  //   setShowTranslatedCloseCaption([]);
+  //   setTranslationTargetLanguage(language);
+  //   showTranslatedTranscript({
+  //     target_translation_iso_code: language.value,
+  //   });
 
-    setTranslatedProgress(0);
-    setHideTranslatedData(false);
-    setIsTranslatingTranscript(true);
-  };
+  //   setTranslatedProgress(0);
+  //   setHideTranslatedData(false);
+  //   setIsTranslatingTranscript(true);
+  // };
 
   useEffect(() => {
     setSelectedPlatform(translationService!);
@@ -192,9 +192,14 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
       value: filterCurrentSelectedLanguage[0]?.value,
     };
 
-    handleTranslate({
+    // handleTranslate({
+    //   language: filteredLanguage,
+    //   selectedPlatform: translationService!,
+    // });
+
+    handleLanguageSelect({
       language: filteredLanguage,
-      selectedPlatform: translationService!,
+      isWordCountMatchPayload: isWordCountMatch,
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 

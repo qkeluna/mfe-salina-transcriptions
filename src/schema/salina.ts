@@ -2,12 +2,13 @@ import { z } from 'zod';
 import { scrapedLinkSchema } from './bebot';
 import {
   ResponseMetaPaginationSchema,
+  ResponseMetaPaginationSpeakerSchema,
   ResponseMetaSchema,
   ResponseSchema,
 } from './common';
 
 export const TranscribeWordTimestamp = z.object({
-  confidence: z.number(),
+  confidence: z.number().optional(),
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
@@ -53,7 +54,7 @@ export const TranscribeSchemaResponseSpeakerSchema = z.object({
   success: z.boolean(),
   message: z.string(),
   server_response: z.string(),
-  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
+  meta: z.object({ pagination: ResponseMetaPaginationSpeakerSchema }),
 });
 
 export const TranscriptTimestamps = z.object({
@@ -316,6 +317,11 @@ export const TranscribeGetRequestSchema = z.object({
   token: z.string().optional(),
 });
 
+export const abortUploadRequestPayload = z.object({
+  upload_id: z.string(),
+  process_id: z.string(),
+});
+
 export const TranscribeGetResponseSchema = ResponseSchema.omit({
   data: true,
 }).extend({
@@ -378,7 +384,7 @@ export const TranscribeTimestampSegment = z.object({
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
-  transcribe_word_timestamps: z.array(TranscribeWordTimestamp),
+  words: z.array(TranscribeWordTimestamp),
   start_index: z.number(),
   end_index: z.number(),
 });
@@ -444,11 +450,11 @@ export const TranscribeTimestampIdiomResponseSchema =
       language_code: z.string(),
       transcribe_timestamps: z.array(TranscribeTimestampSentence),
     }),
-    meta: z.object({
-      total_segment_number: z.number(),
-      timestamp_min_range: z.number(),
-      current_timestamp_start: z.string(),
-      timestamp_end: z.string(),
+    metadata: z.object({
+      total_timestamps: z.number(),
+      total_pages: z.number(),
+      current_page: z.number(),
+      items_per_page: z.number(),
     }),
   });
 

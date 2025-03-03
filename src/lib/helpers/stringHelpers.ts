@@ -1,6 +1,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
+import Pako from 'pako';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -963,4 +964,19 @@ export const isInMobileDevice = () => {
   ];
 
   return mobileDevices.some((device) => userAgent.match(device));
+};
+
+export const decompressBase64 = (compressedBase64: string) => {
+  try {
+    const compressedData = Uint8Array.from(atob(compressedBase64), (c) =>
+      c.charCodeAt(0),
+    ); // Decode Base64
+    const decompressedData = Pako.ungzip(compressedData, { to: 'string' }); // Decompress
+
+    return JSON.parse(decompressedData);
+  } catch (error) {
+    console.error('Decompression error:', error);
+    // setDecompressedText('Error decompressing data.');
+    return '';
+  }
 };
