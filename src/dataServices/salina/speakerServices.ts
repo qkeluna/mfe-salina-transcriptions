@@ -49,10 +49,14 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
           page: currentPage.toString(),
         },
       });
-
+      console.log('//');
+      console.log(currentPage);
+      console.log(response.data.meta.pagination.total_number_of_page);
+      console.log('//');
+      console.log(allSpeakers);
       if (
         !response?.data?.meta?.pagination?.total_number_of_page ||
-        currentPage >= response.data.meta.pagination.total_number_of_page
+        currentPage > response.data.meta.pagination.total_number_of_page
       ) {
         hasMorePages = false;
         break;
@@ -74,11 +78,9 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
             })) || [],
         }),
       );
-
       allSpeakers = [...allSpeakers, ...speakers];
       currentPage++;
     }
-
     return allSpeakers;
   } catch (error) {
     return [];
