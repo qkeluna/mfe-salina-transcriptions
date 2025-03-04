@@ -52,12 +52,11 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
 
       if (
         !response?.data?.meta?.pagination?.total_number_of_page ||
-        currentPage >= response.data.meta.pagination.total_number_of_page
+        currentPage > response.data.meta.pagination.total_number_of_page
       ) {
         hasMorePages = false;
         break;
       }
-
       const speakers = response.data.data.transcribe_timestamps.map(
         (segment) => ({
           speaker: segment?.speaker || 'Unknown',
