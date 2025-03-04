@@ -24,8 +24,8 @@ import {
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
-import { debounce } from 'lodash';
+// import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+// import { debounce } from 'lodash';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -59,7 +59,6 @@ const getOriginalSpeakerName = (formattedName: string): string => {
     if (match[1].includes('[orig:')) {
       return extractOriginal(match[1]);
     }
-
     return match[1];
   };
 
@@ -95,18 +94,6 @@ const SpeakerCaption = ({
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
-  // Memoize uniqueSpeakers to prevent recalculation on every render
-  const uniqueSpeakers = useCallback(() => {
-    if (!processId) return [];
-    return Array.from(
-      new Set(
-        Object.values(speakers[processId] || {}).map((segment) =>
-          getUserSpeakerName(segment.speaker),
-        ),
-      ),
-    ).filter(Boolean);
-  }, [processId, speakers]);
-
   // Use a single state object instead of multiple states
   const [state, setState] = useState({
     speakerName: '',
@@ -151,25 +138,41 @@ const SpeakerCaption = ({
     );
   }, [transcription, transcription_segment, segment_id]);
 
+  const uniqueSpeakers = useCallback(() => {
+    if (!transcription) return [];
+    // Collect all speakers from all transcription pages
+    const allSpeakers = transcription.flatMap((page) => {
+      if (!page || !page.segments) return [];
+
+      // Extract speaker names from each segment
+      return page.segments.map((segment) => {
+        const speakerName = segment.speaker
+          ? getUserSpeakerName(segment.speaker)
+          : '';
+        return !shouldDisplayAsEmpty(segment.speaker || '') ? speakerName : '';
+      });
+    });
+
+    // Filter out empty speakers and return unique values
+    return Array.from(new Set(allSpeakers)).filter(Boolean);
+  }, [transcription]);
   // Use a debounced function for API updates
-  const debouncedUpdateAPI = useCallback(
+  /* const debouncedUpdateAPI = useCallback(
     debounce((updatedTranscript, matchingSegments) => {
       // API update logic here
       // This prevents multiple rapid API calls
     }, 500),
     [processId],
-  );
+  ); */
 
   // Clean, simple version of updateAllMatchingSpeakers
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
     if (!processId || !oldName) return;
-
     // Skip the update if the names are the same
     if (newName === getUserSpeakerName(oldName)) return;
 
     // Get the original name
     const oldOriginalName = getOriginalSpeakerName(oldName);
-
     // Format the new name
     const formattedNewName =
       oldOriginalName !== oldName && oldOriginalName !== newName
@@ -272,8 +275,6 @@ const SpeakerCaption = ({
                 transcribe_timestamps: segmentForAPI,
               });
             });
-            console.log(updatedTranscript);
-
             // Update transcoded data if available
             if (setTranscodedData && transcodedData) {
               setTranscodedData({
@@ -285,7 +286,6 @@ const SpeakerCaption = ({
         }
       }
     }
-
     onSpeakerChange?.('');
   };
 
@@ -381,15 +381,11 @@ const SpeakerCaption = ({
       });
       console.log(matchingSegments);
       console.log(updatedTranscript);
-      /*
+
       // Update the transcription state
       setTranscription(updatedTranscript);
-      console.log(matchingSegments);
-      console.log(updatedTranscript);
-      console.log(matchingSegments.length);
       if (matchingSegments.length > 0 && processId) {
         // First persist to IndexedDB
-        console.log('Hello');
         persistVideoTranscriptIDB(
           processId,
           isTranscriptionComplete,
@@ -410,9 +406,7 @@ const SpeakerCaption = ({
             transcript: updatedTranscript,
           });
         }
-    
       }
-              */
     }
   };
 
@@ -431,7 +425,6 @@ const SpeakerCaption = ({
       getOriginalSpeakerName(oldName) ||
       previousSpeakerNameRef.current ||
       oldName;
-
     // Format the new name to preserve the original
     let formattedNewName;
 
@@ -492,42 +485,93 @@ const SpeakerCaption = ({
   };
 
   const handleSelectSpeaker = (selectedName: string) => {
-    handleRemoveSpeaker();
-
-    // Get the original name if it exists
-    const originalName = getOriginalSpeakerName(state.speakerName);
+    // Get the original name directly from segmentData instead of state
+    const originalName = segmentData
+      ? getOriginalSpeakerName(segmentData.speaker || '')
+      : '';
 
     // Format the new name to preserve the original
-    const formattedName =
-      originalName !== selectedName && originalName !== state.speakerName
-        ? `${selectedName} [orig: ${originalName}]`
-        : selectedName;
+    let formattedName;
+    if (originalName && originalName !== selectedName) {
+      // Always include original name if it exists and is different from selected name
+      formattedName = `${selectedName} [orig: ${originalName}]`;
+    } else {
+      formattedName = selectedName;
+    }
 
     setState((prev) => ({
       ...prev,
       speakerName: formattedName,
       inputValue: selectedName,
-    }));
-    setState((prev) => ({
-      ...prev,
       open: false,
     }));
 
     if (processId) {
+      // Update the store
       updateSpeaker(processId, {
         speaker: formattedName,
         timestamp_start,
         timestamp_end,
         segment_idx,
       });
+
+      // Update the API
+      if (transcription && transcription_segment !== undefined) {
+        const updatedTranscript = [...transcription];
+        const currentPage = updatedTranscript[transcription_segment];
+
+        if (currentPage && currentPage.segments) {
+          // Find the current segment
+          const segmentIndex = currentPage.segments.findIndex(
+            (item: any) => item._id === segment_id,
+          );
+
+          if (segmentIndex !== -1) {
+            // Update the segment with the new formatted name
+            currentPage.segments[segmentIndex] = {
+              ...currentPage.segments[segmentIndex],
+              speaker: formattedName,
+            };
+
+            // Create an array with just the current segment for API update
+            const segmentForAPI = [currentPage.segments[segmentIndex]];
+            console.log(segmentForAPI);
+            console.log(updatedTranscript);
+
+            // Update the transcription state
+            setTranscription(updatedTranscript);
+
+            // Persist to IndexedDB and update API
+            persistVideoTranscriptIDB(
+              processId,
+              isTranscriptionComplete,
+              currentTranscriptPage,
+              updatedTranscript,
+            ).then(() => {
+              // Update the API with just the current segment
+              updateTranscript({
+                process_id: processId,
+                transcribe_timestamps: segmentForAPI,
+              });
+            });
+
+            // Update transcoded data if available
+            if (setTranscodedData && transcodedData) {
+              setTranscodedData({
+                ...transcodedData,
+                transcript: updatedTranscript,
+              });
+            }
+          }
+        }
+      }
     }
 
     onSpeakerChange?.(selectedName);
   };
-
+  // issues: double original tagging when selecting / verify if selecting is working now
   // Display only the user-friendly part of the name
   const displayName = getDisplayName(state.speakerName);
-
   return (
     <div className="!flex items-center !gap-2">
       <div className="relative w-auto min-w-[100px]">
@@ -584,23 +628,25 @@ const SpeakerCaption = ({
             <Command>
               <CommandInput placeholder="Search speaker..." />
               <CommandEmpty>No speaker found.</CommandEmpty>
-              <CommandGroup>
-                {uniqueSpeakers().map((speaker) => (
-                  <CommandItem
-                    key={speaker}
-                    value={speaker}
-                    onSelect={() => handleSelectSpeaker(speaker)}
-                  >
-                    <Check
-                      className={cn(
-                        'mr-2 h-4 w-4 text-icon-main',
-                        displayName === speaker ? 'opacity-100' : 'opacity-0',
-                      )}
-                    />
-                    {speaker}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
+              <div className="h-[75px] overflow-y-auto scrollbar">
+                <CommandGroup>
+                  {uniqueSpeakers().map((speaker) => (
+                    <CommandItem
+                      key={speaker}
+                      value={speaker}
+                      onSelect={() => handleSelectSpeaker(speaker)}
+                    >
+                      <Check
+                        className={cn(
+                          'mr-2 h-4 w-4 text-icon-main',
+                          displayName === speaker ? 'opacity-100' : 'opacity-0',
+                        )}
+                      />
+                      {speaker}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </div>
             </Command>
           </PopoverContent>
         </Popover>
