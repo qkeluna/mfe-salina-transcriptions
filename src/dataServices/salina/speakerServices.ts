@@ -49,11 +49,7 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
           page: currentPage.toString(),
         },
       });
-      console.log('//');
-      console.log(currentPage);
-      console.log(response.data.meta.pagination.total_number_of_page);
-      console.log('//');
-      console.log(allSpeakers);
+
       if (
         !response?.data?.meta?.pagination?.total_number_of_page ||
         currentPage > response.data.meta.pagination.total_number_of_page
@@ -61,7 +57,6 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         hasMorePages = false;
         break;
       }
-
       const speakers = response.data.data.transcribe_timestamps.map(
         (segment) => ({
           speaker: segment?.speaker || 'Unknown',
@@ -78,6 +73,7 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
             })) || [],
         }),
       );
+
       allSpeakers = [...allSpeakers, ...speakers];
       currentPage++;
     }
