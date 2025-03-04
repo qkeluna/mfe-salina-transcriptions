@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ISegments } from '@/zustand/stores/videoStore';
+import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -22,7 +22,29 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
-import { useQueryClient } from 'react-query';
+
+const adjustAndCombineSegments = (data: any) => {
+  let globalSegmentIdx = 0;
+
+  return data.map((item: any) => {
+    const combinedText = item.segments
+      .map((s: any) => s.timestamp_text)
+      .join(' ');
+    const timestampStart = item.segments[0]?.timestamp_start || '';
+    const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
+
+    return {
+      ...item,
+      timestamp_text: combinedText, // Merged text from all segments
+      timestamp_start: timestampStart, // Start from first segment
+      timestamp_end: timestampEnd, // End from last segment
+      segments: item.segments.map((segment: any) => ({
+        ...segment,
+        segment_idx: globalSegmentIdx++, // Ensure incremental indexing
+      })),
+    };
+  });
+};
 
 interface Props {
   transcript: ITranscriptTimestamps;
@@ -34,7 +56,7 @@ export const VideoTimelineAddCard = ({
   zoomSize,
   endTime,
 }: Props) => {
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const { timestamp_end, timestamp_start } = transcript;
   const [searchParams] = useSearchParams();
@@ -65,12 +87,10 @@ export const VideoTimelineAddCard = ({
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
-  // const { isTranscriptionComplete, currentTranscriptPage, setTranscription } =
-  //   useVideoStore([
-  //     'isTranscriptionComplete',
-  //     'currentTranscriptPage',
-  //     'setTranscription',
-  //   ]);
+  const { transcription, setTranscription } = useVideoStore([
+    'transcription',
+    'setTranscription',
+  ]);
 
   const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
     'parsedCloseCaption',
@@ -173,7 +193,7 @@ export const VideoTimelineAddCard = ({
           timestamp_text: '',
         },
         {
-          onSuccess: async () => {
+          onSuccess: async (response: any) => {
             // const response = await getTranscriptParagraphs({
             //   processId: processId || '',
             // });
@@ -218,13 +238,71 @@ export const VideoTimelineAddCard = ({
             navigate(`/transcriptions/closecaption${search}`, {
               state: { ...state },
             });
-            await queryClient.invalidateQueries({
-              queryKey: ['transcript-paragraphs'],
-            });
+            // await queryClient.invalidateQueries({
+            //   queryKey: ['transcript-paragraphs'],
+            // });
 
-            jumpTime({
-              time: timestampToSeconds(newTimestamp.timestamp_start),
-            });
+            const newSegment = response.data as any;
+
+            const segmentToBeAdded = {
+              segment_idx: newSegment.segment_idx,
+              timestamp_end: newSegment.timestamp_end,
+              timestamp_start: newSegment.timestamp_start,
+              timestamp_text: newSegment.timestamp_text,
+              _id: newSegment._id,
+
+              words: [
+                {
+                  timestamp_text: '',
+                  timestamp_end: newSegment.timestamp_end,
+                  timestamp_start: newSegment.timestamp_start,
+                  word_segment_idx: 0,
+                  speaker: null,
+                },
+              ],
+            };
+
+            const transcriptionToBeUpdated =
+              transcription?.[newSegment.chapter].segments;
+
+            if (transcriptionToBeUpdated) {
+              const updatedTranscription = [...transcription]; // Clone the outer array
+              const segments = [
+                ...updatedTranscription[newSegment.chapter].segments,
+              ]; // Clone segments array
+
+              // Find the index of the matching segment
+              const index = segments.findIndex(
+                (seg) => seg.segment_idx === newSegment.segment_idx,
+              );
+
+              if (index !== -1) {
+                // Insert the new segment right above the found index
+                segments.splice(index, 0, segmentToBeAdded);
+              } else {
+                // If no matching segment is found, just append it
+                segments.push(segmentToBeAdded);
+              }
+
+              // Update the chapter with the new segments array
+              updatedTranscription[newSegment.chapter] = {
+                ...updatedTranscription[newSegment.chapter],
+                segments,
+              };
+
+              const adjustedTranscription =
+                adjustAndCombineSegments(updatedTranscription);
+
+              setTranscription(adjustedTranscription);
+
+              console.log({ adjustedTranscription, newSegment });
+            }
+
+            setTimeout(() => {
+              jumpTime({
+                time: timestampToSeconds(newSegment.timestamp_start),
+              });
+            }, 1000);
 
             setIsLoading(false);
             resetReactVirtualized();
