@@ -12,6 +12,21 @@ type AddSegmentPayloadType = {
   timestamp_text: string;
 };
 
+type AddSegmentResponseType = {
+  success: true;
+  server_response: string;
+  message: string;
+  data: {
+    _id: string;
+    segment_idx: number;
+    sentence_idx: number;
+    chapter: number;
+    timestamp_start: string;
+    timestamp_end: string;
+    timestamp_text: string;
+  };
+};
+
 const { POST, DELETE } = useAxios();
 
 /**
@@ -90,23 +105,10 @@ export const useUpdateTimestamp = () => {
    * @returns {Promise<any>} The response data from the API.
    */
   const addSegment = async (payload: AddSegmentPayloadType) => {
-    // const transformedPayload = transformPayload(payload);
-
-    // const formData = new FormData();
-    // formData.append('token', transformedPayload);
-
-    const response = await POST({
+    const response = await POST<AddSegmentResponseType>({
       url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT,
       data: payload,
     });
-
-    // const response = await POST({
-    //   url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT,
-    //   // headers: {
-    //   //   'Content-Type': 'application/x-www-form-urlencoded',
-    //   // },
-    //   data: payload,
-    // });
 
     return response.data;
   };

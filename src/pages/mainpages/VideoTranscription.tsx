@@ -838,6 +838,7 @@ const VideoTranscription = () => {
         //   setCallParagraph(false);
         // }, 100);
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
+        setisTranscriptionComplete(true);
 
         handleGetVttLink({
           process_id: id!,
@@ -953,6 +954,7 @@ const VideoTranscription = () => {
     if (currentPage && Number(currentPage!) === totalPage) {
       // setCallParagraph(false);
       persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
+      setisTranscriptionComplete(true)
       return;
     }
 

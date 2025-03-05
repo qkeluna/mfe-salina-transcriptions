@@ -91,9 +91,28 @@ const useMoveTime = () => {
     }
   };
 
+  const videoControls = ({
+    play,
+    mute,
+  }: {
+    play?: boolean;
+    mute?: boolean;
+  }) => {
+    if (!videoJSPlayerRef.player_) return;
+
+    if (typeof play === 'boolean') {
+      play ? videoJSPlayerRef.play() : videoJSPlayerRef.pause();
+    }
+
+    if (typeof mute === 'boolean') {
+      videoJSPlayerRef.muted(mute);
+    }
+  };
+
   return {
     jumpTime,
     handleMoveTime,
+    videoControls,
   };
 };
 

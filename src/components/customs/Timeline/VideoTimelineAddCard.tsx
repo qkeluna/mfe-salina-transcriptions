@@ -22,6 +22,8 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
+import { toast } from '@/components/ui/use-toast';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 
 const adjustAndCombineSegments = (data: any) => {
   let globalSegmentIdx = 0;
@@ -63,7 +65,7 @@ export const VideoTimelineAddCard = ({
   const [isLoading, setIsLoading] = useState(false);
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
   const processId = searchParams.get('processId');
   const translationLanguage = searchParams.get('translationLanguage');
 
@@ -87,10 +89,12 @@ export const VideoTimelineAddCard = ({
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
-  const { transcription, setTranscription } = useVideoStore([
-    'transcription',
-    'setTranscription',
-  ]);
+  const { transcription, setTranscription, isTranscriptionComplete } =
+    useVideoStore([
+      'transcription',
+      'setTranscription',
+      'isTranscriptionComplete',
+    ]);
 
   const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
     'parsedCloseCaption',
@@ -170,6 +174,89 @@ export const VideoTimelineAddCard = ({
     }
   };
 
+  const updateTranscription = (ApiResponseData: {
+    _id: string;
+    segment_idx: number;
+    sentence_idx: number;
+    chapter: number;
+    timestamp_start: string;
+    timestamp_end: string;
+    timestamp_text: string;
+  }): {
+    success: boolean;
+    updatedTranscription: typeof transcription;
+  } => {
+    const segmentToBeAdded = {
+      segment_idx: ApiResponseData.segment_idx,
+      timestamp_end: ApiResponseData.timestamp_end,
+      timestamp_start: ApiResponseData.timestamp_start,
+      timestamp_text: ApiResponseData.timestamp_text,
+      _id: ApiResponseData._id,
+    };
+
+    const updatedTranscription = transcription; // Clone the outer array
+
+    // Access the specific chapter directly
+    const chapterToUpdate = updatedTranscription?.[ApiResponseData.chapter];
+
+    if (chapterToUpdate) {
+      const segments = [...chapterToUpdate.segments]; // Clone the segments array
+
+      // Find the index of the matching segment
+      const index = segments.findIndex(
+        (seg) => seg.segment_idx === ApiResponseData.segment_idx,
+      );
+
+      if (index === -1) {
+        toast({
+          variant: 'destructive',
+          title: 'Segment not found',
+          description: 'Reloading the page. Please wait...',
+          // action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+
+        setTimeout(() => {
+          persistVideoTranscriptIDB(processId || '', false, 0, []).then(() => {
+            window.location.reload();
+          });
+        }, 1000);
+
+        return {
+          success: false,
+          updatedTranscription: updatedTranscription,
+        };
+      }
+
+      // Insert or append the new segment
+      if (index !== -1) {
+        segments.splice(index, 0, segmentToBeAdded); // Insert at the found index
+      }
+
+      // Update the chapter with the new segments array
+      updatedTranscription[ApiResponseData.chapter] = {
+        ...chapterToUpdate,
+        segments,
+      };
+    }
+
+    const adjustedTranscription =
+      adjustAndCombineSegments(updatedTranscription);
+
+    setTranscription(adjustedTranscription);
+
+    persistVideoTranscriptIDB(
+      processId || '',
+      isTranscriptionComplete,
+      0,
+      adjustedTranscription || [],
+    ).then();
+
+    return {
+      success: true,
+      updatedTranscription: adjustedTranscription,
+    };
+  };
+
   const handleAddTimestamp = async (newTimestamp: ITranscriptTimestamps) => {
     if (isVideoPlaying) {
       setIsVideoPlaying(false);
@@ -193,119 +280,27 @@ export const VideoTimelineAddCard = ({
           timestamp_text: '',
         },
         {
-          onSuccess: async (response: any) => {
-            // const response = await getTranscriptParagraphs({
-            //   processId: processId || '',
-            // });
-            // if (!response.data.length) return;
-            // const updatedResponseTranscript = response.data;
-            // const transcriptParagraphsData = updatedResponseTranscript.map(
-            //   (item) => {
-            //     return {
-            //       language_code: '',
-            //       segments: item.segments,
-            //       text: item.text,
-            //     };
-            //   },
-            // );
-            // if (setTranscription) {
-            //   setTranscription(transcriptParagraphsData);
-            //   navigate(`/transcriptions/closecaption${search}`, {
-            //     state: { ...state },
-            //   });
-            //   setTimeout(() => {
-            //     jumpTime({
-            //       time: timestampToSeconds(newTimestamp.timestamp_start),
-            //     });
-            //   }, 500);
-            //   await persistVideoTranscriptIDB(
-            //     processId || '',
-            //     isTranscriptionComplete,
-            //     currentTranscriptPage,
-            //     transcriptParagraphsData,
-            //   ).then(() => {
-            //     // if (processId) {
-            //     //   updateTranscript({
-            //     //     process_id: processId,
-            //     //     transcribe_timestamps: [newSegment!],
-            //     //   });
-            //     // }
-            //   });
-            //   setIsLoading(false);
-            //   resetReactVirtualized();
-            // }
+          onSuccess: async (response) => {
+            const newSegment = response.data;
 
-            navigate(`/transcriptions/closecaption${search}`, {
-              state: { ...state },
-            });
-            // await queryClient.invalidateQueries({
-            //   queryKey: ['transcript-paragraphs'],
-            // });
+            const { success } = updateTranscription(newSegment);
 
-            const newSegment = response.data as any;
-
-            const segmentToBeAdded = {
-              segment_idx: newSegment.segment_idx,
-              timestamp_end: newSegment.timestamp_end,
-              timestamp_start: newSegment.timestamp_start,
-              timestamp_text: newSegment.timestamp_text,
-              _id: newSegment._id,
-
-              words: [
-                {
-                  timestamp_text: '',
-                  timestamp_end: newSegment.timestamp_end,
-                  timestamp_start: newSegment.timestamp_start,
-                  word_segment_idx: 0,
-                  speaker: null,
-                },
-              ],
-            };
-
-            const transcriptionToBeUpdated =
-              transcription?.[newSegment.chapter].segments;
-
-            if (transcriptionToBeUpdated) {
-              const updatedTranscription = [...transcription]; // Clone the outer array
-              const segments = [
-                ...updatedTranscription[newSegment.chapter].segments,
-              ]; // Clone segments array
-
-              // Find the index of the matching segment
-              const index = segments.findIndex(
-                (seg) => seg.segment_idx === newSegment.segment_idx,
-              );
-
-              if (index !== -1) {
-                // Insert the new segment right above the found index
-                segments.splice(index, 0, segmentToBeAdded);
-              } else {
-                // If no matching segment is found, just append it
-                segments.push(segmentToBeAdded);
-              }
-
-              // Update the chapter with the new segments array
-              updatedTranscription[newSegment.chapter] = {
-                ...updatedTranscription[newSegment.chapter],
-                segments,
-              };
-
-              const adjustedTranscription =
-                adjustAndCombineSegments(updatedTranscription);
-
-              setTranscription(adjustedTranscription);
-
-              console.log({ adjustedTranscription, newSegment });
-            }
-
-            setTimeout(() => {
-              jumpTime({
-                time: timestampToSeconds(newSegment.timestamp_start),
+            if (success) {
+              navigate(`/transcriptions/closecaption${search}`, {
+                state: { ...state },
               });
-            }, 1000);
 
-            setIsLoading(false);
-            resetReactVirtualized();
+              jumpTime({
+                time: timestampToSeconds(newSegment.timestamp_start) + 0.3,
+                playVideo: true,
+              });
+
+              videoControls({ play: false, mute: true });
+              videoControls({ mute: false });
+
+              setIsLoading(false);
+              resetReactVirtualized();
+            }
           },
 
           onError: () => {
