@@ -24,29 +24,30 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { toast } from '@/components/ui/use-toast';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
 
-const adjustAndCombineSegments = (data: any) => {
-  let globalSegmentIdx = 0;
+// const adjustAndCombineSegments = (data: any) => {
+//   let globalSegmentIdx = 0;
 
-  return data.map((item: any) => {
-    const combinedText = item.segments
-      .map((s: any) => s.timestamp_text)
-      .join(' ');
-    const timestampStart = item.segments[0]?.timestamp_start || '';
-    const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
+//   return data.map((item: any) => {
+//     const combinedText = item.segments
+//       .map((s: any) => s.timestamp_text)
+//       .join(' ');
+//     const timestampStart = item.segments[0]?.timestamp_start || '';
+//     const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
 
-    return {
-      ...item,
-      timestamp_text: combinedText, // Merged text from all segments
-      timestamp_start: timestampStart, // Start from first segment
-      timestamp_end: timestampEnd, // End from last segment
-      segments: item.segments.map((segment: any) => ({
-        ...segment,
-        segment_idx: globalSegmentIdx++, // Ensure incremental indexing
-      })),
-    };
-  });
-};
+//     return {
+//       ...item,
+//       timestamp_text: combinedText, // Merged text from all segments
+//       timestamp_start: timestampStart, // Start from first segment
+//       timestamp_end: timestampEnd, // End from last segment
+//       segments: item.segments.map((segment: any) => ({
+//         ...segment,
+//         segment_idx: globalSegmentIdx++, // Ensure incremental indexing
+//       })),
+//     };
+//   });
+// };
 
 interface Props {
   transcript: ITranscriptTimestamps;
@@ -239,8 +240,9 @@ export const VideoTimelineAddCard = ({
       };
     }
 
-    const adjustedTranscription =
-      adjustAndCombineSegments(updatedTranscription);
+    const adjustedTranscription = adjustAndCombineSegments(
+      updatedTranscription!,
+    );
 
     setTranscription(adjustedTranscription);
 
@@ -249,7 +251,7 @@ export const VideoTimelineAddCard = ({
       isTranscriptionComplete,
       0,
       adjustedTranscription || [],
-    ).then();
+    );
 
     return {
       success: true,

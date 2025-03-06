@@ -9,7 +9,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   ISegments,
 } from '@/zustand/stores/videoStore';
 import { useEffect, useMemo, useRef } from 'react';
@@ -28,7 +28,7 @@ type ActiveKeyInformation = {
 };
 
 interface Props {
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
   // parsedCloseCaption?: ISegments[];
   // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
@@ -79,7 +79,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   ]);
 
   const wordsArray = transcription
-    ?.map((item: IProgressiveTranscription) => item.segments)
+    ?.map((item: TranscriptionType) => item.segments)
     .flat(1)
     .map((item: ISegments) => item?.words || [])
     .flat(1);

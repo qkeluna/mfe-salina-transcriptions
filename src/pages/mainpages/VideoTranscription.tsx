@@ -59,11 +59,11 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  IProgressiveTranscription,
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
   IWordSegments,
+  TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
@@ -116,7 +116,7 @@ const VideoTranscription = () => {
   // const [callParagraph, setCallParagraph] = useState(false);
   const cachePage = useRef<number | null>(null);
   const [initalTranscript, setInitialTranscript] = useState<
-    IProgressiveTranscription[]
+    TranscriptionType[]
   >([]);
 
   const { pathname } = useLocation();
@@ -878,7 +878,7 @@ const VideoTranscription = () => {
               words: segment.words,
             };
           }),
-          text: item.transcript,
+          timestamp_text: item.transcript,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
           transcription_segment: index,
@@ -933,7 +933,7 @@ const VideoTranscription = () => {
         return {
           language_code: '',
           segments: item.segments,
-          text: item.text,
+          timestamp_text: item.text,
         };
       });
 
@@ -954,7 +954,7 @@ const VideoTranscription = () => {
     if (currentPage && Number(currentPage!) === totalPage) {
       // setCallParagraph(false);
       persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
-      setisTranscriptionComplete(true)
+      setisTranscriptionComplete(true);
       return;
     }
 

@@ -13,15 +13,12 @@ import {
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  IProgressiveTranscription,
-  ISegments,
-} from '@/zustand/stores/videoStore';
+import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
   parsedCloseCaption?: ISegments[];
   // setParsedCloseCaption?: (value: ISegments[]) => void;
 }
@@ -361,16 +358,9 @@ const VideoTranscriptionContainer = ({
     resetReactVirtualized();
 
     if (transcription) {
-      const renamedText = transcription.map((item: any) => {
-        return {
-          ...item,
-          text: item.text || item.timestamp_text,
-        };
-      });
-
-      const transcripts = renamedText.map((item, index) => {
+      const transcripts = transcription.map((item, index) => {
         const combinedTextSegments = item.segments
-          .map((segment: ISegments) => {
+          .map((segment) => {
             return segment.timestamp_text;
           })
           .join(' ');
@@ -378,43 +368,43 @@ const VideoTranscriptionContainer = ({
         return {
           timestamp_text: combinedTextSegments,
           segment_idx: index,
-          timestamp_cpl: calculateCpl({ text: combinedTextSegments }),
-          timestamp_cpm: calculateCpm({
-            text: combinedTextSegments,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_cps: calculateCps({
-            text: combinedTextSegments,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: combinedTextSegments,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_wps: calculateWps({
-            text: combinedTextSegments,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
+          // timestamp_cpl: calculateCpl({ text: combinedTextSegments }),
+          // timestamp_cpm: calculateCpm({
+          //   text: combinedTextSegments,
+          //   endTimeInSec: timestampToSeconds(
+          //     item.segments[item.segments.length - 1].timestamp_end,
+          //   ),
+          //   startTimeInSec: timestampToSeconds(
+          //     item.segments[0].timestamp_start,
+          //   ),
+          // }),
+          // timestamp_cps: calculateCps({
+          //   text: combinedTextSegments,
+          //   endTimeInSec: timestampToSeconds(
+          //     item.segments[item.segments.length - 1].timestamp_end,
+          //   ),
+          //   startTimeInSec: timestampToSeconds(
+          //     item.segments[0].timestamp_start,
+          //   ),
+          // }),
+          // timestamp_wpm: calculateWpm({
+          //   text: combinedTextSegments,
+          //   endTimeInSec: timestampToSeconds(
+          //     item.segments[item.segments.length - 1].timestamp_end,
+          //   ),
+          //   startTimeInSec: timestampToSeconds(
+          //     item.segments[0].timestamp_start,
+          //   ),
+          // }),
+          // timestamp_wps: calculateWps({
+          //   text: combinedTextSegments,
+          //   endTimeInSec: timestampToSeconds(
+          //     item.segments[item.segments.length - 1].timestamp_end,
+          //   ),
+          //   startTimeInSec: timestampToSeconds(
+          //     item.segments[0].timestamp_start,
+          //   ),
+          // }),
           timestamp_end: item.segments[item.segments.length - 1].timestamp_end,
 
           timestamp_start: item.segments[0].timestamp_start,
@@ -438,6 +428,7 @@ const VideoTranscriptionContainer = ({
         const timestamp = {
           _id: item._id,
           proofread: item.proofread,
+          speaker: item.speaker || null,
           segment_idx: item.segment_idx, // here segment_idx is not fix
           timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
           timestamp_cpm: calculateCpm({

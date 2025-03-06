@@ -55,7 +55,7 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   IWordSegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -78,9 +78,9 @@ type Props = ITranscribedSentence & {
   sentenceAdded?: ITranscribedSentence;
   sentenceLanguage: string;
   setTranscription?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranscription[] | undefined>
+    React.SetStateAction<TranscriptionType[] | undefined>
   >;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
   sortedSentences?: any[];
   translatedSentencesDetails?: ITranscribedSentence[];
 };
@@ -571,7 +571,7 @@ const SingleSentence = (props: Props) => {
       processIdFromParams || '',
       isTranscriptionComplete,
       numberpagescached,
-      (updatedTranscript as IProgressiveTranscription[]) || [],
+      (updatedTranscript as TranscriptionType[]) || [],
     ).then(() => {
       if (processIdFromParams) {
         updateTranscript({
@@ -581,7 +581,7 @@ const SingleSentence = (props: Props) => {
           .then(async () => {
             if (setTranscription) {
               setTranscription(
-                updatedTranscript as IProgressiveTranscription[],
+                updatedTranscript as TranscriptionType[],
               );
             }
 
@@ -594,7 +594,7 @@ const SingleSentence = (props: Props) => {
             // setisSaving(false);
             if (setTranscription) {
               setTranscription(
-                updatedTranscript as IProgressiveTranscription[],
+                updatedTranscript as TranscriptionType[],
               );
             }
 

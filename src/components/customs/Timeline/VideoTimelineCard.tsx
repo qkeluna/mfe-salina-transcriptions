@@ -20,7 +20,7 @@ import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -35,7 +35,7 @@ interface Props {
   onChange: (duration: number) => void;
   isWaveformReady: boolean;
   // timelineWholeWidth: number;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
   segmentBefore: ITranscriptTimestamps;
   segmentAfter: ITranscriptTimestamps;
 }

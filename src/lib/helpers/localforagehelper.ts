@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/return-await */
 import {
-  IProgressiveTranscription,
   IVideo,
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
+  TranscriptionType,
 } from '@/zustand/stores/videoStore';
 import localforagemain from 'localforage';
 
@@ -426,7 +426,7 @@ async function persistVideoTranscriptIDB(
   processId: string,
   isComplete: boolean | null,
   currentPage: number,
-  transcript: IProgressiveTranscription[],
+  transcript: TranscriptionType[],
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -523,24 +523,24 @@ async function persistVideoThumbnailIDB(processId: string, thumbnail: string) {
 }
 
 export {
-  getVideoData,
-  persistVideoData,
-  getVideoTranslations,
-  persistVideoTranslation,
-  persistVideoDataIDB,
-  getVideoDataIDB,
-  getVideoBase64IDB,
-  persistVideoBase64IDB,
   getAudioBase64IDB,
-  persistAudioBase64IDB,
-  getWaveFormIDB,
-  persistWaveFormIDB,
-  persistVideoTranslationIDB,
-  getVideoTranscriptIDB,
-  persistVideoTranscriptIDB,
+  getVideoBase64IDB,
+  getVideoData,
+  getVideoDataIDB,
   getVideoSummaryIDB,
-  persistVideoSummaryIDB,
-  getVideoTranslationsIDB,
   getVideoThumnailIDB,
+  getVideoTranscriptIDB,
+  getVideoTranslations,
+  getVideoTranslationsIDB,
+  getWaveFormIDB,
+  persistAudioBase64IDB,
+  persistVideoBase64IDB,
+  persistVideoData,
+  persistVideoDataIDB,
+  persistVideoSummaryIDB,
   persistVideoThumbnailIDB,
+  persistVideoTranscriptIDB,
+  persistVideoTranslation,
+  persistVideoTranslationIDB,
+  persistWaveFormIDB,
 };
