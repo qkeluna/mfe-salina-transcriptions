@@ -21,10 +21,14 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 
-import { useVideoStore } from '@/zustand/stores/videoStore';
+import {
+  useVideoStore,
+  ISegments,
+  IProgressiveTranscription,
+} from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-// import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 // import { debounce } from 'lodash';
 
 interface SpeakerCaptionProps {
@@ -100,8 +104,6 @@ const SpeakerCaption = ({
     inputValue: '',
     open: false,
   });
-  // current situation - just fixed bug where the update matching speaker includes matched speaker names even when its just the og. then fixed it again by making it ensure the current segment is always updated
-  // one problem noticed is that when blank, the speaker in updatedTranscript/matching segments is blank, the original speaker is not show when it should be: if blank just leave original speaker
 
   const {
     transcodedData,
@@ -314,7 +316,7 @@ const SpeakerCaption = ({
         speakerName: matchingSpeaker.speaker,
       }));
     }
-  }, [processId, segment_idx, speakers]); // Added segment_idx to dependencies
+  }, [processId, segment_idx, speakers]);
 
   // Initialize inputValue when speakerName changes
   useEffect(() => {
@@ -343,7 +345,7 @@ const SpeakerCaption = ({
       );
 
       const matchingSegments = currentPage.segments
-        .filter((segment: any) => {
+        .filter((segment: ISegments) => {
           const speakerMatches =
             getUserSpeakerName(segment.speaker || '') ===
             getUserSpeakerName(oldSpeakerName);
@@ -365,15 +367,15 @@ const SpeakerCaption = ({
           // Otherwise, include if it matches AND it's not empty
           return speakerMatches && notEmpty;
         })
-        .map((segment: any) => ({
+        .map((segment: ISegments) => ({
           ...segment,
           speaker: newFormattedName,
         }));
 
       // Update each matching segment in the transcription
-      matchingSegments.forEach((updatedSegment: any) => {
+      matchingSegments.forEach((updatedSegment: ISegments) => {
         const segmentIndex = currentPage.segments.findIndex(
-          (item: any) => item._id === updatedSegment._id,
+          (item: ISegments) => item._id === updatedSegment._id,
         );
         if (segmentIndex !== -1) {
           currentPage.segments[segmentIndex] = updatedSegment;
@@ -410,11 +412,10 @@ const SpeakerCaption = ({
     }
   };
 
-  // Optimize handleInputBlur to use batch updates and async processing
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
-
+    console.log(segment_id);
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
       return;

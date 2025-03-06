@@ -24,7 +24,11 @@ import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
 import { BiSolidRightArrow } from 'react-icons/bi';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { useVideoStore } from '@/zustand/stores/videoStore';
+import {
+  useVideoStore,
+  ISegments,
+  IProgressiveTranscription,
+} from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
@@ -34,16 +38,11 @@ interface SpeakerAssignmentModalProps {
   processId: string;
 }
 
+// Adjusting speaker to match ISegment values do the same with SpeakerCaption
 interface SpeakerGroup {
   originalName: string;
   newName: string;
-  segments: Array<{
-    timestamp_start: string;
-    timestamp_end: string;
-    text?: string;
-    segment_idx: number;
-    words?: Array<any>;
-  }>;
+  segments: ISegments[]; // Updated to use ISegments type
 }
 
 const SPEAKER_COLORS = [
@@ -197,7 +196,7 @@ export const SpeakerAssignmentModal = ({
               timestamp_start: speaker.timestamp_start,
               timestamp_end: speaker.timestamp_end,
               segment_idx: speaker.segment_idx,
-              text: speaker.text,
+              timestamp_text: speaker.text,
               words: speaker.words,
             });
             return acc;
@@ -333,7 +332,7 @@ export const SpeakerAssignmentModal = ({
           updatedTranscript.forEach((pageItem, pageIndex) => {
             if (pageItem && pageItem.segments) {
               const segmentIndex = pageItem.segments.findIndex(
-                (segment: any) =>
+                (segment: ISegments) =>
                   segment.segment_idx === updatedSpeaker.segment_idx,
               );
 
@@ -438,7 +437,7 @@ export const SpeakerAssignmentModal = ({
 
     // Apply the changes immediately
     const updatedSpeakers = updatedGroups.flatMap((group) =>
-      group.segments.map((segment) => {
+      group.segments.map((segment: ISegments) => {
         // Format the speaker name to preserve the original name
         const { originalName } = group;
         const speakerName = `Speaker ${updatedGroups.indexOf(group) + 1}`;
@@ -468,7 +467,7 @@ export const SpeakerAssignmentModal = ({
           updatedTranscript.forEach((pageItem, pageIndex) => {
             if (pageItem && pageItem.segments) {
               const segmentIndex = pageItem.segments.findIndex(
-                (segment: any) =>
+                (segment: ISegments) =>
                   segment.segment_idx === updatedSpeaker.segment_idx,
               );
 
@@ -630,7 +629,7 @@ export const SpeakerAssignmentModal = ({
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
-                          {segment.text && (
+                          {segment.timestamp_text && (
                             <div className="ml-4 mt-1 text-text-paragraph">
                               {segment.words?.map((word) => {
                                 const wordStart = timestampToSeconds(
