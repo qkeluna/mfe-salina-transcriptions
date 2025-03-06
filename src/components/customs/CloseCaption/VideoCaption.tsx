@@ -82,8 +82,6 @@ const VideoCaption = ({
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
-  console.log('captionDetails', captionDetails);
-
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);

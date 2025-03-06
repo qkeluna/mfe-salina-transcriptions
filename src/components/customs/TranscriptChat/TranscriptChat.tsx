@@ -370,6 +370,7 @@ const TranscriptChat = () => {
     video_source,
     is_suggest_reply = false,
     endpoint,
+    access_token,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -387,15 +388,17 @@ const TranscriptChat = () => {
     const currentEndpoint =
       endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        type: 'assistant',
-        id: '1',
-        message: '',
-        feedback: null,
-      },
-    ]);
+    if (!access_token) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: 'assistant',
+          id: '1',
+          message: '',
+          feedback: null,
+        },
+      ]);
+    }
 
     if (fileList.length > 0 && !mode) {
       formData.append('files', fileList[0]);
@@ -464,7 +467,10 @@ const TranscriptChat = () => {
 
     xhr.open('POST', currentEndpoint);
 
-    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+    xhr.setRequestHeader(
+      'Authorization',
+      `Bearer ${access_token || salinaToken.access_token}`,
+    );
     xhr.timeout = 300000;
 
     xhr.onloadend = () => {
@@ -509,6 +515,11 @@ const TranscriptChat = () => {
       if (xhr.status === 401) {
         const token = await getNewToken();
 
+        setIsRequestPending(false);
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setBotResponse('');
+
         setSalinaToken({
           access_token: token.access_token,
           refresh_token: token.refresh_token,
@@ -527,6 +538,7 @@ const TranscriptChat = () => {
           video_source,
           is_suggest_reply,
           endpoint: currentEndpoint,
+          access_token: token.access_token,
         });
 
         return;
