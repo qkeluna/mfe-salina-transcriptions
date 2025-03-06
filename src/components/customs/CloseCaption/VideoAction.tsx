@@ -191,7 +191,7 @@ const VideoAction = ({
    * Toggle the proofread status of multiple segments in the transcription.
    * Updates the transcription state with the modified segments.
    */
-  const handleMultipleProofRead = async () => {
+  const handleMultipleProofRead = async (proofread_multiple: boolean) => {
     setFollowUpButton(false);
 
     const arrayToBeUpdated = [];
@@ -206,7 +206,8 @@ const VideoAction = ({
 
     const updatedArray = arrayToBeUpdated.map((item) => ({
       ...item,
-      proofread: !item?.proofread,
+      // proofread: !item?.proofread,
+      proofread: !proofread_multiple,
     }));
 
     const updatedSegments = allSegments?.map((segment) => {
@@ -471,7 +472,7 @@ const VideoAction = ({
           <Button
             id="follow-up-button-videoaction"
             variant="outline"
-            onClick={() => handleMultipleProofRead()}
+            onClick={() => handleMultipleProofRead(proofread)}
             className="absolute top-0 -translate-y-[100%] -translate-x-[90%] left-0 bg-background-main text-text-paragraph border-stroke-card z-10 shadow-md"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);
