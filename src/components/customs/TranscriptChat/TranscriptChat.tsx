@@ -429,9 +429,16 @@ const TranscriptChat = () => {
     formData.append('remaining_tokens', (100000).toString());
     formData.append('model', selectedModel);
     formData.append('access_token', user.token);
+
     if (logsParameter) {
       formData.append('timezone', logsParameter.timezone);
+    } else {
+      formData.append(
+        'timezone',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
     }
+
     if (isGenerateImage) {
       formData.append('use_image_generator', 'true');
       formData.append('is_ai_search', 'false');
