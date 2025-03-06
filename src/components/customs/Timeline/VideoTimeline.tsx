@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { IProgressiveTranscription } from '@/zustand/stores/videoStore';
+import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict, intervalToDuration } from 'date-fns';
 import { motion } from 'framer-motion';
 import {
@@ -37,7 +37,7 @@ interface Props {
   setZoomSize: React.Dispatch<React.SetStateAction<number>>;
   isWaveformReady: boolean;
   timelineWidth: number;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
 }
 
 const VideoTimeline = forwardRef(

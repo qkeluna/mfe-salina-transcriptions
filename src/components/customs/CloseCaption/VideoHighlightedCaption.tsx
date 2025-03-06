@@ -50,12 +50,14 @@ const VideoHighlightedCaption = ({
   // }, [videoCurrentTime]);
 
   const activeWordKey = useMemo(() => {
-    return getActiveWordSegment({
-      time: videoCurrentTime,
-      wordSegments: wordsArray!,
-      isPrev: true,
-    });
-  }, [videoCurrentTime]);
+    if (wordsArray && wordsArray.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: wordsArray!,
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, wordsArray]);
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,

@@ -344,11 +344,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
     if (parsedTranscription.length > 0) {
       return parsedTranscription.flat(1).map((item, index) => {
         return {
-          timestamp_text: item.text,
+          timestamp_text: item.timestamp_text,
           segment_idx: index,
-          timestamp_cpl: calculateCpl({ text: item.text }),
+          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
           timestamp_cpm: calculateCpm({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -357,7 +357,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_cps: calculateCps({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -366,7 +366,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_wpm: calculateWpm({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -375,7 +375,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_wps: calculateWps({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),

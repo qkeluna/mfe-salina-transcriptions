@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -109,7 +109,7 @@ export const useInitialTranscriptProcess = ({
           setTranscription(
             Object.values(
               currentTranscription,
-            ).flat() as IProgressiveTranscription[],
+            ).flat() as TranscriptionType[],
           );
           setTimeout(() => {
             getInitialTranscriptProcess(

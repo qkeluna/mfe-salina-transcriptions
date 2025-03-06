@@ -71,15 +71,25 @@ export interface ISegments {
   language?: string;
   language_code?: string;
   transcription_segment?: number;
+  speaker?: string | null;
 }
 
-export interface IProgressiveTranscription {
+// export interface IProgressiveTranscription {
+//   language_code: string;
+//   language?: string;
+//   text: string;
+//   segments: ISegments[];
+//   transcription_segment?: number | undefined;
+// }
+
+export type TranscriptionType = {
   language_code: string;
-  language?: string;
-  text: string;
+  timestamp_text: string;
   segments: ISegments[];
+  timestamp_start?: string;
+  timestamp_end?: string;
   transcription_segment?: number | undefined;
-}
+};
 
 export interface IProgressiveTranslation {
   is_reprocess?: boolean;
@@ -101,7 +111,7 @@ export interface IVideo {
   video_source: File;
   waveform?: IWaveform;
   translations?: any[];
-  transcript?: IProgressiveTranscription[] | [];
+  transcript?: TranscriptionType[] | [];
   status?: string;
   bebot_file_id?: string;
   bebot_room_id?: string;
@@ -128,7 +138,7 @@ export interface IVideoDataDB {
 export interface IVideoTranscriptionDB {
   isComplete: boolean;
   numberpagescached: number;
-  data: IProgressiveTranscription[];
+  data: TranscriptionType[];
 }
 
 export interface ICachedTranscriptions {
@@ -143,11 +153,8 @@ export interface StoreState {
   clearTranscodedData: () => void;
   loaded: boolean;
   setLoaded: (value: boolean) => void;
-  transcription?: IProgressiveTranscription[];
-  setTranscription: (
-    value: IProgressiveTranscription[],
-    toAppend?: boolean,
-  ) => void;
+  transcription?: TranscriptionType[];
+  setTranscription: (value: TranscriptionType[], toAppend?: boolean) => void;
   status: string;
   setStatus: (value: string) => void;
   refetch: boolean;
@@ -208,10 +215,7 @@ const zustandVideoStore = (set: SetState<StoreState>) => ({
   loaded: false,
   setLoaded: (value: boolean) => set({ loaded: value }),
   transcription: undefined,
-  setTranscription: (
-    value: IProgressiveTranscription[],
-    toAppend?: boolean,
-  ) => {
+  setTranscription: (value: TranscriptionType[], toAppend?: boolean) => {
     if (toAppend) {
       set((state: any) => {
         if (state.transcription) {

@@ -42,6 +42,8 @@ import ExpandableSearchBar from './ExpandableSearchBar';
 import SentencesHeader from './SentencesHeader';
 import VideoLanguage from './VideoLanguage';
 import VideoTranslateButton from './VideoTranslateButton';
+import { useQueryClient } from 'react-query';
+import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 
 type Language = {
   label: string;
@@ -60,6 +62,7 @@ type Language = {
  * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
  */
 const VideoTranslatedTo = () => {
+  const queryClient = useQueryClient();
   const location = useLocation();
   const { socket } = useWebSocket();
   const isMakeWithAi = location.pathname.includes('makewithai');
@@ -238,8 +241,6 @@ const VideoTranslatedTo = () => {
   };
 
   const handleGetTranslationProgress = async () => {
-    // setIsReprocessingChunk(false);
-    // setIsTranslatingTranscript(false);
     try {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
@@ -255,6 +256,10 @@ const VideoTranslatedTo = () => {
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
+
+        queryClient.invalidateQueries({
+          queryKey: [`${baseQueryKeyVideoDetails}`],
+        });
 
         if (translationLanguage) {
           showTranslatedSentences({

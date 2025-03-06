@@ -108,12 +108,14 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   }, [segments]);
 
   const activeWordKey = useMemo(() => {
-    return getActiveWordSegment({
-      time: videoCurrentTime,
-      wordSegments: getWordsArray!,
-      isPrev: true,
-    });
-  }, [videoCurrentTime]);
+    if (getWordsArray && getWordsArray.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: getWordsArray.filter((item) => item != null),
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, getWordsArray]);
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.

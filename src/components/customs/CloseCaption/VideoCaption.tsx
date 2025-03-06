@@ -82,6 +82,8 @@ const VideoCaption = ({
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
+  console.log('captionDetails', captionDetails);
+
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -152,11 +154,21 @@ const VideoCaption = ({
     ...captionDetails,
   };
 
-  const activeWordKey = getActiveWordSegment({
-    isPrev: true,
-    time: videoCurrentTime,
-    wordSegments: wordsArray!,
-  });
+  // const activeWordKey = getActiveWordSegment({
+  //   isPrev: true,
+  //   time: videoCurrentTime,
+  //   wordSegments: wordsArray!,
+  // });
+
+  const activeWordKey = useMemo(() => {
+    if (wordsArray && wordsArray.length > 0) {
+      return getActiveWordSegment({
+        isPrev: true,
+        time: videoCurrentTime,
+        wordSegments: wordsArray,
+      });
+    }
+  }, [videoCurrentTime, wordsArray]);
 
   const handleEditMode = () => {
     setIsVideoPlaying(false);
@@ -485,15 +497,13 @@ const VideoCaption = ({
           makewithairoute && 'px-0',
         )}
       >
-<SpeakerCaption
-  timestamp_start={timestamp_start}
-  timestamp_end={timestamp_end}
-  processId={processId || undefined}
-  onSpeakerChange={handleSpeakerChange}
-  segment_idx={captionDetails.segment_idx !== null ? captionDetails.segment_idx : 0}
-  segment_id={captionDetails._id || '0'}
-  transcription_segment={captionDetails.transcription_segment}
-/>
+        <SpeakerCaption
+          timestamp_start={timestamp_start}
+          timestamp_end={timestamp_end}
+          processId={processId || undefined}
+          onSpeakerChange={handleSpeakerChange}
+          segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
+        />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
           <p className="font-[600] text-[14px] text-text-paragraph">
