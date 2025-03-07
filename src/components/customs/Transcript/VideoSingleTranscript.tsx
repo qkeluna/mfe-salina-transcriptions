@@ -70,7 +70,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { pathname } = useLocation();
   const { updateTranscript } = syncTranscript();
 
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
@@ -153,7 +153,9 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
               style={{ wordBreak: 'break-word' }}
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
-              className={cn('rounded-[4px] px-[1px] cursor-pointer relative')}
+              className={cn(
+                'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main/95 hover:text-white',
+              )}
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
@@ -424,7 +426,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       className={cn(
         'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
         selectedLanguageValue && 'w-[100%]',
-        makewithairoute && 'px-0 pt-0',
+        makewithsalinaroute && 'px-0 pt-0',
       )}
     >
       <div className="bg-red-500/0 w-full">

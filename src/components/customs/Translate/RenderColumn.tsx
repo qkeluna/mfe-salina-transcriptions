@@ -46,7 +46,7 @@ const RenderColumn: React.FC<{
   hasJoyride = false,
 }) => {
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalina = pathname.includes('makewithai');
   const { videoDetails } = transcribeStore(['videoDetails']);
   const [searchParams, setSearchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
@@ -204,14 +204,14 @@ const RenderColumn: React.FC<{
                 className={cn(
                   'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main hover:bg-hover-main',
                   videoDetails?.transcribe_language === language.label &&
-                    !makewithairoute &&
+                    !makewithsalina &&
                     'opacity-50 pointer-events-none', // disable
                   renderTranslatedLanguage({ language }) &&
                     'bg-background-main focus:bg-background-main',
                   selectedTranslatedOption({ language }) &&
                     'bg-background-main focus:bg-background-main',
                   videoDetails?.transcribe_language === language.label &&
-                    makewithairoute &&
+                    makewithsalina &&
                     'bg-background-main focus:bg-background-main',
                 )}
                 onClick={() => {
@@ -297,14 +297,14 @@ const RenderColumn: React.FC<{
                   'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
 
                 videoDetails?.transcribe_language === language.label &&
-                  !makewithairoute &&
+                  !makewithsalina &&
                   'opacity-50 pointer-events-none bg-[#E7F6FF] focus:[#D3EEFD]', // disable
                 renderTranslatedLanguage({ language }) &&
                   'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
                 selectedTranslatedOption({ language }) &&
                   'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
                 videoDetails?.transcribe_language === language.label &&
-                  makewithairoute &&
+                  makewithsalina &&
                   'bg-[#E7F6FF] focus:bg-[#D3EEFD] text-black focus:text-black',
               )}
               onSelect={(e) => {

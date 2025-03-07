@@ -110,7 +110,7 @@ const ExpandableSearchBar = ({
             placeholder={placeholder}
             className={cn(
               'w-[32px] transition-all duration-300 px-0 ease-in-out bg-background-main text-text-paragraph hover:border-stroke-main focus-within:border-stroke-main',
-              isExpanded && 'w-[200px] px-3',
+              isExpanded && 'w-[225px] px-3',
             )}
             onChange={handleInputChange}
             onBlur={handleBlur}

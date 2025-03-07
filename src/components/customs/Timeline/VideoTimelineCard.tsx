@@ -19,10 +19,7 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
-  TranscriptionType,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { TranscriptionType, useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 

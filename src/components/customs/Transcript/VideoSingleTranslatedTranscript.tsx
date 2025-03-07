@@ -55,7 +55,7 @@ const VideoSingleTranslatedTranscript = ({
 }: SingleTranscriptTranslatedProps) => {
   const { timestamp_text, timestamp_start, segment_idx } = data;
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
 
@@ -137,7 +137,7 @@ const VideoSingleTranslatedTranscript = ({
       <div
         className={cn(
           'flex items-start gap-1 ',
-          makewithairoute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
+          makewithsalinaroute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
           isInChapter && 'bg-input-and-foreground-main pt-6',
         )}
       >

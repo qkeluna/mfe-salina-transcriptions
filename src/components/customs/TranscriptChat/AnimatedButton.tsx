@@ -11,7 +11,7 @@ interface Props {
 }
 const AnimatedButton = ({ item, onClick, id }: Props) => {
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInSentenceRoute = pathname.includes('/sentence');
 
   return (
@@ -20,7 +20,7 @@ const AnimatedButton = ({ item, onClick, id }: Props) => {
       variant="outline"
       className={cn(
         'rounded-md w-[min(36rem,100%)] whitespace-normal h-fit text-left text-xs font-medium px-4 py-2 bg-background-main border border-stroke-card hover:bg-hover-main',
-        (makewithairoute || isInSentenceRoute) && 'w-full',
+        (makewithsalinaroute || isInSentenceRoute) && 'w-full',
       )}
       onClick={onClick}
     >

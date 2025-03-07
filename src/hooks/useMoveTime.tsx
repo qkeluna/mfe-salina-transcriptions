@@ -101,6 +101,7 @@ const useMoveTime = () => {
     if (!videoJSPlayerRef.player_) return;
 
     if (typeof play === 'boolean') {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       play ? videoJSPlayerRef.play() : videoJSPlayerRef.pause();
     }
 

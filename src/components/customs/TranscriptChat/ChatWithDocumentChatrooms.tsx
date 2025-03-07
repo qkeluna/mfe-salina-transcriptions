@@ -84,9 +84,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
   const { setCurrentFileId } = useFileStore();
   const { setCurrentRoomId } = useChatroomStore();
-  const { setVideoLink, setShowChatroom } = transcribeStore([
+  const { setVideoLink, setShowChatroom, showChatroom } = transcribeStore([
     'setVideoLink',
     'setShowChatroom',
+    'showChatroom',
   ]);
   const { createChatRoom, deleteChatRoom } = bebotChatroomService();
   const {
@@ -108,8 +109,6 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
-  const isInMakeWithAiVideo = pathname.includes('transcriptions/makewithai');
-  const isInSentence = pathname.includes('transcriptions/sentence');
 
   const columnsCount = isInChat ? 2 : 1;
   const columnsCountChat = isInChat && !showAgentSidebar ? 3 : 2;
@@ -220,8 +219,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
       className={cn(
         'w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
         !isInChat && 'w-[350px] p-0 pt-2 space-y-[0.8rem]',
-        (isInMakeWithAiVideo || isInSentence) &&
-          'w-full p-0 pt-2 space-y-[0.8rem]',
+        showChatroom && 'w-full p-0 pt-2 space-y-[0.8rem]',
       )}
     >
       <div

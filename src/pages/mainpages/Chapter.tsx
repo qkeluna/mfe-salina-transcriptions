@@ -380,7 +380,7 @@ const Chapter = () => {
   return (
     <div
       className={cn(
-        'h-[calc(100vh-48px)] bg-red-300/0 pb-7 overflow-hidden',
+        'h-[calc(100vh-48px)] bg-red-300/0 overflow-hidden',
         showTimeline && 'h-[calc(100vh-11rem)]',
       )}
     >

@@ -20,7 +20,7 @@ export const MAIN_ROUTES = {
   TRANSCRIPTION: '/transcription',
   CLOSEDCAPTION: 'closecaption',
 
-  MAKE_WITH_AI: 'makewithai',
+  MAKE_WITH_AI: 'makewithsalina',
   SENTENCE: 'sentence',
   CHAPTER: 'chapter',
 };

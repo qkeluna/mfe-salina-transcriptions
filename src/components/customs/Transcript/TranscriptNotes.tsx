@@ -51,7 +51,7 @@ const TranscriptNotes = () => {
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
   const isInChat = pathname.includes('chat');
-  const isInMakeWithAi = pathname.includes('makewithai');
+  const isInTranscriptions = pathname.includes('transcriptions');
 
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
@@ -115,7 +115,7 @@ const TranscriptNotes = () => {
     <div
       className={cn(
         'h-full mt-4 bg-background-main text-text-paragraph',
-        (isInDocument || isInChat || isInMakeWithAi) && 'mt-0 pt-3',
+        (isInDocument || isInChat || isInTranscriptions) && 'mt-0 pt-3',
       )}
     >
       {isNotesClicked ? (

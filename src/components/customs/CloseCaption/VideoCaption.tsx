@@ -76,7 +76,7 @@ const VideoCaption = ({
     words: wordsArray,
   } = captionDetails;
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
@@ -484,14 +484,14 @@ const VideoCaption = ({
     <div
       className={cn(
         'py-[8px] w-full relative min-w-0 px-10',
-        (makewithairoute || isInChapter) && 'px-6',
+        (makewithsalinaroute || isInChapter) && 'px-6',
       )}
     >
       <div
         className={cn(
           'flex flex-col gap-2 w-full bg-blue-500/0 h-full min-w-0 ',
           hideTranslatedData && 'px-[7.5rem]',
-          makewithairoute && 'px-0',
+          makewithsalinaroute && 'px-0',
         )}
       >
         <SpeakerCaption

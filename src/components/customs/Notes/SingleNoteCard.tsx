@@ -39,10 +39,9 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { setSelectedNote, setSelectedNoteToMove, selectedNote } =
     useNotesStore();
   const { pathname } = useLocation();
-  const makewithairoute =
-    pathname.includes('makewithai') || pathname.includes('chat');
   const documentroute = pathname.includes('document');
-  const isInSentenceRoute = pathname.includes('sentence');
+  const transcriptionsroute =
+    pathname.includes('transcriptions') || pathname.includes('chat');
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const { folderIdPath, noteId } = useParams();
   const [isHover, setIsHover] = useState(false);
@@ -53,7 +52,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
    */
   const handleSelected = () => {
     setSelectedNote(item);
-    if (makewithairoute || documentroute || isInSentenceRoute) {
+    if (transcriptionsroute || documentroute) {
       setIsNotesClicked(true);
       setActiveNoteId(item?._id);
     } else {
@@ -107,7 +106,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     <div
       className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300 ${
         selectedNote?._id === item._id &&
-        !makewithairoute &&
+        !transcriptionsroute &&
         !documentroute &&
         noteId
           ? 'bg-hover-card shadow-shadow-main/15'
@@ -120,7 +119,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       <div
         className="flex  justify-between rounded-t-md  border border-stroke-card w-full h-[100px]  p-2 overflow-hidden gap-[10px]"
         onClick={() => {
-          if (makewithairoute || documentroute || isInSentenceRoute) {
+          if (transcriptionsroute || documentroute) {
             setIsNotesClicked(true);
             setActiveNoteId(item?._id);
           } else {
@@ -203,7 +202,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             <div
               onClick={() => {
                 if (!isDeletingNote) {
-                  if (makewithairoute || documentroute) {
+                  if (transcriptionsroute || documentroute) {
                     setIsNotesClicked(true);
                     setActiveNoteId(item?._id);
                   } else {
@@ -217,7 +216,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             <div
               onClick={() => {
                 if (!isDeletingNote) {
-                  if (makewithairoute || documentroute) {
+                  if (transcriptionsroute || documentroute) {
                     setIsNotesClicked(true);
                     setActiveNoteId(item?._id);
                   } else {
