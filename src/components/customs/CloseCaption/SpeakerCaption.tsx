@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from 'react';
-// import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { Input, Button } from '@/components/ui';
 import { CiMicrophoneOn } from 'react-icons/ci';
 import { IoMdClose } from 'react-icons/io';
@@ -24,6 +24,7 @@ interface SpeakerCaptionProps {
   timestamp_end: string;
   processId?: string;
   segment_idx: number;
+  segment_id: string;
   onSpeakerChange?: (speaker: string) => void;
 }
 
@@ -32,9 +33,10 @@ const SpeakerCaption = ({
   timestamp_end,
   processId,
   segment_idx,
+  segment_id,
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
-  const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
+  const { speakers, updateSpeaker } = useSpeakerStore();
   const [speakerName, setSpeakerName] = useState('');
   const [open, setOpen] = useState(false);
 
@@ -51,26 +53,28 @@ const SpeakerCaption = ({
 
   // Find all segments with the same speaker name for the current process
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
-    if (!processId || !currentProcessId || !oldName) return;
+    if (!processId || !oldName || !segment_id) return;
 
     Object.entries(speakers[processId]).forEach(([, segment]) => {
       if (segment.speaker === oldName) {
         updateSpeaker(processId, {
           ...segment,
           speaker: newName,
+          segment_id,
         });
       }
     });
   };
 
   const handleRemoveSpeaker = () => {
-    if (!processId) return;
+    if (!processId || !segment_id || !speakers[processId]) return;
 
     updateSpeaker(processId, {
       speaker: '',
       timestamp_start,
       timestamp_end,
       segment_idx,
+      segment_id,
     });
 
     setSpeakerName('');
@@ -78,7 +82,7 @@ const SpeakerCaption = ({
   };
 
   useEffect(() => {
-    if (!processId || !speakers[processId]) return;
+    if (!processId || !segment_id || !speakers[processId]) return;
 
     const segmentKey = `${timestamp_start}-${timestamp_end}`;
     const exactMatch = speakers[processId][segmentKey];
@@ -88,37 +92,27 @@ const SpeakerCaption = ({
       return;
     }
 
-    // Old logic using timestamps
-    /*
-    const currentSegmentStart = timestampToSeconds(timestamp_start);
-    const currentSegmentEnd = timestampToSeconds(timestamp_end);
-
-    const matchingSpeaker = Object.values(speakers[processId]).find(
-        (segment) => {
-            const speakerStart = timestampToSeconds(segment.timestamp_start);
-            const speakerEnd = timestampToSeconds(segment.timestamp_end);
-            return (
-                (currentSegmentStart >= speakerStart &&
-                    currentSegmentStart <= speakerEnd) ||
-                (currentSegmentEnd >= speakerStart && currentSegmentEnd <= speakerEnd)
-            );
-        },
+    // Look for a match by segment_id first
+    const matchingSegmentById = Object.values(speakers[processId]).find(
+      (segment) => segment.segment_id === segment_id,
     );
 
-    if (matchingSpeaker) {
-        setSpeakerName(matchingSpeaker.speaker);
+    if (matchingSegmentById) {
+      setSpeakerName(matchingSegmentById.speaker);
+      return;
     }
-    */
 
-    // New logic using segment_idx
-    const matchingSpeaker = Object.values(speakers[processId]).find(
-      (segment) => segment.segment_idx === segment_idx, // Match by segment_idx
+    // If no match by segment_id, try to match by timestamp
+    const matchingSegmentByTimestamp = Object.values(speakers[processId]).find(
+      (segment) =>
+        segment.timestamp_start === timestamp_start &&
+        segment.timestamp_end === timestamp_end,
     );
 
-    if (matchingSpeaker) {
-      setSpeakerName(matchingSpeaker.speaker);
+    if (matchingSegmentByTimestamp) {
+      setSpeakerName(matchingSegmentByTimestamp.speaker);
     }
-  }, [processId, segment_idx, speakers]); // Added segment_idx to dependencies
+  }, [processId, segment_id, speakers, timestamp_start, timestamp_end]);
 
   const handleSpeakerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
@@ -126,14 +120,26 @@ const SpeakerCaption = ({
     setSpeakerName(newName);
 
     if (processId) {
-      if (currentProcessId && oldName) {
+      // Update all segments with the same speaker name
+      if (oldName && oldName.trim() !== '') {
         updateAllMatchingSpeakers(newName, oldName);
+        // Find all segments with the same speaker name and update them
+        Object.entries(speakers[processId] || {}).forEach(([_, segment]) => {
+          if (segment.speaker === oldName) {
+            updateSpeaker(processId, {
+              ...segment,
+              speaker: newName,
+            });
+          }
+        });
       } else {
+        // Just update this segment if there was no previous name
         updateSpeaker(processId, {
           speaker: newName,
           timestamp_start,
           timestamp_end,
           segment_idx,
+          segment_id,
         });
       }
     }
@@ -147,20 +153,12 @@ const SpeakerCaption = ({
     setOpen(false);
 
     if (processId) {
-      /* if (currentProcessId) {
-        updateAllMatchingSpeakers(selectedName, oldName);
-      } else {
-        updateSpeaker(processId, {
-          speaker: selectedName,
-          timestamp_start,
-          timestamp_end,
-        });
-      } */
       updateSpeaker(processId, {
         speaker: selectedName,
         timestamp_start,
         timestamp_end,
         segment_idx,
+        segment_id,
       });
     }
 

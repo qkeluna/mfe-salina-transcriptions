@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/button-has-type */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -21,6 +22,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useMoveTime from '@/hooks/useMoveTime';
 import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
 import { BiSolidRightArrow } from 'react-icons/bi';
+import { ISegments } from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
@@ -33,13 +35,7 @@ interface SpeakerAssignmentModalProps {
 interface SpeakerGroup {
   originalName: string;
   newName: string;
-  segments: Array<{
-    timestamp_start: string;
-    timestamp_end: string;
-    text?: string;
-    segment_idx: number;
-    words?: Array<any>;
-  }>;
+  segments: ISegments[]; // Updated to use ISegments type
 }
 
 const SPEAKER_COLORS = [
@@ -50,14 +46,6 @@ const SPEAKER_COLORS = [
   '#AA47BC', // purple
   '#00ACC1', // cyan
 ];
-
-/* interface Segment {
-  timestamp_start: string;
-  timestamp_end: string;
-  text?: string;
-  words?: any[];
-  segment_idx: number;
-} */
 
 export const SpeakerAssignmentModal = ({
   isOpen,
@@ -108,7 +96,6 @@ export const SpeakerAssignmentModal = ({
 
   // Speaker Section Setup
 
-  // const textSectionRef = useRef<HTMLDivElement | null>(null);
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -151,13 +138,7 @@ export const SpeakerAssignmentModal = ({
         // Group speakers by their original names
         const groups = speakersData.reduce<Record<string, SpeakerGroup>>(
           (acc, speaker) => {
-            const {
-              speaker: originalName = 'Unknown',
-              timestamp_start,
-              timestamp_end,
-              segment_idx,
-              text,
-            } = speaker;
+            const { speaker: originalName = 'Unknown' } = speaker;
 
             if (!acc[originalName]) {
               acc[originalName] = {
@@ -168,10 +149,11 @@ export const SpeakerAssignmentModal = ({
             }
 
             acc[originalName].segments.push({
-              timestamp_start,
-              timestamp_end,
-              segment_idx,
-              text,
+              timestamp_start: speaker.timestamp_start,
+              timestamp_end: speaker.timestamp_end,
+              segment_idx: speaker.segment_idx,
+              _id: speaker._id,
+              timestamp_text: speaker.timestamp_text,
               words: speaker.words,
             });
             return acc;
@@ -278,19 +260,15 @@ export const SpeakerAssignmentModal = ({
           ? group.newName
           : `Speaker ${groupIndex + 1}`;
 
-        /* console.log(
-          `Speaker Name: ${speakerName}, Segment Index: ${segment.segment_idx}, Segment Index: ${segment.timestamp_start}`,
-        ); */
-
         return {
           speaker: speakerName,
           timestamp_start: segment.timestamp_start,
           timestamp_end: segment.timestamp_end,
-          segment_idx: segment.segment_idx, // This should work if segment is of type Segment
+          segment_idx: segment.segment_idx,
+          segment_id: segment._id || '',
         };
       }),
     );
-
     setSpeakers(processId, updatedSpeakers);
     toast({
       variant: 'success',
@@ -343,6 +321,7 @@ export const SpeakerAssignmentModal = ({
         timestamp_start: segment.timestamp_start,
         timestamp_end: segment.timestamp_end,
         segment_idx: segment.segment_idx,
+        segment_id: segment._id || '',
       })),
     );
 
@@ -452,7 +431,7 @@ export const SpeakerAssignmentModal = ({
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
-                          {segment.text && (
+                          {segment.timestamp_text && (
                             <div className="ml-4 mt-1 text-text-paragraph">
                               {segment.words?.map((word) => {
                                 const wordStart = timestampToSeconds(
