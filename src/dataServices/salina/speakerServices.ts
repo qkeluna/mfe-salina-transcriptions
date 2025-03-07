@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-await-in-loop */
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -16,7 +17,8 @@ export interface Speaker {
   timestamp_start: string;
   timestamp_end: string;
   segment_idx: number;
-  text?: string;
+  timestamp_text?: string;
+  _id: string | undefined;
   words?: WordSegment[];
   currentPage: number;
   lastPage: number;
@@ -34,7 +36,8 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
       speaker: string;
       timestamp_start: string;
       timestamp_end: string;
-      text: string;
+      timestamp_text: string;
+      _id: string;
       segment_idx: number;
       words: WordSegment[];
     }> = [];
@@ -50,19 +53,13 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
         },
       });
 
-      if (
-        !response?.data?.meta?.pagination?.total_number_of_page ||
-        currentPage > response.data.meta.pagination.total_number_of_page
-      ) {
-        hasMorePages = false;
-        break;
-      }
       const speakers = response.data.data.transcribe_timestamps.map(
         (segment) => ({
           speaker: segment?.speaker || 'Unknown',
           timestamp_start: segment?.timestamp_start || '',
           timestamp_end: segment?.timestamp_end || '',
-          text: String(segment?.timestamp_text || ''),
+          timestamp_text: String(segment?._id || ''),
+          _id: segment?.timestamp_start || '',
           segment_idx: segment.segment_idx !== null ? segment.segment_idx : -1,
           words:
             segment?.words?.map((word) => ({
@@ -75,9 +72,16 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
       );
 
       allSpeakers = [...allSpeakers, ...speakers];
-      currentPage++;
-    }
 
+      if (
+        !response?.data?.meta?.pagination?.total_number_of_page ||
+        currentPage >= response.data.meta.pagination.total_number_of_page
+      ) {
+        hasMorePages = false;
+      } else {
+        currentPage++;
+      }
+    }
     return allSpeakers;
   } catch (error) {
     return [];
