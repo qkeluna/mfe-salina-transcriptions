@@ -25,11 +25,7 @@ import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
 import { BiSolidRightArrow } from 'react-icons/bi';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import {
-  useVideoStore,
-  ISegments,
-  IProgressiveTranscription,
-} from '@/zustand/stores/videoStore';
+import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
@@ -43,7 +39,6 @@ interface SpeakerAssignmentModalProps {
 interface SpeakerGroup {
   originalName: string;
   newName: string;
-  segments: ISegments[]; // Updated to use ISegments type
   segments: ISegments[]; // Updated to use ISegments type
 }
 
@@ -189,7 +184,7 @@ export const SpeakerAssignmentModal = ({
               timestamp_start: speaker.timestamp_start,
               timestamp_end: speaker.timestamp_end,
               segment_idx: speaker.segment_idx,
-              timestamp_text: speaker.text,
+              timestamp_text: speaker.timestamp_text,
               words: speaker.words,
             });
             return acc;
@@ -622,7 +617,6 @@ export const SpeakerAssignmentModal = ({
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
-                          {segment.timestamp_text && (
                           {segment.timestamp_text && (
                             <div className="ml-4 mt-1 text-text-paragraph">
                               {segment.words?.map((word) => {

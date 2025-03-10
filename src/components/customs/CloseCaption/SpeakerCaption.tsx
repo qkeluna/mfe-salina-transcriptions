@@ -100,7 +100,7 @@ const SpeakerCaption = ({
     inputValue: '',
     open: false,
   });
-
+  /*
   const {
     transcodedData,
     setTranscodedData,
@@ -112,7 +112,7 @@ const SpeakerCaption = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-
+*/
   const previousSpeakerNameRef = useRef<string | null>(null);
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
@@ -259,6 +259,7 @@ const SpeakerCaption = ({
           console.log(updatedTranscript);
           console.log(segmentForAPI);
           // Update the transcription state
+          /*
           setTranscription(updatedTranscript);
 
           // Persist to IndexedDB and update API
@@ -283,6 +284,7 @@ const SpeakerCaption = ({
               });
             }
           }
+          */
         }
       }
     }
@@ -381,7 +383,7 @@ const SpeakerCaption = ({
       });
       console.log(matchingSegments);
       console.log(updatedTranscript);
-
+      /*
       // Update the transcription state
       setTranscription(updatedTranscript);
       if (matchingSegments.length > 0 && processId) {
@@ -407,6 +409,7 @@ const SpeakerCaption = ({
           });
         }
       }
+      */
     }
   };
 
@@ -416,6 +419,7 @@ const SpeakerCaption = ({
     console.log(segment_id);
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
+      console.log(' Same name');
       return;
     }
 
@@ -453,6 +457,7 @@ const SpeakerCaption = ({
 
     // Update the store with the formatted name
     if (processId) {
+      console.log(' Process id yes');
       if (currentProcessId && oldName) {
         // Use requestIdleCallback for non-critical updates
         requestIdleCallback(() => {
@@ -469,7 +474,8 @@ const SpeakerCaption = ({
         });
       }
     }
-
+    console.log(transcription);
+    console.log(transcription_segment);
     // Use requestAnimationFrame for UI-blocking operations
     if (transcription && transcription_segment !== undefined && processId) {
       requestAnimationFrame(() => {
@@ -539,7 +545,7 @@ const SpeakerCaption = ({
             const segmentForAPI = [currentPage.segments[segmentIndex]];
             console.log(segmentForAPI);
             console.log(updatedTranscript);
-
+            /*
             // Update the transcription state
             setTranscription(updatedTranscript);
 
@@ -564,6 +570,7 @@ const SpeakerCaption = ({
                 transcript: updatedTranscript,
               });
             }
+            */
           }
         }
       }
