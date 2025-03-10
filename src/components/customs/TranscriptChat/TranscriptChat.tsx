@@ -304,6 +304,15 @@ const TranscriptChat = () => {
       case 'groq/llama3-70b-8192':
         modelId = '6629c57a8f24c808cfa00bf9';
         break;
+      case 'anthropic/claude-3-5-sonnet-20240620':
+        modelId = '669489d514ff307555ea1185';
+        break;
+      case 'google/gemini-1.5-pro':
+        modelId = '66dfbdbf4b71229be76278bd';
+        break;
+      case 'google/gemini-1.5-flash':
+        modelId = '66dfbdd84b71229be76278bf';
+        break;
       default:
         modelId = '';
     }
@@ -370,6 +379,7 @@ const TranscriptChat = () => {
     video_source,
     is_suggest_reply = false,
     endpoint,
+    access_token,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -387,15 +397,17 @@ const TranscriptChat = () => {
     const currentEndpoint =
       endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        type: 'assistant',
-        id: '1',
-        message: '',
-        feedback: null,
-      },
-    ]);
+    if (!access_token) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: 'assistant',
+          id: '1',
+          message: '',
+          feedback: null,
+        },
+      ]);
+    }
 
     if (fileList.length > 0 && !mode) {
       formData.append('files', fileList[0]);
@@ -426,9 +438,16 @@ const TranscriptChat = () => {
     formData.append('remaining_tokens', (100000).toString());
     formData.append('model', selectedModel);
     formData.append('access_token', user.token);
+
     if (logsParameter) {
       formData.append('timezone', logsParameter.timezone);
+    } else {
+      formData.append(
+        'timezone',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
     }
+
     if (isGenerateImage) {
       formData.append('use_image_generator', 'true');
       formData.append('is_ai_search', 'false');
@@ -464,7 +483,10 @@ const TranscriptChat = () => {
 
     xhr.open('POST', currentEndpoint);
 
-    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+    xhr.setRequestHeader(
+      'Authorization',
+      `Bearer ${access_token || salinaToken.access_token}`,
+    );
     xhr.timeout = 300000;
 
     xhr.onloadend = () => {
@@ -509,6 +531,11 @@ const TranscriptChat = () => {
       if (xhr.status === 401) {
         const token = await getNewToken();
 
+        setIsRequestPending(false);
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setBotResponse('');
+
         setSalinaToken({
           access_token: token.access_token,
           refresh_token: token.refresh_token,
@@ -527,6 +554,7 @@ const TranscriptChat = () => {
           video_source,
           is_suggest_reply,
           endpoint: currentEndpoint,
+          access_token: token.access_token,
         });
 
         return;

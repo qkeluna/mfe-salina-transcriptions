@@ -21,11 +21,7 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 
-import {
-  useVideoStore,
-  ISegments,
-  IProgressiveTranscription,
-} from '@/zustand/stores/videoStore';
+import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -187,6 +183,7 @@ const SpeakerCaption = ({
       timestamp_start,
       timestamp_end,
       segment_idx,
+      segment_id,
     });
 
     // Update all other segments with matching speaker names
@@ -230,6 +227,7 @@ const SpeakerCaption = ({
       timestamp_start,
       timestamp_end,
       segment_idx,
+      segment_id,
     });
 
     setState((prev) => ({
@@ -461,11 +459,13 @@ const SpeakerCaption = ({
           updateAllMatchingSpeakers(newName, oldName);
         });
       } else {
+        // Just update this segment if there was no previous name
         updateSpeaker(processId, {
           speaker: formattedNewName,
           timestamp_start,
           timestamp_end,
           segment_idx,
+          segment_id,
         });
       }
     }
@@ -514,6 +514,7 @@ const SpeakerCaption = ({
         timestamp_start,
         timestamp_end,
         segment_idx,
+        segment_id,
       });
 
       // Update the API

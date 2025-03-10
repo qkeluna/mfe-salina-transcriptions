@@ -82,8 +82,6 @@ const VideoCaption = ({
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
-  console.log('captionDetails', captionDetails);
-
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -503,6 +501,7 @@ const VideoCaption = ({
           processId={processId || undefined}
           onSpeakerChange={handleSpeakerChange}
           segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
+          segment_id={captionDetails._id || '0'}
         />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">

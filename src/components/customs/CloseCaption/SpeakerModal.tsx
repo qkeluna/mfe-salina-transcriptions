@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/button-has-type */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -43,6 +44,7 @@ interface SpeakerGroup {
   originalName: string;
   newName: string;
   segments: ISegments[]; // Updated to use ISegments type
+  segments: ISegments[]; // Updated to use ISegments type
 }
 
 const SPEAKER_COLORS = [
@@ -53,14 +55,6 @@ const SPEAKER_COLORS = [
   '#AA47BC', // purple
   '#00ACC1', // cyan
 ];
-
-/* interface Segment {
-  timestamp_start: string;
-  timestamp_end: string;
-  text?: string;
-  words?: any[];
-  segment_idx: number;
-} */
 
 export const SpeakerAssignmentModal = ({
   isOpen,
@@ -111,7 +105,6 @@ export const SpeakerAssignmentModal = ({
 
   // Speaker Section Setup
 
-  // const textSectionRef = useRef<HTMLDivElement | null>(null);
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -629,6 +622,7 @@ export const SpeakerAssignmentModal = ({
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
+                          {segment.timestamp_text && (
                           {segment.timestamp_text && (
                             <div className="ml-4 mt-1 text-text-paragraph">
                               {segment.words?.map((word) => {
