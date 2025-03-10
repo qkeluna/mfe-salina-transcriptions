@@ -11,6 +11,7 @@ import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideoUpload from '@/components/customs/Transcript/TranscriptVideoUpload';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TranscriptChatParent from '@/components/customs/TranscriptChat/TranscriptChatParent';
+import FindAndReplaceModal from '@/components/customs/Transcription/NewWorkflow/FindAndReplaceModal';
 import TranscriptionsHeader from '@/components/customs/Transcription/NewWorkflow/TranscriptionsHeader';
 import VideoTranscriptionContainer from '@/components/customs/Transcription/VideoTranscriptionContainer';
 import Heading from '@/components/customs/Typography/Heading';
@@ -54,6 +55,7 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -161,6 +163,10 @@ const VideoTranscription = () => {
     'parsedCloseCaption',
   ]);
 
+  const { isFindAndReplaceModalOpen } = useMainStore([
+    'isFindAndReplaceModalOpen',
+  ]);
+
   const { useUploadVideoThumbnail } = useUploadVideoFileService();
   const { handleGetVttLink } = getFileLinksService();
   // const [parsedCloseCaption, setParsedCloseCaption] = useState<
@@ -265,6 +271,7 @@ const VideoTranscription = () => {
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
+  const parentRef = useRef<HTMLDivElement>(null);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -1007,7 +1014,7 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full bg-red-500/0">
+    <div className="w-full h-full bg-red-500/0" ref={parentRef}>
       {/* <VideoTranscriptionHeader /> */}
       <TranscriptionsHeader />
       <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
@@ -1189,6 +1196,9 @@ const VideoTranscription = () => {
           onClose={() => setShowOnboardingVideo(false)}
           children={<VideoPipModal />}
         />
+      )}
+      {isFindAndReplaceModalOpen && (
+        <FindAndReplaceModal parentRef={parentRef} />
       )}
     </div>
   );

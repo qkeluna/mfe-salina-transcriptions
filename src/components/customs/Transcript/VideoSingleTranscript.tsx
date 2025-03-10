@@ -75,8 +75,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     'selectedLanguageValue',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('original');
 
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
@@ -153,9 +157,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
               style={{ wordBreak: 'break-word' }}
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
-              className={cn(
-                'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main/95 hover:text-white',
-              )}
+              className={cn('rounded-[4px] px-[1px] cursor-pointer relative')}
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
@@ -395,7 +397,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     if (transcriptDetails?.length) {
       scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
     }
-  }, [transcriptDetails, searchQuery]);
+  }, [transcriptDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {

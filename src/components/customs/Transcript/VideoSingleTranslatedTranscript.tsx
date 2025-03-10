@@ -76,8 +76,12 @@ const VideoSingleTranslatedTranscript = ({
 
   const { createTranslateForWordMatchCount } = useTranslate();
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('translated');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
 
@@ -130,7 +134,7 @@ const VideoSingleTranslatedTranscript = ({
     if (translatedData?.length) {
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
-  }, [translatedData, searchQuery]);
+  }, [translatedData, searchQuery, isMatchCase]);
 
   return (
     <div className="pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col">

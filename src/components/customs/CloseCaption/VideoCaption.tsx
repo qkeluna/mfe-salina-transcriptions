@@ -111,7 +111,7 @@ const VideoCaption = ({
     'selectedHighlightOption',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+  const { scanTextForHighlights, renderHighlightedText, searchQuery, isMatchCase } =
     useHighlightSearch('original');
 
   const {
@@ -455,7 +455,7 @@ const VideoCaption = ({
     if (closeCaptionDetails?.length) {
       scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
     }
-  }, [closeCaptionDetails, searchQuery]);
+  }, [closeCaptionDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {

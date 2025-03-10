@@ -8,6 +8,7 @@ export interface HighlightPosition {
   timestamp_start: string;
   globalIndex: number;
   chapterId?: string;
+  transcription_segment: number;
 }
 
 interface SearchState {
@@ -39,6 +40,9 @@ interface HighlightSearchState {
 
   hideFOSHeader: boolean;
   setHideFOSHeader: (value: boolean) => void;
+
+  isMatchCase: boolean;
+  setIsMatchCase: (value: boolean) => void;
 }
 
 const initialSearchState: SearchState = {
@@ -96,6 +100,9 @@ export const highlightSearchStore = create<HighlightSearchState>(
 
     hideFOSHeader: false,
     setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
+
+    isMatchCase: false,
+    setIsMatchCase: (value: boolean) => set({ isMatchCase: value }),
   }),
 );
 

@@ -79,8 +79,12 @@ const VideoSingleTranslate = ({
     'setParsedCloseCaption',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('translated');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('translated');
 
   const translationLanguage = searchParams.get('translationLanguage');
 
@@ -285,7 +289,7 @@ const VideoSingleTranslate = ({
     if (translatedData?.length) {
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
-  }, [translatedData, searchQuery]);
+  }, [translatedData, searchQuery, isMatchCase]);
 
   // const active: any = useMemo(() => {
   //   const item = closeCaptionDetails?.find(

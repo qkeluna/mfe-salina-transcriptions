@@ -54,7 +54,8 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
   const { chapter } = useChapterStore(['chapter']);
 
-  const { scanTextForHighlights, searchQuery } = useHighlightSearch(type);
+  const { scanTextForHighlights, searchQuery, isMatchCase } =
+    useHighlightSearch(type);
 
   const [chapterWords, setChapterWords] = useState<ChapterWords>({});
   const [chapterSentences, setChapterSentences] =
@@ -185,6 +186,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     chapter.chapterize,
     chapterWords,
     hideTranslatedData,
+    isMatchCase,
   ]);
 
   useEffect(() => {
@@ -217,6 +219,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     chapter.chapterize,
     chapterSentences,
     hideTranslatedData,
+    isMatchCase,
   ]);
 
   useEffect(() => {
