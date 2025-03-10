@@ -16,6 +16,7 @@ const { GET, POST } = useAxios();
 export interface IUpdateTimestampPayload {
   _id?: string;
   segment_idx: number;
+  speaker?: string;
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;

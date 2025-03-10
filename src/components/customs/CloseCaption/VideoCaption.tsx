@@ -28,7 +28,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -476,11 +476,6 @@ const VideoCaption = ({
     }
   }, [isEditing]);
 
-  const handleSpeakerChange = useCallback((newSpeaker: string) => {
-    // eslint-disable-next-line no-console
-    console.log('Speaker updated:', newSpeaker);
-  }, []);
-
   return (
     <div
       className={cn(
@@ -499,7 +494,6 @@ const VideoCaption = ({
           timestamp_start={timestamp_start}
           timestamp_end={timestamp_end}
           processId={processId || undefined}
-          onSpeakerChange={handleSpeakerChange}
           segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
           segment_id={captionDetails._id || '0'}
           transcription_segment={captionDetails.transcription_segment}
