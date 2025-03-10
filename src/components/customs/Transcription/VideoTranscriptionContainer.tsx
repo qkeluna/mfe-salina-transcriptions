@@ -428,7 +428,7 @@ const VideoTranscriptionContainer = ({
         const timestamp = {
           _id: item._id,
           proofread: item.proofread,
-          speaker: item.speaker || null,
+          speaker: item.speaker || undefined,
           segment_idx: item.segment_idx, // here segment_idx is not fix
           timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
           timestamp_cpm: calculateCpm({
