@@ -110,7 +110,7 @@ export const SpeakerAssignmentModal = ({
   const [manuallyChangedNames, setManuallyChangedNames] = useState<Set<number>>(
     new Set(),
   );
-  /*
+
   // Changes
   const { updateTranscript } = syncTranscript();
   const {
@@ -124,7 +124,7 @@ export const SpeakerAssignmentModal = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-  */
+
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
     'setTranscription',
@@ -186,6 +186,7 @@ export const SpeakerAssignmentModal = ({
               segment_idx: speaker.segment_idx,
               timestamp_text: speaker.timestamp_text,
               words: speaker.words,
+              _id: speaker._id,
             });
             return acc;
           },
@@ -222,7 +223,6 @@ export const SpeakerAssignmentModal = ({
       if (firstSpeaker?.segments.length > 0) {
         const firstTimestamp = firstSpeaker.segments[0].timestamp_start;
         const newTime = timestampToSeconds(firstTimestamp);
-
         jumpTime({
           time: newTime,
           playVideo: true,
@@ -350,7 +350,6 @@ export const SpeakerAssignmentModal = ({
         console.log('Updated Speakers');
         console.log(updatedSpeakers);
 
-        /*
         // Update the transcription state
         setTranscription(updatedTranscript);
 
@@ -374,7 +373,6 @@ export const SpeakerAssignmentModal = ({
             transcript: updatedTranscript,
           });
         }
-        */
       }
     }
 
@@ -484,7 +482,6 @@ export const SpeakerAssignmentModal = ({
         console.log('Updated Speakers');
         console.log(updatedSpeakers);
 
-        /*
         // Update the transcription state
         setTranscription(updatedTranscript);
 
@@ -508,7 +505,6 @@ export const SpeakerAssignmentModal = ({
             transcript: updatedTranscript,
           });
         }
-        */
       }
     }
 

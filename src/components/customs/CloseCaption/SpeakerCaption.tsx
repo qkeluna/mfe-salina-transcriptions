@@ -100,7 +100,7 @@ const SpeakerCaption = ({
     inputValue: '',
     open: false,
   });
-  /*
+
   const {
     transcodedData,
     setTranscodedData,
@@ -112,7 +112,7 @@ const SpeakerCaption = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
-*/
+
   const previousSpeakerNameRef = useRef<string | null>(null);
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
@@ -259,7 +259,7 @@ const SpeakerCaption = ({
           console.log(updatedTranscript);
           console.log(segmentForAPI);
           // Update the transcription state
-          /*
+
           setTranscription(updatedTranscript);
 
           // Persist to IndexedDB and update API
@@ -284,7 +284,6 @@ const SpeakerCaption = ({
               });
             }
           }
-          */
         }
       }
     }
@@ -383,7 +382,7 @@ const SpeakerCaption = ({
       });
       console.log(matchingSegments);
       console.log(updatedTranscript);
-      /*
+
       // Update the transcription state
       setTranscription(updatedTranscript);
       if (matchingSegments.length > 0 && processId) {
@@ -409,7 +408,6 @@ const SpeakerCaption = ({
           });
         }
       }
-      */
     }
   };
 
@@ -545,7 +543,7 @@ const SpeakerCaption = ({
             const segmentForAPI = [currentPage.segments[segmentIndex]];
             console.log(segmentForAPI);
             console.log(updatedTranscript);
-            /*
+
             // Update the transcription state
             setTranscription(updatedTranscript);
 
@@ -570,7 +568,6 @@ const SpeakerCaption = ({
                 transcript: updatedTranscript,
               });
             }
-            */
           }
         }
       }
