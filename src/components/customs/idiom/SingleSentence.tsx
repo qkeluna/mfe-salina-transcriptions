@@ -396,6 +396,7 @@ const SingleSentence = (props: Props) => {
       await showTranslatedSentences({
         target_translation_iso_code: translationLanguageFromParams!,
         isWordCountMatchPayload: isWordCountMatch,
+        callApi: true,
       });
 
       setInProgress(false);
