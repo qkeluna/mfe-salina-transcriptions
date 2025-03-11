@@ -42,7 +42,17 @@ const ChatroomProvider = ({
       isRefetching,
       getNextPageNumber,
     }),
-    [chatRoomMemo],
+    [
+      chatRoomMemo,
+      sort,
+      setSort,
+      isLoadingChatroom,
+      fetchNextPage,
+      hasNextPage,
+      isFetchingNextPage,
+      isRefetching,
+      getNextPageNumber,
+    ],
   );
 
   return (
