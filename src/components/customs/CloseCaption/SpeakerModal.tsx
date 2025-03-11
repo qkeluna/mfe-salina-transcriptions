@@ -103,7 +103,7 @@ export const SpeakerAssignmentModal = ({
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const { setSpeakers, setCurrentProcessId } = useSpeakerStore();
+  const { setCurrentProcessId, updateSpeaker } = useSpeakerStore();
   const { toast } = useToast();
 
   // track if names have been manually changed
@@ -163,7 +163,9 @@ export const SpeakerAssignmentModal = ({
           (acc, speaker) => {
             // Extract original speaker name if it exists
             let originalName = speaker.speaker || 'Unknown';
-
+            if (!speaker.speaker) {
+              console.log('NOOOOOO unknownnnn');
+            }
             // Check if the speaker name has an original name in brackets
             const origMatch = originalName.match(/^.*\[orig: (.*?)\]$/);
             if (origMatch) {
@@ -286,7 +288,6 @@ export const SpeakerAssignmentModal = ({
   const handleApply = () => {
     // Flatten the groups back into individual speaker segments
     const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) => {
-      console.log(speakerGroups);
       const speakerName = manuallyChangedNames.has(groupIndex)
         ? group.newName
         : `Speaker ${groupIndex + 1}`;
@@ -294,10 +295,24 @@ export const SpeakerAssignmentModal = ({
       return group.segments.map((segment) => {
         // Format the speaker name to preserve the original name
         const { originalName } = group;
+        if (!originalName) {
+          console.log('NOOOOOO', speakerName);
+        }
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`
-            : speakerName;
+            : originalName;
+
+        // Use updateSpeaker for each segment
+        if (processId) {
+          updateSpeaker(processId, {
+            speaker: formattedName,
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            segment_idx: segment.segment_idx,
+            segment_id: segment._id || '', // Add default empty string if _id is undefined
+          });
+        }
 
         return {
           ...segment,
@@ -305,9 +320,6 @@ export const SpeakerAssignmentModal = ({
         };
       });
     });
-
-    // Update the speaker store
-    // setSpeakers(processId, updatedSpeakers);
 
     // Update the transcription in the store and API
     if (fileIdFromParams) {
@@ -320,12 +332,10 @@ export const SpeakerAssignmentModal = ({
           updatedTranscript.forEach((pageItem, pageIndex) => {
             if (pageItem && pageItem.segments) {
               const segmentIndex = pageItem.segments.findIndex(
-                (segment: ISegments) =>
-                  segment.segment_idx === updatedSpeaker.segment_idx,
+                (segment: ISegments) => segment._id === updatedSpeaker._id,
               );
 
               if (segmentIndex !== -1) {
-                console.log(segmentIndex);
                 // Create a copy of the segments array
                 const updatedSegments = [...pageItem.segments];
                 // Update the speaker name in the copied segments
@@ -342,14 +352,7 @@ export const SpeakerAssignmentModal = ({
             }
           });
         });
-        console.log(transcription);
-
-        console.log('Updated Transcript');
         console.log(updatedTranscript);
-
-        console.log('Updated Speakers');
-        console.log(updatedSpeakers);
-
         // Update the transcription state
         setTranscription(updatedTranscript);
 
@@ -427,10 +430,24 @@ export const SpeakerAssignmentModal = ({
         // Format the speaker name to preserve the original name
         const { originalName } = group;
         const speakerName = `Speaker ${updatedGroups.indexOf(group) + 1}`;
+        if (!originalName) {
+          console.log('NOOOOOO', speakerName);
+        }
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`
             : speakerName;
+
+        // Use updateSpeaker for each segment
+        if (processId) {
+          updateSpeaker(processId, {
+            speaker: formattedName,
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            segment_idx: segment.segment_idx,
+            segment_id: segment._id || '', // Add default empty string if _id is undefined
+          });
+        }
 
         return {
           ...segment,
@@ -438,9 +455,6 @@ export const SpeakerAssignmentModal = ({
         };
       }),
     );
-
-    // Update the speaker store
-    // setSpeakers(processId, updatedSpeakers);
 
     // Update the transcription in the store and API
     if (fileIdFromParams) {
@@ -453,8 +467,7 @@ export const SpeakerAssignmentModal = ({
           updatedTranscript.forEach((pageItem, pageIndex) => {
             if (pageItem && pageItem.segments) {
               const segmentIndex = pageItem.segments.findIndex(
-                (segment: ISegments) =>
-                  segment.segment_idx === updatedSpeaker.segment_idx,
+                (segment: ISegments) => segment._id === updatedSpeaker._id,
               );
 
               if (segmentIndex !== -1) {
@@ -474,13 +487,6 @@ export const SpeakerAssignmentModal = ({
             }
           });
         });
-        console.log(transcription);
-
-        console.log('Updated Transcript');
-        console.log(updatedTranscript);
-
-        console.log('Updated Speakers');
-        console.log(updatedSpeakers);
 
         // Update the transcription state
         setTranscription(updatedTranscript);

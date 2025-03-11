@@ -24,7 +24,6 @@ import {
 import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 // import { debounce } from 'lodash';
 
 interface SpeakerCaptionProps {
@@ -196,7 +195,7 @@ const SpeakerCaption = ({
 
         // Skip the current segment, non-matching speakers, and speakers that are just original names
         if (
-          segment.segment_idx === segment_idx ||
+          segment.segment_id === segment_id ||
           segmentSpeakerName !== userOldName ||
           shouldDisplayAsEmpty(segment.speaker)
         ) {
@@ -306,7 +305,7 @@ const SpeakerCaption = ({
 
     // New logic using segment_idx
     const matchingSpeaker = Object.values(speakers[processId]).find(
-      (segment) => segment.segment_idx === segment_idx, // Match by segment_idx
+      (segment) => segment.segment_id === segment_id, // Match by segment_idx
     );
 
     if (matchingSpeaker) {
@@ -513,6 +512,7 @@ const SpeakerCaption = ({
 
     if (processId) {
       // Update the store
+      console.log(formattedName);
       updateSpeaker(processId, {
         speaker: formattedName,
         timestamp_start,
