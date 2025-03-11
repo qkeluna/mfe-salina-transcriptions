@@ -1,5 +1,4 @@
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { SortChatroom } from '@/lib/constants';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
@@ -20,9 +19,7 @@ const useGetChatrooms = () => {
   const sortFromParams = searchParams.get('sort');
 
   const { getInfiniteChatrooms } = bebotChatroomService();
-  const [sort, setSort] = useState();
-
-  console.log('sort', sort, SortChatroom[0]?.value, SortChatroom);
+  const [sort, setSort] = useState(sortFromParams || 'date-updated-desc');
 
   const {
     data: chatRoomData,

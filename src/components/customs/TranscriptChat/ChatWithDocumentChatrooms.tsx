@@ -184,7 +184,6 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     }
   }, [bottomInView]);
 
-  console.log('Sort value changed to:', sort);
   useEffect(() => {
     if (sort) {
       chatRoomRefetch();
@@ -219,28 +218,28 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
       <div className="flex items-start justify-between w-full gap-2 px-3">
         <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3 items-center pb-1">
           <div className="w-full">
-            <Searchbar className="max-[615px]:w-full" />
+            <Searchbar className="w-full" />
           </div>
-          <div className="flex items-center justify-end gap-2">
-            <SortData
-              selectTriggerClassName="min-w-0 bg-background-main text-text-paragraph border-none shadow-none p-0"
-              setSort={setSort}
-              sortItems={SortChatroom}
-              isInChat
-              refetch={chatRoomRefetch}
-            />
-            <Button
-              id="add-chatroom-button-document"
-              variant="ghost"
-              className="text-xs font-medium p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
-              disabled={isCreateChatroomLoading}
-              loading={isCreateChatroomLoading}
-              onClick={() => createChatRoomFn({ file_id: fileIdFromParams! })}
-              icon={
-                <PlusIcon width={24} height={24} className="text-icon-main" />
-              }
-            />
-          </div>
+        </div>
+        <div className="flex items-center justify-end gap-2">
+          <SortData
+            selectTriggerClassName="min-w-0 bg-background-main text-text-paragraph border-none shadow-none p-0"
+            setSort={setSort}
+            sortItems={SortChatroom}
+            isInChat
+            refetch={chatRoomRefetch}
+          />
+          <Button
+            id="add-chatroom-button-document"
+            variant="ghost"
+            className="text-xs font-medium p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
+            disabled={isCreateChatroomLoading}
+            loading={isCreateChatroomLoading}
+            onClick={() => createChatRoomFn({ file_id: fileIdFromParams! })}
+            icon={
+              <PlusIcon width={24} height={24} className="text-icon-main" />
+            }
+          />
         </div>
       </div>
 

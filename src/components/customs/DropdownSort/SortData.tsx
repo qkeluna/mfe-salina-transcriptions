@@ -38,7 +38,6 @@ const SortData = ({
   return (
     <Select
       onValueChange={(value) => {
-        console.log('value', value);
         // queryClient.invalidateQueries({
         //   queryKey: ['myFiles_infiniteFolders_fromModal'],
         // });
@@ -54,7 +53,9 @@ const SortData = ({
         setSort(value);
 
         if (refetch) {
-          refetch();
+          setTimeout(() => {
+            refetch();
+          }, 0);
         }
       }}
       disabled={isNotAvailable}
