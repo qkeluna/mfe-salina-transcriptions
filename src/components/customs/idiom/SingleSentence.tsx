@@ -1149,7 +1149,7 @@ const SingleSentence = (props: Props) => {
 
       <p
         className={cn(
-          'flex-1 min-w-0 break-words',
+          'flex-1 min-w-0 break-words text-text-paragraph',
           isActive && 'font-bold',
           selectedMenu !== 'figurative language' && 'flex',
         )}

@@ -3,11 +3,13 @@
 /* eslint-disable no-cond-assign */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-plusplus */
+import { toast } from '@/components/ui/use-toast';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import {
   HighlightPosition,
@@ -46,6 +48,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   const [isReplacing, setIsReplacing] = useState(false);
 
+  // Helper function to reset the highlight
   const resetHighlight = useCallback(() => {
     setHighlightPositions(type, []);
     setTotalHighlights(type, 0);
@@ -59,6 +62,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setCurrentHighlightIndex,
   ]);
 
+  // Helper function to get the match case flags
   const getMatchCase = () => {
     if (isFindAndReplaceModalOpen) {
       if (isMatchCase) {
@@ -69,6 +73,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     return 'giu';
   };
 
+  // Helper function to get the regex pattern
   const getRegex = (query: string) => {
     const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const isAlphaNumeric = /^[a-zA-Z0-9\s]+$/.test(escapedQuery);
@@ -80,6 +85,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       : new RegExp(`(${escapedQuery})`, matchCase);
   };
 
+  // Scan the text for highlighting and set the highlight positions
   const scanTextForHighlights = useCallback(
     (items: any[], query: string, indexKey: string = 'segment_idx') => {
       if (!query.trim()) {
@@ -129,17 +135,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     ],
   );
 
+  // Scroll to the current highlighted text
   const scrollToHighlight = useCallback(
     (index: number) => {
       const highlightElement = document.querySelector(
         `[data-highlight-index="${index}"][data-highlight-type="${type}"]`,
       );
-
-      // const transcriptContainer = document.querySelector(
-      //   '[data-transcript-container]',
-      // );
-
-      // console.log('transcriptContainer', transcriptContainer);
 
       if (!highlightElement) {
         if (listRef?.current) {
@@ -176,6 +177,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     [listRef, highlightPositions, type],
   );
 
+  // Render the highlighted text from the current index
   const renderHighlightedText = useCallback(
     (text: string, currentIndex: number) => {
       if (!searchQuery.trim()) return text;
@@ -185,8 +187,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const currentHighlights = highlightPositions.filter(
         (highlight) => highlight.segmentIndex === currentIndex,
       );
-      // console.log('highlightPositions', highlightPositions);
-      // console.log('currentHighlights', currentHighlights);
 
       const parts = text.split(regex);
       let highlightIdx = 0;
@@ -194,7 +194,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       return parts.map((part, idx) => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
-          // console.log('highlightInfo', highlightInfo);
 
           return (
             <span
@@ -218,6 +217,257 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     [searchQuery, type, highlightPositions, currentHighlightIndex],
   );
 
+  // Helper function to display toast error
+  const displayToastError = (description: string) => {
+    return toast({
+      variant: 'destructive',
+      title: toastLang.error,
+      description,
+    });
+  };
+
+  // Helper function to handle original data update
+  const handleOriginalDataUpdate = async (
+    updatedItems: any[],
+    segmentsToUpdate: any[],
+    processId: string | null,
+    numberpagescached: number,
+    setTranscription: ((data: any[]) => void) | undefined,
+    updateTranscript: (data: any) => Promise<any>,
+  ) => {
+    await persistVideoTranscriptIDB(
+      processId || '',
+      null,
+      numberpagescached,
+      updatedItems,
+    );
+
+    if (processId) {
+      try {
+        await updateTranscript({
+          process_id: processId,
+          transcribe_timestamps: segmentsToUpdate,
+        });
+      } catch (error) {
+        displayToastError(`Failed to update transcript via API: ${error}`);
+      }
+    }
+
+    if (setTranscription) {
+      setTranscription(updatedItems);
+    }
+  };
+
+  // Helper function to handle translated data update
+  const handleTranslatedDataUpdate = async (
+    updatedItems: any[],
+    segmentsToUpdate: any[],
+    processId: string | null,
+    setShowTranslatedData: ((data: any[]) => void) | undefined,
+    updateTranscript: (data: any) => Promise<any>,
+  ) => {
+    if (setShowTranslatedData) {
+      setShowTranslatedData(updatedItems);
+    }
+
+    if (processId) {
+      try {
+        await updateTranscript({
+          process_id: processId,
+          transcribe_timestamps: segmentsToUpdate,
+        });
+      } catch (error) {
+        displayToastError(
+          `Failed to update translated transcript via API: ${error}`,
+        );
+      }
+    }
+  };
+
+  // Helper function to handle replacement results
+  const handleReplacementResults = async (
+    totalReplacements: number,
+    updatedItems: any[],
+    segmentsToUpdate: any[],
+    dataType: 'original' | 'translated',
+    processId: string | null,
+    numberpagescached: number,
+    setTranscription: ((data: any[]) => void) | undefined,
+    setShowTranslatedData: ((data: any[]) => void) | undefined,
+    updateTranscript: (data: any) => Promise<any>,
+    findQuery: string,
+  ) => {
+    if (totalReplacements <= 0) {
+      return {
+        success: false,
+        replacements: 0,
+        message: 'No matches found to replace',
+      };
+    }
+
+    try {
+      if (dataType === 'translated') {
+        await handleTranslatedDataUpdate(
+          updatedItems,
+          segmentsToUpdate,
+          processId,
+          setShowTranslatedData,
+          updateTranscript,
+        );
+      } else {
+        await handleOriginalDataUpdate(
+          updatedItems,
+          segmentsToUpdate,
+          processId,
+          numberpagescached,
+          setTranscription,
+          updateTranscript,
+        );
+      }
+
+      scanTextForHighlights(updatedItems, findQuery, 'segment_idx');
+
+      return {
+        success: true,
+        replacements: totalReplacements,
+        message: `Replaced ${totalReplacements} occurrences`,
+        updatedSegments: segmentsToUpdate,
+      };
+    } catch (error) {
+      displayToastError(`Error during replace operation: ${error}`);
+      return {
+        success: false,
+        message: 'Failed to save changes',
+      };
+    }
+  };
+
+  // Helper function to extract segments to update
+  const extractSegmentsToUpdate = (
+    updatedItems: any[],
+    affectedSegmentIndices: number[],
+  ) => {
+    return affectedSegmentIndices
+      .flatMap((index) => {
+        const item = updatedItems[index];
+        if (!item || !item.segments) return [];
+
+        return item.segments.map((segment: any) => ({
+          _id: segment._id,
+          segment_idx: segment.segment_idx,
+          timestamp_text: segment.timestamp_text,
+          timestamp_start: segment.timestamp_start,
+          timestamp_end: segment.timestamp_end,
+          proofread: segment.proofread || false,
+          words: segment.words || [],
+        }));
+      })
+      .filter((segment) => segment._id);
+  };
+
+  // Helper function to create updated word segments
+  const createUpdatedWordSegment = (
+    word: string,
+    wordIdx: number,
+    existingWord: any,
+    segmentStart: number,
+    wordDuration: number,
+  ) => {
+    const segmentEnd = segmentStart + wordDuration;
+
+    return {
+      timestamp_end:
+        existingWord?.timestamp_end || convertSecondsToTimestamp(segmentEnd),
+      timestamp_start:
+        existingWord?.timestamp_start ||
+        convertSecondsToTimestamp(segmentStart),
+      confidence: existingWord?.confidence || 1.0,
+      speaker: existingWord?.speaker || null,
+      timestamp_text: word,
+      word_segment_idx: wordIdx,
+    };
+  };
+
+  // Helper function to update word segments
+  const updateWordSegments = (segment: any, segmentWords: string[]) => {
+    if (!segment.words || !Array.isArray(segment.words)) return;
+
+    const start = timestampToSeconds(segment.timestamp_start);
+    const end = timestampToSeconds(segment.timestamp_end);
+    const totalDuration = end - start;
+    const wordDuration = totalDuration / segmentWords.length;
+
+    // Create new word segments with updated text
+    segment.words = segmentWords.map((word: string, wordIdx: number) => {
+      const existingWord = segment.words[wordIdx];
+      const segmentStart = start + wordIdx * wordDuration;
+
+      return createUpdatedWordSegment(
+        word,
+        wordIdx,
+        existingWord,
+        segmentStart,
+        wordDuration,
+      );
+    });
+  };
+
+  // Helper function to update segments with new text
+  const updateSegmentsWithNewText = (item: any, newText: string) => {
+    if (!item.segments || !Array.isArray(item.segments)) return;
+
+    // Distribute the new text across segments proportionally
+    const words = newText
+      .split(' ')
+      .filter((word: string) => word.trim() !== '');
+
+    const segmentCount = item.segments.length;
+    const wordsPerSegment = Math.ceil(words.length / segmentCount);
+
+    item.segments.forEach((segment: any, idx: number) => {
+      const startIdx = idx * wordsPerSegment;
+      const endIdx = Math.min((idx + 1) * wordsPerSegment, words.length);
+      const segmentWords = words.slice(startIdx, endIdx);
+      segment.timestamp_text = segmentWords.join(' ');
+
+      updateWordSegments(segment, segmentWords);
+    });
+  };
+
+  // Helper function to process replacements
+  const processReplacements = (
+    updatedItems: any[],
+    affectedSegmentIndices: number[],
+    regex: RegExp,
+    replaceQuery: string,
+  ) => {
+    let totalReplacements = 0;
+
+    affectedSegmentIndices.forEach((segmentIndex) => {
+      const item = updatedItems[segmentIndex];
+
+      if (!item || !item.timestamp_text) return;
+
+      const originalText = item.timestamp_text;
+      const newText = originalText.replace(regex, replaceQuery);
+
+      if (newText === originalText) return;
+
+      item.timestamp_text = newText;
+      totalReplacements += (originalText.match(regex) || []).length;
+
+      updateSegmentsWithNewText(item, newText);
+    });
+
+    const segmentsToUpdate = extractSegmentsToUpdate(
+      updatedItems,
+      affectedSegmentIndices,
+    );
+
+    return { totalReplacements, segmentsToUpdate };
+  };
+
+  // Main function to replace all matches
   const replaceAllMatches = useCallback(
     async (
       items: any[],
@@ -230,6 +480,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         process_id: string;
         transcribe_timestamps: any[];
       }) => Promise<any>,
+      dataType: 'original' | 'translated' = 'original',
+      setShowTranslatedData?: (data: any[]) => void,
     ) => {
       if (!findQuery.trim() || !items.length) {
         return {
@@ -238,21 +490,16 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         };
       }
 
-      // Create a regex for finding matches
       const regex = getRegex(findQuery);
 
       // Create a deep copy of the items to avoid mutating the original
       const updatedItems = JSON.parse(JSON.stringify(items));
-      let totalReplacements = 0;
 
-      // Get unique segment indices from highlight positions
       const affectedSegmentIndices = [
         ...new Set(
           highlightPositions.map((position) => position.transcription_segment),
         ),
       ];
-
-      console.log('affectedSegmentIndices', affectedSegmentIndices);
 
       if (affectedSegmentIndices.length === 0) {
         return {
@@ -264,152 +511,108 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setIsReplacing(true);
 
-      // Only update the affected segments
-      affectedSegmentIndices.forEach((segmentIndex) => {
-        const item = updatedItems[segmentIndex];
+      const { totalReplacements, segmentsToUpdate } = processReplacements(
+        updatedItems,
+        affectedSegmentIndices,
+        regex,
+        replaceQuery,
+      );
 
-        if (item && item.timestamp_text) {
-          const originalText = item.timestamp_text;
-          const newText = originalText.replace(regex, replaceQuery);
+      const result = await handleReplacementResults(
+        totalReplacements,
+        updatedItems,
+        segmentsToUpdate,
+        dataType,
+        processId,
+        numberpagescached,
+        setTranscription,
+        setShowTranslatedData,
+        updateTranscript,
+        findQuery,
+      );
 
-          // Only update if there was a change
-          if (newText !== originalText) {
-            item.timestamp_text = newText;
-            totalReplacements += (originalText.match(regex) || []).length;
-
-            // Also update the text in each segment
-            if (item.segments && Array.isArray(item.segments)) {
-              // Distribute the new text across segments proportionally
-              const words = newText
-                .split(' ')
-                .filter((word: string) => word.trim() !== '');
-              const segmentCount = item.segments.length;
-              const wordsPerSegment = Math.ceil(words.length / segmentCount);
-
-              item.segments.forEach((segment: any, idx: number) => {
-                const startIdx = idx * wordsPerSegment;
-                const endIdx = Math.min(
-                  (idx + 1) * wordsPerSegment,
-                  words.length,
-                );
-                const segmentWords = words.slice(startIdx, endIdx);
-                segment.timestamp_text = segmentWords.join(' ');
-
-                // Update the individual words in the segment
-                if (segment.words && Array.isArray(segment.words)) {
-                  const start = timestampToSeconds(segment.timestamp_start);
-                  const end = timestampToSeconds(segment.timestamp_end);
-                  const totalDuration = end - start;
-                  const wordDuration = totalDuration / segmentWords.length;
-
-                  // Create new word segments with updated text
-                  segment.words = segmentWords.map(
-                    (word: string, wordIdx: number) => {
-                      // If there's an existing word at this index, use its properties
-                      const existingWord = segment.words[wordIdx];
-                      const segmentStart = start + wordIdx * wordDuration;
-                      const segmentEnd = segmentStart + wordDuration;
-
-                      return {
-                        timestamp_end:
-                          existingWord?.timestamp_end ||
-                          convertSecondsToTimestamp(segmentEnd),
-                        timestamp_start:
-                          existingWord?.timestamp_start ||
-                          convertSecondsToTimestamp(segmentStart),
-                        confidence: existingWord?.confidence || 1.0,
-                        speaker: existingWord?.speaker || null,
-                        timestamp_text: word,
-                        word_segment_idx: wordIdx,
-                      };
-                    },
-                  );
-                }
-              });
-            }
-          }
-        }
-      });
-
-      // Extract only the segments that need to be updated for the API
-      const segmentsToUpdate = affectedSegmentIndices
-        .flatMap((index) => {
-          const item = updatedItems[index];
-          if (!item || !item.segments) return [];
-
-          // Return all segments from this item
-          return item.segments.map((segment: any) => ({
-            _id: segment._id,
-            segment_idx: segment.segment_idx,
-            timestamp_text: segment.timestamp_text,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            proofread: segment.proofread || false,
-            words: segment.words || [],
-          }));
-        })
-        .filter((segment) => segment._id);
-
-      console.log('segmentsToUpdate', segmentsToUpdate);
-      console.log('totalReplacements', totalReplacements);
-
-      // Only proceed if we made replacements
-      if (totalReplacements > 0) {
-        try {
-          // Persist to IndexedDB (still need to save the whole transcript)
-          await persistVideoTranscriptIDB(
-            processId || '',
-            null,
-            numberpagescached,
-            updatedItems,
-          );
-
-          // If we have a process ID, update via API - only send affected segments
-          if (processId) {
-            try {
-              await updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: segmentsToUpdate,
-              });
-            } catch (error) {
-              console.error('Failed to update transcript via API:', error);
-              // Continue anyway since we've updated IndexedDB
-            }
-          }
-
-          // Update the UI with the complete updated transcript
-          if (setTranscription) {
-            setTranscription(updatedItems);
-          }
-
-          // Re-run search to update highlights
-          scanTextForHighlights(updatedItems, findQuery, 'segment_idx');
-
-          setIsReplacing(false);
-          return {
-            success: true,
-            replacements: totalReplacements,
-            message: `Replaced ${totalReplacements} occurrences`,
-            updatedSegments: segmentsToUpdate, // Return only the affected segments
-          };
-        } catch (error) {
-          setIsReplacing(false);
-
-          console.error('Error during replace operation:', error);
-          return {
-            success: false,
-            message: 'Failed to save changes',
-          };
-        }
-      }
-
-      return {
-        success: false,
-        replacements: 0,
-        message: 'No matches found to replace',
-      };
+      setIsReplacing(false);
+      return result;
     },
     [getRegex, scanTextForHighlights, highlightPositions],
+  );
+
+  // Main function to replace a single match
+  const replaceSingleMatch = useCallback(
+    async (
+      items: any[],
+      findQuery: string,
+      replaceQuery: string,
+      processId: string | null,
+      numberpagescached: number,
+      setTranscription: ((data: any[]) => void) | undefined,
+      updateTranscript: (data: any) => Promise<any>,
+      dataType: 'original' | 'translated' = 'original',
+      setShowTranslatedData?: (data: any[]) => void,
+    ) => {
+      if (currentHighlightIndex === -1 || highlightPositions.length === 0) {
+        return { success: false, message: 'No active highlight' };
+      }
+
+      const highlight = highlightPositions[currentHighlightIndex];
+      if (!highlight) {
+        return { success: false, message: 'Invalid highlight position' };
+      }
+
+      setIsReplacing(true);
+
+      const updatedItems = JSON.parse(JSON.stringify(items));
+
+      const segmentIndex = highlight.transcription_segment;
+      const item = updatedItems[segmentIndex];
+
+      const originalText = item.timestamp_text;
+      const beforeText = originalText.substring(0, highlight.textPosition);
+      const afterText = originalText.substring(
+        highlight.textPosition + highlight.text.length,
+      );
+      const newText = beforeText + replaceQuery + afterText;
+
+      item.timestamp_text = newText;
+
+      updateSegmentsWithNewText(item, newText);
+
+      const segmentsToUpdate = extractSegmentsToUpdate(updatedItems, [
+        segmentIndex,
+      ]);
+
+      const result = await handleReplacementResults(
+        1,
+        updatedItems,
+        segmentsToUpdate,
+        dataType,
+        processId,
+        numberpagescached,
+        setTranscription,
+        setShowTranslatedData,
+        updateTranscript,
+        findQuery,
+      );
+
+      if (highlightPositions.length > 1) {
+        const nextIndex = currentHighlightIndex % highlightPositions.length;
+        setCurrentHighlightIndex(type, nextIndex);
+        scrollToHighlight(nextIndex);
+      }
+
+      setIsReplacing(false);
+      return result;
+    },
+    [
+      currentHighlightIndex,
+      highlightPositions,
+      updateSegmentsWithNewText,
+      extractSegmentsToUpdate,
+      handleReplacementResults,
+      type,
+      setCurrentHighlightIndex,
+      scrollToHighlight,
+    ],
   );
 
   return {
@@ -426,5 +629,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     replaceAllMatches,
     isReplacing,
     setIsReplacing,
+    getRegex,
+    replaceSingleMatch,
   };
 };

@@ -29,8 +29,6 @@ interface HighlightSearchState {
     index: number,
   ) => void;
   setTotalHighlights: (type: 'original' | 'translated', count: number) => void;
-  resetCounter: (type: 'original' | 'translated') => void;
-  incrementCounter: (type: 'original' | 'translated') => number;
   setHighlightPositions: (
     type: 'original' | 'translated',
     positions:
@@ -53,58 +51,43 @@ const initialSearchState: SearchState = {
   positions: [],
 };
 
-export const highlightSearchStore = create<HighlightSearchState>(
-  (set, get) => ({
-    original: { ...initialSearchState },
-    translated: { ...initialSearchState },
-    activeSearch: null,
+export const highlightSearchStore = create<HighlightSearchState>((set) => ({
+  original: { ...initialSearchState },
+  translated: { ...initialSearchState },
+  combined: { ...initialSearchState },
 
-    setSearchQuery: (type, value) =>
-      set((state) => ({
-        [type]: { ...state[type], query: value },
-      })),
+  setSearchQuery: (type, value) =>
+    set((state) => ({
+      [type]: { ...state[type], query: value },
+    })),
 
-    setCurrentHighlightIndex: (type, index) =>
-      set((state) => ({
-        [type]: { ...state[type], currentIndex: index },
-      })),
+  setCurrentHighlightIndex: (type, index) =>
+    set((state) => ({
+      [type]: { ...state[type], currentIndex: index },
+    })),
 
-    setTotalHighlights: (type, count) =>
-      set((state) => ({
-        [type]: { ...state[type], totalHighlights: count },
-      })),
+  setTotalHighlights: (type, count) =>
+    set((state) => ({
+      [type]: { ...state[type], totalHighlights: count },
+    })),
 
-    resetCounter: (type) =>
-      set((state) => ({
-        [type]: { ...state[type], currentCounter: 0 },
-      })),
+  setHighlightPositions: (type, positions) =>
+    set((state) => ({
+      [type]: {
+        ...state[type],
+        positions:
+          typeof positions === 'function'
+            ? positions(state[type].positions)
+            : positions,
+      },
+    })),
 
-    incrementCounter: (type) => {
-      const newCounter = get()[type].currentCounter + 1;
-      set((state) => ({
-        [type]: { ...state[type], currentCounter: newCounter },
-      }));
-      return newCounter;
-    },
+  hideFOSHeader: false,
+  setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
 
-    setHighlightPositions: (type, positions) =>
-      set((state) => ({
-        [type]: {
-          ...state[type],
-          positions:
-            typeof positions === 'function'
-              ? positions(state[type].positions)
-              : positions,
-        },
-      })),
-
-    hideFOSHeader: false,
-    setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
-
-    isMatchCase: false,
-    setIsMatchCase: (value: boolean) => set({ isMatchCase: value }),
-  }),
-);
+  isMatchCase: false,
+  setIsMatchCase: (value: boolean) => set({ isMatchCase: value }),
+}));
 
 export const useHighlightSearchStore =
   createStoreWithSelectors(highlightSearchStore);
