@@ -327,6 +327,7 @@ export const VideoTimelineCard = memo(
         payload = {
           ...transcript,
           timestamp_text: transcript.timestamp_text,
+          speaker: transcript.speaker,
           timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
           timestamp_end: timestamp!,
           // segment_idx: transcript.segment_idx!,
@@ -415,6 +416,7 @@ export const VideoTimelineCard = memo(
                     _id: payload._id,
                     segment_idx: payload.segment_idx!,
                     timestamp_text: payload.timestamp_text,
+                    speaker: payload.speaker,
                     timestamp_start: payload.timestamp_start,
                     timestamp_end: payload.timestamp_end,
                     proofread: payload.proofread,
@@ -589,6 +591,7 @@ export const VideoTimelineCard = memo(
           payload = {
             ...transcript,
             timestamp_text: transcript.timestamp_text,
+            speaker: transcript.speaker,
             timestamp_start:
               currentStartTimeInSec <= 0 ? '00:00:00.000' : timestamp,
             timestamp_end: pxToTimestamp(cardAlignmentEnd, zoomSize ?? 70),
@@ -682,6 +685,7 @@ export const VideoTimelineCard = memo(
                     _id: payload._id,
                     segment_idx: payload.segment_idx!,
                     timestamp_text: payload.timestamp_text,
+                    speaker: payload.speaker,
                     timestamp_start: payload.timestamp_start,
                     timestamp_end: payload.timestamp_end,
                     proofread: payload.proofread,
@@ -852,6 +856,7 @@ export const VideoTimelineCard = memo(
           payload = {
             ...transcript,
             timestamp_text: transcript.timestamp_text,
+            speaker: transcript.speaker,
             timestamp_start:
               newTimestampStartInSec <= 0 ? '00:00:00.000' : newTimestampStart,
             timestamp_end: newTimestampEnd,
@@ -950,6 +955,7 @@ export const VideoTimelineCard = memo(
                     _id: payload._id,
                     segment_idx: payload.segment_idx!,
                     timestamp_text: payload.timestamp_text,
+                    speaker: payload.speaker,
                     timestamp_start: payload.timestamp_start,
                     timestamp_end: payload.timestamp_end,
                     proofread: payload.proofread,

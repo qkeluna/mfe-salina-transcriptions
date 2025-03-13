@@ -8,7 +8,10 @@ import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
-import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
+import {
+  getVideoTranslationsIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import {
   IDocumentsTranslateRequest,
@@ -31,6 +34,7 @@ type TranslatePayloadType = {
   current_timestamp?: string;
   showLoading?: boolean;
   isWordCountMatchPayload?: boolean;
+  callApi?: boolean;
 };
 
 /**
@@ -48,6 +52,7 @@ const useTranslate = () => {
   const { getUserTranslate, getUserTranslateParagraph } = useTranslateQuery();
 
   const processId = searchParams.get('processId');
+  const translationService = searchParams.get('translationService');
 
   const { getVideoDetails } = useVideo();
   const { videoDetails } = transcribeStore(['videoDetails']);
@@ -270,8 +275,22 @@ const useTranslate = () => {
   const showTranslatedSentences = async ({
     target_translation_iso_code,
     isWordCountMatchPayload,
+    callApi = false,
   }: TranslatePayloadType) => {
     const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
+
+    const persistedTranslation = await getVideoTranslationsIDB(
+      processId || '',
+      `${selectedPlatformZustandVal}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+      target_translation_iso_code,
+      'sentence',
+    );
+
+    if (persistedTranslation && !callApi) {
+      setTranslatedSentencesDetails(persistedTranslation);
+      resetReactVirtualized();
+      return;
+    }
 
     try {
       const response = await getTranslatedSentence({
@@ -305,6 +324,15 @@ const useTranslate = () => {
 
         return;
       }
+
+      persistVideoTranslationIDB(
+        processId!,
+        `${translationService}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        target_translation_iso_code,
+        response.data.transcribe_timestamps,
+        'sentence',
+      );
+      resetReactVirtualized();
 
       setTranslatedSentencesDetails(response.data.transcribe_timestamps);
     } catch (error) {

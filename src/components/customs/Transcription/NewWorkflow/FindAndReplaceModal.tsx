@@ -12,7 +12,7 @@ import {
 } from '@/zustand/stores';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
 import { toast } from '@/components/ui/use-toast';
@@ -41,6 +41,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       totalHighlights: translatedTotalHighlights,
     },
     setCurrentHighlightIndex,
+    setActiveTranscriptType,
+    activeTranscriptType,
   } = useHighlightSearchStore([
     'isMatchCase',
     'setIsMatchCase',
@@ -48,6 +50,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'original',
     'translated',
     'setCurrentHighlightIndex',
+    'setActiveTranscriptType',
+    'activeTranscriptType',
   ]);
   const originalHighlightSearch = useHighlightSearch('original');
   const translatedHighlightSearch = useHighlightSearch('translated');
@@ -56,10 +60,12 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'numberpagescached',
     'setTranscription',
   ]);
-  const { showTranslatedData, setShowTranslatedData } = useTranslatedStore([
-    'showTranslatedData',
-    'setShowTranslatedData',
-  ]);
+  const { showTranslatedData, setShowTranslatedData, hideTranslatedData } =
+    useTranslatedStore([
+      'showTranslatedData',
+      'setShowTranslatedData',
+      'hideTranslatedData',
+    ]);
 
   const controls = useDragControls();
   const { updateTranscript } = syncTranscript();
@@ -71,9 +77,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
   const [replaceQuery, setReplaceQuery] = useState('');
   const [isReplaceAll, setIsReplaceAll] = useState(false);
-  const [activeTranscriptType, setActiveTranscriptType] = useState<
-    'both' | 'original' | 'translated'
-  >('both');
 
   // Helper function to update search queries based on active transcript type
   const updateSearchQueries = useCallback(
@@ -154,6 +157,17 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     value: 'both' | 'original' | 'translated',
   ) => {
     setActiveTranscriptType(value);
+
+    // Reset highlights for non-selected transcript types
+    if (value === 'original') {
+      setSearchQuery('translated', '');
+      setCurrentHighlightIndex('translated', -1);
+      translatedHighlightSearch.resetHighlight();
+    } else if (value === 'translated') {
+      setSearchQuery('original', '');
+      setCurrentHighlightIndex('original', -1);
+      originalHighlightSearch.resetHighlight();
+    }
 
     if (findQuery.trim() !== '') {
       updateSearchQueries(findQuery);
@@ -269,50 +283,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   };
 
-  // Navigation helpers
-  const navigateBetweenTranscripts = (
-    activeType: 'original' | 'translated',
-    otherType: 'original' | 'translated',
-    currentIndex: number,
-    activeTotal: number,
-    otherTotal: number,
-    direction: 'prev' | 'next',
-    activeSearch: any,
-    otherSearch: any,
-  ) => {
-    if (direction === 'next') {
-      if (currentIndex >= activeTotal - 1) {
-        if (otherTotal > 0) {
-          setCurrentHighlightIndex(activeType, -1);
-          setCurrentHighlightIndex(otherType, 0);
-          otherSearch.scrollToHighlight(0);
-        } else {
-          setCurrentHighlightIndex(activeType, 0);
-          activeSearch.scrollToHighlight(0);
-        }
-      } else {
-        const nextIndex = currentIndex + 1;
-        setCurrentHighlightIndex(activeType, nextIndex);
-        activeSearch.scrollToHighlight(nextIndex);
-      }
-    } else {
-      if (currentIndex <= 0) {
-        if (otherTotal > 0) {
-          setCurrentHighlightIndex(activeType, -1);
-          setCurrentHighlightIndex(otherType, otherTotal - 1);
-          otherSearch.scrollToHighlight(otherTotal - 1);
-        } else {
-          setCurrentHighlightIndex(activeType, activeTotal - 1);
-          activeSearch.scrollToHighlight(activeTotal - 1);
-        }
-      } else {
-        const prevIndex = currentIndex - 1;
-        setCurrentHighlightIndex(activeType, prevIndex);
-        activeSearch.scrollToHighlight(prevIndex);
-      }
-    }
-  };
-
   // Helper function to calculate new index
   const calculateNewIndex = (
     currentIndex: number,
@@ -337,6 +307,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       const isOriginalActive = originalHighlightIndex !== -1;
       const isTranslatedActive = translatedHighlightIndex !== -1;
 
+      // If no highlight is active, start with the first one
       if (!isOriginalActive && !isTranslatedActive) {
         if (originalTotal > 0) {
           setCurrentHighlightIndex('original', 0);
@@ -349,30 +320,79 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       }
 
       if (isOriginalActive) {
-        navigateBetweenTranscripts(
-          'original',
-          'translated',
-          originalHighlightIndex,
-          originalTotal,
-          translatedTotal,
-          direction,
-          originalHighlightSearch,
-          translatedHighlightSearch,
-        );
-        return;
-      }
+        const currentOriginalIndex = originalHighlightIndex;
 
-      if (isTranslatedActive) {
-        navigateBetweenTranscripts(
-          'translated',
-          'original',
-          translatedHighlightIndex,
-          translatedTotal,
-          originalTotal,
-          direction,
-          translatedHighlightSearch,
-          originalHighlightSearch,
-        );
+        if (currentOriginalIndex < translatedTotal) {
+          setCurrentHighlightIndex('original', -1);
+          setCurrentHighlightIndex('translated', currentOriginalIndex);
+          translatedHighlightSearch.scrollToHighlight(currentOriginalIndex);
+        } else {
+          if (direction === 'next') {
+            if (currentOriginalIndex === originalTotal - 1) {
+              setCurrentHighlightIndex('original', 0);
+              originalHighlightSearch.scrollToHighlight(0);
+            } else {
+              const nextOriginalIndex = currentOriginalIndex + 1;
+              setCurrentHighlightIndex('original', nextOriginalIndex);
+              originalHighlightSearch.scrollToHighlight(nextOriginalIndex);
+            }
+          } else {
+            if (currentOriginalIndex === 0) {
+              if (translatedTotal > 0) {
+                setCurrentHighlightIndex('original', -1);
+                setCurrentHighlightIndex('translated', translatedTotal - 1);
+                translatedHighlightSearch.scrollToHighlight(
+                  translatedTotal - 1,
+                );
+              } else {
+                setCurrentHighlightIndex('original', originalTotal - 1);
+                originalHighlightSearch.scrollToHighlight(originalTotal - 1);
+              }
+            } else {
+              const prevOriginalIndex = currentOriginalIndex - 1;
+              setCurrentHighlightIndex('original', prevOriginalIndex);
+              originalHighlightSearch.scrollToHighlight(prevOriginalIndex);
+            }
+          }
+        }
+      } else if (isTranslatedActive) {
+        const currentTranslatedIndex = translatedHighlightIndex;
+
+        if (direction === 'next') {
+          const nextOriginalIndex = currentTranslatedIndex + 1;
+
+          if (nextOriginalIndex < originalTotal) {
+            setCurrentHighlightIndex('translated', -1);
+            setCurrentHighlightIndex('original', nextOriginalIndex);
+            originalHighlightSearch.scrollToHighlight(nextOriginalIndex);
+          } else {
+            if (currentTranslatedIndex === translatedTotal - 1) {
+              setCurrentHighlightIndex('translated', -1);
+              setCurrentHighlightIndex('original', 0);
+              originalHighlightSearch.scrollToHighlight(0);
+            } else {
+              const nextTranslatedIndex = currentTranslatedIndex + 1;
+              setCurrentHighlightIndex('translated', nextTranslatedIndex);
+              translatedHighlightSearch.scrollToHighlight(nextTranslatedIndex);
+            }
+          }
+        } else {
+          if (currentTranslatedIndex === 0) {
+            if (currentTranslatedIndex < originalTotal) {
+              setCurrentHighlightIndex('translated', -1);
+              setCurrentHighlightIndex('original', currentTranslatedIndex);
+              originalHighlightSearch.scrollToHighlight(currentTranslatedIndex);
+            } else {
+              setCurrentHighlightIndex('translated', -1);
+              setCurrentHighlightIndex('original', originalTotal - 1);
+              originalHighlightSearch.scrollToHighlight(originalTotal - 1);
+            }
+          } else {
+            const prevTranslatedIndex = currentTranslatedIndex - 1;
+            setCurrentHighlightIndex('translated', prevTranslatedIndex);
+            translatedHighlightSearch.scrollToHighlight(prevTranslatedIndex);
+          }
+        }
       }
     } else {
       const transcriptType = activeTranscriptType as 'original' | 'translated';
@@ -415,10 +435,13 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       let currentPosition = 0;
 
       if (originalActive) {
-        currentPosition = originalHighlightIndex + 1;
+        currentPosition = 2 * originalHighlightIndex + 1;
       } else if (translatedActive) {
-        currentPosition =
-          originalTotalHighlights + translatedHighlightIndex + 1;
+        currentPosition = 2 * translatedHighlightIndex + 2;
+      }
+
+      if (currentPosition > combinedTotal) {
+        currentPosition = combinedTotal;
       }
 
       return {
@@ -485,15 +508,21 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     originalHighlightSearch.isReplacing ||
     translatedHighlightSearch.isReplacing;
 
+  useEffect(() => {
+    if (hideTranslatedData) {
+      setActiveTranscriptType('original');
+    }
+  }, [hideTranslatedData]);
+
   return (
     <motion.div
-      className="w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-border-main shadow-2xl space-y-4 cursor-move"
+      className="w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
       drag
       dragControls={controls}
       dragMomentum={false}
       dragConstraints={parentRef}
     >
-      <div className="flex items-center border-b border-border-main px-2">
+      <div className="flex items-center border-b border-stroke-card px-4">
         <Heading level={7} className="font-semibold">
           Find and Replace
         </Heading>
@@ -508,9 +537,13 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       </div>
 
       <div className="space-y-4">
-        <div className="flex gap-4 items-center relative px-2 pt-2">
-          <Label htmlFor="find-input">Find</Label>
-          <div className="relative flex items-center gap-2 flex-1">
+        <div className="flex items-center px-4 pt-2">
+          <div className="w-[100px] flex-shrink-0">
+            <Label htmlFor="find-input" className="whitespace-nowrap">
+              Find
+            </Label>
+          </div>
+          <div className="relative flex-1">
             <Input
               id="find-input"
               name="find"
@@ -529,7 +562,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             )}
           </div>
 
-          <div className="flex gap-2 items-center ml-auto">
+          <div className="ml-4 flex items-center gap-2">
             <Checkbox
               id="match-case-checkbox"
               name="matchCase"
@@ -540,36 +573,66 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           </div>
         </div>
 
-        <div className="flex gap-2 items-center p-2">
-          <Label htmlFor="replace-input">Replace</Label>
-          <Input
-            id="replace-input"
-            name="replace"
-            placeholder="Replace"
-            value={replaceQuery}
-            onChange={handleReplaceChange}
-            parentDivClassName="w-full"
-          />
+        <div className="flex items-center px-4">
+          <div className="w-[100px] flex-shrink-0">
+            <Label htmlFor="replace-input" className="whitespace-nowrap">
+              Replace with
+            </Label>
+          </div>
+          <div className="flex-1">
+            <Input
+              id="replace-input"
+              name="replace"
+              placeholder="Replace"
+              value={replaceQuery}
+              onChange={handleReplaceChange}
+              parentDivClassName="w-full"
+            />
+          </div>
         </div>
 
         <RadioGroup
-          defaultValue="both"
-          className="flex"
+          defaultValue={hideTranslatedData ? 'original' : 'both'}
+          className="flex px-4"
           name="replaceOption"
           onValueChange={handleTranscriptTypeChange}
           value={activeTranscriptType}
         >
-          <div className="flex items-center space-x-2 px-2">
-            <RadioGroupItem value="both" id="both" />
+          <div className="flex items-center space-x-2 relative group">
+            <RadioGroupItem
+              value="both"
+              id="both"
+              disabled={hideTranslatedData}
+              className="border-text-paragraph"
+            />
             <Label htmlFor="both">Both</Label>
+            {hideTranslatedData && (
+              <div className="absolute left-0 -top-8 w-48 bg-background-translated text-text-paragraph text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
+                Translate the content to enable this option.
+              </div>
+            )}
           </div>
           <div className="flex items-center space-x-2">
-            <RadioGroupItem value="original" id="original" />
+            <RadioGroupItem
+              value="original"
+              id="original"
+              className="border-text-paragraph"
+            />
             <Label htmlFor="original">Original</Label>
           </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="translated" id="translated" />
+          <div className="flex items-center space-x-2 relative group">
+            <RadioGroupItem
+              value="translated"
+              id="translated"
+              disabled={hideTranslatedData}
+              className="border-text-paragraph"
+            />
             <Label htmlFor="translated">Translated</Label>
+            {hideTranslatedData && (
+              <div className="absolute left-0 -top-8 w-48 bg-background-translated text-text-paragraph text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
+                Translate the content to enable this option.
+              </div>
+            )}
           </div>
         </RadioGroup>
 
@@ -577,7 +640,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex gap-2 items-center">
             <Button
               variant="default"
-              className="w-fit bg-black text-white hover:bg-black/80"
+              className="w-fit bg-black text-white hover:bg-black/60"
               type="button"
               disabled={isReplaceDisabled()}
               loading={isLoading}
@@ -587,7 +650,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-black hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
               type="button"
               disabled={isReplaceDisabled()}
               loading={isLoading && isReplaceAll}
@@ -600,7 +663,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex gap-2">
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-black hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('prev')}
@@ -609,7 +672,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-black hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('next')}

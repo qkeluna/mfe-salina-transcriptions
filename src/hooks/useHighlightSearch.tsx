@@ -31,6 +31,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setSearchQuery,
     setCurrentHighlightIndex,
     isMatchCase,
+    activeTranscriptType,
   } = useHighlightSearchStore([
     'original',
     'translated',
@@ -39,6 +40,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     'setSearchQuery',
     'setCurrentHighlightIndex',
     'isMatchCase',
+    'activeTranscriptType',
   ]);
   const { isFindAndReplaceModalOpen } = useMainStore([
     'isFindAndReplaceModalOpen',
@@ -180,7 +182,11 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   // Render the highlighted text from the current index
   const renderHighlightedText = useCallback(
     (text: string, currentIndex: number) => {
-      if (!searchQuery.trim()) return text;
+      if (
+        !searchQuery.trim() ||
+        (activeTranscriptType !== 'both' && activeTranscriptType !== type)
+      )
+        return text;
 
       const regex = getRegex(searchQuery);
 

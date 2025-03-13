@@ -41,6 +41,9 @@ interface HighlightSearchState {
 
   isMatchCase: boolean;
   setIsMatchCase: (value: boolean) => void;
+
+  activeTranscriptType: 'both' | 'original' | 'translated';
+  setActiveTranscriptType: (type: 'both' | 'original' | 'translated') => void;
 }
 
 const initialSearchState: SearchState = {
@@ -87,6 +90,9 @@ export const highlightSearchStore = create<HighlightSearchState>((set) => ({
 
   isMatchCase: false,
   setIsMatchCase: (value: boolean) => set({ isMatchCase: value }),
+
+  activeTranscriptType: 'both',
+  setActiveTranscriptType: (type) => set({ activeTranscriptType: type }),
 }));
 
 export const useHighlightSearchStore =

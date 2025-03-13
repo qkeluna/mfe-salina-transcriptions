@@ -57,7 +57,6 @@ const TranscriptionsHeader = () => {
     setShowNotes,
     setIsHighlightedText,
     setShowChatroom,
-    transcriptDetails,
   } = transcribeStore([
     'showChatroom',
     'showTranscriptWithCC',
@@ -78,8 +77,6 @@ const TranscriptionsHeader = () => {
     setShowMakeWithAiContent,
     isInactiveModalOpen,
     modalConfig,
-    isFindAndReplaceModalOpen,
-    setIsFindAndReplaceModalOpen,
   } = useMainStore([
     'resetMainStore',
     'setActivePdfID',
@@ -89,8 +86,6 @@ const TranscriptionsHeader = () => {
     'setShowMakeWithAiContent',
     'isInactiveModalOpen',
     'modalConfig',
-    'isFindAndReplaceModalOpen',
-    'setIsFindAndReplaceModalOpen',
   ]);
   const { setShowVideo, showVideo, setShowPip, setIsVideoPlaying } =
     videoPlayerStore([
@@ -270,16 +265,8 @@ const TranscriptionsHeader = () => {
 
       <div className="flex justify-between w-[25rem] h-full border-x border-stroke-card px-6">
         <div className="flex items-center gap-3">
-          <ExpandableSearchBar transcript={transcriptDetails} type="original" />
-          <button
-            className="text-xs"
-            type="button"
-            onClick={() =>
-              setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
-            }
-          >
-            Find and Replace
-          </button>
+          {/* <ExpandableSearchBar transcript={transcriptDetails} type="original" /> */}
+          <ExpandableSearchBar type="original" />
         </div>
         <div className="flex items-center gap-3">
           <Redo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
