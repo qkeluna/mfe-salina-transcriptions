@@ -70,7 +70,6 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
             })) || [],
         }),
       );
-      console.log(speakers);
       allSpeakers = [...allSpeakers, ...speakers];
 
       if (

@@ -327,85 +327,83 @@ const SpeakerCaption = ({
   // Move the heavy processing to a separate function
   const updateTranscriptionAndAPI = (
     currentTranscription: any[],
-    currentTranscriptionSegment: number,
+    // currentTranscriptionSegment: number,
     oldSpeakerName: string,
     newFormattedName: string,
   ) => {
-    // First, find all segments with the same speaker name
+    // Get the user part of the old speaker name
+    const userOldName = getUserSpeakerName(oldSpeakerName);
+    console.log(`Updating speaker: "${userOldName}" to "${newFormattedName}"`);
+
+    // Create a copy of the transcription array
     const updatedTranscript = [...currentTranscription];
-    const currentPage = updatedTranscript[currentTranscriptionSegment];
 
-    if (currentPage && currentPage.segments) {
-      console.log('Old speaker name:', oldSpeakerName);
-      console.log(
-        'getUserSpeakerName(oldSpeakerName):',
-        getUserSpeakerName(oldSpeakerName),
-      );
+    // Track all segments that were updated for API call
+    const updatedSegments: ISegments[] = [];
 
-      const matchingSegments = currentPage.segments
-        .filter((segment: ISegments) => {
-          const speakerMatches =
-            getUserSpeakerName(segment.speaker || '') ===
-            getUserSpeakerName(oldSpeakerName);
-          const notEmpty = !shouldDisplayAsEmpty(segment.speaker || '');
-          const isCurrentSegment = segment._id === segment_id;
-          const isNewNameBlank =
-            newFormattedName === getOriginalSpeakerName(newFormattedName);
+    // Update matching segments across ALL pages of the transcript
+    updatedTranscript.forEach((page: any, pageIndex: number) => {
+      if (!page || !page.segments) return;
 
-          // Always include the current segment
-          if (isCurrentSegment) {
-            return true;
-          }
-
-          // If new name is blank, don't include other segments
-          if (isNewNameBlank) {
-            return false;
-          }
-
-          // Otherwise, include if it matches AND it's not empty
-          return speakerMatches && notEmpty;
-        })
-        .map((segment: ISegments) => ({
-          ...segment,
-          speaker: newFormattedName,
-        }));
-
-      // Update each matching segment in the transcription
-      matchingSegments.forEach((updatedSegment: ISegments) => {
-        const segmentIndex = currentPage.segments.findIndex(
-          (item: ISegments) => item._id === updatedSegment._id,
-        );
-        if (segmentIndex !== -1) {
-          currentPage.segments[segmentIndex] = updatedSegment;
+      let pageUpdated = false;
+      const newSegments = page.segments.map((segment: ISegments) => {
+        // Always update the current segment
+        if (segment._id === segment_id) {
+          const updatedSegment = { ...segment, speaker: newFormattedName };
+          updatedSegments.push(updatedSegment);
+          pageUpdated = true;
+          return updatedSegment;
         }
+
+        // For other segments, only update if they have exactly the same user name
+        const segmentUserName = getUserSpeakerName(segment.speaker || '');
+        if (
+          segmentUserName === userOldName &&
+          !shouldDisplayAsEmpty(segment.speaker || '')
+        ) {
+          const updatedSegment = { ...segment, speaker: newFormattedName };
+          updatedSegments.push(updatedSegment);
+          pageUpdated = true;
+          return updatedSegment;
+        }
+
+        return segment;
       });
-      console.log(matchingSegments);
-      console.log(updatedTranscript);
 
-      // Update the transcription state
-      setTranscription(updatedTranscript);
-      if (matchingSegments.length > 0 && processId) {
-        // First persist to IndexedDB
-        persistVideoTranscriptIDB(
-          processId,
-          isTranscriptionComplete,
-          currentTranscriptPage,
-          updatedTranscript,
-        ).then(() => {
-          // Then update the API with all matching segments
-          updateTranscript({
-            process_id: processId,
-            transcribe_timestamps: matchingSegments,
-          });
+      if (pageUpdated) {
+        updatedTranscript[pageIndex] = {
+          ...page,
+          segments: newSegments,
+        };
+      }
+    });
+
+    console.log(`Updated ${updatedSegments.length} segments`);
+
+    // Update the transcription state
+    setTranscription(updatedTranscript);
+
+    if (updatedSegments.length > 0 && processId) {
+      // First persist to IndexedDB
+      persistVideoTranscriptIDB(
+        processId,
+        isTranscriptionComplete,
+        currentTranscriptPage,
+        updatedTranscript,
+      ).then(() => {
+        // Then update the API with all updated segments
+        updateTranscript({
+          process_id: processId,
+          transcribe_timestamps: updatedSegments,
         });
+      });
 
-        // Update transcoded data if available
-        if (setTranscodedData && transcodedData) {
-          setTranscodedData({
-            ...transcodedData,
-            transcript: updatedTranscript,
-          });
-        }
+      // Update transcoded data if available
+      if (setTranscodedData && transcodedData) {
+        setTranscodedData({
+          ...transcodedData,
+          transcript: updatedTranscript,
+        });
       }
     }
   };
@@ -478,7 +476,7 @@ const SpeakerCaption = ({
       requestAnimationFrame(() => {
         updateTranscriptionAndAPI(
           transcription,
-          transcription_segment,
+          // transcription_segment,
           oldName,
           formattedNewName,
         );
@@ -575,8 +573,7 @@ const SpeakerCaption = ({
 
     onSpeakerChange?.(selectedName);
   };
-  // issues: double original tagging when selecting / verify if selecting is working now
-  // Display only the user-friendly part of the name
+
   const displayName = getDisplayName(state.speakerName);
   return (
     <div className="!flex items-center !gap-2">
