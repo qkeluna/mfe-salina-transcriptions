@@ -214,7 +214,7 @@ const ClosedCaptionList = ({
         {({ measure }) => (
           <div
             className={cn(
-              'grid border-b-[2px] group min-w-0 w-full',
+              'grid border-b-[2px] border-stroke-card group min-w-0 w-full',
               theme !== 'light' && 'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&

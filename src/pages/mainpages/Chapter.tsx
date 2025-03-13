@@ -387,8 +387,8 @@ const Chapter = () => {
       <Grid colsStart={2} className="h-full">
         <div
           className={cn(
-            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-4',
-            displayChapters.length > 0 && 'px-4',
+            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-6',
+            displayChapters.length > 0 && 'px-4 pb-14',
           )}
         >
           {isLoading ? (

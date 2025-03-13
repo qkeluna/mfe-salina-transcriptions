@@ -48,6 +48,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   const isTranscript = pathname === '/transcriptions/transcription';
   const isCloseCaption = pathname === '/transcriptions/closecaption';
   const isInSentence = pathname === '/transcriptions/sentence';
+  const isInMakeWithSalina = pathname === '/transcriptions/makewithsalina';
 
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -249,7 +250,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         isInChapter && 'h-full overflow-hidden',
       )}
     >
-      {!isInChapter && (
+      {!isInChapter && !isInMakeWithSalina && (
         <div className="sticky top-0 z-10">
           {/* <VideoTranslatedTo /> */}
           <TranslationsHeader />
