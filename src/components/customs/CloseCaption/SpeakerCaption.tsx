@@ -255,8 +255,6 @@ const SpeakerCaption = ({
 
           // Create an array with just the current segment for API update
           const segmentForAPI = [currentPage.segments[segmentIndex]];
-          console.log(updatedTranscript);
-          console.log(segmentForAPI);
           // Update the transcription state
 
           setTranscription(updatedTranscript);
@@ -333,7 +331,6 @@ const SpeakerCaption = ({
   ) => {
     // Get the user part of the old speaker name
     const userOldName = getUserSpeakerName(oldSpeakerName);
-    console.log(`Updating speaker: "${userOldName}" to "${newFormattedName}"`);
 
     // Create a copy of the transcription array
     const updatedTranscript = [...currentTranscription];
@@ -377,9 +374,6 @@ const SpeakerCaption = ({
         };
       }
     });
-
-    console.log(`Updated ${updatedSegments.length} segments`);
-
     // Update the transcription state
     setTranscription(updatedTranscript);
 
@@ -411,10 +405,8 @@ const SpeakerCaption = ({
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
-    console.log(segment_id);
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
-      console.log(' Same name');
       return;
     }
 
@@ -452,7 +444,6 @@ const SpeakerCaption = ({
 
     // Update the store with the formatted name
     if (processId) {
-      console.log(' Process id yes');
       if (currentProcessId && oldName) {
         // Use requestIdleCallback for non-critical updates
         requestIdleCallback(() => {
@@ -469,8 +460,6 @@ const SpeakerCaption = ({
         });
       }
     }
-    console.log(transcription);
-    console.log(transcription_segment);
     // Use requestAnimationFrame for UI-blocking operations
     if (transcription && transcription_segment !== undefined && processId) {
       requestAnimationFrame(() => {
@@ -510,7 +499,6 @@ const SpeakerCaption = ({
 
     if (processId) {
       // Update the store
-      console.log(formattedName);
       updateSpeaker(processId, {
         speaker: formattedName,
         timestamp_start,
@@ -539,9 +527,6 @@ const SpeakerCaption = ({
 
             // Create an array with just the current segment for API update
             const segmentForAPI = [currentPage.segments[segmentIndex]];
-            console.log(segmentForAPI);
-            console.log(updatedTranscript);
-
             // Update the transcription state
             setTranscription(updatedTranscript);
 
@@ -631,7 +616,7 @@ const SpeakerCaption = ({
             <Command>
               <CommandInput placeholder="Search speaker..." />
               <CommandEmpty>No speaker found.</CommandEmpty>
-              <div className="h-[75px] overflow-y-auto scrollbar">
+              <div className="max-h-[150px] h-auto overflow-y-auto scrollbar">
                 <CommandGroup>
                   {uniqueSpeakers().map((speaker) => (
                     <CommandItem

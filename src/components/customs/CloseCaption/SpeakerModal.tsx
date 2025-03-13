@@ -163,9 +163,6 @@ export const SpeakerAssignmentModal = ({
           (acc, speaker) => {
             // Extract original speaker name if it exists
             let originalName = speaker.speaker || 'Unknown';
-            if (!speaker.speaker) {
-              console.log('NOOOOOO unknownnnn');
-            }
             // Check if the speaker name has an original name in brackets
             const origMatch = originalName.match(/^.*\[orig: (.*?)\]$/);
             if (origMatch) {
@@ -295,9 +292,6 @@ export const SpeakerAssignmentModal = ({
       return group.segments.map((segment) => {
         // Format the speaker name to preserve the original name
         const { originalName } = group;
-        if (!originalName) {
-          console.log('NOOOOOO', speakerName);
-        }
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`
@@ -352,7 +346,6 @@ export const SpeakerAssignmentModal = ({
             }
           });
         });
-        console.log(updatedTranscript);
         // Update the transcription state
         setTranscription(updatedTranscript);
 
@@ -430,9 +423,6 @@ export const SpeakerAssignmentModal = ({
         // Format the speaker name to preserve the original name
         const { originalName } = group;
         const speakerName = `Speaker ${updatedGroups.indexOf(group) + 1}`;
-        if (!originalName) {
-          console.log('NOOOOOO', speakerName);
-        }
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`

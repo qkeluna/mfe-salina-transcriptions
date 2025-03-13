@@ -241,8 +241,6 @@ const VideoCaption = ({
     const updatedSegmentIndexToPersist = updatedSegmentIndex.find(
       (item) => item._id === payload._id,
     );
-    console.log(updatedSegmentIndexToPersist);
-    console.log(updatedTranscript);
     persistVideoTranscriptIDB(
       processId || '',
       isTranscriptionComplete,
