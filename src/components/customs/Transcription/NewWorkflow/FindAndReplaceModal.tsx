@@ -60,23 +60,33 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'numberpagescached',
     'setTranscription',
   ]);
-  const { showTranslatedData, setShowTranslatedData, hideTranslatedData } =
-    useTranslatedStore([
-      'showTranslatedData',
-      'setShowTranslatedData',
-      'hideTranslatedData',
-    ]);
+  const {
+    showTranslatedData,
+    setShowTranslatedData,
+    hideTranslatedData,
+    isWordCountMatch,
+  } = useTranslatedStore([
+    'showTranslatedData',
+    'setShowTranslatedData',
+    'hideTranslatedData',
+    'isWordCountMatch',
+  ]);
 
   const controls = useDragControls();
   const { updateTranscript } = syncTranscript();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationService = searchParams.get('translationService');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
   const [replaceQuery, setReplaceQuery] = useState('');
   const [isReplaceAll, setIsReplaceAll] = useState(false);
+
+  // console.log('showTranslatedData', showTranslatedData);
+  // console.log('parsedCloseCaption', parsedCloseCaption);
 
   // Helper function to update search queries based on active transcript type
   const updateSearchQueries = useCallback(
@@ -203,6 +213,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             updateTranscript,
             'translated',
             setShowTranslatedData,
+            translationService || '',
+            translationLanguage || '',
+            isWordCountMatch || false,
           );
         }
       } else if (activeTranscriptType === 'original') {
@@ -227,6 +240,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           updateTranscript,
           'translated',
           setShowTranslatedData,
+          translationService || '',
+          translationLanguage || '',
+          isWordCountMatch || false,
         );
       }
     } catch (error) {

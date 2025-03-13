@@ -4,7 +4,12 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-plusplus */
 import { toast } from '@/components/ui/use-toast';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
+import {
+  persistVideoTranscriptIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
   timestampToSeconds,
@@ -47,6 +52,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   ]);
 
   const { listRef } = useReactVirtualizedStore(['listRef']);
+  const { updateTranslation } = syncTranscript();
 
   const [isReplacing, setIsReplacing] = useState(false);
 
@@ -270,17 +276,29 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     segmentsToUpdate: any[],
     processId: string | null,
     setShowTranslatedData: ((data: any[]) => void) | undefined,
-    updateTranscript: (data: any) => Promise<any>,
+    translationService?: string,
+    translationLanguage?: string,
+    isWordCountMatch?: boolean,
   ) => {
+    if (translationService && translationLanguage && isWordCountMatch) {
+      await persistVideoTranslationIDB(
+        processId || '',
+        `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        translationLanguage,
+        updatedItems,
+      );
+    }
+
     if (setShowTranslatedData) {
       setShowTranslatedData(updatedItems);
     }
 
     if (processId) {
       try {
-        await updateTranscript({
+        await updateTranslation({
           process_id: processId,
-          transcribe_timestamps: segmentsToUpdate,
+          language_code: translationLanguage!,
+          gpt_translated_timestamps: segmentsToUpdate,
         });
       } catch (error) {
         displayToastError(
@@ -302,6 +320,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setShowTranslatedData: ((data: any[]) => void) | undefined,
     updateTranscript: (data: any) => Promise<any>,
     findQuery: string,
+    translationService?: string,
+    translationLanguage?: string,
+    isWordCountMatch?: boolean,
   ) => {
     if (totalReplacements <= 0) {
       return {
@@ -318,7 +339,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           segmentsToUpdate,
           processId,
           setShowTranslatedData,
-          updateTranscript,
+          translationService,
+          translationLanguage,
+          isWordCountMatch,
         );
       } else {
         await handleOriginalDataUpdate(
@@ -488,6 +511,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       }) => Promise<any>,
       dataType: 'original' | 'translated' = 'original',
       setShowTranslatedData?: (data: any[]) => void,
+      translationService?: string,
+      translationLanguage?: string,
+      isWordCountMatch?: boolean,
     ) => {
       if (!findQuery.trim() || !items.length) {
         return {
@@ -535,6 +561,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         setShowTranslatedData,
         updateTranscript,
         findQuery,
+        translationService,
+        translationLanguage,
+        isWordCountMatch,
       );
 
       setIsReplacing(false);
@@ -555,6 +584,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       updateTranscript: (data: any) => Promise<any>,
       dataType: 'original' | 'translated' = 'original',
       setShowTranslatedData?: (data: any[]) => void,
+      translationService?: string,
+      translationLanguage?: string,
+      isWordCountMatch?: boolean,
     ) => {
       if (currentHighlightIndex === -1 || highlightPositions.length === 0) {
         return { success: false, message: 'No active highlight' };
@@ -598,6 +630,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         setShowTranslatedData,
         updateTranscript,
         findQuery,
+        translationService,
+        translationLanguage,
+        isWordCountMatch,
       );
 
       if (highlightPositions.length > 1) {
