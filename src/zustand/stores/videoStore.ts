@@ -70,7 +70,7 @@ export interface ISegments {
   language?: string;
   language_code?: string;
   transcription_segment?: number;
-  speaker?: string | null;
+  speaker?: string;
 }
 
 // export interface IProgressiveTranscription {

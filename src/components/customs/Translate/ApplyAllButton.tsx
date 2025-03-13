@@ -115,6 +115,7 @@ const ApplyAllButton = () => {
                           await showTranslatedSentences({
                             target_translation_iso_code:
                               translationLanguageFromParams!,
+                            callApi: true,
                           });
                           setIsApplyModalOpen(false);
 

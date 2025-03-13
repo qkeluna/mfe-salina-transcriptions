@@ -282,7 +282,10 @@ const TranscriptList = ({
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
+            height={
+              window.innerHeight -
+              (showTimeline && !makewithairoute ? 286 : 150)
+            } // Set the height of the list
             rowCount={transcriptDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
