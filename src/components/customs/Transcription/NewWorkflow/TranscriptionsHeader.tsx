@@ -34,13 +34,12 @@ import {
 } from 'react-router-dom';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { Redo2, Undo2 } from 'lucide-react';
+import { Redo2, SearchIcon, Undo2 } from 'lucide-react';
 import useMoveTime from '@/hooks/useMoveTime';
 import TranscriptInProgressModal from '../TranscriptInProgressModal';
 import { Flex } from '../../Wrappers';
 import HighlightSelection from '../HighlightSelection';
 import TrancriptionDownloadButton from '../TranscriptionDownloadButton';
-import ExpandableSearchBar from '../ExpandableSearchBar';
 
 /**
  * Manages the header for the video transcription interface.
@@ -77,6 +76,8 @@ const TranscriptionsHeader = () => {
     setShowMakeWithAiContent,
     isInactiveModalOpen,
     modalConfig,
+    isFindAndReplaceModalOpen,
+    setIsFindAndReplaceModalOpen,
   } = useMainStore([
     'resetMainStore',
     'setActivePdfID',
@@ -86,6 +87,8 @@ const TranscriptionsHeader = () => {
     'setShowMakeWithAiContent',
     'isInactiveModalOpen',
     'modalConfig',
+    'isFindAndReplaceModalOpen',
+    'setIsFindAndReplaceModalOpen',
   ]);
   const { setShowVideo, showVideo, setShowPip, setIsVideoPlaying } =
     videoPlayerStore([
@@ -240,9 +243,8 @@ const TranscriptionsHeader = () => {
                     }
 
                     if (
-                      link.path === 'makewithsalina' &&
-                      showTranscriptWithCC === true &&
-                      showVideo === true
+                      link.path !== 'makewithsalina' &&
+                      showTranscriptWithCC === true
                     ) {
                       setShowTranscriptWithCC(false);
                     }
@@ -266,7 +268,19 @@ const TranscriptionsHeader = () => {
       <div className="flex justify-between w-[25rem] h-full border-x border-stroke-card px-6">
         <div className="flex items-center gap-3">
           {/* <ExpandableSearchBar transcript={transcriptDetails} type="original" /> */}
-          <ExpandableSearchBar type="original" />
+          <Button
+            icon={
+              <SearchIcon
+                size={20}
+                className="aspect-square text-[#7B7B80] cursor-pointer"
+              />
+            }
+            variant="ghost"
+            className="border border-stroke-card hover:bg-hover-main px-2"
+            onClick={() =>
+              setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
+            }
+          />
         </div>
         <div className="flex items-center gap-3">
           <Redo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />

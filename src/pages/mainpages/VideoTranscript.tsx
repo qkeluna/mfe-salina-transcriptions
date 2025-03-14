@@ -448,7 +448,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         className,
       )}
     >
-      <div className={cn('h-[100%] pb-10', makewithsalinaroute && 'scrollbar')}>
+      <div className="h-[100%] pb-10">
         <div
           ref={transcriptRef}
           className={cn(

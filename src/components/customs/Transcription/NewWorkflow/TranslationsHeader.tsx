@@ -468,7 +468,11 @@ const TranslationsHeader = () => {
               icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
             >
-              <p>{selectedTranscriptView}</p>
+              <p>
+                {transcriptionLang.link.find(
+                  (item) => item.path === selectedTranscriptView.toLowerCase(),
+                )?.label || selectedTranscriptView}
+              </p>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>

@@ -37,12 +37,14 @@ interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
+  makewithsalinaroute?: boolean;
 }
 
 const VideoSingleTranslate = ({
   data,
   active,
   translatedData,
+  makewithsalinaroute,
 }: SingleTranscriptProps) => {
   // const { toast } = useToast();
 
@@ -311,6 +313,7 @@ const VideoSingleTranslate = ({
     <div
       className={cn(
         'flex items-start py-[8px] px-5 h-full w-full min-w-0 pt-3 bg-background-translated',
+        makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
       key={data._id}
     >

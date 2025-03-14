@@ -219,7 +219,15 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setSelectedHighlightOption: (value: HighlightOptionValue) =>
     set({ selectedHighlightOption: value }),
 
-  selectedTranscriptView: 'transcript' as TranscriptView,
+  selectedTranscriptView: (() => {
+    if (typeof window !== 'undefined') {
+      const { pathname } = window.location;
+      if (pathname.includes('/closecaption')) return 'closecaption';
+      if (pathname.includes('/sentence')) return 'sentence';
+      return 'transcript';
+    }
+    return 'transcript';
+  })() as TranscriptView,
   setSelectedTranscriptView: (value: TranscriptView) =>
     set({ selectedTranscriptView: value }),
 });

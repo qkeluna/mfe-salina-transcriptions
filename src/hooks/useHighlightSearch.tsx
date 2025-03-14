@@ -37,6 +37,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setCurrentHighlightIndex,
     isMatchCase,
     activeTranscriptType,
+    setStoredItems,
+    storedItems,
+    textKey,
+    setTextKey,
   } = useHighlightSearchStore([
     'original',
     'translated',
@@ -46,6 +50,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     'setCurrentHighlightIndex',
     'isMatchCase',
     'activeTranscriptType',
+    'setStoredItems',
+    'storedItems',
+    'textKey',
+    'setTextKey',
   ]);
   const { isFindAndReplaceModalOpen } = useMainStore([
     'isFindAndReplaceModalOpen',
@@ -101,17 +109,26 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         return;
       }
 
+      // console.log('items', items);
+
+      if (indexKey === 'sentence_idx') {
+        setStoredItems(items);
+        setTextKey('sentence');
+      } else {
+        setTextKey('timestamp_text');
+      }
+
       setSearchQuery(type, query);
 
       const positions: HighlightPosition[] = [];
       const regex = getRegex(query);
+      const textField =
+        indexKey === 'sentence_idx' ? 'sentence' : 'timestamp_text';
 
       items.forEach((item) => {
-        const matches = [
-          ...(indexKey === 'sentence_idx'
-            ? item.sentence.matchAll(regex)
-            : item.timestamp_text.matchAll(regex) || []),
-        ];
+        if (!item[textField]) return;
+
+        const matches = [...(item[textField].matchAll(regex) || [])];
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
@@ -140,8 +157,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setSearchQuery,
       resetHighlight,
       isMatchCase,
+      setStoredItems,
+      setTextKey,
     ],
   );
+
+  const getTextField = useCallback(() => {
+    return textKey === 'sentence' ? 'sentence' : 'timestamp_text';
+  }, [textKey]);
 
   // Scroll to the current highlighted text
   const scrollToHighlight = useCallback(
@@ -363,6 +386,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updatedSegments: segmentsToUpdate,
       };
     } catch (error) {
+      setIsReplacing(false);
+
       displayToastError(`Error during replace operation: ${error}`);
       return {
         success: false,
@@ -376,6 +401,26 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     updatedItems: any[],
     affectedSegmentIndices: number[],
   ) => {
+    // console.log('updatedItems', updatedItems);
+
+    if (textKey === 'sentence') {
+      return affectedSegmentIndices
+        .map((index) => {
+          const item = updatedItems[index];
+          if (!item) return null;
+
+          return {
+            _id: item._id || '',
+            sentence_idx: item.sentence_idx,
+            sentence: item.sentence,
+            timestamp_start: item.timestamp_start,
+            timestamp_end: item.timestamp_end,
+            chapter: item.chapter,
+          };
+        })
+        .filter(Boolean);
+    }
+
     return affectedSegmentIndices
       .flatMap((index) => {
         const item = updatedItems[index];
@@ -471,21 +516,24 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     replaceQuery: string,
   ) => {
     let totalReplacements = 0;
+    const textField = getTextField();
 
     affectedSegmentIndices.forEach((segmentIndex) => {
       const item = updatedItems[segmentIndex];
 
-      if (!item || !item.timestamp_text) return;
+      if (!item || !item[textField]) return;
 
-      const originalText = item.timestamp_text;
+      const originalText = item[textField];
       const newText = originalText.replace(regex, replaceQuery);
 
       if (newText === originalText) return;
 
-      item.timestamp_text = newText;
+      item[textField] = newText;
       totalReplacements += (originalText.match(regex) || []).length;
 
-      updateSegmentsWithNewText(item, newText);
+      if (textField === 'timestamp_text') {
+        updateSegmentsWithNewText(item, newText);
+      }
     });
 
     const segmentsToUpdate = extractSegmentsToUpdate(
@@ -515,7 +563,16 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       translationLanguage?: string,
       isWordCountMatch?: boolean,
     ) => {
-      if (!findQuery.trim() || !items.length) {
+      if (!findQuery.trim()) {
+        return {
+          success: false,
+          message: 'Invalid query',
+        };
+      }
+
+      const sourceItems = textKey === 'sentence' ? storedItems : items;
+
+      if (!sourceItems || sourceItems.length === 0) {
         return {
           success: false,
           message: 'Invalid query or no items to search',
@@ -525,7 +582,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const regex = getRegex(findQuery);
 
       // Create a deep copy of the items to avoid mutating the original
-      const updatedItems = JSON.parse(JSON.stringify(items));
+      const updatedItems = JSON.parse(JSON.stringify(sourceItems));
 
       const affectedSegmentIndices = [
         ...new Set(
@@ -569,7 +626,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setIsReplacing(false);
       return result;
     },
-    [getRegex, scanTextForHighlights, highlightPositions],
+    [
+      getRegex,
+      scanTextForHighlights,
+      highlightPositions,
+      getTextField,
+      textKey,
+      storedItems,
+    ],
   );
 
   // Main function to replace a single match
@@ -588,6 +652,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       translationLanguage?: string,
       isWordCountMatch?: boolean,
     ) => {
+      const sourceItems = textKey === 'sentence' ? storedItems : items;
+
+      // console.log('sourceItems', sourceItems);
+
+      if (!sourceItems || sourceItems.length === 0) {
+        return { success: false, message: 'No items to process' };
+      }
+
       if (currentHighlightIndex === -1 || highlightPositions.length === 0) {
         return { success: false, message: 'No active highlight' };
       }
@@ -599,21 +671,35 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setIsReplacing(true);
 
-      const updatedItems = JSON.parse(JSON.stringify(items));
+      const updatedItems = JSON.parse(JSON.stringify(sourceItems));
 
       const segmentIndex = highlight.transcription_segment;
       const item = updatedItems[segmentIndex];
 
-      const originalText = item.timestamp_text;
+      const textField = getTextField();
+
+      if (!item || !item[textField]) {
+        setIsReplacing(false);
+        return {
+          success: false,
+          message: `Invalid item or missing ${textField} property`,
+        };
+      }
+
+      const originalText = item[textField];
       const beforeText = originalText.substring(0, highlight.textPosition);
       const afterText = originalText.substring(
         highlight.textPosition + highlight.text.length,
       );
       const newText = beforeText + replaceQuery + afterText;
 
-      item.timestamp_text = newText;
+      item[textField] = newText;
 
-      updateSegmentsWithNewText(item, newText);
+      if (textField === 'timestamp_text') {
+        updateSegmentsWithNewText(item, newText);
+      }
+
+      // handle sentences
 
       const segmentsToUpdate = extractSegmentsToUpdate(updatedItems, [
         segmentIndex,
@@ -653,7 +739,44 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       type,
       setCurrentHighlightIndex,
       scrollToHighlight,
+      getTextField,
+      textKey,
+      storedItems,
     ],
+  );
+
+  // console.log('storedItems', storedItems);
+
+  // Get all highlight positions from both searches
+  const getCombinedHighlights = useCallback(
+    (otherHighlightSearch: any) => {
+      const thisHighlights = highlightPositions.map((pos) => ({
+        type,
+        index: pos.globalIndex,
+        segment: pos.transcription_segment,
+      }));
+
+      const otherHighlights = otherHighlightSearch.highlightPositions.map(
+        (pos: any) => ({
+          type: type === 'original' ? 'translated' : 'original',
+          index: pos.globalIndex,
+          segment: pos.transcription_segment,
+        }),
+      );
+
+      return [...thisHighlights, ...otherHighlights].sort((a, b) => {
+        // by segment
+        if (a.segment !== b.segment) {
+          return a.segment - b.segment;
+        }
+        // by type
+        if (a.type !== b.type) {
+          return a.type === 'original' ? -1 : 1;
+        }
+        return a.index - b.index;
+      });
+    },
+    [highlightPositions, type],
   );
 
   return {
@@ -672,5 +795,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setIsReplacing,
     getRegex,
     replaceSingleMatch,
+    getCombinedHighlights,
   };
 };

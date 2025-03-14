@@ -1,9 +1,10 @@
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui';
+import { Input } from '@/components/ui';
 import Icon from '@/assets/icons/Icon';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { ISegments } from '@/zustand/stores/videoStore';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import {
   HoverCard,
@@ -13,18 +14,27 @@ import {
 import { useMainStore } from '@/zustand/stores/mainStore';
 
 interface ExpandableSearchBarProps {
+  transcript?: ISegments[];
   type: 'original' | 'translated';
   className?: string;
+  placeholder?: string;
 }
 
-const ExpandableSearchBar = ({ type, className }: ExpandableSearchBarProps) => {
+const ExpandableSearchBar = ({
+  transcript,
+  type,
+  className,
+  placeholder = 'Find in transcript',
+}: ExpandableSearchBarProps) => {
   const {
     [type]: {
       query: searchQuery,
       currentIndex: currentHighlightIndex,
       totalHighlights,
     },
+    setSearchQuery,
     setCurrentHighlightIndex,
+    setHideFOSHeader,
   } = useHighlightSearchStore([
     'original',
     'translated',
@@ -32,11 +42,13 @@ const ExpandableSearchBar = ({ type, className }: ExpandableSearchBarProps) => {
     'setCurrentHighlightIndex',
     'setHideFOSHeader',
   ]);
-  const { isFindAndReplaceModalOpen, setIsFindAndReplaceModalOpen } =
-    useMainStore(['isFindAndReplaceModalOpen', 'setIsFindAndReplaceModalOpen']);
+  const { isFindAndReplaceModalOpen } = useMainStore([
+    'isFindAndReplaceModalOpen',
+  ]);
 
-  const { scrollToHighlight } = useHighlightSearch(type);
-  const [isExpanded] = useState(!!searchQuery);
+  const { scanTextForHighlights, scrollToHighlight, resetHighlight } =
+    useHighlightSearch(type);
+  const [isExpanded, setIsExpanded] = useState(!!searchQuery);
 
   const moveHighlight = (direction: 'prev' | 'next') => {
     if (!totalHighlights) return;
@@ -56,34 +68,34 @@ const ExpandableSearchBar = ({ type, className }: ExpandableSearchBarProps) => {
     scrollToHighlight(newIndex);
   };
 
-  // const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-  //   const newQuery = e.target.value;
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const newQuery = e.target.value;
 
-  //   if (!newQuery.trim()) {
-  //     resetHighlight();
-  //     return;
-  //   }
+    if (!newQuery.trim()) {
+      resetHighlight();
+      return;
+    }
 
-  //   setSearchQuery(type, newQuery);
-  //   setCurrentHighlightIndex(type, -1);
+    setSearchQuery(type, newQuery);
+    setCurrentHighlightIndex(type, -1);
 
-  //   if (transcript) {
-  //     scanTextForHighlights(transcript, newQuery, 'segment_idx');
-  //   }
-  // };
+    if (transcript) {
+      scanTextForHighlights(transcript, newQuery, 'segment_idx');
+    }
+  };
 
-  // const handleBlur = () => {
-  //   if (!searchQuery?.trim()) {
-  //     setIsExpanded(false);
-  //     setHideFOSHeader(false);
-  //   }
-  // };
+  const handleBlur = () => {
+    if (!searchQuery?.trim()) {
+      setIsExpanded(false);
+      setHideFOSHeader(false);
+    }
+  };
 
   return (
     <div className={cn('relative flex items-center gap-2', className)}>
       <HoverCard>
         <HoverCardTrigger>
-          {/* <Input
+          <Input
             id={`expandable-search-input-${type}`}
             icon={
               <SearchIcon
@@ -116,19 +128,6 @@ const ExpandableSearchBar = ({ type, className }: ExpandableSearchBarProps) => {
             }}
             value={
               (searchQuery && !isFindAndReplaceModalOpen && searchQuery) || ''
-            }
-          /> */}
-          <Button
-            icon={
-              <SearchIcon
-                size={20}
-                className="aspect-square text-[#7B7B80] cursor-pointer"
-              />
-            }
-            variant="ghost"
-            className="border border-stroke-card hover:bg-hover-main px-2"
-            onClick={() =>
-              setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
             }
           />
         </HoverCardTrigger>

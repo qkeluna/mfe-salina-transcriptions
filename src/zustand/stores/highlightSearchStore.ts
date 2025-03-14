@@ -44,6 +44,12 @@ interface HighlightSearchState {
 
   activeTranscriptType: 'both' | 'original' | 'translated';
   setActiveTranscriptType: (type: 'both' | 'original' | 'translated') => void;
+
+  storedItems: any[];
+  setStoredItems: (items: any[]) => void;
+
+  textKey: 'timestamp_text' | 'sentence';
+  setTextKey: (key: 'timestamp_text' | 'sentence') => void;
 }
 
 const initialSearchState: SearchState = {
@@ -93,6 +99,12 @@ export const highlightSearchStore = create<HighlightSearchState>((set) => ({
 
   activeTranscriptType: 'both',
   setActiveTranscriptType: (type) => set({ activeTranscriptType: type }),
+
+  storedItems: [],
+  setStoredItems: (items: any[]) => set({ storedItems: items }),
+
+  textKey: 'timestamp_text',
+  setTextKey: (key: 'timestamp_text' | 'sentence') => set({ textKey: key }),
 }));
 
 export const useHighlightSearchStore =

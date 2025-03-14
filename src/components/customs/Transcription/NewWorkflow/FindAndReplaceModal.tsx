@@ -13,7 +13,7 @@ import {
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
 import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -80,6 +80,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const translationService = searchParams.get('translationService');
   const translationLanguage = searchParams.get('translationLanguage');
 
+  const { pathname } = useLocation();
+  const isChapterView = pathname.includes('chapter');
+
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
   const [replaceQuery, setReplaceQuery] = useState('');
@@ -99,6 +102,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'original'
         ) {
           setSearchQuery('original', query);
+          originalHighlightSearch.scanTextForHighlights(
+            transcriptDetails,
+            query,
+          );
         }
 
         if (
@@ -106,6 +113,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'translated'
         ) {
           setSearchQuery('translated', query);
+          translatedHighlightSearch.scanTextForHighlights(
+            showTranslatedData,
+            query,
+          );
         }
       } else {
         if (
@@ -113,6 +124,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'original'
         ) {
           setSearchQuery('original', '');
+          originalHighlightSearch.resetHighlight();
         }
 
         if (
@@ -120,10 +132,18 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'translated'
         ) {
           setSearchQuery('translated', '');
+          translatedHighlightSearch.resetHighlight();
         }
       }
     },
-    [activeTranscriptType, setSearchQuery],
+    [
+      activeTranscriptType,
+      setSearchQuery,
+      originalHighlightSearch,
+      translatedHighlightSearch,
+      transcriptDetails,
+      showTranslatedData,
+    ],
   );
 
   // Input handlers
@@ -288,6 +308,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           updateTranscript,
           'translated',
           setShowTranslatedData,
+          translationService || '',
+          translationLanguage || '',
+          isWordCountMatch || false,
         );
       }
     } catch (error) {
@@ -314,6 +337,43 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   // Main navigation function
   const moveHighlight = (direction: 'prev' | 'next') => {
+    if (isChapterView) {
+      const transcriptType =
+        activeTranscriptType === 'both' ? 'original' : activeTranscriptType;
+      const totalHighlights =
+        transcriptType === 'original'
+          ? originalTotalHighlights
+          : translatedTotalHighlights;
+
+      if (totalHighlights === 0) return;
+
+      const currentIndex =
+        transcriptType === 'original'
+          ? originalHighlightIndex
+          : translatedHighlightIndex;
+
+      const highlightSearch =
+        transcriptType === 'original'
+          ? originalHighlightSearch
+          : translatedHighlightSearch;
+
+      let newIndex = currentIndex;
+      if (direction === 'next') {
+        newIndex = (currentIndex + 1) % totalHighlights;
+      } else {
+        newIndex = currentIndex <= 0 ? totalHighlights - 1 : currentIndex - 1;
+      }
+
+      // console.log('newIndex', newIndex);
+
+      setCurrentHighlightIndex(
+        transcriptType as 'original' | 'translated',
+        newIndex,
+      );
+      highlightSearch.scrollToHighlight(newIndex);
+      return;
+    }
+
     if (activeTranscriptType === 'both') {
       const originalTotal = originalTotalHighlights;
       const translatedTotal = translatedTotalHighlights;
@@ -335,79 +395,41 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         return;
       }
 
-      if (isOriginalActive) {
-        const currentOriginalIndex = originalHighlightIndex;
+      const orderedHighlights = originalHighlightSearch.getCombinedHighlights(
+        translatedHighlightSearch,
+      );
+      // console.log('orderedHighlights', orderedHighlights);
 
-        if (currentOriginalIndex < translatedTotal) {
-          setCurrentHighlightIndex('original', -1);
-          setCurrentHighlightIndex('translated', currentOriginalIndex);
-          translatedHighlightSearch.scrollToHighlight(currentOriginalIndex);
-        } else {
-          if (direction === 'next') {
-            if (currentOriginalIndex === originalTotal - 1) {
-              setCurrentHighlightIndex('original', 0);
-              originalHighlightSearch.scrollToHighlight(0);
-            } else {
-              const nextOriginalIndex = currentOriginalIndex + 1;
-              setCurrentHighlightIndex('original', nextOriginalIndex);
-              originalHighlightSearch.scrollToHighlight(nextOriginalIndex);
-            }
-          } else {
-            if (currentOriginalIndex === 0) {
-              if (translatedTotal > 0) {
-                setCurrentHighlightIndex('original', -1);
-                setCurrentHighlightIndex('translated', translatedTotal - 1);
-                translatedHighlightSearch.scrollToHighlight(
-                  translatedTotal - 1,
-                );
-              } else {
-                setCurrentHighlightIndex('original', originalTotal - 1);
-                originalHighlightSearch.scrollToHighlight(originalTotal - 1);
-              }
-            } else {
-              const prevOriginalIndex = currentOriginalIndex - 1;
-              setCurrentHighlightIndex('original', prevOriginalIndex);
-              originalHighlightSearch.scrollToHighlight(prevOriginalIndex);
-            }
-          }
-        }
-      } else if (isTranslatedActive) {
-        const currentTranslatedIndex = translatedHighlightIndex;
+      const currentPosition = orderedHighlights.findIndex(
+        (pos) =>
+          (pos.type === 'original' &&
+            isOriginalActive &&
+            pos.index === originalHighlightIndex) ||
+          (pos.type === 'translated' &&
+            isTranslatedActive &&
+            pos.index === translatedHighlightIndex),
+      );
 
+      if (currentPosition !== -1) {
+        let nextPosition;
         if (direction === 'next') {
-          const nextOriginalIndex = currentTranslatedIndex + 1;
-
-          if (nextOriginalIndex < originalTotal) {
-            setCurrentHighlightIndex('translated', -1);
-            setCurrentHighlightIndex('original', nextOriginalIndex);
-            originalHighlightSearch.scrollToHighlight(nextOriginalIndex);
-          } else {
-            if (currentTranslatedIndex === translatedTotal - 1) {
-              setCurrentHighlightIndex('translated', -1);
-              setCurrentHighlightIndex('original', 0);
-              originalHighlightSearch.scrollToHighlight(0);
-            } else {
-              const nextTranslatedIndex = currentTranslatedIndex + 1;
-              setCurrentHighlightIndex('translated', nextTranslatedIndex);
-              translatedHighlightSearch.scrollToHighlight(nextTranslatedIndex);
-            }
-          }
+          nextPosition = (currentPosition + 1) % orderedHighlights.length;
         } else {
-          if (currentTranslatedIndex === 0) {
-            if (currentTranslatedIndex < originalTotal) {
-              setCurrentHighlightIndex('translated', -1);
-              setCurrentHighlightIndex('original', currentTranslatedIndex);
-              originalHighlightSearch.scrollToHighlight(currentTranslatedIndex);
-            } else {
-              setCurrentHighlightIndex('translated', -1);
-              setCurrentHighlightIndex('original', originalTotal - 1);
-              originalHighlightSearch.scrollToHighlight(originalTotal - 1);
-            }
-          } else {
-            const prevTranslatedIndex = currentTranslatedIndex - 1;
-            setCurrentHighlightIndex('translated', prevTranslatedIndex);
-            translatedHighlightSearch.scrollToHighlight(prevTranslatedIndex);
-          }
+          nextPosition =
+            (currentPosition - 1 + orderedHighlights.length) %
+            orderedHighlights.length;
+        }
+
+        const nextHighlight = orderedHighlights[nextPosition];
+
+        if (nextHighlight.type === 'original') {
+          setCurrentHighlightIndex('translated', -1);
+          setCurrentHighlightIndex('original', nextHighlight.index);
+          originalHighlightSearch.scrollToHighlight(nextHighlight.index);
+        } else {
+          setCurrentHighlightIndex('original', -1);
+          setCurrentHighlightIndex('translated', nextHighlight.index);
+          translatedHighlightSearch.scrollToHighlight(nextHighlight.index);
         }
       }
     } else {
@@ -446,31 +468,37 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       const originalActive = originalHighlightIndex !== -1;
       const translatedActive = translatedHighlightIndex !== -1;
 
-      const combinedTotal = originalTotalHighlights + translatedTotalHighlights;
-
-      let currentPosition = 0;
-
-      if (originalActive) {
-        currentPosition = 2 * originalHighlightIndex + 1;
-      } else if (translatedActive) {
-        currentPosition = 2 * translatedHighlightIndex + 2;
+      if (!originalActive && !translatedActive) {
+        return {
+          currentIndex: -1,
+          totalHighlights: originalTotalHighlights + translatedTotalHighlights,
+          activeType: null,
+          currentPosition: -1,
+        };
       }
 
-      if (currentPosition > combinedTotal) {
-        currentPosition = combinedTotal;
-      }
+      const orderedHighlights = originalHighlightSearch.getCombinedHighlights(
+        translatedHighlightSearch,
+      );
+
+      const currentPosition = orderedHighlights.findIndex(
+        (pos) =>
+          (pos.type === 'original' &&
+            originalActive &&
+            pos.index === originalHighlightIndex) ||
+          (pos.type === 'translated' &&
+            translatedActive &&
+            pos.index === translatedHighlightIndex),
+      );
+      // console.log('currentPosition', currentPosition);
 
       return {
         currentIndex: originalActive
           ? originalHighlightIndex
           : translatedHighlightIndex,
-        totalHighlights: combinedTotal,
-        activeType: originalActive
-          ? 'original'
-          : translatedActive
-            ? 'translated'
-            : null,
-        currentPosition: currentPosition > 0 ? currentPosition - 1 : -1,
+        totalHighlights: orderedHighlights.length,
+        activeType: originalActive ? 'original' : 'translated',
+        currentPosition,
       };
     }
 
@@ -659,7 +687,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               className="w-fit bg-black text-white hover:bg-black/60"
               type="button"
               disabled={isReplaceDisabled()}
-              loading={isLoading}
+              loading={isLoading && !isReplaceAll}
               onClick={handleReplaceSingle}
             >
               Replace

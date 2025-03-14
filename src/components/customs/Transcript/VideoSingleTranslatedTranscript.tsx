@@ -137,7 +137,12 @@ const VideoSingleTranslatedTranscript = ({
   }, [translatedData, searchQuery, isMatchCase]);
 
   return (
-    <div className="pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col">
+    <div
+      className={cn(
+        'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
+        makewithsalinaroute && 'bg-input-and-foreground-main',
+      )}
+    >
       <div
         className={cn(
           'flex items-start gap-1 ',

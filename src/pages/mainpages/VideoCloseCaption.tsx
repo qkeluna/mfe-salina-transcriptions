@@ -215,7 +215,8 @@ const ClosedCaptionList = ({
           <div
             className={cn(
               'grid border-b-[2px] border-stroke-card group min-w-0 w-full',
-              theme !== 'light' && 'border-b-[1px] border-stroke-card',
+              (theme !== 'light' || makewithsalinaroute) &&
+                'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 !makewithsalinaroute &&
@@ -290,6 +291,7 @@ const ClosedCaptionList = ({
                         }),
                       }}
                       translatedData={showTranslatedCloseCaption}
+                      makewithsalinaroute={makewithsalinaroute}
                     />
                   )}
                 </div>
