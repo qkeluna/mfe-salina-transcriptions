@@ -36,14 +36,13 @@ import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from 'react-query';
+import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import ExpandableSearchBar from './ExpandableSearchBar';
 import SentencesHeader from './SentencesHeader';
 import VideoLanguage from './VideoLanguage';
 import VideoTranslateButton from './VideoTranslateButton';
-import { useQueryClient } from 'react-query';
-import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 
 type Language = {
   label: string;
@@ -125,12 +124,10 @@ const VideoTranslatedTo = () => {
     'setIsReprocessingTranslation',
   ]);
 
-  const { setSelectedCCToShow, selectedCCToShow, transcriptDetails } =
-    transcribeStore([
-      'setSelectedCCToShow',
-      'selectedCCToShow',
-      'transcriptDetails',
-    ]);
+  const { setSelectedCCToShow, selectedCCToShow } = transcribeStore([
+    'setSelectedCCToShow',
+    'selectedCCToShow',
+  ]);
 
   const {
     showTranslatedSentences,
@@ -450,9 +447,6 @@ const VideoTranslatedTo = () => {
         )}
       >
         <VideoLanguage />
-        {status === 'complete' && !hideTranslatedData && (
-          <ExpandableSearchBar transcript={transcriptDetails} type="original" />
-        )}
       </div>
 
       <div
@@ -471,37 +465,12 @@ const VideoTranslatedTo = () => {
           combinedSupportedLanguage={combinedSupportedLanguage}
         />
 
-        {status === 'complete' &&
-          !hideTranslatedData &&
-          !isTranslatingTranscript && (
-            <div className="flex justify-end">
-              <ExpandableSearchBar
-                transcript={transcriptDetails}
-                type="translated"
-              />
-            </div>
-          )}
-
         <SentencesHeader
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={isTranslatingTranscript}
           hideTranslatedData={hideTranslatedData}
           isWordCountLoading={isWordCountLoading}
         />
-
-        {status === 'complete' && hideTranslatedData && (
-          <div
-            className={cn(
-              'flex justify-end w-full',
-              isInChapterRoute && 'justify-start',
-            )}
-          >
-            <ExpandableSearchBar
-              transcript={transcriptDetails}
-              type="original"
-            />
-          </div>
-        )}
 
         {status === 'complete' && hideTranslatedData && (
           <div

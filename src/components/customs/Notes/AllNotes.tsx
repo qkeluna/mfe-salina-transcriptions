@@ -54,7 +54,7 @@ const AllNotes = ({
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
@@ -162,7 +162,7 @@ const AllNotes = ({
   if (isLoading) {
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
-        {makewithairoute && isPasteToNotes && (
+        {makewithsalinaroute && isPasteToNotes && (
           <div className="flex flex-col gap-2 w-full -mt-6">
             {Array.from({ length: notes.length }, (_, index) => (
               <Skeleton
@@ -207,7 +207,7 @@ const AllNotes = ({
           <div
             className={cn(
               'grid gap-4 pb-8',
-              noteId || makewithairoute || chatroute || documentroute
+              noteId || makewithsalinaroute || chatroute || documentroute
                 ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',

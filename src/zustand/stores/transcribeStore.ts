@@ -50,6 +50,7 @@ type ProcessStatusProps = {
 };
 
 export type CloseCaptionType = 'off' | 'transcript' | 'translated';
+export type TranscriptView = 'transcript' | 'closecaption' | 'sentence';
 
 interface TranscribeState {
   closeCaptionDetails?: ITranscriptTimestamps[];
@@ -117,6 +118,9 @@ interface TranscribeState {
 
   selectedHighlightOption: HighlightOptionValue;
   setSelectedHighlightOption: (value: HighlightOptionValue) => void;
+
+  selectedTranscriptView: TranscriptView;
+  setSelectedTranscriptView: (value: TranscriptView) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -214,6 +218,18 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   selectedHighlightOption: '' as HighlightOptionValue,
   setSelectedHighlightOption: (value: HighlightOptionValue) =>
     set({ selectedHighlightOption: value }),
+
+  selectedTranscriptView: (() => {
+    if (typeof window !== 'undefined') {
+      const { pathname } = window.location;
+      if (pathname.includes('/closecaption')) return 'closecaption';
+      if (pathname.includes('/sentence')) return 'sentence';
+      return 'transcript';
+    }
+    return 'transcript';
+  })() as TranscriptView,
+  setSelectedTranscriptView: (value: TranscriptView) =>
+    set({ selectedTranscriptView: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

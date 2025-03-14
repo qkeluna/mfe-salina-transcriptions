@@ -7,7 +7,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import { useTranslatedStore, useVideoStore } from '@/zustand/stores';
+import {
+  transcribeStore,
+  useTranslatedStore,
+  useVideoStore,
+} from '@/zustand/stores';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -52,11 +56,15 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
     'isReprocessingChunk',
     'isReprocessingTranslation',
   ]);
-  // const { processStatus } = transcribeStore(['processStatus']);
+  const { videoDetails } = transcribeStore(['videoDetails']);
 
   const { isTourOpen } = useJoyride();
   const { languageDropdownOpen } = useOnboardingStore();
-  const { status } = useVideoStore(['status']);
+  const { status, initialVideoLanguage } = useVideoStore([
+    'status',
+    'initialVideoLanguage',
+  ]);
+
   return (
     <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
       <DropdownMenuTrigger
@@ -75,10 +83,21 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
         >
-          {language?.label && !hideTranslatedData
-            ? `${language?.label}`
-            : 'Translate To'}
+          <div className="flex items-center gap-1">
+            <span>
+              {videoDetails?.transcribe_language ||
+                initialVideoLanguage ||
+                'English'}
+            </span>
+            <span>
+              <Icon.ArrowDataTransfer className="w-6 h-6 text-icon-main" />
+            </span>
+            {language?.label && !hideTranslatedData
+              ? `${language?.label}`
+              : 'Translate To'}
+          </div>
         </Button>
+
         {isTranslatingTranscript && !hideTranslatedData && (
           <div className="flex items-center gap-2 whitespace-nowrap">
             <AnimatedLoader className="text-text-paragraph" />

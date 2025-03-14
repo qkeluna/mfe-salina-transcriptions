@@ -11,8 +11,9 @@ import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideoUpload from '@/components/customs/Transcript/TranscriptVideoUpload';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TranscriptChatParent from '@/components/customs/TranscriptChat/TranscriptChatParent';
+import FindAndReplaceModal from '@/components/customs/Transcription/NewWorkflow/FindAndReplaceModal';
+import TranscriptionsHeader from '@/components/customs/Transcription/NewWorkflow/TranscriptionsHeader';
 import VideoTranscriptionContainer from '@/components/customs/Transcription/VideoTranscriptionContainer';
-import VideoTranscriptionHeader from '@/components/customs/Transcription/VideoTranscriptionHeader';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
@@ -55,6 +56,7 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -69,6 +71,7 @@ import {
 } from '@/zustand/stores/videoStore';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { formatDistanceStrict } from 'date-fns';
+import { AnimatePresence, motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
@@ -93,6 +96,31 @@ type TranscriptionTranscriptResponseType = {
   timestamp_end: string;
   timestamp_start: string;
   transcript: string;
+};
+
+const SidebarComponent = ({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, x: '100%' }}
+      animate={{ opacity: 1, x: '0%' }}
+      exit={{ opacity: 0, x: '100%' }}
+      transition={{
+        duration: 0.5,
+        type: 'spring',
+        ease: 'easeOut',
+        delay: 0,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
 };
 
 /**
@@ -123,8 +151,7 @@ const VideoTranscription = () => {
   const { jumpTime } = useMoveTime();
 
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
-  const isInSentenceRoute = pathname.includes('sentence');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
   const {
@@ -137,6 +164,10 @@ const VideoTranscription = () => {
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
     'parsedCloseCaption',
+  ]);
+
+  const { isFindAndReplaceModalOpen } = useMainStore([
+    'isFindAndReplaceModalOpen',
   ]);
 
   const { useUploadVideoThumbnail } = useUploadVideoFileService();
@@ -243,6 +274,7 @@ const VideoTranscription = () => {
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
+  const parentRef = useRef<HTMLDivElement>(null);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -318,9 +350,6 @@ const VideoTranscription = () => {
     }
 
     if (sizeContainer === 'max') {
-      if (makewithairoute) {
-        return 40;
-      }
       return 80;
     }
     return 30;
@@ -567,8 +596,6 @@ const VideoTranscription = () => {
           uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
         )
           return;
-
-        console.log('get video cover');
 
         getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
           (res: string) => {
@@ -906,8 +933,9 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full bg-red-500/0">
-      <VideoTranscriptionHeader />
+    <div className="w-full h-full bg-red-500/0" ref={parentRef}>
+      {/* <VideoTranscriptionHeader /> */}
+      <TranscriptionsHeader />
       <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50}>
@@ -925,22 +953,32 @@ const VideoTranscription = () => {
             <ResizableHandle
               withHandle
               handleParentClassName="translate-y-[3rem]"
-              className="bg-stroke-card z-50"
+              className={cn(
+                'bg-stroke-card z-50',
+                !showVideo &&
+                  !showChatroom &&
+                  !showNotes &&
+                  !showTranscriptWithCC &&
+                  'invisible',
+              )}
             />
           )}
 
           {showVideo && (
-            <ResizablePanel
-              defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
-              minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-              maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-            >
-              <div className="w-full h-full ">
-                <TranscriptVideoUpload />
-              </div>
-            </ResizablePanel>
+            <AnimatePresence mode="popLayout">
+              <ResizablePanel
+                className={cn('', !showVideo && 'invisible absolute')}
+                defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
+                minSize={resizablePanelWidth({ sizeContainer: 'min' })}
+                maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
+              >
+                <SidebarComponent className="w-full h-full">
+                  <TranscriptVideoUpload />
+                </SidebarComponent>
+              </ResizablePanel>
+            </AnimatePresence>
           )}
-          {showChatroom && (makewithairoute || isInSentenceRoute) && (
+          {showChatroom && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
               <div
                 className={cn(
@@ -948,11 +986,13 @@ const VideoTranscription = () => {
                   !chatroomIdFromParams && 'border-l border-stroke-card',
                 )}
               >
-                <TranscriptChatParent />
+                <SidebarComponent>
+                  <TranscriptChatParent />
+                </SidebarComponent>
               </div>
             </ResizablePanel>
           )}
-          {showNotes && (makewithairoute || isInSentenceRoute) && (
+          {showNotes && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
               <div
                 className={cn(
@@ -960,28 +1000,30 @@ const VideoTranscription = () => {
                   !isNotesClicked && 'border-l border-stroke-card',
                 )}
               >
-                <TranscriptNotes />
+                <SidebarComponent>
+                  <TranscriptNotes />
+                </SidebarComponent>
               </div>
             </ResizablePanel>
           )}
-          {showTranscriptWithCC && makewithairoute && (
+          {showTranscriptWithCC && makewithsalinaroute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <div className="w-full h-full">
+              <SidebarComponent className="w-full h-full">
                 <TranscriptWithCC />
-              </div>
+              </SidebarComponent>
             </ResizablePanel>
           )}
-          {showPdfViewer === 'true' &&
-            makewithairoute &&
-            chatroomIdFromParams && (
-              <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+          {showPdfViewer === 'true' && showChatroom && chatroomIdFromParams && (
+            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+              <SidebarComponent>
                 <PdfViewer
                   width="w-full"
                   showPdfViewer={showPdfViewer === 'true'}
                   referenceClickProps={referenceClick}
                 />
-              </ResizablePanel>
-            )}
+              </SidebarComponent>
+            </ResizablePanel>
+          )}
         </ResizablePanelGroup>
 
         <VideoTimeline
@@ -1073,6 +1115,9 @@ const VideoTranscription = () => {
           onClose={() => setShowOnboardingVideo(false)}
           children={<VideoPipModal />}
         />
+      )}
+      {isFindAndReplaceModalOpen && (
+        <FindAndReplaceModal parentRef={parentRef} />
       )}
     </div>
   );

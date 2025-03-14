@@ -37,12 +37,14 @@ interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
+  makewithsalinaroute?: boolean;
 }
 
 const VideoSingleTranslate = ({
   data,
   active,
   translatedData,
+  makewithsalinaroute,
 }: SingleTranscriptProps) => {
   // const { toast } = useToast();
 
@@ -79,8 +81,12 @@ const VideoSingleTranslate = ({
     'setParsedCloseCaption',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('translated');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('translated');
 
   const translationLanguage = searchParams.get('translationLanguage');
 
@@ -285,7 +291,7 @@ const VideoSingleTranslate = ({
     if (translatedData?.length) {
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
-  }, [translatedData, searchQuery]);
+  }, [translatedData, searchQuery, isMatchCase]);
 
   // const active: any = useMemo(() => {
   //   const item = closeCaptionDetails?.find(
@@ -307,6 +313,7 @@ const VideoSingleTranslate = ({
     <div
       className={cn(
         'flex items-start py-[8px] px-5 h-full w-full min-w-0 pt-3 bg-background-translated',
+        makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
       key={data._id}
     >

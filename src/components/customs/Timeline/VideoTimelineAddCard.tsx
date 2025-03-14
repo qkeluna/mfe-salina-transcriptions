@@ -225,7 +225,7 @@ export const VideoTimelineAddCard = ({
 
         return {
           success: false,
-          updatedTranscription: updatedTranscription,
+          updatedTranscription,
         };
       }
 

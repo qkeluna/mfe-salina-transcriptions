@@ -110,6 +110,9 @@ export interface MainStoreState {
 
   isReferenceClicked: boolean;
   setIsReferenceClicked: (value: boolean) => void;
+
+  isFindAndReplaceModalOpen: boolean;
+  setIsFindAndReplaceModalOpen: (value: boolean) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -212,6 +215,10 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isReferenceClicked: false,
   setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
+
+  isFindAndReplaceModalOpen: false,
+  setIsFindAndReplaceModalOpen: (value: boolean) =>
+    set({ isFindAndReplaceModalOpen: value }),
 });
 
 const mainStore = create<MainStoreState>()(

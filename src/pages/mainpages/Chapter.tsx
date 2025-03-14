@@ -380,15 +380,15 @@ const Chapter = () => {
   return (
     <div
       className={cn(
-        'h-[calc(100vh-48px)] bg-red-300/0 pb-7 overflow-hidden',
+        'h-[calc(100vh-48px)] bg-red-300/0 overflow-hidden',
         showTimeline && 'h-[calc(100vh-11rem)]',
       )}
     >
       <Grid colsStart={2} className="h-full">
         <div
           className={cn(
-            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-4',
-            displayChapters.length > 0 && 'px-4',
+            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-6',
+            displayChapters.length > 0 && 'px-4 pb-14',
           )}
         >
           {isLoading ? (
