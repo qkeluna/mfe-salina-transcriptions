@@ -82,7 +82,7 @@ const ClosedCaptionProvider = ({ children }: any) => {
  * @param {string} props.theme - The theme to be applied to the captions.
  * @param {string} props.translationTargetLanguage - The target language for translation.
  * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
- * @param {boolean} props.makewithairoute - Flag indicating if the route is for "make with AI".
+ * @param {boolean} props.makewithsalinaroute - Flag indicating if the route is for "make with AI".
  * @param {boolean} props.isInChapter - Flag indicating if the video is in a chapter.
  * @param {any} props.outletContext - Context for the outlet.
  */
@@ -92,7 +92,7 @@ const ClosedCaptionList = ({
   theme,
   translationTargetLanguage,
   hideTranslatedData,
-  makewithairoute,
+  makewithsalinaroute,
   isInChapter,
 }: any) => {
   const context: any = useContext(ClosedCaptionContext); // Access the context
@@ -214,11 +214,12 @@ const ClosedCaptionList = ({
         {({ measure }) => (
           <div
             className={cn(
-              'grid border-b-[2px] group min-w-0 w-full',
-              theme !== 'light' && 'border-b-[1px] border-stroke-card',
+              'grid border-b-[2px] border-stroke-card group min-w-0 w-full',
+              (theme !== 'light' || makewithsalinaroute) &&
+                'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
-                !makewithairoute &&
+                !makewithsalinaroute &&
                 !isInChapter &&
                 'grid-cols-2 ',
             )}
@@ -230,7 +231,7 @@ const ClosedCaptionList = ({
             <div
               className={cn(
                 'w-full flex items-center min-w-0 pt-2',
-                (makewithairoute || isInChapter) &&
+                (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
               )}
@@ -246,7 +247,7 @@ const ClosedCaptionList = ({
             <div
               className={cn(
                 'w-full min-w-0 bg-background-translated',
-                (makewithairoute || isInChapter) &&
+                (makewithsalinaroute || isInChapter) &&
                   'bg-input-and-foreground-main',
               )}
             >
@@ -290,6 +291,7 @@ const ClosedCaptionList = ({
                         }),
                       }}
                       translatedData={showTranslatedCloseCaption}
+                      makewithsalinaroute={makewithsalinaroute}
                     />
                   )}
                 </div>
@@ -311,7 +313,7 @@ const ClosedCaptionList = ({
             width={width} // Set the width of the list
             height={
               window.innerHeight -
-              (showTimeline && !makewithairoute ? 286 : 150)
+              (showTimeline && !makewithsalinaroute ? 286 : 150)
             } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
@@ -376,7 +378,7 @@ const VideoCloseCaption = () => {
     ]);
 
   const isSharedVideo = pathname.includes('/transcriptions/shared');
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
 
@@ -468,7 +470,7 @@ const VideoCloseCaption = () => {
             theme={theme}
             translationTargetLanguage={translationTargetLanguage}
             hideTranslatedData={hideTranslatedData}
-            makewithairoute={makewithairoute}
+            makewithsalinaroute={makewithsalinaroute}
             isInChapter={isInChapter}
             outletContext={outletContext}
           />
@@ -486,13 +488,13 @@ const VideoCloseCaption = () => {
     <div
       className={cn(
         'bg-red-400/0 h-[78%]',
-        (isSharedVideo || makewithairoute || isInChapter) && 'h-full',
+        (isSharedVideo || makewithsalinaroute || isInChapter) && 'h-full',
       )}
     >
       <div
         className={cn(
           ' h-full',
-          (isSharedVideo || makewithairoute || isInChapter) && 'scrollbar',
+          (isSharedVideo || makewithsalinaroute || isInChapter) && 'scrollbar',
         )}
       >
         <div className="flex gap">

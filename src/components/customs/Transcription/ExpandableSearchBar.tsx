@@ -11,6 +11,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { useMainStore } from '@/zustand/stores/mainStore';
 
 interface ExpandableSearchBarProps {
   transcript?: ISegments[];
@@ -40,6 +41,9 @@ const ExpandableSearchBar = ({
     'setSearchQuery',
     'setCurrentHighlightIndex',
     'setHideFOSHeader',
+  ]);
+  const { isFindAndReplaceModalOpen } = useMainStore([
+    'isFindAndReplaceModalOpen',
   ]);
 
   const { scanTextForHighlights, scrollToHighlight, resetHighlight } =
@@ -106,11 +110,15 @@ const ExpandableSearchBar = ({
             }
             iconPosition={!isExpanded ? 'left-1/2 -translate-x-1/2' : ''}
             searchTextOffset="pl-[2.5rem]"
-            inputEndOffset={searchQuery && totalHighlights > 0 ? '70px' : ''}
+            inputEndOffset={
+              searchQuery && !isFindAndReplaceModalOpen && totalHighlights > 0
+                ? '70px'
+                : ''
+            }
             placeholder={placeholder}
             className={cn(
               'w-[32px] transition-all duration-300 px-0 ease-in-out bg-background-main text-text-paragraph hover:border-stroke-main focus-within:border-stroke-main',
-              isExpanded && 'w-[200px] px-3',
+              isExpanded && 'w-[225px] px-3',
             )}
             onChange={handleInputChange}
             onBlur={handleBlur}
@@ -118,7 +126,9 @@ const ExpandableSearchBar = ({
               setIsExpanded(true);
               setHideFOSHeader(true);
             }}
-            value={searchQuery || ''}
+            value={
+              (searchQuery && !isFindAndReplaceModalOpen && searchQuery) || ''
+            }
           />
         </HoverCardTrigger>
         <HoverCardContent className="w-fit">Search</HoverCardContent>

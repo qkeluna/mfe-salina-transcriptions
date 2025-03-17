@@ -16,9 +16,10 @@ const useGetChatrooms = () => {
 
   const searchQueryFromParams = searchParams.get('query');
   const fileIdFromParams = searchParams.get('fileId');
+  const sortFromParams = searchParams.get('sort');
 
   const { getInfiniteChatrooms } = bebotChatroomService();
-  const [sort, setSort] = useState('date-updated-desc');
+  const [sort, setSort] = useState(sortFromParams || 'date-updated-desc');
 
   const {
     data: chatRoomData,

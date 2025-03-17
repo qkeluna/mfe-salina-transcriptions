@@ -76,7 +76,7 @@ const VideoCaption = ({
     words: wordsArray,
   } = captionDetails;
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
@@ -111,7 +111,7 @@ const VideoCaption = ({
     'selectedHighlightOption',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
+  const { scanTextForHighlights, renderHighlightedText, searchQuery, isMatchCase } =
     useHighlightSearch('original');
 
   const {
@@ -241,7 +241,6 @@ const VideoCaption = ({
     const updatedSegmentIndexToPersist = updatedSegmentIndex.find(
       (item) => item._id === payload._id,
     );
-
     persistVideoTranscriptIDB(
       processId || '',
       isTranscriptionComplete,
@@ -455,7 +454,7 @@ const VideoCaption = ({
     if (closeCaptionDetails?.length) {
       scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
     }
-  }, [closeCaptionDetails, searchQuery]);
+  }, [closeCaptionDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {
@@ -479,14 +478,14 @@ const VideoCaption = ({
     <div
       className={cn(
         'py-[8px] w-full relative min-w-0 px-10',
-        (makewithairoute || isInChapter) && 'px-6',
+        (makewithsalinaroute || isInChapter) && 'px-6',
       )}
     >
       <div
         className={cn(
           'flex flex-col gap-2 w-full bg-blue-500/0 h-full min-w-0 ',
           hideTranslatedData && 'px-[7.5rem]',
-          makewithairoute && 'px-0',
+          makewithsalinaroute && 'px-0',
         )}
       >
         <SpeakerCaption
@@ -495,6 +494,7 @@ const VideoCaption = ({
           processId={processId || undefined}
           segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
           segment_id={captionDetails._id || '0'}
+          transcription_segment={captionDetails.transcription_segment}
         />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">

@@ -128,8 +128,12 @@ const SingleSentence = (props: Props) => {
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch(isTranslated ? 'translated' : 'original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch(isTranslated ? 'translated' : 'original');
 
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
@@ -581,9 +585,7 @@ const SingleSentence = (props: Props) => {
         })
           .then(async () => {
             if (setTranscription) {
-              setTranscription(
-                updatedTranscript as TranscriptionType[],
-              );
+              setTranscription(updatedTranscript as TranscriptionType[]);
             }
 
             await queryClient.invalidateQueries({
@@ -594,9 +596,7 @@ const SingleSentence = (props: Props) => {
           .catch(async () => {
             // setisSaving(false);
             if (setTranscription) {
-              setTranscription(
-                updatedTranscript as TranscriptionType[],
-              );
+              setTranscription(updatedTranscript as TranscriptionType[]);
             }
 
             await queryClient.invalidateQueries({
@@ -1070,7 +1070,13 @@ const SingleSentence = (props: Props) => {
     }
 
     scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
-  }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
+  }, [
+    sortedSentences,
+    translatedSentencesDetails,
+    searchQuery,
+    isTranslated,
+    isMatchCase,
+  ]);
 
   // useEffect(() => {
   //   setEditInfo(sentence);
@@ -1144,7 +1150,7 @@ const SingleSentence = (props: Props) => {
 
       <p
         className={cn(
-          'flex-1 min-w-0 break-words',
+          'flex-1 min-w-0 break-words text-text-paragraph',
           isActive && 'font-bold',
           selectedMenu !== 'figurative language' && 'flex',
         )}

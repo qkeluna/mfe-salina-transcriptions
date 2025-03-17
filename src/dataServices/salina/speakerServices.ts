@@ -55,11 +55,11 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
 
       const speakers = response.data.data.transcribe_timestamps.map(
         (segment) => ({
-          speaker: segment?.speaker || 'Unknown',
+          speaker: segment?.speaker || 'etc',
           timestamp_start: segment?.timestamp_start || '',
           timestamp_end: segment?.timestamp_end || '',
-          timestamp_text: String(segment?._id || ''),
-          _id: segment?.timestamp_start || '',
+          timestamp_text: String(segment?.timestamp_text || ''),
+          _id: segment?._id || '',
           segment_idx: segment.segment_idx !== null ? segment.segment_idx : -1,
           words:
             segment?.words?.map((word) => ({
@@ -70,7 +70,6 @@ export const getSpeakers = async ({ process_id }: { process_id: string }) => {
             })) || [],
         }),
       );
-
       allSpeakers = [...allSpeakers, ...speakers];
 
       if (

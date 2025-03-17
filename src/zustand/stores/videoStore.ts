@@ -63,6 +63,7 @@ export interface ISegments {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
+  speaker?: string;
   words?: IWordSegments[];
   segment_idx: number;
   _id?: string | undefined;
@@ -70,7 +71,6 @@ export interface ISegments {
   language?: string;
   language_code?: string;
   transcription_segment?: number;
-  speaker?: string;
 }
 
 // export interface IProgressiveTranscription {

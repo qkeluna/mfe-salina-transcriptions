@@ -3,10 +3,13 @@ export const transcriptionLang = {
     share: 'Share',
     download: 'Download',
   },
-  link: {
-    transcript: 'Transcript',
-    closeCaption: 'Closed Caption',
-  },
+
+  // Transcript View Dropdown for New Workflow
+  link: [
+    { label: 'Transcript', path: 'transcription' },
+    { label: 'Closed Caption', path: 'closecaption' },
+    { label: 'Sentences', path: 'sentence' },
+  ],
 
   links: [
     { label: 'Transcript', path: '/transcription/transcript' },
@@ -21,6 +24,12 @@ export const transcriptionLang = {
     { label: 'Closed Caption', path: 'closecaption' },
     { label: 'Make with AI', path: 'makewithai', disabled: false },
     { label: 'Sentences', path: 'sentence', disabled: false, hide: false },
+    { label: 'Chapters', path: 'chapter', disabled: false, hide: false },
+  ],
+
+  // Video Transcriptions Header for New Workflow
+  newVideoLinks: [
+    { label: 'Transcript', path: 'transcription' },
     { label: 'Chapters', path: 'chapter', disabled: false, hide: false },
   ],
 

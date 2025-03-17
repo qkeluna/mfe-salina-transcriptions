@@ -193,6 +193,7 @@ export const VideoTimelineAddCard = ({
       timestamp_start: ApiResponseData.timestamp_start,
       timestamp_text: ApiResponseData.timestamp_text,
       _id: ApiResponseData._id,
+      speaker: 'etc',
     };
 
     const updatedTranscription = transcription; // Clone the outer array
@@ -224,7 +225,7 @@ export const VideoTimelineAddCard = ({
 
         return {
           success: false,
-          updatedTranscription: updatedTranscription,
+          updatedTranscription,
         };
       }
 
@@ -243,7 +244,6 @@ export const VideoTimelineAddCard = ({
     const adjustedTranscription = adjustAndCombineSegments(
       updatedTranscription!,
     );
-
     setTranscription(adjustedTranscription);
 
     persistVideoTranscriptIDB(

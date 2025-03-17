@@ -71,7 +71,7 @@ const UserChat = ({
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithairoute = pathname.includes('makewithsalina');
   const makewithaidocs = pathname.includes('document');
   const isInDocument = pathname.includes('document/chat');
 

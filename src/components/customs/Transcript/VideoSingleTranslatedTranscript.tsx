@@ -55,7 +55,7 @@ const VideoSingleTranslatedTranscript = ({
 }: SingleTranscriptTranslatedProps) => {
   const { timestamp_text, timestamp_start, segment_idx } = data;
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
 
@@ -76,8 +76,12 @@ const VideoSingleTranslatedTranscript = ({
 
   const { createTranslateForWordMatchCount } = useTranslate();
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('translated');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
 
@@ -130,14 +134,19 @@ const VideoSingleTranslatedTranscript = ({
     if (translatedData?.length) {
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
-  }, [translatedData, searchQuery]);
+  }, [translatedData, searchQuery, isMatchCase]);
 
   return (
-    <div className="pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col">
+    <div
+      className={cn(
+        'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
+        makewithsalinaroute && 'bg-input-and-foreground-main',
+      )}
+    >
       <div
         className={cn(
           'flex items-start gap-1 ',
-          makewithairoute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
+          makewithsalinaroute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
           isInChapter && 'bg-input-and-foreground-main pt-6',
         )}
       >

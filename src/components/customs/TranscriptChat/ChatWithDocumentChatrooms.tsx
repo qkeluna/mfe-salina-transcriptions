@@ -2,7 +2,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable no-underscore-dangle */
-import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   AlertDialog,
@@ -12,18 +11,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { FILES_LIMIT, SortChatroom } from '@/lib/constants';
-import { mainLang } from '@/lib/lang/mainLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
@@ -32,7 +23,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
@@ -42,7 +33,6 @@ import SortData from '@/components/customs/DropdownSort/SortData';
 import ItemCard from '@/components/customs/TranscriptChat/ItemCard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
-import Heading from '@/components/customs/Typography/Heading';
 import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
 
 type Props = {
@@ -65,7 +55,6 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   } = useChatroomProvider();
 
   const {
-    isBulkDelete,
     openDeleteDialog,
     setOpenDeleteDialog,
     selectedChatrooms,
@@ -74,9 +63,8 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     setIsBulkDelete,
   } = useChatDashboardStore();
 
-  const { setShowDocumentChat, showAgentSidebar, activePdfID } = useMainStore([
+  const { setShowDocumentChat, activePdfID } = useMainStore([
     'setShowDocumentChat',
-    'showAgentSidebar',
     'activePdfID',
   ]);
 
@@ -84,9 +72,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
   const { setCurrentFileId } = useFileStore();
   const { setCurrentRoomId } = useChatroomStore();
-  const { setVideoLink, setShowChatroom } = transcribeStore([
+  const { setVideoLink, setShowChatroom, showChatroom } = transcribeStore([
     'setVideoLink',
     'setShowChatroom',
+    'showChatroom',
   ]);
   const { createChatRoom, deleteChatRoom } = bebotChatroomService();
   const {
@@ -107,26 +96,6 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   });
 
   const { pathname } = useLocation();
-  const isInChat = pathname.includes('document/chat');
-  const isInMakeWithAiVideo = pathname.includes('transcriptions/makewithai');
-  const isInSentence = pathname.includes('transcriptions/sentence');
-
-  const columnsCount = isInChat ? 2 : 1;
-  const columnsCountChat = isInChat && !showAgentSidebar ? 3 : 2;
-
-  const breakpoints = isInChat
-    ? {
-        350: 1,
-        750: columnsCount,
-        1240: columnsCountChat,
-      }
-    : {
-        350: 1,
-        750: 1,
-        1240: 1,
-      };
-
-  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -215,234 +184,73 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     }
   }, [bottomInView]);
 
+  useEffect(() => {
+    if (sort) {
+      chatRoomRefetch();
+    }
+  }, [sort, chatRoomRefetch]);
+
   return (
     <div
       className={cn(
         'w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
-        !isInChat && 'w-[350px] p-0 pt-2 space-y-[0.8rem]',
-        (isInMakeWithAiVideo || isInSentence) &&
-          'w-full p-0 pt-2 space-y-[0.8rem]',
+        showChatroom && 'w-full p-0 pt-2 space-y-[0.8rem]',
       )}
     >
-      <div
-        className={cn(
-          'flex items-center min-w-0 w-full px-3',
-          isInChat && 'h-[2.5rem] px-0',
-        )}
-      >
-        {isInChat ? (
-          <div className="flex items-center justify-between gap-2 w-full">
-            <Heading
-              className="font-semibold line-clamp-1 break-before-all "
-              level={4}
-            >
-              {activePdfID?.file?.file_name
-                ? `${activePdfID?.file?.file_name}.${activePdfID?.file?.file_type}`
-                : 'File Name'}
-            </Heading>
+      <div className="flex items-center min-w-0 w-full px-3">
+        <div className="flex items-center justify-between gap-2 w-full">
+          <p className="font-semibold text-sm">
+            Chats with {fileName || activePdfID?.file?.file_name}
+          </p>
+          <FiX
+            className="cursor-pointer"
+            size={24}
+            onClick={() => {
+              setShowDocumentChat(false);
+              setShowChatroom(false);
 
-            <div className="flex items-end gap-2">
-              <Button
-                id="new-chat-button-chatdocument"
-                variant="secondary"
-                childClass="flex !gap-1"
-                className="py-1 px-4 h-8 font-semibold text-xs bg-button-new-chat hover:bg-button-new-chat/80"
-                size="sm"
-                icon={<PlusIcon height={14} width={14} color="white" />}
-                onClick={() => {
-                  createChatRoomFn({ file_id: fileIdFromParams! });
-                }}
-              >
-                {mainLang.newChatButton}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-2 w-full">
-            <p className="font-semibold text-sm">
-              Chats with {fileName || activePdfID?.file?.file_name}
-            </p>
-            <FiX
-              className="cursor-pointer"
-              size={24}
-              onClick={() => {
-                setShowDocumentChat(false);
-                setShowChatroom(false);
-
-                if (!isInChat) {
-                  window.dispatchEvent(new Event('closeChatDrawer'));
-                }
-              }}
-            />
-          </div>
-        )}
+              window.dispatchEvent(new Event('closeChatDrawer'));
+            }}
+          />
+        </div>
       </div>
 
-      <div
-        className={cn(
-          'flex items-start justify-between w-full gap-2',
-          !isInChat && 'px-3',
-        )}
-      >
-        {isBulkDelete ? (
-          <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
-            <div className="flex items-center gap-2">
-              <Button
-                id="close-button-document"
-                variant="ghost"
-                onClick={() => {
-                  setIsBulkDelete(false);
-                  setSelectedChatrooms([]);
-                }}
-              >
-                <Icon.Close className="h-3 w-4 text-text-paragraph" />
-              </Button>
-              <span>
-                {selectedChatrooms.length} Chat
-                {selectedChatrooms.length > 1 ? 's' : ''} selected
-              </span>
-            </div>
-            <Button
-              id="delete-button-document"
-              variant="ghost"
-              onClick={() => setOpenDeleteDialog(true)}
-              disabled={selectedChatrooms.length === 0}
-            >
-              <Icon.DeleteIcon className="h-4 w-4" />
-            </Button>
+      <div className="flex items-start justify-between w-full gap-2 px-3">
+        <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3 items-center pb-1">
+          <div className="w-full">
+            <Searchbar className="w-full" />
           </div>
-        ) : (
-          <div
-            className={cn(
-              'flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3',
-              !isInChat && 'items-center pb-1',
-            )}
-          >
-            <div className="w-full">
-              <Searchbar
-                className={cn('max-[615px]:w-full', !isInChat && 'w-[95%]')}
-              />
-            </div>
-            {isInChat ? (
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  id="bulk-delete-button-document"
-                  variant="outline"
-                  className="bg-background-main hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
-                  icon={<Icon.DeleteIcon className="h-3 w-3" />}
-                  onClick={() => setIsBulkDelete(true)}
-                >
-                  Bulk Delete
-                </Button>
-
-                <SortData
-                  selectTriggerClassName="font-medium min-w-0 bg-background-main text-text-paragraph border-stroke-main"
-                  setSort={setSort}
-                  sortItems={SortChatroom}
-                />
-              </div>
-            ) : (
-              <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      data-testid="sort-button"
-                      variant="ghost"
-                      className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main hover:text-text-paragraph"
-                      onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
-                    >
-                      <Icon.SortIcon className="w-5 h-5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-auto" align="end">
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        id="agent-name-asc-item-document"
-                        key="agent-name-asc"
-                        textValue="agent-name-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
-                          sort === 'agent-name-asc' ? 'bg-hover-main' : ''
-                        }`}
-                        onClick={() => {
-                          setSort('agent-name-asc');
-                          chatRoomRefetch();
-                        }}
-                      >
-                        A - Z
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        id="agent-name-desc-item-document"
-                        key="agent-name-desc"
-                        textValue="agent-name-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
-                          sort === 'agent-name-desc' ? 'bg-hover-main' : ''
-                        }`}
-                        onClick={() => {
-                          setSort('agent-name-desc');
-                          chatRoomRefetch();
-                        }}
-                      >
-                        Z - A
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        id="date-created-desc-item-document"
-                        key="date-created-desc"
-                        textValue="date-created-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
-                          sort === 'date-created-desc' ? 'bg-hover-main' : ''
-                        }`}
-                        onClick={() => {
-                          setSort('date-created-desc');
-                          chatRoomRefetch();
-                        }}
-                      >
-                        Latest
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        id="date-created-asc-item-document"
-                        key="date-created-asc"
-                        textValue="date-created-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
-                          sort === 'date-created-asc' ? 'bg-hover-main' : ''
-                        }`}
-                        onClick={() => {
-                          setSort('date-created-asc');
-                          chatRoomRefetch();
-                        }}
-                      >
-                        Oldest
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                {/* Create button */}
-                <Button
-                  id="add-chatroom-button-document"
-                  variant="ghost"
-                  className="text-xs font-medium h-6 p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
-                  disabled={isCreateChatroomLoading}
-                  loading={isCreateChatroomLoading}
-                  onClick={() =>
-                    createChatRoomFn({ file_id: fileIdFromParams! })
-                  }
-                  icon={
-                    <PlusIcon
-                      width={24}
-                      height={24}
-                      className="text-icon-main"
-                    />
-                  }
-                />
-              </>
-            )}
-          </div>
-        )}
+        </div>
+        <div className="flex items-center justify-end gap-2">
+          <SortData
+            selectTriggerClassName="min-w-0 bg-background-main text-text-paragraph border-none shadow-none p-0"
+            setSort={setSort}
+            sortItems={SortChatroom}
+            isInChat
+            refetch={chatRoomRefetch}
+          />
+          <Button
+            id="add-chatroom-button-document"
+            variant="ghost"
+            className="text-xs font-medium p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
+            disabled={isCreateChatroomLoading}
+            loading={isCreateChatroomLoading}
+            onClick={() => createChatRoomFn({ file_id: fileIdFromParams! })}
+            icon={
+              <PlusIcon width={24} height={24} className="text-icon-main" />
+            }
+          />
+        </div>
       </div>
 
       {isLoadingChatroom || (isRefetching && !isFetchingNextPage) ? (
         <ResponsiveMasonry
           className="w-full"
-          columnsCountBreakPoints={breakpoints}
+          columnsCountBreakPoints={{
+            350: 1,
+            750: 1,
+            1240: 1,
+          }}
         >
           <Masonry gutter="1rem" className="">
             {Array.from({
@@ -466,13 +274,14 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         chatRoomMemo.length !== 0 &&
         !isLoadingChatroom && (
           <ResponsiveMasonry
-            className={cn(
-              'w-full',
-              !isInChat && 'border-t border-stroke-card pt-2',
-            )}
-            columnsCountBreakPoints={breakpoints}
+            className="w-full border-t border-stroke-card pt-2"
+            columnsCountBreakPoints={{
+              350: 1,
+              750: 1,
+              1240: 1,
+            }}
           >
-            <Masonry gutter="1rem" className={`${!isInChat && 'px-3 py-2'}`}>
+            <Masonry gutter="1rem" className="px-3 py-2">
               {chatRoomMemo.map((item) => {
                 return (
                   <div

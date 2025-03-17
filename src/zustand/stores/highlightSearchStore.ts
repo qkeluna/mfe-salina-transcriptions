@@ -8,6 +8,7 @@ export interface HighlightPosition {
   timestamp_start: string;
   globalIndex: number;
   chapterId?: string;
+  transcription_segment: number;
 }
 
 interface SearchState {
@@ -28,8 +29,6 @@ interface HighlightSearchState {
     index: number,
   ) => void;
   setTotalHighlights: (type: 'original' | 'translated', count: number) => void;
-  resetCounter: (type: 'original' | 'translated') => void;
-  incrementCounter: (type: 'original' | 'translated') => number;
   setHighlightPositions: (
     type: 'original' | 'translated',
     positions:
@@ -39,6 +38,18 @@ interface HighlightSearchState {
 
   hideFOSHeader: boolean;
   setHideFOSHeader: (value: boolean) => void;
+
+  isMatchCase: boolean;
+  setIsMatchCase: (value: boolean) => void;
+
+  activeTranscriptType: 'both' | 'original' | 'translated';
+  setActiveTranscriptType: (type: 'both' | 'original' | 'translated') => void;
+
+  storedItems: any[];
+  setStoredItems: (items: any[]) => void;
+
+  textKey: 'timestamp_text' | 'sentence';
+  setTextKey: (key: 'timestamp_text' | 'sentence') => void;
 }
 
 const initialSearchState: SearchState = {
@@ -49,55 +60,52 @@ const initialSearchState: SearchState = {
   positions: [],
 };
 
-export const highlightSearchStore = create<HighlightSearchState>(
-  (set, get) => ({
-    original: { ...initialSearchState },
-    translated: { ...initialSearchState },
-    activeSearch: null,
+export const highlightSearchStore = create<HighlightSearchState>((set) => ({
+  original: { ...initialSearchState },
+  translated: { ...initialSearchState },
+  combined: { ...initialSearchState },
 
-    setSearchQuery: (type, value) =>
-      set((state) => ({
-        [type]: { ...state[type], query: value },
-      })),
+  setSearchQuery: (type, value) =>
+    set((state) => ({
+      [type]: { ...state[type], query: value },
+    })),
 
-    setCurrentHighlightIndex: (type, index) =>
-      set((state) => ({
-        [type]: { ...state[type], currentIndex: index },
-      })),
+  setCurrentHighlightIndex: (type, index) =>
+    set((state) => ({
+      [type]: { ...state[type], currentIndex: index },
+    })),
 
-    setTotalHighlights: (type, count) =>
-      set((state) => ({
-        [type]: { ...state[type], totalHighlights: count },
-      })),
+  setTotalHighlights: (type, count) =>
+    set((state) => ({
+      [type]: { ...state[type], totalHighlights: count },
+    })),
 
-    resetCounter: (type) =>
-      set((state) => ({
-        [type]: { ...state[type], currentCounter: 0 },
-      })),
+  setHighlightPositions: (type, positions) =>
+    set((state) => ({
+      [type]: {
+        ...state[type],
+        positions:
+          typeof positions === 'function'
+            ? positions(state[type].positions)
+            : positions,
+      },
+    })),
 
-    incrementCounter: (type) => {
-      const newCounter = get()[type].currentCounter + 1;
-      set((state) => ({
-        [type]: { ...state[type], currentCounter: newCounter },
-      }));
-      return newCounter;
-    },
+  hideFOSHeader: false,
+  setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
 
-    setHighlightPositions: (type, positions) =>
-      set((state) => ({
-        [type]: {
-          ...state[type],
-          positions:
-            typeof positions === 'function'
-              ? positions(state[type].positions)
-              : positions,
-        },
-      })),
+  isMatchCase: false,
+  setIsMatchCase: (value: boolean) => set({ isMatchCase: value }),
 
-    hideFOSHeader: false,
-    setHideFOSHeader: (value: boolean) => set({ hideFOSHeader: value }),
-  }),
-);
+  activeTranscriptType: 'both',
+  setActiveTranscriptType: (type) => set({ activeTranscriptType: type }),
+
+  storedItems: [],
+  setStoredItems: (items: any[]) => set({ storedItems: items }),
+
+  textKey: 'timestamp_text',
+  setTextKey: (key: 'timestamp_text' | 'sentence') => set({ textKey: key }),
+}));
 
 export const useHighlightSearchStore =
   createStoreWithSelectors(highlightSearchStore);

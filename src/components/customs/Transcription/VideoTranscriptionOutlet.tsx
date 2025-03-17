@@ -8,13 +8,11 @@ import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  TranscriptionType,
-  ISegments,
-} from '@/zustand/stores/videoStore';
+import { TranscriptionType, ISegments } from '@/zustand/stores/videoStore';
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import VideoTranslatedTo from './VideoTranslatedTo';
+// import VideoTranslatedTo from './VideoTranslatedTo';
+import TranslationsHeader from './NewWorkflow/TranslationsHeader';
 
 type ActiveKeyInformation = {
   proofread: boolean;
@@ -46,11 +44,11 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
 
   const { pathname } = useLocation();
 
-  const isMakeWithAi = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
   const isTranscript = pathname === '/transcriptions/transcription';
   const isCloseCaption = pathname === '/transcriptions/closecaption';
   const isInSentence = pathname === '/transcriptions/sentence';
+  const isInMakeWithSalina = pathname === '/transcriptions/makewithsalina';
 
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
@@ -249,13 +247,13 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       className={cn(
         'h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
         showTimeline && 'h-[calc(100svh-13.5rem)]',
-        isMakeWithAi && 'h-full pb-0',
         isInChapter && 'h-full overflow-hidden',
       )}
     >
-      {!isMakeWithAi && !isInChapter && (
+      {!isInChapter && !isInMakeWithSalina && (
         <div className="sticky top-0 z-10">
-          <VideoTranslatedTo />
+          {/* <VideoTranslatedTo /> */}
+          <TranslationsHeader />
         </div>
       )}
 
@@ -267,7 +265,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'grid grid-cols-2',
-          (isMakeWithAi || isInChapter) && 'hidden',
+          isInChapter && 'hidden',
         )}
       >
         <div />

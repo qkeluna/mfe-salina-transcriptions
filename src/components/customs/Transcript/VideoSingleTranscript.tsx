@@ -70,13 +70,17 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const { pathname } = useLocation();
   const { updateTranscript } = syncTranscript();
 
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch('original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('original');
 
   const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
     videoPlayerStore([
@@ -393,7 +397,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     if (transcriptDetails?.length) {
       scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
     }
-  }, [transcriptDetails, searchQuery]);
+  }, [transcriptDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {
@@ -424,7 +428,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
       className={cn(
         'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
         selectedLanguageValue && 'w-[100%]',
-        makewithairoute && 'px-0 pt-0',
+        makewithsalinaroute && 'px-0 pt-0',
       )}
     >
       <div className="bg-red-500/0 w-full">
