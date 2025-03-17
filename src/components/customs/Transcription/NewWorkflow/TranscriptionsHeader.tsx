@@ -450,6 +450,7 @@ const TranscriptionsHeader = () => {
                   setShowPip(false);
                   setShowChatroom(false);
                   setShowNotes(false);
+                  setShowTranscriptWithCC(false);
 
                   videoControls({ play: false });
                 }}

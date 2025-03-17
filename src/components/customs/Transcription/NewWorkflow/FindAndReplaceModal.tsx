@@ -662,7 +662,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               id="original"
               className="border-text-paragraph"
             />
-            <Label htmlFor="original">Original</Label>
+            <Label htmlFor="original">Transcript</Label>
           </div>
           <div className="flex items-center space-x-2 relative group">
             <RadioGroupItem
