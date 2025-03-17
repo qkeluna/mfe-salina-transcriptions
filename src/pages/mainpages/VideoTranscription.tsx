@@ -22,7 +22,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { useUploadVideoFileService } from '@/dataServices/salina';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
@@ -35,20 +34,15 @@ import {
   getAudioBase64IDB,
   getVideoBase64IDB,
   getVideoDataIDB,
-  getVideoThumnailIDB,
   getVideoTranscriptIDB,
   getWaveFormIDB,
   persistAudioBase64IDB,
   persistVideoBase64IDB,
   persistVideoDataIDB,
-  persistVideoThumbnailIDB,
   persistVideoTranscriptIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
-import {
-  decompressBase64,
-  uploadFileTypeChecker,
-} from '@/lib/helpers/stringHelpers';
+import { decompressBase64 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -67,7 +61,6 @@ import {
   TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
-import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -139,11 +132,7 @@ const VideoTranscription = () => {
     'parsedCloseCaption',
   ]);
 
-  const { useUploadVideoThumbnail } = useUploadVideoFileService();
   const { handleGetVttLink } = getFileLinksService();
-  // const [parsedCloseCaption, setParsedCloseCaption] = useState<
-  //   IProgressiveTranslation[]
-  // >([]);
 
   const {
     closeCaptionDetails,
@@ -260,19 +249,13 @@ const VideoTranscription = () => {
     retry: 0,
   });
 
-  // const { mutateAsync: mutateCreateFileIdAndRoomId } =
-  //   useMutation(useCreateVideoChat);
-
   const [waveform, setWaveform] = useState<IWaveform>();
-  // const [call, setCall] = useState(0);
   const [showOnboardingVideo, setShowOnboardingVideo] = useState(
     !user?.salina_walkthrough,
   );
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
-      // getInitialTranscriptProcess(numberpagescached);
-
       socket.emit('join_room', id || processId || ''); // join processid to transcription_response event
 
       getWaveFormIDB(id || '').then(async (value) => {
@@ -492,19 +475,6 @@ const VideoTranscription = () => {
       // const video_summary = await getVideoSummaryIDB(id);
       const transcript: IVideoTranscriptionDB = await getVideoTranscriptIDB(id);
 
-      // setTranscodedData(
-      //   {
-      //     // video_summary,
-      //     transcript: transcript?.data || [],
-      //     id,
-      //   },
-      //   true,
-      // );
-
-      // if (transcript && transcript.numberpagescached) {
-      //   setnumberpagescached(transcript.numberpagescached);
-      // }
-
       if (
         !transcript ||
         !transcript.data ||
@@ -545,50 +515,50 @@ const VideoTranscription = () => {
     }
   };
 
-  const initialThumbnailLoad = async () => {
-    if (id) {
-      const thumbnail = await getVideoThumnailIDB(id);
-      if (thumbnail) {
-        useUploadVideoThumbnail({
-          processId: id,
-          thumbnail,
-          thumbnailExtention: 'jpg',
-        });
+  // const initialThumbnailLoad = async () => {
+  //   if (id) {
+  //     const thumbnail = await getVideoThumnailIDB(id);
+  //     if (thumbnail) {
+  //       useUploadVideoThumbnail({
+  //         processId: id,
+  //         thumbnail,
+  //         thumbnailExtention: 'jpg',
+  //       });
 
-        setTranscodedData(
-          {
-            thumbnail,
-          },
-          true,
-        );
-      } else {
-        if (
-          !audioVideoLinks?.data?.presigned_urls?.raw ||
-          uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
-        )
-          return;
+  //       setTranscodedData(
+  //         {
+  //           thumbnail,
+  //         },
+  //         true,
+  //       );
+  //     } else {
+  //       if (
+  //         !audioVideoLinks?.data?.presigned_urls?.raw ||
+  //         uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
+  //       )
+  //         return;
 
-        console.log('get video cover');
+  //       console.log('get video cover');
 
-        getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
-          (res: string) => {
-            persistVideoThumbnailIDB(id, res);
-            useUploadVideoThumbnail({
-              processId: id,
-              thumbnail: res,
-              thumbnailExtention: 'jpg',
-            });
-            setTranscodedData(
-              {
-                res,
-              },
-              true,
-            );
-          },
-        );
-      }
-    }
-  };
+  //       getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
+  //         (res: string) => {
+  //           persistVideoThumbnailIDB(id, res);
+  //           useUploadVideoThumbnail({
+  //             processId: id,
+  //             thumbnail: res,
+  //             thumbnailExtention: 'jpg',
+  //           });
+  //           setTranscodedData(
+  //             {
+  //               res,
+  //             },
+  //             true,
+  //           );
+  //         },
+  //       );
+  //     }
+  //   }
+  // };
 
   const { referenceClick } = useChatroomStore();
 
@@ -614,19 +584,15 @@ const VideoTranscription = () => {
   };
 
   useEffect(() => {
-    if (id) {
-      initialThumbnailLoad();
+    if (websocketIsConnected && id) {
+      socket.emit('join_room', id || processId || '');
 
-      if (websocketIsConnected) {
-        socket.emit('join_room', id || processId || '');
-
-        if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
-          pushToSieve({
-            url: audioVideoLinks.data.presigned_urls.converted,
-            tmpfileId: tmpFileId,
-            processid: id,
-          });
-        }
+      if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
+        pushToSieve({
+          url: audioVideoLinks.data.presigned_urls.converted,
+          tmpfileId: tmpFileId,
+          processid: id,
+        });
       }
     }
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
@@ -759,10 +725,6 @@ const VideoTranscription = () => {
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
         setisTranscriptionComplete(true);
 
-        handleGetVttLink({
-          process_id: id!,
-        });
-
         // setCallParagraph(false);
       }
 
@@ -812,28 +774,14 @@ const VideoTranscription = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   socket.on('Status', (data: string) => {
-  //     const parseData = JSON.parse(data);
-
-  //     if (
-  //       parseData.status === 'idiom extraction complete' ||
-  //       parseData.status === 'sentence complete - fixing'
-  //     ) {
-  //       console.log('callParagraph', callParagraph);
-  //       setCallParagraph(true);
-  //     }
-  //   });
-
-  //   return () => {
-  //     socket.off('Status'); // Clean up the socket listener
-  //   };
-  // }, [callParagraph, id]);
-
   useEffect(() => {
     if (status === 'complete' && id) {
       socket.off('transcription_response');
       socket.off('transcription_transcript_response');
+
+      handleGetVttLink({
+        process_id: id,
+      });
     }
   }, [status]);
 
