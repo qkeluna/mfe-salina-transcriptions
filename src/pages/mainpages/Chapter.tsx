@@ -64,8 +64,7 @@ const Chapter = () => {
     'setShowPip',
   ]);
   const { splitChapters } = useChapterServices();
-  const { isLoading, isChapterAvailable, isChaptersTabDisabled, chaptersData } =
-    useChapterData(processId);
+  const { isLoading, chaptersData } = useChapterData(processId);
   const {
     chapter,
     setChapter,
@@ -306,28 +305,32 @@ const Chapter = () => {
   }, [streamingChapters, isProcessingComplete]);
 
   const fetchData = async () => {
-    if (isChaptersTabDisabled) {
-      return;
-    }
-
     isFetchStarted.current = true;
 
-    if (!isChapterAvailable && !isGenerating) {
-      handleQuery();
-    } else if (chaptersData && chaptersData.data?.chapterization_status) {
-      const processedChapters = chaptersData.data.chapterization.map(
-        (chap, index) => {
-          return splitChapters(index, chap.chapter, chap.timestamp);
-        },
-      );
+    if (!isLoading && chaptersData) {
+      if (
+        chaptersData.data?.chapterization_status &&
+        chaptersData.data.chapterization
+      ) {
+        const processedChapters = chaptersData.data.chapterization.map(
+          (chap, index) => {
+            return splitChapters(index, chap.chapter, chap.timestamp);
+          },
+        );
 
-      const combinedChapters = processedChapters.flat();
-      setChapter({
-        chapterize: combinedChapters,
-        processID: processId!,
-        isDone: true,
-      });
-      setAllChapters(combinedChapters);
+        const combinedChapters = processedChapters.flat();
+        setChapter({
+          chapterize: combinedChapters,
+          processID: processId!,
+          isDone: true,
+        });
+        setAllChapters(combinedChapters);
+        return;
+      }
+    }
+
+    if (!isGenerating && !isProcessingComplete) {
+      handleQuery();
     }
   };
 
@@ -366,7 +369,7 @@ const Chapter = () => {
       return;
     }
 
-    if (!isGenerating && !isProcessingComplete && !isLoading) {
+    if (!isLoading) {
       fetchData();
     }
 
@@ -391,7 +394,7 @@ const Chapter = () => {
             displayChapters.length > 0 && 'px-4 pb-14',
           )}
         >
-          {isLoading ? (
+          {displayChapters.length === 0 && allChapters.length === 0 ? (
             Array.from({ length: 3 }).map((_, idx) => (
               <ChapterSkeleton
                 key={`chapter-skeleton-key-${Math.random() + idx}`}
