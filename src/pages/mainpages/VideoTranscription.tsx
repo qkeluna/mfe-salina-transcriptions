@@ -64,7 +64,7 @@ import {
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict } from 'date-fns';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
@@ -94,15 +94,20 @@ type TranscriptionTranscriptResponseType = {
 const SidebarComponent = ({
   children,
   className = '',
+  isVisible = true,
 }: {
   children: React.ReactNode;
   className?: string;
+  isVisible?: boolean;
 }) => {
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, x: '100%' }}
-      animate={{ opacity: 1, x: '0%' }}
+      animate={{
+        opacity: isVisible ? 1 : 0,
+        x: isVisible ? '0%' : '100%',
+      }}
       exit={{ opacity: 0, x: '100%' }}
       transition={{
         duration: 0.5,
@@ -909,25 +914,22 @@ const VideoTranscription = () => {
                   !showChatroom &&
                   !showNotes &&
                   !showTranscriptWithCC &&
-                  'invisible',
+                  'sr-only',
               )}
             />
           )}
 
-          {showVideo && (
-            <AnimatePresence mode="popLayout">
-              <ResizablePanel
-                className={cn('', !showVideo && 'invisible absolute')}
-                defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
-                minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-                maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-              >
-                <SidebarComponent className="w-full h-full">
-                  <TranscriptVideoUpload />
-                </SidebarComponent>
-              </ResizablePanel>
-            </AnimatePresence>
-          )}
+          <ResizablePanel
+            className={cn('', !showVideo && 'sr-only')}
+            defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
+            minSize={resizablePanelWidth({ sizeContainer: 'min' })}
+            maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
+          >
+            <SidebarComponent className="w-full h-full" isVisible={showVideo}>
+              <TranscriptVideoUpload />
+            </SidebarComponent>
+          </ResizablePanel>
+
           {showChatroom && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
               <div

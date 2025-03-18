@@ -378,7 +378,7 @@ const VideoCaption = ({
               key={`text-${textData.word_segment_idx}`}
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
-                'rounded-[4px] px-[1px] break-words min-w-0',
+                'rounded-[4px] px-[1px] break-words min-w-0 hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 // isHighlightedText &&
                 //   activeWordKey?.timestamp_start ===
                 //     textData?.timestamp_start &&

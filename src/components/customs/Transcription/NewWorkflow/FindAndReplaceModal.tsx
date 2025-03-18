@@ -11,6 +11,7 @@ import {
   useVideoStore,
 } from '@/zustand/stores';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useAnimation } from '@/hooks/useAnimation';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -24,9 +25,8 @@ interface Props {
 }
 
 const FindAndReplaceModal = ({ parentRef }: Props) => {
-  const { setIsFindAndReplaceModalOpen } = useMainStore([
-    'setIsFindAndReplaceModalOpen',
-  ]);
+  const { isFindAndReplaceModalOpen, setIsFindAndReplaceModalOpen } =
+    useMainStore(['isFindAndReplaceModalOpen', 'setIsFindAndReplaceModalOpen']);
   const {
     isMatchCase,
     setIsMatchCase,
@@ -53,8 +53,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'setActiveTranscriptType',
     'activeTranscriptType',
   ]);
-  const originalHighlightSearch = useHighlightSearch('original');
-  const translatedHighlightSearch = useHighlightSearch('translated');
   const { transcriptDetails } = transcribeStore(['transcriptDetails']);
   const { numberpagescached, setTranscription } = useVideoStore([
     'numberpagescached',
@@ -71,6 +69,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'hideTranslatedData',
     'isWordCountMatch',
   ]);
+
+  const originalHighlightSearch = useHighlightSearch('original');
+  const translatedHighlightSearch = useHighlightSearch('translated');
+  const { fadeIn, fadeOut, scaleIn, scaleOut } = useAnimation();
 
   const controls = useDragControls();
   const { updateTranscript } = syncTranscript();
@@ -558,9 +560,19 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, [hideTranslatedData]);
 
+  useEffect(() => {
+    if (isFindAndReplaceModalOpen) {
+      fadeIn();
+      scaleIn('+=0.1');
+    } else {
+      scaleOut();
+      fadeOut();
+    }
+  }, [isFindAndReplaceModalOpen]);
+
   return (
     <motion.div
-      className="w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
+      className="scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
       drag
       dragControls={controls}
       dragMomentum={false}
@@ -662,7 +674,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               id="original"
               className="border-text-paragraph"
             />
-            <Label htmlFor="original">Original</Label>
+            <Label htmlFor="original">Transcript</Label>
           </div>
           <div className="flex items-center space-x-2 relative group">
             <RadioGroupItem

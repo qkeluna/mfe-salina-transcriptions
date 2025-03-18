@@ -10,7 +10,6 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { ModeToggle } from '@/components/ui/mode-toggle';
-import { useChapterData } from '@/hooks/useChapterData';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -103,7 +102,6 @@ const TranscriptionsHeader = () => {
   const { state, search, pathname } = useLocation();
   const navigate = useNavigate();
 
-  const processId = searchParams.get('processId');
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const fileId = searchParams.get('fileId');
 
@@ -117,8 +115,6 @@ const TranscriptionsHeader = () => {
   const { resetValues: resetFiles } = useFileStore();
   const { reset } = useAppEvents(['reset']);
   const { resetChatWithVideo } = useChatWithVideo();
-
-  const { isChaptersTabDisabled } = useChapterData(processId);
 
   const handleNavigatePage = () => {
     if (state?.prevPath) {
@@ -227,20 +223,20 @@ const TranscriptionsHeader = () => {
                       return;
                     }
 
-                    if (link.path === 'chapter' && isChaptersTabDisabled) {
-                      setModalConfig({
-                        modalChildren: (
-                          <TranscriptInProgressModal
-                            path="Chapters"
-                            isFor="sentences"
-                          />
-                        ),
-                        modalOpen: true,
-                        modalClass: 'w-full max-w-[495px]',
-                      });
-                      e.preventDefault();
-                      return;
-                    }
+                    // if (link.path === 'chapter' && isChaptersTabDisabled) {
+                    //   setModalConfig({
+                    //     modalChildren: (
+                    //       <TranscriptInProgressModal
+                    //         path="Chapters"
+                    //         isFor="sentences"
+                    //       />
+                    //     ),
+                    //     modalOpen: true,
+                    //     modalClass: 'w-full max-w-[495px]',
+                    //   });
+                    //   e.preventDefault();
+                    //   return;
+                    // }
 
                     if (
                       link.path !== 'makewithsalina' &&
@@ -450,6 +446,7 @@ const TranscriptionsHeader = () => {
                   setShowPip(false);
                   setShowChatroom(false);
                   setShowNotes(false);
+                  setShowTranscriptWithCC(false);
 
                   videoControls({ play: false });
                 }}
