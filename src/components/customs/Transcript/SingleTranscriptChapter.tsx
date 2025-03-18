@@ -8,6 +8,7 @@
 import Icon from '@/assets/icons/Icon';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import useMoveTime from '@/hooks/useMoveTime';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { splitTextByCPL } from '@/lib/helpers/splitTextByCpl';
@@ -57,18 +58,9 @@ const SingleTranscriptChapter = ({
     'activeChapter',
     'chapter',
   ]);
-  const {
-    isVideoPlaying,
-    setIsVideoPlaying,
-    playerRef,
-    videoCurrentTime,
-    setVideoCurrentTime,
-  } = videoPlayerStore([
-    'isVideoPlaying',
+  const { setIsVideoPlaying, videoCurrentTime } = videoPlayerStore([
     'setIsVideoPlaying',
-    'playerRef',
     'videoCurrentTime',
-    'setVideoCurrentTime',
   ]);
   const {
     isTranscriptionComplete,
@@ -87,6 +79,7 @@ const SingleTranscriptChapter = ({
   const { setCurrentHighlightIndex } = useHighlightSearchStore([
     'setCurrentHighlightIndex',
   ]);
+  const { jumpTime } = useMoveTime();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -114,19 +107,6 @@ const SingleTranscriptChapter = ({
 
     return item;
   }, [videoCurrentTime]);
-
-  const moveCurrentTime = (timestamp: string) => {
-    const time = timestampToSeconds(timestamp) + 0.01;
-    let fixedTime = Number(time.toFixed(2));
-
-    if (fixedTime < 1) {
-      fixedTime = 1;
-    }
-
-    playerRef.current?.seekTo(fixedTime);
-    setVideoCurrentTime(fixedTime);
-    setIsVideoPlaying(isVideoPlaying);
-  };
 
   const highlightText = (text: string, wordIndex: number) => {
     if (!searchQuery.trim()) return text;
@@ -193,7 +173,7 @@ const SingleTranscriptChapter = ({
           <span
             id={`text-id-${textData?.timestamp_start}`}
             className={cn(
-              'rounded-[2px] px-[1px] cursor-pointer',
+              'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
               isHighlightedText &&
                 activeWordKey?.timestamp_start === textData?.timestamp_start &&
                 activeWordKey?.timestamp_text === textData?.timestamp_text &&
@@ -201,7 +181,10 @@ const SingleTranscriptChapter = ({
             )}
             onClick={() => {
               setEditInfo(sentences);
-              moveCurrentTime(textData?.timestamp_start);
+              jumpTime({
+                time: timestampToSeconds(textData?.timestamp_start),
+                pauseVideo: true,
+              });
             }}
           >
             {searchQuery
@@ -328,7 +311,6 @@ const SingleTranscriptChapter = ({
             'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
             isInCurrentChapter && 'bg-primary-500 text-white',
           )}
-          onClick={() => moveCurrentTime(timestamp_start)}
         >
           {currentChapterIndex}
         </p>

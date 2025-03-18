@@ -157,7 +157,9 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
               style={{ wordBreak: 'break-word' }}
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
-              className={cn('rounded-[4px] px-[1px] cursor-pointer relative')}
+              className={cn(
+                'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+              )}
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
