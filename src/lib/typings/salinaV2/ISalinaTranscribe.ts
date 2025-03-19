@@ -52,7 +52,7 @@ export interface TranscriptByParagraphsResponse {
 
 export interface TranscriptBySegmentsResponse {
   data: TranscribeSegment[];
-  metadata: TranscribeMetadata;
+  meta: TranscribeMetadata;
 }
 
 export interface TranscriptBySentencesResponse {

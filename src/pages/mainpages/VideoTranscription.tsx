@@ -26,6 +26,7 @@ import {
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -265,6 +266,21 @@ const VideoTranscription = () => {
     },
     // enable: callParagraph && !!transcriptionApiData,
     enable: !!transcriptionApiData && transcription?.length === 0,
+  });
+
+  const { getInfiniteSegments } = videoService();
+
+  const {
+    data: segmentsData,
+    hasNextPage: isSegmentsHasNextPage,
+    fetchNextPage: fetchNextPageSegments,
+    refetch: refetchSegments,
+  } = getInfiniteSegments({
+    payload: {
+      process_id: '67ac53c789b57f1305a46dff',
+      page: 1,
+      per_page: 10,
+    },
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -863,6 +879,47 @@ const VideoTranscription = () => {
       fetchNextPageParagraphs();
     }
   }, [transcriptParagraphs]);
+
+  useEffect(() => {
+    // if (
+    //   !transcriptParagraphs ||
+    //   transcriptParagraphs?.pages[0].data.length === 0
+    // ) {
+    //   // setCallParagraph(false);
+    //   return;
+    // }
+    // const data = transcriptParagraphs.pages
+    //   .flatMap((queryPage) => queryPage.data)
+    //   .map((item) => {
+    //     return {
+    //       language_code: '',
+    //       segments: item.segments,
+    //       timestamp_text: item.text,
+    //     };
+    //   });
+    // const currentPage = transcriptParagraphs.pages
+    //   .map((page) => page.metadata.page)
+    //   .at(-1);
+    // const totalPage = transcriptParagraphs.pages[0].metadata.total_pages;
+    // const combinedData = [...initalTranscript, ...data];
+    // persistVideoTranscriptIDB(id!, false, currentPage!, combinedData);
+    // setStatus('complete');
+    // setTranscription(combinedData);
+    // if (currentPage && Number(currentPage!) === totalPage) {
+    //   // setCallParagraph(false);
+    //   persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
+    //   setisTranscriptionComplete(true);
+    //   return;
+    // }
+
+    const data = segmentsData?.pages.flatMap((queryPage) => queryPage.data);
+
+    console.log({ data });
+
+    if (isSegmentsHasNextPage) {
+      fetchNextPageSegments();
+    }
+  }, [segmentsData]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {
