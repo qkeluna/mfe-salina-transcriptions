@@ -10,26 +10,30 @@ import {
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import VideoSingleTranscript from './VideoSingleTranscript';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 interface SingleTranscriptProps {
-  data: {
-    proofread: boolean;
-    segment_idx: number;
-    timestamp_cpl: number;
-    timestamp_cpm: number;
-    timestamp_cps: number;
-    timestamp_end: string;
-    timestamp_start: string;
-    timestamp_text: string;
-    transcription_segment: number;
-    segments: ISegments[];
-  };
+  // data: {
+  //   proofread: boolean;
+  //   segment_idx: number;
+  //   timestamp_cpl: number;
+  //   timestamp_cpm: number;
+  //   timestamp_cps: number;
+  //   timestamp_end: string;
+  //   timestamp_start: string;
+  //   timestamp_text: string;
+  //   transcription_segment: number;
+  //   segments: ISegments[];
+  // };
   active: string | undefined;
+
+  paragraphsData: TranscriptByParagraphs;
 }
 
 const VideoSingleTranscriptContainer = ({
-  data,
+  // data,
   active,
+  paragraphsData,
 }: SingleTranscriptProps) => {
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
 
@@ -46,8 +50,9 @@ const VideoSingleTranscriptContainer = ({
         />
       ) : ( */}
       <VideoSingleTranscript
-        data={data}
+        // data={data}
         active={active}
+        paragraphsData={paragraphsData}
         //   setTranscription={setTranscription}
         // transcription={outletContext?.transcription}
       />

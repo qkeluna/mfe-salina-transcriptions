@@ -1,6 +1,7 @@
 /* eslint-disable no-plusplus */
 import { isInBetweenCurrent, isInPrevTime } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments } from '@/zustand/stores/videoStore';
@@ -84,9 +85,56 @@ export const useActiveKeyWord = () => {
     return null;
   };
 
+  /**
+   * Gets the active word segment based on the provided time and word segments.
+   *
+   * @param {number} time - The current time to check against the segments.
+   * @param {IWordSegments[]} wordSegments - The array of word segments to search through.
+   * @param {boolean} isPrev - Flag indicating whether to return the previous segment if no active segment is found.
+   * @returns {IWordSegments | null} The active word segment or null if not found.
+   */
+  const getActiveWordSegment1 = ({
+    time,
+    wordSegments,
+    isPrev,
+  }: {
+    time: number;
+    wordSegments: TranscribeWord[];
+    isPrev: boolean;
+  }) => {
+    const activeIndex = wordSegments?.findIndex((segment) => {
+      const start = timestampToSeconds(segment.timestamp_start);
+      const end = timestampToSeconds(segment.timestamp_end);
+
+      // Return true if the current time is within this segment
+      return time >= start && time <= end;
+    });
+
+    // If the current active segment is found, return it
+    if (activeIndex !== -1) {
+      return wordSegments[activeIndex];
+    }
+
+    if (!isPrev) {
+      return null;
+    }
+
+    // If no current active segment, return the previous segment (starting from the end)
+    for (let i = wordSegments.length - 1; i >= 0; i--) {
+      const start = timestampToSeconds(wordSegments[i].timestamp_start);
+      if (time >= start) {
+        return wordSegments[i]; // Return the last segment where time >= start
+      }
+    }
+
+    // Fallback (this will never return null as long as the array has segments)
+    return null;
+  };
+
   return {
     activeWordKey,
     activePrevKey,
     getActiveWordSegment,
+    getActiveWordSegment1,
   };
 };

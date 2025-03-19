@@ -16,6 +16,11 @@ import { IChapterInter } from '../typings/IChapterInter';
 import { CloseCaptionCounter } from '../typings/IProcessedVid';
 import { ITranscribeSchema } from '../typings/ISalina';
 import { convertMimeToExtension } from './convertFileString';
+import {
+  TranscribeSegment,
+  TranscribeWord,
+  TranscriptByParagraphs,
+} from '../typings/salinaV2/ISalinaTranscribe';
 
 type MenuItem = {
   label: string;
@@ -979,4 +984,67 @@ export const decompressBase64 = (compressedBase64: string) => {
     // setDecompressedText('Error decompressing data.');
     return '';
   }
+};
+
+export const populateWords = (
+  data: TranscriptByParagraphs[],
+): TranscriptByParagraphs[] => {
+  return data.map((root) => {
+    // Initialize words array for the root object
+    const rootWords: TranscribeWord[] = [];
+
+    const updatedSentences = root.sentences.map((sentence) => {
+      // Initialize words array for the sentence
+      const sentenceWords: TranscribeWord[] = [];
+
+      const updatedSegments = sentence.segments.map((segment) => {
+        // Filter words within the segment itself
+        const filteredWords =
+          segment.words?.filter((word) => word.word.trim() !== '') || [];
+
+        // Collect valid words for sentence aggregation
+        sentenceWords.push(...filteredWords);
+
+        return { ...segment, words: filteredWords };
+      });
+
+      // Add all sentence words to the root object's words array
+      rootWords.push(...sentenceWords);
+
+      return { ...sentence, segments: updatedSegments, words: sentenceWords };
+    });
+
+    return { ...root, sentences: updatedSentences, words: rootWords };
+  });
+};
+
+export const populateSegments = (data: TranscribeSegment[]) => {
+  return data.map((item, index) => {
+    return {
+      ...item,
+      segment_idx: index,
+      timestamp_cpl: calculateCpl({ text: item.segment_text }),
+      timestamp_cpm: calculateCpm({
+        text: item.segment_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wpm: calculateWpm({
+        text: item.segment_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_cps: calculateCps({
+        text: item.segment_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wps: calculateWps({
+        text: item.segment_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      proofread: false,
+    };
+  });
 };

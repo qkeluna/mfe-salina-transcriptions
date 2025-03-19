@@ -22,8 +22,15 @@ export interface TranscribeSegment {
   timestamp_end: string;
   speaker: string;
   version: number;
-  words: TranscribeWord[];
+  words?: TranscribeWord[];
   segment_text: string;
+  timestamp_cpl?: number;
+  timestamp_cpm?: number;
+  timestamp_wpm?: number;
+  timestamp_cps?: number;
+  timestamp_wps?: number;
+  proofread?: boolean;
+  segment_idx?: number;
 }
 
 export interface TranscribeSentence {
@@ -33,6 +40,7 @@ export interface TranscribeSentence {
   version: number;
   segments: TranscribeSegment[];
   sentence_text: string;
+  words?: TranscribeWord[];
 }
 
 export interface TranscriptByParagraphs {
@@ -41,13 +49,14 @@ export interface TranscriptByParagraphs {
   timestamp_end: string;
   version: number;
   sentences: TranscribeSentence[];
+  words?: TranscribeWord[];
 }
 
 export interface TranscriptByParagraphsResponse {
+  server_response: string;
+  success: boolean;
   data: TranscriptByParagraphs[];
   metadata: TranscribeMetadata;
-  success: boolean;
-  server_response: string;
 }
 
 export interface TranscriptBySegmentsResponse {

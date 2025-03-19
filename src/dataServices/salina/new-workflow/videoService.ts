@@ -1,5 +1,8 @@
 import { useAxios } from '@/hooks/useAxios';
-import { TranscriptBySegmentsResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranscriptByParagraphsResponse,
+  TranscriptBySegmentsResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery } from 'react-query';
 
@@ -43,8 +46,40 @@ const videoService = () => {
     });
   };
 
+  const getParagraphs = async (payload: Payload) => {
+    const response = await GET<TranscriptByParagraphsResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSRIPT_BY_PARAGRAPHS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteParagraphs = ({ payload }: { payload: Payload }) => {
+    return useInfiniteQuery({
+      queryKey: ['transcript-segments'],
+      queryFn: async ({ pageParam = 1 }) => {
+        const pagePayload: Payload = {
+          ...payload,
+          page: pageParam,
+        };
+        return await getParagraphs(pagePayload);
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.metadata.page || 0) + 1;
+        return nextPage <= lastPage.metadata.total_pages ? nextPage : null;
+      },
+
+      keepPreviousData: true,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
   return {
     getInfiniteSegments,
+    getInfiniteParagraphs,
   };
 };
 

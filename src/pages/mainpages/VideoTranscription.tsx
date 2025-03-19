@@ -44,8 +44,16 @@ import {
   persistVideoTranscriptIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
-import { decompressBase64 } from '@/lib/helpers/stringHelpers';
+import {
+  decompressBase64,
+  populateSegments,
+  populateWords,
+} from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
+import {
+  TranscribeSegment,
+  TranscriptByParagraphs,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -54,6 +62,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
@@ -241,6 +250,12 @@ const VideoTranscription = () => {
     'wasPlayingBeforeSeek',
   ]);
 
+  const { setTranscriptByParagraphs, setTranscriptBySegments } =
+    transcriptionStore([
+      'setTranscriptByParagraphs',
+      'setTranscriptBySegments',
+    ]);
+
   // const { useCreateVideoChat } = useCreateVideoChatService();
   const { getInfiniteTranscripts } = syncTranscript();
   const { getVideoDetailsQuery } = videoServices();
@@ -268,14 +283,14 @@ const VideoTranscription = () => {
     enable: !!transcriptionApiData && transcription?.length === 0,
   });
 
-  const { getInfiniteSegments } = videoService();
+  const { getInfiniteSegments, getInfiniteParagraphs } = videoService();
 
   const {
-    data: segmentsData,
-    hasNextPage: isSegmentsHasNextPage,
-    fetchNextPage: fetchNextPageSegments,
-    refetch: refetchSegments,
-  } = getInfiniteSegments({
+    data: paragraphData,
+    hasNextPage: isParagraphHasNextPage1,
+    fetchNextPage: fetchNextPageParagraphs1,
+    refetch: refetchParagraphs1,
+  } = getInfiniteParagraphs({
     payload: {
       process_id: '67ac53c789b57f1305a46dff',
       page: 1,
@@ -881,45 +896,30 @@ const VideoTranscription = () => {
   }, [transcriptParagraphs]);
 
   useEffect(() => {
-    // if (
-    //   !transcriptParagraphs ||
-    //   transcriptParagraphs?.pages[0].data.length === 0
-    // ) {
-    //   // setCallParagraph(false);
-    //   return;
-    // }
-    // const data = transcriptParagraphs.pages
-    //   .flatMap((queryPage) => queryPage.data)
-    //   .map((item) => {
-    //     return {
-    //       language_code: '',
-    //       segments: item.segments,
-    //       timestamp_text: item.text,
-    //     };
-    //   });
-    // const currentPage = transcriptParagraphs.pages
-    //   .map((page) => page.metadata.page)
-    //   .at(-1);
-    // const totalPage = transcriptParagraphs.pages[0].metadata.total_pages;
-    // const combinedData = [...initalTranscript, ...data];
-    // persistVideoTranscriptIDB(id!, false, currentPage!, combinedData);
-    // setStatus('complete');
-    // setTranscription(combinedData);
-    // if (currentPage && Number(currentPage!) === totalPage) {
-    //   // setCallParagraph(false);
-    //   persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
-    //   setisTranscriptionComplete(true);
-    //   return;
-    // }
+    const data = paragraphData?.pages.flatMap((queryPage) => queryPage.data);
 
-    const data = segmentsData?.pages.flatMap((queryPage) => queryPage.data);
+    if (!data) return;
 
-    console.log({ data });
+    const populatedData = populateWords(data);
 
-    if (isSegmentsHasNextPage) {
-      fetchNextPageSegments();
+    console.log({ populatedData });
+
+    const segments = populatedData
+      .map((item) => item.sentences.map((sentence) => sentence.segments))
+      .flat(2);
+
+    console.log({ segments });
+
+    const populatedSegments = populateSegments(segments);
+    console.log({ populatedSegments });
+
+    setTranscriptByParagraphs(populatedData);
+    setTranscriptBySegments(populatedSegments);
+
+    if (isParagraphHasNextPage1) {
+      fetchNextPageParagraphs1();
     }
-  }, [segmentsData]);
+  }, [paragraphData]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {
