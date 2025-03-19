@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
@@ -50,12 +51,14 @@ const VideoHighlightedCaption = ({
   // }, [videoCurrentTime]);
 
   const activeWordKey = useMemo(() => {
-    return getActiveWordSegment({
-      time: videoCurrentTime,
-      wordSegments: wordsArray!,
-      isPrev: true,
-    });
-  }, [videoCurrentTime]);
+    if (wordsArray && wordsArray.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: wordsArray!,
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, wordsArray]);
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,
@@ -95,7 +98,7 @@ const VideoHighlightedCaption = ({
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center',
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 selectedHighlightOption === 'option1' &&
                   timestampToSeconds(textData.timestamp_start) >=
                     timestampToSeconds(activeWordKey?.timestamp_start || '') &&

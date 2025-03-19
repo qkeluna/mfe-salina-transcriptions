@@ -91,9 +91,29 @@ const useMoveTime = () => {
     }
   };
 
+  const videoControls = ({
+    play,
+    mute,
+  }: {
+    play?: boolean;
+    mute?: boolean;
+  }) => {
+    if (!videoJSPlayerRef.player_) return;
+
+    if (typeof play === 'boolean') {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      play ? videoJSPlayerRef.play() : videoJSPlayerRef.pause();
+    }
+
+    if (typeof mute === 'boolean') {
+      videoJSPlayerRef.muted(mute);
+    }
+  };
+
   return {
     jumpTime,
     handleMoveTime,
+    videoControls,
   };
 };
 

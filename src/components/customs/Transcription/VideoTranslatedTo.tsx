@@ -36,9 +36,10 @@ import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from 'react-query';
+import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import ExpandableSearchBar from './ExpandableSearchBar';
 import SentencesHeader from './SentencesHeader';
 import VideoLanguage from './VideoLanguage';
 import VideoTranslateButton from './VideoTranslateButton';
@@ -60,6 +61,7 @@ type Language = {
  * @param {React.Dispatch<React.SetStateAction<IProgressiveTranslation[]>>} [props.setParsedCloseCaption] - Function to set parsed close caption data.
  */
 const VideoTranslatedTo = () => {
+  const queryClient = useQueryClient();
   const location = useLocation();
   const { socket } = useWebSocket();
   const isMakeWithAi = location.pathname.includes('makewithai');
@@ -122,12 +124,10 @@ const VideoTranslatedTo = () => {
     'setIsReprocessingTranslation',
   ]);
 
-  const { setSelectedCCToShow, selectedCCToShow, transcriptDetails } =
-    transcribeStore([
-      'setSelectedCCToShow',
-      'selectedCCToShow',
-      'transcriptDetails',
-    ]);
+  const { setSelectedCCToShow, selectedCCToShow } = transcribeStore([
+    'setSelectedCCToShow',
+    'selectedCCToShow',
+  ]);
 
   const {
     showTranslatedSentences,
@@ -238,8 +238,6 @@ const VideoTranslatedTo = () => {
   };
 
   const handleGetTranslationProgress = async () => {
-    // setIsReprocessingChunk(false);
-    // setIsTranslatingTranscript(false);
     try {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
@@ -255,6 +253,10 @@ const VideoTranslatedTo = () => {
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
+
+        queryClient.invalidateQueries({
+          queryKey: [`${baseQueryKeyVideoDetails}`],
+        });
 
         if (translationLanguage) {
           showTranslatedSentences({
@@ -445,9 +447,6 @@ const VideoTranslatedTo = () => {
         )}
       >
         <VideoLanguage />
-        {status === 'complete' && !hideTranslatedData && (
-          <ExpandableSearchBar transcript={transcriptDetails} type="original" />
-        )}
       </div>
 
       <div
@@ -466,37 +465,12 @@ const VideoTranslatedTo = () => {
           combinedSupportedLanguage={combinedSupportedLanguage}
         />
 
-        {status === 'complete' &&
-          !hideTranslatedData &&
-          !isTranslatingTranscript && (
-            <div className="flex justify-end">
-              <ExpandableSearchBar
-                transcript={transcriptDetails}
-                type="translated"
-              />
-            </div>
-          )}
-
         <SentencesHeader
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={isTranslatingTranscript}
           hideTranslatedData={hideTranslatedData}
           isWordCountLoading={isWordCountLoading}
         />
-
-        {status === 'complete' && hideTranslatedData && (
-          <div
-            className={cn(
-              'flex justify-end w-full',
-              isInChapterRoute && 'justify-start',
-            )}
-          >
-            <ExpandableSearchBar
-              transcript={transcriptDetails}
-              type="original"
-            />
-          </div>
-        )}
 
         {status === 'complete' && hideTranslatedData && (
           <div

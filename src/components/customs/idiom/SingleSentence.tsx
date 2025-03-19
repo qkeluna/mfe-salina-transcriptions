@@ -55,7 +55,7 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   IWordSegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -78,9 +78,9 @@ type Props = ITranscribedSentence & {
   sentenceAdded?: ITranscribedSentence;
   sentenceLanguage: string;
   setTranscription?: React.Dispatch<
-    React.SetStateAction<IProgressiveTranscription[] | undefined>
+    React.SetStateAction<TranscriptionType[] | undefined>
   >;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
   sortedSentences?: any[];
   translatedSentencesDetails?: ITranscribedSentence[];
 };
@@ -128,8 +128,12 @@ const SingleSentence = (props: Props) => {
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery } =
-    useHighlightSearch(isTranslated ? 'translated' : 'original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch(isTranslated ? 'translated' : 'original');
 
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
@@ -396,6 +400,7 @@ const SingleSentence = (props: Props) => {
       await showTranslatedSentences({
         target_translation_iso_code: translationLanguageFromParams!,
         isWordCountMatchPayload: isWordCountMatch,
+        callApi: true,
       });
 
       setInProgress(false);
@@ -571,7 +576,7 @@ const SingleSentence = (props: Props) => {
       processIdFromParams || '',
       isTranscriptionComplete,
       numberpagescached,
-      (updatedTranscript as IProgressiveTranscription[]) || [],
+      (updatedTranscript as TranscriptionType[]) || [],
     ).then(() => {
       if (processIdFromParams) {
         updateTranscript({
@@ -580,9 +585,7 @@ const SingleSentence = (props: Props) => {
         })
           .then(async () => {
             if (setTranscription) {
-              setTranscription(
-                updatedTranscript as IProgressiveTranscription[],
-              );
+              setTranscription(updatedTranscript as TranscriptionType[]);
             }
 
             await queryClient.invalidateQueries({
@@ -593,9 +596,7 @@ const SingleSentence = (props: Props) => {
           .catch(async () => {
             // setisSaving(false);
             if (setTranscription) {
-              setTranscription(
-                updatedTranscript as IProgressiveTranscription[],
-              );
+              setTranscription(updatedTranscript as TranscriptionType[]);
             }
 
             await queryClient.invalidateQueries({
@@ -1069,7 +1070,13 @@ const SingleSentence = (props: Props) => {
     }
 
     scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
-  }, [sortedSentences, translatedSentencesDetails, searchQuery, isTranslated]);
+  }, [
+    sortedSentences,
+    translatedSentencesDetails,
+    searchQuery,
+    isTranslated,
+    isMatchCase,
+  ]);
 
   // useEffect(() => {
   //   setEditInfo(sentence);
@@ -1143,7 +1150,7 @@ const SingleSentence = (props: Props) => {
 
       <p
         className={cn(
-          'flex-1 min-w-0 break-words',
+          'flex-1 min-w-0 break-words text-text-paragraph',
           isActive && 'font-bold',
           selectedMenu !== 'figurative language' && 'flex',
         )}

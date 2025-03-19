@@ -4,14 +4,15 @@ import { useLocation } from 'react-router-dom';
 
 const ActiveNoteCardSkeleton = () => {
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const transcriptionroute = pathname.includes('transcriptions');
   const documentroute = pathname.includes('document');
   const chatroute = pathname.includes('chat');
+
   return (
     <div
       className={cn(
         'xl:px-60 px-40 pt-10 gap-10 flex flex-col h-[100vh]',
-        (makewithairoute || documentroute || chatroute) &&
+        (transcriptionroute || documentroute || chatroute) &&
           'xl:px-2 px-0 flex flex-col',
       )}
     >

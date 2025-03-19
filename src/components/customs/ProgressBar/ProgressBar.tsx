@@ -29,7 +29,7 @@ const ProgressBar = ({
   const bar = useRef<HTMLDivElement>(null);
   gsap.registerPlugin(CSSPlugin);
 
-  const { minutes, seconds, start } = useStopwatch();
+  const { minutes, seconds, start, pause } = useStopwatch();
 
   // useEffect(() => {
   //   const timeline = gsap.timeline();
@@ -75,7 +75,13 @@ const ProgressBar = ({
   }, [progressBar, progress]);
 
   useEffect(() => {
-    start();
+    if (timer) {
+      start();
+    }
+
+    return () => {
+      pause();
+    };
   }, []);
 
   return (

@@ -36,6 +36,8 @@ const VideoHighlightedTranscript = ({
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
 
+  const filteredWordsArray = getWordsArray.filter((item) => item != null);
+
   const [motionStyle, setMotionStyle] = useState({
     width: 10,
     left: 0,
@@ -53,12 +55,14 @@ const VideoHighlightedTranscript = ({
   const { getActiveWordSegment } = useActiveKeyWord();
 
   const activeWordKey = useMemo(() => {
-    return getActiveWordSegment({
-      time: videoCurrentTime,
-      wordSegments: getWordsArray!,
-      isPrev: true,
-    });
-  }, [videoCurrentTime]);
+    if (filteredWordsArray && filteredWordsArray.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: filteredWordsArray,
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, filteredWordsArray]);
 
   const { jumpTime } = useMoveTime();
 
@@ -69,7 +73,7 @@ const VideoHighlightedTranscript = ({
    * @returns {JSX.Element[]} An array of paragraph elements representing the highlighted words.
    */
   const renderWords = useMemo(() => {
-    const wordsWithinTimestamp = getWordsArray?.filter(
+    const wordsWithinTimestamp = filteredWordsArray?.filter(
       (word) =>
         timestampToSeconds(word?.timestamp_start) >= start &&
         timestampToSeconds(word?.timestamp_end) <= end,
@@ -113,7 +117,7 @@ const VideoHighlightedTranscript = ({
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center',
+                'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 selectedHighlightOption === 'option1' &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&
@@ -131,14 +135,14 @@ const VideoHighlightedTranscript = ({
   }, [
     timestamp_start,
     timestamp_end,
-    getWordsArray,
+    filteredWordsArray,
     activeWordKey,
     isSaving,
     selectedHighlightOption,
   ]);
 
   useEffect(() => {
-    const activeIndex = getWordsArray?.findIndex(
+    const activeIndex = filteredWordsArray?.findIndex(
       (item) =>
         timestampToSeconds(activeWordKey?.timestamp_start!) >=
           timestampToSeconds(item.timestamp_start) &&

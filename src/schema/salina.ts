@@ -61,6 +61,7 @@ export const TranscriptTimestamps = z.object({
   _id: z.string().optional(),
   proofread: z.boolean(),
   increment_idx: z.number().optional(),
+  speaker: z.string().optional(),
   // addTimestamp_idx: z.number().optional(),
   segment_idx: z.number().nullable(),
   timestamp_cpl: z.number(),

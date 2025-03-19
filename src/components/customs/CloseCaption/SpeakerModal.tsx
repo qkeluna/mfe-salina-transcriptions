@@ -1,3 +1,5 @@
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/button-has-type */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -21,6 +23,9 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useMoveTime from '@/hooks/useMoveTime';
 import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
 import { BiSolidRightArrow } from 'react-icons/bi';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
@@ -30,16 +35,11 @@ interface SpeakerAssignmentModalProps {
   processId: string;
 }
 
+// Adjusting speaker to match ISegment values do the same with SpeakerCaption
 interface SpeakerGroup {
   originalName: string;
   newName: string;
-  segments: Array<{
-    timestamp_start: string;
-    timestamp_end: string;
-    text?: string;
-    segment_idx: number;
-    words?: Array<any>;
-  }>;
+  segments: ISegments[]; // Updated to use ISegments type
 }
 
 const SPEAKER_COLORS = [
@@ -50,14 +50,6 @@ const SPEAKER_COLORS = [
   '#AA47BC', // purple
   '#00ACC1', // cyan
 ];
-
-/* interface Segment {
-  timestamp_start: string;
-  timestamp_end: string;
-  text?: string;
-  words?: any[];
-  segment_idx: number;
-} */
 
 export const SpeakerAssignmentModal = ({
   isOpen,
@@ -108,17 +100,35 @@ export const SpeakerAssignmentModal = ({
 
   // Speaker Section Setup
 
-  // const textSectionRef = useRef<HTMLDivElement | null>(null);
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const { setSpeakers, setCurrentProcessId } = useSpeakerStore();
+  const { setCurrentProcessId, updateSpeaker } = useSpeakerStore();
   const { toast } = useToast();
 
   // track if names have been manually changed
   const [manuallyChangedNames, setManuallyChangedNames] = useState<Set<number>>(
     new Set(),
   );
+
+  // Changes
+  const { updateTranscript } = syncTranscript();
+  const {
+    transcodedData,
+    setTranscodedData,
+    isTranscriptionComplete,
+    currentTranscriptPage,
+  } = useVideoStore([
+    'transcodedData',
+    'setTranscodedData',
+    'isTranscriptionComplete',
+    'currentTranscriptPage',
+  ]);
+
+  const { transcription, setTranscription } = useVideoStore([
+    'transcription',
+    'setTranscription',
+  ]);
 
   const handleClose = () => {
     setManuallyChangedNames(new Set());
@@ -151,13 +161,15 @@ export const SpeakerAssignmentModal = ({
         // Group speakers by their original names
         const groups = speakersData.reduce<Record<string, SpeakerGroup>>(
           (acc, speaker) => {
-            const {
-              speaker: originalName = 'Unknown',
-              timestamp_start,
-              timestamp_end,
-              segment_idx,
-              text,
-            } = speaker;
+            // Extract original speaker name if it exists
+            let originalName = speaker.speaker || 'Unknown';
+            // Check if the speaker name has an original name in brackets
+            const origMatch = originalName.match(/^.*\[orig: (.*?)\]$/);
+            if (origMatch) {
+              const [, extractedOriginalName] = origMatch;
+              // Use the original name for grouping
+              originalName = extractedOriginalName;
+            }
 
             if (!acc[originalName]) {
               acc[originalName] = {
@@ -168,11 +180,12 @@ export const SpeakerAssignmentModal = ({
             }
 
             acc[originalName].segments.push({
-              timestamp_start,
-              timestamp_end,
-              segment_idx,
-              text,
+              timestamp_start: speaker.timestamp_start,
+              timestamp_end: speaker.timestamp_end,
+              segment_idx: speaker.segment_idx,
+              timestamp_text: speaker.timestamp_text,
               words: speaker.words,
+              _id: speaker._id,
             });
             return acc;
           },
@@ -209,7 +222,6 @@ export const SpeakerAssignmentModal = ({
       if (firstSpeaker?.segments.length > 0) {
         const firstTimestamp = firstSpeaker.segments[0].timestamp_start;
         const newTime = timestampToSeconds(firstTimestamp);
-
         jumpTime({
           time: newTime,
           playVideo: true,
@@ -272,26 +284,94 @@ export const SpeakerAssignmentModal = ({
 
   const handleApply = () => {
     // Flatten the groups back into individual speaker segments
-    const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) =>
-      group.segments.map((segment) => {
-        const speakerName = manuallyChangedNames.has(groupIndex)
-          ? group.newName
-          : `Speaker ${groupIndex + 1}`;
+    const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) => {
+      const speakerName = manuallyChangedNames.has(groupIndex)
+        ? group.newName
+        : `Speaker ${groupIndex + 1}`;
 
-        /* console.log(
-          `Speaker Name: ${speakerName}, Segment Index: ${segment.segment_idx}, Segment Index: ${segment.timestamp_start}`,
-        ); */
+      return group.segments.map((segment) => {
+        // Format the speaker name to preserve the original name
+        const { originalName } = group;
+        const formattedName =
+          originalName !== speakerName && originalName !== 'Unknown'
+            ? `${speakerName} [orig: ${originalName}]`
+            : originalName;
+
+        // Use updateSpeaker for each segment
+        if (processId) {
+          updateSpeaker(processId, {
+            speaker: formattedName,
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            segment_idx: segment.segment_idx,
+            segment_id: segment._id || '', // Add default empty string if _id is undefined
+          });
+        }
 
         return {
-          speaker: speakerName,
-          timestamp_start: segment.timestamp_start,
-          timestamp_end: segment.timestamp_end,
-          segment_idx: segment.segment_idx, // This should work if segment is of type Segment
+          ...segment,
+          speaker: formattedName,
         };
-      }),
-    );
+      });
+    });
 
-    setSpeakers(processId, updatedSpeakers);
+    // Update the transcription in the store and API
+    if (fileIdFromParams) {
+      if (transcription) {
+        const updatedTranscript = [...transcription];
+
+        // Update each segment in the transcription
+        updatedSpeakers.forEach((updatedSpeaker) => {
+          // Find the segment in each page
+          updatedTranscript.forEach((pageItem, pageIndex) => {
+            if (pageItem && pageItem.segments) {
+              const segmentIndex = pageItem.segments.findIndex(
+                (segment: ISegments) => segment._id === updatedSpeaker._id,
+              );
+
+              if (segmentIndex !== -1) {
+                // Create a copy of the segments array
+                const updatedSegments = [...pageItem.segments];
+                // Update the speaker name in the copied segments
+                updatedSegments[segmentIndex] = {
+                  ...updatedSegments[segmentIndex],
+                  speaker: updatedSpeaker.speaker,
+                };
+                // Update the page with the new segments array
+                updatedTranscript[pageIndex] = {
+                  ...pageItem,
+                  segments: updatedSegments,
+                };
+              }
+            }
+          });
+        });
+        // Update the transcription state
+        setTranscription(updatedTranscript);
+
+        // First persist to IndexedDB
+        persistVideoTranscriptIDB(
+          fileIdFromParams,
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedTranscript,
+        ).then(() => {
+          // Then update the API with all updated segments
+          updateTranscript({
+            process_id: fileIdFromParams,
+            transcribe_timestamps: updatedSpeakers,
+          });
+        });
+
+        if (setTranscodedData && transcodedData) {
+          setTranscodedData({
+            ...transcodedData,
+            transcript: updatedTranscript,
+          });
+        }
+      }
+    }
+
     toast({
       variant: 'success',
       title: 'Success',
@@ -327,6 +407,7 @@ export const SpeakerAssignmentModal = ({
       }
     }
   }, [videoCurrentTime, currentSpeakerIndex]);
+
   const handleAutoNameSpeakers = () => {
     // Create new speaker groups with auto-generated names
     const updatedGroups = speakerGroups.map((group, index) => ({
@@ -338,15 +419,91 @@ export const SpeakerAssignmentModal = ({
 
     // Apply the changes immediately
     const updatedSpeakers = updatedGroups.flatMap((group) =>
-      group.segments.map((segment) => ({
-        speaker: group.newName,
-        timestamp_start: segment.timestamp_start,
-        timestamp_end: segment.timestamp_end,
-        segment_idx: segment.segment_idx,
-      })),
+      group.segments.map((segment: ISegments) => {
+        // Format the speaker name to preserve the original name
+        const { originalName } = group;
+        const speakerName = `Speaker ${updatedGroups.indexOf(group) + 1}`;
+        const formattedName =
+          originalName !== speakerName && originalName !== 'Unknown'
+            ? `${speakerName} [orig: ${originalName}]`
+            : speakerName;
+
+        // Use updateSpeaker for each segment
+        if (processId) {
+          updateSpeaker(processId, {
+            speaker: formattedName,
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            segment_idx: segment.segment_idx,
+            segment_id: segment._id || '', // Add default empty string if _id is undefined
+          });
+        }
+
+        return {
+          ...segment,
+          speaker: formattedName,
+        };
+      }),
     );
 
-    setSpeakers(processId, updatedSpeakers);
+    // Update the transcription in the store and API
+    if (fileIdFromParams) {
+      if (transcription) {
+        const updatedTranscript = [...transcription];
+
+        // Update each segment in the transcription
+        updatedSpeakers.forEach((updatedSpeaker) => {
+          // Find the segment in each page
+          updatedTranscript.forEach((pageItem, pageIndex) => {
+            if (pageItem && pageItem.segments) {
+              const segmentIndex = pageItem.segments.findIndex(
+                (segment: ISegments) => segment._id === updatedSpeaker._id,
+              );
+
+              if (segmentIndex !== -1) {
+                // Create a copy of the segments array
+                const updatedSegments = [...pageItem.segments];
+                // Update the speaker name in the copied segments
+                updatedSegments[segmentIndex] = {
+                  ...updatedSegments[segmentIndex],
+                  speaker: updatedSpeaker.speaker,
+                };
+                // Update the page with the new segments array
+                updatedTranscript[pageIndex] = {
+                  ...pageItem,
+                  segments: updatedSegments,
+                };
+              }
+            }
+          });
+        });
+
+        // Update the transcription state
+        setTranscription(updatedTranscript);
+
+        // First persist to IndexedDB
+        persistVideoTranscriptIDB(
+          fileIdFromParams,
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedTranscript,
+        ).then(() => {
+          // Then update the API with all updated segments
+          updateTranscript({
+            process_id: fileIdFromParams,
+            transcribe_timestamps: updatedSpeakers,
+          });
+        });
+
+        if (setTranscodedData && transcodedData) {
+          setTranscodedData({
+            ...transcodedData,
+            transcript: updatedTranscript,
+          });
+        }
+      }
+    }
+
     toast({
       title: 'Success',
       description: 'Speakers auto-named successfully',
@@ -452,7 +609,7 @@ export const SpeakerAssignmentModal = ({
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
-                          {segment.text && (
+                          {segment.timestamp_text && (
                             <div className="ml-4 mt-1 text-text-paragraph">
                               {segment.words?.map((word) => {
                                 const wordStart = timestampToSeconds(

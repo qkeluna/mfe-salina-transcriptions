@@ -130,7 +130,7 @@ const TranscriptDescription = () => {
 
     // setRefetch(false);
 
-    const endingResponseRegex = /"data": \["usage".*/g;
+    const endingResponseRegex = /"data": \[.*/g;
 
     const formData = new FormData();
 

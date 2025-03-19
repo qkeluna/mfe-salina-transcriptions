@@ -1,5 +1,6 @@
 import AddWithCircle from './AddWithCircle';
 import AgentDefaultIcon from './AgentDefaultIcon';
+import ArrowDataTransfer from './ArrowDataTransfer';
 import ArrowDownHalfTriangle from './ArrowDownHalfTriangle';
 import ArrowLeft from './ArrowLeft';
 import ArrowLeftTriangle from './ArrowLeftTriangle';
@@ -122,6 +123,7 @@ import YoutubeNew from './YoutubeNew';
 const Icon = {
   AddWithCircle,
   AgentDefaultIcon,
+  ArrowDataTransfer,
   ArrowDownHalfTriangle,
   ArrowLeft,
   ArrowLeftTriangle,

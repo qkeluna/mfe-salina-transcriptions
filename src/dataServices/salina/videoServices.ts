@@ -20,7 +20,7 @@ type ReprocessLinkPayload = {
   process_id: string;
 };
 
-export const baseQueryKeyVideoDetails = 'video_detail';
+export const baseQueryKeyVideoDetails = 'video_details';
 
 /**
  * Provides video-related services for fetching and reprocessing video details.

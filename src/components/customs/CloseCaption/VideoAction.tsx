@@ -11,6 +11,7 @@ import syncTranscript, {
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { mergeSegments } from '@/lib/helpers/adjustSegment';
 import {
   // persistVideoData,
   persistVideoTranscriptIDB,
@@ -21,7 +22,7 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   ISegments,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -31,11 +32,9 @@ import { useSearchParams } from 'react-router-dom';
 type ActionProps = {
   captionDetails: ITranscriptTimestamps;
   setTranscription:
-    | React.Dispatch<
-        React.SetStateAction<IProgressiveTranscription[] | undefined>
-      >
+    | React.Dispatch<React.SetStateAction<TranscriptionType[] | undefined>>
     | any;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
 };
 
 /**
@@ -98,30 +97,6 @@ const VideoAction = ({
     deleteSegmentMutation();
 
   const { updateTranscript: updateTranscriptSync } = syncTranscript();
-
-  function mergeSegments(segments: ISegments[]) {
-    return Object.values(
-      segments.reduce<
-        Record<
-          number,
-          { text: string; segments: ISegments[]; language_code: string }
-        >
-      >((acc, segment) => {
-        const key = segment.transcription_segment;
-        if (!acc[key!]) {
-          acc[key!] = {
-            text: segment.timestamp_text,
-            segments: [segment],
-            language_code: segment.language_code || '',
-          };
-        } else {
-          acc[key!].text += ` ${segment.timestamp_text}`;
-          acc[key!].segments.push(segment);
-        }
-        return acc;
-      }, {}),
-    );
-  }
 
   const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
@@ -216,7 +191,7 @@ const VideoAction = ({
    * Toggle the proofread status of multiple segments in the transcription.
    * Updates the transcription state with the modified segments.
    */
-  const handleMultipleProofRead = async () => {
+  const handleMultipleProofRead = async (proofread_multiple: boolean) => {
     setFollowUpButton(false);
 
     const arrayToBeUpdated = [];
@@ -231,7 +206,8 @@ const VideoAction = ({
 
     const updatedArray = arrayToBeUpdated.map((item) => ({
       ...item,
-      proofread: !item?.proofread,
+      // proofread: !item?.proofread,
+      proofread: !proofread_multiple,
     }));
 
     const updatedSegments = allSegments?.map((segment) => {
@@ -496,7 +472,7 @@ const VideoAction = ({
           <Button
             id="follow-up-button-videoaction"
             variant="outline"
-            onClick={() => handleMultipleProofRead()}
+            onClick={() => handleMultipleProofRead(proofread)}
             className="absolute top-0 -translate-y-[100%] -translate-x-[90%] left-0 bg-background-main text-text-paragraph border-stroke-card z-10 shadow-md"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);

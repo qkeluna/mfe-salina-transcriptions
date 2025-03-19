@@ -72,8 +72,7 @@ const ItemCard = ({
   const { pathname, state } = useLocation();
   const isInChat = pathname.includes('document/chat');
   const isInChatWithDocumentRoute = pathname.includes('/document');
-  const isInMakeWithAIVideo = pathname.includes('transcriptions/makewithai');
-  const isInSentence = pathname.includes('transcriptions/sentence');
+  const isInTranscriptions = pathname.includes('transcriptions');
 
   const context = isInChat ? null : useOutletContext<OutletContext>();
   const refetchFolder = context ? context.refetchFolder : undefined;
@@ -88,7 +87,7 @@ const ItemCard = ({
 
   const handleNavigate = () => {
     if (!isBulkDelete) {
-      if (isInChatWithDocumentRoute || isInMakeWithAIVideo || isInSentence) {
+      if (isInChatWithDocumentRoute || isInTranscriptions) {
         setSearchParams(
           (prev) => {
             prev.set('rid', id);

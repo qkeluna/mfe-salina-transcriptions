@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/return-await */
 import {
-  IProgressiveTranscription,
   IVideo,
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
+  TranscriptionType,
 } from '@/zustand/stores/videoStore';
 import localforagemain from 'localforage';
 
@@ -304,12 +304,17 @@ async function getVideoTranslationsIDB(
   processId: string,
   service: string | 'all',
   language: string | 'all',
+  type?: 'paragraph' | 'sentence',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
+
+  const typeStore =
+    type === 'sentence' ? 'translation_sentences' : 'translations';
+
   localforage.setDriver(localforage.INDEXEDDB);
-  localforage.config({ storeName: 'translations' });
+  localforage.config({ storeName: typeStore });
   return await localforage.getItem(processId).then((v: any) => {
     const value = v as any;
     if (value) {
@@ -354,14 +359,18 @@ async function persistVideoTranslationIDB(
   service: string,
   language: string,
   translation: any[],
+  type?: 'paragraph' | 'sentence',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
+  const typeStore =
+    type === 'sentence' ? 'translation_sentences' : 'translations';
+
   localforage.setDriver(localforage.INDEXEDDB);
-  localforage.config({ storeName: 'translations' });
+  localforage.config({ storeName: typeStore });
   const savedTranslationServices =
-    (await getVideoTranslationsIDB(processId, 'all', 'all')) || {};
+    (await getVideoTranslationsIDB(processId, 'all', 'all', type)) || {};
   // const savedTranslationsUnderService =
   //   (await getVideoTranslationsIDB(processId, service, 'all')) || {};
 
@@ -426,7 +435,7 @@ async function persistVideoTranscriptIDB(
   processId: string,
   isComplete: boolean | null,
   currentPage: number,
-  transcript: IProgressiveTranscription[],
+  transcript: TranscriptionType[],
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -523,24 +532,24 @@ async function persistVideoThumbnailIDB(processId: string, thumbnail: string) {
 }
 
 export {
-  getVideoData,
-  persistVideoData,
-  getVideoTranslations,
-  persistVideoTranslation,
-  persistVideoDataIDB,
-  getVideoDataIDB,
-  getVideoBase64IDB,
-  persistVideoBase64IDB,
   getAudioBase64IDB,
-  persistAudioBase64IDB,
-  getWaveFormIDB,
-  persistWaveFormIDB,
-  persistVideoTranslationIDB,
-  getVideoTranscriptIDB,
-  persistVideoTranscriptIDB,
+  getVideoBase64IDB,
+  getVideoData,
+  getVideoDataIDB,
   getVideoSummaryIDB,
-  persistVideoSummaryIDB,
-  getVideoTranslationsIDB,
   getVideoThumnailIDB,
+  getVideoTranscriptIDB,
+  getVideoTranslations,
+  getVideoTranslationsIDB,
+  getWaveFormIDB,
+  persistAudioBase64IDB,
+  persistVideoBase64IDB,
+  persistVideoData,
+  persistVideoDataIDB,
+  persistVideoSummaryIDB,
   persistVideoThumbnailIDB,
+  persistVideoTranscriptIDB,
+  persistVideoTranslation,
+  persistVideoTranslationIDB,
+  persistWaveFormIDB,
 };

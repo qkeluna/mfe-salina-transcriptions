@@ -205,6 +205,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
       player.on('ready', () => {
         // Change the SVG of the existing play button
+
         window.addEventListener('keydown', (event) =>
           handleKeydown(event, player),
         );
@@ -529,15 +530,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     }
   }, [options.tracks]);
 
-  // const handleJumpToTime = () => {
-  //   const player = playerRef.current;
-  //   console.log({ player });
-  //   if (player) {
-  //     player.currentTime(10); // Jump to 10 seconds
-  //     player.play();
-  //   }
-  // };
-
   // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
     const player = playerRef.current;
@@ -554,14 +546,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       }
     };
   }, []);
-
-  // useEffect(() => {
-  //   const player = playerRef.current;
-  //   if (jumpTime && player) {
-  //     player.currentTime(jumpTime);
-  //     setJumpTime(0);
-  //   }
-  // }, [jumpTime]);
 
   return (
     <div data-vjs-player className="size-full ">

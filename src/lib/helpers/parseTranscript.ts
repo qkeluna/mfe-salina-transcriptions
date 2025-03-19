@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-plusplus */
 import {
-  IProgressiveTranscription,
+  TranscriptionType,
   ISegments,
 } from '@/zustand/stores/videoStore';
 import {
@@ -169,7 +169,7 @@ export const parseTranscript = (
  * @param {ISegments[]} initialTranscript - The initial segments of the transcript to bundle.
  * @param {number} [limit=30] - The time limit in seconds for bundling segments.
  * @param {number} [index] - The index of the transcription segment.
- * @returns {IProgressiveTranscription[]} The bundled segments.
+ * @returns {TranscriptionType[]} The bundled segments.
  */
 export const parseInitialTranscript = (
   initialTranscript: ISegments[],
@@ -180,7 +180,7 @@ export const parseInitialTranscript = (
 
   const uniqueSegments = removeDuplicates(initialTranscript);
 
-  const bundledSegments: IProgressiveTranscription[] = [];
+  const bundledSegments: TranscriptionType[] = [];
   let currentBundle: ISegments[] = [];
   let bundleStartTime = timestampToSeconds(
     initialTranscript[0].timestamp_start,
@@ -195,7 +195,7 @@ export const parseInitialTranscript = (
       bundledSegments.push({
         language_code: '',
         segments: currentBundle,
-        text: currentBundle.map((item) => item.timestamp_text).join(' '),
+        timestamp_text: currentBundle.map((item) => item.timestamp_text).join(' '),
         transcription_segment: index,
       });
       currentBundle = [segment];
@@ -207,7 +207,7 @@ export const parseInitialTranscript = (
     bundledSegments.push({
       language_code: '',
       segments: currentBundle,
-      text: currentBundle.map((item) => item.timestamp_text).join(' '),
+      timestamp_text: currentBundle.map((item) => item.timestamp_text).join(' '),
       transcription_segment: index,
     });
   }

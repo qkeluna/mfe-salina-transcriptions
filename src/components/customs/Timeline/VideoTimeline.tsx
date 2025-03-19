@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { IProgressiveTranscription } from '@/zustand/stores/videoStore';
+import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict, intervalToDuration } from 'date-fns';
 import { motion } from 'framer-motion';
 import {
@@ -37,7 +37,7 @@ interface Props {
   setZoomSize: React.Dispatch<React.SetStateAction<number>>;
   isWaveformReady: boolean;
   timelineWidth: number;
-  transcription?: IProgressiveTranscription[];
+  transcription?: TranscriptionType[];
 }
 
 const VideoTimeline = forwardRef(
@@ -72,7 +72,6 @@ const VideoTimeline = forwardRef(
       'setShowTimeline',
     ]);
     const { pathname } = useLocation();
-    const makewithaiRoute = pathname.includes('makewithai');
     const isInChapter = pathname.includes('chapter');
 
     const [scroll, setScroll] = useState(true);
@@ -359,9 +358,7 @@ const VideoTimeline = forwardRef(
     );
 
     return (
-      <div
-        className={`bg-background-main text-text-paragraph w-full relative ${makewithaiRoute && 'hidden'}`}
-      >
+      <div className="bg-background-main text-text-paragraph w-full relative">
         <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
           <Button
             id="toggle-timeline-button"

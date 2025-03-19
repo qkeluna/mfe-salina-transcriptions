@@ -51,7 +51,7 @@ import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 // import { shareStore } from '@/zustand/stores/shareStore';
 import {
   HoverCard,
@@ -132,10 +132,6 @@ const MessageBar = ({
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('/makewithai');
-  const isInSentenceRoute = pathname.includes('/sentence');
-
   const [searchParams, setSearchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
@@ -149,6 +145,7 @@ const MessageBar = ({
   const { setStop } = useWebsocketStore();
   const { fileList, setFileList } = useFileStore();
   // const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
+  const { showChatroom } = transcribeStore(['showChatroom']);
   const {
     currentRoomId,
     setSelectedAgent,
@@ -442,10 +439,7 @@ const MessageBar = ({
     }
 
     // disable agent sidebar for makewithai and translate when reloading the page
-    if (
-      pathname.includes('document/makewithai') ||
-      pathname.includes('document/translate')
-    ) {
+    if (showChatroom) {
       setDisableAgentSidebar(
         isBotTyping ||
           isRequestPending ||
@@ -556,7 +550,7 @@ const MessageBar = ({
       <div
         className={cn(
           'fixed p-4 pt-1 rounded-lg w-1/2 bg-nav-main max-w-[725px] bottom-10 mr-[48px]',
-          (makewithairoute || isInSentenceRoute) &&
+          showChatroom &&
             '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
           isPortrait && 'max-[770px]:mr-0',
           hasFiles && 'bg-transparent bottom-7',
@@ -569,7 +563,7 @@ const MessageBar = ({
             <div
               className={cn(
                 'absolute z-40 w-full h-[100px] bottom-[136px] right-[2px]',
-                (makewithairoute || isInSentenceRoute) && 'absolute bottom-32',
+                showChatroom && 'absolute bottom-32',
                 showPdfViewer && 'mr-[45px] mx-auto',
                 hasFiles && 'bottom-[186px]',
               )}
@@ -1021,10 +1015,7 @@ const MessageBar = ({
                     </PopoverTrigger>
                   </TooltipWrapper>
                   <PopoverContent
-                    className={cn(
-                      'p-4 w-auto',
-                      (makewithairoute || isInSentenceRoute) && 'mr-5',
-                    )}
+                    className={cn('p-4 w-auto', showChatroom && 'mr-5')}
                     align="start"
                   >
                     <SearchContent />
@@ -1116,7 +1107,7 @@ const MessageBar = ({
                       icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
                         'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-card hover:text-icon-main',
-                        (makewithairoute || isInSentenceRoute) && 'hidden',
+                        showChatroom && 'hidden',
                       )}
                       disabled={
                         !activeChatroomId ||

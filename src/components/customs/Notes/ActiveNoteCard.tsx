@@ -42,9 +42,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     useMutation(getNotes);
   const { mutateAsync: updateNoteMutation } = useMutation(updateNote);
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
   const chatroute = pathname.includes('chat');
-  const isInSentenceRoute = pathname.includes('sentence');
+  const isInTranscriptions = pathname.includes('transcriptions');
   const isInDocument = pathname.includes('document');
 
   const navigate = useNavigate();
@@ -213,7 +212,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       onPan={handlePan}
       className={cn(
         'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
-        (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
+        (isInTranscriptions || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
     >
@@ -226,11 +225,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             <div
               className={cn(
                 'hover:cursor-pointer hover:bg-hover-main',
-                (makewithairoute ||
-                  isInDocument ||
-                  chatroute ||
-                  isInSentenceRoute) &&
-                  'hidden',
+                (isInTranscriptions || isInDocument || chatroute) && 'hidden',
               )}
               onClick={() => close()}
             >
@@ -241,7 +236,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           <div
             className={cn(
               'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
-              makewithairoute && 'p-0',
+              isInTranscriptions && 'p-0',
             )}
           >
             <textarea
@@ -309,7 +304,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 <BlockNoteContent
                   key={selectedNote?.content}
                   contentArray={contentArray}
-                  selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
+                  selectedNoteContent={`${selectedNote?.content} ${isInTranscriptions ? content || '' : ''}`}
                   setEditedContentArray={setEditedContentArray}
                   editedContentArray={editedContentArray}
                   handleSave={handleSave}

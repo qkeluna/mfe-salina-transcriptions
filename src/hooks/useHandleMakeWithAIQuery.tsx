@@ -102,9 +102,16 @@ export const useHandleMakeWithAIQuery = () => {
     formData.append('user_id', user ? user._id : '');
     formData.append('model', 'gpt-4');
     formData.append('platform', 'salina');
+
     if (logsParameter) {
       formData.append('timezone', logsParameter.timezone);
+    } else {
+      formData.append(
+        'timezone',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
     }
+
     formData.append('access_token', user.token);
     formData.append('remaining_tokens', (100000).toString());
 

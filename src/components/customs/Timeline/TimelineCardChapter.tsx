@@ -103,7 +103,7 @@ export const TimelineCardChapter = ({
         left: `${startPercentage}%`,
         width: `${cardWidth}%`,
       }}
-      title={chapters.title}
+      title={chapters.title.replace(/#/g, '')}
       onClick={() => {
         moveCurrentTime(chapters.timestamp_start);
       }}

@@ -19,7 +19,8 @@ interface Props {
   sortItems: SortItems[];
   selectTriggerClassName?: string;
   isNotAvailable?: boolean;
-  // refetch?: () => void;
+  isInChat?: boolean;
+  refetch?: () => void;
 }
 
 const SortData = ({
@@ -27,20 +28,19 @@ const SortData = ({
   sortItems,
   selectTriggerClassName,
   isNotAvailable,
-}: // refetch,
-Props) => {
+  isInChat,
+  refetch,
+}: Props) => {
   // const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
+
   return (
     <Select
       onValueChange={(value) => {
         // queryClient.invalidateQueries({
         //   queryKey: ['myFiles_infiniteFolders_fromModal'],
         // });
-        // if (refetch) {
-        //   refetch();
-        // }
         if (pathname.includes('agents')) {
           setSearchParams(
             (prev) => {
@@ -51,20 +51,31 @@ Props) => {
           );
         }
         setSort(value);
+
+        if (refetch) {
+          setTimeout(() => {
+            refetch();
+          }, 0);
+        }
       }}
       disabled={isNotAvailable}
     >
       <SelectTrigger
         id="sort-dropdown-component"
-        icon={<Icon.SortIcon className="h-4 w-4 mr-1" />}
+        icon={
+          <Icon.SortIcon
+            className={cn('h-4 w-4 mr-1', isInChat && 'mr-0 size-5')}
+          />
+        }
         className={cn(
-          // w-[min(90px,100%)]
           'w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal',
           selectTriggerClassName,
         )}
         hasChevron={false}
       >
-        <SelectValue className="font-normal" placeholder="Sort" />
+        {!isInChat && (
+          <SelectValue className="font-normal" placeholder="Sort" />
+        )}
       </SelectTrigger>
       <SelectContent align="end">
         {/* <SelectItem value="agent-name-asc">A - Z</SelectItem>

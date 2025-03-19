@@ -11,8 +11,9 @@ import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideoUpload from '@/components/customs/Transcript/TranscriptVideoUpload';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TranscriptChatParent from '@/components/customs/TranscriptChat/TranscriptChatParent';
+import FindAndReplaceModal from '@/components/customs/Transcription/NewWorkflow/FindAndReplaceModal';
+import TranscriptionsHeader from '@/components/customs/Transcription/NewWorkflow/TranscriptionsHeader';
 import VideoTranscriptionContainer from '@/components/customs/Transcription/VideoTranscriptionContainer';
-import VideoTranscriptionHeader from '@/components/customs/Transcription/VideoTranscriptionHeader';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
@@ -22,11 +23,11 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { useUploadVideoFileService } from '@/dataServices/salina';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { videoServices } from '@/dataServices/salina/videoServices';
+import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
@@ -34,40 +35,36 @@ import {
   getAudioBase64IDB,
   getVideoBase64IDB,
   getVideoDataIDB,
-  getVideoThumnailIDB,
   getVideoTranscriptIDB,
   getWaveFormIDB,
   persistAudioBase64IDB,
   persistVideoBase64IDB,
   persistVideoDataIDB,
-  persistVideoThumbnailIDB,
   persistVideoTranscriptIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
-import {
-  decompressBase64,
-  uploadFileTypeChecker,
-} from '@/lib/helpers/stringHelpers';
+import { decompressBase64 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
-  IProgressiveTranscription,
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
   IWordSegments,
+  TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
-import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { formatDistanceStrict } from 'date-fns';
+import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
@@ -94,6 +91,36 @@ type TranscriptionTranscriptResponseType = {
   transcript: string;
 };
 
+const SidebarComponent = ({
+  children,
+  className = '',
+  isVisible = true,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  isVisible?: boolean;
+}) => {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, x: '100%' }}
+      animate={{
+        opacity: isVisible ? 1 : 0,
+        x: isVisible ? '0%' : '100%',
+      }}
+      exit={{ opacity: 0, x: '100%' }}
+      transition={{
+        duration: 0.5,
+        type: 'spring',
+        ease: 'easeOut',
+        delay: 0,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
 /**
  * This component manages the transcription process for videos, including uploading, displaying transcripts,
  * handling translations, managing chatrooms, and integrating with various services and stores.
@@ -116,12 +143,13 @@ const VideoTranscription = () => {
   // const [callParagraph, setCallParagraph] = useState(false);
   const cachePage = useRef<number | null>(null);
   const [initalTranscript, setInitialTranscript] = useState<
-    IProgressiveTranscription[]
+    TranscriptionType[]
   >([]);
 
+  const { jumpTime } = useMoveTime();
+
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
-  const isInSentenceRoute = pathname.includes('sentence');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
   const {
@@ -136,11 +164,11 @@ const VideoTranscription = () => {
     'parsedCloseCaption',
   ]);
 
-  const { useUploadVideoThumbnail } = useUploadVideoFileService();
+  const { isFindAndReplaceModalOpen } = useMainStore([
+    'isFindAndReplaceModalOpen',
+  ]);
+
   const { handleGetVttLink } = getFileLinksService();
-  // const [parsedCloseCaption, setParsedCloseCaption] = useState<
-  //   IProgressiveTranslation[]
-  // >([]);
 
   const {
     closeCaptionDetails,
@@ -240,6 +268,7 @@ const VideoTranscription = () => {
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
+  const parentRef = useRef<HTMLDivElement>(null);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -257,19 +286,13 @@ const VideoTranscription = () => {
     retry: 0,
   });
 
-  // const { mutateAsync: mutateCreateFileIdAndRoomId } =
-  //   useMutation(useCreateVideoChat);
-
   const [waveform, setWaveform] = useState<IWaveform>();
-  // const [call, setCall] = useState(0);
   const [showOnboardingVideo, setShowOnboardingVideo] = useState(
     !user?.salina_walkthrough,
   );
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
-      // getInitialTranscriptProcess(numberpagescached);
-
       socket.emit('join_room', id || processId || ''); // join processid to transcription_response event
 
       getWaveFormIDB(id || '').then(async (value) => {
@@ -315,9 +338,6 @@ const VideoTranscription = () => {
     }
 
     if (sizeContainer === 'max') {
-      if (makewithairoute) {
-        return 40;
-      }
       return 80;
     }
     return 30;
@@ -339,7 +359,7 @@ const VideoTranscription = () => {
     }
 
     if (videoJSPlayerRef) {
-      videoJSPlayerRef.currentTime(seekDuration, 'seconds');
+      jumpTime({ time: seekDuration });
     }
   };
 
@@ -442,90 +462,6 @@ const VideoTranscription = () => {
     }
   }, [audioVideoLinks, id]);
 
-  // const createFileIdAndRoomId = useCallback(
-  //   async (params: CreateFileIdAndRoomIdProps) => {
-  //     const {
-  //       fileName,
-  //       processId: transcribedId,
-
-  //       // videoSource,
-  //       uploadedFileType,
-  //       fileSize,
-  //       chat_room_id,
-  //     } = params;
-
-  //     const payload: CreateChatRoomPayload = {
-  //       transcription_id: transcribedId,
-  //       // file_name: fileName,
-  //       // extension: fileType,
-  //       file_size: fileSize,
-  //       platform: 'unified',
-  //       chat_room_id,
-
-  //       file: {
-  //         type: uploadedFileType,
-  //         transcription_name: fileName,
-  //         // progress_bar: progressBar,
-  //         // processId: transcribedId,
-  //       },
-  //     };
-
-  //     try {
-  //       const response: any = await mutateCreateFileIdAndRoomId(payload);
-
-  //       setSearchParams((prev) => {
-  //         prev.set('fileId', response.data.file_id);
-  //         prev.set('rid', response.data.chat_room_id);
-  //         return prev;
-  //       });
-
-  //       setCurrentFileId(response.data.file_id);
-
-  //       if (id) {
-  //         getVideoCover(videoLink).then((res: string) => {
-  //           // persistVideoSummaryIDB(id, botResponse);
-  //           persistVideoDataIDB(id, {
-  //             ...transcodedData,
-  //             thumbnail: res,
-  //           });
-
-  //           useUploadVideoThumbnail({
-  //             processId: id,
-  //             thumbnail: res,
-  //             thumbnailExtention: 'jpg',
-  //           });
-  //         });
-  //       }
-  //     } catch (error) {
-  //       const handleBeforeUnload = async (event: BeforeUnloadEvent) => {
-  //         event.preventDefault();
-  //       };
-
-  //       window.addEventListener('beforeunload', handleBeforeUnload);
-
-  //       return () => {
-  //         window.removeEventListener('beforeunload', handleBeforeUnload);
-  //       };
-  //     }
-  //   },
-  //   [transcription, id],
-  // );
-
-  // useEffect(() => {
-  //   if (status === 'complete' && !fileId && chatroomIdFromParams) {
-  //     createFileIdAndRoomId({
-  //       fileName: transcodedData.file_name || 'onboarding-video',
-  //       processId: id!,
-  //       fileType: (transcodedData.video_base64 as Blob)?.type || 'video/mp4',
-  //       progressBar: '100%',
-  //       videoSource: transcodedData.file_name,
-  //       uploadedFileType: uploadFileTypeChecker(transcodedData.file_name),
-  //       fileSize: (transcodedData.video_base64 as Blob)?.size || 0,
-  //       ...(chatroomIdFromParams && { chat_room_id: chatroomIdFromParams }),
-  //     });
-  //   }
-  // }, [status, chatroomIdFromParams]);
-
   useEffect(() => {
     setShowPip(false);
     setVideoLink('');
@@ -573,19 +509,6 @@ const VideoTranscription = () => {
       // const video_summary = await getVideoSummaryIDB(id);
       const transcript: IVideoTranscriptionDB = await getVideoTranscriptIDB(id);
 
-      // setTranscodedData(
-      //   {
-      //     // video_summary,
-      //     transcript: transcript?.data || [],
-      //     id,
-      //   },
-      //   true,
-      // );
-
-      // if (transcript && transcript.numberpagescached) {
-      //   setnumberpagescached(transcript.numberpagescached);
-      // }
-
       if (
         !transcript ||
         !transcript.data ||
@@ -626,50 +549,50 @@ const VideoTranscription = () => {
     }
   };
 
-  const initialThumbnailLoad = async () => {
-    if (id) {
-      const thumbnail = await getVideoThumnailIDB(id);
-      if (thumbnail) {
-        useUploadVideoThumbnail({
-          processId: id,
-          thumbnail,
-          thumbnailExtention: 'jpg',
-        });
+  // const initialThumbnailLoad = async () => {
+  //   if (id) {
+  //     const thumbnail = await getVideoThumnailIDB(id);
+  //     if (thumbnail) {
+  //       useUploadVideoThumbnail({
+  //         processId: id,
+  //         thumbnail,
+  //         thumbnailExtention: 'jpg',
+  //       });
 
-        setTranscodedData(
-          {
-            thumbnail,
-          },
-          true,
-        );
-      } else {
-        if (
-          !audioVideoLinks?.data?.presigned_urls?.raw ||
-          uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
-        )
-          return;
+  //       setTranscodedData(
+  //         {
+  //           thumbnail,
+  //         },
+  //         true,
+  //       );
+  //     } else {
+  //       if (
+  //         !audioVideoLinks?.data?.presigned_urls?.raw ||
+  //         uploadFileTypeChecker(audioVideoLinks?.data.file_name) === 'audio'
+  //       )
+  //         return;
 
-        console.log('get video cover');
+  //       console.log('get video cover');
 
-        getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
-          (res: string) => {
-            persistVideoThumbnailIDB(id, res);
-            useUploadVideoThumbnail({
-              processId: id,
-              thumbnail: res,
-              thumbnailExtention: 'jpg',
-            });
-            setTranscodedData(
-              {
-                res,
-              },
-              true,
-            );
-          },
-        );
-      }
-    }
-  };
+  //       getVideoCover(audioVideoLinks.data.presigned_urls.raw).then(
+  //         (res: string) => {
+  //           persistVideoThumbnailIDB(id, res);
+  //           useUploadVideoThumbnail({
+  //             processId: id,
+  //             thumbnail: res,
+  //             thumbnailExtention: 'jpg',
+  //           });
+  //           setTranscodedData(
+  //             {
+  //               res,
+  //             },
+  //             true,
+  //           );
+  //         },
+  //       );
+  //     }
+  //   }
+  // };
 
   const { referenceClick } = useChatroomStore();
 
@@ -695,19 +618,15 @@ const VideoTranscription = () => {
   };
 
   useEffect(() => {
-    if (id) {
-      initialThumbnailLoad();
+    if (websocketIsConnected && id) {
+      socket.emit('join_room', id || processId || '');
 
-      if (websocketIsConnected) {
-        socket.emit('join_room', id || processId || '');
-
-        if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
-          pushToSieve({
-            url: audioVideoLinks.data.presigned_urls.converted,
-            tmpfileId: tmpFileId,
-            processid: id,
-          });
-        }
+      if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
+        pushToSieve({
+          url: audioVideoLinks.data.presigned_urls.converted,
+          tmpfileId: tmpFileId,
+          processid: id,
+        });
       }
     }
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
@@ -838,10 +757,7 @@ const VideoTranscription = () => {
         //   setCallParagraph(false);
         // }, 100);
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
-
-        handleGetVttLink({
-          process_id: id!,
-        });
+        setisTranscriptionComplete(true);
 
         // setCallParagraph(false);
       }
@@ -877,7 +793,7 @@ const VideoTranscription = () => {
               words: segment.words,
             };
           }),
-          text: item.transcript,
+          timestamp_text: item.transcript,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
           transcription_segment: index,
@@ -892,28 +808,14 @@ const VideoTranscription = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   socket.on('Status', (data: string) => {
-  //     const parseData = JSON.parse(data);
-
-  //     if (
-  //       parseData.status === 'idiom extraction complete' ||
-  //       parseData.status === 'sentence complete - fixing'
-  //     ) {
-  //       console.log('callParagraph', callParagraph);
-  //       setCallParagraph(true);
-  //     }
-  //   });
-
-  //   return () => {
-  //     socket.off('Status'); // Clean up the socket listener
-  //   };
-  // }, [callParagraph, id]);
-
   useEffect(() => {
     if (status === 'complete' && id) {
       socket.off('transcription_response');
       socket.off('transcription_transcript_response');
+
+      handleGetVttLink({
+        process_id: id,
+      });
     }
   }, [status]);
 
@@ -932,7 +834,7 @@ const VideoTranscription = () => {
         return {
           language_code: '',
           segments: item.segments,
-          text: item.text,
+          timestamp_text: item.text,
         };
       });
 
@@ -953,6 +855,7 @@ const VideoTranscription = () => {
     if (currentPage && Number(currentPage!) === totalPage) {
       // setCallParagraph(false);
       persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
+      setisTranscriptionComplete(true);
       return;
     }
 
@@ -985,8 +888,9 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full bg-red-500/0">
-      <VideoTranscriptionHeader />
+    <div className="w-full h-full bg-red-500/0" ref={parentRef}>
+      {/* <VideoTranscriptionHeader /> */}
+      <TranscriptionsHeader />
       <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50}>
@@ -1004,22 +908,29 @@ const VideoTranscription = () => {
             <ResizableHandle
               withHandle
               handleParentClassName="translate-y-[3rem]"
-              className="bg-stroke-card z-50"
+              className={cn(
+                'bg-stroke-card z-50',
+                !showVideo &&
+                  !showChatroom &&
+                  !showNotes &&
+                  !showTranscriptWithCC &&
+                  'sr-only',
+              )}
             />
           )}
 
-          {showVideo && (
-            <ResizablePanel
-              defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
-              minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-              maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-            >
-              <div className="w-full h-full ">
-                <TranscriptVideoUpload />
-              </div>
-            </ResizablePanel>
-          )}
-          {showChatroom && (makewithairoute || isInSentenceRoute) && (
+          <ResizablePanel
+            className={cn('', !showVideo && 'sr-only')}
+            defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
+            minSize={resizablePanelWidth({ sizeContainer: 'min' })}
+            maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
+          >
+            <SidebarComponent className="w-full h-full" isVisible={showVideo}>
+              <TranscriptVideoUpload />
+            </SidebarComponent>
+          </ResizablePanel>
+
+          {showChatroom && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
               <div
                 className={cn(
@@ -1027,11 +938,13 @@ const VideoTranscription = () => {
                   !chatroomIdFromParams && 'border-l border-stroke-card',
                 )}
               >
-                <TranscriptChatParent />
+                <SidebarComponent>
+                  <TranscriptChatParent />
+                </SidebarComponent>
               </div>
             </ResizablePanel>
           )}
-          {showNotes && (makewithairoute || isInSentenceRoute) && (
+          {showNotes && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
               <div
                 className={cn(
@@ -1039,28 +952,30 @@ const VideoTranscription = () => {
                   !isNotesClicked && 'border-l border-stroke-card',
                 )}
               >
-                <TranscriptNotes />
+                <SidebarComponent>
+                  <TranscriptNotes />
+                </SidebarComponent>
               </div>
             </ResizablePanel>
           )}
-          {showTranscriptWithCC && makewithairoute && (
+          {showTranscriptWithCC && makewithsalinaroute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <div className="w-full h-full">
+              <SidebarComponent className="w-full h-full">
                 <TranscriptWithCC />
-              </div>
+              </SidebarComponent>
             </ResizablePanel>
           )}
-          {showPdfViewer === 'true' &&
-            makewithairoute &&
-            chatroomIdFromParams && (
-              <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+          {showPdfViewer === 'true' && showChatroom && chatroomIdFromParams && (
+            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+              <SidebarComponent>
                 <PdfViewer
                   width="w-full"
                   showPdfViewer={showPdfViewer === 'true'}
                   referenceClickProps={referenceClick}
                 />
-              </ResizablePanel>
-            )}
+              </SidebarComponent>
+            </ResizablePanel>
+          )}
         </ResizablePanelGroup>
 
         <VideoTimeline
@@ -1152,6 +1067,9 @@ const VideoTranscription = () => {
           onClose={() => setShowOnboardingVideo(false)}
           children={<VideoPipModal />}
         />
+      )}
+      {isFindAndReplaceModalOpen && (
+        <FindAndReplaceModal parentRef={parentRef} />
       )}
     </div>
   );

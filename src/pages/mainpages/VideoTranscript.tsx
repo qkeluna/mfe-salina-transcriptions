@@ -86,7 +86,7 @@ const TranscriptProvider = ({ children }: any) => {
  * @param {boolean} props.showTranslatedData - Flag to show translated data.
  * @param {string} props.translationTargetLanguage - The target language for translation.
  * @param {boolean} props.hideTranslatedData - Flag to hide translated data.
- * @param {boolean} props.makewithairoute - Flag for routing with Air.
+ * @param {boolean} props.makewithsalinaroute - Flag for routing with Air.
  * @param {boolean} props.isInChapter - Indicates if the transcript is within a chapter.
  * @param {boolean} props.active - Indicates if the transcript is currently active.
  */
@@ -94,14 +94,14 @@ const TranscriptList = ({
   showTranslatedData,
   translationTargetLanguage,
   hideTranslatedData,
-  makewithairoute,
+  makewithsalinaroute,
   isInChapter,
   active,
 }: {
   showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
   hideTranslatedData: boolean;
-  makewithairoute: boolean;
+  makewithsalinaroute: boolean;
   isInChapter: boolean;
   active: string;
 }) => {
@@ -232,13 +232,14 @@ const TranscriptList = ({
               'grid',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
-                !makewithairoute &&
+                !makewithsalinaroute &&
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
             )}
           >
-            {(makewithairoute || isInChapter) && !hideTranslatedData ? null : (
+            {(makewithsalinaroute || isInChapter) &&
+            !hideTranslatedData ? null : (
               <VideoSingleTranscriptContainer data={item} active={active} />
             )}
 
@@ -281,7 +282,10 @@ const TranscriptList = ({
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
+            height={
+              window.innerHeight -
+              (showTimeline && !makewithsalinaroute ? 286 : 150)
+            } // Set the height of the list
             rowCount={transcriptDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
@@ -308,7 +312,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       'hideTranslatedData',
     ]);
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   // const [searchParams] = useSearchParams();
   // const id = searchParams.get('processId');
@@ -344,11 +348,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
     if (parsedTranscription.length > 0) {
       return parsedTranscription.flat(1).map((item, index) => {
         return {
-          timestamp_text: item.text,
+          timestamp_text: item.timestamp_text,
           segment_idx: index,
-          timestamp_cpl: calculateCpl({ text: item.text }),
+          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
           timestamp_cpm: calculateCpm({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -357,7 +361,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_cps: calculateCps({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -366,7 +370,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_wpm: calculateWpm({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -375,7 +379,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ),
           }),
           timestamp_wps: calculateWps({
-            text: item.text,
+            text: item.timestamp_text,
             endTimeInSec: timestampToSeconds(
               item.segments[item.segments.length - 1].timestamp_end,
             ),
@@ -440,11 +444,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
     <div
       className={cn(
         'bg-red-400/0 h-[75%]',
-        makewithairoute && 'h-full',
+        makewithsalinaroute && 'h-full',
         className,
       )}
     >
-      <div className={cn('h-[100%] pb-10', makewithairoute && 'scrollbar')}>
+      <div className="h-[100%] pb-10">
         <div
           ref={transcriptRef}
           className={cn(
@@ -452,7 +456,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             translationTargetLanguage.label &&
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',
-            (makewithairoute || isInChapter) && 'w-[100%]',
+            (makewithsalinaroute || isInChapter) && 'w-[100%]',
           )}
         >
           <TranscriptProvider>
@@ -460,7 +464,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
               showTranslatedData={showTranslatedData}
               translationTargetLanguage={translationTargetLanguage}
               hideTranslatedData={hideTranslatedData}
-              makewithairoute={makewithairoute}
+              makewithsalinaroute={makewithsalinaroute}
               isInChapter={isInChapter}
               active={active}
             />
