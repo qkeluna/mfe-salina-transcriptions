@@ -13,6 +13,7 @@ import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -159,6 +160,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
                 'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
                 jumpTime({

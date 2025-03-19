@@ -3,9 +3,13 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable consistent-return */
+import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  confidenceColor,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -65,6 +69,7 @@ const VideoHighlightedTranscript = ({
   }, [videoCurrentTime, filteredWordsArray]);
 
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   /**
    * Render highlighted words based on the provided word segments and active timestamp.
@@ -118,6 +123,7 @@ const VideoHighlightedTranscript = ({
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(textData?.confidence || 100, theme),
                 selectedHighlightOption === 'option1' &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&

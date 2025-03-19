@@ -2,9 +2,10 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { confidenceColor, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ITranscribeWordTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -33,6 +34,7 @@ const VideoHighlightedCaption = ({
   // const start = timestampToSeconds(timestamp_start_init);
   // const end = timestampToSeconds(timestamp_end_init);
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
   const wordsParentRef = useRef<HTMLDivElement>(null);
   const { getActiveWordSegment } = useActiveKeyWord();
 
@@ -80,11 +82,8 @@ const VideoHighlightedCaption = ({
           <p
             className={cn(
               'inline-flex items-center justify-center',
+              confidenceColor(textData?.confidence || 100, theme),
               selectedHighlightOption === 'option3' &&
-                // activeWordKey?.word_segment_idx >= textData.word_segment_idx &&
-                // timestampToSeconds(textData.timestamp_start) >= start &&
-                // timestampToSeconds(textData.timestamp_end) <= end &&
-
                 timestampToSeconds(activeWordKey?.timestamp_start || '') >=
                   timestampToSeconds(textData.timestamp_start) &&
                 'text-white bg-[#E05044]',

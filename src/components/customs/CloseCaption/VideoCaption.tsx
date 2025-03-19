@@ -19,6 +19,7 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -40,6 +41,7 @@ import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
 import VideoHighlightedCaption from './VideoHighlightedCaption';
 import SpeakerCaption from './SpeakerCaption';
+import { useTheme } from '@/components/ui/theme-provider';
 
 interface CaptionProps {
   mapedIdx: number;
@@ -101,6 +103,7 @@ const VideoCaption = ({
       'videoCurrentTime',
     ]);
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
@@ -111,8 +114,12 @@ const VideoCaption = ({
     'selectedHighlightOption',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery, isMatchCase } =
-    useHighlightSearch('original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('original');
 
   const {
     transcodedData,
@@ -379,6 +386,7 @@ const VideoCaption = ({
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
                 'rounded-[4px] px-[1px] break-words min-w-0 hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(textData?.confidence || 100, theme),
                 // isHighlightedText &&
                 //   activeWordKey?.timestamp_start ===
                 //     textData?.timestamp_start &&
@@ -529,28 +537,6 @@ const VideoCaption = ({
             onKeyDown={handleKeyEvent}
           >
             {renderCaption()}
-
-            {/* {!isEditing ? (
-              active &&
-              (!selectedHighlightOption ||
-                selectedHighlightOption !== 'off') ? (
-                <VideoHighlightedCaption
-                  timestamp_start_init={timestamp_start}
-                  timestamp_end_init={timestamp_end}
-                  wordsArray={wordsArray}
-                />
-              ) : (
-                getGroupTranscription
-              )
-            ) : (
-              <ContentEditable
-                id="editable-closeCaption"
-                className="outline-none min-h-[2rem]"
-                html={editInfo.text}
-                onChange={handleOnInputChange}
-                onKeyDown={handleEditMode}
-              />
-            )} */}
           </p>
         </div>
 
