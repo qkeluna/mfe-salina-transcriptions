@@ -1019,6 +1019,25 @@ export const populateWords = (
 };
 
 export const populateSegments = (data: TranscribeSegment[]) => {
+  // _id: z.string().optional(),
+  // proofread: z.boolean(),
+  // increment_idx: z.number().optional(),
+  // speaker: z.string().optional(),
+  // // addTimestamp_idx: z.number().optional(),
+  // segment_idx: z.number().nullable(),
+  // timestamp_cpl: z.number(),
+  // timestamp_cpm: z.number(),
+  // timestamp_wpm: z.number(),
+  // timestamp_cps: z.number(),
+  // timestamp_wps: z.number(),
+  // timestamp_end: z.string(),
+  // timestamp_start: z.string(),
+  // timestamp_text: z.string(),
+  // // status: z.string().optional(), // status only use if you add
+  // isPendingUpdate: z.boolean().optional(),
+  // transcription_segment: z.number().optional(),
+  // words: z.array(TranscribeWordTimestamp).optional(),
+
   return data.map((item, index) => {
     return {
       ...item,
@@ -1043,6 +1062,12 @@ export const populateSegments = (data: TranscribeSegment[]) => {
         text: item.segment_text,
         endTimeInSec: timestampToSeconds(item.timestamp_end),
         startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      words: item.words?.map((word) => {
+        return {
+          ...word,
+          timestamp_text: word.word,
+        };
       }),
       proofread: false,
     };

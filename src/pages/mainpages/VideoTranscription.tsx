@@ -192,6 +192,7 @@ const VideoTranscription = () => {
     showChatroom,
     setCurrentCloseCaption,
     isNotesClicked,
+    setCloseCaptionDetails,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -204,6 +205,7 @@ const VideoTranscription = () => {
     'showChatroom',
     'setCurrentCloseCaption',
     'isNotesClicked',
+    'setCloseCaptionDetails',
   ]);
   const {
     transcodedData,
@@ -915,6 +917,7 @@ const VideoTranscription = () => {
 
     setTranscriptByParagraphs(populatedData);
     setTranscriptBySegments(populatedSegments);
+    setCloseCaptionDetails(populatedSegments);
 
     if (isParagraphHasNextPage1) {
       fetchNextPageParagraphs1();
