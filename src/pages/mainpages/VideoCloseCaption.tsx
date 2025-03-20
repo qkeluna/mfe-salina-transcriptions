@@ -61,6 +61,8 @@ const ClosedCaptionProvider = ({ children }: any) => {
     'closeCaptionDetails',
   ]);
 
+  console.log({ closeCaptionDetails });
+
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails,
     [closeCaptionDetails],
