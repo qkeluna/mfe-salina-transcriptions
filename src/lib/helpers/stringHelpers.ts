@@ -984,12 +984,12 @@ export const decompressBase64 = (compressedBase64: string) => {
 export const confidenceColor = (confidence: number, theme: string) => {
   let className = '';
 
-  if (theme !== 'light') {
-    className += 'text-black';
-  }
-
   if (confidence < 0.9) {
     className += ' bg-[#FFFEC5]';
+
+    if (theme !== 'light') {
+      className += 'text-black';
+    }
   }
 
   return className;
