@@ -101,7 +101,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState(timestamp_text);
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
   const { getActiveWordSegment } = useActiveKeyWord();
   const [isSaving, setisSaving] = useState<boolean>(false);
   const { theme } = useTheme();
@@ -165,7 +165,9 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
-                  pauseVideo: true,
+                });
+                videoControls({
+                  play: false,
                 });
               }}
             >

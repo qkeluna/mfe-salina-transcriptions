@@ -102,7 +102,7 @@ const VideoCaption = ({
       'videoJSPlayerRef',
       'videoCurrentTime',
     ]);
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
 
   const { transcription, setTranscription } = useVideoStore([
@@ -398,7 +398,9 @@ const VideoCaption = ({
                 // moveCurrentTime(textData?.timestamp_start);
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
-                  pauseVideo: true,
+                });
+                videoControls({
+                  play: false,
                 });
               }}
             >

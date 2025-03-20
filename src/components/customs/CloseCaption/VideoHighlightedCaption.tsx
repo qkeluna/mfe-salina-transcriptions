@@ -5,7 +5,10 @@
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { confidenceColor, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  confidenceColor,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { ITranscribeWordTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -33,7 +36,7 @@ const VideoHighlightedCaption = ({
 }: Props) => {
   // const start = timestampToSeconds(timestamp_start_init);
   // const end = timestampToSeconds(timestamp_end_init);
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
   const wordsParentRef = useRef<HTMLDivElement>(null);
   const { getActiveWordSegment } = useActiveKeyWord();
@@ -91,7 +94,10 @@ const VideoHighlightedCaption = ({
             onClick={() => {
               jumpTime({
                 time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
+              });
+
+              videoControls({
+                play: false,
               });
             }}
           >

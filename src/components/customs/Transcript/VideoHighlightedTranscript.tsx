@@ -68,7 +68,7 @@ const VideoHighlightedTranscript = ({
     }
   }, [videoCurrentTime, filteredWordsArray]);
 
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
 
   /**
@@ -116,7 +116,9 @@ const VideoHighlightedTranscript = ({
             onClick={() => {
               jumpTime({
                 time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
+              });
+              videoControls({
+                play: false,
               });
             }}
           >
