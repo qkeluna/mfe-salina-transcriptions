@@ -1039,8 +1039,6 @@ export const populateSegments = (data: TranscribeSegment[]) => {
   // transcription_segment: z.number().optional(),
   // words: z.array(TranscribeWordTimestamp).optional(),
 
-  console.log({ data });
-
   return data.map((item, index) => {
     return {
       ...item,
