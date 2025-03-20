@@ -184,6 +184,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     activeWordKey,
     isSaving,
     selectedHighlightOption,
+    videoJSPlayerRef,
   ]);
 
   const handleEditMode = useCallback(() => {

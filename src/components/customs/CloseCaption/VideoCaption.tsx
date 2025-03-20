@@ -99,8 +99,8 @@ const VideoCaption = ({
   const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
     videoPlayerStore([
       'setIsVideoPlaying',
-      'videoJSPlayerRef',
       'videoCurrentTime',
+      'videoJSPlayerRef',
     ]);
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
@@ -396,9 +396,11 @@ const VideoCaption = ({
               )}
               onClick={() => {
                 // moveCurrentTime(textData?.timestamp_start);
+
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
                 });
+
                 videoControls({
                   play: false,
                 });
@@ -418,6 +420,7 @@ const VideoCaption = ({
     wordsArray,
     activeWordKey,
     selectedHighlightOption,
+    videoJSPlayerRef,
   ]);
 
   const renderCaption = () => {
