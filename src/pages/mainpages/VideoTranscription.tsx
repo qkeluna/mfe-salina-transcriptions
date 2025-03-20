@@ -9781,6 +9781,10 @@ const VideoTranscription = () => {
 
     console.log({ segments });
 
+    const sentences = populatedData.map((item) => item.sentences).flat(1);
+
+    console.log({ sentences });
+
     const populatedSegments = populateSegments(segments);
     console.log({ populatedSegments });
 

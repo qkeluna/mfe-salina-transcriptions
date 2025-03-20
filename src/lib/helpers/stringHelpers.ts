@@ -1073,3 +1073,12 @@ export const populateSegments = (data: TranscribeSegment[]) => {
     };
   });
 };
+
+
+export const populateSentence = (data: TranscriptByParagraphs[]) => {
+  return data.map((item) => {
+    return {
+      ...item,
+    };
+  });
+};
