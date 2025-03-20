@@ -1000,7 +1000,8 @@ export const populateWords = (
       const updatedSegments = sentence.segments.map((segment) => {
         // Filter words within the segment itself
         const filteredWords =
-          segment.words?.filter((word) => word.word.trim() !== '') || [];
+          segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+          [];
 
         // Collect valid words for sentence aggregation
         sentenceWords.push(...filteredWords);
@@ -1038,42 +1039,43 @@ export const populateSegments = (data: TranscribeSegment[]) => {
   // transcription_segment: z.number().optional(),
   // words: z.array(TranscribeWordTimestamp).optional(),
 
+  console.log({ data });
+
   return data.map((item, index) => {
     return {
       ...item,
       segment_idx: index,
-      timestamp_cpl: calculateCpl({ text: item.segment_text }),
+      timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
       timestamp_cpm: calculateCpm({
-        text: item.segment_text,
+        text: item.timestamp_text,
         endTimeInSec: timestampToSeconds(item.timestamp_end),
         startTimeInSec: timestampToSeconds(item.timestamp_start),
       }),
       timestamp_wpm: calculateWpm({
-        text: item.segment_text,
+        text: item.timestamp_text,
         endTimeInSec: timestampToSeconds(item.timestamp_end),
         startTimeInSec: timestampToSeconds(item.timestamp_start),
       }),
       timestamp_cps: calculateCps({
-        text: item.segment_text,
+        text: item.timestamp_text,
         endTimeInSec: timestampToSeconds(item.timestamp_end),
         startTimeInSec: timestampToSeconds(item.timestamp_start),
       }),
       timestamp_wps: calculateWps({
-        text: item.segment_text,
+        text: item.timestamp_text,
         endTimeInSec: timestampToSeconds(item.timestamp_end),
         startTimeInSec: timestampToSeconds(item.timestamp_start),
       }),
       words: item.words?.map((word) => {
         return {
           ...word,
-          timestamp_text: word.word,
+          timestamp_text: word.timestamp_text,
         };
       }),
       proofread: false,
     };
   });
 };
-
 
 export const populateSentence = (data: TranscriptByParagraphs[]) => {
   return data.map((item) => {

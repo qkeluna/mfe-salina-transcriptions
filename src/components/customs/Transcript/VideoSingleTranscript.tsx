@@ -76,7 +76,7 @@ const VideoSingleTranscript = ({
   const { timestamp_end, timestamp_start } = paragraphsData;
 
   const timestamp_text = paragraphsData.words
-    ?.map((item) => item.word)
+    ?.map((item) => item.timestamp_text)
     .filter((word) => word !== '') // Filters out empty strings and spaces
     .join(' ');
 
@@ -180,7 +180,7 @@ const VideoSingleTranscript = ({
                 });
               }}
             >
-              {textData?.word?.trim()}
+              {textData?.timestamp_text?.trim()}
             </span>
           </span>
         );

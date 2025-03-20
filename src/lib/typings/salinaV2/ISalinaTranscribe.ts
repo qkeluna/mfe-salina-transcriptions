@@ -9,7 +9,7 @@ export interface TranscribeMetadata {
 
 export interface TranscribeWord {
   _id: string;
-  word: string;
+  timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
   speaker: string;
@@ -17,13 +17,13 @@ export interface TranscribeWord {
 }
 
 export interface TranscribeSegment {
-  segment_id: string;
+  _id: string;
   timestamp_start: string;
   timestamp_end: string;
   speaker: string;
   version: number;
   words?: TranscribeWord[];
-  segment_text: string;
+  timestamp_text: string;
   timestamp_cpl?: number;
   timestamp_cpm?: number;
   timestamp_wpm?: number;
@@ -34,7 +34,7 @@ export interface TranscribeSegment {
 }
 
 export interface TranscribeSentence {
-  sentence_id: string;
+  _id: string;
   timestamp_start: string;
   timestamp_end: string;
   version: number;

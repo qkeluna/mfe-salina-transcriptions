@@ -127,7 +127,7 @@ const VideoHighlightedTranscript = ({
                 isSaving && 'opacity-[0.5]',
               )}
             >
-              {textData?.word?.trim()}
+              {textData?.timestamp_text?.trim()}
             </p>
           </p>
         );
