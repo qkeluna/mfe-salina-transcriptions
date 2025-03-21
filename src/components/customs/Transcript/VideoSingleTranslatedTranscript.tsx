@@ -12,7 +12,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
+import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
 import { ISegments } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -73,6 +73,8 @@ const VideoSingleTranslatedTranscript = ({
     'isReprocessingChunk',
     'setIsReprocessingChunk',
   ]);
+
+  const { isTranslationsEditing } = transcribeStore(['isTranslationsEditing']);
 
   const { createTranslateForWordMatchCount } = useTranslate();
 
@@ -141,6 +143,14 @@ const VideoSingleTranslatedTranscript = ({
       className={cn(
         'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
         makewithsalinaroute && 'bg-input-and-foreground-main',
+        segment_idx === 0 &&
+          isTranslationsEditing &&
+          'border-t border-icon-main rounded-t-md',
+        segment_idx === translatedData.length - 1 &&
+          isTranslationsEditing &&
+          'border-b border-icon-main rounded-md',
+        isTranslationsEditing &&
+          'border-x border-icon-main bg-background-translated z-[101] transcript-container-editable',
       )}
     >
       <div

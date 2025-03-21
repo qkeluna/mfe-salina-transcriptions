@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -47,6 +49,8 @@ import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useLocation } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
+import { AnimatePresence } from 'framer-motion';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 
 interface Props {
   className?: string;
@@ -97,6 +101,7 @@ const TranscriptList = ({
   makewithsalinaroute,
   isInChapter,
   active,
+  isTranscriptEditing,
 }: {
   showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
@@ -104,6 +109,7 @@ const TranscriptList = ({
   makewithsalinaroute: boolean;
   isInChapter: boolean;
   active: string;
+  isTranscriptEditing: boolean;
 }) => {
   const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails } = context; // Destructure to get transcriptDetails
@@ -240,7 +246,13 @@ const TranscriptList = ({
           >
             {(makewithsalinaroute || isInChapter) &&
             !hideTranslatedData ? null : (
-              <VideoSingleTranscriptContainer data={item} active={active} />
+              <VideoSingleTranscriptContainer
+                data={item}
+                active={active}
+                isTranscriptEditing={isTranscriptEditing}
+                index={index}
+                length={transcript.length}
+              />
             )}
 
             {((!translatedItem && !hideTranslatedData) ||
@@ -280,7 +292,7 @@ const TranscriptList = ({
         return (
           <List
             ref={listRef}
-            className="scrollbar"
+            className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list
             height={
               window.innerHeight -
@@ -305,6 +317,17 @@ const TranscriptList = ({
  */
 const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const {
+    isTranscriptEditing,
+    setIsTranscriptEditing,
+    isTranslationsEditing,
+    setIsTranslationsEditing,
+  } = transcribeStore([
+    'isTranscriptEditing',
+    'setIsTranscriptEditing',
+    'isTranslationsEditing',
+    'setIsTranslationsEditing',
+  ]);
   const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
     useTranslatedStore([
       'translationTargetLanguage',
@@ -452,7 +475,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         <div
           ref={transcriptRef}
           className={cn(
-            'w-[100%] mx-auto bg-red-500/0 transcript-content', // w-[75%]
+            'w-[100%] mx-auto bg-red-500/0 transcript-content relative', // w-[75%]
             translationTargetLanguage.label &&
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',
@@ -467,8 +490,31 @@ const VideoTranscript = ({ className = '' }: Props) => {
               makewithsalinaroute={makewithsalinaroute}
               isInChapter={isInChapter}
               active={active}
+              isTranscriptEditing={isTranscriptEditing}
             />
           </TranscriptProvider>
+
+          <AnimatePresence>
+            {isTranscriptEditing && (
+              <EditingToolbar
+                isTranscriptEditing={isTranscriptEditing}
+                isTranslationsEditing={false}
+                onTranscriptEditingClose={() => setIsTranscriptEditing(false)}
+                position={hideTranslatedData ? 'full' : 'left'}
+              />
+            )}
+
+            {isTranslationsEditing && !hideTranslatedData && (
+              <EditingToolbar
+                isTranscriptEditing={false}
+                isTranslationsEditing={isTranslationsEditing}
+                onTranslationsEditingClose={() => {
+                  setIsTranslationsEditing(false);
+                }}
+                position="right"
+              />
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

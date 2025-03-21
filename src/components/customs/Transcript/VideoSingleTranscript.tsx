@@ -26,8 +26,7 @@ import {
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -82,28 +81,35 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     isMatchCase,
   } = useHighlightSearch('original');
 
-  const { videoCurrentTime, setIsVideoPlaying, videoJSPlayerRef } =
-    videoPlayerStore([
-      'setIsVideoPlaying',
-      'videoCurrentTime',
-      'videoJSPlayerRef',
-    ]);
+  const { videoCurrentTime, videoJSPlayerRef } = videoPlayerStore([
+    'videoCurrentTime',
+    'videoJSPlayerRef',
+  ]);
   const { numberpagescached } = useVideoStore(['numberpagescached']);
-  const { transcriptDetails, selectedHighlightOption } = transcribeStore([
+  const {
+    transcriptDetails,
+    selectedHighlightOption,
+    setIsTranscriptEditing,
+    isTranscriptEditing,
+  } = transcribeStore([
     'transcriptDetails',
     'selectedHighlightOption',
+    'setIsTranscriptEditing',
+    'isTranscriptEditing',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { setTranscription } = useVideoStore(['setTranscription']);
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
-  const [isEditing, setIsEditing] = useState(false);
+  // const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState(timestamp_text);
   const { jumpTime } = useMoveTime();
   const { getActiveWordSegment } = useActiveKeyWord();
   const [isSaving, setisSaving] = useState<boolean>(false);
   const { theme } = useTheme();
+
+  const editableRef = useRef<HTMLDivElement>(null);
 
   const getWordsArray = useMemo(() => {
     const wordsArray = segments?.map((item) => item.words!).flat(1);
@@ -182,20 +188,12 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     selectedHighlightOption,
   ]);
 
-  const handleEditMode = useCallback(() => {
-    setIsVideoPlaying(false);
-  }, []);
-
   const handleOnInputChange = (e: any) => {
     resetReactVirtualized({ rowIndex: segment_idx });
-    const value = e.currentTarget.innerText
-      .replace(/\n/g, '')
-      .replace(/^\s+/, '');
-
-    setEditInfo(value);
+    const value = e.currentTarget.innerHTML;
+    console.log('value', value);
+    // setEditInfo(value);
   };
-
-  const editableRef = useRef(null);
 
   /**
    * Submits the edited transcript information.
@@ -206,7 +204,8 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   const handleSubmit = async () => {
     if (!editInfo || editInfo === timestamp_text) {
       setEditInfo(timestamp_text);
-      setIsEditing(false);
+      // setIsEditing(false);
+      // setIsTranscriptEditing(false);
       return;
     }
 
@@ -318,7 +317,8 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
         })
           .then(() => {
             setisSaving(false);
-            setIsEditing(false);
+            // setIsEditing(false);
+            setIsTranscriptEditing(false);
             if (setTranscription) {
               setTranscription(updatedTranscriptDetails);
             }
@@ -333,6 +333,10 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
     });
   };
 
+  // const [initialContent, setInitialContent] = useState<string>(
+  //   'hello <span >worlds <span> <span/> <span class="bg-red-500 text-white">worlds</span></span> buy <span >worlds <span> <span/> <span class="bg-red-500 text-white">worlds</span></span> asdasd <span >worlds <span> <span/> <span class="bg-red-500 text-white">worlds</span></span> <span >worlds <span> <span/> <span class="bg-red-500 text-white">worlds</span></span>',
+  // );
+
   const handleKeyEvent = async (
     event: React.KeyboardEvent<HTMLParagraphElement>,
   ) => {
@@ -343,10 +347,10 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   };
 
   const renderTranscript = () => {
-    if (isEditing) {
+    if (isTranscriptEditing) {
       return (
         <>
-          <ContentEditable
+          {/* <ContentEditable
             id="editable-transcript"
             innerRef={editableRef}
             className={cn(
@@ -356,6 +360,17 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             html={editInfo}
             onChange={handleOnInputChange}
             onKeyDown={handleEditMode}
+          /> */}
+          <div
+            ref={editableRef}
+            onInput={handleOnInputChange}
+            contentEditable
+            // onMouseUp={handleHighlight}
+            className={cn(
+              'outline-none min-h-[2rem] text-text-paragraph',
+              isSaving && 'opacity-50 pointer-events-none cursor-default',
+            )}
+            suppressContentEditableWarning
           />
           {isSaving && (
             <AnimatedLoader
@@ -402,22 +417,28 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   }, [transcriptDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
-    if (isEditing) {
-      const editableElement = document.querySelector(
-        '#editable-transcript',
-      ) as HTMLElement;
-      if (editableElement) {
-        editableElement.focus();
-        const range = document.createRange();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
-
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
+    if (editableRef.current) {
+      editableRef.current.innerHTML = editInfo;
     }
-  }, [isEditing]);
+  }, [editInfo, isTranscriptEditing]);
+
+  // useEffect(() => {
+  //   if (isEditing) {
+  //     const editableElement = document.querySelector(
+  //       '#editable-transcript',
+  //     ) as HTMLElement;
+  //     if (editableElement) {
+  //       editableElement.focus();
+  //       const range = document.createRange();
+  //       range.selectNodeContents(editableElement);
+  //       range.collapse(false);
+
+  //       const selection = window.getSelection();
+  //       selection?.removeAllRanges();
+  //       selection?.addRange(range);
+  //     }
+  //   }
+  // }, [isEditing]);
 
   useEffect(() => {
     if (isSaving && editableRef.current) {
@@ -444,11 +465,8 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
                 'font-semibold',
             )}
             onClick={() => {
-              if (!isSaving) {
-                setIsEditing(true);
-                if (videoJSPlayerRef) {
-                  videoJSPlayerRef.pause();
-                }
+              if (!isSaving && videoJSPlayerRef) {
+                videoJSPlayerRef.pause();
               }
             }}
             onBlur={handleSubmit}
@@ -486,12 +504,7 @@ const VideoSingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             </div>
 
             <div className={cn('flex items-center mt-4 gap-2', '')}>
-              <p
-                className={cn(
-                  'text-[0.75rem] text-black',
-                  theme !== 'light' && 'text-[#C4C4C4]',
-                )}
-              >
+              <p className="text-[0.75rem] text-[#64748b]">
                 {timestamp_text.split(' ').filter((item) => item !== '').length}
                 wc
               </p>

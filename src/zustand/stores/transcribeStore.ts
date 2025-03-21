@@ -121,6 +121,12 @@ interface TranscribeState {
 
   selectedTranscriptView: TranscriptView;
   setSelectedTranscriptView: (value: TranscriptView) => void;
+
+  isTranscriptEditing: boolean;
+  setIsTranscriptEditing: (value: boolean) => void;
+
+  isTranslationsEditing: boolean;
+  setIsTranslationsEditing: (value: boolean) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -230,6 +236,14 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   })() as TranscriptView,
   setSelectedTranscriptView: (value: TranscriptView) =>
     set({ selectedTranscriptView: value }),
+
+  isTranscriptEditing: false,
+  setIsTranscriptEditing: (value: boolean) =>
+    set({ isTranscriptEditing: value }),
+
+  isTranslationsEditing: false,
+  setIsTranslationsEditing: (value: boolean) =>
+    set({ isTranslationsEditing: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

@@ -46,6 +46,14 @@ import {
 import { useInView } from 'react-intersection-observer';
 import { useLocation, useOutletContext } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Redo2, Undo2 } from 'lucide-react';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import { FiCheck, FiX } from 'react-icons/fi';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -341,9 +349,16 @@ const VideoCloseCaption = () => {
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const { processStatus, closeCaptionDetails } = transcribeStore([
+  const {
+    processStatus,
+    closeCaptionDetails,
+    isTranscriptEditing,
+    setIsTranscriptEditing,
+  } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
+    'isTranscriptEditing',
+    'setIsTranscriptEditing',
   ]);
 
   // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
@@ -503,6 +518,58 @@ const VideoCloseCaption = () => {
             className="flex-grow grid transcript-content"
           >
             {ClosedCaptionMemo}
+
+            <AnimatePresence>
+              {isTranscriptEditing && (
+                <motion.div
+                  className="absolute bottom-0 z-[999] w-full px-4"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeInOut' }}
+                  data-editing-toolbar="true"
+                >
+                  <div className="bg-background-main border border-stroke-card shadow-md rounded-md w-full p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <Redo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
+                      <Undo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <HoverCard>
+                        <HoverCardTrigger className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2">
+                          <FiX
+                            className="text-icon-main cursor-pointer"
+                            size={16}
+                            onClick={() => {
+                              setIsTranscriptEditing(false);
+                            }}
+                          />
+                        </HoverCardTrigger>
+                        <HoverCardContent className="w-fit text-xs text-text-paragraph">
+                          Quit editing?
+                        </HoverCardContent>
+                      </HoverCard>
+                      <HoverCard>
+                        <HoverCardTrigger className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2">
+                          <FiCheck
+                            className="text-icon-main"
+                            size={16}
+                            onClick={() => {
+                              setIsTranscriptEditing(false);
+                            }}
+                          />
+                          <p className="text-text-paragraph text-sm">Done</p>
+                        </HoverCardTrigger>
+                        <HoverCardContent className="w-fit text-xs text-text-paragraph">
+                          Finished editing?
+                        </HoverCardContent>
+                      </HoverCard>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

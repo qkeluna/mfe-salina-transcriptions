@@ -10,7 +10,7 @@ import {
 import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 
-export const ModeToggle = () => {
+export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
   const { setTheme } = useTheme();
   const currentTheme = localStorage.getItem('vite-ui-theme');
 
@@ -20,7 +20,10 @@ export const ModeToggle = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon"
+          className={cn(
+            'relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon',
+            disableClick && 'pointer-events-none',
+          )}
         >
           <span className="relative flex items-center justify-center">
             <Sun className="absolute h-[1.2rem] w-[1.2rem] transition-transform duration-300 text-text-paragraph dark:rotate-90 dark:scale-0" />
