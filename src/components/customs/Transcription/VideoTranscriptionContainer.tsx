@@ -8,6 +8,7 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
+  removeDuplicateObjectBaseOnTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
@@ -84,6 +85,9 @@ const VideoTranscriptionContainer = ({
         };
       });
 
+      const uniqueTranscripts =
+        removeDuplicateObjectBaseOnTimestamp(transcripts);
+
       const closeCaptions = transcripts.map((item) => {
         return item.segments.map((segment: ISegments) => {
           return {
@@ -131,9 +135,12 @@ const VideoTranscriptionContainer = ({
         return timestamp;
       });
 
-      setTranscriptDetails(transcripts);
+      const uuniqueCloseCaption =
+        removeDuplicateObjectBaseOnTimestamp(flatCloseCaption);
 
-      setCloseCaptionDetails(flatCloseCaption);
+      setTranscriptDetails(uniqueTranscripts);
+
+      setCloseCaptionDetails(uuniqueCloseCaption);
     }
   }, [transcription]);
 

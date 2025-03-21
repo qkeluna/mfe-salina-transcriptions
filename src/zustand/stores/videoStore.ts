@@ -53,7 +53,7 @@ export interface IWaveform {
 export interface IWordSegments {
   timestamp_end: string;
   timestamp_start: string;
-  confidence?: number;
+  confidence?: number |null;
   timestamp_text: string;
   word_segment_idx: number;
   _id?: string;
@@ -85,8 +85,8 @@ export type TranscriptionType = {
   language_code: string;
   timestamp_text: string;
   segments: ISegments[];
-  timestamp_start?: string;
-  timestamp_end?: string;
+  timestamp_start: string;
+  timestamp_end: string;
   transcription_segment?: number | undefined;
 };
 

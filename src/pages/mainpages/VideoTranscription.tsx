@@ -43,7 +43,10 @@ import {
   persistVideoTranscriptIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
-import { decompressBase64 } from '@/lib/helpers/stringHelpers';
+import {
+  decompressBase64,
+  removeDuplicateObjectBaseOnTimestamp,
+} from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -755,7 +758,10 @@ const VideoTranscription = () => {
         // setTimeout(() => {
         //   setCallParagraph(false);
         // }, 100);
-        persistVideoTranscriptIDB(id!, true, 0, transcription!);
+
+        const uniqueData = removeDuplicateObjectBaseOnTimestamp(transcription!);
+
+        persistVideoTranscriptIDB(id!, true, 0, uniqueData!);
         setisTranscriptionComplete(true);
 
         // setCallParagraph(false);
@@ -845,15 +851,35 @@ const VideoTranscription = () => {
 
     const combinedData = [...initalTranscript, ...data];
 
-    persistVideoTranscriptIDB(id!, false, currentPage!, combinedData);
+    const mappedData = combinedData.map((item, index) => {
+      return {
+        language_code: '',
+        segments: item.segments.map((segment) => {
+          return {
+            _id: segment._id,
+            segment_idx: segment.segment_idx,
+            timestamp_end: segment.timestamp_end,
+            timestamp_start: segment.timestamp_start,
+            timestamp_text: segment.timestamp_text,
+            words: segment.words,
+          };
+        }),
+        timestamp_text: item.timestamp_text,
+        timestamp_end: item.segments.at(-1)?.timestamp_end || '',
+        timestamp_start: item.segments[0].timestamp_end,
+        transcription_segment: index,
+      };
+    });
+
+    persistVideoTranscriptIDB(id!, false, currentPage!, mappedData);
 
     setStatus('complete');
 
-    setTranscription(combinedData);
+    setTranscription(mappedData);
 
     if (currentPage && Number(currentPage!) === totalPage) {
       // setCallParagraph(false);
-      persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
+      persistVideoTranscriptIDB(id!, true, currentPage!, mappedData);
       setisTranscriptionComplete(true);
       return;
     }

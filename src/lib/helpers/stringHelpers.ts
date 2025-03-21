@@ -994,3 +994,23 @@ export const confidenceColor = (confidence: number, theme: string) => {
 
   return className;
 };
+
+interface Timestamp {
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export const removeDuplicateObjectBaseOnTimestamp = <T extends Timestamp>(
+  objectArray: T[],
+): T[] => {
+  const seen = new Set<string>();
+
+  return objectArray.filter((obj) => {
+    const timestampKey = `${obj.timestamp_start}-${obj.timestamp_end}`;
+    if (seen.has(timestampKey)) {
+      return false;
+    }
+    seen.add(timestampKey);
+    return true;
+  });
+};
