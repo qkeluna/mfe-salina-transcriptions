@@ -13,6 +13,7 @@ import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -113,8 +114,8 @@ const VideoSingleTranscript = ({
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState(timestamp_text);
-  const { jumpTime } = useMoveTime();
   const { getActiveWordSegment1 } = useActiveKeyWord();
+  const { jumpTime, videoControls } = useMoveTime();
   const [isSaving, setisSaving] = useState<boolean>(false);
   const { theme } = useTheme();
 
@@ -172,11 +173,14 @@ const VideoSingleTranscript = ({
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
                 'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
-                  pauseVideo: true,
+                });
+                videoControls({
+                  play: false,
                 });
               }}
             >
@@ -193,6 +197,7 @@ const VideoSingleTranscript = ({
     activeWordKey,
     isSaving,
     selectedHighlightOption,
+    videoJSPlayerRef,
   ]);
 
   const handleEditMode = useCallback(() => {
