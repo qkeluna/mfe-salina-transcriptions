@@ -99,6 +99,7 @@ const VideoCaption = ({
     cps: 0,
     cpm: 0,
     cpl: 0,
+    isInProgress: false,
   });
 
   const { videoJSPlayerRef, videoCurrentTime } = videoPlayerStore([
@@ -117,15 +118,15 @@ const VideoCaption = ({
     selectedHighlightOption,
     isTranscriptEditing,
     isTranslationsEditing,
+    addPendingEdit,
     pendingEdits,
-    setPendingEdits,
   } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'addPendingEdit',
     'pendingEdits',
-    'setPendingEdits',
   ]);
 
   const {
@@ -344,7 +345,16 @@ const VideoCaption = ({
       cpl: charactersPerLine,
       text: value,
       htmlContent,
+      isInProgress: true,
     });
+
+    const segmentUpdate = {
+      segment_id: captionDetails._id!,
+      timestamp_text: value,
+      isInProgress: true,
+    };
+
+    addPendingEdit(captionDetails._id!, segmentUpdate);
   };
 
   const handleSave = () => {
@@ -358,19 +368,10 @@ const VideoCaption = ({
     const segmentUpdate = {
       segment_id: captionDetails._id!,
       timestamp_text: plainText,
+      isInProgress: false,
     };
 
-    const newPendingEdits = {
-      ...pendingEdits,
-      [captionDetails._id!]: [
-        ...(pendingEdits[captionDetails._id!] || []),
-        segmentUpdate,
-      ],
-    };
-
-    console.log('newPendingEdits', newPendingEdits);
-
-    setPendingEdits(newPendingEdits);
+    addPendingEdit(captionDetails._id!, segmentUpdate);
     setIsTyping(false);
   };
 
@@ -427,6 +428,12 @@ const VideoCaption = ({
   ]);
 
   const renderCaption = () => {
+    const captionPendingEdits = pendingEdits[captionDetails._id!];
+    const latestPendingEdit = captionPendingEdits?.at(-1);
+    const displayText = latestPendingEdit
+      ? latestPendingEdit.timestamp_text
+      : timestamp_text;
+
     if (isEditing) {
       return (
         <ContentEditable
@@ -449,12 +456,13 @@ const VideoCaption = ({
     if (searchQuery) {
       return (
         <div>
-          {renderHighlightedText(
-            captionDetails.timestamp_text,
-            captionDetails.segment_idx!,
-          )}
+          {renderHighlightedText(displayText, captionDetails.segment_idx!)}
         </div>
       );
+    }
+
+    if (latestPendingEdit && !isEditing) {
+      return <span>{latestPendingEdit.timestamp_text}</span>;
     }
 
     return getGroupTranscription;
@@ -475,6 +483,45 @@ const VideoCaption = ({
       }));
     }
   }, [isTranscriptEditing, wordsArray]);
+
+  useEffect(() => {
+    const captionPendingEdits = pendingEdits[captionDetails._id!];
+    const latestPendingEdit = captionPendingEdits?.at(-1);
+
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.timestamp_text;
+      const startTimeInSec = timestampToSeconds(
+        latestPendingEdit.timestamp_start,
+      );
+      const endTimeInSec = timestampToSeconds(latestPendingEdit.timestamp_end);
+
+      setEditInfo({
+        text,
+        htmlContent: generateHighlightedHtml(),
+        wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
+        wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
+        cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
+        cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
+        cpl: calculateCpl({ text }),
+        isInProgress: latestPendingEdit.isInProgress,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+      }
+    } else {
+      setEditInfo({
+        text: timestamp_text,
+        htmlContent: generateHighlightedHtml(),
+        wps: 0,
+        wpm: 0,
+        cps: 0,
+        cpm: 0,
+        cpl: 0,
+        isInProgress: false,
+      });
+    }
+  }, [captionDetails._id]);
 
   return (
     <div

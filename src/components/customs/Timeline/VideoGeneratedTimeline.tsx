@@ -73,7 +73,8 @@ const VideoGeneratedTimeline = memo(
       return +totalClipSeconds * zoomSize;
     }, [endTime, zoomSize]);
 
-    const addMissingTimestamps = (updateTimestamp: ITranscriptTimestamps[]) => {
+    // ITranscriptTimestamps instead of any
+    const addMissingTimestamps = (updateTimestamp: any[]) => {
       const updatedTimestamps: ITranscriptTimestamps[] = [];
 
       if (updateTimestamp.length > 0) {

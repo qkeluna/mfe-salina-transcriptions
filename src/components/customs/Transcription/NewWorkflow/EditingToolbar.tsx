@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/hover-card';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -31,6 +32,19 @@ const EditingToolbar = ({
   isSavingEdit,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  const { setIsTranscriptEditing, setIsTranslationsEditing, setPendingEdits } =
+    transcribeStore([
+      'setIsTranscriptEditing',
+      'setIsTranslationsEditing',
+      'setPendingEdits',
+    ]);
+
+  const resetEditing = () => {
+    setIsTranscriptEditing(false);
+    setIsTranslationsEditing(false);
+    setPendingEdits({});
+    resetReactVirtualized?.();
+  };
 
   const shouldShowToolbar = isTranscriptEditing || isTranslationsEditing;
   if (!shouldShowToolbar) return null;
@@ -71,10 +85,7 @@ const EditingToolbar = ({
           <HoverCard>
             <HoverCardTrigger
               className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2"
-              onClick={() => {
-                handleClose?.();
-                resetReactVirtualized?.();
-              }}
+              onClick={resetEditing}
             >
               <Button
                 variant="ghost"
