@@ -22,7 +22,11 @@ import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { cn, getTranslationService } from '@/lib/utils';
+import {
+  cn,
+  formatDateAndTimeWithDateFns,
+  getTranslationService,
+} from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -56,6 +60,30 @@ import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 type Language = {
   label: string;
   value: string;
+};
+
+const VersionHistoryContent = ({ item }: { item: any }) => {
+  const dateString = formatDateAndTimeWithDateFns(item.date_created);
+
+  return (
+    <div className="grid grid-cols-2 items-start">
+      <div className="flex items-start flex-col">
+        <p className="text-text-paragraph text-xs font-semibold">
+          {dateString.date}
+        </p>
+        <p className="text-placeholder-main text-[10px]">{dateString.time}</p>
+      </div>
+      <Button
+        variant="ghost"
+        className="p-0 text-text-paragraph text-xs cursor-pointer bg-transparent hover:bg-transparent w-fit ml-auto h-fit"
+        onClick={() => {
+          console.log('restore');
+        }}
+      >
+        {item.version === 0 ? 'Restore' : 'Reset'}
+      </Button>
+    </div>
+  );
 };
 
 /**
@@ -135,11 +163,21 @@ const TranslationsHeader = () => {
     selectedCCToShow,
     selectedTranscriptView,
     setSelectedTranscriptView,
+    isTranscriptEditing,
+    setIsTranscriptEditing,
+    isTranslationsEditing,
+    setIsTranslationsEditing,
+    versionHistory,
   } = transcribeStore([
     'setSelectedCCToShow',
     'selectedCCToShow',
     'selectedTranscriptView',
     'setSelectedTranscriptView',
+    'isTranscriptEditing',
+    'setIsTranscriptEditing',
+    'isTranslationsEditing',
+    'setIsTranslationsEditing',
+    'versionHistory',
   ]);
 
   const {
@@ -457,6 +495,8 @@ const TranslationsHeader = () => {
           'relative py-2 px-2 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
           isInChapterRoute && 'hidden',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            'pointer-events-none',
         )}
       >
         <DropdownMenu>
@@ -493,6 +533,70 @@ const TranslationsHeader = () => {
             })}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {!hideTranslatedData && (
+          <>
+            <HoverCard>
+              <HoverCardTrigger className="flex items-center">
+                <DropdownMenu>
+                  <DropdownMenuTrigger id="version-history-original-button">
+                    <Icon.History className="text-icon-main w-5 h-5" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="right"
+                    align="start"
+                    alignOffset={-6}
+                  >
+                    {versionHistory.reverse().map((item, index) => {
+                      return (
+                        <DropdownMenuItem
+                          className={cn(
+                            'flex flex-col',
+                            index !== versionHistory.length - 1 &&
+                              'border-b border-stroke-card ',
+                          )}
+                        >
+                          <VersionHistoryContent item={item} />
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </HoverCardTrigger>
+              <HoverCardContent className="w-fit">History</HoverCardContent>
+            </HoverCard>
+
+            <HoverCard>
+              <HoverCardTrigger className="flex items-center">
+                <Button
+                  id="transcript-edit-button"
+                  icon={
+                    <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                  }
+                  variant="ghost"
+                  className="bg-transparent hover:bg-transparent px-2"
+                  onClick={() => {
+                    setIsTranscriptEditing(!isTranscriptEditing);
+                  }}
+                />
+              </HoverCardTrigger>
+              <HoverCardContent className="w-fit">
+                Edit Transcript
+              </HoverCardContent>
+            </HoverCard>
+
+            {!hideTranslatedData && (
+              <div className="ml-auto">
+                <SentencesHeader
+                  processIdFromParams={processIdFromParams}
+                  isTranslatingTranscript={isTranslatingTranscript}
+                  hideTranslatedData={hideTranslatedData}
+                  isWordCountLoading={isWordCountLoading}
+                />
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       <div
@@ -505,23 +609,108 @@ const TranslationsHeader = () => {
             !hideTranslatedData &&
             isInChapterRoute &&
             'bg-transparent px-0',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            'pointer-events-none',
         )}
       >
         <VideoTranslateButton
           combinedSupportedLanguage={combinedSupportedLanguage}
         />
 
-        <SentencesHeader
+        <HoverCard>
+          <HoverCardTrigger className="flex items-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger id="version-history-original-button">
+                <Icon.History className="text-icon-main w-5 h-5" />
+              </DropdownMenuTrigger>
+              {versionHistory && (
+                <DropdownMenuContent
+                  side="right"
+                  align="start"
+                  alignOffset={-6}
+                >
+                  {versionHistory.reverse().map((item, index) => {
+                    return (
+                      <DropdownMenuItem
+                        className={cn(
+                          'flex flex-col',
+                          index !== versionHistory.length - 1 &&
+                            'border-b border-stroke-card ',
+                        )}
+                      >
+                        <VersionHistoryContent item={item} />
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              )}
+            </DropdownMenu>
+          </HoverCardTrigger>
+          <HoverCardContent className="w-fit">History</HoverCardContent>
+        </HoverCard>
+
+        {!hideTranslatedData && (
+          <HoverCard>
+            <HoverCardTrigger>
+              <Button
+                className="bg-transparent hover:bg-transparent hover:text-text-paragraph"
+                size="icon"
+                variant="ghost"
+                icon={<Icon.Reload className="w-5 h-5" />}
+                disabled={
+                  isTranslatingTranscript ||
+                  isReprocessingChunk ||
+                  isWordCountLoading
+                }
+                onClick={async () => {
+                  setIsWordCountLoading(true);
+                  await createTranslateForWordMatchCount({
+                    language: translationTargetLanguage,
+                    isWordCountMatchPayload: isWordCountMatch,
+                    reprocess: true,
+                  });
+
+                  setIsWordCountLoading(false);
+                }}
+              />
+            </HoverCardTrigger>
+            <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
+          </HoverCard>
+        )}
+
+        {/* <SentencesHeader
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={isTranslatingTranscript}
           hideTranslatedData={hideTranslatedData}
           isWordCountLoading={isWordCountLoading}
-        />
+        /> */}
 
         {status === 'complete' && hideTranslatedData && (
           <div
-            className={cn('flex ml-auto w-fit', isInChapterRoute && 'hidden')}
+            className={cn(
+              'flex gap-2 ml-auto w-fit',
+              isInChapterRoute && 'hidden',
+            )}
           >
+            <HoverCard>
+              <HoverCardTrigger>
+                <Button
+                  id="transcript-edit-button"
+                  icon={
+                    <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                  }
+                  variant="ghost"
+                  className="bg-transparent hover:bg-transparent px-2"
+                  onClick={() => {
+                    setIsTranscriptEditing(!isTranscriptEditing);
+                  }}
+                />
+              </HoverCardTrigger>
+              <HoverCardContent className="w-fit">
+                Edit Transcript
+              </HoverCardContent>
+            </HoverCard>
+
             <Button
               variant="secondary"
               onClick={() => {
@@ -548,34 +737,26 @@ const TranslationsHeader = () => {
             <HoverCard>
               <HoverCardTrigger>
                 <Button
-                  className="hover:bg-transparent hover:text-text-paragraph"
-                  size="icon"
-                  variant="ghost"
-                  icon={<Icon.Reload className="w-4" />}
-                  disabled={
-                    isTranslatingTranscript ||
-                    isReprocessingChunk ||
-                    isWordCountLoading
+                  id="translate-edit-button"
+                  icon={
+                    <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                   }
-                  onClick={async () => {
-                    setIsWordCountLoading(true);
-                    await createTranslateForWordMatchCount({
-                      language: translationTargetLanguage,
-                      isWordCountMatchPayload: isWordCountMatch,
-                      reprocess: true,
-                    });
-
-                    setIsWordCountLoading(false);
+                  variant="ghost"
+                  className="bg-transparent hover:bg-transparent px-2 ml-auto"
+                  onClick={() => {
+                    setIsTranslationsEditing(!isTranslationsEditing);
                   }}
                 />
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
+              <HoverCardContent className="w-fit">
+                Edit Transcript
+              </HoverCardContent>
             </HoverCard>
 
             <HoverCard>
               <HoverCardTrigger>
                 <Button
-                  className="hover:bg-transparent"
+                  className="hover:bg-transparent hover:text-text-paragraph"
                   id="close-menu-button-videotranslated"
                   icon={<FiX size={24} />}
                   size="icon"

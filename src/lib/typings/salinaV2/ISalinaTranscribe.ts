@@ -1,0 +1,94 @@
+export interface TranscribeMetadata {
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+  from_: number;
+  to: number;
+}
+
+export interface TranscribeWord {
+  _id: string;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker: string;
+  version: number;
+  confidence?: number;
+}
+
+export interface TranscribeSegment {
+  _id: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker: string;
+  version: number;
+  words?: TranscribeWord[];
+  timestamp_text: string;
+  timestamp_cpl?: number;
+  timestamp_cpm?: number;
+  timestamp_wpm?: number;
+  timestamp_cps?: number;
+  timestamp_wps?: number;
+  proofread?: boolean;
+  segment_idx?: number;
+}
+
+export interface TranscribeSentence {
+  _id: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  version: number;
+  segments: TranscribeSegment[];
+  sentence_text: string;
+  words?: TranscribeWord[];
+}
+
+export interface TranscriptByParagraphs {
+  _id: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  version: number;
+  sentences: TranscribeSentence[];
+  words?: TranscribeWord[];
+}
+
+export interface TranscriptByParagraphsResponse {
+  server_response: string;
+  success: boolean;
+  data: TranscriptByParagraphs[];
+  metadata: TranscribeMetadata;
+}
+
+export interface TranscriptBySegmentsResponse {
+  data: TranscribeSegment[];
+  meta: TranscribeMetadata;
+}
+
+export interface TranscriptBySentencesResponse {
+  data: TranscribeSentence[];
+  metadata: TranscribeMetadata;
+}
+
+export interface PendingEdits {
+  _id: string;
+  timestamp_text: string;
+  timestamp_start?: string;
+  timestamp_end?: string;
+}
+
+export interface BatchUpdateSegmentPayload {
+  process_id: string;
+  segment_updates: PendingEdits[];
+}
+
+export interface VersionHistory {
+  date_created: string;
+  version: number;
+}
+
+export interface VersionHistoryResponse {
+  success: boolean;
+  server_response: string;
+  data: VersionHistory[];
+}

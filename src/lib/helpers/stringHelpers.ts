@@ -16,6 +16,11 @@ import { IChapterInter } from '../typings/IChapterInter';
 import { CloseCaptionCounter } from '../typings/IProcessedVid';
 import { ITranscribeSchema } from '../typings/ISalina';
 import { convertMimeToExtension } from './convertFileString';
+import {
+  TranscribeSegment,
+  TranscribeWord,
+  TranscriptByParagraphs,
+} from '../typings/salinaV2/ISalinaTranscribe';
 
 type MenuItem = {
   label: string;
@@ -981,6 +986,103 @@ export const decompressBase64 = (compressedBase64: string) => {
   }
 };
 
+export const populateWords = (
+  data: TranscriptByParagraphs[],
+): TranscriptByParagraphs[] => {
+  return data.map((root) => {
+    // Initialize words array for the root object
+    const rootWords: TranscribeWord[] = [];
+
+    const updatedSentences = root.sentences.map((sentence) => {
+      // Initialize words array for the sentence
+      const sentenceWords: TranscribeWord[] = [];
+
+      const updatedSegments = sentence.segments.map((segment) => {
+        // Filter words within the segment itself
+        const filteredWords =
+          segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+          [];
+
+        // Collect valid words for sentence aggregation
+        sentenceWords.push(...filteredWords);
+
+        return { ...segment, words: filteredWords };
+      });
+
+      // Add all sentence words to the root object's words array
+      rootWords.push(...sentenceWords);
+
+      return { ...sentence, segments: updatedSegments, words: sentenceWords };
+    });
+
+    return { ...root, sentences: updatedSentences, words: rootWords };
+  });
+};
+
+export const populateSegments = (data: TranscribeSegment[]) => {
+  // _id: z.string().optional(),
+  // proofread: z.boolean(),
+  // increment_idx: z.number().optional(),
+  // speaker: z.string().optional(),
+  // // addTimestamp_idx: z.number().optional(),
+  // segment_idx: z.number().nullable(),
+  // timestamp_cpl: z.number(),
+  // timestamp_cpm: z.number(),
+  // timestamp_wpm: z.number(),
+  // timestamp_cps: z.number(),
+  // timestamp_wps: z.number(),
+  // timestamp_end: z.string(),
+  // timestamp_start: z.string(),
+  // timestamp_text: z.string(),
+  // // status: z.string().optional(), // status only use if you add
+  // isPendingUpdate: z.boolean().optional(),
+  // transcription_segment: z.number().optional(),
+  // words: z.array(TranscribeWordTimestamp).optional(),
+
+  return data.map((item, index) => {
+    return {
+      ...item,
+      segment_idx: index,
+      timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+      timestamp_cpm: calculateCpm({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wpm: calculateWpm({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_cps: calculateCps({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wps: calculateWps({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      words: item.words?.map((word) => {
+        return {
+          ...word,
+          timestamp_text: word.timestamp_text,
+        };
+      }),
+      proofread: false,
+    };
+  });
+};
+
+export const populateSentence = (data: TranscriptByParagraphs[]) => {
+  return data.map((item) => {
+    return {
+      ...item,
+    };
+  });
+};
+
 export const confidenceColor = (confidence: number, theme: string) => {
   let className = '';
 
@@ -988,7 +1090,7 @@ export const confidenceColor = (confidence: number, theme: string) => {
     className += ' bg-[#FFFEC5]';
 
     if (theme !== 'light') {
-      className += 'text-black';
+      className += ' text-black';
     }
   }
 

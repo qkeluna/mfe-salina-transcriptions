@@ -16,6 +16,7 @@ type ToasterToast = ToastProps & {
   description?: React.ReactNode;
   action?: ToastActionElement;
   isFileUpload?: boolean;
+  hideCloseButton?: boolean;
 };
 
 const actionTypes = {

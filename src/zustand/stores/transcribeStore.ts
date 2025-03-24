@@ -8,6 +8,10 @@ import {
 
 import { SetState, create } from 'zustand';
 import { HighlightOptionValue } from '@/components/customs/Transcription/HighlightSelection';
+import {
+  TranscribeSegment,
+  VersionHistory,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
@@ -53,8 +57,8 @@ export type CloseCaptionType = 'off' | 'transcript' | 'translated';
 export type TranscriptView = 'transcript' | 'closecaption' | 'sentence';
 
 interface TranscribeState {
-  closeCaptionDetails?: ITranscriptTimestamps[];
-  chunkedCloseCaptionDetails?: ITranscriptTimestamps[];
+  closeCaptionDetails?: TranscribeSegment[];
+  chunkedCloseCaptionDetails?: TranscribeSegment[];
   transcriptDetails: any[];
   videoDetails: ITranscribeSchema | undefined;
   videoLink: string;
@@ -63,11 +67,9 @@ interface TranscribeState {
   processStatus?: ProcessStatusProps;
   setProcessStatus: (reponse: ProcessStatusProps) => void;
 
-  setCloseCaptionDetails: (
-    closeCaptionDetails: ITranscriptTimestamps[],
-  ) => void;
+  setCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment[]) => void;
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+    chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => void;
   setTranscriptDetails: (value: any) => void;
   setVideoDetails: (value: ITranscribeSchema) => void;
@@ -121,6 +123,18 @@ interface TranscribeState {
 
   selectedTranscriptView: TranscriptView;
   setSelectedTranscriptView: (value: TranscriptView) => void;
+
+  isTranscriptEditing: boolean;
+  setIsTranscriptEditing: (value: boolean) => void;
+
+  isTranslationsEditing: boolean;
+  setIsTranslationsEditing: (value: boolean) => void;
+
+  pendingEdits: Record<string, any[]>;
+  setPendingEdits: (value: Record<string, any[]>) => void;
+
+  versionHistory: VersionHistory[];
+  setVersionHistory: (value: VersionHistory[]) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -134,11 +148,11 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   processStatus: { statusInPercentage: '', statusInWords: '' },
   setProcessStatus: (response: any) => set({ processStatus: { ...response } }),
 
-  setCloseCaptionDetails: (closeCaptionDetails: ITranscriptTimestamps[]) =>
+  setCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment[]) =>
     set({ closeCaptionDetails }),
 
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+    chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => set({ chunkedCloseCaptionDetails }),
 
   // insertItem: (
@@ -230,6 +244,22 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   })() as TranscriptView,
   setSelectedTranscriptView: (value: TranscriptView) =>
     set({ selectedTranscriptView: value }),
+
+  isTranscriptEditing: false,
+  setIsTranscriptEditing: (value: boolean) =>
+    set({ isTranscriptEditing: value }),
+
+  isTranslationsEditing: false,
+  setIsTranslationsEditing: (value: boolean) =>
+    set({ isTranslationsEditing: value }),
+
+  pendingEdits: {} as Record<string, any[]>,
+  setPendingEdits: (pendingEdits: Record<string, any[]>) =>
+    set({ pendingEdits }),
+
+  versionHistory: [],
+  setVersionHistory: (value: VersionHistory[]) =>
+    set({ versionHistory: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

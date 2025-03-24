@@ -8,6 +8,7 @@ interface CaptionProps {
   TranslatedSegmentId: string;
   active: boolean;
   segment_index: number;
+  setIsTyping: (isTyping: boolean) => void;
 }
 
 /**
@@ -19,10 +20,12 @@ const VideoCaptionContainer = ({
   segment_index,
   TranslatedSegmentId,
   mapedIdx,
+  setIsTyping,
 }: CaptionProps) => {
   return (
     <div className="w-full">
       <VideoCaption
+        setIsTyping={setIsTyping}
         mapedIdx={mapedIdx}
         captionDetails={captionDetails}
         segment_index={segment_index}

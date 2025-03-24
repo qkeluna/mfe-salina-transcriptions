@@ -140,7 +140,7 @@ const VideoTranscriptionContainer = ({
 
       setTranscriptDetails(uniqueTranscripts);
 
-      setCloseCaptionDetails(uuniqueCloseCaption);
+      // setCloseCaptionDetails(flatCloseCaption);
     }
   }, [transcription]);
 

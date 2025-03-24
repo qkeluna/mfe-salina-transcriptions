@@ -12,7 +12,7 @@ export const TranscribeWordTimestamp = z.object({
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
-  word_segment_idx: z.number(),
+  word_segment_idx: z.number().optional(),
   _id: z.string().optional(),
 });
 

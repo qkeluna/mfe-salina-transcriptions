@@ -42,6 +42,7 @@ import DoubleRightArrow from './DoubleRightArrow';
 import Download from './Download';
 import DownloadOutlinedThin from './DownloadOutlinedThin';
 import Drag from './Drag';
+import Edit from './Edit';
 import ErrorPageIcon from './ErrorPageIcon';
 import ExpandArrow from './ExpandArrow';
 import Facebook from './Facebook';
@@ -51,6 +52,7 @@ import File2 from './File2';
 import Folder from './Folder';
 import Google from './Google';
 import Headphones from './Headphones';
+import History from './History';
 import InfoCircleFilled from './InfoCircleFilled';
 import Like from './Like';
 import MagicWand from './MagicWand';
@@ -165,6 +167,7 @@ const Icon = {
   Download,
   DownloadOutlinedThin,
   Drag,
+  Edit,
   ErrorPageIcon,
   ExpandArrow,
   Facebook,
@@ -174,6 +177,7 @@ const Icon = {
   Folder,
   Google,
   Headphones,
+  History,
   InfoCircleFilled,
   Like,
   MagicWand,

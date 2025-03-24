@@ -55,7 +55,7 @@ export interface IWordSegments {
   timestamp_start: string;
   confidence?: number |null;
   timestamp_text: string;
-  word_segment_idx: number;
+  word_segment_idx?: number;
   _id?: string;
 }
 

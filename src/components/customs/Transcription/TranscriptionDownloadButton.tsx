@@ -20,7 +20,11 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { errorLang } from '@/lib/lang/errorLang';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
-const TrancriptionDownloadButton = () => {
+const TrancriptionDownloadButton = ({
+  disableClick,
+}: {
+  disableClick?: boolean;
+}) => {
   const [searchParams] = useSearchParams();
 
   const processId = searchParams.get('processId');
@@ -106,7 +110,10 @@ const TrancriptionDownloadButton = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={!!processStatus?.statusInPercentage || status !== 'complete'}
-        className="disabled:opacity-50 disabled:pointer-events-none"
+        className={cn(
+          'disabled:opacity-50 disabled:pointer-events-none',
+          disableClick && 'pointer-events-none',
+        )}
       >
         <TooltipWrapper content="Download">
           <Button
