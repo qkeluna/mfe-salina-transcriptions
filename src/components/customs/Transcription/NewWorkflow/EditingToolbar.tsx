@@ -8,6 +8,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -26,6 +27,8 @@ const EditingToolbar = ({
   position = 'full',
   className,
 }: EditingToolbarProps) => {
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
   const shouldShowToolbar = isTranscriptEditing || isTranslationsEditing;
   if (!shouldShowToolbar) return null;
 
@@ -63,24 +66,28 @@ const EditingToolbar = ({
 
         <div className="flex items-center gap-1">
           <HoverCard>
-            <HoverCardTrigger className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2">
-              <FiX
-                className="text-icon-main cursor-pointer"
-                size={16}
-                onClick={handleClose}
-              />
+            <HoverCardTrigger
+              className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2"
+              onClick={() => {
+                handleClose?.();
+                resetReactVirtualized?.();
+              }}
+            >
+              <FiX className="text-icon-main cursor-pointer" size={16} />
             </HoverCardTrigger>
             <HoverCardContent className="w-fit text-xs text-text-paragraph">
               Quit editing?
             </HoverCardContent>
           </HoverCard>
           <HoverCard>
-            <HoverCardTrigger className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2">
-              <FiCheck
-                className="text-icon-main"
-                size={16}
-                onClick={handleClose}
-              />
+            <HoverCardTrigger
+              className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2"
+              onClick={() => {
+                handleClose?.();
+                resetReactVirtualized?.();
+              }}
+            >
+              <FiCheck className="text-icon-main" size={16} />
               <p className="text-text-paragraph text-sm">Done</p>
             </HoverCardTrigger>
             <HoverCardContent className="w-fit text-xs text-text-paragraph">

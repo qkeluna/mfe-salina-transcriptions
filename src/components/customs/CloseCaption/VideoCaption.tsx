@@ -28,13 +28,13 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import ContentEditable from 'react-contenteditable';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
@@ -47,6 +47,7 @@ interface CaptionProps {
   TranslatedSegmentId: string;
   active: boolean;
   segment_index: number;
+  setIsTyping: (isTyping: boolean) => void;
 }
 
 /**
@@ -64,6 +65,7 @@ const VideoCaption = ({
   segment_index,
   TranslatedSegmentId,
   mapedIdx,
+  setIsTyping,
 }: CaptionProps) => {
   const {
     segment_idx,
@@ -80,9 +82,12 @@ const VideoCaption = ({
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
+
   const processId = searchParams.get('processId');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const editableRef = useRef<HTMLDivElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
@@ -94,25 +99,38 @@ const VideoCaption = ({
     cpl: 0,
   });
 
-  const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
-    videoPlayerStore([
-      'setIsVideoPlaying',
-      'videoJSPlayerRef',
-      'videoCurrentTime',
-    ]);
+  const { videoJSPlayerRef, videoCurrentTime } = videoPlayerStore([
+    'videoJSPlayerRef',
+    'videoCurrentTime',
+  ]);
   const { jumpTime } = useMoveTime();
 
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
     'setTranscription',
   ]);
-  const { closeCaptionDetails, selectedHighlightOption } = transcribeStore([
+  const {
+    closeCaptionDetails,
+    selectedHighlightOption,
+    isTranscriptEditing,
+    isTranslationsEditing,
+    pendingEdits,
+    setPendingEdits,
+  } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+    'pendingEdits',
+    'setPendingEdits',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery, isMatchCase } =
-    useHighlightSearch('original');
+  const {
+    scanTextForHighlights,
+    renderHighlightedText,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('original');
 
   const {
     transcodedData,
@@ -168,9 +186,9 @@ const VideoCaption = ({
     }
   }, [videoCurrentTime, wordsArray]);
 
-  const handleEditMode = () => {
-    setIsVideoPlaying(false);
-  };
+  // const handleEditMode = () => {
+  //   setIsVideoPlaying(false);
+  // };
 
   const handleUpdateTimestamp = (payload: ITranscriptTimestamps) => {
     setIsEditing(false);
@@ -262,43 +280,65 @@ const VideoCaption = ({
     });
   };
 
-  const handleSubmit = async () => {
-    const trimmedValue = editInfo.text.trim();
-    setIsEditing(false);
+  // const handleSubmit = async () => {
+  //   const trimmedValue = editInfo.text.trim();
+  //   setIsEditing(false);
 
-    if (timestamp_text === editInfo.text) {
-      setIsEditing(false);
-      return;
-    }
+  //   console.log('trimmedValue', trimmedValue);
 
-    if (!trimmedValue) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: timestamp_text,
-      }));
+  //   if (timestamp_text === editInfo.text) {
+  //     setIsEditing(false);
+  //     return;
+  //   }
 
-      return;
-    }
+  //   if (!trimmedValue) {
+  //     setEditInfo((prev) => ({
+  //       ...prev,
+  //       text: timestamp_text,
+  //     }));
 
-    handleUpdateTimestamp({
-      ...initialPayload,
-      timestamp_text: trimmedValue,
-      timestamp_cpl: editInfo.cpl,
-      timestamp_cps: editInfo.cps,
-      timestamp_cpm: editInfo.cpm,
-      timestamp_wpm: editInfo.wpm,
-      timestamp_wps: editInfo.wps,
-    });
-  };
+  //     return;
+  //   }
 
-  const handleKeyEvent = async (
-    event: React.KeyboardEvent<HTMLParagraphElement>,
-  ) => {
-    if (event.key === 'Enter') {
-      handleSubmit();
-      event.preventDefault();
-    }
-  };
+  //   const segmentUpdate = {
+  //     segment_idx: captionDetails._id!,
+  //     timestamp_text: trimmedValue,
+  //   };
+
+  //   const newPendingEdits = {
+  //     ...pendingEdits,
+  //     [captionDetails._id!]: [
+  //       ...(pendingEdits[captionDetails._id!] || []),
+  //       segmentUpdate,
+  //     ],
+  //   };
+
+  //   setPendingEdits(newPendingEdits);
+
+  //   // batchUpdateSegment({
+  //   //   process_id: '',
+  //   //   segment_updates: [segmentUpdate],
+  //   // });
+
+  //   // handleUpdateTimestamp({
+  //   //   ...initialPayload,
+  //   //   timestamp_text: trimmedValue,
+  //   //   timestamp_cpl: editInfo.cpl,
+  //   //   timestamp_cps: editInfo.cps,
+  //   //   timestamp_cpm: editInfo.cpm,
+  //   //   timestamp_wpm: editInfo.wpm,
+  //   //   timestamp_wps: editInfo.wps,
+  //   // });
+  // };
+
+  // const handleKeyEvent = async (
+  //   event: React.KeyboardEvent<HTMLParagraphElement>,
+  // ) => {
+  //   if (event.key === 'Enter') {
+  //     handleSubmit();
+  //     event.preventDefault();
+  //   }
+  // };
 
   /**
    * Handle input change events and update the editing information.
@@ -308,7 +348,9 @@ const VideoCaption = ({
    * @param {React.ChangeEvent<HTMLParagraphElement>} e - The input change event.
    */
   const handleOnInputChange = (e: any) => {
+    setIsTyping(true);
     resetReactVirtualized({ rowIndex: mapedIdx });
+
     const value = e.currentTarget.innerText
       .replace(/\n/g, '')
       .replace(/^\s+/, '');
@@ -361,6 +403,28 @@ const VideoCaption = ({
     });
   };
 
+  const handleSave = () => {
+    const content = document.getElementById(
+      `editable-closeCaption-${captionDetails._id}`,
+    )?.innerText;
+
+    const segmentUpdate = {
+      segment_id: captionDetails._id!,
+      timestamp_text: content,
+    };
+
+    const newPendingEdits = {
+      ...pendingEdits,
+      [captionDetails._id!]: [
+        ...(pendingEdits[captionDetails._id!] || []),
+        segmentUpdate,
+      ],
+    };
+
+    setPendingEdits(newPendingEdits);
+    setIsTyping(false);
+  };
+
   const getGroupTranscription = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData) => {
@@ -368,7 +432,7 @@ const VideoCaption = ({
           <span
             className={cn(
               'break-words min-w-0 pb-1',
-              activeWordKey?.word_segment_idx! >= textData.word_segment_idx &&
+              activeWordKey?.word_segment_idx! >= textData.word_segment_idx! &&
                 selectedHighlightOption === 'option3' &&
                 'text-white bg-[#E05044]',
             )}
@@ -378,7 +442,10 @@ const VideoCaption = ({
               key={`text-${textData.word_segment_idx}`}
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
-                'rounded-[4px] px-[1px] break-words min-w-0 hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'rounded-[4px] px-[1px] break-words min-w-0',
+                !isTranscriptEditing &&
+                  !isTranslationsEditing &&
+                  'hover:bg-accent-main hover:text-white',
                 // isHighlightedText &&
                 //   activeWordKey?.timestamp_start ===
                 //     textData?.timestamp_start &&
@@ -408,18 +475,28 @@ const VideoCaption = ({
     wordsArray,
     activeWordKey,
     selectedHighlightOption,
+    isTranscriptEditing,
+    isTranslationsEditing,
   ]);
 
   const renderCaption = () => {
     if (isEditing) {
       return (
         <ContentEditable
-          id="editable-closeCaption"
+          id={`editable-closeCaption-${captionDetails._id}`}
           className="outline-none min-h-[2rem]"
           html={editInfo.text}
           onChange={handleOnInputChange}
-          onKeyDown={handleEditMode}
+          onBlur={handleSave}
         />
+        // <div
+        //   ref={editableRef}
+        //   onInput={handleOnInputChange}
+        //   onBlur={handleSubmit}
+        //   className="outline-none min-h-[2rem]"
+        //   suppressContentEditableWarning
+        //   contentEditable
+        // />
       );
     }
 
@@ -457,22 +534,10 @@ const VideoCaption = ({
   }, [closeCaptionDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
-    if (isEditing) {
-      const editableElement = document.querySelector(
-        '#editable-closeCaption',
-      ) as HTMLElement;
-      if (editableElement) {
-        editableElement.focus();
-        const range = document.createRange();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
-
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
+    if (editableRef.current) {
+      editableRef.current.innerHTML = editInfo.text || '';
     }
-  }, [isEditing]);
+  }, [editInfo, isTranscriptEditing]);
 
   return (
     <div
@@ -511,7 +576,8 @@ const VideoCaption = ({
                 (selectedHighlightOption === 'off' ||
                   !selectedHighlightOption) &&
                 'font-semibold',
-              isEditing && 'outline-none cursor-text',
+              (isEditing || isTranscriptEditing || isTranslationsEditing) &&
+                'outline-none cursor-text',
             )}
             onClick={() => {
               if (isSharedVideo) return;
@@ -525,8 +591,8 @@ const VideoCaption = ({
                 text: timestamp_text,
               }));
             }}
-            onBlur={handleSubmit}
-            onKeyDown={handleKeyEvent}
+            // onBlur={handleSubmit}
+            // onKeyDown={handleKeyEvent}
           >
             {renderCaption()}
 

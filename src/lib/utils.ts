@@ -120,3 +120,24 @@ export const getFileExtension = (fileName: string): string => {
 
 export const getTranslationService = (isWordCountMatch: boolean): string =>
   isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O;
+
+export const formatDateAndTimeWithDateFns = (dateString: string) => {
+  const currentDate = getConvertedDate(new Date(dateString));
+
+  const dateFormatter = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit',
+  });
+
+  const timeFormatter = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: true,
+  });
+
+  return {
+    date: dateFormatter.format(currentDate),
+    time: timeFormatter.format(currentDate),
+  };
+};

@@ -1,43 +1,50 @@
 /* eslint-disable consistent-return */
 // import { cn } from '@/lib/utils';
 // import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 // import { useInView } from 'react-intersection-observer';
 // import { useLocation } from 'react-router-dom';
-import {
-  //   IProgressiveTranscription,
-  ISegments,
-} from '@/zustand/stores/videoStore';
+// import {
+//   //   IProgressiveTranscription,
+//   ISegments,
+// } from '@/zustand/stores/videoStore';
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { toast } from '@/components/ui/use-toast';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import VideoSingleTranscript from './VideoSingleTranscript';
 
 interface SingleTranscriptProps {
-  data: {
-    proofread: boolean;
-    segment_idx: number;
-    timestamp_cpl: number;
-    timestamp_cpm: number;
-    timestamp_cps: number;
-    timestamp_end: string;
-    timestamp_start: string;
-    timestamp_text: string;
-    transcription_segment: number;
-    segments: ISegments[];
-  };
+  // data: {
+  //   proofread: boolean;
+  //   segment_idx: number;
+  //   timestamp_cpl: number;
+  //   timestamp_cpm: number;
+  //   timestamp_cps: number;
+  //   timestamp_end: string;
+  //   timestamp_start: string;
+  //   timestamp_text: string;
+  //   transcription_segment: number;
+  //   segments: ISegments[];
+  // };
   active: string | undefined;
   isTranscriptEditing: boolean;
   index: number;
   length: number;
+  isTyping: boolean;
+  setIsTyping: (isTyping: boolean) => void;
+  paragraphsData: TranscriptByParagraphs;
 }
 
 const VideoSingleTranscriptContainer = ({
-  data,
+  // data,
   active,
   isTranscriptEditing,
   index,
   length,
+  isTyping,
+  setIsTyping,
+  paragraphsData,
 }: SingleTranscriptProps) => {
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -90,12 +97,12 @@ const VideoSingleTranscriptContainer = ({
         hideTranslatedData && 'w-[75%]',
         index === 0 &&
           isTranscriptEditing &&
-          'border-t border-icon-main rounded-t-md',
+          `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
         index === length - 1 &&
           isTranscriptEditing &&
-          'border-b border-icon-main rounded-md',
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
         isTranscriptEditing &&
-          'border-x border-icon-main bg-background-main z-[101] transcript-container-editable',
+          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
       )}
     >
       {/* // <div ref={divRef}> */}
@@ -109,8 +116,10 @@ const VideoSingleTranscriptContainer = ({
         />
       ) : ( */}
       <VideoSingleTranscript
-        data={data}
+        // data={data}
         active={active}
+        paragraphsData={paragraphsData}
+        setIsTyping={setIsTyping}
         //   setTranscription={setTranscription}
         // transcription={outletContext?.transcription}
       />

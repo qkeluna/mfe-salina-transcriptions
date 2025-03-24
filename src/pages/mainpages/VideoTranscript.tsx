@@ -51,6 +51,7 @@ import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { AnimatePresence } from 'framer-motion';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 interface Props {
   className?: string;
@@ -68,13 +69,23 @@ const TranscriptProvider = ({ children }: any) => {
     'transcriptDetails',
   ]);
 
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
+  ]);
+
+  const transcriptByParagraphsMemo = useMemo(() => {
+    return transcriptByParagraphs;
+  }, [transcriptByParagraphs]);
+
   const transcriptDetails = useMemo(
     () => transcriptDetailsResponse,
     [transcriptDetailsResponse],
   );
 
   return (
-    <TranscriptContext.Provider value={{ transcriptDetails }}>
+    <TranscriptContext.Provider
+      value={{ transcriptDetails, transcriptByParagraphsMemo }}
+    >
       {children}
     </TranscriptContext.Provider>
   );
@@ -112,11 +123,12 @@ const TranscriptList = ({
   isTranscriptEditing: boolean;
 }) => {
   const context: any = useContext(TranscriptContext); // Access the context
-  const { transcriptDetails } = context; // Destructure to get transcriptDetails
+  const { transcriptDetails, transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
   const prevWidth = useRef<number>(0);
 
   const dynamicSort = (array: any, sortBy: any) => {
@@ -142,27 +154,35 @@ const TranscriptList = ({
     });
   };
 
-  const transcript = useMemo(
-    () =>
-      dynamicSort(transcriptDetails, [
-        { property: 'segment_idx', order: 'asc' },
-      ]),
-    [transcriptDetails],
-  );
+  // const transcriptByParagraphs = useMemo(
+  //   () =>
+  //     dynamicSort(transcriptByParagraphsMemo, [
+  //       { property: 'segment_idx', order: 'asc' },
+  //     ]),
+  //   [transcriptByParagraphsMemo],
+  // );
+
+  // const transcript = useMemo(
+  //   () =>
+  //     dynamicSort(transcriptDetails, [
+  //       { property: 'segment_idx', order: 'asc' },
+  //     ]),
+  //   [transcriptDetails],
+  // );
 
   const calculateIndex = (item: string) => {
-    const indexFinder = transcript.findIndex((find: any) => {
+    const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
       return find.timestamp_start === item;
     });
 
     return indexFinder;
   };
 
-  const scrollToItem = (item: string) => {
-    if (!listRef || !listRef.current) return;
-    const index = calculateIndex(item); // figure out what index the item should have
-    listRef.current.scrollToRow(index); // second parameter here could be 'auto', 'smart', 'center', 'end', 'start'
-  };
+  // const scrollToItem = (item: string) => {
+  //   if (!listRef || !listRef.current) return;
+  //   const index = calculateIndex(item); // figure out what index the item should have
+  //   listRef.current.scrollToRow(index); // second parameter here could be 'auto', 'smart', 'center', 'end', 'start'
+  // };
 
   useEffect(() => {
     if (isFirstRenderState) {
@@ -203,21 +223,28 @@ const TranscriptList = ({
     };
   }, [isFirstRenderState]);
 
-  useEffect(() => {
-    if (active) {
-      const element = document.getElementById(active);
+  // useEffect(() => {
+  //   if (active) {
+  //     const element = document.getElementById(active);
 
-      if (element && listRef.current !== null) {
-        scrollToItem(element.id);
-      }
-    }
-  }, [active, listRef.current]);
+  //     console.log({ element });
+
+  //     // if (element && listRef.current !== null) {
+  //     //   scrollToItem(element.id);
+  //     // }
+  //   }
+  // }, [active, listRef.current]);
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
-    const item = transcript[index];
+    // const item = transcript[index];
+    const paragraphsData = transcriptByParagraphsMemo[index];
     const translatedItem = showTranslatedData.find(
-      (everyItem) => everyItem.segment_idx === item.segment_idx,
+      (everyItem) => everyItem.segment_idx === paragraphsData.segment_idx,
     );
+
+    // const translatedItem = {};
+
+    // console.log({ item });
 
     return (
       <CellMeasurer
@@ -232,7 +259,7 @@ const TranscriptList = ({
           <div
             key={key}
             style={style}
-            id={item.timestamp_start}
+            id={paragraphsData.timestamp_start}
             onLoad={measure}
             className={cn(
               'grid',
@@ -247,11 +274,14 @@ const TranscriptList = ({
             {(makewithsalinaroute || isInChapter) &&
             !hideTranslatedData ? null : (
               <VideoSingleTranscriptContainer
-                data={item}
+                // data={item}
+                isTyping={isTyping}
+                setIsTyping={setIsTyping}
                 active={active}
+                paragraphsData={paragraphsData}
                 isTranscriptEditing={isTranscriptEditing}
                 index={index}
-                length={transcript.length}
+                length={transcriptByParagraphsMemo.length}
               />
             )}
 
@@ -273,7 +303,7 @@ const TranscriptList = ({
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
                   translatedData={showTranslatedData}
-                  originalTranscriptData={item}
+                  originalTranscriptData={paragraphsData}
                 />
               )}
           </div>
@@ -298,7 +328,7 @@ const TranscriptList = ({
               window.innerHeight -
               (showTimeline && !makewithsalinaroute ? 286 : 150)
             } // Set the height of the list
-            rowCount={transcriptDetails.length} // Total number of rows
+            rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
             scrollToIndex={active && calculateIndex(active)}
@@ -353,74 +383,26 @@ const VideoTranscript = ({ className = '' }: Props) => {
   //   setisTranscriptPaginationCalled,
   // });
 
-  const { transcription } = useVideoStore(['transcription']);
-
+  // const { transcription } = useVideoStore(['transcription']);
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const parsedTranscription = useMemo(
-    () =>
-      transcription
-        ? transcription.map((item) => {
-            return parseInitialTranscript(item.segments);
-          })
-        : [],
-    [transcription],
-  );
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
+  ]);
+
+  // const parsedTranscription = useMemo(
+  //   () =>
+  //     transcription
+  //       ? transcription.map((item) => {
+  //           return parseInitialTranscript(item.segments);
+  //         })
+  //       : [],
+  //   [transcription],
+  // );
 
   const transcriptDetailsMemo = useMemo(() => {
-    if (parsedTranscription.length > 0) {
-      return parsedTranscription.flat(1).map((item, index) => {
-        return {
-          timestamp_text: item.timestamp_text,
-          segment_idx: index,
-          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-          timestamp_cpm: calculateCpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_cps: calculateCps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_wps: calculateWps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(
-              item.segments[item.segments.length - 1].timestamp_end,
-            ),
-            startTimeInSec: timestampToSeconds(
-              item.segments[0].timestamp_start,
-            ),
-          }),
-          timestamp_end: item.segments[item.segments.length - 1].timestamp_end,
-
-          timestamp_start: item.segments[0].timestamp_start,
-
-          transcription_segment: index,
-          segments: item.segments,
-        };
-      });
-    }
-    return [];
-  }, [parsedTranscription]);
+    return transcriptByParagraphs || [];
+  }, [transcriptByParagraphs]);
 
   const active: any = useMemo(() => {
     const item: any = transcriptDetailsMemo?.find(

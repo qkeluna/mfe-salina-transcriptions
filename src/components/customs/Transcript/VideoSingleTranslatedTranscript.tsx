@@ -182,8 +182,8 @@ const VideoSingleTranslatedTranscript = ({
         />
         <p
           className={cn(
-            'text-[0.75rem] text-black',
-            theme !== 'light' && 'text-[#C4C4C4]',
+            'text-[10px] text-[#64748b]',
+            // theme !== 'light' && 'text-[#C4C4C4]',
           )}
         >
           {timestamp_text.split(' ').filter((item) => item !== '').length}wc

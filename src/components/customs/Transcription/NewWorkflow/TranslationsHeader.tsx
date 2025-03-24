@@ -22,7 +22,11 @@ import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { cn, getTranslationService } from '@/lib/utils';
+import {
+  cn,
+  formatDateAndTimeWithDateFns,
+  getTranslationService,
+} from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -58,18 +62,16 @@ type Language = {
   value: string;
 };
 
-const VersionHistoryContent = ({
-  item,
-  transcript,
-}: {
-  item: any;
-  transcript: any;
-}) => {
+const VersionHistoryContent = ({ item }: { item: any }) => {
+  const dateString = formatDateAndTimeWithDateFns(item.date_created);
+
   return (
     <div className="grid grid-cols-2 items-start">
       <div className="flex items-start flex-col">
-        <p className="text-text-paragraph text-xs font-semibold">{item.date}</p>
-        <p className="text-placeholder-main text-[10px]">{item.time}</p>
+        <p className="text-text-paragraph text-xs font-semibold">
+          {dateString.date}
+        </p>
+        <p className="text-placeholder-main text-[10px]">{dateString.time}</p>
       </div>
       <Button
         variant="ghost"
@@ -78,7 +80,7 @@ const VersionHistoryContent = ({
           console.log('restore');
         }}
       >
-        {item.version === transcript.length ? 'Reset' : 'Restore'}
+        {item.version === 0 ? 'Restore' : 'Reset'}
       </Button>
     </div>
   );
@@ -165,6 +167,7 @@ const TranslationsHeader = () => {
     setIsTranscriptEditing,
     isTranslationsEditing,
     setIsTranslationsEditing,
+    versionHistory,
   } = transcribeStore([
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -174,6 +177,7 @@ const TranslationsHeader = () => {
     'setIsTranscriptEditing',
     'isTranslationsEditing',
     'setIsTranslationsEditing',
+    'versionHistory',
   ]);
 
   const {
@@ -316,19 +320,6 @@ const TranslationsHeader = () => {
       console.error({ error });
     }
   };
-
-  const sampleDataOriginal = [
-    {
-      version: 1,
-      date: 'March 19, 2025',
-      time: '4:00 pm',
-    },
-    {
-      version: 2,
-      date: 'March 20, 2025',
-      time: '11:05 am',
-    },
-  ];
 
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
@@ -556,19 +547,16 @@ const TranslationsHeader = () => {
                     align="start"
                     alignOffset={-6}
                   >
-                    {sampleDataOriginal.map((item, index) => {
+                    {versionHistory.reverse().map((item, index) => {
                       return (
                         <DropdownMenuItem
                           className={cn(
                             'flex flex-col',
-                            index !== sampleDataOriginal.length - 1 &&
+                            index !== versionHistory.length - 1 &&
                               'border-b border-stroke-card ',
                           )}
                         >
-                          <VersionHistoryContent
-                            item={item}
-                            transcript={sampleDataOriginal}
-                          />
+                          <VersionHistoryContent item={item} />
                         </DropdownMenuItem>
                       );
                     })}
@@ -635,24 +623,27 @@ const TranslationsHeader = () => {
               <DropdownMenuTrigger id="version-history-original-button">
                 <Icon.History className="text-icon-main w-5 h-5" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" align="start" alignOffset={-6}>
-                {sampleDataOriginal.map((item, index) => {
-                  return (
-                    <DropdownMenuItem
-                      className={cn(
-                        'flex flex-col',
-                        index !== sampleDataOriginal.length - 1 &&
-                          'border-b border-stroke-card ',
-                      )}
-                    >
-                      <VersionHistoryContent
-                        item={item}
-                        transcript={sampleDataOriginal}
-                      />
-                    </DropdownMenuItem>
-                  );
-                })}
-              </DropdownMenuContent>
+              {versionHistory && (
+                <DropdownMenuContent
+                  side="right"
+                  align="start"
+                  alignOffset={-6}
+                >
+                  {versionHistory.reverse().map((item, index) => {
+                    return (
+                      <DropdownMenuItem
+                        className={cn(
+                          'flex flex-col',
+                          index !== versionHistory.length - 1 &&
+                            'border-b border-stroke-card ',
+                        )}
+                      >
+                        <VersionHistoryContent item={item} />
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              )}
             </DropdownMenu>
           </HoverCardTrigger>
           <HoverCardContent className="w-fit">History</HoverCardContent>

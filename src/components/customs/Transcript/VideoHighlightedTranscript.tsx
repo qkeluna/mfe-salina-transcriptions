@@ -6,6 +6,7 @@
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -16,13 +17,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 type Props = {
   timestamp_start: string;
   timestamp_end: string;
-  getWordsArray: IWordSegments[];
+  getWordsArray: TranscribeWord[];
   isSaving: boolean;
 };
 
 /**
  * Renders the highlighted transcript based on the provided word segments and timestamps.
- * @param {IWordSegments[]} getWordsArray - Array of word segments to display.
+ * @param {TranscribeWord[]} getWordsArray - Array of word segments to display.
  * @param {string} timestamp_end - The end timestamp for the highlighted section.
  * @param {string} timestamp_start - The start timestamp for the highlighted section.
  * @param {boolean} isSaving - Indicates if the transcript is currently being saved.
@@ -52,11 +53,11 @@ const VideoHighlightedTranscript = ({
   const wordsParentRef = useRef<HTMLDivElement>(null);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-  const { getActiveWordSegment } = useActiveKeyWord();
+  const { getActiveWordSegment1 } = useActiveKeyWord();
 
   const activeWordKey = useMemo(() => {
     if (filteredWordsArray && filteredWordsArray.length > 0) {
-      return getActiveWordSegment({
+      return getActiveWordSegment1({
         time: videoCurrentTime,
         wordSegments: filteredWordsArray,
         isPrev: true,

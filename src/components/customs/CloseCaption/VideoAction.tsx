@@ -60,9 +60,16 @@ const VideoAction = ({
 
   const [followUpButton, setFollowUpButton] = useState(false);
 
-  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+  const {
+    closeCaptionDetails,
+    setCloseCaptionDetails,
+    isTranscriptEditing,
+    isTranslationsEditing,
+  } = transcribeStore([
     'closeCaptionDetails',
     'setCloseCaptionDetails',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const {
@@ -418,6 +425,7 @@ const VideoAction = ({
       className={cn(
         'flex items-center gap-2',
         isTranslatingTranscript && 'pointer-events-none opacity-50',
+        (isTranscriptEditing || isTranslationsEditing) && 'hidden',
       )}
     >
       <Button
