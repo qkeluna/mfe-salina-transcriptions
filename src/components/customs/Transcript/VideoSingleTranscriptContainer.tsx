@@ -1,7 +1,7 @@
 /* eslint-disable consistent-return */
 // import { cn } from '@/lib/utils';
 // import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef } from 'react';
 // import { useInView } from 'react-intersection-observer';
 // import { useLocation } from 'react-router-dom';
 // import {
@@ -94,7 +94,7 @@ const VideoSingleTranscriptContainer = ({
       ref={containerRef}
       className={cn(
         '',
-        hideTranslatedData && 'w-[75%]',
+        hideTranslatedData && 'w-full',
         index === 0 &&
           isTranscriptEditing &&
           `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
