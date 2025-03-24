@@ -297,6 +297,7 @@ const VideoTranscription = () => {
     data: segmentData,
     hasNextPage: isSegmentHasNextPage,
     fetchNextPage: fetchNextPageSegments,
+    refetch: refetchSegments,
   } = getInfiniteSegments({
     payload: {
       process_id: id || '',
@@ -953,6 +954,18 @@ const VideoTranscription = () => {
       fetchNextPageSegments();
     }
   }, [segmentData]);
+
+  useEffect(() => {
+    const handleRefetchSegments = () => {
+      refetchSegments();
+    };
+
+    document.addEventListener('refetch-segments', handleRefetchSegments);
+
+    return () => {
+      document.removeEventListener('refetch-segments', handleRefetchSegments);
+    };
+  }, [refetchSegments]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {

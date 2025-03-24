@@ -67,6 +67,7 @@ import { useSearchParams } from 'react-router-dom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -511,7 +512,7 @@ const SingleSentence = (props: Props) => {
     );
 
     const segmentToUpdate = closeCaptionDetails?.filter(
-      (cc: ITranscriptTimestamps) => {
+      (cc: TranscribeSegment) => {
         return segments.some((segment) => segment._id === cc._id);
       },
     );
@@ -544,7 +545,7 @@ const SingleSentence = (props: Props) => {
         );
 
         return {
-          transcription_segment: segmentToUpdate?.[index].transcription_segment,
+          transcription_segment: segmentToUpdate?.[index].segment_idx,
           words: wordSegments,
           timestamp_text: item,
           segment_idx: segmentToUpdate?.[index].segment_idx,
@@ -562,7 +563,7 @@ const SingleSentence = (props: Props) => {
     const transcriptionCopy = transcription || [];
 
     const updatedTranscript = transcriptionCopy.map((item, index) => {
-      if (index === segmentToUpdate?.[index]?.transcription_segment) {
+      if (index === segmentToUpdate?.[index]?.segment_idx) {
         return {
           ...item,
           segments: updatedSegments,
