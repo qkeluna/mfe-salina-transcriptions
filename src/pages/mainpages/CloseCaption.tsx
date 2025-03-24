@@ -11,7 +11,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+// import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -120,7 +120,8 @@ const CloseCaption = () => {
         <div className="flex gap">
           <div ref={transcriptRef} className="flex-grow grid">
             {closeCaptionDetails?.map(
-              (item: ITranscriptTimestamps, idx: number) => {
+              // ITranscriptTimestamps instead of any
+              (item: any, idx: number) => {
                 const previousCaptionDetails = closeCaptionDetails[idx - 1];
                 const nextCaptionDetails = closeCaptionDetails[idx + 1];
 

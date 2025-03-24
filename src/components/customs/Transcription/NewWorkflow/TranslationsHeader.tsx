@@ -576,7 +576,7 @@ const TranslationsHeader = () => {
                   variant="ghost"
                   className="bg-transparent hover:bg-transparent px-2"
                   onClick={() => {
-                    setIsTranscriptEditing(!isTranscriptEditing);
+                    setIsTranscriptEditing(true);
                   }}
                 />
               </HoverCardTrigger>
@@ -702,7 +702,7 @@ const TranslationsHeader = () => {
                   variant="ghost"
                   className="bg-transparent hover:bg-transparent px-2"
                   onClick={() => {
-                    setIsTranscriptEditing(!isTranscriptEditing);
+                    setIsTranscriptEditing(true);
                   }}
                 />
               </HoverCardTrigger>
@@ -744,7 +744,7 @@ const TranslationsHeader = () => {
                   variant="ghost"
                   className="bg-transparent hover:bg-transparent px-2 ml-auto"
                   onClick={() => {
-                    setIsTranslationsEditing(!isTranslationsEditing);
+                    setIsTranslationsEditing(true);
                   }}
                 />
               </HoverCardTrigger>
