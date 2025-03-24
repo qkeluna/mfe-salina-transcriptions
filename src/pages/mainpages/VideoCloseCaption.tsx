@@ -45,13 +45,17 @@ import {
   useState,
 } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useLocation, useOutletContext } from 'react-router-dom';
+import {
+  useLocation,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { AnimatePresence } from 'framer-motion';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { toast } from '@/components/ui/use-toast';
-import { PendingEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -63,8 +67,6 @@ const ClosedCaptionContext: any = createContext(null);
  */
 const ClosedCaptionProvider = ({ children }: any) => {
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-
-  console.log({ closeCaptionDetails });
 
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails,
@@ -355,6 +357,8 @@ const VideoCloseCaption = () => {
     setIsTranscriptEditing,
     pendingEdits,
     setPendingEdits,
+    isSavingEdits,
+    setIsSavingEdits,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -362,6 +366,8 @@ const VideoCloseCaption = () => {
     'setIsTranscriptEditing',
     'pendingEdits',
     'setPendingEdits',
+    'isSavingEdits',
+    'setIsSavingEdits',
   ]);
 
   const { batchUpdateSegment } = syncTranscript();
@@ -374,6 +380,8 @@ const VideoCloseCaption = () => {
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
 
   const {
     translationTargetLanguage,
@@ -407,10 +415,6 @@ const VideoCloseCaption = () => {
   const { ref: __, inView: bottomInview } = useInView({
     threshold: 0,
   });
-
-  // useEffect(() => {
-  //   getInitialTranscriptProcess(1);
-  // }, []);
 
   useEffect(() => {
     let timeout: any;
@@ -509,6 +513,8 @@ const VideoCloseCaption = () => {
   );
 
   const handleUpdateSegment = async () => {
+    setIsSavingEdits(true);
+
     const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
       const latestEdit = edits[edits.length - 1];
       return {
@@ -523,13 +529,22 @@ const VideoCloseCaption = () => {
       };
     });
 
-    await batchUpdateSegment({
-      process_id: '67da454a6c58acbdec705ae4',
-      segment_updates: latestEdits as PendingEdits[],
-    });
+    try {
+      await batchUpdateSegment({
+        process_id: processId || '',
+        segment_updates: latestEdits as PendingSegmentEdits[],
+      });
 
-    setPendingEdits({});
-    setIsTranscriptEditing(false);
+      const refetchEvent = new CustomEvent('refetch-segments');
+      document.dispatchEvent(refetchEvent);
+
+      setPendingEdits({});
+      setIsTranscriptEditing(false);
+      setIsSavingEdits(false);
+    } catch (error) {
+      console.log('error', error);
+      setIsSavingEdits(false);
+    }
   };
 
   useEffect(() => {
@@ -597,6 +612,7 @@ const VideoCloseCaption = () => {
             className={cn(
               'flex-grow grid transcript-content',
               isTranscriptEditing &&
+                !isSavingEdits &&
                 `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md transcript-container-editable`,
             )}
           >
@@ -609,6 +625,7 @@ const VideoCloseCaption = () => {
                   isTranslationsEditing={false}
                   onTranscriptEditingClose={handleUpdateSegment}
                   position={hideTranslatedData ? 'full' : 'left'}
+                  isSavingEdit={isSavingEdits}
                 />
               )}
             </AnimatePresence>

@@ -8,6 +8,7 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import {
+  BatchUpdateParagraphPayload,
   BatchUpdateSegmentPayload,
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -134,6 +135,16 @@ const syncTranscript = () => {
   const batchUpdateSegment = async (payload: BatchUpdateSegmentPayload) => {
     const response = await POST({
       url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SEGMENT,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Batch Update Paragraph
+  const batchUpdateParagraph = async (payload: BatchUpdateParagraphPayload) => {
+    const response = await POST({
+      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_PARAGRAPH,
       data: payload,
     });
 
@@ -279,6 +290,7 @@ const syncTranscript = () => {
     getTranscriptParagraphs,
     updateTranscript,
     batchUpdateSegment,
+    batchUpdateParagraph,
     updateTranslation,
     getTranscript,
     updateSentence,

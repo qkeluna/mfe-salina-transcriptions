@@ -1096,3 +1096,11 @@ export const confidenceColor = (confidence: number, theme: string) => {
 
   return className;
 };
+
+export const addWhiteSpaces = (htmlContent: string) => {
+  return htmlContent
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};

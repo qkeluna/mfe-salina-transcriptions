@@ -132,6 +132,9 @@ interface TranscribeState {
 
   pendingEdits: Record<string, any[]>;
   setPendingEdits: (value: Record<string, any[]>) => void;
+  addPendingEdit: (paragraphId: string, edit: any) => void;
+  isSavingEdits: boolean;
+  setIsSavingEdits: (value: boolean) => void;
 
   versionHistory: VersionHistory[];
   setVersionHistory: (value: VersionHistory[]) => void;
@@ -154,19 +157,6 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setChunkedCloseCaptionDetails: (
     chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => set({ chunkedCloseCaptionDetails }),
-
-  // insertItem: (
-  //   indexBefore: ITranscriptTimestamps,
-  //   newItem: ITranscriptTimestamps,
-  // ) =>
-  //   set((state) => {
-  //     const newItems = [...(state.closeCaptionDetails || [])];
-  //     const position = indexBefore.segment_idx
-  //       ? indexBefore.segment_idx + 1
-  //       : 0; // Calculate the position after the element at indexBefore
-  //     newItems.splice(position, 0, newItem); // Insert the new item at the calculated position
-  //     return { items: newItems };
-  //   }),
 
   setTranscriptDetails: (value: any) => set({ transcriptDetails: value }),
   setVideoDetails: (value?: ITranscribeSchema) => set({ videoDetails: value }),
@@ -256,6 +246,14 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   pendingEdits: {} as Record<string, any[]>,
   setPendingEdits: (pendingEdits: Record<string, any[]>) =>
     set({ pendingEdits }),
+  addPendingEdit: (paragraphId: string, edit: any) =>
+    set((state) => {
+      const currentEdits = { ...state.pendingEdits };
+      currentEdits[paragraphId] = [...(currentEdits[paragraphId] || []), edit];
+      return { pendingEdits: currentEdits };
+    }),
+  isSavingEdits: false,
+  setIsSavingEdits: (value: boolean) => set({ isSavingEdits: value }),
 
   versionHistory: [],
   setVersionHistory: (value: VersionHistory[]) =>
