@@ -8,7 +8,10 @@ import {
 
 import { SetState, create } from 'zustand';
 import { HighlightOptionValue } from '@/components/customs/Transcription/HighlightSelection';
-import { VersionHistory } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranscribeSegment,
+  VersionHistory,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
@@ -54,8 +57,8 @@ export type CloseCaptionType = 'off' | 'transcript' | 'translated';
 export type TranscriptView = 'transcript' | 'closecaption' | 'sentence';
 
 interface TranscribeState {
-  closeCaptionDetails?: ITranscriptTimestamps[];
-  chunkedCloseCaptionDetails?: ITranscriptTimestamps[];
+  closeCaptionDetails?: TranscribeSegment[];
+  chunkedCloseCaptionDetails?: TranscribeSegment[];
   transcriptDetails: any[];
   videoDetails: ITranscribeSchema | undefined;
   videoLink: string;
@@ -64,11 +67,9 @@ interface TranscribeState {
   processStatus?: ProcessStatusProps;
   setProcessStatus: (reponse: ProcessStatusProps) => void;
 
-  setCloseCaptionDetails: (
-    closeCaptionDetails: ITranscriptTimestamps[],
-  ) => void;
+  setCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment[]) => void;
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+    chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => void;
   setTranscriptDetails: (value: any) => void;
   setVideoDetails: (value: ITranscribeSchema) => void;
@@ -147,11 +148,11 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   processStatus: { statusInPercentage: '', statusInWords: '' },
   setProcessStatus: (response: any) => set({ processStatus: { ...response } }),
 
-  setCloseCaptionDetails: (closeCaptionDetails: ITranscriptTimestamps[]) =>
+  setCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment[]) =>
     set({ closeCaptionDetails }),
 
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
+    chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => set({ chunkedCloseCaptionDetails }),
 
   // insertItem: (

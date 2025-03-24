@@ -1,7 +1,7 @@
 /* eslint-disable consistent-return */
 // import { cn } from '@/lib/utils';
 // import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef } from 'react';
 // import { useInView } from 'react-intersection-observer';
 // import { useLocation } from 'react-router-dom';
 // import {
@@ -55,6 +55,12 @@ const VideoSingleTranscriptContainer = ({
         const isToolbarClick = !!(event.target as Element).closest(
           '[data-editing-toolbar="transcript"]',
         );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        if (isVideoContainer) return true;
 
         if (isToolbarClick) return true;
 

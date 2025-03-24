@@ -19,6 +19,7 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -34,6 +35,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useTheme } from '@/components/ui/theme-provider';
 import ContentEditable from 'react-contenteditable';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
@@ -99,11 +101,14 @@ const VideoCaption = ({
     cpl: 0,
   });
 
-  const { videoJSPlayerRef, videoCurrentTime } = videoPlayerStore([
-    'videoJSPlayerRef',
-    'videoCurrentTime',
-  ]);
-  const { jumpTime } = useMoveTime();
+  const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
+    videoPlayerStore([
+      'setIsVideoPlaying',
+      'videoCurrentTime',
+      'videoJSPlayerRef',
+    ]);
+  const { jumpTime, videoControls } = useMoveTime();
+  const { theme } = useTheme();
 
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
@@ -446,6 +451,7 @@ const VideoCaption = ({
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
                   'hover:bg-accent-main hover:text-white',
+                confidenceColor(textData?.confidence || 100, theme),
                 // isHighlightedText &&
                 //   activeWordKey?.timestamp_start ===
                 //     textData?.timestamp_start &&
@@ -455,9 +461,13 @@ const VideoCaption = ({
               )}
               onClick={() => {
                 // moveCurrentTime(textData?.timestamp_start);
+
                 jumpTime({
                   time: timestampToSeconds(textData?.timestamp_start),
-                  pauseVideo: true,
+                });
+
+                videoControls({
+                  play: false,
                 });
               }}
             >
@@ -475,6 +485,7 @@ const VideoCaption = ({
     wordsArray,
     activeWordKey,
     selectedHighlightOption,
+    videoJSPlayerRef,
     isTranscriptEditing,
     isTranslationsEditing,
   ]);
@@ -595,28 +606,6 @@ const VideoCaption = ({
             // onKeyDown={handleKeyEvent}
           >
             {renderCaption()}
-
-            {/* {!isEditing ? (
-              active &&
-              (!selectedHighlightOption ||
-                selectedHighlightOption !== 'off') ? (
-                <VideoHighlightedCaption
-                  timestamp_start_init={timestamp_start}
-                  timestamp_end_init={timestamp_end}
-                  wordsArray={wordsArray}
-                />
-              ) : (
-                getGroupTranscription
-              )
-            ) : (
-              <ContentEditable
-                id="editable-closeCaption"
-                className="outline-none min-h-[2rem]"
-                html={editInfo.text}
-                onChange={handleOnInputChange}
-                onKeyDown={handleEditMode}
-              />
-            )} */}
           </p>
         </div>
 

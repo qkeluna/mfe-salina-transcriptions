@@ -1082,3 +1082,17 @@ export const populateSentence = (data: TranscriptByParagraphs[]) => {
     };
   });
 };
+
+export const confidenceColor = (confidence: number, theme: string) => {
+  let className = '';
+
+  if (confidence < 0.9) {
+    className += ' bg-[#FFFEC5]';
+
+    if (theme !== 'light') {
+      className += ' text-black';
+    }
+  }
+
+  return className;
+};

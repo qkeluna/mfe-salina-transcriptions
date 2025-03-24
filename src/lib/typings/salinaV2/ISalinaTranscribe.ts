@@ -14,6 +14,7 @@ export interface TranscribeWord {
   timestamp_end: string;
   speaker: string;
   version: number;
+  confidence?: number;
 }
 
 export interface TranscribeSegment {
