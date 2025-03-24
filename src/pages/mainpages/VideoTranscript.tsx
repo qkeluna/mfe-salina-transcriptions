@@ -347,8 +347,9 @@ const TranscriptList = ({
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
+
     const translatedItem = showTranslatedData.find(
-      (everyItem) => everyItem.segment_idx === paragraphsData.segment_idx,
+      (everyItem) => everyItem.segment_idx === 1,
     );
 
     // const translatedItem = {};

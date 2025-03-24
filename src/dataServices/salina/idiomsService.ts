@@ -1,9 +1,10 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
-  ITranscribedIdiomsResponse,
   ICommonServerResponseSchema,
+  ITranscribedIdiomsResponse,
 } from '@/lib/typings/ISalina';
+import { TranscriptBySentencesResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { NEW_WORKFLOW, SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
@@ -226,7 +227,48 @@ export const useIdiomServices = () => {
     return response.data;
   };
 
+  const getSentences = async (payload: SentencesPayloadType) => {
+    const response = await GET<TranscriptBySentencesResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSCRIPT_BY_SENTENCES,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteSentences1 = ({
+    payload,
+  }: {
+    payload: SentencesPayloadType;
+  }) => {
+    const responseInfiniteQuery = useInfiniteQuery({
+      queryKey: ['transcript-sentences-v1', payload.page],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+
+        const response = await getSentences(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.meta.page || 0) + 1;
+        return nextPage <= lastPage.meta.total_pages ? nextPage : null;
+      },
+
+      keepPreviousData: true,
+      enabled: true,
+      staleTime: Infinity,
+      retry: 0,
+    });
+
+    return responseInfiniteQuery;
+  };
+
   return {
+    getInfiniteSentences1,
     getInfiniteSentences,
     reprocessSuggestedCorrection,
     getSentenceQueryData,

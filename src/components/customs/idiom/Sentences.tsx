@@ -14,6 +14,7 @@ import { ITranscribedSentence } from '@/lib/typings/ISalina';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
+import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 type SentencesProps = {
   active: any;
@@ -99,10 +100,35 @@ const Sentences = ({ active }: SentencesProps) => {
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = sortedSentences[index];
 
-    const translatedItem = translatedSentencesDetails.find(
+    const translate = translatedSentencesDetails.find(
       (everyItem: ITranscribedSentence) =>
         everyItem.sentence_idx === item.sentence_idx,
     );
+
+    const translatedItem = {
+      _id: 'id',
+      idioms: translate?.idioms || [],
+      timestamp_start: translate?.timestamp_start || '',
+      timestamp_end: translate?.timestamp_end || '',
+      version: 1,
+      timestamp_text: translate?.sentence || '',
+      sentence: translate?.sentence || '',
+      sentence_idx: translate?.sentence_idx || 0,
+      segments:
+        translate?.segments.map((segment) => {
+          return {
+            _id: segment._id,
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            speaker: segment.speaker,
+            version: segment.version,
+            words: segment.words,
+            timestamp_text: segment.timestamp_text,
+            proofread: segment.proofread || false,
+            segment_idx: segment.segment_idx,
+          };
+        }) || [],
+    } as TranscribeSentence;
 
     const isActive = item.timestamp_start === active;
 

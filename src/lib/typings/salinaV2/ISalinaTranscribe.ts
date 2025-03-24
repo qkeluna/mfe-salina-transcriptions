@@ -1,3 +1,6 @@
+import { TranscribeTimestampIdiom } from '@/schema/salina';
+import { z } from 'zod';
+
 export interface TranscribeMetadata {
   total: number;
   page: number;
@@ -5,6 +8,12 @@ export interface TranscribeMetadata {
   total_pages: number;
   from_: number;
   to: number;
+}
+export interface TranscribeSentencesMetadata {
+  current_page: number;
+  items_per_page: number;
+  total_pages: number;
+  total_timestamps: number;
 }
 
 export interface TranscribeWord {
@@ -15,6 +24,8 @@ export interface TranscribeWord {
   speaker: string;
   version: number;
   confidence?: number;
+
+  word_segment_idx?: number | undefined;
 }
 
 export interface TranscribeSegment {
@@ -36,11 +47,14 @@ export interface TranscribeSegment {
 
 export interface TranscribeSentence {
   _id: string;
+  idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
   timestamp_start: string;
   timestamp_end: string;
   version: number;
   segments: TranscribeSegment[];
-  sentence_text: string;
+  timestamp_text: string;
+  sentence: string;
+  sentence_idx: number;
   words?: TranscribeWord[];
 }
 
@@ -67,7 +81,7 @@ export interface TranscriptBySegmentsResponse {
 
 export interface TranscriptBySentencesResponse {
   data: TranscribeSentence[];
-  metadata: TranscribeMetadata;
+  meta: TranscribeMetadata;
 }
 
 export interface PendingEdits {

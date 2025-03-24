@@ -20,7 +20,8 @@ const SentenceProvider = ({ children }: any) => {
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { transcriptAnalyzer, getInfiniteSentences } = useIdiomServices();
+  const { transcriptAnalyzer, getInfiniteSentences, getInfiniteSentences1 } =
+    useIdiomServices();
   const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
     useIdiomsStore([
       'refetchApi',
@@ -39,23 +40,6 @@ const SentenceProvider = ({ children }: any) => {
   const { mutateAsync: postTranscriptAnalyzer } =
     useMutation(transcriptAnalyzer);
 
-  // const {
-  //   response: IdiomsResponse,
-  //   refetch: refetchSentenceApi,
-  //   error: sentenceApiError,
-  //   isLoading: isFirstLoad,
-  // } = getSentenceQueryData({
-  //   queryKey: ['idiom_sentence', `${secondsToMinutes(videoDuration) + 1}`],
-  //   payload: {
-  //     process_id: processIdFromParams!,
-  //     current_timestamp: '00:00:00.000',
-  //     timestamp_min_range: secondsToMinutes(videoDuration) + 1,
-  //   },
-  //   enabled: true,
-  //   // refetchInterval: refetchApi || (!websocketIsConnected && 1000),
-  //   refetchInterval: false,
-  // });
-
   const {
     data: infiniteSentencesData,
     refetch: refetchSentenceApi,
@@ -63,12 +47,14 @@ const SentenceProvider = ({ children }: any) => {
     isLoading: isFirstLoad,
     fetchNextPage: fetchNextPageSentence,
     hasNextPage: isSentenceHasNextPage,
-  } = getInfiniteSentences({
+  } = getInfiniteSentences1({
     payload: {
       process_id: processIdFromParams!,
       page: 1,
     },
   });
+
+  console.log({ infiniteSentencesData });
 
   const handlePostTranscriptAnalyzer = async () => {
     try {
@@ -84,18 +70,32 @@ const SentenceProvider = ({ children }: any) => {
   const sentencesMemo = useMemo(() => {
     if (
       !infiniteSentencesData ||
-      infiniteSentencesData?.pages[0].data.transcribe_timestamps.length === 0
+      infiniteSentencesData?.pages[0].data.length === 0
     ) {
       // setCallParagraph(false);
       return [];
     }
 
-    return infiniteSentencesData.pages
-      .flatMap((queryPage) => queryPage.data.transcribe_timestamps)
-      .map((item) => {
-        return item;
+    const sentences = infiniteSentencesData.pages
+      .flatMap((queryPage) => queryPage.data)
+      .map((item, idx) => {
+        return {
+          sentence_idx: idx,
+          _id: item._id,
+          idioms: item.idioms || [],
+          sentence: item.timestamp_text,
+          timestamp_end: item.timestamp_end,
+          timestamp_start: item.timestamp_start,
+          segments: item.segments,
+        };
       });
+
+    console.log({ sentences });
+
+    return sentences;
   }, [infiniteSentencesData]);
+
+  console.log({ sentencesMemo });
 
   const contextValue = useMemo(
     () => ({
@@ -103,7 +103,7 @@ const SentenceProvider = ({ children }: any) => {
       refetchSentenceApi,
       sentenceApiError,
       isFirstLoad,
-      language: infiniteSentencesData?.pages?.[0]?.data.language,
+      language: 'English',
     }),
     [sentencesMemo, infiniteSentencesData],
   );
@@ -154,10 +154,12 @@ const SentenceProvider = ({ children }: any) => {
     return <div className="text-center text-red-500">Fetching error</div>;
   }
 
+  // console.log({ sentencesMemo: sentencesMemo[0].idioms === undefined });
+
   return (
     <SentenceContextProvider.Provider value={contextValue}>
-      {sentencesMemo.length === 0 ||
-      (sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined) ? (
+      {/* sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined */}
+      {sentencesMemo.length === 0 ? (
         <div
           className={cn(
             'h-full',

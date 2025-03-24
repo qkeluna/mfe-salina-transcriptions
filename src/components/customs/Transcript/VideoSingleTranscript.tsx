@@ -9,31 +9,25 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   confidenceColor,
-  convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import {
-  ISegments,
-  IWordSegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
 import ContentEditable from 'react-contenteditable';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -117,15 +111,15 @@ const VideoSingleTranscript = ({
     'isTranscriptEditing',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { setTranscription } = useVideoStore(['setTranscription']);
-  const [searchParams] = useSearchParams();
-  const processId = searchParams.get('processId');
+  // const { setTranscription } = useVideoStore(['setTranscription']);
+  // const [searchParams] = useSearchParams();
+  // const processId = searchParams.get('processId');
 
   // const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState(timestamp_text);
   const { getActiveWordSegment1 } = useActiveKeyWord();
   const { jumpTime, videoControls } = useMoveTime();
-  const [isSaving, setisSaving] = useState<boolean>(false);
+  const [isSaving] = useState<boolean>(false);
   const { theme } = useTheme();
 
   const editableRef = useRef<HTMLDivElement>(null);

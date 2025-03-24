@@ -44,6 +44,7 @@ import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
+  confidenceColor,
   convertSecondsToTimestamp,
   extractServerErrorMessage,
   timestampToSeconds,
@@ -71,8 +72,13 @@ import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import RenderEditableSentence from './RenderEditableSentence';
+import WordsSentence from './WordsSentence';
+import {
+  TranscribeSentence,
+  TranscribeWord,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
-type Props = ITranscribedSentence & {
+type Props = TranscribeSentence & {
   isActive?: boolean;
   isTranslated?: boolean;
   sentenceAdded?: ITranscribedSentence;
@@ -125,6 +131,10 @@ const SingleSentence = (props: Props) => {
     translatedSentencesDetails,
   } = props;
 
+  const words = useMemo(() => {
+    return segments.flatMap((segment) => segment.words) || [];
+  }, [segments]);
+
   const [editInfo, setEditInfo] = useState(sentence);
   const queryClient = useQueryClient();
 
@@ -138,6 +148,16 @@ const SingleSentence = (props: Props) => {
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
   }, [sentenceAdded]);
+
+  // const activeWordKey = useMemo(() => {
+  //   if (getWordsArray && getWordsArray.length > 0) {
+  //     return getActiveWordSegment1({
+  //       time: videoCurrentTime,
+  //       wordSegments: getWordsArray.filter((item) => item != null),
+  //       isPrev: true,
+  //     });
+  //   }
+  // }, [videoCurrentTime, getWordsArray]);
 
   const combinedIdioms = useMemo(
     () =>
@@ -161,18 +181,20 @@ const SingleSentence = (props: Props) => {
       'isWordCountMatch',
     ]);
 
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
 
   const {
     setShowNotes,
     setShowChatroom,
     setShowTranscriptWithCC,
     closeCaptionDetails,
+    selectedHighlightOption,
   } = transcribeStore([
     'setShowNotes',
     'setShowChatroom',
     'setShowTranscriptWithCC',
     'closeCaptionDetails',
+    'selectedHighlightOption',
   ]);
   const { setShowVideo, setIsVideoPlaying } = videoPlayerStore([
     'setShowVideo',
@@ -618,24 +640,8 @@ const SingleSentence = (props: Props) => {
   };
 
   const idiomDetection = useMemo(() => {
-    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms) {
-      return [
-        [
-          <p
-            className="cursor-pointer"
-            onClick={() => {
-              // if (!isTranslated) {
-              // }
-              setEditInfo(sentence);
-              setIsEditing(true);
-              moveCurrentTime(timestamp_start);
-            }}
-          >
-            {sentence}
-          </p>,
-        ],
-      ];
-    }
+    if (!idioms || selectedMenu !== 'figurative language' || !combinedIdioms)
+      return undefined;
 
     // render idioms if there is idioms in response
     const parts = [];
@@ -1028,7 +1034,67 @@ const SingleSentence = (props: Props) => {
     setReprocess(false);
   };
 
+  const renderWords = useMemo(() => {
+    if (words && words.length > 0) {
+      return words.map((textData: any) => {
+        return (
+          <p
+            className={cn(
+              'inline-flex items-center justify-center',
+              confidenceColor(textData?.confidence || 100, theme),
+              // selectedHighlightOption === 'option3' &&
+              //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+              //     timestampToSeconds(textData.timestamp_start) &&
+              //   'text-white bg-[#E05044]',
+            )}
+            onClick={() => {
+              jumpTime({
+                time: timestampToSeconds(textData?.timestamp_start),
+              });
+              videoControls({
+                play: false,
+              });
+            }}
+          >
+            <p
+              className={cn(
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                // selectedHighlightOption === 'option1' &&
+                //   timestampToSeconds(textData.timestamp_start) >=
+                //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+                //   timestampToSeconds(textData.timestamp_end) <=
+                //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
+                //   'text-white bg-[#E05044]',
+              )}
+            >
+              {textData.timestamp_text}
+            </p>
+          </p>
+        );
+      });
+    }
+
+    return <span className="text-xs opacity-40">[add caption here]</span>;
+  }, []);
+
   const renderSentence = useMemo(() => {
+    if (isActive)
+      return <WordsSentence wordsArray={words as TranscribeWord[]} />;
+
+    if (!idiomDetection)
+      return (
+        <p
+          className="cursor-pointer"
+          onClick={() => {
+            setEditInfo(sentence);
+            setIsEditing(true);
+            moveCurrentTime(timestamp_start);
+          }}
+        >
+          {renderWords}
+        </p>
+      );
+
     return idiomDetection.map((partOfSentence, index) => (
       <span
         key={index}
@@ -1050,7 +1116,14 @@ const SingleSentence = (props: Props) => {
         />
       </span>
     ));
-  }, [isEditing, editInfo, isSubmiting, idiomDetection, sentence]);
+  }, [
+    isEditing,
+    editInfo,
+    isSubmiting,
+    idiomDetection,
+    sentence,
+    selectedHighlightOption,
+  ]);
 
   const renderSingleSentence = () => {
     if (searchQuery) {
@@ -1151,7 +1224,10 @@ const SingleSentence = (props: Props) => {
       <p
         className={cn(
           'flex-1 min-w-0 break-words text-text-paragraph',
-          isActive && 'font-bold',
+
+          isActive &&
+            (selectedHighlightOption === 'off' || !selectedHighlightOption) &&
+            'font-semibold',
           selectedMenu !== 'figurative language' && 'flex',
         )}
       >
