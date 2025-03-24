@@ -78,8 +78,8 @@ const SentencesHeader = ({
               <div className="relative">
                 <Button
                   id="more-button-videotranslated"
-                  className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph px-2"
-                  variant="outline"
+                  className="bg-transparent hover:bg-transparent px-2 hover:text-text-paragraph"
+                  variant="ghost"
                   icon={<Icon.ThreeVerticalDots className="w-4" />}
                   childClass="flex-row-reverse"
                   disabled={

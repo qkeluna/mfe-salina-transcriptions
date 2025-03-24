@@ -26,7 +26,7 @@ const videoService = () => {
 
   const getInfiniteSegments = ({ payload }: { payload: Payload }) => {
     return useInfiniteQuery({
-      queryKey: ['transcript-segments'],
+      queryKey: ['close-caption-segments'],
       queryFn: async ({ pageParam = 1 }) => {
         const pagePayload: Payload = {
           ...payload,

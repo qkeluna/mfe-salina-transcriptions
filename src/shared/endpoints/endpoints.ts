@@ -292,6 +292,10 @@ export const SALINA = {
         // UPDATE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/sync`,
         UPDATE: `${CONFIG.API_URL}/sync/translation`,
       },
+
+      // New Workflow for Batch Update Segment
+      UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_text`,
+      BATCH_UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_segment`,
     },
 
     GET: {
@@ -314,6 +318,8 @@ export const SALINA = {
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+      VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
+      VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
 
     DELETE: {

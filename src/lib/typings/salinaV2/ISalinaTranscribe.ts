@@ -69,3 +69,26 @@ export interface TranscriptBySentencesResponse {
   data: TranscribeSentence[];
   metadata: TranscribeMetadata;
 }
+
+export interface PendingEdits {
+  _id: string;
+  timestamp_text: string;
+  timestamp_start?: string;
+  timestamp_end?: string;
+}
+
+export interface BatchUpdateSegmentPayload {
+  process_id: string;
+  segment_updates: PendingEdits[];
+}
+
+export interface VersionHistory {
+  date_created: string;
+  version: number;
+}
+
+export interface VersionHistoryResponse {
+  success: boolean;
+  server_response: string;
+  data: VersionHistory[];
+}

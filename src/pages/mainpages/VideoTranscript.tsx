@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -47,6 +49,8 @@ import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useLocation } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
+import { AnimatePresence } from 'framer-motion';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 interface Props {
@@ -108,6 +112,7 @@ const TranscriptList = ({
   makewithsalinaroute,
   isInChapter,
   active,
+  isTranscriptEditing,
 }: {
   showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
@@ -115,6 +120,7 @@ const TranscriptList = ({
   makewithsalinaroute: boolean;
   isInChapter: boolean;
   active: string;
+  isTranscriptEditing: boolean;
 }) => {
   const context: any = useContext(TranscriptContext); // Access the context
   const { transcriptDetails, transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
@@ -122,6 +128,7 @@ const TranscriptList = ({
   const { showTimeline } = useTimelineStore(['showTimeline']);
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
   const prevWidth = useRef<number>(0);
 
   const dynamicSort = (array: any, sortBy: any) => {
@@ -232,7 +239,7 @@ const TranscriptList = ({
     // const item = transcript[index];
     const paragraphsData = transcriptByParagraphsMemo[index];
     const translatedItem = showTranslatedData.find(
-      (everyItem) => everyItem.segment_idx === item.segment_idx,
+      (everyItem) => everyItem.segment_idx === paragraphsData.segment_idx,
     );
 
     // const translatedItem = {};
@@ -268,8 +275,13 @@ const TranscriptList = ({
             !hideTranslatedData ? null : (
               <VideoSingleTranscriptContainer
                 // data={item}
+                isTyping={isTyping}
+                setIsTyping={setIsTyping}
                 active={active}
                 paragraphsData={paragraphsData}
+                isTranscriptEditing={isTranscriptEditing}
+                index={index}
+                length={transcriptByParagraphsMemo.length}
               />
             )}
 
@@ -291,7 +303,7 @@ const TranscriptList = ({
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
                   translatedData={showTranslatedData}
-                  originalTranscriptData={item}
+                  originalTranscriptData={paragraphsData}
                 />
               )}
           </div>
@@ -310,7 +322,7 @@ const TranscriptList = ({
         return (
           <List
             ref={listRef}
-            className="scrollbar"
+            className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list
             height={
               window.innerHeight -
@@ -335,6 +347,17 @@ const TranscriptList = ({
  */
 const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const {
+    isTranscriptEditing,
+    setIsTranscriptEditing,
+    isTranslationsEditing,
+    setIsTranslationsEditing,
+  } = transcribeStore([
+    'isTranscriptEditing',
+    'setIsTranscriptEditing',
+    'isTranslationsEditing',
+    'setIsTranslationsEditing',
+  ]);
   const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
     useTranslatedStore([
       'translationTargetLanguage',
@@ -434,7 +457,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         <div
           ref={transcriptRef}
           className={cn(
-            'w-[100%] mx-auto bg-red-500/0 transcript-content', // w-[75%]
+            'w-[100%] mx-auto bg-red-500/0 transcript-content relative', // w-[75%]
             translationTargetLanguage.label &&
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',
@@ -449,8 +472,31 @@ const VideoTranscript = ({ className = '' }: Props) => {
               makewithsalinaroute={makewithsalinaroute}
               isInChapter={isInChapter}
               active={active}
+              isTranscriptEditing={isTranscriptEditing}
             />
           </TranscriptProvider>
+
+          <AnimatePresence>
+            {isTranscriptEditing && (
+              <EditingToolbar
+                isTranscriptEditing={isTranscriptEditing}
+                isTranslationsEditing={false}
+                onTranscriptEditingClose={() => setIsTranscriptEditing(false)}
+                position={hideTranslatedData ? 'full' : 'left'}
+              />
+            )}
+
+            {isTranslationsEditing && !hideTranslatedData && (
+              <EditingToolbar
+                isTranscriptEditing={false}
+                isTranslationsEditing={isTranslationsEditing}
+                onTranslationsEditingClose={() => {
+                  setIsTranslationsEditing(false);
+                }}
+                position="right"
+              />
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

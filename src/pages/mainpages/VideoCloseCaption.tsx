@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -46,6 +47,11 @@ import {
 import { useInView } from 'react-intersection-observer';
 import { useLocation, useOutletContext } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { AnimatePresence } from 'framer-motion';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { toast } from '@/components/ui/use-toast';
+import { PendingEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -56,10 +62,7 @@ const ClosedCaptionContext: any = createContext(null);
  * @param {ReactNode} props.children - The child components that will have access to the context.
  */
 const ClosedCaptionProvider = ({ children }: any) => {
-  const { closeCaptionDetails } = transcribeStore([
-    'processStatus',
-    'closeCaptionDetails',
-  ]);
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   console.log({ closeCaptionDetails });
 
@@ -96,6 +99,7 @@ const ClosedCaptionList = ({
   hideTranslatedData,
   makewithsalinaroute,
   isInChapter,
+  setIsTyping,
 }: any) => {
   const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
@@ -239,6 +243,7 @@ const ClosedCaptionList = ({
               )}
             >
               <VideoCaptionContainer
+                setIsTyping={setIsTyping}
                 mapedIdx={idx}
                 captionDetails={item}
                 segment_index={item.segment_idx as number}
@@ -343,10 +348,23 @@ const VideoCloseCaption = () => {
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const { processStatus, closeCaptionDetails } = transcribeStore([
+  const {
+    processStatus,
+    closeCaptionDetails,
+    isTranscriptEditing,
+    setIsTranscriptEditing,
+    pendingEdits,
+    setPendingEdits,
+  } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
+    'isTranscriptEditing',
+    'setIsTranscriptEditing',
+    'pendingEdits',
+    'setPendingEdits',
   ]);
+
+  const { batchUpdateSegment } = syncTranscript();
 
   // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
   //   id,
@@ -383,6 +401,8 @@ const VideoCloseCaption = () => {
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
+
+  const [isTyping, setIsTyping] = useState<boolean>(false);
 
   const { ref: __, inView: bottomInview } = useInView({
     threshold: 0,
@@ -467,6 +487,8 @@ const VideoCloseCaption = () => {
       ) : (
         <ClosedCaptionProvider>
           <ClosedCaptionList
+            isTyping={isTyping}
+            setIsTyping={setIsTyping}
             showTranslatedCloseCaption={showTranslatedCloseCaption}
             active={active}
             theme={theme}
@@ -486,6 +508,70 @@ const VideoCloseCaption = () => {
     ],
   );
 
+  const handleUpdateSegment = async () => {
+    const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
+      const latestEdit = edits[edits.length - 1];
+      return {
+        segment_id: latestEdit.segment_id,
+        timestamp_text: latestEdit.timestamp_text,
+        ...(latestEdit.timestamp_start && {
+          timestamp_start: latestEdit.timestamp_start,
+        }),
+        ...(latestEdit.timestamp_end && {
+          timestamp_end: latestEdit.timestamp_end,
+        }),
+      };
+    });
+
+    await batchUpdateSegment({
+      process_id: '67da454a6c58acbdec705ae4',
+      segment_updates: latestEdits as PendingEdits[],
+    });
+
+    setPendingEdits({});
+    setIsTranscriptEditing(false);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isTranscriptEditing) {
+        const isToolbarClick = !!(event.target as Element).closest(
+          '[data-editing-toolbar="transcript"]',
+        );
+
+        if (isToolbarClick) return true;
+
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
+        );
+
+        if (isTranscriptContainer) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or close without saving to exit edit mode.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isTranscriptEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isTranscriptEditing]);
+
   return (
     <div
       className={cn(
@@ -502,9 +588,24 @@ const VideoCloseCaption = () => {
         <div className="flex gap">
           <div
             ref={transcriptRef}
-            className="flex-grow grid transcript-content"
+            className={cn(
+              'flex-grow grid transcript-content',
+              isTranscriptEditing &&
+                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md transcript-container-editable`,
+            )}
           >
             {ClosedCaptionMemo}
+
+            <AnimatePresence>
+              {isTranscriptEditing && (
+                <EditingToolbar
+                  isTranscriptEditing={isTranscriptEditing}
+                  isTranslationsEditing={false}
+                  onTranscriptEditingClose={handleUpdateSegment}
+                  position={hideTranslatedData ? 'full' : 'left'}
+                />
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

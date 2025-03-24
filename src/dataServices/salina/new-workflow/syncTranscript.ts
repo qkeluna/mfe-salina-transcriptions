@@ -7,6 +7,10 @@ import {
   IUpdateSentenceRequest,
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
+import {
+  BatchUpdateSegmentPayload,
+  VersionHistoryResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
@@ -120,6 +124,16 @@ const syncTranscript = () => {
   const updateTranscript = async (payload: IUpdateTranscriptPayload) => {
     const response = await POST({
       url: SALINA.TRANSCRIBE.POST.SYNC_TRANSCRIPTION,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Batch Update Segment
+  const batchUpdateSegment = async (payload: BatchUpdateSegmentPayload) => {
+    const response = await POST({
+      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SEGMENT,
       data: payload,
     });
 
@@ -240,16 +254,38 @@ const syncTranscript = () => {
     return responseQuery;
   };
 
+  const getVersionHistory = async (payload: { process_id: string }) => {
+    const response = await GET<VersionHistoryResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY,
+      params: { process_id: payload.process_id },
+    });
+    return response.data;
+  };
+
+  const getVersion = async (payload: {
+    process_id: string;
+    version: number;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.VIEW_VERSION,
+      params: { process_id: payload.process_id, version: payload.version },
+    });
+    return response.data;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
     getTranscriptParagraphs,
     updateTranscript,
+    batchUpdateSegment,
     updateTranslation,
     getTranscript,
     updateSentence,
     updateSentenceTranslation,
     getTranscriptDetails,
+    getVersionHistory,
+    getVersion,
   };
 };
 

@@ -8,6 +8,7 @@ import {
 
 import { SetState, create } from 'zustand';
 import { HighlightOptionValue } from '@/components/customs/Transcription/HighlightSelection';
+import { VersionHistory } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
@@ -121,6 +122,18 @@ interface TranscribeState {
 
   selectedTranscriptView: TranscriptView;
   setSelectedTranscriptView: (value: TranscriptView) => void;
+
+  isTranscriptEditing: boolean;
+  setIsTranscriptEditing: (value: boolean) => void;
+
+  isTranslationsEditing: boolean;
+  setIsTranslationsEditing: (value: boolean) => void;
+
+  pendingEdits: Record<string, any[]>;
+  setPendingEdits: (value: Record<string, any[]>) => void;
+
+  versionHistory: VersionHistory[];
+  setVersionHistory: (value: VersionHistory[]) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -230,6 +243,22 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   })() as TranscriptView,
   setSelectedTranscriptView: (value: TranscriptView) =>
     set({ selectedTranscriptView: value }),
+
+  isTranscriptEditing: false,
+  setIsTranscriptEditing: (value: boolean) =>
+    set({ isTranscriptEditing: value }),
+
+  isTranslationsEditing: false,
+  setIsTranslationsEditing: (value: boolean) =>
+    set({ isTranslationsEditing: value }),
+
+  pendingEdits: {} as Record<string, any[]>,
+  setPendingEdits: (pendingEdits: Record<string, any[]>) =>
+    set({ pendingEdits }),
+
+  versionHistory: [],
+  setVersionHistory: (value: VersionHistory[]) =>
+    set({ versionHistory: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

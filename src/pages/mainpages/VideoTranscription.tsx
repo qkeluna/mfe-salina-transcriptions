@@ -50,10 +50,6 @@ import {
   populateWords,
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import {
-  TranscribeSegment,
-  TranscriptByParagraphs,
-} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -193,6 +189,7 @@ const VideoTranscription = () => {
     setCurrentCloseCaption,
     isNotesClicked,
     setCloseCaptionDetails,
+    setVersionHistory,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -206,6 +203,7 @@ const VideoTranscription = () => {
     'setCurrentCloseCaption',
     'isNotesClicked',
     'setCloseCaptionDetails',
+    'setVersionHistory',
   ]);
   const {
     transcodedData,
@@ -259,7 +257,7 @@ const VideoTranscription = () => {
     ]);
 
   // const { useCreateVideoChat } = useCreateVideoChatService();
-  const { getInfiniteTranscripts } = syncTranscript();
+  const { getInfiniteTranscripts, getVersionHistory } = syncTranscript();
   const { getVideoDetailsQuery } = videoServices();
 
   const { data: transcriptionApiData, isError: isTranscriptionApiError } =
@@ -293,6 +291,19 @@ const VideoTranscription = () => {
     fetchNextPage: fetchNextPageParagraphs1,
     refetch: refetchParagraphs1,
   } = getInfiniteParagraphs({
+    payload: {
+      process_id: '67da454a6c58acbdec705ae4',
+      page: 1,
+      per_page: 10,
+    },
+  });
+
+  const {
+    data: segmentData,
+    hasNextPage: isSegmentHasNextPage,
+    fetchNextPage: fetchNextPageSegments,
+    refetch: refetchSegments,
+  } = getInfiniteSegments({
     payload: {
       process_id: '67da454a6c58acbdec705ae4',
       page: 1,
@@ -850,6 +861,20 @@ const VideoTranscription = () => {
       });
     }
   }, [status]);
+
+  useEffect(() => {
+    const fetchVersionHistory = async () => {
+      if (paragraphData) {
+        const transcriptVersion = await getVersionHistory({
+          process_id: '67da454a6c58acbdec705ae4',
+        });
+
+        setVersionHistory(transcriptVersion.data.reverse());
+      }
+    };
+
+    fetchVersionHistory();
+  }, [paragraphData]);
 
   const testData = {
     success: true,
@@ -7393,12 +7418,39 @@ const VideoTranscription = () => {
 
     setTranscriptByParagraphs(populatedData);
     setTranscriptBySegments(populatedSegments);
-    setCloseCaptionDetails(populatedSegments);
+    // setCloseCaptionDetails(populatedSegments);
 
     if (isParagraphHasNextPage1) {
       fetchNextPageParagraphs1();
     }
   }, [paragraphData]);
+
+  useEffect(() => {
+    const data = segmentData?.pages.flatMap((queryPage) => queryPage.data);
+
+    if (!data) return;
+
+    console.log({ segmentData });
+
+    // console.log({ populatedData });
+
+    // const segments = populatedData
+    //   .map((item) => item.sentences.map((sentence) => sentence.segments))
+    //   .flat(2);
+
+    // console.log({ segments });
+
+    // const populatedSegments = populateSegments(segments);
+    // console.log({ populatedSegments });
+
+    // setTranscriptByParagraphs(populatedData);
+    // setTranscriptBySegments(populatedSegments);
+    // // setCloseCaptionDetails(populatedSegments);
+
+    // if (isParagraphHasNextPage1) {
+    //   fetchNextPageParagraphs1();
+    // }
+  }, [segmentData]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {
