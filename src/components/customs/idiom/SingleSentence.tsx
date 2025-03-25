@@ -11,7 +11,7 @@
 import Icon from '@/assets/icons/Icon';
 import {
   ITranscribedSentence,
-  ITranscriptTimestamps,
+  // ITranscriptTimestamps,
 } from '@/lib/typings/ISalina';
 
 import {

@@ -22,7 +22,7 @@ import {
   calculateWps,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import { ITranscriptTimestamps, IUpdateSegment } from '@/lib/typings/ISalina';
+import { IUpdateSegment } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -39,10 +39,10 @@ import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
 
 interface CaptionProps {
-  captionDetails: ITranscriptTimestamps;
+  captionDetails: any; // ITranscriptTimestamps instead of any
   TranslatedSegmentId: string;
-  previousCaptionDetails: ITranscriptTimestamps;
-  nextCaptionDetails: ITranscriptTimestamps;
+  previousCaptionDetails: any; // ITranscriptTimestamps instead of any
+  nextCaptionDetails: any; // ITranscriptTimestamps instead of any
   active: string | undefined;
 }
 

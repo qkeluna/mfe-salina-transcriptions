@@ -1035,20 +1035,6 @@ export const populateWords = (data: TranscriptByParagraphs[]) => {
   return populatedSegments;
 };
 
-export const extractTranscriptAndSegments = (
-  data: TranscriptByParagraphs[],
-) => {
-  return data.map((item) => {
-    return {
-      _id: item._id,
-      timestamp_start: item.timestamp_start,
-      timestamp_end: item.timestamp_end,
-      version: item.version,
-      segments: item.sentences.flatMap((sentence) => sentence.segments),
-    };
-  });
-};
-
 export const populateSegments = (data: TranscribeSegment[]) => {
   return data.map((item, index) => {
     return {
@@ -1082,14 +1068,6 @@ export const populateSegments = (data: TranscribeSegment[]) => {
         };
       }),
       proofread: false,
-    };
-  });
-};
-
-export const populateSentence = (data: TranscriptByParagraphs[]) => {
-  return data.map((item) => {
-    return {
-      ...item,
     };
   });
 };
@@ -1140,5 +1118,25 @@ export const populateTranslatedWords = (data: TranslatedTimestampData[]) => {
     });
 
     return { ...root, sentences: updatedSentences, words: rootWords };
+  });
+};
+
+interface Timestamp {
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export const removeDuplicateObjectBaseOnTimestamp = <T extends Timestamp>(
+  objectArray: T[],
+): T[] => {
+  const seen = new Set<string>();
+
+  return objectArray.filter((obj) => {
+    const timestampKey = `${obj.timestamp_start}-${obj.timestamp_end}`;
+    if (seen.has(timestampKey)) {
+      return false;
+    }
+    seen.add(timestampKey);
+    return true;
   });
 };

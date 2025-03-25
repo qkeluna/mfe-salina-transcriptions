@@ -888,15 +888,35 @@ const VideoTranscription = () => {
 
     const combinedData = [...initalTranscript, ...data];
 
-    persistVideoTranscriptIDB(id!, false, currentPage!, combinedData);
+    const mappedData = combinedData.map((item, index) => {
+      return {
+        language_code: '',
+        segments: item.segments.map((segment) => {
+          return {
+            _id: segment._id,
+            segment_idx: segment.segment_idx,
+            timestamp_end: segment.timestamp_end,
+            timestamp_start: segment.timestamp_start,
+            timestamp_text: segment.timestamp_text,
+            words: segment.words,
+          };
+        }),
+        timestamp_text: item.timestamp_text,
+        timestamp_end: item.segments.at(-1)?.timestamp_end || '',
+        timestamp_start: item.segments[0].timestamp_end,
+        transcription_segment: index,
+      };
+    });
+
+    persistVideoTranscriptIDB(id!, false, currentPage!, mappedData);
 
     setStatus('complete');
 
-    setTranscription(combinedData);
+    setTranscription(mappedData);
 
     if (currentPage && Number(currentPage!) === totalPage) {
       // setCallParagraph(false);
-      persistVideoTranscriptIDB(id!, true, currentPage!, combinedData);
+      persistVideoTranscriptIDB(id!, true, currentPage!, mappedData);
       setisTranscriptionComplete(true);
       return;
     }

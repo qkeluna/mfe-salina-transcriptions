@@ -6,7 +6,7 @@
 // import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
+// import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
@@ -63,7 +63,7 @@ const VideoSingleTranslatedTranscript = ({
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
 
   // const {
   //   translationTargetLanguage,

@@ -64,7 +64,7 @@ const VideoSingleTranscript = ({
 
   const {
     scanTextForHighlights,
-    renderHighlightedText,
+    // renderHighlightedText,
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('original');
@@ -76,15 +76,17 @@ const VideoSingleTranscript = ({
   const {
     transcriptDetails,
     selectedHighlightOption,
-    isTranscriptEditing,
     addPendingEdit,
+    pendingEdits,
     isSavingEdits,
+    isTranscriptEditing,
   } = transcribeStore([
     'transcriptDetails',
     'selectedHighlightOption',
-    'isTranscriptEditing',
     'addPendingEdit',
     'isSavingEdits',
+    'pendingEdits',
+    'isTranscriptEditing',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -92,6 +94,7 @@ const VideoSingleTranscript = ({
   const [editInfo, setEditInfo] = useState({
     text: timestamp_text,
     htmlContent: '',
+    isInProgress: false,
   });
 
   const { getActiveWordSegment1 } = useActiveKeyWord();
@@ -151,7 +154,9 @@ const VideoSingleTranscript = ({
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[1px] cursor-pointer relative hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'rounded-[4px] px-[1px]',
+                !isTranscriptEditing &&
+                  'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
@@ -183,15 +188,18 @@ const VideoSingleTranscript = ({
     if (!getWordsArray || getWordsArray.length === 0) return timestamp_text;
 
     return getWordsArray
-      .map(
-        (textData) =>
-          `<span class="${confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${textData.timestamp_text.trim()}</span>`,
-      )
+      .map((textData, index) => {
+        const wordSpan = `<span class="${confidenceColor(textData?.confidence || 100, theme)}">${textData.timestamp_text.trim()}</span>`;
+        const spaceSpan =
+          index < getWordsArray.length - 1 ? '<span> </span>' : '';
+        return wordSpan + spaceSpan;
+      })
       .join('');
   };
 
   const handleOnInputChange = (e: any) => {
     setIsTyping(true);
+    setIsEditing(true);
     resetReactVirtualized();
 
     const htmlContent = e.target.value;
@@ -202,7 +210,18 @@ const VideoSingleTranscript = ({
     setEditInfo({
       text: value,
       htmlContent,
+      isInProgress: true,
     });
+
+    const paragraphUpdate = {
+      paragraph_id: paragraphsData._id,
+      paragraph_start: timestamp_start,
+      paragraph_end: timestamp_end,
+      paragraph_text: plainText,
+      isInProgress: true,
+    };
+
+    addPendingEdit(paragraphsData._id, paragraphUpdate);
   };
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
@@ -219,6 +238,7 @@ const VideoSingleTranscript = ({
       paragraph_start: timestamp_start,
       paragraph_end: timestamp_end,
       paragraph_text: plainText,
+      isInProgress: false,
     };
 
     addPendingEdit(paragraphsData._id, paragraphUpdate);
@@ -227,7 +247,7 @@ const VideoSingleTranscript = ({
   };
 
   const renderTranscript = () => {
-    if (isTranscriptEditing) {
+    if (isEditing) {
       return (
         <ContentEditable
           id={`editable-transcript-${paragraphsData._id}`}
@@ -279,7 +299,33 @@ const VideoSingleTranscript = ({
         htmlContent: generateHighlightedHtml() || '',
       }));
     }
-  }, [isTranscriptEditing, getWordsArray]);
+  }, [isEditing, getWordsArray]);
+
+  useEffect(() => {
+    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
+    const latestPendingEdit = paragraphPendingEdits?.at(-1);
+
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.paragraph_text;
+
+      setEditInfo({
+        text,
+        htmlContent: generateHighlightedHtml() || '',
+        isInProgress: latestPendingEdit.isInProgress,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+        setIsEditing(true);
+      }
+    } else {
+      setEditInfo({
+        text: timestamp_text || '',
+        htmlContent: generateHighlightedHtml() || '',
+        isInProgress: false,
+      });
+    }
+  }, [paragraphsData._id]);
 
   return (
     <div
@@ -300,6 +346,12 @@ const VideoSingleTranscript = ({
                 'font-semibold',
             )}
             onClick={() => {
+              if (isEditing) return;
+
+              if (isTranscriptEditing) {
+                setIsEditing(true);
+              }
+
               if (!isSavingEdits && videoJSPlayerRef) {
                 videoJSPlayerRef.pause();
               }
