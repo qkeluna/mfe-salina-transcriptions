@@ -21,12 +21,13 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import ContentEditable from 'react-contenteditable';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import _ from 'lodash';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
@@ -116,6 +117,11 @@ const VideoSingleTranscript = ({
       });
     }
   }, [videoCurrentTime, getWordsArray]);
+
+  const latestPendingEdit = useMemo(() => {
+    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
+    return paragraphPendingEdits?.at(-1);
+  }, [pendingEdits, paragraphsData._id]);
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
@@ -219,10 +225,15 @@ const VideoSingleTranscript = ({
       paragraph_end: timestamp_end,
       paragraph_text: plainText,
       isInProgress: true,
+      htmlContent,
     };
 
     addPendingEdit(paragraphsData._id, paragraphUpdate);
   };
+
+  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
+    handleOnInputChange,
+  ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
   const handleSave = async () => {
@@ -239,21 +250,32 @@ const VideoSingleTranscript = ({
       paragraph_end: timestamp_end,
       paragraph_text: plainText,
       isInProgress: false,
+      htmlContent,
     };
 
-    addPendingEdit(paragraphsData._id, paragraphUpdate);
+    if (latestPendingEdit?.paragraph_text === plainText) {
+      addPendingEdit(paragraphsData._id, paragraphUpdate);
+      return;
+    }
+
     setIsTyping(false);
     setIsEditing(false);
   };
 
   const renderTranscript = () => {
     if (isEditing) {
+      const htmlContent =
+        latestPendingEdit?.htmlContent ||
+        editInfo.htmlContent ||
+        generateHighlightedHtml() ||
+        '';
+
       return (
         <ContentEditable
           id={`editable-transcript-${paragraphsData._id}`}
           className="outline-none min-h-[2rem]"
-          html={editInfo.htmlContent || generateHighlightedHtml() || ''}
-          onChange={handleOnInputChange}
+          html={htmlContent}
+          onChange={debounceHandler}
           onBlur={handleSave}
         />
       );
@@ -266,6 +288,16 @@ const VideoSingleTranscript = ({
           timestamp_end={timestamp_end}
           timestamp_start={timestamp_start}
           isSaving={isSavingEdits}
+        />
+      );
+    }
+
+    if (latestPendingEdit) {
+      return (
+        <div
+          className="w-full"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
         />
       );
     }
@@ -302,15 +334,13 @@ const VideoSingleTranscript = ({
   }, [isEditing, getWordsArray]);
 
   useEffect(() => {
-    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
-    const latestPendingEdit = paragraphPendingEdits?.at(-1);
-
     if (latestPendingEdit) {
       const text = latestPendingEdit.paragraph_text;
+      const { htmlContent } = latestPendingEdit;
 
       setEditInfo({
         text,
-        htmlContent: generateHighlightedHtml() || '',
+        htmlContent: htmlContent || generateHighlightedHtml(),
         isInProgress: latestPendingEdit.isInProgress,
       });
 
@@ -325,7 +355,7 @@ const VideoSingleTranscript = ({
         isInProgress: false,
       });
     }
-  }, [paragraphsData._id]);
+  }, [paragraphsData._id, latestPendingEdit]);
 
   return (
     <div

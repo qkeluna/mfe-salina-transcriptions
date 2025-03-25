@@ -626,6 +626,7 @@ const VideoCloseCaption = () => {
                   onTranscriptEditingClose={handleUpdateSegment}
                   position={hideTranslatedData ? 'full' : 'left'}
                   isSavingEdit={isSavingEdits}
+                  location="closeCaption"
                 />
               )}
             </AnimatePresence>

@@ -375,13 +375,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
-    const payload = {
-      process_id: processId || '',
-      paragraph_updates: latestEdits as PendingParagraphEdits[],
-    };
-
-    console.log({ payload });
-
     setPendingEdits({});
     setIsTranscriptEditing(false);
 
@@ -474,6 +467,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 onTranscriptEditingClose={handleUpdateParagraph}
                 position={hideTranslatedData ? 'full' : 'left'}
                 isSavingEdit={isSavingEdits}
+                location="transcript"
               />
             )}
 
@@ -486,6 +480,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 }}
                 position="right"
                 isSavingEdit={isSavingEdits}
+                location="closeCaption"
               />
             )}
           </AnimatePresence>

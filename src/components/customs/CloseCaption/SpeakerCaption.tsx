@@ -24,6 +24,7 @@ import {
 import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 // import { debounce } from 'lodash';
 
 interface SpeakerCaptionProps {
@@ -111,6 +112,8 @@ const SpeakerCaption = ({
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
+
+  const { isTranscriptEditing } = transcribeStore(['isTranscriptEditing']);
 
   const previousSpeakerNameRef = useRef<string | null>(null);
   const { transcription, setTranscription } = useVideoStore([
@@ -561,7 +564,12 @@ const SpeakerCaption = ({
 
   const displayName = getDisplayName(state.speakerName);
   return (
-    <div className="!flex items-center !gap-2">
+    <div
+      className={cn(
+        '!flex items-center !gap-2',
+        isTranscriptEditing && 'pointer-events-none',
+      )}
+    >
       <div className="relative w-auto min-w-[100px]">
         <Popover
           open={state.open}
