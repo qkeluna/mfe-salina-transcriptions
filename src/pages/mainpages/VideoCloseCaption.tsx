@@ -202,7 +202,7 @@ const ClosedCaptionList = ({
     const item = transcript[index];
 
     const translatedItem = showTranslatedCloseCaption.find(
-      (everyItem: any, idx: number) => idx === index,
+      (_  : any, idx: number) => idx === index,
     ) as TranslatedCloseCaption;
 
     // const populatedTestData = populateText(

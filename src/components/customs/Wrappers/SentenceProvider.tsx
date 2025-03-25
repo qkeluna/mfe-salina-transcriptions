@@ -20,8 +20,7 @@ const SentenceProvider = ({ children }: any) => {
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { transcriptAnalyzer, getInfiniteSentences, getInfiniteSentences1 } =
-    useIdiomServices();
+  const { transcriptAnalyzer, getInfiniteSentences1 } = useIdiomServices();
   const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
     useIdiomsStore([
       'refetchApi',

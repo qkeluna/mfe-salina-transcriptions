@@ -302,7 +302,7 @@ const TranscriptList = ({
     ] as TranscriptByParagraphs;
 
     const translatedItem = showTranslatedData.transcribe_timestamps.find(
-      (everyItem, idx) => index === idx,
+      (_, idx) => index === idx,
     );
 
     // const translatedItem = {};

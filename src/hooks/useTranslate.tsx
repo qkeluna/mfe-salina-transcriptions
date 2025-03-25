@@ -890,6 +890,7 @@ const useTranslate = () => {
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
   }) => {
+    console.log({ reprocess });
     setTranslationTargetLanguage(language);
 
     // if (!fetchFromIDB) {

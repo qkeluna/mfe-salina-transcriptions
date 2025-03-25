@@ -5,13 +5,6 @@
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
 import { memo, useEffect, useMemo, useState } from 'react';
-// import { useMutation } from 'react-query';
-// import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
-// import { useToast } from '@/components/ui/use-toast';
-// import { useVideo } from '@/hooks/useVideo';
-// import { toastLang } from '@/lib/lang/toastLang';
-// import { errorLang } from '@/lib/lang/errorLang';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
@@ -30,6 +23,7 @@ import { useSearchParams } from 'react-router-dom';
 // import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { ISegments } from '@/zustand/stores/videoStore';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 
@@ -258,7 +252,6 @@ const VideoSingleTranslate = ({
               // jumpTime({
               //   time: timestampToSeconds(textData?.timestamp_start),
               // });
-
               // videoControls({
               //   play: false,
               // });
@@ -307,7 +300,7 @@ const VideoSingleTranslate = ({
     //   )
     // );
 
-    return renderWords
+    return renderWords;
   };
 
   useEffect(() => {

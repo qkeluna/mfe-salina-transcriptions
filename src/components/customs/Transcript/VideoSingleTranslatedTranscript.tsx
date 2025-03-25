@@ -18,14 +18,6 @@ import { transcribeStore } from '@/zustand/stores';
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 
-type DataType = {
-  segment_idx: number;
-  timestamp_end: string;
-  timestamp_start: string;
-  timestamp_text: string;
-  transcription_segment: number;
-};
-
 // type TranscriptionData = {
 //   proofread: boolean;
 //   segment_idx: number;
@@ -64,6 +56,8 @@ const VideoSingleTranslatedTranscript = ({
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   // const { theme } = useTheme();
+
+  console.log({ originalTranscriptData });
 
   // const {
   //   translationTargetLanguage,

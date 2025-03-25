@@ -118,7 +118,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
-    return item as ITranslatedCloseCaption;
+    return item as unknown as ITranslatedCloseCaption;
   }, [videoCurrentTime]);
 
   /**
