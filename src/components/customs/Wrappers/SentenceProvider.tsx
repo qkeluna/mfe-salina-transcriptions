@@ -85,16 +85,12 @@ const SentenceProvider = ({ children }: any) => {
           sentence: item.timestamp_text,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
-          segments: item.segments,
+          words: item.words,
         };
       });
 
-    console.log({ sentences });
-
     return sentences;
   }, [infiniteSentencesData]);
-
-  console.log({ sentencesMemo });
 
   const contextValue = useMemo(
     () => ({

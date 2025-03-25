@@ -24,7 +24,13 @@ const videoService = () => {
     return response.data;
   };
 
-  const getInfiniteSegments = ({ payload }: { payload: Payload }) => {
+  const getInfiniteSegments = ({
+    payload,
+    enabled = false,
+  }: {
+    payload: Payload;
+    enabled?: boolean;
+  }) => {
     return useInfiniteQuery({
       queryKey: ['close-caption-segments'],
       queryFn: async ({ pageParam = 1 }) => {
@@ -40,6 +46,7 @@ const videoService = () => {
         return nextPage <= lastPage.meta.total_pages ? nextPage : null;
       },
 
+      enabled: enabled,
       keepPreviousData: true,
       staleTime: Infinity,
       retry: 0,

@@ -2,7 +2,6 @@ import {
   TranscribeSegment,
   TranscribeSentence,
   TranscriptByParagraphs,
-  TranscriptByParagraphsWithoutSentences,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
@@ -49,9 +48,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs[],
   ) => set({ transcriptByParagraphs }),
-  addTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphs,
-  ) =>
+  addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
     set((state) => ({
       transcriptByParagraphs: [
         ...state.transcriptByParagraphs,
@@ -88,7 +85,12 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   ) => set({ transcriptionAndSegments }),
   addTranscriptionAndSegments: (
     transcriptionAndSegments: WebsocketTranscriptionResponse,
-  ) => set((state) => ({ transcriptionAndSegments: [...state.transcriptionAndSegments, transcriptionAndSegments],
+  ) =>
+    set((state) => ({
+      transcriptionAndSegments: [
+        ...state.transcriptionAndSegments,
+        transcriptionAndSegments,
+      ],
     })),
 });
 

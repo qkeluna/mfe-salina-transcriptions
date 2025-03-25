@@ -32,10 +32,10 @@ export interface TranscribeSegment {
   _id: string;
   timestamp_start: string;
   timestamp_end: string;
+  timestamp_text: string;
   speaker: string;
   version: number;
-  words?: TranscribeWord[];
-  timestamp_text: string;
+  words: TranscribeWord[];
   timestamp_cpl?: number;
   timestamp_cpm?: number;
   timestamp_wpm?: number;

@@ -8,17 +8,15 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
-  sortTranscriptData,
-  // removeDuplicateObjectBaseOnTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 interface Props {
   transcription?: TranscriptionType[];

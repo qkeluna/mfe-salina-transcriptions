@@ -36,23 +36,26 @@ import {
   getAudioBase64IDB,
   getVideoBase64IDB,
   getVideoDataIDB,
+  getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
   getWaveFormIDB,
   persistAudioBase64IDB,
   persistVideoBase64IDB,
   persistVideoDataIDB,
-  persistVideoTranscriptIDB,
+  persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
   decompressBase64,
-  populateSegments,
   // populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { WebsocketTranscriptionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranscribeSegment,
+  WebsocketTranscriptionResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -68,7 +71,6 @@ import {
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
-  IWordSegments,
   TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
@@ -85,21 +87,21 @@ export type QueryPayloadType = {
   message: string;
 };
 
-type TranscriptionTranscriptResponseType = {
-  segments: {
-    _id: string;
-    segment_idx: number;
-    timestamp_end: string;
-    timestamp_start: string;
-    timestamp_text: string;
-    words: IWordSegments[];
-  }[];
-  status: string;
-  timestamp_end: string;
-  timestamp_start: string;
-  timestamp_text: string;
-  _id: string;
-};
+// type TranscriptionTranscriptResponseType = {
+//   segments: {
+//     _id: string;
+//     segment_idx: number;
+//     timestamp_end: string;
+//     timestamp_start: string;
+//     timestamp_text: string;
+//     words: IWordSegments[];
+//   }[];
+//   status: string;
+//   timestamp_end: string;
+//   timestamp_start: string;
+//   timestamp_text: string;
+//   _id: string;
+// };
 
 const SidebarComponent = ({
   children,
@@ -153,7 +155,8 @@ const VideoTranscription = () => {
   // const [callParagraph, setCallParagraph] = useState(false);
   // const cachePage = useRef<number | null>(null);
 
-  const [_, setInitialTranscript] = useState<TranscriptionType[]>([]);
+  const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
+  const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
 
   const { jumpTime } = useMoveTime();
 
@@ -193,6 +196,7 @@ const VideoTranscription = () => {
     isNotesClicked,
     setCloseCaptionDetails,
     setVersionHistory,
+    addCloseCaptionDetails,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -207,6 +211,7 @@ const VideoTranscription = () => {
     'isNotesClicked',
     'setCloseCaptionDetails',
     'setVersionHistory',
+    'addCloseCaptionDetails',
   ]);
   const {
     transcodedData,
@@ -255,12 +260,10 @@ const VideoTranscription = () => {
 
   const {
     setTranscriptByParagraphs,
-    addTranscriptionAndSegments,
     transcriptByParagraphs,
     addTranscriptByParagraphs,
   } = transcriptionStore([
     'setTranscriptByParagraphs',
-    'addTranscriptionAndSegments',
     'transcriptByParagraphs',
     'addTranscriptByParagraphs',
   ]);
@@ -294,6 +297,8 @@ const VideoTranscription = () => {
 
   const { getInfiniteSegments, getInfiniteParagraphs } = videoService();
 
+  const [callSegments, setCallSegments] = useState(false);
+
   const {
     data: paragraphData,
     hasNextPage: isParagraphHasNextPage1,
@@ -318,6 +323,7 @@ const VideoTranscription = () => {
       page: 1,
       per_page: 10,
     },
+    enabled: !!transcriptionApiData && callSegments,
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -557,38 +563,51 @@ const VideoTranscription = () => {
     }
   };
 
-  const initailSummaryAndTranscriptLoad = async () => {
+  const getInitialTranscript = async () => {
     if (id) {
-      // const video_summary = await getVideoSummaryIDB(id);
       const transcript = await getVideoTranscriptIDB(id);
 
-      console.log(!transcript || !transcript.data || !transcript.isComplete);
-
-      if (
-        !transcript ||
-        !transcript.data ||
-        !transcript.isComplete
-        // !video_summary ||
-        // video_summary === ''
-      ) {
-        // setCallParagraph(true);
-        // refetchParagraphs();
+      if (!transcript || !transcript.data || !transcript.isComplete) {
         setCallParagraphs(true);
-        console.log('call paragraph');
         setTranscriptByParagraphs([]);
         // cachePage.current = transcript.numberpagescached + 1 || 1;
         setInitialTranscript(transcript.data);
       } else {
         console.log({ transcript: transcript.data });
-        setTranscriptByParagraphs(transcript.data as any);
+        setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
         }
       }
-      // if (transcript && transcript.isComplete) {
-      //   settotalTranscriptPages(transcript.numberpagescached);
-      //   // setStatus('complete');
-      // }
+    }
+  };
+
+  const getInitialCloseCaption = async () => {
+    if (id) {
+      const initialCloseCaption = await getVideoTranscriptCloseCaptionIDB(id);
+
+      if (
+        !initialCloseCaption ||
+        !initialCloseCaption.data ||
+        !initialCloseCaption.isComplete
+      ) {
+        setCallSegments(true);
+        setCloseCaptionDetails([]);
+        // cachePage.current = transcript.numberpagescached + 1 || 1;
+        setInitialCloseCaption(initialCloseCaption.data);
+      } else {
+        setCloseCaptionDetails(initialCloseCaption.data);
+        if (initialCloseCaption.isComplete) {
+          setisTranscriptionComplete(true);
+        }
+      }
+    }
+  };
+
+  const initailSummaryAndTranscriptLoad = async () => {
+    if (id) {
+      getInitialTranscript();
+      getInitialCloseCaption();
     }
   };
 
@@ -764,6 +783,13 @@ const VideoTranscription = () => {
           transcriptByParagraphs,
         );
 
+        persistVideoTranscriptCloseCaptionIDB(
+          id!,
+          true,
+          0,
+          closeCaptionDetails!,
+        );
+
         setisTranscriptionComplete(true);
 
         // setCallParagraph(false);
@@ -816,24 +842,52 @@ const VideoTranscription = () => {
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
           version: 0,
+          speaker: '',
           words: item.segments.flatMap((segment) => {
-            return {
-              _id: segment._id,
-              timestamp_end: segment.timestamp_end,
-              timestamp_start: segment.timestamp_start,
-              timestamp_text: segment.timestamp_text,
-              word: segment.words?.map((word) => word.word),
-              speaker: '',
-              version: 0,
-            };
+            return segment.words.map((word) => {
+              return {
+                _id: word._id,
+                timestamp_end: word.timestamp_end,
+                timestamp_start: word.timestamp_start,
+                timestamp_text: word.word,
+                speaker: word.speaker || '',
+                version: 0,
+                confidence: word.confidence,
+              };
+            });
           }),
         };
       });
 
-      addTranscriptionAndSegments(mappedData[0]);
-      addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
+      const extractTranscritionBySegments = mappedData.flatMap((item) => {
+        return item.segments.map((segment) => {
+          return {
+            _id: segment._id || '',
+            timestamp_start: segment.timestamp_start,
+            timestamp_end: segment.timestamp_end,
+            speaker: segment.words?.at(0)?.speaker || '',
+            version: 0,
+            timestamp_text: segment.timestamp_text,
+            words: segment.words.map((word) => {
+              return {
+                _id: word._id || '',
+                timestamp_text: word.word,
+                timestamp_start: word.timestamp_start,
+                timestamp_end: word.timestamp_end,
+                speaker: word.speaker || '',
+                version: 0,
+                confidence: word.confidence,
+              };
+            }),
+          };
+        });
+      });
 
-      // setTranscription(mappedData, true);
+      extractTranscritionBySegments.forEach((segment) => {
+        addCloseCaptionDetails(segment);
+      });
+
+      addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
     });
 
     return () => {
@@ -936,7 +990,7 @@ const VideoTranscription = () => {
   useEffect(() => {
     const data = paragraphData?.pages.flatMap((queryPage) => queryPage.data);
 
-    if (!data || !paragraphData) return;
+    if (!data || !paragraphData || data.length === 0) return;
 
     const currentPage = paragraphData.pages
       .map((page) => page.metadata.page)
@@ -967,11 +1021,22 @@ const VideoTranscription = () => {
   useEffect(() => {
     const data = segmentData?.pages.flatMap((queryPage) => queryPage.data);
 
-    if (!data) return;
+    if (!data || !segmentData || data.length === 0) return;
 
-    const populatedData = populateSegments(data);
+    const currentPage = segmentData.pages.map((page) => page.meta.page).at(-1);
 
-    setCloseCaptionDetails(populatedData);
+    const totalPage = segmentData.pages[0].meta.total_pages;
+
+    setCloseCaptionDetails(data);
+
+    if (currentPage && Number(currentPage!) === totalPage) {
+      console.log({ currentPage, totalPage });
+
+      persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);
+
+      setisTranscriptionComplete(true);
+      return;
+    }
 
     if (isSegmentHasNextPage) {
       fetchNextPageSegments();
