@@ -20,7 +20,13 @@ import {
   TranscribeSegment,
   TranscribeWord,
   TranscriptByParagraphs,
+  TranscriptByParagraphsWithoutSentences,
 } from '../typings/salinaV2/ISalinaTranscribe';
+import {
+  TranslatedCloseCaption,
+  TranslatedTimestampData,
+  TranslatedWords,
+} from '../typings/salinaV2/ISalinaTranslated';
 
 type MenuItem = {
   label: string;
@@ -986,59 +992,51 @@ export const decompressBase64 = (compressedBase64: string) => {
   }
 };
 
-export const populateWords = (
-  data: TranscriptByParagraphs[],
-): TranscriptByParagraphs[] => {
-  return data.map((root) => {
-    // Initialize words array for the root object
-    const rootWords: TranscribeWord[] = [];
+// export const populateWords = (data: TranscriptByParagraphs[]) => {
+//   const populatedWords = data.map((root) => {
+//     // Initialize words array for the root object
+//     const rootWords: TranscribeWord[] = [];
 
-    const updatedSentences = root.sentences.map((sentence) => {
-      // Initialize words array for the sentence
-      const sentenceWords: TranscribeWord[] = [];
+//     const updatedSentences = root.sentences.map((sentence) => {
+//       // Initialize words array for the sentence
+//       const sentenceWords: TranscribeWord[] = [];
 
-      const updatedSegments = sentence.segments.map((segment) => {
-        // Filter words within the segment itself
-        const filteredWords =
-          segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
-          [];
+//       const updatedSegments = sentence.segments.map((segment) => {
+//         // Filter words within the segment itself
+//         const filteredWords =
+//           segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+//           [];
 
-        // Collect valid words for sentence aggregation
-        sentenceWords.push(...filteredWords);
+//         // Collect valid words for sentence aggregation
+//         sentenceWords.push(...filteredWords);
 
-        return { ...segment, words: filteredWords };
-      });
+//         return { ...segment, words: filteredWords };
+//       });
 
-      // Add all sentence words to the root object's words array
-      rootWords.push(...sentenceWords);
+//       // Add all sentence words to the root object's words array
+//       rootWords.push(...sentenceWords);
 
-      return { ...sentence, segments: updatedSegments, words: sentenceWords };
-    });
+//       return { ...sentence, segments: updatedSegments, words: sentenceWords };
+//     });
 
-    return { ...root, sentences: updatedSentences, words: rootWords };
-  });
-};
+//     return { ...root, sentences: updatedSentences, words: rootWords };
+//   });
+
+//   const populatedSegments = populatedWords.map((root) => {
+//     return {
+//       _id: root._id,
+//       timestamp_start: root.timestamp_start,
+//       timestamp_end: root.timestamp_end,
+//       version: root.version,
+//       segments: root.sentences.flatMap((sentence) => sentence.segments),
+//       words: root.words,
+//     };
+//   });
+
+//   return populatedSegments;
+// };
 
 export const populateSegments = (data: TranscribeSegment[]) => {
-  // _id: z.string().optional(),
-  // proofread: z.boolean(),
-  // increment_idx: z.number().optional(),
-  // speaker: z.string().optional(),
-  // // addTimestamp_idx: z.number().optional(),
-  // segment_idx: z.number().nullable(),
-  // timestamp_cpl: z.number(),
-  // timestamp_cpm: z.number(),
-  // timestamp_wpm: z.number(),
-  // timestamp_cps: z.number(),
-  // timestamp_wps: z.number(),
-  // timestamp_end: z.string(),
-  // timestamp_start: z.string(),
-  // timestamp_text: z.string(),
-  // // status: z.string().optional(), // status only use if you add
-  // isPendingUpdate: z.boolean().optional(),
-  // transcription_segment: z.number().optional(),
-  // words: z.array(TranscribeWordTimestamp).optional(),
-
   return data.map((item, index) => {
     return {
       ...item,
@@ -1075,14 +1073,6 @@ export const populateSegments = (data: TranscribeSegment[]) => {
   });
 };
 
-export const populateSentence = (data: TranscriptByParagraphs[]) => {
-  return data.map((item) => {
-    return {
-      ...item,
-    };
-  });
-};
-
 export const confidenceColor = (confidence: number, theme: string) => {
   let className = '';
 
@@ -1104,3 +1094,87 @@ export const addWhiteSpaces = (htmlContent: string) => {
     .replace(/\s+/g, ' ')
     .trim();
 };
+
+export const populateSegmentText = (data: TranslatedCloseCaption[]) => {
+  return data.map((item) => {
+    return {
+      ...item,
+      timestamp_text: item.words.map((word) => word.timestamp_text).join(' '),
+    };
+  });
+};
+
+export const populateTranslatedWords = (data: TranslatedTimestampData[]) => {
+  return data.map((root) => {
+    const rootWords: TranslatedWords[] = [];
+
+    const updatedSentences = root.sentences.map((sentence) => {
+      const filteredWords =
+        sentence.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+        [];
+
+      rootWords.push(...filteredWords);
+
+      return { ...sentence, words: filteredWords };
+    });
+
+    return { ...root, sentences: updatedSentences, words: rootWords };
+  });
+};
+
+interface Timestamp {
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export const removeDuplicateObjectBaseOnTimestamp = <T extends Timestamp>(
+  objectArray: T[],
+): T[] => {
+  const seen = new Set<string>();
+
+  return objectArray.filter((obj) => {
+    const timestampKey = `${obj.timestamp_start}-${obj.timestamp_end}`;
+    if (seen.has(timestampKey)) {
+      return false;
+    }
+    seen.add(timestampKey);
+    return true;
+  });
+};
+
+export function sortByTimestampStart<
+  T extends {
+    timestamp_start: string;
+  },
+>(array: T[]): T[] {
+  return [...array].sort(
+    (a, b) =>
+      timestampToSeconds(a.timestamp_start) -
+      timestampToSeconds(b.timestamp_start),
+  );
+}
+
+export function sortTranscriptData(
+  data: TranscriptByParagraphsWithoutSentences[],
+): TranscriptByParagraphsWithoutSentences[] {
+  // First sort the main segments within each transcript block
+  data.forEach((block) => {
+    // Sort segments by timestamp_start
+    block.segments = sortByTimestampStart(block.segments);
+
+    // Sort words within each segment
+    block.segments.forEach((segment) => {
+      segment.words = sortByTimestampStart(segment.words || []);
+    });
+
+    // Sort the top-level words array
+    if (block.words) {
+      block.words = sortByTimestampStart(block.words);
+    }
+  });
+
+  // Sort the main transcript blocks
+  return sortByTimestampStart(data);
+}
+
+// Helper function to convert timestamp to seconds

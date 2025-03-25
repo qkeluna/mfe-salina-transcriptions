@@ -275,6 +275,10 @@ export const SALINA = {
       TEXT: `${CONFIG.API_URL}/text_translate`,
       UPDATE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
       ADD_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
+
+      // new enpoint for translation
+      GET_TRANSLATED_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
+      GET_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/transcript/hierarchical`,
     },
 
     AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,
@@ -320,6 +324,7 @@ export const SALINA = {
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
+      VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
 

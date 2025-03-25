@@ -15,10 +15,7 @@ import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/Vid
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
-  TranscriptData,
-  useTranslatedStore,
-} from '@/zustand/stores/translateStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   createContext,
@@ -32,18 +29,23 @@ import {
 } from 'react';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import {
+  PendingParagraphEdits,
+  TranscriptByParagraphs,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { AnimatePresence } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-import { AnimatePresence } from 'framer-motion';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
 
 interface Props {
   className?: string;
@@ -106,7 +108,7 @@ const TranscriptList = ({
   active,
   isTranscriptEditing,
 }: {
-  showTranslatedData: TranscriptData[];
+  showTranslatedData: TranslatedParagraps;
   translationTargetLanguage: SelectedLanguage;
   hideTranslatedData: boolean;
   makewithsalinaroute: boolean;
@@ -122,6 +124,19 @@ const TranscriptList = ({
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const prevWidth = useRef<number>(0);
+  const [draggedItem, setDraggedItem] = useState<TranscriptByParagraphs | null>(
+    null,
+  );
+
+  const [targetItem, setTargetItem] = useState<TranscriptByParagraphs | null>(
+    null,
+  );
+
+  const [dragDirection, setDragDirection] = useState<
+    'left' | 'right' | 'top' | 'bottom' | null
+  >(null);
+
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   const calculateIndex = (item: string) => {
     const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
@@ -136,6 +151,96 @@ const TranscriptList = ({
   //   const index = calculateIndex(item); // figure out what index the item should have
   //   listRef.current.scrollToRow(index); // second parameter here could be 'auto', 'smart', 'center', 'end', 'start'
   // };
+
+  const getDragDirection = (
+    e: React.DragEvent<HTMLDivElement>,
+    targetId: string,
+  ): 'left' | 'right' | 'top' | 'bottom' | null => {
+    const targetElement = itemRefs.current.get(targetId);
+
+    console.log({ targetElement, targetId });
+
+    if (!targetElement || !targetId) return null;
+
+    const rect = targetElement.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const { width, height } = rect;
+
+    // Calculate relative position within the element
+    const relativeX = x / width;
+    const relativeY = y / height;
+
+    // Determine direction based on position
+    if (relativeX < 0.3) return 'left';
+    if (relativeX > 0.7) return 'right';
+    if (relativeY < 0.5) return 'top';
+    return 'bottom';
+  };
+
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, item: any) => {
+    setDraggedItem(item);
+    e.dataTransfer.effectAllowed = 'move';
+
+    // Set the drag image to be the element itself (follows cursor)
+    const draggedElement = itemRefs.current.get(item.timestamp_start);
+
+    console.log({ draggedElement });
+
+    if (draggedElement) {
+      // This offset centers the element under the cursor
+      const rect = draggedElement.getBoundingClientRect();
+      const offsetX = e.clientX - rect.left;
+      const offsetY = e.clientY - rect.top;
+      e.dataTransfer.setDragImage(draggedElement, offsetX, offsetY);
+    }
+  };
+
+  const handleDragOver = (
+    e: React.DragEvent<HTMLDivElement>,
+    targetId: string,
+  ) => {
+    e.preventDefault();
+    setDragDirection(null);
+    if (!draggedItem || draggedItem._id === targetId) return;
+
+    const transcriptByParagraphs: TranscriptByParagraphs[] =
+      transcriptByParagraphsMemo;
+
+    const targetCurrentIndex = transcriptByParagraphs.findIndex(
+      (item) => item._id === draggedItem._id,
+    );
+
+    const targetNextIndex = transcriptByParagraphs.findIndex(
+      (item) => item._id === targetId,
+    );
+
+    if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
+
+    console.log({ targetCurrentIndex, targetNextIndex });
+
+    const direction = getDragDirection(e, targetId);
+    setDragDirection(direction);
+    setTargetItem(transcriptByParagraphs[targetNextIndex]);
+  };
+
+  // Get indicator class based on drag direction
+  const getIndicatorClass = (itemId: string) => {
+    if (itemId !== targetItem?._id) return '';
+
+    switch (dragDirection) {
+      case 'left':
+        return 'border-l-4 border-primary';
+      case 'right':
+        return 'border-r-4 border-primary';
+      case 'top':
+        return 'border-t-4 border-primary';
+      case 'bottom':
+        return 'border-b-4 border-primary';
+      default:
+        return '';
+    }
+  };
 
   useEffect(() => {
     if (isFirstRenderState) {
@@ -183,21 +288,26 @@ const TranscriptList = ({
   //     console.log({ element });
 
   //     // if (element && listRef.current !== null) {
-  //     //   scrollToItem(element.id);
+  //     //   scrollToItem(element.id);I
   //     // }
   //   }
   // }, [active, listRef.current]);
 
+  console.log({ paragraphsData: transcriptByParagraphsMemo });
+
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
-    const paragraphsData = transcriptByParagraphsMemo[index];
-    const translatedItem = showTranslatedData.find(
-      (everyItem) => everyItem.segment_idx === paragraphsData.segment_idx,
+    const paragraphsData = transcriptByParagraphsMemo[
+      index
+    ] as TranscriptByParagraphs;
+
+    const translatedItem = showTranslatedData.transcribe_timestamps.find(
+      (_, idx) => index === idx,
     );
 
     // const translatedItem = {};
 
-    // console.log({ item });
+    // console.log({ item }); florvin
 
     return (
       <CellMeasurer
@@ -226,16 +336,28 @@ const TranscriptList = ({
           >
             {(makewithsalinaroute || isInChapter) &&
             !hideTranslatedData ? null : (
-              <VideoSingleTranscriptContainer
-                // data={item}
-                isTyping={isTyping}
-                setIsTyping={setIsTyping}
-                active={active}
-                paragraphsData={paragraphsData}
-                isTranscriptEditing={isTranscriptEditing}
-                index={index}
-                length={transcriptByParagraphsMemo.length}
-              />
+              <div
+                ref={(el) => {
+                  if (el) itemRefs.current.set(paragraphsData._id, el);
+                  else itemRefs.current.delete(paragraphsData._id);
+                }}
+                onDragStart={(e) => handleDragStart(e, paragraphsData)}
+                onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
+                draggable
+                // className={`w-[75%] ${paragraphsData.timestamp_end}`}
+                // className={`w-[75%] ${paragraphsData.timestamp_end}`}
+                className={cn('w-[75%]', getIndicatorClass(paragraphsData._id))}
+              >
+                <VideoSingleTranscriptContainer
+                  active={active}
+                  isTyping={isTyping}
+                  setIsTyping={setIsTyping}
+                  paragraphsData={paragraphsData}
+                  isTranscriptEditing={isTranscriptEditing}
+                  index={index}
+                  length={transcriptByParagraphsMemo.length}
+                />
+              </div>
             )}
 
             {((!translatedItem && !hideTranslatedData) ||
@@ -255,7 +377,7 @@ const TranscriptList = ({
               !translatedItem.is_reprocess && (
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
-                  translatedData={showTranslatedData}
+                  translatedData={showTranslatedData.transcribe_timestamps}
                   originalTranscriptData={paragraphsData}
                 />
               )}
@@ -302,33 +424,36 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
     isTranscriptEditing,
-    setIsTranscriptEditing,
     isTranslationsEditing,
+    setIsTranscriptEditing,
     setIsTranslationsEditing,
     pendingEdits,
-    setPendingEdits,
     processStatus,
     isSavingEdits,
     setIsSavingEdits,
+    setPendingEdits,
   } = transcribeStore([
     'isTranscriptEditing',
-    'setIsTranscriptEditing',
     'isTranslationsEditing',
+    'setIsTranscriptEditing',
     'setIsTranslationsEditing',
     'pendingEdits',
-    'setPendingEdits',
     'processStatus',
     'setIsSavingEdits',
     'isSavingEdits',
+    'setPendingEdits',
   ]);
   const { batchUpdateParagraph } = syncTranscript();
 
-  const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
-    useTranslatedStore([
-      'translationTargetLanguage',
-      'showTranslatedData',
-      'hideTranslatedData',
-    ]);
+  const {
+    translationTargetLanguage,
+    hideTranslatedData,
+    translatedParagraphs,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'hideTranslatedData',
+    'translatedParagraphs',
+  ]);
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
@@ -338,9 +463,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const { transcriptByParagraphs } = transcriptionStore([
-    'transcriptByParagraphs',
-  ]);
+  const { transcriptByParagraphs, setTranscriptByParagraphs } =
+    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
 
   const transcriptDetailsMemo = useMemo(() => {
     return transcriptByParagraphs || [];
@@ -375,21 +499,51 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
-    setPendingEdits({});
-    setIsTranscriptEditing(false);
-
     try {
       await batchUpdateParagraph({
         process_id: processId || '',
         paragraph_updates: latestEdits as PendingParagraphEdits[],
-      });
+      })
+        .then((response) => {
+          const responseData = response.data;
 
-      const refetchEvent = new CustomEvent('refetch-paragraphs');
-      document.dispatchEvent(refetchEvent);
+          if (responseData.success && responseData.data.paragraph_timestamps) {
+            const updatedTranscript = [...transcriptByParagraphs];
 
-      setPendingEdits({});
-      setIsTranscriptEditing(false);
-      setIsSavingEdits(false);
+            responseData.data.paragraph_timestamps.forEach((paragraph) => {
+              const paragraphIndex = updatedTranscript.findIndex(
+                (p) => p._id === paragraph.paragraph_id,
+              );
+
+              if (paragraphIndex !== -1) {
+                updatedTranscript[paragraphIndex] = {
+                  ...updatedTranscript[paragraphIndex],
+                  words: paragraph.words,
+                  timestamp_text: paragraph.paragraph_text,
+                };
+              }
+              console.log({
+                updatedTranscript,
+              });
+            });
+
+            persistVideoTranscriptParagraphsIDB(
+              processId || '',
+              true,
+              0,
+              updatedTranscript,
+            ).then(() => {
+              setIsTranscriptEditing(false);
+              setIsSavingEdits(false);
+              setPendingEdits({});
+              setTranscriptByParagraphs(updatedTranscript);
+            });
+          }
+        })
+        .catch((error) => {
+          console.log('error', error);
+          setIsSavingEdits(false);
+        });
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);
@@ -449,7 +603,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         >
           <TranscriptProvider>
             <TranscriptList
-              showTranslatedData={showTranslatedData}
+              showTranslatedData={translatedParagraphs}
               translationTargetLanguage={translationTargetLanguage}
               hideTranslatedData={hideTranslatedData}
               makewithsalinaroute={makewithsalinaroute}

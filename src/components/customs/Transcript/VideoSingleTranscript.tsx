@@ -10,23 +10,23 @@
 import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   addWhiteSpaces,
   confidenceColor,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import ContentEditable from 'react-contenteditable';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -174,7 +174,7 @@ const VideoSingleTranscript = ({
                 });
               }}
             >
-              {textData?.timestamp_text?.trim()}
+              {textData?.word || textData?.timestamp_text?.trim()}
             </span>
           </span>
         );
@@ -195,7 +195,8 @@ const VideoSingleTranscript = ({
 
     return getWordsArray
       .map((textData, index) => {
-        const wordSpan = `<span class="${confidenceColor(textData?.confidence || 100, theme)}">${textData.timestamp_text.trim()}</span>`;
+        const wordText = textData?.word || textData?.timestamp_text;
+        const wordSpan = `<span class="${confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
         const spaceSpan =
           index < getWordsArray.length - 1 ? '<span> </span>' : '';
         return wordSpan + spaceSpan;

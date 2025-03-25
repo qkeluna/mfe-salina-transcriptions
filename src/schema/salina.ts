@@ -8,7 +8,7 @@ import {
 } from './common';
 
 export const TranscribeWordTimestamp = z.object({
-  confidence: z.number().optional(),
+  confidence: z.number().optional().nullable(),
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
@@ -388,6 +388,9 @@ export const TranscribeTimestampSegment = z.object({
   words: z.array(TranscribeWordTimestamp),
   start_index: z.number(),
   end_index: z.number(),
+  proofread: z.boolean().optional(),
+  speaker: z.string().optional(),
+  version: z.number().optional(),
 });
 
 export const TranscribeTimestampIdiom = z.object({
@@ -411,6 +414,8 @@ export const TranscribeTimestampIdiom = z.object({
   ref_num: z.number(),
   status: z.string(),
 });
+
+
 
 export const TranscribeTimestampSentence = z.object({
   sentence_idx: z.number(),

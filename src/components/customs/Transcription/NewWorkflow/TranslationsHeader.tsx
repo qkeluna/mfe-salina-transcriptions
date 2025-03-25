@@ -22,11 +22,7 @@ import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import {
-  cn,
-  formatDateAndTimeWithDateFns,
-  getTranslationService,
-} from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -56,34 +52,11 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import SentencesHeader from '../SentencesHeader';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
+import VersionHistoryContent from './VersionHistoryContent';
 
 type Language = {
   label: string;
   value: string;
-};
-
-const VersionHistoryContent = ({ item }: { item: any }) => {
-  const dateString = formatDateAndTimeWithDateFns(item.date_created);
-
-  return (
-    <div className="grid grid-cols-2 items-start">
-      <div className="flex items-start flex-col">
-        <p className="text-text-paragraph text-xs font-semibold">
-          {dateString.date}
-        </p>
-        <p className="text-placeholder-main text-[10px]">{dateString.time}</p>
-      </div>
-      <Button
-        variant="ghost"
-        className="p-0 text-text-paragraph text-xs cursor-pointer bg-transparent hover:bg-transparent w-fit ml-auto h-fit"
-        onClick={() => {
-          console.log('restore');
-        }}
-      >
-        {item.version === 0 ? 'Restore' : 'Reset'}
-      </Button>
-    </div>
-  );
 };
 
 /**
@@ -478,6 +451,8 @@ const TranslationsHeader = () => {
     }
   }, [translationLanguage, translationService, combinedSupportedLanguage]);
 
+  console.log(versionHistory);
+
   return (
     <div
       className={cn(
@@ -547,7 +522,7 @@ const TranslationsHeader = () => {
                     align="start"
                     alignOffset={-6}
                   >
-                    {versionHistory.reverse().map((item, index) => {
+                    {versionHistory.map((item, index) => {
                       return (
                         <DropdownMenuItem
                           className={cn(
@@ -629,7 +604,7 @@ const TranslationsHeader = () => {
                   align="start"
                   alignOffset={-6}
                 >
-                  {versionHistory.reverse().map((item, index) => {
+                  {versionHistory.map((item, index) => {
                     return (
                       <DropdownMenuItem
                         className={cn(

@@ -7,6 +7,7 @@ import {
   TranscriptionType,
 } from '@/zustand/stores/videoStore';
 import localforagemain from 'localforage';
+import { TranscriptByParagraphs, TranscriptByParagraphsWithoutSentences } from '../typings/salinaV2/ISalinaTranscribe';
 
 /**
  * Persist video data in localForage.
@@ -428,7 +429,7 @@ const getVideoTranscriptIDB = async (processId: string) => {
  * @param {string} processId - The unique identifier for the video transcript.
  * @param {boolean | null} isComplete - Indicates if the transcript is complete.
  * @param {number} currentPage - The current page number of the transcript.
- * @param {IProgressiveTranscription[]} transcript - The transcript data to be stored.
+ * @param {TranscriptionType[]} transcript - The transcript data to be stored.
  * @returns {Promise<any>} The updated video transcript.
  */
 async function persistVideoTranscriptIDB(
@@ -436,6 +437,41 @@ async function persistVideoTranscriptIDB(
   isComplete: boolean | null,
   currentPage: number,
   transcript: TranscriptionType[],
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'transcriptions' });
+  const currentVideoTranscript: IVideoTranscriptionDB =
+    await getVideoTranscriptIDB(processId);
+  return await localforage
+    .setItem(processId, {
+      isComplete:
+        isComplete !== null ? isComplete : currentVideoTranscript.isComplete,
+      numberpagescached: currentPage,
+      data: transcript,
+    })
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
+    });
+}
+
+/**
+ * Persist video transcript in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the transcript is complete.
+ * @param {number} currentPage - The current page number of the transcript.
+ * @param {TranscriptByParagraphsWithoutSentences[]} transcript - The transcript data to be stored.
+ * @returns {Promise<any>} The updated video transcript.
+ */
+async function persistVideoTranscriptParagraphsIDB(
+  processId: string,
+  isComplete: boolean | null,
+  currentPage: number,
+  transcript: TranscriptByParagraphs[],
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -552,4 +588,6 @@ export {
   persistVideoTranslation,
   persistVideoTranslationIDB,
   persistWaveFormIDB,
+  //  
+  persistVideoTranscriptParagraphsIDB,
 };

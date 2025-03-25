@@ -17,17 +17,17 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
+import { toast } from '@/components/ui/use-toast';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import {
-  calculateWpm,
-  calculateWps,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -35,6 +35,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { AnimatePresence } from 'framer-motion';
 import {
   createContext,
   memo,
@@ -51,11 +52,6 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import { AnimatePresence } from 'framer-motion';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { toast } from '@/components/ui/use-toast';
-import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -204,9 +200,18 @@ const ClosedCaptionList = ({
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const idx = index;
     const item = transcript[index];
+
     const translatedItem = showTranslatedCloseCaption.find(
-      (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-    );
+      (_: any, segmentIndex: number) => segmentIndex === index,
+    ) as TranslatedCloseCaption;
+
+    // const populatedTestData = populateText(
+    //   closeCaptionTestData as TranslatedCloseCaption[],
+    // );
+
+    // const transtedTestItem = populatedTestData.find(
+    //   (item, idx: number) => idx === index,
+    // );
 
     const isActive = item.timestamp_start === active;
 
@@ -269,7 +274,7 @@ const ClosedCaptionList = ({
                     </div>
                   )}
 
-                  {translatedItem && (
+                  {/* {translatedItem && (
                     <VideoSingleTranslate
                       key={`${translatedItem._id}`}
                       // parsedCloseCaption={outletContext?.parsedCloseCaption}
@@ -277,28 +282,38 @@ const ClosedCaptionList = ({
                       //   outletContext?.setParsedCloseCaption
                       // }
                       active={isActive}
-                      data={{
-                        ...translatedItem,
-                        segment_idx: translatedItem.segment_idx as number,
-                        timestamp_wps: calculateWps({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                        timestamp_wpm: calculateWpm({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                      }}
+                      // data={{
+                      //   ...translatedItem,
+                      //   segment_idx: translatedItem.segment_idx as number,
+                      //   timestamp_wps: calculateWps({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      //   timestamp_wpm: calculateWpm({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      // }}
+                      data={transtedTestItem}
+                      translatedData={showTranslatedCloseCaption}
+                      makewithsalinaroute={makewithsalinaroute}
+                    />
+                  )} */}
+
+                  {translatedItem && (
+                    <VideoSingleTranslate
+                      active={isActive}
+                      data={translatedItem}
                       translatedData={showTranslatedCloseCaption}
                       makewithsalinaroute={makewithsalinaroute}
                     />

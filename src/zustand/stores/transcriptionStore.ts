@@ -1,17 +1,20 @@
-import { SetState, create } from 'zustand';
-import { createStoreWithSelectors } from './createStoreWithSelectors';
 import {
   TranscribeSegment,
   TranscribeSentence,
   TranscriptByParagraphs,
+  WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { SetState, create } from 'zustand';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface TranscribeState {
   // transcript by paragraphs
   transcriptByParagraphs: TranscriptByParagraphs[];
+
   setTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs[],
   ) => void;
+
   addTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs,
   ) => void;
@@ -27,6 +30,16 @@ interface TranscribeState {
   transcriptBySegments: TranscribeSegment[];
   setTranscriptBySegments: (transcriptBySegments: TranscribeSegment[]) => void;
   addTranscriptBySegments: (transcriptBySegments: TranscribeSegment) => void;
+
+  // transcription
+  transcriptionAndSegments: WebsocketTranscriptionResponse[];
+  setTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse[],
+  ) => void;
+
+  addTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse,
+  ) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -63,6 +76,20 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
       transcriptBySegments: [
         ...state.transcriptBySegments,
         transcriptBySegments,
+      ],
+    })),
+
+  transcriptionAndSegments: [],
+  setTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse[],
+  ) => set({ transcriptionAndSegments }),
+  addTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse,
+  ) =>
+    set((state) => ({
+      transcriptionAndSegments: [
+        ...state.transcriptionAndSegments,
+        transcriptionAndSegments,
       ],
     })),
 });

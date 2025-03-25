@@ -26,7 +26,13 @@ export const mergeSegments = (segments: ISegments[]) => {
     segments.reduce<
       Record<
         number,
-        { timestamp_text: string; segments: ISegments[]; language_code: string }
+        {
+          timestamp_text: string;
+          segments: ISegments[];
+          language_code: string;
+          timestamp_start: string;
+          timestamp_end: string;
+        }
       >
     >((acc, segment) => {
       const key = segment.transcription_segment;
@@ -35,6 +41,8 @@ export const mergeSegments = (segments: ISegments[]) => {
           timestamp_text: segment.timestamp_text,
           segments: [segment],
           language_code: segment.language_code || '',
+          timestamp_start: segments[0].timestamp_start,
+          timestamp_end: segments.at(-1)?.timestamp_end || '',
         };
       } else {
         acc[key!].timestamp_text += ` ${segment.timestamp_text}`;

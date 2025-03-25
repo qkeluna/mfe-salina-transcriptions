@@ -1,5 +1,8 @@
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import {
+  TranslatedCloseCaption,
+  TranslatedParagraps,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ISegments } from './videoStore';
@@ -82,7 +85,8 @@ interface TranslatedStoreType {
   isTranslatingTranscript: boolean;
   setIsTranslatingTranscript: (data: boolean) => void;
 
-  showTranslatedCloseCaption: ITranslatedCloseCaption[];
+  // showTranslatedCloseCaption: ITranslatedCloseCaption[];
+  showTranslatedCloseCaption: TranslatedCloseCaption[];
   setShowTranslatedCloseCaption: (data: any) => void;
 
   translatedProgress: number;
@@ -136,6 +140,9 @@ interface TranslatedStoreType {
     translated: string;
   };
   setVttLink: (value: { original: string; translated: string }) => void;
+
+  translatedParagraphs: TranslatedParagraps;
+  setTranslatedParagraphs: (value: TranslatedParagraps) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -296,6 +303,16 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   vttLink: vttLinkInitialValue,
   setVttLink: (value: { original: string; translated: string }) =>
     set({ vttLink: value }),
+
+  translatedParagraphs: {
+    _id: '',
+    language: '',
+    model: '',
+    transcribe_timestamps: [],
+  },
+
+  setTranslatedParagraphs: (value: TranslatedParagraps) =>
+    set({ translatedParagraphs: value }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

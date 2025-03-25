@@ -2,10 +2,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-plusplus */
-import {
-  TranscriptionType,
-  ISegments,
-} from '@/zustand/stores/videoStore';
+import { TranscriptionType, ISegments } from '@/zustand/stores/videoStore';
 import {
   calculateCpl,
   calculateCpm,
@@ -195,7 +192,11 @@ export const parseInitialTranscript = (
       bundledSegments.push({
         language_code: '',
         segments: currentBundle,
-        timestamp_text: currentBundle.map((item) => item.timestamp_text).join(' '),
+        timestamp_text: currentBundle
+          .map((item) => item.timestamp_text)
+          .join(' '),
+        timestamp_start: currentBundle[0].timestamp_start,
+        timestamp_end: currentBundle.at(-1)?.timestamp_end || '',
         transcription_segment: index,
       });
       currentBundle = [segment];
@@ -207,8 +208,12 @@ export const parseInitialTranscript = (
     bundledSegments.push({
       language_code: '',
       segments: currentBundle,
-      timestamp_text: currentBundle.map((item) => item.timestamp_text).join(' '),
+      timestamp_text: currentBundle
+        .map((item) => item.timestamp_text)
+        .join(' '),
       transcription_segment: index,
+      timestamp_start: currentBundle[0].timestamp_start,
+      timestamp_end: currentBundle.at(-1)?.timestamp_end || '',
     });
   }
 

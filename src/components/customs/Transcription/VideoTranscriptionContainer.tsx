@@ -8,6 +8,8 @@ import {
   calculateCps,
   calculateWpm,
   calculateWps,
+  sortTranscriptData,
+  // removeDuplicateObjectBaseOnTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
@@ -16,6 +18,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 interface Props {
   transcription?: TranscriptionType[];
@@ -35,8 +38,8 @@ const VideoTranscriptionContainer = ({
   transcription,
   parsedCloseCaption,
 }: Props) => {
-  const { setTranscriptDetails, transcriptDetails } = transcribeStore([
-    'setTranscriptDetails',
+  const { transcriptDetails, setCloseCaptionDetails } = transcribeStore([
+    // 'setTranscriptDetails',
     'setCloseCaptionDetails',
     'transcriptDetails',
   ]);
@@ -48,93 +51,66 @@ const VideoTranscriptionContainer = ({
       'setShowTranslatedCloseCaption',
     ]);
 
+  const { setTranscriptByParagraphs, transcriptionAndSegments } =
+    transcriptionStore([
+      'setTranscriptByParagraphs',
+      'transcriptionAndSegments',
+    ]);
+
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   useEffect(() => {
     resetReactVirtualized();
 
-    if (transcription) {
-      const transcripts = transcription.map((item, index) => {
-        const combinedTextSegments = item.segments
-          .map((segment) => {
-            return segment.timestamp_text;
-          })
-          .join(' ');
-
+    if (transcriptionAndSegments) {
+      const transcformedTranscription = transcriptionAndSegments.map((item) => {
         return {
-          timestamp_text: combinedTextSegments,
-          segment_idx: index,
-          timestamp_end: item.segments[item.segments.length - 1].timestamp_end,
+          _id: item._id || '',
+          version: 0,
+          timestamp_end: item.segments.at(-1)?.timestamp_end || '',
           timestamp_start: item.segments[0].timestamp_start,
-          transcription_segment: index,
-          // segments: item.segments.map((segment) => {
-          //   return {
-          //     ...segment,
-          //     words: segment.words?.map((word) => {
-          //       return {
-          //         ...word,
-          //         confidence: 0.8,
-          //       };
-          //     }),
-          //   };
-          // }),
-
-          segments: item.segments,
+          segments: item.segments.map((segment) => {
+            return {
+              _id: segment._id || '',
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              speaker: segment.words?.at(0)?.speaker || '',
+              version: 0,
+              timestamp_text: segment.timestamp_text,
+              words: segment.words?.map((word) => {
+                return {
+                  _id: word._id || '',
+                  timestamp_text: word.word,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker || '',
+                  version: 0,
+                  confidence: word.confidence,
+                };
+              }),
+            };
+          }),
         };
       });
 
-      // const closeCaptions = transcripts.map((item) => {
-      //   return item.segments.map((segment: ISegments) => {
-      //     return {
-      //       ...segment,
-      //       transcription_segment: item.transcription_segment,
-      //       proofread: segment.proofread ? segment.proofread : false,
-      //     };
-      //   });
-      // });
+      const transcriptByParagraphs = transcformedTranscription.map((item) => {
+        return {
+          ...item,
+          words: item.segments.flatMap((word) => word.words ?? []),
+        };
+      });
 
-      // const flatCloseCaption = closeCaptions.flat(1).map((item) => {
-      //   const timestamp = {
-      //     _id: item._id,
-      //     proofread: item.proofread,
-      //     speaker: item.speaker || undefined,
-      //     segment_idx: item.segment_idx, // here segment_idx is not fix
-      //     timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-      //     timestamp_cpm: calculateCpm({
-      //       text: item.timestamp_text,
-      //       endTimeInSec: timestampToSeconds(item.timestamp_end),
-      //       startTimeInSec: timestampToSeconds(item.timestamp_start),
-      //     }),
-      //     timestamp_wpm: calculateWpm({
-      //       text: item.timestamp_text,
-      //       endTimeInSec: timestampToSeconds(item.timestamp_end),
-      //       startTimeInSec: timestampToSeconds(item.timestamp_start),
-      //     }),
-      //     timestamp_cps: calculateCps({
-      //       text: item.timestamp_text,
-      //       endTimeInSec: timestampToSeconds(item.timestamp_end),
-      //       startTimeInSec: timestampToSeconds(item.timestamp_start),
-      //     }),
-      //     timestamp_wps: calculateWps({
-      //       text: item.timestamp_text,
-      //       endTimeInSec: timestampToSeconds(item.timestamp_end),
-      //       startTimeInSec: timestampToSeconds(item.timestamp_start),
-      //     }),
-      //     timestamp_end: item.timestamp_end,
-      //     timestamp_start: item.timestamp_start,
-      //     timestamp_text: item.timestamp_text,
-      //     transcription_segment: item.transcription_segment,
-      //     words: item.words,
-      //   };
+      const extractSegments = transcriptByParagraphs.flatMap((item) => {
+        return item.segments.map((segment) => {
+          return segment;
+        });
+      });
 
-      //   return timestamp;
-      // });
+      setCloseCaptionDetails(extractSegments);
 
-      setTranscriptDetails(transcripts);
-
-      // setCloseCaptionDetails(flatCloseCaption);
+      setTranscriptByParagraphs(transcriptByParagraphs);
     }
-  }, [transcription]);
+  }, [transcription, transcriptionAndSegments]);
 
   useEffect(() => {
     resetReactVirtualized();

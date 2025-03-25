@@ -1,3 +1,6 @@
+import { TranscribeTimestampIdiom } from '@/schema/salina';
+import { z } from 'zod';
+
 export interface TranscribeMetadata {
   total: number;
   page: number;
@@ -5,6 +8,12 @@ export interface TranscribeMetadata {
   total_pages: number;
   from_: number;
   to: number;
+}
+export interface TranscribeSentencesMetadata {
+  current_page: number;
+  items_per_page: number;
+  total_pages: number;
+  total_timestamps: number;
 }
 
 export interface TranscribeWord {
@@ -15,6 +24,8 @@ export interface TranscribeWord {
   speaker: string;
   version: number;
   confidence?: number;
+  word?: string;
+  word_segment_idx?: number | undefined;
 }
 
 export interface TranscribeSegment {
@@ -36,12 +47,26 @@ export interface TranscribeSegment {
 
 export interface TranscribeSentence {
   _id: string;
+  idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
+  timestamp_start: string;
+  timestamp_end: string;
+  version: number;
+  // segments: TranscribeSegment[];
+  timestamp_text: string;
+  sentence: string;
+  sentence_idx: number;
+  words: TranscribeWord[];
+}
+
+export interface TranscriptByParagraphsWithoutSentences {
+  _id: string;
   timestamp_start: string;
   timestamp_end: string;
   version: number;
   segments: TranscribeSegment[];
-  sentence_text: string;
   words?: TranscribeWord[];
+  text?: string;
+  chapter?: number;
 }
 
 export interface TranscriptByParagraphs {
@@ -49,8 +74,9 @@ export interface TranscriptByParagraphs {
   timestamp_start: string;
   timestamp_end: string;
   version: number;
-  sentences: TranscribeSentence[];
-  words?: TranscribeWord[];
+  timestamp_text?: string;
+  // sentences: TranscribeSentence[];
+  words: TranscribeWord[];
 }
 
 export interface TranscriptByParagraphsResponse {
@@ -67,7 +93,7 @@ export interface TranscriptBySegmentsResponse {
 
 export interface TranscriptBySentencesResponse {
   data: TranscribeSentence[];
-  metadata: TranscribeMetadata;
+  meta: TranscribeMetadata;
 }
 
 export interface PendingSegmentEdits {
@@ -94,6 +120,20 @@ export interface BatchUpdateParagraphPayload {
   paragraph_updates: PendingParagraphEdits[];
 }
 
+export interface BatchUpdateParagraphResponse {
+  success: boolean;
+  data: {
+    _id: string;
+    paragraph_timestamps: [
+      {
+        paragraph_id: string;
+        paragraph_text: string;
+        words: TranscribeWord[];
+      },
+    ];
+  };
+}
+
 export interface VersionHistory {
   date_created: string;
   version: number;
@@ -104,3 +144,52 @@ export interface VersionHistoryResponse {
   server_response: string;
   data: VersionHistory[];
 }
+
+export interface VersionHistoryByParagraphPayload {
+  process_id: string;
+  version: number;
+  limit?: number;
+  page?: number;
+}
+
+export interface VersionHistoryByParagraphResponse {
+  data: TranscriptByParagraphsWithoutSentences[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
+}
+
+/** WEBSOCKET RESPONSE TYPES */
+
+export interface WebsocketTranscriptionResponse {
+  _id: string;
+  language_code: string;
+  segments: WebsocketSegment[];
+  timestamp_text: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  transcription_segment: number;
+}
+
+export interface WebsocketSegment {
+  _id: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+  words: WebsocketWord[];
+}
+
+export interface WebsocketWord {
+  _id: string;
+  word: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  confidence: number;
+  segment_id: string;
+  speaker: string;
+}
+
+/** WEBSOCKET RESPONSE TYPES */

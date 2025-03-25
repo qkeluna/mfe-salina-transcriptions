@@ -6,11 +6,11 @@
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   confidenceColor,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';

@@ -9,7 +9,10 @@ import {
 } from '@/lib/typings/ISalina';
 import {
   BatchUpdateParagraphPayload,
+  BatchUpdateParagraphResponse,
   BatchUpdateSegmentPayload,
+  VersionHistoryByParagraphPayload,
+  VersionHistoryByParagraphResponse,
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -143,7 +146,7 @@ const syncTranscript = () => {
 
   // New Workflow for Batch Update Paragraph
   const batchUpdateParagraph = async (payload: BatchUpdateParagraphPayload) => {
-    const response = await POST({
+    const response = await POST<BatchUpdateParagraphResponse>({
       url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_PARAGRAPH,
       data: payload,
     });
@@ -276,12 +279,52 @@ const syncTranscript = () => {
   const getVersion = async (payload: {
     process_id: string;
     version: number;
+    limit?: number;
+    page?: number;
   }) => {
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.GET.VIEW_VERSION,
-      params: { process_id: payload.process_id, version: payload.version },
+      params: payload,
     });
     return response.data;
+  };
+
+  const getVersionHistoryParagraphs = async (
+    payload: VersionHistoryByParagraphPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_PARAGRAPH,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getInfiniteVersionHistoryParagraphs = ({
+    payload,
+    enabled,
+  }: {
+    payload: VersionHistoryByParagraphPayload;
+    enabled: boolean;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: ['version-history-paragraphs', payload.page],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response = await getVersionHistoryParagraphs(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
   };
 
   return {
@@ -298,6 +341,7 @@ const syncTranscript = () => {
     getTranscriptDetails,
     getVersionHistory,
     getVersion,
+    getInfiniteVersionHistoryParagraphs,
   };
 };
 
