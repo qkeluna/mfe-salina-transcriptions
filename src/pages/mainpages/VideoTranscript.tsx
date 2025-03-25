@@ -307,7 +307,7 @@ const TranscriptList = ({
 
     // const translatedItem = {};
 
-    // console.log({ item });
+    // console.log({ item }); florvin
 
     return (
       <CellMeasurer

@@ -1,21 +1,23 @@
 import {
   TranscribeSegment,
   TranscribeSentence,
+  TranscriptByParagraphs,
   TranscriptByParagraphsWithoutSentences,
+  WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface TranscribeState {
   // transcript by paragraphs
-  transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[];
+  transcriptByParagraphs: TranscriptByParagraphs[];
 
   setTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[],
+    transcriptByParagraphs: TranscriptByParagraphs[],
   ) => void;
 
   addTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences,
+    transcriptByParagraphs: TranscriptByParagraphs,
   ) => void;
 
   // transcript by sentences
@@ -29,16 +31,26 @@ interface TranscribeState {
   transcriptBySegments: TranscribeSegment[];
   setTranscriptBySegments: (transcriptBySegments: TranscribeSegment[]) => void;
   addTranscriptBySegments: (transcriptBySegments: TranscribeSegment) => void;
+
+  // transcription
+  transcriptionAndSegments: WebsocketTranscriptionResponse[];
+  setTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse[],
+  ) => void;
+
+  addTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse,
+  ) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   // transcript by sentences
   transcriptByParagraphs: [],
   setTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[],
+    transcriptByParagraphs: TranscriptByParagraphs[],
   ) => set({ transcriptByParagraphs }),
   addTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences,
+    transcriptByParagraphs: TranscriptByParagraphs,
   ) =>
     set((state) => ({
       transcriptByParagraphs: [
@@ -68,6 +80,15 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         ...state.transcriptBySegments,
         transcriptBySegments,
       ],
+    })),
+
+  transcriptionAndSegments: [],
+  setTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse[],
+  ) => set({ transcriptionAndSegments }),
+  addTranscriptionAndSegments: (
+    transcriptionAndSegments: WebsocketTranscriptionResponse,
+  ) => set((state) => ({ transcriptionAndSegments: [...state.transcriptionAndSegments, transcriptionAndSegments],
     })),
 });
 

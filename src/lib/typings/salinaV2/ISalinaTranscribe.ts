@@ -51,11 +51,11 @@ export interface TranscribeSentence {
   timestamp_start: string;
   timestamp_end: string;
   version: number;
-  segments: TranscribeSegment[];
+  // segments: TranscribeSegment[];
   timestamp_text: string;
   sentence: string;
   sentence_idx: number;
-  words?: TranscribeWord[];
+  words: TranscribeWord[];
 }
 
 export interface TranscriptByParagraphsWithoutSentences {
@@ -72,8 +72,8 @@ export interface TranscriptByParagraphs {
   timestamp_start: string;
   timestamp_end: string;
   version: number;
-  sentences: TranscribeSentence[];
-  words?: TranscribeWord[];
+  // sentences: TranscribeSentence[];
+  words: TranscribeWord[];
 }
 
 export interface TranscriptByParagraphsResponse {
@@ -127,3 +127,35 @@ export interface VersionHistoryResponse {
   server_response: string;
   data: VersionHistory[];
 }
+
+/** WEBSOCKET RESPONSE TYPES */
+
+export interface WebsocketTranscriptionResponse {
+  _id: string;
+  language_code: string;
+  segments: WebsocketSegment[];
+  timestamp_text: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  transcription_segment: number;
+}
+
+export interface WebsocketSegment {
+  _id: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+  words: WebsocketWord[];
+}
+
+export interface WebsocketWord {
+  _id: string;
+  word: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  confidence: number;
+  segment_id: string;
+  speaker: string;
+}
+
+/** WEBSOCKET RESPONSE TYPES */

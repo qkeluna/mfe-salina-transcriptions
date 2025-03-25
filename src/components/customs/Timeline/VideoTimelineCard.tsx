@@ -50,19 +50,19 @@ export const VideoTimelineCard = memo(
     // timelineWholeWidth,
     transcription,
   }: Props) => {
-    const {
-      transcodedData,
-      setTranscodedData,
-      currentTranscriptPage,
-      isTranscriptionComplete,
-      setTranscription,
-    } = useVideoStore([
-      'transcodedData',
-      'setTranscodedData',
-      'currentTranscriptPage',
-      'isTranscriptionComplete',
-      'setTranscription',
-    ]);
+    // const {
+    //   transcodedData,
+    //   setTranscodedData,
+    //   currentTranscriptPage,
+    //   isTranscriptionComplete,
+    //   setTranscription,
+    // } = useVideoStore([
+    //   'transcodedData',
+    //   'setTranscodedData',
+    //   'currentTranscriptPage',
+    //   'isTranscriptionComplete',
+    //   'setTranscription',
+    // ]);
     // console.log(timelineWholeWidth);
     const [searchParams] = useSearchParams();
 
@@ -354,100 +354,79 @@ export const VideoTimelineCard = memo(
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
 
-        // await updateTranscribeTimestamp(payload);
-        // const updatedCloseCaptionDetails = closeCaptionDetails
-        //   ? closeCaptionDetails.map((item) => {
-        //       if (item.segment_idx === payload.segment_idx) {
-        //         return payload;
+        console.log({ payload });
+
+        // const updatedSegment = transcription
+        //   ? transcription
+        //       .filter((_, idx) => idx === payload.transcription_segment)
+        //       .map((item) => item.segments)
+        //       .flat(1)
+        //   : [];
+
+        // const updatedSegmentIndex = updatedSegment.map((item) => {
+        //   if (item._id === payload._id) {
+        //     return {
+        //       ...item,
+        //       timestamp_start: payload.timestamp_start,
+        //       timestamp_end: payload.timestamp_end,
+        //       // timestamp_text: payload.timestamp_text,
+        //     };
+        //   }
+        //   return item;
+        // });
+
+        // const updatedTranscript = transcription
+        //   ? transcription.map((item, idx) => {
+        //       if (idx === payload.transcription_segment) {
+        //         return {
+        //           ...item,
+        //           segments: updatedSegmentIndex,
+        //         };
         //       }
         //       return item;
         //     })
         //   : [];
 
-        // setCloseCaptionDetails(updatedCloseCaptionDetails);
+        // if (setTranscription) {
+        //   setTranscription(updatedTranscript);
 
-        const updatedSegment = transcription
-          ? transcription
-              .filter((_, idx) => idx === payload.transcription_segment)
-              .map((item) => item.segments)
-              .flat(1)
-          : [];
+        // persistVideoTranscriptIDB(
+        //   processId || '',
+        //   isTranscriptionComplete,
+        //   currentTranscriptPage,
+        //   updatedTranscript,
+        // ).then(() => {
+        //   if (processId && draggingState.current) {
+        //     draggingState.current = false;
+        //     updateTranscript({
+        //       process_id: processId,
+        //       transcribe_timestamps: [
+        //         {
+        //           _id: payload._id,
+        //           segment_idx: payload.segment_idx!,
+        //           timestamp_text: payload.timestamp_text,
+        //           speaker: payload.speaker,
+        //           timestamp_start: payload.timestamp_start,
+        //           timestamp_end: payload.timestamp_end,
+        //           proofread: payload.proofread,
+        //           words: payload.words,
+        //         },
+        //       ],
+        //     });
+        //   }
+        // });
 
-        const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item._id === payload._id) {
-            return {
-              ...item,
-              timestamp_start: payload.timestamp_start,
-              timestamp_end: payload.timestamp_end,
-              // timestamp_text: payload.timestamp_text,
-            };
-          }
-          return item;
-        });
+        // persistVideoData('files', processId || '', {
+        //   ...transcodedData,
 
-        const updatedTranscript = transcription
-          ? transcription.map((item, idx) => {
-              if (idx === payload.transcription_segment) {
-                return {
-                  ...item,
-                  segments: updatedSegmentIndex,
-                };
-              }
-              return item;
-            })
-          : [];
-        // console.log({ updatedSegmentIndex, updatedTranscript, payload });
+        //   transcript: updatedTranscript,
+        // });
+        // setTranscodedData({
+        //   ...transcodedData,
 
-        if (setTranscription) {
-          setTranscription(updatedTranscript);
-
-          persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscript,
-          ).then(() => {
-            if (processId && draggingState.current) {
-              draggingState.current = false;
-              updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: [
-                  {
-                    _id: payload._id,
-                    segment_idx: payload.segment_idx!,
-                    timestamp_text: payload.timestamp_text,
-                    speaker: payload.speaker,
-                    timestamp_start: payload.timestamp_start,
-                    timestamp_end: payload.timestamp_end,
-                    proofread: payload.proofread,
-                    words: payload.words,
-                  },
-                ],
-              });
-            }
-          });
-
-          // persistVideoData('files', processId || '', {
-          //   ...transcodedData,
-
-          //   transcript: updatedTranscript,
-          // });
-          setTranscodedData({
-            ...transcodedData,
-
-            transcript: updatedTranscript,
-          });
-        }
-
-        // getVideoDetails({ isChunking: true });
-        // Cleanup event listeners when mouse is released
-
-        // if (!isLoading && segment_idx !== null) {
-        // handleUpdateDrag(payload);
-        // setIsDragging(false);
+        //   transcript: updatedTranscript,
+        // });
         // }
-
-        // setActive(false);
       };
 
       // Add event listeners for mousemove and mouseup events
@@ -628,79 +607,81 @@ export const VideoTimelineCard = memo(
         //     })
         //   : [];
 
+        console.log({ payload });
+
         // setCloseCaptionDetails(updatedCloseCaptionDetails);
 
-        const updatedSegment = transcription
-          ? transcription
-              .filter((_, idx) => idx === payload.transcription_segment)
-              .map((item) => item.segments)
-              .flat(1)
-          : [];
+        // const updatedSegment = transcription
+        //   ? transcription
+        //       .filter((_, idx) => idx === payload.transcription_segment)
+        //       .map((item) => item.segments)
+        //       .flat(1)
+        //   : [];
 
-        const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item._id === payload._id) {
-            return {
-              ...item,
-              timestamp_start: payload.timestamp_start,
-              timestamp_end: payload.timestamp_end,
-              // timestamp_text: payload.timestamp_text,
-            };
-          }
-          return item;
-        });
+        // const updatedSegmentIndex = updatedSegment.map((item) => {
+        //   if (item._id === payload._id) {
+        //     return {
+        //       ...item,
+        //       timestamp_start: payload.timestamp_start,
+        //       timestamp_end: payload.timestamp_end,
+        //       // timestamp_text: payload.timestamp_text,
+        //     };
+        //   }
+        //   return item;
+        // });
 
-        const updatedTranscript = transcription
-          ? transcription.map((item, idx) => {
-              if (idx === payload.transcription_segment) {
-                return {
-                  ...item,
-                  segments: updatedSegmentIndex,
-                };
-              }
-              return item;
-            })
-          : [];
-        // console.log({ updatedSegmentIndex, updatedTranscript, payload });
+        // const updatedTranscript = transcription
+        //   ? transcription.map((item, idx) => {
+        //       if (idx === payload.transcription_segment) {
+        //         return {
+        //           ...item,
+        //           segments: updatedSegmentIndex,
+        //         };
+        //       }
+        //       return item;
+        //     })
+        //   : [];
+        // // console.log({ updatedSegmentIndex, updatedTranscript, payload });
 
-        if (setTranscription) {
-          setTranscription(updatedTranscript);
+        // if (setTranscription) {
+        //   setTranscription(updatedTranscript);
 
-          // persistVideoData('files', processId || '', {
-          //   ...transcodedData,
+        //   // persistVideoData('files', processId || '', {
+        //   //   ...transcodedData,
 
-          //   transcript: updatedTranscript,
-          // });
-          persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscript,
-          ).then(() => {
-            if (processId && draggingState.current) {
-              draggingState.current = false;
-              updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: [
-                  {
-                    _id: payload._id,
-                    segment_idx: payload.segment_idx!,
-                    timestamp_text: payload.timestamp_text,
-                    speaker: payload.speaker,
-                    timestamp_start: payload.timestamp_start,
-                    timestamp_end: payload.timestamp_end,
-                    proofread: payload.proofread,
-                    words: payload.words,
-                  },
-                ],
-              });
-            }
-          });
-          setTranscodedData({
-            ...transcodedData,
+        //   //   transcript: updatedTranscript,
+        //   // });
+        //   persistVideoTranscriptIDB(
+        //     processId || '',
+        //     isTranscriptionComplete,
+        //     currentTranscriptPage,
+        //     updatedTranscript,
+        //   ).then(() => {
+        //     if (processId && draggingState.current) {
+        //       draggingState.current = false;
+        //       updateTranscript({
+        //         process_id: processId,
+        //         transcribe_timestamps: [
+        //           {
+        //             _id: payload._id,
+        //             segment_idx: payload.segment_idx!,
+        //             timestamp_text: payload.timestamp_text,
+        //             speaker: payload.speaker,
+        //             timestamp_start: payload.timestamp_start,
+        //             timestamp_end: payload.timestamp_end,
+        //             proofread: payload.proofread,
+        //             words: payload.words,
+        //           },
+        //         ],
+        //       });
+        //     }
+        //   });
+        //   setTranscodedData({
+        //     ...transcodedData,
 
-            transcript: updatedTranscript,
-          });
-        }
+        //     transcript: updatedTranscript,
+        //   });
+        // }
       };
 
       // Add event listeners for mousemove and mouseup events
@@ -894,24 +875,37 @@ export const VideoTimelineCard = memo(
         // setCloseCaptionDetails(updatedCloseCaptionDetails);
         // console.log(payload);
 
-        const updatedSegment = transcription
-          ? transcription
-              .filter((_, idx) => idx === payload.transcription_segment)
-              .map((item) => item.segments)
-              .flat(1)
-          : [];
+        console.log({ payload });
 
-        const updatedSegmentIndex = updatedSegment.map((item) => {
-          if (item._id === payload._id) {
-            return {
-              ...item,
-              timestamp_start: payload.timestamp_start,
-              timestamp_end: payload.timestamp_end,
-            };
-          }
-          return item;
-        });
+        // const updatedSegment = transcription
+        //   ? transcription
+        //       .filter((_, idx) => idx === payload.transcription_segment)
+        //       .map((item) => item.segments)
+        //       .flat(1)
+        //   : [];
 
+        // const updatedSegmentIndex = updatedSegment.map((item) => {
+        //   if (item._id === payload._id) {
+        //     return {
+        //       ...item,
+        //       timestamp_start: payload.timestamp_start,
+        //       timestamp_end: payload.timestamp_end,
+        //     };
+        //   }
+        //   return item;
+        // });
+
+        // // const updatedTranscript = transcription
+        // //   ? transcription.map((item, idx) => {
+        // //       if (idx === payload.transcription_segment) {
+        // //         return {
+        // //           ...item,
+        // //           segments: updatedSegmentIndex,
+        // //         };
+        // //       }
+        // //       return item;
+        // //     })
+        // //   : [];
         // const updatedTranscript = transcription
         //   ? transcription.map((item, idx) => {
         //       if (idx === payload.transcription_segment) {
@@ -923,54 +917,43 @@ export const VideoTimelineCard = memo(
         //       return item;
         //     })
         //   : [];
-        const updatedTranscript = transcription
-          ? transcription.map((item, idx) => {
-              if (idx === payload.transcription_segment) {
-                return {
-                  ...item,
-                  segments: updatedSegmentIndex,
-                };
-              }
-              return item;
-            })
-          : [];
 
-        // console.log({ updatedTranscript });
+        // // console.log({ updatedTranscript });
 
-        if (setTranscription) {
-          setTranscription(updatedTranscript);
+        // if (setTranscription) {
+        //   setTranscription(updatedTranscript);
 
-          persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscript,
-          ).then(() => {
-            if (processId && draggingState.current) {
-              draggingState.current = false;
-              updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: [
-                  {
-                    _id: payload._id,
-                    segment_idx: payload.segment_idx!,
-                    timestamp_text: payload.timestamp_text,
-                    speaker: payload.speaker,
-                    timestamp_start: payload.timestamp_start,
-                    timestamp_end: payload.timestamp_end,
-                    proofread: payload.proofread,
-                    words: payload.words,
-                  },
-                ],
-              });
-            }
-          });
+        //   persistVideoTranscriptIDB(
+        //     processId || '',
+        //     isTranscriptionComplete,
+        //     currentTranscriptPage,
+        //     updatedTranscript,
+        //   ).then(() => {
+        //     if (processId && draggingState.current) {
+        //       draggingState.current = false;
+        //       updateTranscript({
+        //         process_id: processId,
+        //         transcribe_timestamps: [
+        //           {
+        //             _id: payload._id,
+        //             segment_idx: payload.segment_idx!,
+        //             timestamp_text: payload.timestamp_text,
+        //             speaker: payload.speaker,
+        //             timestamp_start: payload.timestamp_start,
+        //             timestamp_end: payload.timestamp_end,
+        //             proofread: payload.proofread,
+        //             words: payload.words,
+        //           },
+        //         ],
+        //       });
+        //     }
+        //   });
 
-          setTranscodedData({
-            ...transcodedData,
-            transcript: updatedTranscript,
-          });
-        }
+        //   setTranscodedData({
+        //     ...transcodedData,
+        //     transcript: updatedTranscript,
+        //   });
+        // }
 
         // onChange(timestampToSeconds(transcript.timestamp_start));
       };

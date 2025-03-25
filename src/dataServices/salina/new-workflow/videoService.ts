@@ -52,12 +52,20 @@ const videoService = () => {
       params: payload,
     });
 
+    console.log({ response: response.data });
+
     return response.data;
   };
 
-  const getInfiniteParagraphs = ({ payload }: { payload: Payload }) => {
+  const getInfiniteParagraphs = ({
+    payload,
+    enabled = false,
+  }: {
+    payload: Payload;
+    enabled?: boolean;
+  }) => {
     return useInfiniteQuery({
-      queryKey: ['transcript-segments'],
+      queryKey: ['transcript-infinite-paragraphs', payload.page],
       queryFn: async ({ pageParam = 1 }) => {
         const pagePayload: Payload = {
           ...payload,
@@ -71,6 +79,7 @@ const videoService = () => {
         return nextPage <= lastPage.metadata.total_pages ? nextPage : null;
       },
 
+      enabled: enabled,
       keepPreviousData: true,
       staleTime: Infinity,
       retry: 0,
