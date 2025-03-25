@@ -826,6 +826,8 @@ const VideoTranscription = () => {
         };
       });
 
+      console.log({ mappedData });
+
       setTranscription(mappedData, true);
     });
 
@@ -908,12 +910,16 @@ const VideoTranscription = () => {
   useEffect(() => {
     const data = paragraphData?.pages.flatMap((queryPage) => queryPage.data);
 
+    console.log({ data });
+
     if (!data) return;
 
     const populatedData = populateWords(data);
 
+    console.log({ populatedData });
+
     setTranscriptByParagraphs(populatedData);
-    setStatus('complete');
+    // setStatus('complete');
 
     if (isParagraphHasNextPage1) {
       fetchNextPageParagraphs1();

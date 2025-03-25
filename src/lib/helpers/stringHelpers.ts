@@ -991,10 +991,8 @@ export const decompressBase64 = (compressedBase64: string) => {
   }
 };
 
-export const populateWords = (
-  data: TranscriptByParagraphs[],
-): TranscriptByParagraphs[] => {
-  return data.map((root) => {
+export const populateWords = (data: TranscriptByParagraphs[]) => {
+  const populatedWords = data.map((root) => {
     // Initialize words array for the root object
     const rootWords: TranscribeWord[] = [];
 
@@ -1022,28 +1020,36 @@ export const populateWords = (
 
     return { ...root, sentences: updatedSentences, words: rootWords };
   });
+
+  const populatedSegments = populatedWords.map((root) => {
+    return {
+      _id: root._id,
+      timestamp_start: root.timestamp_start,
+      timestamp_end: root.timestamp_end,
+      version: root.version,
+      segments: root.sentences.flatMap((sentence) => sentence.segments),
+      words: root.words,
+    };
+  });
+
+  return populatedSegments;
+};
+
+export const extractTranscriptAndSegments = (
+  data: TranscriptByParagraphs[],
+) => {
+  return data.map((item) => {
+    return {
+      _id: item._id,
+      timestamp_start: item.timestamp_start,
+      timestamp_end: item.timestamp_end,
+      version: item.version,
+      segments: item.sentences.flatMap((sentence) => sentence.segments),
+    };
+  });
 };
 
 export const populateSegments = (data: TranscribeSegment[]) => {
-  // _id: z.string().optional(),
-  // proofread: z.boolean(),
-  // increment_idx: z.number().optional(),
-  // speaker: z.string().optional(),
-  // // addTimestamp_idx: z.number().optional(),
-  // segment_idx: z.number().nullable(),
-  // timestamp_cpl: z.number(),
-  // timestamp_cpm: z.number(),
-  // timestamp_wpm: z.number(),
-  // timestamp_cps: z.number(),
-  // timestamp_wps: z.number(),
-  // timestamp_end: z.string(),
-  // timestamp_start: z.string(),
-  // timestamp_text: z.string(),
-  // // status: z.string().optional(), // status only use if you add
-  // isPendingUpdate: z.boolean().optional(),
-  // transcription_segment: z.number().optional(),
-  // words: z.array(TranscribeWordTimestamp).optional(),
-
   return data.map((item, index) => {
     return {
       ...item,

@@ -15,10 +15,7 @@ import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/Vid
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
-  TranscriptData,
-  useTranslatedStore,
-} from '@/zustand/stores/translateStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   createContext,
@@ -32,24 +29,22 @@ import {
 } from 'react';
 
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import {
+  PendingParagraphEdits,
+  TranscriptByParagraphs,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { AnimatePresence } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
-import { AnimatePresence } from 'framer-motion';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import {
-  TranslatedParagraps,
-  TranslatedTimestampData,
-  TranslatedWords,
-} from '@/lib/typings/salinaV2/ISalinaTranslated';
 
 interface Props {
   className?: string;
@@ -452,12 +447,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const {
     translationTargetLanguage,
-    showTranslatedData,
     hideTranslatedData,
     translatedParagraphs,
   } = useTranslatedStore([
     'translationTargetLanguage',
-    'showTranslatedData',
     'hideTranslatedData',
     'translatedParagraphs',
   ]);

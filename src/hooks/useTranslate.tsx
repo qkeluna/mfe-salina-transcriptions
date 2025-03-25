@@ -866,8 +866,6 @@ const useTranslate = () => {
         response.data.transcribe_timestamps,
       );
 
-      console.log({ populatedParagraphs });
-
       setTranslatedParagraphs({
         ...response.data,
         transcribe_timestamps: populatedParagraphs,

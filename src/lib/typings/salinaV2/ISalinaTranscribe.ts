@@ -58,6 +58,15 @@ export interface TranscribeSentence {
   words?: TranscribeWord[];
 }
 
+export interface TranscriptByParagraphsWithoutSentences {
+  _id: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  version: number;
+  segments: TranscribeSegment[];
+  words?: TranscribeWord[];
+}
+
 export interface TranscriptByParagraphs {
   _id: string;
   timestamp_start: string;

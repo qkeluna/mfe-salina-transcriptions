@@ -1,19 +1,21 @@
-import { SetState, create } from 'zustand';
-import { createStoreWithSelectors } from './createStoreWithSelectors';
 import {
   TranscribeSegment,
   TranscribeSentence,
-  TranscriptByParagraphs,
+  TranscriptByParagraphsWithoutSentences,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { SetState, create } from 'zustand';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface TranscribeState {
   // transcript by paragraphs
-  transcriptByParagraphs: TranscriptByParagraphs[];
+  transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[];
+
   setTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphs[],
+    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[],
   ) => void;
+
   addTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphs,
+    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences,
   ) => void;
 
   // transcript by sentences
@@ -33,9 +35,11 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   // transcript by sentences
   transcriptByParagraphs: [],
   setTranscriptByParagraphs: (
-    transcriptByParagraphs: TranscriptByParagraphs[],
+    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences[],
   ) => set({ transcriptByParagraphs }),
-  addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
+  addTranscriptByParagraphs: (
+    transcriptByParagraphs: TranscriptByParagraphsWithoutSentences,
+  ) =>
     set((state) => ({
       transcriptByParagraphs: [
         ...state.transcriptByParagraphs,
