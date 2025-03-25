@@ -4,7 +4,7 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 // import { useMutation } from 'react-query';
 // import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
@@ -34,7 +34,7 @@ import { ISegments } from '@/zustand/stores/videoStore';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 
 interface SingleTranscriptProps {
-  data: ITranslatedCloseCaption;
+  data: TranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
   makewithsalinaroute?: boolean;
@@ -57,9 +57,7 @@ const VideoSingleTranslate = ({
     timestamp_end,
     timestamp_start,
     timestamp_text,
-    timestamp_cpl,
-    timestamp_wpm,
-    timestamp_wps,
+    words: wordsArray,
   } = data;
 
   // const decodedTranslatedText = textAreaValue(timestamp_text || '');
@@ -95,7 +93,7 @@ const VideoSingleTranslate = ({
   const [isEditing, setIsEditing] = useState(false);
 
   const [editInfo, setEditInfo] = useState({
-    text: timestamp_text,
+    text: timestamp_text || '',
     wps: 0,
     wpm: 0,
     cps: 0,
@@ -206,11 +204,11 @@ const VideoSingleTranslate = ({
 
     if (
       trimmedEditedValue === '' ||
-      timestamp_text.trim() === trimmedEditedValue
+      timestamp_text?.trim() === trimmedEditedValue
     ) {
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text,
+        text: timestamp_text || '',
       }));
       setIsEditing(false);
       return;
@@ -243,6 +241,50 @@ const VideoSingleTranslate = ({
   //   }));
   // }, [timestamp_text]);
 
+  const renderWords = useMemo(() => {
+    if (wordsArray && wordsArray.length > 0) {
+      return wordsArray.map((textData: any) => {
+        return (
+          <p
+            className={cn(
+              'inline-flex items-center justify-center',
+              // confidenceColor(textData?.confidence || 100, theme),
+              // selectedHighlightOption === 'option3' &&
+              //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+              //     timestampToSeconds(textData.timestamp_start) &&
+              //   'text-white bg-[#E05044]',
+            )}
+            onClick={() => {
+              // jumpTime({
+              //   time: timestampToSeconds(textData?.timestamp_start),
+              // });
+
+              // videoControls({
+              //   play: false,
+              // });
+            }}
+          >
+            <p
+              className={cn(
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                // selectedHighlightOption === 'option1' &&
+                //   timestampToSeconds(textData.timestamp_start) >=
+                //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+                //   timestampToSeconds(textData.timestamp_end) <=
+                //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
+                //   'text-white bg-[#E05044]',
+              )}
+            >
+              {textData.timestamp_text}
+            </p>
+          </p>
+        );
+      });
+    }
+
+    return <span className="text-xs opacity-40">[add caption here]</span>;
+  }, []);
+
   const renderContent = () => {
     if (isEditing) {
       return (
@@ -256,17 +298,16 @@ const VideoSingleTranslate = ({
     }
 
     if (searchQuery) {
-      return renderHighlightedText(
-        editInfo.text || timestamp_text,
-        data.segment_idx!,
-      );
+      return renderHighlightedText(editInfo?.text || timestamp_text || '', 1);
     }
 
-    return (
-      editInfo.text || (
-        <span className="text-xs opacity-40">[add caption here]</span>
-      )
-    );
+    // return (
+    //   editInfo.text || (
+    //     <span className="text-xs opacity-40">[add caption here]</span>
+    //   )
+    // );
+
+    return renderWords
   };
 
   useEffect(() => {
@@ -368,9 +409,9 @@ const VideoSingleTranslate = ({
             <div className="mt-auto">
               {/* {translationTargetLanguage.label ? ( */}
               <CaptionSmallPills
-                cpl={editInfo.cpl || timestamp_cpl}
-                wpm={editInfo.wpm || timestamp_wpm}
-                wps={editInfo.wps || timestamp_wps}
+                cpl={editInfo.cpl}
+                wpm={editInfo.wpm}
+                wps={editInfo.wps}
               />
               {/* ) : null} */}
             </div>

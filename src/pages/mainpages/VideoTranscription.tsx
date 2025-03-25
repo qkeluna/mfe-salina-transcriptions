@@ -250,13 +250,10 @@ const VideoTranscription = () => {
     'wasPlayingBeforeSeek',
   ]);
 
-  const { setTranscriptByParagraphs, setTranscriptBySegments } =
-    transcriptionStore([
-      'setTranscriptByParagraphs',
-      'setTranscriptBySegments',
-    ]);
+  const { setTranscriptByParagraphs } = transcriptionStore([
+    'setTranscriptByParagraphs',
+  ]);
 
-  // const { useCreateVideoChat } = useCreateVideoChatService();
   const { getInfiniteTranscripts, getVersionHistory } = syncTranscript();
   const { getVideoDetailsQuery } = videoServices();
 
@@ -279,7 +276,6 @@ const VideoTranscription = () => {
       processId: id || '',
       ...(cachePage.current && { skip: cachePage.current }),
     },
-    // enable: callParagraph && !!transcriptionApiData,
     enable: !!transcriptionApiData && transcription?.length === 0,
   });
 
@@ -289,10 +285,9 @@ const VideoTranscription = () => {
     data: paragraphData,
     hasNextPage: isParagraphHasNextPage1,
     fetchNextPage: fetchNextPageParagraphs1,
-    refetch: refetchParagraphs1,
   } = getInfiniteParagraphs({
     payload: {
-      process_id: '67da454a6c58acbdec705ae4',
+      process_id: id || '',
       page: 1,
       per_page: 10,
     },
@@ -305,7 +300,7 @@ const VideoTranscription = () => {
     refetch: refetchSegments,
   } = getInfiniteSegments({
     payload: {
-      process_id: '67da454a6c58acbdec705ae4',
+      process_id: id || '',
       page: 1,
       per_page: 10,
     },
@@ -702,11 +697,6 @@ const VideoTranscription = () => {
             ) {
               setStatus('complete');
             }
-            // setCurrentRoomId(data.bebot_room_id);
-
-            // if (!data.bebot_file_id && !data.bebot_room_id) {
-            //   socket.emit('join_room', id || processId || '');
-            // }
           }
         })
         .catch((err) => {
@@ -787,18 +777,11 @@ const VideoTranscription = () => {
   useEffect(() => {
     socket.on('transcription_response', (data: string) => {
       if (status === 'complete') return;
-
-      // setCallParagraph(false);
-
       const parseData = JSON.parse(data);
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
         setStatus('complete');
-        // setCallParagraph(true);
-        // setTimeout(() => {
-        //   setCallParagraph(false);
-        // }, 100);
         persistVideoTranscriptIDB(id!, true, 0, transcription!);
         setisTranscriptionComplete(true);
 
@@ -866,7 +849,7 @@ const VideoTranscription = () => {
     const fetchVersionHistory = async () => {
       if (paragraphData) {
         const transcriptVersion = await getVersionHistory({
-          process_id: '67da454a6c58acbdec705ae4',
+          process_id: id || '',
         });
 
         setVersionHistory(transcriptVersion.data.reverse());
@@ -921,80 +904,48 @@ const VideoTranscription = () => {
     }
   }, [transcriptParagraphs]);
 
+  // Fetch transcript details from paragraph data
   useEffect(() => {
-    // const populatedData = populateWords(testData.data);
-
-    // console.log({ populatedData });
-
-    // const segments = populatedData
-    //   .map((item) => item.sentences.map((sentence) => sentence.segments))
-    //   .flat(2);
-
-    // console.log({ segments });
-
-    // // const sentences = populatedData.map((item) => item.sentences).flat(1);
-
-    // // console.log({ sentences });
-
-    // const populatedSegments = populateSegments(segments);
-    // // console.log({ populatedSegments });
-
-    // setTranscriptByParagraphs(populatedData);
-    // setTranscriptBySegments(populatedSegments);
-    // // setCloseCaptionDetails(populatedSegments);
-
     const data = paragraphData?.pages.flatMap((queryPage) => queryPage.data);
 
     if (!data) return;
 
     const populatedData = populateWords(data);
 
-    console.log({ populatedData });
-
-    const segments = populatedData
-      .map((item) => item.sentences.map((sentence) => sentence.segments))
-      .flat(2);
-
-    console.log({ segments });
-
-    const populatedSegments = populateSegments(segments);
-    console.log({ populatedSegments });
-
     setTranscriptByParagraphs(populatedData);
-    setTranscriptBySegments(populatedSegments);
-    // setCloseCaptionDetails(populatedSegments);
+    setStatus('complete');
 
     if (isParagraphHasNextPage1) {
       fetchNextPageParagraphs1();
     }
   }, [paragraphData]);
 
+  // Fetch close caption details from segment data
   useEffect(() => {
     const data = segmentData?.pages.flatMap((queryPage) => queryPage.data);
 
     if (!data) return;
 
-    console.log({ segmentData });
+    const populatedData = populateSegments(data);
 
-    // console.log({ populatedData });
+    setCloseCaptionDetails(populatedData);
 
-    // const segments = populatedData
-    //   .map((item) => item.sentences.map((sentence) => sentence.segments))
-    //   .flat(2);
-
-    // console.log({ segments });
-
-    // const populatedSegments = populateSegments(segments);
-    // console.log({ populatedSegments });
-
-    // setTranscriptByParagraphs(populatedData);
-    // setTranscriptBySegments(populatedSegments);
-    // // setCloseCaptionDetails(populatedSegments);
-
-    // if (isParagraphHasNextPage1) {
-    //   fetchNextPageParagraphs1();
-    // }
+    if (isSegmentHasNextPage) {
+      fetchNextPageSegments();
+    }
   }, [segmentData]);
+
+  useEffect(() => {
+    const handleRefetchSegments = () => {
+      refetchSegments();
+    };
+
+    document.addEventListener('refetch-segments', handleRefetchSegments);
+
+    return () => {
+      document.removeEventListener('refetch-segments', handleRefetchSegments);
+    };
+  }, [refetchSegments]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {
@@ -1006,22 +957,12 @@ const VideoTranscription = () => {
     }
   }, [user?.salina_walkthrough, fileId]);
 
-  // if (
-  //   (!audioVideoLinks && !isLoadingGetVideoApi) ||
-  //   ((fileId === null ||
-  //     fileId === '' ||
-  //     fileId === undefined ||
-  //     fileId === 'null') &&
-  //     !isInTranscriptionRoute)
-  // )
-  //   return <ErrorPage />;
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
   }
 
   return (
     <div className="w-full h-full bg-red-500/0" ref={parentRef}>
-      {/* <VideoTranscriptionHeader /> */}
       <TranscriptionsHeader />
       <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
         <ResizablePanelGroup direction="horizontal" className="">
@@ -1114,7 +1055,6 @@ const VideoTranscription = () => {
           onGrab={() => {
             if (videoJSPlayerRef) {
               // return true if the player is currently paused
-
               wasPlayingBeforeSeekRef.current = !videoJSPlayerRef.paused();
               videoJSPlayerRef.pause();
             }

@@ -12,10 +12,10 @@ import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
 import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranslatedTimestampData } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
-import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
-import { ISegments } from '@/zustand/stores/videoStore';
-import { useEffect } from 'react';
+import { transcribeStore } from '@/zustand/stores';
+import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 
 type DataType = {
@@ -40,7 +40,7 @@ type DataType = {
 // };
 
 interface SingleTranscriptTranslatedProps {
-  data: DataType;
+  data: TranslatedTimestampData;
   translatedData: any[];
   originalTranscriptData: TranscriptByParagraphs;
 }
@@ -54,7 +54,12 @@ const VideoSingleTranslatedTranscript = ({
   translatedData,
   originalTranscriptData,
 }: SingleTranscriptTranslatedProps) => {
-  const { timestamp_text, timestamp_start, segment_idx } = data;
+  const {
+    timestamp_text,
+    timestamp_start,
+    paragraph_idx,
+    words: wordsArray,
+  } = data;
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
@@ -91,6 +96,49 @@ const VideoSingleTranslatedTranscript = ({
   const encodedString = timestamp_text.trim();
 
   const decodedString = textAreaValue(encodedString);
+
+  const renderWords = useMemo(() => {
+    if (wordsArray && wordsArray.length > 0) {
+      return wordsArray.map((textData: any) => {
+        return (
+          <p
+            className={cn(
+              'inline-flex items-center justify-center',
+              // confidenceColor(textData?.confidence || 100, theme),
+              // selectedHighlightOption === 'option3' &&
+              //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+              //     timestampToSeconds(textData.timestamp_start) &&
+              //   'text-white bg-[#E05044]',
+            )}
+            onClick={() => {
+              // jumpTime({
+              //   time: timestampToSeconds(textData?.timestamp_start),
+              // });
+              // videoControls({
+              //   play: false,
+              // });
+            }}
+          >
+            <p
+              className={cn(
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                // selectedHighlightOption === 'option1' &&
+                //   timestampToSeconds(textData.timestamp_start) >=
+                //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+                //   timestampToSeconds(textData.timestamp_end) <=
+                //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
+                //   'text-white bg-[#E05044]',
+              )}
+            >
+              {textData.timestamp_text}
+            </p>
+          </p>
+        );
+      });
+    }
+
+    return <span className="text-xs opacity-40">[add caption here]</span>;
+  }, []);
 
   const handleReprocess = async () => {
     // const newData = [...showTranslatedData];
@@ -146,10 +194,10 @@ const VideoSingleTranslatedTranscript = ({
       className={cn(
         'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
         makewithsalinaroute && 'bg-input-and-foreground-main',
-        segment_idx === 0 &&
+        paragraph_idx === 0 &&
           isTranslationsEditing &&
           'border-t border-icon-main rounded-t-md',
-        segment_idx === translatedData.length - 1 &&
+        paragraph_idx === translatedData.length - 1 &&
           isTranslationsEditing &&
           'border-b border-icon-main rounded-md',
         isTranslationsEditing &&
@@ -169,9 +217,10 @@ const VideoSingleTranslatedTranscript = ({
             handleMoveTime({ time: timestampToSeconds(timestamp_start) });
           }}
         >
-          {searchQuery
-            ? renderHighlightedText(decodedString, data.segment_idx)
-            : decodedString}
+          {/* {searchQuery
+            ? renderHighlightedText(decodedString, data.paragraph_idx)
+            : decodedString} */}
+          {renderWords}
         </p>
       </div>
 

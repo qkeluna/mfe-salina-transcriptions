@@ -13,15 +13,6 @@
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
-import {
-  calculateCpl,
-  calculateCpm,
-  calculateCps,
-  calculateWpm,
-  calculateWps,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
@@ -29,7 +20,6 @@ import {
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
 import {
   createContext,
   memo,
@@ -46,13 +36,20 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { AnimatePresence } from 'framer-motion';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import {
+  TranslatedParagraps,
+  TranslatedTimestampData,
+  TranslatedWords,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 
 interface Props {
   className?: string;
@@ -115,7 +112,7 @@ const TranscriptList = ({
   active,
   isTranscriptEditing,
 }: {
-  showTranslatedData: TranscriptData[];
+  showTranslatedData: TranslatedParagraps;
   translationTargetLanguage: SelectedLanguage;
   hideTranslatedData: boolean;
   makewithsalinaroute: boolean;
@@ -144,45 +141,6 @@ const TranscriptList = ({
   >(null);
 
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-
-  const dynamicSort = (array: any, sortBy: any) => {
-    return array.sort((a: any, b: any) => {
-      return sortBy.reduce((result: any, current: any) => {
-        if (result !== 0) return result;
-
-        const { property, order = 'asc' } = current;
-
-        let comparison = 0;
-        if (a[property] > b[property]) {
-          comparison = 1;
-        } else if (a[property] < b[property]) {
-          comparison = -1;
-        }
-
-        if (order === 'desc') {
-          comparison *= -1;
-        }
-
-        return comparison;
-      }, 0);
-    });
-  };
-
-  // const transcriptByParagraphs = useMemo(
-  //   () =>
-  //     dynamicSort(transcriptByParagraphsMemo, [
-  //       { property: 'segment_idx', order: 'asc' },
-  //     ]),
-  //   [transcriptByParagraphsMemo],
-  // );
-
-  // const transcript = useMemo(
-  //   () =>
-  //     dynamicSort(transcriptDetails, [
-  //       { property: 'segment_idx', order: 'asc' },
-  //     ]),
-  //   [transcriptDetails],
-  // );
 
   const calculateIndex = (item: string) => {
     const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
@@ -348,8 +306,8 @@ const TranscriptList = ({
       index
     ] as TranscriptByParagraphs;
 
-    const translatedItem = showTranslatedData.find(
-      (everyItem) => everyItem.segment_idx === 1,
+    const translatedItem = showTranslatedData.transcribe_timestamps.find(
+      (everyItem, idx) => index === idx,
     );
 
     // const translatedItem = {};
@@ -393,7 +351,7 @@ const TranscriptList = ({
                 draggable
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
-                className={cn('w-[75%]', getIndicatorClass(paragraphsData._id))}
+                className={cn('w-full', getIndicatorClass(paragraphsData._id))}
               >
                 <VideoSingleTranscriptContainer
                   active={active}
@@ -424,7 +382,7 @@ const TranscriptList = ({
               !translatedItem.is_reprocess && (
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
-                  translatedData={showTranslatedData}
+                  translatedData={showTranslatedData.transcribe_timestamps}
                   originalTranscriptData={paragraphsData}
                 />
               )}
@@ -474,53 +432,47 @@ const VideoTranscript = ({ className = '' }: Props) => {
     setIsTranscriptEditing,
     isTranslationsEditing,
     setIsTranslationsEditing,
+    pendingEdits,
+    setPendingEdits,
+    processStatus,
+    isSavingEdits,
+    setIsSavingEdits,
   } = transcribeStore([
     'isTranscriptEditing',
     'setIsTranscriptEditing',
     'isTranslationsEditing',
     'setIsTranslationsEditing',
+    'pendingEdits',
+    'setPendingEdits',
+    'processStatus',
+    'setIsSavingEdits',
+    'isSavingEdits',
   ]);
-  const { translationTargetLanguage, showTranslatedData, hideTranslatedData } =
-    useTranslatedStore([
-      'translationTargetLanguage',
-      'showTranslatedData',
-      'hideTranslatedData',
-    ]);
+  const { batchUpdateParagraph } = syncTranscript();
+
+  const {
+    translationTargetLanguage,
+    showTranslatedData,
+    hideTranslatedData,
+    translatedParagraphs,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'showTranslatedData',
+    'hideTranslatedData',
+    'translatedParagraphs',
+  ]);
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
-  // const [searchParams] = useSearchParams();
-  // const id = searchParams.get('processId');
 
-  const { processStatus } = transcribeStore([
-    'transcriptDetails',
-    'processStatus',
-  ]);
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
 
-  // const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
-  //   useState<boolean>(false);
-
-  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-  //   id,
-  //   setisTranscriptPaginationCalled,
-  // });
-
-  // const { transcription } = useVideoStore(['transcription']);
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
-
-  // const parsedTranscription = useMemo(
-  //   () =>
-  //     transcription
-  //       ? transcription.map((item) => {
-  //           return parseInitialTranscript(item.segments);
-  //         })
-  //       : [],
-  //   [transcription],
-  // );
 
   const transcriptDetailsMemo = useMemo(() => {
     return transcriptByParagraphs || [];
@@ -534,6 +486,54 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
     return item?.timestamp_start;
   }, [videoCurrentTime]);
+
+  const handleUpdateParagraph = async () => {
+    setIsSavingEdits(true);
+    const paragraphIds = Object.keys(pendingEdits);
+
+    const latestEdits = paragraphIds.map((paragraphId) => {
+      const editsForParagraph = pendingEdits[paragraphId];
+      const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+
+      return {
+        paragraph_id: latestEdit.paragraph_id,
+        paragraph_text: latestEdit.paragraph_text,
+        ...(latestEdit.paragraph_start && {
+          paragraph_start: latestEdit.paragraph_start,
+        }),
+        ...(latestEdit.paragraph_end && {
+          paragraph_end: latestEdit.paragraph_end,
+        }),
+      };
+    });
+
+    const payload = {
+      process_id: processId || '',
+      paragraph_updates: latestEdits as PendingParagraphEdits[],
+    };
+
+    console.log({ payload });
+
+    setPendingEdits({});
+    setIsTranscriptEditing(false);
+
+    try {
+      await batchUpdateParagraph({
+        process_id: processId || '',
+        paragraph_updates: latestEdits as PendingParagraphEdits[],
+      });
+
+      const refetchEvent = new CustomEvent('refetch-paragraphs');
+      document.dispatchEvent(refetchEvent);
+
+      setPendingEdits({});
+      setIsTranscriptEditing(false);
+      setIsSavingEdits(false);
+    } catch (error) {
+      console.log('error', error);
+      setIsSavingEdits(false);
+    }
+  };
 
   useLayoutEffect(() => {
     if (active) {
@@ -588,7 +588,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         >
           <TranscriptProvider>
             <TranscriptList
-              showTranslatedData={showTranslatedData}
+              showTranslatedData={translatedParagraphs}
               translationTargetLanguage={translationTargetLanguage}
               hideTranslatedData={hideTranslatedData}
               makewithsalinaroute={makewithsalinaroute}
@@ -603,8 +603,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
               <EditingToolbar
                 isTranscriptEditing={isTranscriptEditing}
                 isTranslationsEditing={false}
-                onTranscriptEditingClose={() => setIsTranscriptEditing(false)}
+                onTranscriptEditingClose={handleUpdateParagraph}
                 position={hideTranslatedData ? 'full' : 'left'}
+                isSavingEdit={isSavingEdits}
               />
             )}
 
@@ -616,6 +617,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   setIsTranslationsEditing(false);
                 }}
                 position="right"
+                isSavingEdit={isSavingEdits}
               />
             )}
           </AnimatePresence>

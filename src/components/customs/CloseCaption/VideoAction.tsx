@@ -231,7 +231,7 @@ const VideoAction = ({
 
     const updateTranscript = transcription?.map((_, index) => {
       const segments = updatedSegments?.filter(
-        (item) => item.transcription_segment === index,
+        (item) => item.segment_idx === index,
       );
 
       return parseInitialTranscript(segments as ISegments[], undefined, index);
@@ -288,7 +288,7 @@ const VideoAction = ({
 
       const reverseUpdateParsedTranscript = transcription?.map((_, index) => {
         const segments = reverseUpdatedSegments?.filter(
-          (item) => item.transcription_segment === index,
+          (item) => item.segment_idx === index,
         );
 
         return parseInitialTranscript(

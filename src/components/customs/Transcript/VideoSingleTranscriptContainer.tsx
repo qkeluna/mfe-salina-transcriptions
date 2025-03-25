@@ -56,6 +56,12 @@ const VideoSingleTranscriptContainer = ({
           '[data-editing-toolbar="transcript"]',
         );
 
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        if (isVideoContainer) return true;
+
         if (isToolbarClick) return true;
 
         const isTranscriptContainer = !!(event.target as Element).closest(

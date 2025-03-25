@@ -45,14 +45,19 @@ import {
   useState,
 } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useLocation, useOutletContext } from 'react-router-dom';
+import {
+  useLocation,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { AnimatePresence } from 'framer-motion';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { toast } from '@/components/ui/use-toast';
-import { PendingEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import VideoCaptionContainer from './VideoCaptionContainer';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 
 const ClosedCaptionContext: any = createContext(null);
 
@@ -63,8 +68,6 @@ const ClosedCaptionContext: any = createContext(null);
  */
 const ClosedCaptionProvider = ({ children }: any) => {
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-
-  console.log({ closeCaptionDetails });
 
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails,
@@ -202,9 +205,18 @@ const ClosedCaptionList = ({
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const idx = index;
     const item = transcript[index];
+
     const translatedItem = showTranslatedCloseCaption.find(
-      (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-    );
+      (everyItem: any, idx: number) => idx === index,
+    ) as TranslatedCloseCaption;
+
+    // const populatedTestData = populateText(
+    //   closeCaptionTestData as TranslatedCloseCaption[],
+    // );
+
+    // const transtedTestItem = populatedTestData.find(
+    //   (item, idx: number) => idx === index,
+    // );
 
     const isActive = item.timestamp_start === active;
 
@@ -267,7 +279,7 @@ const ClosedCaptionList = ({
                     </div>
                   )}
 
-                  {translatedItem && (
+                  {/* {translatedItem && (
                     <VideoSingleTranslate
                       key={`${translatedItem._id}`}
                       // parsedCloseCaption={outletContext?.parsedCloseCaption}
@@ -275,28 +287,38 @@ const ClosedCaptionList = ({
                       //   outletContext?.setParsedCloseCaption
                       // }
                       active={isActive}
-                      data={{
-                        ...translatedItem,
-                        segment_idx: translatedItem.segment_idx as number,
-                        timestamp_wps: calculateWps({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                        timestamp_wpm: calculateWpm({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                      }}
+                      // data={{
+                      //   ...translatedItem,
+                      //   segment_idx: translatedItem.segment_idx as number,
+                      //   timestamp_wps: calculateWps({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      //   timestamp_wpm: calculateWpm({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      // }}
+                      data={transtedTestItem}
+                      translatedData={showTranslatedCloseCaption}
+                      makewithsalinaroute={makewithsalinaroute}
+                    />
+                  )} */}
+
+                  {translatedItem && (
+                    <VideoSingleTranslate
+                      active={isActive}
+                      data={translatedItem}
                       translatedData={showTranslatedCloseCaption}
                       makewithsalinaroute={makewithsalinaroute}
                     />
@@ -355,6 +377,8 @@ const VideoCloseCaption = () => {
     setIsTranscriptEditing,
     pendingEdits,
     setPendingEdits,
+    isSavingEdits,
+    setIsSavingEdits,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -362,6 +386,8 @@ const VideoCloseCaption = () => {
     'setIsTranscriptEditing',
     'pendingEdits',
     'setPendingEdits',
+    'isSavingEdits',
+    'setIsSavingEdits',
   ]);
 
   const { batchUpdateSegment } = syncTranscript();
@@ -374,6 +400,8 @@ const VideoCloseCaption = () => {
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
 
   const {
     translationTargetLanguage,
@@ -407,10 +435,6 @@ const VideoCloseCaption = () => {
   const { ref: __, inView: bottomInview } = useInView({
     threshold: 0,
   });
-
-  // useEffect(() => {
-  //   getInitialTranscriptProcess(1);
-  // }, []);
 
   useEffect(() => {
     let timeout: any;
@@ -509,6 +533,8 @@ const VideoCloseCaption = () => {
   );
 
   const handleUpdateSegment = async () => {
+    setIsSavingEdits(true);
+
     const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
       const latestEdit = edits[edits.length - 1];
       return {
@@ -523,13 +549,22 @@ const VideoCloseCaption = () => {
       };
     });
 
-    await batchUpdateSegment({
-      process_id: '67da454a6c58acbdec705ae4',
-      segment_updates: latestEdits as PendingEdits[],
-    });
+    try {
+      await batchUpdateSegment({
+        process_id: processId || '',
+        segment_updates: latestEdits as PendingSegmentEdits[],
+      });
 
-    setPendingEdits({});
-    setIsTranscriptEditing(false);
+      const refetchEvent = new CustomEvent('refetch-segments');
+      document.dispatchEvent(refetchEvent);
+
+      setPendingEdits({});
+      setIsTranscriptEditing(false);
+      setIsSavingEdits(false);
+    } catch (error) {
+      console.log('error', error);
+      setIsSavingEdits(false);
+    }
   };
 
   useEffect(() => {
@@ -538,6 +573,12 @@ const VideoCloseCaption = () => {
         const isToolbarClick = !!(event.target as Element).closest(
           '[data-editing-toolbar="transcript"]',
         );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        if (isVideoContainer) return true;
 
         if (isToolbarClick) return true;
 
@@ -591,6 +632,7 @@ const VideoCloseCaption = () => {
             className={cn(
               'flex-grow grid transcript-content',
               isTranscriptEditing &&
+                !isSavingEdits &&
                 `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md transcript-container-editable`,
             )}
           >
@@ -603,6 +645,7 @@ const VideoCloseCaption = () => {
                   isTranslationsEditing={false}
                   onTranscriptEditingClose={handleUpdateSegment}
                   position={hideTranslatedData ? 'full' : 'left'}
+                  isSavingEdit={isSavingEdits}
                 />
               )}
             </AnimatePresence>

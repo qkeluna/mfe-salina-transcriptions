@@ -21,6 +21,11 @@ import {
   TranscribeWord,
   TranscriptByParagraphs,
 } from '../typings/salinaV2/ISalinaTranscribe';
+import {
+  TranslatedCloseCaption,
+  TranslatedTimestampData,
+  TranslatedWords,
+} from '../typings/salinaV2/ISalinaTranslated';
 
 type MenuItem = {
   label: string;
@@ -1090,9 +1095,44 @@ export const confidenceColor = (confidence: number, theme: string) => {
     className += ' bg-[#FFFEC5]';
 
     if (theme !== 'light') {
-      className += 'text-black';
+      className += ' text-black';
     }
   }
 
   return className;
+};
+
+export const addWhiteSpaces = (htmlContent: string) => {
+  return htmlContent
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+export const populateSegmentText = (data: TranslatedCloseCaption[]) => {
+  return data.map((item) => {
+    return {
+      ...item,
+      timestamp_text: item.words.map((word) => word.timestamp_text).join(' '),
+    };
+  });
+};
+
+export const populateTranslatedWords = (data: TranslatedTimestampData[]) => {
+  return data.map((root) => {
+    const rootWords: TranslatedWords[] = [];
+
+    const updatedSentences = root.sentences.map((sentence) => {
+      const filteredWords =
+        sentence.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+        [];
+
+      rootWords.push(...filteredWords);
+
+      return { ...sentence, words: filteredWords };
+    });
+
+    return { ...root, sentences: updatedSentences, words: rootWords };
+  });
 };

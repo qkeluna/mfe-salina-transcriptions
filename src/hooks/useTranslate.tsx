@@ -12,7 +12,11 @@ import {
   getVideoTranslationsIDB,
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
-import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
+import {
+  extractServerErrorMessage,
+  populateSegmentText,
+  populateTranslatedWords,
+} from '@/lib/helpers/stringHelpers';
 import {
   IDocumentsTranslateRequest,
   IDocumentsTranslateResponse,
@@ -49,7 +53,12 @@ const useTranslate = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
 
-  const { getUserTranslate, getUserTranslateParagraph } = useTranslateQuery();
+  const {
+    getUserTranslate,
+    getUserTranslateParagraph,
+    getSegments,
+    getTanslatedParagraph,
+  } = useTranslateQuery();
 
   const processId = searchParams.get('processId');
   const translationService = searchParams.get('translationService');
@@ -93,6 +102,7 @@ const useTranslate = () => {
     setIsReprocessingTranslation,
     setIsReprocessingChunk,
     parsedCloseCaption,
+    setTranslatedParagraphs,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -114,6 +124,7 @@ const useTranslate = () => {
     'setIsReprocessingTranslation',
     'setIsReprocessingChunk',
     'parsedCloseCaption',
+    'setTranslatedParagraphs',
   ]);
 
   const translatePayload = {
@@ -829,6 +840,43 @@ const useTranslate = () => {
     }
   };
 
+  const showTranslatedSegments = async () => {
+    try {
+      const response = await getSegments({
+        process_id: '67caa37aac362ac65fc863f2',
+        target_translation_iso_code: 'en',
+      });
+
+      const populatedSegment = populateSegmentText(response);
+
+      setShowTranslatedCloseCaption(populatedSegment);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const showTranslatedParagraphs = async () => {
+    try {
+      const response = await getTanslatedParagraph({
+        transcribe_id: '67caa37aac362ac65fc863f3',
+        target_translation_iso_code: 'ru',
+      });
+
+      const populatedParagraphs = populateTranslatedWords(
+        response.data.transcribe_timestamps,
+      );
+
+      console.log({ populatedParagraphs });
+
+      setTranslatedParagraphs({
+        ...response.data,
+        transcribe_timestamps: populatedParagraphs,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   /**
    * Handles the selection of a language for translation.
    *
@@ -895,34 +943,23 @@ const useTranslate = () => {
             }),
         });
       } else {
-        setIsTranslatingTranscript(true);
-        setTranslatedSentencesDetails([]);
-        setShowTranslatedCloseCaption([]);
-        setShowTranslatedData([]);
-        setParsedCloseCaption([]);
+        showTranslatedSegments();
+        showTranslatedParagraphs();
+        // setIsTranslatingTranscript(true);
+        // setTranslatedSentencesDetails([]);
+        // setShowTranslatedCloseCaption([]);
+        // setShowTranslatedData([]);
+        // setParsedCloseCaption([]);
 
-        handleGetTranslationTranscript({
-          language,
-          isWordCountMatchPayload,
-          reprocess,
-        });
+        // handleGetTranslationTranscript({
+        //   language,
+        //   isWordCountMatchPayload,
+        //   reprocess,
+        // });
 
         setHideTranslatedData(false);
 
-        resetReactVirtualized();
-
-        // setSearchParams(
-        //   (prevParams) => {
-        //     prevParams.set(
-        //       'translationLanguage',
-        //       language.value.toLocaleLowerCase(),
-        //     );
-
-        //     prevParams.set('translationService', 'gpt');
-        //     return prevParams;
-        //   },
-        //   { replace: true },
-        // );
+        // resetReactVirtualized();
       }
     } catch (err) {
       console.error(err);

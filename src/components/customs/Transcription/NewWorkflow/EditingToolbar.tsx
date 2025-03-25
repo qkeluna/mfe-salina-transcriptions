@@ -9,6 +9,7 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { Button } from '@/components/ui';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -17,6 +18,7 @@ interface EditingToolbarProps {
   onTranslationsEditingClose?: () => void;
   position?: 'left' | 'right' | 'full';
   className?: string;
+  isSavingEdit: boolean;
 }
 
 const EditingToolbar = ({
@@ -26,6 +28,7 @@ const EditingToolbar = ({
   onTranslationsEditingClose,
   position = 'full',
   className,
+  isSavingEdit,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -73,7 +76,15 @@ const EditingToolbar = ({
                 resetReactVirtualized?.();
               }}
             >
-              <FiX className="text-icon-main cursor-pointer" size={16} />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="bg-transparent hover:bg-transparent p-0 h-fit"
+                icon={
+                  <FiX className="text-icon-main cursor-pointer" size={16} />
+                }
+                disabled={isSavingEdit}
+              />
             </HoverCardTrigger>
             <HoverCardContent className="w-fit text-xs text-text-paragraph">
               Quit editing?
@@ -87,8 +98,16 @@ const EditingToolbar = ({
                 resetReactVirtualized?.();
               }}
             >
-              <FiCheck className="text-icon-main" size={16} />
-              <p className="text-text-paragraph text-sm">Done</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="bg-transparent hover:bg-transparent p-0 h-fit"
+                icon={<FiCheck className="text-icon-main" size={16} />}
+                loading={isSavingEdit}
+                disabled={isSavingEdit}
+              >
+                <p className="text-text-paragraph text-sm">Done</p>
+              </Button>
             </HoverCardTrigger>
             <HoverCardContent className="w-fit text-xs text-text-paragraph">
               Finished editing?

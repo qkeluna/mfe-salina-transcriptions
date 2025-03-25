@@ -84,16 +84,28 @@ export interface TranscriptBySentencesResponse {
   meta: TranscribeMetadata;
 }
 
-export interface PendingEdits {
+export interface PendingSegmentEdits {
   _id: string;
   timestamp_text: string;
   timestamp_start?: string;
   timestamp_end?: string;
 }
 
+export interface PendingParagraphEdits {
+  paragraph_id: string;
+  paragraph_start: string;
+  paragraph_end: string;
+  paragraph_text: string;
+}
+
 export interface BatchUpdateSegmentPayload {
   process_id: string;
-  segment_updates: PendingEdits[];
+  segment_updates: PendingSegmentEdits[];
+}
+
+export interface BatchUpdateParagraphPayload {
+  process_id: string;
+  paragraph_updates: PendingParagraphEdits[];
 }
 
 export interface VersionHistory {
