@@ -646,6 +646,4 @@ export {
   persistVideoTranslation,
   persistVideoTranslationIDB,
   persistWaveFormIDB,
-  //  
-  persistVideoTranscriptParagraphsIDB,
 };

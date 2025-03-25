@@ -119,10 +119,6 @@ const SingleSentence = (props: Props) => {
     words,
   } = props;
 
-  const words = useMemo(() => {
-    return segments.flatMap((segment) => segment.words) || [];
-  }, [segments]);
-
   const [editInfo, setEditInfo] = useState(sentence);
   // const queryClient = useQueryClient();
 
