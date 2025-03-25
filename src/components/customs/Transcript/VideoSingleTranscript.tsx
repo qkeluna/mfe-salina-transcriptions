@@ -11,6 +11,7 @@ import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -18,6 +19,7 @@ import {
   confidenceColor,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';

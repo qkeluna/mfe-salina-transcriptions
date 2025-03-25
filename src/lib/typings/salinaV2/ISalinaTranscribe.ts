@@ -9,6 +9,7 @@ export interface TranscribeMetadata {
   from_: number;
   to: number;
 }
+
 export interface TranscribeSentencesMetadata {
   current_page: number;
   items_per_page: number;
@@ -32,10 +33,10 @@ export interface TranscribeSegment {
   _id: string;
   timestamp_start: string;
   timestamp_end: string;
+  timestamp_text: string;
   speaker: string;
   version: number;
-  words?: TranscribeWord[];
-  timestamp_text: string;
+  words: TranscribeWord[];
   timestamp_cpl?: number;
   timestamp_cpm?: number;
   timestamp_wpm?: number;

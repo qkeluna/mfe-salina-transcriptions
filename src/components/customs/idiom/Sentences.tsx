@@ -1,17 +1,17 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
-import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
+import { videoPlayerStore } from '@/zustand/stores';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
-import { videoPlayerStore } from '@/zustand/stores';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -128,7 +128,7 @@ const Sentences = ({ active }: SentencesProps) => {
             segment_idx: segment.segment_idx,
           };
         }) || [],
-    } as TranscribeSentence;
+    } as any;
 
     const isActive = item.timestamp_start === active;
 

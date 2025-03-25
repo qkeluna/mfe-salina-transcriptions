@@ -27,6 +27,7 @@ import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import VideoTagButton from './VideoTagButton';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 const TranscriptDescription = () => {
   const queryClient = useQueryClient();
@@ -42,6 +43,10 @@ const TranscriptDescription = () => {
   const { videoDetails, transcriptDetails } = transcribeStore([
     'videoDetails',
     'transcriptDetails',
+  ]);
+
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
   ]);
 
   const { setTranscodedData } = useVideoStore(['setTranscodedData']);
@@ -94,7 +99,6 @@ const TranscriptDescription = () => {
     fileId?: string;
   }) => {
     try {
-      // const response = await getChatRoomDao({ {roomId && ...(chat_room_id: roomId)} });
       const response = await getChatRoomDao({
         ...(roomId && { chat_room_id: roomId }),
         ...(fileId && { file_id: fileId }),
@@ -296,24 +300,24 @@ const TranscriptDescription = () => {
   }, [fileIdFromParams]);
 
   useEffect(() => {
-    if (transcriptDetails.length > 0 && !isFetchingSummary.current) {
-      const initialTranscript = transcriptDetails.slice(0, 2);
+    if (transcriptByParagraphs.length > 0 && !isFetchingSummary.current) {
+      const initialTranscript = transcriptByParagraphs.slice(0, 2);
 
       const transcriptTexts = initialTranscript
-        .map((item) => item.timestamp_text)
+        .flatMap((item) =>
+          item.words.map((word) => word.timestamp_text).join(' '),
+        )
         .join(' ');
+
+      console.log({ transcriptTexts });
 
       if (botResponse === '' && videoDetails && !videoDetails.description) {
         isFetchingSummary.current = true;
         setBotResponse('123');
         handleCreateChatroom(transcriptTexts);
-        // getVideoSummaryIDB(processIdFromParams).then((value) => {
-        //   if (!value || value === '') {
-        //   }
-        // });
       }
     }
-  }, [transcriptDetails, videoDetails]);
+  }, [transcriptDetails, videoDetails, transcriptByParagraphs]);
 
   useEffect(() => {
     const observeDivHeight = () => {

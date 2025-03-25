@@ -71,6 +71,8 @@ interface TranscribeState {
   setChunkedCloseCaptionDetails: (
     chunkedCloseCaptionDetails: TranscribeSegment[],
   ) => void;
+  addCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment) => void;
+
   setTranscriptDetails: (value: any) => void;
   setVideoDetails: (value: ITranscribeSchema) => void;
   setVideoLink: (value: string) => void;
@@ -153,6 +155,14 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 
   setCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment[]) =>
     set({ closeCaptionDetails }),
+
+  addCloseCaptionDetails: (closeCaptionDetails: TranscribeSegment) =>
+    set((state) => ({
+      closeCaptionDetails: [
+        ...(state.closeCaptionDetails || []),
+        closeCaptionDetails,
+      ],
+    })),
 
   setChunkedCloseCaptionDetails: (
     chunkedCloseCaptionDetails: TranscribeSegment[],

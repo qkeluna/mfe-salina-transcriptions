@@ -9,8 +9,7 @@ import { Button } from '@/components/ui';
 // import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import useTranslate from '@/hooks/useTranslate';
-import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { TranslatedTimestampData } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
@@ -76,20 +75,20 @@ const VideoSingleTranslatedTranscript = ({
 
   const { isTranslationsEditing } = transcribeStore(['isTranslationsEditing']);
 
-  const { createTranslateForWordMatchCount } = useTranslate();
+  // const { createTranslateForWordMatchCount } = useTranslate();
 
   const {
     scanTextForHighlights,
-    renderHighlightedText,
+    // renderHighlightedText,
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
 
-  const encodedString = timestamp_text.trim();
+  // const encodedString = timestamp_text.trim();
 
-  const decodedString = textAreaValue(encodedString);
+  // const decodedString = textAreaValue(encodedString);
 
   const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {

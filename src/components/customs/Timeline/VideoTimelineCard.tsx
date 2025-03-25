@@ -5,13 +5,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
@@ -19,7 +14,7 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { TranscriptionType, useVideoStore } from '@/zustand/stores/videoStore';
+import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -72,7 +67,7 @@ export const VideoTimelineCard = memo(
 
     const { jumpTime } = useMoveTime();
 
-    const { updateTranscript } = syncTranscript();
+    // const { updateTranscript } = syncTranscript();
     const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
     // const { transcription } = useVideoStore(['transcription']);
@@ -80,6 +75,8 @@ export const VideoTimelineCard = memo(
     const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
     const processId = searchParams.get('processId');
+
+    console.log({ processId });
 
     const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
       timestampToWidth(
