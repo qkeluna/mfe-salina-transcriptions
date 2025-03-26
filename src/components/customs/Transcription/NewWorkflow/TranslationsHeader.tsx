@@ -134,7 +134,6 @@ const TranslationsHeader = () => {
   const {
     setSelectedCCToShow,
     selectedCCToShow,
-    selectedTranscriptView,
     setSelectedTranscriptView,
     isTranscriptEditing,
     setIsTranscriptEditing,
@@ -294,6 +293,16 @@ const TranslationsHeader = () => {
     }
   };
 
+  const getLabelFromPath = (pathname: string): string => {
+    const pathSegment = pathname.split('/').pop() || '';
+
+    const matchedLink = transcriptionLang.link.find(
+      (item) => pathSegment === item.path,
+    );
+
+    return matchedLink?.label || transcriptionLang.link[0].label;
+  };
+
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
       const parseData = JSON.parse(data);
@@ -451,7 +460,7 @@ const TranslationsHeader = () => {
     }
   }, [translationLanguage, translationService, combinedSupportedLanguage]);
 
-  console.log(versionHistory);
+  // console.log(versionHistory);
 
   return (
     <div
@@ -483,11 +492,7 @@ const TranslationsHeader = () => {
               icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
             >
-              <p>
-                {transcriptionLang.link.find(
-                  (item) => item.path === selectedTranscriptView.toLowerCase(),
-                )?.label || selectedTranscriptView}
-              </p>
+              <p>{getLabelFromPath(location.pathname)}</p>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
