@@ -5,7 +5,12 @@ import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranscriptParagraphsIDB,
+} from '@/lib/helpers/localforagehelper';
 import Heading from '../../Typography/Heading';
 
 const RestoreVersionModal = ({ version }: { version: number }) => {
@@ -17,16 +22,22 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
   const { setTranscriptByParagraphs } = transcriptionStore([
     'setTranscriptByParagraphs',
   ]);
+  const { setCloseCaptionDetails } = transcribeStore([
+    'setCloseCaptionDetails',
+  ]);
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
   const [shouldFetch, setShouldFetch] = useState(false);
+  const [fetchComplete, setFetchComplete] = useState(false);
 
   const {
     data: versionHistoryParagraphs,
     fetchNextPage,
     hasNextPage,
+    isFetching,
+    isLoading,
   } = getInfiniteVersionHistoryParagraphs({
     payload: {
       process_id: processId || '',
@@ -35,6 +46,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
       page: 1,
     },
     enabled: !!processId && shouldFetch,
+    queryKeyVersion: version,
   });
 
   useEffect(() => {
@@ -73,7 +85,32 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
         };
       });
 
+      const closeCaptionData = rawData.flatMap((item) =>
+        item.segments && item.segments.length > 0
+          ? item.segments.map((segment) => ({
+              _id: segment._id,
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              timestamp_text: segment.timestamp_text,
+              speaker: segment.speaker,
+              version,
+              words: segment.words.map((word) => ({
+                _id: word._id,
+                timestamp_text: word.timestamp_text || word.word || '',
+                timestamp_start: word.timestamp_start,
+                timestamp_end: word.timestamp_end,
+                speaker: word.speaker,
+                version: word.version,
+                confidence: word.confidence,
+                word: word.word,
+                word_segment_idx: word.word_segment_idx,
+              })),
+            }))
+          : [],
+      );
+
       setTranscriptByParagraphs(formattedData);
+      setCloseCaptionDetails(closeCaptionData);
 
       const currentPage = versionHistoryParagraphs.pages
         .map((page) => page.pagination?.page)
@@ -82,15 +119,37 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
       const totalPage =
         versionHistoryParagraphs.pages[0].pagination?.total_pages;
 
-      closeModal(modalConfig);
+      if (currentPage && Number(currentPage!) === totalPage) {
+        persistVideoTranscriptParagraphsIDB(processId!, true, 0, formattedData);
+        persistVideoTranscriptCloseCaptionIDB(
+          processId!,
+          true,
+          0,
+          closeCaptionData,
+        );
+        // console.log('currentPage', currentPage);
+        // console.log('totalPage', totalPage);
+        setFetchComplete(true);
+        closeModal(modalConfig);
+        return;
+      }
 
-      if (hasNextPage && currentPage && totalPage && currentPage < totalPage) {
+      if (hasNextPage) {
         fetchNextPage();
       }
     } catch (error) {
       console.error(error);
+      setFetchComplete(true);
     }
   }, [versionHistoryParagraphs, shouldFetch]);
+
+  useEffect(() => {
+    return () => {
+      if (fetchComplete) {
+        setShouldFetch(false);
+      }
+    };
+  }, [fetchComplete]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -116,6 +175,8 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
         <Button
           id="proceed-button-alert"
           variant="default"
+          loading={isFetching || isLoading}
+          disabled={isFetching || isLoading}
           onClick={() => {
             setShouldFetch(true);
           }}

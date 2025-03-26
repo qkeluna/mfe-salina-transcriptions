@@ -915,17 +915,20 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const fetchVersionHistory = async () => {
-      if (paragraphData) {
+      if (transcriptByParagraphs) {
         const transcriptVersion = await getVersionHistory({
           process_id: id || '',
         });
 
-        setVersionHistory(transcriptVersion.data.reverse());
+        const sortedVersions = [...transcriptVersion.data].sort(
+          (a, b) => b.version - a.version,
+        );
+        setVersionHistory(sortedVersions);
       }
     };
 
     fetchVersionHistory();
-  }, [paragraphData]);
+  }, [transcriptByParagraphs]);
 
   // useEffect(() => {
   //   if (

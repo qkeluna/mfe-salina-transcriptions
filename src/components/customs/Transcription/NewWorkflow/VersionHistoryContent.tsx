@@ -1,11 +1,33 @@
 import Button from '@/components/ui/button';
 import { formatDateAndTimeWithDateFns } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useQueryClient } from 'react-query';
 import RestoreVersionModal from './RestoreVersionModal';
 
 const VersionHistoryContent = ({ item }: { item: any }) => {
+  const queryClient = useQueryClient();
   const dateString = formatDateAndTimeWithDateFns(item.date_created);
   const { setModalConfig } = useMainStore(['setModalConfig']);
+
+  const handleRestore = () => {
+    console.log('handleRestore', item.version);
+    queryClient.invalidateQueries({
+      queryKey: ['version-history-paragraphs'],
+    });
+
+    setTimeout(() => {
+      setModalConfig({
+        modalOpen: true,
+        modalChildren: (
+          <RestoreVersionModal
+            key={`restore-version-${item.version}-${Date.now()}`}
+            version={item.version}
+          />
+        ),
+        modalClass: 'w-[30rem] pt-4 px-6 pb-8',
+      });
+    }, 50);
+  };
 
   return (
     <div className="grid grid-cols-2 items-start">
@@ -19,13 +41,7 @@ const VersionHistoryContent = ({ item }: { item: any }) => {
         id={`restore-version-button-${item.version}`}
         variant="ghost"
         className="p-0 text-text-paragraph text-xs cursor-pointer bg-transparent hover:bg-transparent w-fit ml-auto h-fit"
-        onClick={() => {
-          setModalConfig({
-            modalOpen: true,
-            modalChildren: <RestoreVersionModal version={item.version} />,
-            modalClass: 'w-[30rem] pt-4 px-6 pb-8',
-          });
-        }}
+        onClick={handleRestore}
       >
         Restore
       </Button>

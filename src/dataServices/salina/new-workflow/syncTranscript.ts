@@ -302,12 +302,19 @@ const syncTranscript = () => {
   const getInfiniteVersionHistoryParagraphs = ({
     payload,
     enabled,
+    queryKeyVersion,
   }: {
     payload: VersionHistoryByParagraphPayload;
     enabled: boolean;
+    queryKeyVersion?: number;
   }) => {
     return useInfiniteQuery({
-      queryKey: ['version-history-paragraphs', payload.page],
+      queryKey: [
+        'version-history-paragraphs',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
       queryFn: async ({ pageParam }) => {
         const pagePayload: VersionHistoryByParagraphPayload = {
           ...payload,

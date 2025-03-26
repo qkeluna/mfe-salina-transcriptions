@@ -14,7 +14,7 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
-import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+// import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 type SentencesProps = {
   active: any;
@@ -117,6 +117,7 @@ const Sentences = ({ active }: SentencesProps) => {
       segments:
         translate?.segments.map((segment) => {
           return {
+            // eslint-disable-next-line no-underscore-dangle
             _id: segment._id,
             timestamp_start: segment.timestamp_start,
             timestamp_end: segment.timestamp_end,

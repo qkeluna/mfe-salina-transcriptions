@@ -25,9 +25,9 @@ import ReactMarkdown from 'react-markdown';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import VideoTagButton from './VideoTagButton';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 
 const TranscriptDescription = () => {
   const queryClient = useQueryClient();
