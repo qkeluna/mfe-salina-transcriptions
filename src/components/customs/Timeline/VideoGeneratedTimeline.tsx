@@ -22,6 +22,7 @@ import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 import { VideoTimelineAddCard } from './VideoTimelineAddCard';
 import { VideoTimelineCard } from './VideoTimelineCard';
 import { TimelineCardChapter } from './TimelineCardChapter';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 interface Props {
   endTime: string;
@@ -212,7 +213,7 @@ const VideoGeneratedTimeline = memo(
           addMissingTimestamps(closeCaptionDetails!),
           videoCurrentTime,
           120,
-        ) as ITranscriptTimestamps[],
+        ) as TranscribeSegment[],
       [closeCaptionDetails, secondsChunker, transcription],
     );
 
@@ -248,7 +249,7 @@ const VideoGeneratedTimeline = memo(
       [isInChapter, chapter],
     );
 
-    function findPreviousWithId(index: number): ITranscriptTimestamps {
+    function findPreviousWithId(index: number): TranscribeSegment {
       if (index <= 0) {
         return chunkTimestamps[0];
       } // Base case: reached start of array
@@ -257,7 +258,7 @@ const VideoGeneratedTimeline = memo(
       return segmentBefore._id ? segmentBefore : findPreviousWithId(index - 1);
     }
 
-    function findNextWithId(index: number): ITranscriptTimestamps {
+    function findNextWithId(index: number): TranscribeSegment {
       const lastIndex = chunkTimestamps.length - 1;
 
       if (index >= lastIndex) return chunkTimestamps[lastIndex];
@@ -270,14 +271,6 @@ const VideoGeneratedTimeline = memo(
       return (
         !isInChapter &&
         chunkTimestamps?.map((transcript, index) => {
-          const segmentID = transcript.segment_idx;
-          // console.log({ transcript });
-          // const translatedTranscript = translateTimestamps?.find(
-          //   (item) =>
-          //     item.timestamp_start === transcript.timestamp_start &&
-          //     item.timestamp_end === transcript.timestamp_end,
-          // );
-
           const segmentBefore = findPreviousWithId(index);
           const segmentAfter = findNextWithId(index);
 
@@ -287,39 +280,23 @@ const VideoGeneratedTimeline = memo(
                 endTime={endTime}
                 transcript={transcript}
                 zoomSize={zoomSize}
-                key={`${index}_ADD_timeline-card`}
+                key={`${transcript.timestamp_start}_${index}_ADD_timeline-card`}
               />
             );
           }
-          // get next segment timestamp
-          // const nextCardAdjustable = indexAddedTimestamps?.filter(
-          //   (data) => data.segment_idx === segmentID! + 1,
-          // )[0];
 
-          // get previous segment timestamp
-          // const previousCardAdjustable = indexAddedTimestamps?.filter(
-          //   (data) =>
-          //     data.segment_idx === (segmentID === 0 ? segmentID : segmentID! - 1),
-          // )[0];
           return (
-            <TooltipProvider key={`${segmentID}_${index}-timeline-card`}>
+            <TooltipProvider
+              key={`${transcript.timestamp_start}_${index}-timeline-card`}
+            >
               <Tooltip>
                 <TooltipTrigger asChild>
                   <VideoTimelineCard
-                    // eslint-disable-next-line react/no-array-index-key
-                    // key={
-                    //   timestampToSeconds(transcript.timestamp_start!) +
-                    //   timestampToSeconds(transcript.timestamp_end!)
-                    // }
-                    // tooltipValue={tooltip(cardWidth, transcript.timestamp_text!)}
-                    // tooltip={tooltip}
                     transcript={transcript}
-                    index={segmentID!}
                     zoomSize={zoomSize}
                     endTime={endTime}
                     onChange={onChange}
                     isWaveformReady={isWaveformReady}
-                    // timelineWholeWidth={timelineWholeWidth}
                     transcription={transcription}
                     segmentBefore={segmentBefore}
                     segmentAfter={segmentAfter}

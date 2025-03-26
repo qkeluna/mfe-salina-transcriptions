@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { toast } from '@/components/ui/use-toast';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 // const adjustAndCombineSegments = (data: any) => {
 //   let globalSegmentIdx = 0;
@@ -50,7 +51,7 @@ import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
 // };
 
 interface Props {
-  transcript: ITranscriptTimestamps;
+  transcript: TranscribeSegment;
   zoomSize?: number;
   endTime: string;
 }
@@ -127,7 +128,7 @@ export const VideoTimelineAddCard = ({
   const right = endTimeToWidth - cardAlignmentEnd;
 
   const handleAddTranslationSegment = async (
-    newTimestamp: ITranscriptTimestamps,
+    newTimestamp: TranscribeSegment,
   ) => {
     try {
       await addTranslatedSegment({
@@ -259,7 +260,7 @@ export const VideoTimelineAddCard = ({
     };
   };
 
-  const handleAddTimestamp = async (newTimestamp: ITranscriptTimestamps) => {
+  const handleAddTimestamp = async (newTimestamp: TranscribeSegment) => {
     if (isVideoPlaying) {
       setIsVideoPlaying(false);
     }
@@ -314,20 +315,15 @@ export const VideoTimelineAddCard = ({
   };
 
   const handleAddTimestamps = () => {
-    const addNewTimestamp: ITranscriptTimestamps = {
+    const addNewTimestamp: TranscribeSegment = {
       _id: ObjectID(new Date().getSeconds()).toHexString(),
       timestamp_text: '',
       timestamp_start,
       timestamp_end,
-      timestamp_cpm: 0,
-      timestamp_cps: 0,
-      timestamp_wpm: 0,
-      timestamp_wps: 0,
-      segment_idx: transcript.segment_idx,
-      // addTimestamp_idx: indexBefore,
       proofread: false,
-      timestamp_cpl: 0,
-      transcription_segment: transcript.transcription_segment,
+      speaker: 'etc',
+      version: 1,
+      words: [],
     };
 
     handleAddTimestamp(addNewTimestamp);

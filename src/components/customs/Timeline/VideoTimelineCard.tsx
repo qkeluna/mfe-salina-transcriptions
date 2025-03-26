@@ -10,32 +10,30 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 interface Props {
-  index: number;
+  // index: number;
   zoomSize: number;
   // tooltip: (cardWidth: number, timestamp_text: string) => string | false;
-  transcript: ITranscriptTimestamps;
+  transcript: TranscribeSegment;
   endTime: string;
   onChange: (duration: number) => void;
   isWaveformReady: boolean;
   // timelineWholeWidth: number;
-  transcription?: TranscriptionType[];
-  segmentBefore: ITranscriptTimestamps;
-  segmentAfter: ITranscriptTimestamps;
+  transcription?: TranscribeSegment[];
+  segmentBefore: TranscribeSegment;
+  segmentAfter: TranscribeSegment;
 }
 export const VideoTimelineCard = memo(
   ({
     // tooltip,
     zoomSize,
-    index,
     transcript,
     segmentBefore,
     segmentAfter,
@@ -72,11 +70,12 @@ export const VideoTimelineCard = memo(
 
     // const { transcription } = useVideoStore(['transcription']);
     // const { updateTranscribeTimestamp } = useUpdateTimestamp();
-    const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+    const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+      'closeCaptionDetails',
+      'setCloseCaptionDetails',
+    ]);
 
     const processId = searchParams.get('processId');
-
-    console.log({ processId });
 
     const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
       timestampToWidth(
@@ -164,19 +163,34 @@ export const VideoTimelineCard = memo(
     //   index,
     // );
 
+    const handleUpdateTimelineCard = (payload: TranscribeSegment) => {
+      const clonedClosecaptionDetailes = closeCaptionDetails;
+
+      const updatedCloseCaptionDetails = clonedClosecaptionDetailes?.map(
+        (item) => {
+          if (item._id === payload._id) {
+            return payload;
+          }
+          return item;
+        },
+      );
+
+      setCloseCaptionDetails(updatedCloseCaptionDetails!);
+    };
+
     const handleWidthRight = ({
       event,
       segmentAfter: segmentAfterCurrent,
       currentSegment,
     }: {
       event: React.MouseEvent<HTMLDivElement>;
-      segmentAfter: ITranscriptTimestamps;
-      currentSegment: ITranscriptTimestamps;
+      segmentAfter: TranscribeSegment;
+      currentSegment: TranscribeSegment;
     }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
 
       let newRightAdjustment = cardAlignmentEnd;
-      let payload: ITranscriptTimestamps;
+      let payload: TranscribeSegment;
 
       // Track the initial mouse position
       const initialMouseX = event.clientX;
@@ -187,10 +201,11 @@ export const VideoTimelineCard = memo(
         timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
       };
 
+      console.log({ processId });
       // Update the width continuously while dragging
       const handleMouseMove = (moveEvent: MouseEvent) => {
         draggingState.current = true;
-        resetReactVirtualized({ rowIndex: index });
+        resetReactVirtualized();
         const deltaX = moveEvent.clientX - initialMouseX;
 
         const thumbSize = 60;
@@ -328,7 +343,6 @@ export const VideoTimelineCard = memo(
           timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
           timestamp_end: timestamp!,
           // segment_idx: transcript.segment_idx!,
-          segment_idx: index,
         };
         // updateTranscribeTimestamp(payload);
 
@@ -351,7 +365,7 @@ export const VideoTimelineCard = memo(
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
 
-        console.log({ payload });
+        handleUpdateTimelineCard(payload);
 
         // const updatedSegment = transcription
         //   ? transcription
@@ -437,12 +451,12 @@ export const VideoTimelineCard = memo(
       currentSegment,
     }: {
       event: React.MouseEvent<HTMLDivElement>;
-      segmentBefore: ITranscriptTimestamps;
-      currentSegment: ITranscriptTimestamps;
+      segmentBefore: TranscribeSegment;
+      currentSegment: TranscribeSegment;
     }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
 
-      let payload: ITranscriptTimestamps;
+      let payload: TranscribeSegment;
       let newLeftAdjustment = cardAlignmentStart;
       // Track the initial mouse position
       const initialMouseX = event.clientX;
@@ -458,7 +472,7 @@ export const VideoTimelineCard = memo(
       // Update the width continuously while dragging
       const handleMouseMove = (moveEvent: MouseEvent) => {
         draggingState.current = true;
-        resetReactVirtualized({ rowIndex: index });
+        resetReactVirtualized();
         const deltaX = moveEvent.clientX - initialMouseX;
         newLeftAdjustment = Math.max(
           Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
@@ -571,7 +585,6 @@ export const VideoTimelineCard = memo(
             timestamp_start:
               currentStartTimeInSec <= 0 ? '00:00:00.000' : timestamp,
             timestamp_end: pxToTimestamp(cardAlignmentEnd, zoomSize ?? 70),
-            segment_idx: index,
           };
 
           setCardAlignmentStart(
@@ -603,9 +616,7 @@ export const VideoTimelineCard = memo(
         //       return item;
         //     })
         //   : [];
-
-        console.log({ payload });
-
+        handleUpdateTimelineCard(payload);
         // setCloseCaptionDetails(updatedCloseCaptionDetails);
 
         // const updatedSegment = transcription
@@ -693,13 +704,13 @@ export const VideoTimelineCard = memo(
       currentSegment,
     }: {
       event: React.MouseEvent<HTMLDivElement>;
-      segmentBefore: ITranscriptTimestamps;
-      segmentAfter: ITranscriptTimestamps;
-      currentSegment: ITranscriptTimestamps;
+      segmentBefore: TranscribeSegment;
+      segmentAfter: TranscribeSegment;
+      currentSegment: TranscribeSegment;
     }) => {
       // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
 
-      let payload: ITranscriptTimestamps;
+      let payload: TranscribeSegment;
       const initialMouseX = event.clientX;
       const initialCardAlignmentStart = cardAlignmentStart;
       const initialCardAlignmentEnd = cardAlignmentEnd;
@@ -730,11 +741,12 @@ export const VideoTimelineCard = memo(
 
       const handleMouseMove = (moveEvent: MouseEvent) => {
         draggingState.current = true;
-        resetReactVirtualized({ rowIndex: index });
+        resetReactVirtualized();
         // const thumbSize = 60;
         const deltaX = moveEvent.clientX - initialMouseX;
         const newCardAlignmentStart = initialCardAlignmentStart + deltaX;
         const newCardAlignmentEnd = initialCardAlignmentEnd + deltaX;
+
         // const width = timelineWholeWidth + thumbSize - 85;
         // const prev = closeCaptionDetails
         //   ? closeCaptionDetails?.filter(
@@ -839,7 +851,7 @@ export const VideoTimelineCard = memo(
               newTimestampStartInSec <= 0 ? '00:00:00.000' : newTimestampStart,
             timestamp_end: newTimestampEnd,
             // segment_idx: transcript.segment_idx!,
-            segment_idx: index,
+            // segment_idx: index,
           };
           // updateTranscribeTimestamp(segment_idx!, payload);
           setCardAlignmentStart(
@@ -872,7 +884,7 @@ export const VideoTimelineCard = memo(
         // setCloseCaptionDetails(updatedCloseCaptionDetails);
         // console.log(payload);
 
-        console.log({ payload });
+        handleUpdateTimelineCard(payload);
 
         // const updatedSegment = transcription
         //   ? transcription
@@ -1011,13 +1023,10 @@ export const VideoTimelineCard = memo(
           width: cardWidth,
           minWidth: 10,
         }}
-        key={
-          index +
-          timestampToWidth(
-            transcript.timestamp_start!,
-            transcript.timestamp_end!,
-          )
-        }
+        key={timestampToWidth(
+          transcript.timestamp_start!,
+          transcript.timestamp_end!,
+        )}
         title={transcript.timestamp_text}
         onDoubleClick={() => {
           jumpTime({
