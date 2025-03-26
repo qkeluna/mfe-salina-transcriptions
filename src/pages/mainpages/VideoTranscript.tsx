@@ -230,13 +230,13 @@ const TranscriptList = ({
 
     switch (dragDirection) {
       case 'left':
-        return 'border-l-4 border-primary';
+        return 'border-l-[0px] border-primary';
       case 'right':
-        return 'border-r-4 border-primary';
+        return 'border-r-[0px] border-primary';
       case 'top':
-        return 'border-t-4 border-primary';
+        return 'border-t-[0px] border-primary';
       case 'bottom':
-        return 'border-b-4 border-primary';
+        return 'border-b-[0px] border-primary';
       default:
         return '';
     }
@@ -292,8 +292,6 @@ const TranscriptList = ({
   //     // }
   //   }
   // }, [active, listRef.current]);
-
-  console.log({ paragraphsData: transcriptByParagraphsMemo });
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
