@@ -332,6 +332,9 @@ const TranscriptList = ({
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
+              isTranscriptEditing &&
+                index === transcriptByParagraphsMemo.length - 1 &&
+                'pb-20',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&

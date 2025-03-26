@@ -13,6 +13,7 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useState } from 'react';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -48,14 +49,21 @@ const EditingToolbar = ({
     'pendingEdits',
   ]);
 
-  // Keep a history of removed edits for redo operations
-  const [redoHistory, setRedoHistory] = useState<Record<string, any[]>>({});
+  useKeyboardShortcuts();
+
+  const [editHistory, setEditHistory] = useState<Record<string, any[]>[]>([]);
+  const [historyPosition, setHistoryPosition] = useState(-1);
+  const [lastEditedParagraphId, setLastEditedParagraphId] = useState<
+    string | null
+  >(null);
 
   const resetEditing = () => {
     setIsTranscriptEditing(false);
     setIsTranslationsEditing(false);
     setPendingEdits({});
-    setRedoHistory({});
+    setEditHistory([]);
+    setHistoryPosition(-1);
+    setLastEditedParagraphId(null);
     resetReactVirtualized?.();
   };
 
@@ -87,119 +95,179 @@ const EditingToolbar = ({
     return null;
   };
 
-  // Find the most recently edited paragraph
-  const getLastEditedParagraphId = () => {
-    const paragraphIds = Object.keys(pendingEdits);
-    if (paragraphIds.length === 0) return null;
-
-    return paragraphIds.reduce((a, b) =>
-      (pendingEdits[a]?.length || 0) > (pendingEdits[b]?.length || 0) ? a : b,
-    );
-  };
-
-  const handleUndo = () => {
-    const paragraphId = getLastEditedParagraphId();
-    if (!paragraphId) return;
-
-    const edits = pendingEdits[paragraphId];
-    if (!edits || edits.length <= 1) return;
-
-    const newPendingEdits = { ...pendingEdits };
-
-    const lastEdit = edits[edits.length - 1];
-    newPendingEdits[paragraphId] = edits.slice(0, -1);
-
-    const newRedoHistory = { ...redoHistory };
-    if (!newRedoHistory[paragraphId]) {
-      newRedoHistory[paragraphId] = [];
-    }
-    newRedoHistory[paragraphId] = [...newRedoHistory[paragraphId], lastEdit];
-
-    setPendingEdits(newPendingEdits);
-    setRedoHistory(newRedoHistory);
-
-    const editableElement = getEditableElement(paragraphId);
-
-    if (editableElement && newPendingEdits[paragraphId]?.length > 0) {
-      const previousEdit =
-        newPendingEdits[paragraphId][newPendingEdits[paragraphId].length - 1];
-
-      if (previousEdit && previousEdit.htmlContent) {
-        editableElement.innerHTML = previousEdit.htmlContent;
-
-        editableElement.focus();
-
-        // Place cursor at the end
-        const range = document.createRange();
-        const selection = window.getSelection();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
-    }
-  };
-
-  const handleRedo = () => {
-    const paragraphId = getLastEditedParagraphId();
-    if (!paragraphId) return;
-
-    const redoEdits = redoHistory[paragraphId];
-    if (!redoEdits || redoEdits.length === 0) return;
-
-    const newPendingEdits = { ...pendingEdits };
-    const editToRedo = redoEdits[redoEdits.length - 1];
-
-    if (!newPendingEdits[paragraphId]) {
-      newPendingEdits[paragraphId] = [];
-    }
-    newPendingEdits[paragraphId] = [
-      ...newPendingEdits[paragraphId],
-      editToRedo,
-    ];
-
-    const newRedoHistory = { ...redoHistory };
-    newRedoHistory[paragraphId] = redoEdits.slice(0, -1);
-
-    setPendingEdits(newPendingEdits);
-    setRedoHistory(newRedoHistory);
-
-    const editableElement = getEditableElement(paragraphId);
-
-    if (editableElement) {
-      if (editToRedo && editToRedo.htmlContent) {
-        editableElement.innerHTML = editToRedo.htmlContent;
-
-        editableElement.focus();
-
-        const range = document.createRange();
-        const selection = window.getSelection();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
-    }
-  };
+  console.log({ historyPosition });
+  console.log({ editHistory });
 
   // Check if undo or redo is possible
-  const canUndo = () => {
-    const paragraphId = getLastEditedParagraphId();
-    if (!paragraphId) return false;
-    return (pendingEdits[paragraphId]?.length || 0) > 1;
+  const canUndo = () => historyPosition > 0;
+  const canRedo = () => historyPosition < editHistory.length - 1;
+
+  const placeCursorAtEnd = (element: HTMLElement) => {
+    element.focus();
+    const range = document.createRange();
+    const selection = window.getSelection();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
   };
 
-  const canRedo = () => {
-    const paragraphId = getLastEditedParagraphId();
-    if (!paragraphId) return false;
-    return (redoHistory[paragraphId]?.length || 0) > 0;
+  // Go back one step in history to apply undo
+  const handleUndo = () => {
+    if (!canUndo()) return;
+
+    const newPosition = historyPosition - 1;
+    const previousState = editHistory[newPosition];
+
+    setPendingEdits(previousState);
+    setHistoryPosition(newPosition);
+
+    // Find the paragraph that changed for focusing
+    const paragraphIds = Object.keys(previousState);
+    if (paragraphIds.length > 0) {
+      const lastEdited = paragraphIds.reduce((a, b) =>
+        (previousState[a]?.length || 0) > (previousState[b]?.length || 0)
+          ? a
+          : b,
+      );
+      setLastEditedParagraphId(lastEdited);
+
+      setTimeout(() => {
+        const editableElement = getEditableElement(lastEdited);
+        if (editableElement && previousState[lastEdited]?.length > 0) {
+          const lastEdit =
+            previousState[lastEdited][previousState[lastEdited].length - 1];
+
+          if (lastEdit && lastEdit.htmlContent) {
+            editableElement.innerHTML = lastEdit.htmlContent;
+            placeCursorAtEnd(editableElement);
+          }
+        }
+      }, 0);
+    }
   };
+
+  // Go forward one step in history to apply redo
+  const handleRedo = () => {
+    if (!canRedo()) return;
+
+    const newPosition = historyPosition + 1;
+    const nextState = editHistory[newPosition];
+
+    setPendingEdits(nextState);
+    setHistoryPosition(newPosition);
+
+    const paragraphIds = Object.keys(nextState);
+    if (paragraphIds.length > 0) {
+      const lastEdited = paragraphIds.reduce((a, b) =>
+        (nextState[a]?.length || 0) > (nextState[b]?.length || 0) ? a : b,
+      );
+      setLastEditedParagraphId(lastEdited);
+
+      setTimeout(() => {
+        const editableElement = getEditableElement(lastEdited);
+        if (editableElement && nextState[lastEdited]?.length > 0) {
+          const lastEdit =
+            nextState[lastEdited][nextState[lastEdited].length - 1];
+
+          if (lastEdit && lastEdit.htmlContent) {
+            editableElement.innerHTML = lastEdit.htmlContent;
+            placeCursorAtEnd(editableElement);
+          }
+        }
+      }, 0);
+    }
+  };
+
+  // Initialize history when pendingEdits changes
+  useEffect(() => {
+    const paragraphIds = Object.keys(pendingEdits);
+    if (paragraphIds.length > 0) {
+      // Find the last edited paragraph
+      const newLastEdited = paragraphIds.reduce((a, b) =>
+        (pendingEdits[a]?.length || 0) > (pendingEdits[b]?.length || 0) ? a : b,
+      );
+
+      if (
+        historyPosition === editHistory.length - 1 ||
+        historyPosition === -1
+      ) {
+        const newHistoryEntry = JSON.parse(JSON.stringify(pendingEdits));
+
+        if (historyPosition === -1 && editHistory.length === 0) {
+          setEditHistory([{}, newHistoryEntry]);
+          setHistoryPosition(1);
+        } else {
+          setEditHistory((prev) => [
+            ...prev.slice(0, historyPosition + 1),
+            newHistoryEntry,
+          ]);
+          setHistoryPosition((prev) => prev + 1);
+        }
+
+        setLastEditedParagraphId(newLastEdited);
+      }
+    }
+  }, [pendingEdits]);
+
+  // Focus on the last edited paragraph whenever it changes
+  useEffect(() => {
+    if (
+      lastEditedParagraphId &&
+      pendingEdits[lastEditedParagraphId]?.length > 0
+    ) {
+      const editableElement = getEditableElement(lastEditedParagraphId);
+      if (editableElement) {
+        const lastEdit =
+          pendingEdits[lastEditedParagraphId][
+            pendingEdits[lastEditedParagraphId].length - 1
+          ];
+
+        if (lastEdit && lastEdit.htmlContent) {
+          editableElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          });
+
+          if (historyPosition > 0) {
+            setTimeout(() => {
+              placeCursorAtEnd(editableElement);
+            }, 100);
+          }
+        }
+      }
+    }
+  }, [lastEditedParagraphId, pendingEdits]);
 
   useEffect(() => {
     return () => {
-      setRedoHistory({});
+      setEditHistory([]);
+      setHistoryPosition(-1);
     };
   }, []);
+
+  // Handle undo and redo using keyboard shortcuts
+  useEffect(() => {
+    const undoHandler = () => {
+      if (canUndo()) {
+        handleUndo();
+      }
+    };
+
+    const redoHandler = () => {
+      if (canRedo()) {
+        handleRedo();
+      }
+    };
+
+    document.addEventListener('app:undo', undoHandler);
+    document.addEventListener('app:redo', redoHandler);
+
+    return () => {
+      document.removeEventListener('app:undo', undoHandler);
+      document.removeEventListener('app:redo', redoHandler);
+    };
+  }, [handleUndo, handleRedo, canUndo, canRedo]);
 
   return (
     <motion.div

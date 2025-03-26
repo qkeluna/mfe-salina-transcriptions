@@ -460,6 +460,14 @@ const VideoCaption = ({
           html={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
+          onKeyDown={(e) => {
+            if (
+              (e.ctrlKey || e.metaKey) &&
+              (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
+            ) {
+              e.preventDefault();
+            }
+          }}
         />
       );
     }

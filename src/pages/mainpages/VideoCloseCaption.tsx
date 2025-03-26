@@ -401,18 +401,14 @@ const VideoCloseCaption = () => {
     processStatus,
     closeCaptionDetails,
     isTranscriptEditing,
-    setIsTranscriptEditing,
     pendingEdits,
-    setPendingEdits,
     isSavingEdits,
     setIsSavingEdits,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
     'isTranscriptEditing',
-    'setIsTranscriptEditing',
     'pendingEdits',
-    'setPendingEdits',
     'isSavingEdits',
     'setIsSavingEdits',
   ]);
@@ -584,10 +580,6 @@ const VideoCloseCaption = () => {
 
       const refetchEvent = new CustomEvent('refetch-segments');
       document.dispatchEvent(refetchEvent);
-
-      setPendingEdits({});
-      setIsTranscriptEditing(false);
-      setIsSavingEdits(false);
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);
