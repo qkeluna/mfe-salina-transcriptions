@@ -36,7 +36,7 @@ interface SpeakerCaptionProps {
   processId?: string;
   segment_idx: number;
   segment_id: string;
-  transcription_segment?: number;
+  // transcription_segment?: number;
   onSpeakerChange?: (speaker: string) => void;
 }
 
@@ -93,7 +93,7 @@ const SpeakerCaption = ({
   processId,
   segment_idx,
   segment_id,
-  transcription_segment,
+  // transcription_segment,
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
@@ -104,14 +104,7 @@ const SpeakerCaption = ({
     open: false,
   });
 
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
+  const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
@@ -293,14 +286,6 @@ const SpeakerCaption = ({
                 segment_id: updatedSegmentId,
               });
             }
-
-            // Update transcoded data if available
-            if (setTranscodedData && transcodedData) {
-              setTranscodedData({
-                ...transcodedData,
-                closeCaptionDetails: closeCaptionDetails || [],
-              });
-            }
           } catch (error) {
             console.error('Error updating speaker name:', error);
           }
@@ -399,14 +384,6 @@ const SpeakerCaption = ({
           transcribe_timestamps: updatedSegments,
         });
       });
-
-      // Update transcoded data if available
-      if (setTranscodedData && transcodedData) {
-        setTranscodedData({
-          ...transcodedData,
-          closeCaptionDetails: updatedCloseCaptions,
-        });
-      }
     }
   };
 
@@ -561,15 +538,6 @@ const SpeakerCaption = ({
 
         // Wait for all updates to complete
         await Promise.all(updatePromises);
-
-        // Update transcoded data if available
-        if (setTranscodedData && transcodedData) {
-          // Use the latest closeCaptionDetails directly
-          setTranscodedData({
-            ...transcodedData,
-            closeCaptionDetails: closeCaptionDetails || [],
-          });
-        }
       });
     } else if (processId) {
       // Just update the speaker store if no closeCaptionDetails
@@ -701,14 +669,6 @@ const SpeakerCaption = ({
                 timestamp_end,
                 segment_idx,
                 segment_id: updatedSegmentId,
-              });
-            }
-
-            // Update transcoded data if available
-            if (setTranscodedData && transcodedData) {
-              setTranscodedData({
-                ...transcodedData,
-                closeCaptionDetails: closeCaptionDetails || [],
               });
             }
           } catch (error) {
