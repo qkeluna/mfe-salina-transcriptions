@@ -1,4 +1,3 @@
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
 import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';

@@ -23,7 +23,7 @@ interface EditingToolbarProps {
   position?: 'left' | 'right' | 'full';
   className?: string;
   isSavingEdit: boolean;
-  location: 'transcript' | 'closeCaption';
+  location: 'transcript' | 'closeCaption' | 'sentence';
 }
 
 const EditingToolbar = ({
@@ -95,8 +95,8 @@ const EditingToolbar = ({
     return null;
   };
 
-  console.log({ historyPosition });
-  console.log({ editHistory });
+  // console.log({ historyPosition });
+  // console.log({ editHistory });
 
   // Check if undo or redo is possible
   const canUndo = () => historyPosition > 0;
@@ -275,6 +275,7 @@ const EditingToolbar = ({
         'absolute bottom-0 z-[9999] px-4',
         positionClass,
         className,
+        location === 'sentence' && 'bottom-20',
       )}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}

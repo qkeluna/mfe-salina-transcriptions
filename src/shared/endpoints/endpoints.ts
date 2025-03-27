@@ -304,6 +304,7 @@ export const SALINA = {
       UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_text`,
       BATCH_UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_segment`,
       BATCH_UPDATE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_paragraph`,
+      BATCH_UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/v2/sentences/batch_update`,
     },
 
     GET: {

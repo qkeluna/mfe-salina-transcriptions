@@ -10,6 +10,7 @@ import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 
@@ -44,6 +45,13 @@ const SentenceProvider = ({ children }: any) => {
     'translationTargetLanguage',
   ]);
 
+  const { setPendingEdits, setIsSavingEdits, setIsTranscriptEditing } =
+    transcribeStore([
+      'setPendingEdits',
+      'setIsSavingEdits',
+      'setIsTranscriptEditing',
+    ]);
+
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { mutateAsync: postTranscriptAnalyzer } =
@@ -56,6 +64,7 @@ const SentenceProvider = ({ children }: any) => {
     isLoading: isFirstLoad,
     fetchNextPage: fetchNextPageSentence,
     hasNextPage: isSentenceHasNextPage,
+    isRefetching: isRefetchingSentences,
   } = getInfiniteSentences1({
     payload: {
       process_id: processIdFromParams!,
@@ -168,6 +177,24 @@ const SentenceProvider = ({ children }: any) => {
   if (sentenceApiError && !isFirstLoad) {
     return <div className="text-center text-red-500">Fetching error</div>;
   }
+
+  useEffect(() => {
+    const handleRefetchSentences = async () => {
+      await refetchSentenceApi();
+
+      if (!isRefetchingSentences) {
+        setPendingEdits({});
+        setIsSavingEdits(false);
+        setIsTranscriptEditing(false);
+      }
+    };
+
+    document.addEventListener('refetch-sentences', handleRefetchSentences);
+
+    return () => {
+      document.removeEventListener('refetch-sentences', handleRefetchSentences);
+    };
+  }, [refetchSentenceApi]);
 
   // console.log({ sentencesMemo: sentencesMemo[0].idioms === undefined });
 

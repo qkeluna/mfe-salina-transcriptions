@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable array-callback-return */
 /* eslint-disable consistent-return */
@@ -39,6 +40,7 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
+  addWhiteSpaces,
   confidenceColor,
   extractServerErrorMessage,
   timestampToSeconds,
@@ -57,10 +59,10 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ContentEditableEvent } from 'react-contenteditable';
+import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
-import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import _ from 'lodash';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import RenderEditableSentence from './RenderEditableSentence';
@@ -78,6 +80,7 @@ type Props = TranscribeSentence & {
   sortedSentences?: any[];
   translatedSentencesDetails?: ITranscribedSentence[];
   mappedIndex?: number;
+  setIsTyping: (isTyping: boolean) => void;
 };
 
 /**
@@ -97,7 +100,6 @@ const SingleSentence = (props: Props) => {
   const [inProgress] = useState(false);
   const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [isSubmiting, setIsSubmiting] = useState(false);
   const { theme } = useTheme();
   // const { isTranscriptionComplete, numberpagescached } = useVideoStore([
   //   'isTranscriptionComplete',
@@ -119,9 +121,14 @@ const SingleSentence = (props: Props) => {
     sortedSentences,
     translatedSentencesDetails,
     words,
+    setIsTyping,
   } = props;
 
-  const [editInfo, setEditInfo] = useState(sentence);
+  const [editInfo, setEditInfo] = useState({
+    text: sentence,
+    htmlContent: '',
+    isInProgress: false,
+  });
   // const queryClient = useQueryClient();
 
   const {
@@ -176,6 +183,9 @@ const SingleSentence = (props: Props) => {
     // closeCaptionDetails,
     selectedHighlightOption,
     isWordConfidenceOn,
+    addPendingEdit,
+    pendingEdits,
+    isTranscriptEditing,
   } = transcribeStore([
     'setShowNotes',
     'setShowChatroom',
@@ -183,11 +193,11 @@ const SingleSentence = (props: Props) => {
     'closeCaptionDetails',
     'selectedHighlightOption',
     'isWordConfidenceOn',
+    'addPendingEdit',
+    'pendingEdits',
+    'isTranscriptEditing',
   ]);
-  const { setShowVideo, setIsVideoPlaying } = videoPlayerStore([
-    'setShowVideo',
-    'setIsVideoPlaying',
-  ]);
+  const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setDefaultQuery, isBotTyping } = useChatStore([
     'setDefaultQuery',
     'isBotTyping',
@@ -410,206 +420,74 @@ const SingleSentence = (props: Props) => {
     jumpTime({ time, pauseVideo: true });
   };
 
-  const handleEditMode = () => {
-    setIsVideoPlaying(false);
+  const latestPendingEdit = useMemo(() => {
+    const sentencePendingEdits = pendingEdits[sentence_idx.toString()];
+    return sentencePendingEdits?.at(-1);
+  }, [pendingEdits, sentence_idx]);
+
+  const handleEditMode = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
+    ) {
+      e.preventDefault();
+    }
+  };
+
+  const generateHighlightedHtml = () => {
+    if (!words || words.length === 0) return sentence;
+
+    return words
+      .map(
+        (textData) =>
+          `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${(textData.timestamp_text || textData.word || '').trim()}</span>`,
+      )
+      .join('');
   };
 
   const handleOnInputChange = (e: ContentEditableEvent) => {
+    setIsTyping(true);
     resetReactVirtualized({ rowIndex: sentence_idx });
-    const value = e.currentTarget.innerText
-      .replace(/\n/g, '')
-      .replace(/^\s+/, '');
-    setEditInfo(value);
+
+    const htmlContent = e.target.value;
+    const value = addWhiteSpaces(htmlContent);
+
+    const sentenceUpdate = {
+      timestamp_text: value,
+      htmlContent,
+      isInProgress: true,
+      timestamp_start,
+    };
+
+    addPendingEdit(sentence_idx.toString(), sentenceUpdate);
   };
 
-  const handleSubmit = async () => {
-    setIsEditing(false);
-    setIsSubmiting(true);
+  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
+    handleOnInputChange,
+  ]);
 
-    // if (sentence === editInfo || editInfo.trim() === '') {
-    //   setIsEditing(false);
-    //   setIsSubmiting(false);
-    //   setEditInfo(sentence);
-    //   return;
-    // }
+  const handleSave = async () => {
+    const editableElement = document.getElementById(
+      `editable-sentence-${sentence_idx}`,
+    );
 
-    // if (isTranslated) {
-    //   // console.log('isTranslated', sentence, segments);
+    const htmlContent = editableElement?.innerHTML || '';
+    const plainText = addWhiteSpaces(htmlContent);
 
-    //   const segmentArray = editInfo.split(' ');
-    //   const segmentLength = segments.length;
-    //   const wordsPerSegment = Math.ceil(segmentArray.length / segmentLength);
+    const sentenceUpdate = {
+      timestamp_text: plainText,
+      htmlContent,
+      isInProgress: false,
+      timestamp_start,
+    };
 
-    //   const updatedSegmentsWords = Array.from(
-    //     { length: segmentLength },
-    //     (_, index) => {
-    //       const start = index * wordsPerSegment;
-    //       const end = start + wordsPerSegment;
-    //       return segmentArray.slice(start, end).join(' ');
-    //     },
-    //   );
-
-    //   const updatedSentenceTranlationSegments = segments.map((item, index) => {
-    //     return {
-    //       ...item,
-    //       timestamp_text: updatedSegmentsWords[index],
-    //     };
-    //   });
-
-    //   try {
-    //     const applySegments = updatedSentenceTranlationSegments.map((item) => {
-    //       updateTranslatedSegment({
-    //         process_id: processIdFromParams!,
-    //         segment_id: item._id,
-    //         segment_text: item.timestamp_text,
-    //         language_code: translationLanguageFromParams!,
-    //         translated_by: isWordCountMatch
-    //           ? 'o1-mini'
-    //           : translationServiceFromParams!,
-    //         timestamp_start: item.timestamp_start,
-    //         timestamp_end: item.timestamp_end,
-    //       });
-    //     });
-
-    //     await Promise.all(applySegments);
-
-    //     setTimeout(async () => {
-    //       // await showTranslatedSentences({
-    //       //   target_translation_iso_code: translationLanguageFromParams!,
-    //       // });
-    //       await handleGetTranslationTranscript({
-    //         language: translationTargetLanguage!,
-    //         isWordCountMatchPayload: isWordCountMatch,
-    //       });
-    //       setIsSubmiting(false);
-    //     }, 1000);
-    //   } catch (error) {
-    //     setIsSubmiting(false);
-    //     console.error(error);
-    //   }
-
-    //   return;
-    // }
-
-    // const segmentArray = editInfo.split(' ');
-    // const segmentLength = segments.length;
-    // const wordsPerSegment = Math.ceil(segmentArray.length / segmentLength);
-
-    // // Split the array of words into chunks for each segment
-    // const updatedSegmentsWords = Array.from(
-    //   { length: segmentLength },
-    //   (_, index) => {
-    //     const start = index * wordsPerSegment;
-    //     const end = start + wordsPerSegment;
-    //     return segmentArray.slice(start, end).join(' ');
-    //   },
-    // );
-
-    // const segmentToUpdate = closeCaptionDetails?.filter(
-    //   (cc: TranscribeSegment) => {
-    //     return segments.some((segment) => segment._id === cc._id);
-    //   },
-    // );
-
-    // const updatedSegments = updatedSegmentsWords.map(
-    //   (item: string, index: number) => {
-    //     const words = item.split(' ');
-    //     // console.log({ index, words });
-    //     const start = timestampToSeconds(
-    //       segmentToUpdate?.[index]?.timestamp_start!,
-    //     );
-    //     const end = timestampToSeconds(
-    //       segmentToUpdate?.[index]?.timestamp_end!,
-    //     );
-    //     const totalDuration = end - start;
-    //     const wordDuration = totalDuration / words.length;
-    //     const wordSegments: IWordSegments[] = words.map(
-    //       (word: any, idx: number) => {
-    //         const segmentStart = start + idx * wordDuration;
-    //         const segmentEnd = segmentStart + wordDuration;
-
-    //         return {
-    //           timestamp_end: convertSecondsToTimestamp(segmentEnd),
-    //           timestamp_start: convertSecondsToTimestamp(segmentStart),
-    //           confidence: 1.0, // example value
-    //           timestamp_text: word,
-    //           word_segment_idx: idx,
-    //         };
-    //       },
-    //     );
-
-    //     return {
-    //       transcription_segment: segmentToUpdate?.[index].segment_idx,
-    //       words: wordSegments,
-    //       timestamp_text: item,
-    //       segment_idx: segmentToUpdate?.[index].segment_idx,
-    //       timestamp_end: segmentToUpdate?.[index].timestamp_end,
-    //       timestamp_start: segmentToUpdate?.[index].timestamp_start,
-    //       _id: segmentToUpdate?.[index]._id,
-    //     };
-    //   },
-    // );
-
-    // const finalSegmentUpdate = updatedSegments.map(
-    //   ({ transcription_segment, ...rest }) => rest,
-    // );
-
-    // const transcriptionCopy = transcription || [];
-
-    // const updatedTranscript = transcriptionCopy.map((item, index) => {
-    //   if (index === segmentToUpdate?.[index]?.segment_idx) {
-    //     return {
-    //       ...item,
-    //       segments: updatedSegments,
-    //     };
-    //   }
-
-    //   return item;
-    // });
-
-    // persistVideoTranscriptIDB(
-    //   processIdFromParams || '',
-    //   isTranscriptionComplete,
-    //   numberpagescached,
-    //   (updatedTranscript as TranscriptionType[]) || [],
-    // ).then(() => {
-    //   if (processIdFromParams) {
-    //     updateTranscript({
-    //       process_id: processIdFromParams,
-    //       transcribe_timestamps: finalSegmentUpdate as any,
-    //     })
-    //       .then(async () => {
-    //         if (setTranscription) {
-    //           setTranscription(updatedTranscript as TranscriptionType[]);
-    //         }
-
-    //         await queryClient.invalidateQueries({
-    //           queryKey: ['idiom_sentence'],
-    //         });
-    //         setIsSubmiting(false);
-    //       })
-    //       .catch(async () => {
-    //         // setisSaving(false);
-    //         if (setTranscription) {
-    //           setTranscription(updatedTranscript as TranscriptionType[]);
-    //         }
-
-    //         await queryClient.invalidateQueries({
-    //           queryKey: ['idiom_sentence'],
-    //         });
-    //         setIsSubmiting(false);
-    //       });
-    //   }
-    // });
-  };
-
-  const handleKeyEvent = async (
-    event: React.KeyboardEvent<HTMLParagraphElement>,
-  ) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      handleSubmit();
+    if (latestPendingEdit?.timestamp_text === plainText) {
+      addPendingEdit(sentence_idx.toString(), sentenceUpdate);
+      return;
     }
+
+    setIsTyping(false);
+    setIsEditing(false);
   };
 
   const idiomDetection = useMemo(() => {
@@ -997,9 +875,6 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const callShowTranslatedSentence = async () => {
-    // await showTranslatedSentences({
-    //   target_translation_iso_code: translationLanguageFromParams!,
-    // });
     await handleGetTranslationTranscript({
       language: translationTargetLanguage!,
       isWordCountMatchPayload: isWordCountMatch,
@@ -1030,7 +905,9 @@ const SingleSentence = (props: Props) => {
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center',
+                !isTranscriptEditing &&
+                  'hover:bg-accent-main hover:text-white cursor-pointer',
                 isWordConfidenceOn &&
                   confidenceColor(textData?.confidence || 100, theme),
                 // selectedHighlightOption === 'option1' &&
@@ -1041,7 +918,7 @@ const SingleSentence = (props: Props) => {
                 //   'text-white bg-[#E05044]',
               )}
             >
-              {textData.timestamp_text}
+              {textData.timestamp_text || textData.word}
             </p>
           </p>
         );
@@ -1052,6 +929,27 @@ const SingleSentence = (props: Props) => {
   }, [isWordConfidenceOn, theme, words]);
 
   const renderSentence = useMemo(() => {
+    if (isEditing) {
+      const htmlContent =
+        latestPendingEdit?.htmlContent ||
+        editInfo.htmlContent ||
+        generateHighlightedHtml() ||
+        '';
+
+      return (
+        <span className="break-words text-text-paragraph w-full">
+          <ContentEditable
+            id={`editable-sentence-${sentence_idx}`}
+            className="outline-none ml-1"
+            html={htmlContent}
+            onChange={debounceHandler}
+            onBlur={handleSave}
+            onKeyDown={handleEditMode}
+          />
+        </span>
+      );
+    }
+
     if (isActive)
       return <WordsSentence wordsArray={words as TranscribeWord[]} />;
 
@@ -1060,7 +958,11 @@ const SingleSentence = (props: Props) => {
         <p
           className="cursor-pointer"
           onClick={() => {
-            setEditInfo(sentence);
+            setEditInfo({
+              text: sentence,
+              htmlContent: generateHighlightedHtml(),
+              isInProgress: false,
+            });
             setIsEditing(true);
             moveCurrentTime(timestamp_start);
           }}
@@ -1069,34 +971,46 @@ const SingleSentence = (props: Props) => {
         </p>
       );
 
+    if (latestPendingEdit) {
+      return (
+        <div
+          className="w-full"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
+        />
+      );
+    }
+
     return idiomDetection.map((partOfSentence, index) => (
       <span
         key={index}
         className="break-words text-[15px] text-text-paragraph min-w-0"
-        onBlur={() => {
-          if (selectedMenu !== 'off') return;
+        // onBlur={() => {
+        //   if (selectedMenu !== 'off') return;
 
-          handleSubmit();
-        }}
-        onKeyDown={handleKeyEvent}
+        //   handleSubmit();
+        // }}
+        // onKeyDown={handleKeyEvent}
       >
         <RenderEditableSentence
           partOfSentence={partOfSentence}
           isEditing={isEditing}
-          editInfo={editInfo}
-          handleOnInputChange={handleOnInputChange}
+          editInfo={editInfo.text}
+          handleOnInputChange={debounceHandler}
           handleEditMode={handleEditMode}
-          isSubmiting={isSubmiting}
+          id={sentence_idx.toString()}
+          handleSave={handleSave}
         />
       </span>
     ));
   }, [
     isEditing,
     editInfo,
-    isSubmiting,
     idiomDetection,
     sentence,
     selectedHighlightOption,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   const renderSingleSentence = () => {
@@ -1145,21 +1059,37 @@ const SingleSentence = (props: Props) => {
 
   useEffect(() => {
     if (isEditing) {
-      const editableElement = document.querySelector(
-        '#editable-sentence',
-      ) as HTMLElement;
-      if (editableElement) {
-        editableElement.focus();
-        const range = document.createRange();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
-
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
+      setEditInfo((prev) => ({
+        ...prev,
+        text: sentence,
+        htmlContent: generateHighlightedHtml(),
+      }));
     }
-  }, [isEditing]);
+  }, [isEditing, words]);
+
+  useEffect(() => {
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.timestamp_text;
+      const { htmlContent } = latestPendingEdit;
+
+      setEditInfo({
+        text,
+        htmlContent: htmlContent || generateHighlightedHtml(),
+        isInProgress: latestPendingEdit.isInProgress,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+        setIsEditing(true);
+      }
+    } else {
+      setEditInfo({
+        text: sentence,
+        htmlContent: generateHighlightedHtml(),
+        isInProgress: false,
+      });
+    }
+  }, [sentence_idx, latestPendingEdit]);
 
   if (isTranslated && inProgress) {
     return (
@@ -1207,15 +1137,6 @@ const SingleSentence = (props: Props) => {
       >
         {renderSingleSentence()}
       </p>
-
-      <AnimatedLoader
-        className={cn(
-          '!me-0 flex-shrink-0 invisible',
-          isSubmiting && 'visible text-text-paragraph',
-        )}
-        height={20}
-        width={15}
-      />
     </div>
   );
 };
