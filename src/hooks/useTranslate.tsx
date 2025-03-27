@@ -73,6 +73,7 @@ const useTranslate = () => {
     userTranslateRequest,
     userTranslateDocsRequest,
     userTranslateRequestForWordMathchCount,
+    createVideoTranslation,
   } = userTranslateRequestService();
   const { getTranslatedSentence, transcriptAnalyzer } = useIdiomServices();
   const { setTranslatedSentencesDetails } = useIdiomsStore([
@@ -305,13 +306,17 @@ const useTranslate = () => {
 
     try {
       const response = await getTranslatedSentence({
-        // current_timestamp: current_timestamp || '00:00:00.000',
-        // timestamp_min_range: 60,
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: modelUsedPayload,
-        // model_used: modelUsedPayload,
+        origin_translation_iso_code:
+          videoDetails?.transcript_detected_iso_code! || 'en',
+        model: modelUsedPayload,
+        page: 1,
+        limit: 10,
       });
+
+      console.log({ response });
 
       if (response.data.transcribe_timestamps.length === 0) {
         await transcriptAnalyzer({
@@ -554,6 +559,7 @@ const useTranslate = () => {
       return 'error';
     }
   };
+
   /**
    * Creates a translation file for a specific language.
    *
@@ -668,6 +674,95 @@ const useTranslate = () => {
         prev.delete('translationService');
         return prev;
       });
+    }
+  };
+
+  const translateVideo = async ({
+    language,
+    isWordCountMatchPayload,
+    reprocess = false,
+    toReprocessData,
+  }: {
+    language: SelectedLanguage;
+    isWordCountMatchPayload: boolean;
+    reprocess?: boolean;
+    toReprocessData?: any[];
+  }) => {
+    // const payload = {
+    //   process_id: processId!,
+    //   origin_translation_iso_code:
+    //     videoDetails?.transcript_detected_iso_code || 'en',
+    //   target_translation_iso_code: language.value || 'en',
+    //   translated_by: 'gpt',
+    //   is_reprocess: reprocess,
+    //   is_match_word_count: isWordCountMatchPayload,
+    //   model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+    //   // to_reprocess: toReprocessData || [],
+    //   to_reprocess: {
+    //     ...(typeof transcriptSegemtIdx !== 'undefined' && {
+    //       transcript_segment_idx: transcriptSegemtIdx,
+    //     }),
+    //     ...(toReprocessData && {
+    //       segments: toReprocessData,
+    //     }),
+    //   },
+    // };
+
+    const payload = {
+      process_id: processId!,
+      origin_translation_iso_code:
+        videoDetails?.transcript_detected_iso_code || 'en',
+      target_translation_iso_code: language.value || 'en',
+      translated_by: 'gpt',
+      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+    };
+
+    try {
+      const response = await createVideoTranslation(payload);
+
+      const { data } = response;
+      socket.emit('join_room', data._id);
+
+      // if (!toReprocessData) {
+      //   setTranslatedSentencesDetails([]);
+      //   setShowTranslatedCloseCaption([]);
+      //   setShowTranslatedData([]);
+      //   setIsTranslatingTranscript(true);
+      // }
+
+      setTranslatedSentencesDetails([]);
+      setShowTranslatedCloseCaption([]);
+      setShowTranslatedData([]);
+      setIsTranslatingTranscript(true);
+
+      if (setParsedCloseCaption) {
+        setParsedCloseCaption([]);
+      }
+
+      setSelectedLanguageValue(language.value);
+      setSelectedLanguageLabel(language.label);
+      setTranslationTargetLanguage(language);
+      setHideTranslatedData(false);
+    } catch (error) {
+      setIsTranslatingTranscript(false);
+
+      if (reprocess) {
+        setIsWordCountMatch(!isWordCountMatchPayload);
+      }
+      // if (clonedParseCC) {
+      //   setParsedCloseCaption(clonedParseCC);
+      //   setTranslationTargetLanguage(clonedLanguage);
+      //   console.log({ clonedLanguage });
+      //   return;
+      // }
+
+      setHideTranslatedData(true);
+      setSearchParams((prev) => {
+        prev.delete('translationLanguage');
+        prev.delete('translationService');
+        return prev;
+      });
+      resetReactVirtualized();
     }
   };
 
@@ -818,23 +913,31 @@ const useTranslate = () => {
         errorMessages.includes(detail.toLowerCase()) ||
         errorMessages.includes(detail)
       ) {
-        if (reprocess) {
-          createTranslateForWordMatchCount({
-            language,
-            isWordCountMatchPayload,
-            reprocess,
-          });
-
-          return;
-        }
-
-        createTranslateFile({
+        translateVideo({
           language,
           isWordCountMatchPayload,
           reprocess,
         });
 
         return;
+
+        // if (reprocess) {
+        //   createTranslateForWordMatchCount({
+        //     language,
+        //     isWordCountMatchPayload,
+        //     reprocess,
+        //   });
+
+        //   return;
+        // }
+
+        // createTranslateFile({
+        //   language,
+        //   isWordCountMatchPayload,
+        //   reprocess,
+        // });
+
+        // return;
       }
       setIsTranslatingTranscript(false);
     }
@@ -849,7 +952,7 @@ const useTranslate = () => {
 
       const populatedSegment = populateSegmentText(response);
 
-      setShowTranslatedCloseCaption(populatedSegment);
+      // setShowTranslatedCloseCaption(populatedSegment);
     } catch (error) {
       console.error(error);
     }
@@ -915,20 +1018,20 @@ const useTranslate = () => {
       );
 
       if (persistedTranslation) {
+        console.log({ persistedTranslation });
         setSelectedLanguageValue(language.value);
         setSelectedLanguageLabel(language.label);
         setTranslationTargetLanguage(language);
         setHideTranslatedData(false);
-        if (setParsedCloseCaption) {
-          setParsedCloseCaption(persistedTranslation);
 
-          showTranslatedSentences({
-            target_translation_iso_code: language.value,
-            isWordCountMatchPayload,
-          });
+        setShowTranslatedData(persistedTranslation);
 
-          resetReactVirtualized();
-        }
+        showTranslatedSentences({
+          target_translation_iso_code: language.value,
+          isWordCountMatchPayload,
+        });
+
+        resetReactVirtualized();
 
         handleGetVttLink({
           process_id: processId!,
@@ -942,19 +1045,20 @@ const useTranslate = () => {
             }),
         });
       } else {
-        showTranslatedSegments();
-        showTranslatedParagraphs();
-        // setIsTranslatingTranscript(true);
-        // setTranslatedSentencesDetails([]);
-        // setShowTranslatedCloseCaption([]);
-        // setShowTranslatedData([]);
-        // setParsedCloseCaption([]);
+        // showTranslatedSegments();
+        // showTranslatedParagraphs();
 
-        // handleGetTranslationTranscript({
-        //   language,
-        //   isWordCountMatchPayload,
-        //   reprocess,
-        // });
+        setIsTranslatingTranscript(true);
+        setTranslatedSentencesDetails([]);
+        setShowTranslatedCloseCaption([]);
+        setShowTranslatedData([]);
+        setParsedCloseCaption([]);
+
+        handleGetTranslationTranscript({
+          language,
+          isWordCountMatchPayload,
+          reprocess,
+        });
 
         setHideTranslatedData(false);
 

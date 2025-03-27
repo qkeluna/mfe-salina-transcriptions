@@ -279,6 +279,7 @@ export const SALINA = {
       // new enpoint for translation
       GET_TRANSLATED_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
       GET_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/transcript/hierarchical`,
+      GET_TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence`,
     },
 
     AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,
@@ -345,6 +346,9 @@ export const SALINA = {
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
       APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
+
+      // New Endpoints for Salina Transcribe V2 for new schema
+      CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
     },
 
     PUT: {

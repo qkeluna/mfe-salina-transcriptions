@@ -45,16 +45,16 @@ const getFileLinksService = () => {
    * @param {IGetVttLinkRequestPayload} payload - The payload containing parameters for fetching VTT links.
    */
   const handleGetVttLink = async (payload: IGetVttLinkRequestPayload) => {
-    try {
-      const response = await getVttLink(payload);
+    // try {
+    //   const response = await getVttLink(payload);
 
-      setVttLink({
-        original: response.original,
-        translated: response.translated,
-      });
-    } catch (error) {
-      console.log(error);
-    }
+    //   setVttLink({
+    //     original: response.original,
+    //     translated: response.translated,
+    //   });
+    // } catch (error) {
+    //   console.log(error);
+    // }
   };
 
   return {

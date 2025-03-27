@@ -309,8 +309,6 @@ const TranscriptDescription = () => {
         )
         .join(' ');
 
-      console.log({ transcriptTexts });
-
       if (botResponse === '' && videoDetails && !videoDetails.description) {
         isFetchingSummary.current = true;
         setBotResponse('123');

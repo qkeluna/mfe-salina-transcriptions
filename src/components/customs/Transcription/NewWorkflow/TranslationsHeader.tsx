@@ -134,6 +134,8 @@ const TranslationsHeader = () => {
     isWordCountLoading,
     setIsWordCountLoading,
     setIsReprocessingTranslation,
+    addParsedTranslatedParagraphs,
+    showTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -156,6 +158,7 @@ const TranslationsHeader = () => {
     'isWordCountLoading',
     'setIsWordCountLoading',
     'setIsReprocessingTranslation',
+    'addParsedTranslatedParagraphs',
   ]);
 
   const {
@@ -354,25 +357,23 @@ const TranslationsHeader = () => {
   useEffect(() => {
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
-      // as {
-      //   data?: {
-      //     transcript_segment_idx?: number;
-      //     segments: any[];
-      //     language: string;
-      //     text: string;
-      //   };
-      //   process_type?: string;
-      //   progress_info?: string;
-      //   status?: string;
-      // };
 
-      // setIsTranslatingTranscript(true);
+      // segment_idx: number;
+      // segments: Segment[];
+      // timestamp_cpl: number;
+      // timestamp_cpm: number;
+      // timestamp_cps: number;
+      // timestamp_start: string;
+      // timestamp_end: string;
+      // timestamp_text: string;
+      // timestamp_wpm: number;
+      // timestamp_wps: number;
+      // transcription_segment: number;
+      // is_reprocess?: boolean;
+
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        // setIsReprocessingChunk(false);
-        // setIsTranslatingTranscript(false);
-
         socket.emit('join_room', processIdFromParams!);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
@@ -386,13 +387,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      // const removeLastData = parseData.slice(0, parseData.length - 1);
-
-      // console.log({ removeLastData });
-
-      // const lastData = parseData[parseData.length - 1];
-
-      // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
+      addParsedTranslatedParagraphs(parseData.data);
 
       parseData.data.segments.forEach((item: any) => {
         addParsedCloseCaption(item);
@@ -445,7 +440,7 @@ const TranslationsHeader = () => {
               `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
               // translationService,
               filterCurrentSelectedLanguage[0].value,
-              parsedCloseCaption,
+              showTranslatedData,
             );
 
             // o1-mini' : 'gpt-4o
@@ -453,7 +448,7 @@ const TranslationsHeader = () => {
         }
       }
     }
-  }, [isTranslatingTranscript, parsedCloseCaption]);
+  }, [isTranslatingTranscript, parsedCloseCaption, showTranslatedData]);
 
   useEffect(() => {
     setSupportedLanguages({

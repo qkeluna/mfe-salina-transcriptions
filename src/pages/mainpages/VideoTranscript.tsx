@@ -15,7 +15,10 @@ import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/Vid
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranscriptData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
   createContext,
@@ -107,7 +110,7 @@ const TranscriptList = ({
   active,
   isTranscriptEditing,
 }: {
-  showTranslatedData: TranslatedParagraps;
+  showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
   hideTranslatedData: boolean;
   makewithsalinaroute: boolean;
@@ -281,31 +284,13 @@ const TranscriptList = ({
     };
   }, [isFirstRenderState]);
 
-  // useEffect(() => {
-  //   if (active) {
-  //     const element = document.getElementById(active);
-
-  //     console.log({ element });
-
-  //     // if (element && listRef.current !== null) {
-  //     //   scrollToItem(element.id);I
-  //     // }
-  //   }
-  // }, [active, listRef.current]);
-
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
 
-    const translatedItem = showTranslatedData.transcribe_timestamps.find(
-      (_, idx) => index === idx,
-    );
-
-    // const translatedItem = {};
-
-    // console.log({ item }); florvin
+    const translatedItem = showTranslatedData.find((_, idx) => index === idx);
 
     return (
       <CellMeasurer
@@ -375,7 +360,7 @@ const TranscriptList = ({
               !translatedItem.is_reprocess && (
                 <VideoSingleTranslatedTranscript
                   data={translatedItem}
-                  translatedData={showTranslatedData.transcribe_timestamps}
+                  translatedData={showTranslatedData}
                   originalTranscriptData={paragraphsData}
                 />
               )}
@@ -443,15 +428,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
   ]);
   const { batchUpdateParagraph } = syncTranscript();
 
-  const {
-    translationTargetLanguage,
-    hideTranslatedData,
-    translatedParagraphs,
-  } = useTranslatedStore([
-    'translationTargetLanguage',
-    'hideTranslatedData',
-    'translatedParagraphs',
-  ]);
+  const { translationTargetLanguage, hideTranslatedData, showTranslatedData } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'hideTranslatedData',
+      'translatedParagraphs',
+      'showTranslatedData',
+    ]);
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
@@ -579,7 +562,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         >
           <TranscriptProvider>
             <TranscriptList
-              showTranslatedData={translatedParagraphs}
+              showTranslatedData={showTranslatedData}
               translationTargetLanguage={translationTargetLanguage}
               hideTranslatedData={hideTranslatedData}
               makewithsalinaroute={makewithsalinaroute}

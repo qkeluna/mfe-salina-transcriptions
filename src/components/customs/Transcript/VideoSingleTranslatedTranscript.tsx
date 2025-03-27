@@ -14,7 +14,8 @@ import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe
 import { TranslatedTimestampData } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
-import { useEffect, useMemo } from 'react';
+import { TranscriptData } from '@/zustand/stores/translateStore';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 // type TranscriptionData = {
@@ -31,8 +32,8 @@ import { useLocation } from 'react-router-dom';
 // };
 
 interface SingleTranscriptTranslatedProps {
-  data: TranslatedTimestampData;
-  translatedData: any[];
+  data: TranscriptData;
+  translatedData: TranscriptData[];
   originalTranscriptData: TranscriptByParagraphs;
 }
 
@@ -48,8 +49,9 @@ const VideoSingleTranslatedTranscript = ({
   const {
     timestamp_text,
     timestamp_start,
-    paragraph_idx,
-    words: wordsArray,
+    // paragraph_idx,
+    // words: wordsArray,
+    segment_idx,
   } = data;
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
@@ -90,48 +92,48 @@ const VideoSingleTranslatedTranscript = ({
 
   // const decodedString = textAreaValue(encodedString);
 
-  const renderWords = useMemo(() => {
-    if (wordsArray && wordsArray.length > 0) {
-      return wordsArray.map((textData: any) => {
-        return (
-          <p
-            className={cn(
-              'inline-flex items-center justify-center',
-              // confidenceColor(textData?.confidence || 100, theme),
-              // selectedHighlightOption === 'option3' &&
-              //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
-              //     timestampToSeconds(textData.timestamp_start) &&
-              //   'text-white bg-[#E05044]',
-            )}
-            onClick={() => {
-              // jumpTime({
-              //   time: timestampToSeconds(textData?.timestamp_start),
-              // });
-              // videoControls({
-              //   play: false,
-              // });
-            }}
-          >
-            <p
-              className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                // selectedHighlightOption === 'option1' &&
-                //   timestampToSeconds(textData.timestamp_start) >=
-                //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
-                //   timestampToSeconds(textData.timestamp_end) <=
-                //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
-                //   'text-white bg-[#E05044]',
-              )}
-            >
-              {textData.timestamp_text}
-            </p>
-          </p>
-        );
-      });
-    }
+  // const renderWords = useMemo(() => {
+  //   if (wordsArray && wordsArray.length > 0) {
+  //     return wordsArray.map((textData: any) => {
+  //       return (
+  //         <p
+  //           className={cn(
+  //             'inline-flex items-center justify-center',
+  //             // confidenceColor(textData?.confidence || 100, theme),
+  //             // selectedHighlightOption === 'option3' &&
+  //             //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+  //             //     timestampToSeconds(textData.timestamp_start) &&
+  //             //   'text-white bg-[#E05044]',
+  //           )}
+  //           onClick={() => {
+  //             // jumpTime({
+  //             //   time: timestampToSeconds(textData?.timestamp_start),
+  //             // });
+  //             // videoControls({
+  //             //   play: false,
+  //             // });
+  //           }}
+  //         >
+  //           <p
+  //             className={cn(
+  //               'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+  //               // selectedHighlightOption === 'option1' &&
+  //               //   timestampToSeconds(textData.timestamp_start) >=
+  //               //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+  //               //   timestampToSeconds(textData.timestamp_end) <=
+  //               //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
+  //               //   'text-white bg-[#E05044]',
+  //             )}
+  //           >
+  //             {textData.timestamp_text}
+  //           </p>
+  //         </p>
+  //       );
+  //     });
+  //   }
 
-    return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, []);
+  //   return <span className="text-xs opacity-40">[add caption here]</span>;
+  // }, []);
 
   const handleReprocess = async () => {
     // const newData = [...showTranslatedData];
@@ -187,10 +189,10 @@ const VideoSingleTranslatedTranscript = ({
       className={cn(
         'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
         makewithsalinaroute && 'bg-input-and-foreground-main',
-        paragraph_idx === 0 &&
+        segment_idx === 0 &&
           isTranslationsEditing &&
           'border-t border-icon-main rounded-t-md',
-        paragraph_idx === translatedData.length - 1 &&
+          segment_idx === translatedData.length - 1 &&
           isTranslationsEditing &&
           'border-b border-icon-main rounded-md',
         isTranslationsEditing &&
@@ -213,7 +215,7 @@ const VideoSingleTranslatedTranscript = ({
           {/* {searchQuery
             ? renderHighlightedText(decodedString, data.paragraph_idx)
             : decodedString} */}
-          {renderWords}
+          {timestamp_text}
         </p>
       </div>
 

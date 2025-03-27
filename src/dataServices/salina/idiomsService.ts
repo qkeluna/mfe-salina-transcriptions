@@ -12,8 +12,6 @@ const { GET, POST } = useAxios();
 
 type SentencesPayloadType = {
   process_id: string;
-  current_timestamp?: string;
-  timestamp_min_range?: number;
   page?: number;
   limit?: number;
 };
@@ -21,7 +19,8 @@ type SentencesPayloadType = {
 export type TranslatedSentencePayloadType = {
   target_translation_iso_code: string;
   translated_by: string;
-  // model_used: string;
+  origin_translation_iso_code: string;
+  model: string;
 } & SentencesPayloadType;
 
 type TranscriptAnylyzerPayloadType = {
@@ -219,8 +218,15 @@ export const useIdiomServices = () => {
   const getTranslatedSentence = async (
     payload: TranslatedSentencePayloadType,
   ) => {
-    const response = await GET<ITranscribedIdiomsResponse>({
-      url: SALINA.TRANSCRIBE.GET.TRANSLATED_SENTENCE,
+    //   const response = await GET<ITranscribedIdiomsResponse>({
+    //     url: SALINA.TRANSCRIBE.GET.TRANSLATED_SENTENCE,
+    //     params: payload,
+    //   });
+
+    //   return response.data;
+    // };
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SENTENCE,
       params: payload,
     });
 
