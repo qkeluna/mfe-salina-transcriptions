@@ -40,8 +40,6 @@ const VideoSingleTranslate = ({
   translatedData,
   makewithsalinaroute,
 }: SingleTranscriptProps) => {
-  console.log({ data });
-
   // const { toast } = useToast();
 
   // console.log({ parsedCloseCaption, data });
