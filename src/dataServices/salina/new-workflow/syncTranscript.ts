@@ -374,7 +374,7 @@ const syncTranscript = () => {
     payload: IFindAndReplaceSinglePayload,
   ) => {
     const response = await PUT({
-      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ALL_TRANSLATED,
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ORIGINAL,
       data: payload,
     });
 

@@ -5,6 +5,7 @@ import { Button, Checkbox, Input, Label } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion, useDragControls } from 'framer-motion';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
   transcribeStore,
   useTranslatedStore,
@@ -53,7 +54,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'setActiveTranscriptType',
     'activeTranscriptType',
   ]);
-  const { transcriptDetails } = transcribeStore(['transcriptDetails']);
+  // const { transcriptDetails } = transcribeStore(['transcriptDetails']);
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
+  ]);
   const { numberpagescached, setTranscription } = useVideoStore([
     'numberpagescached',
     'setTranscription',
@@ -105,7 +109,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         ) {
           setSearchQuery('original', query);
           originalHighlightSearch.scanTextForHighlights(
-            transcriptDetails,
+            transcriptByParagraphs,
             query,
           );
         }
@@ -143,7 +147,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       setSearchQuery,
       originalHighlightSearch,
       translatedHighlightSearch,
-      transcriptDetails,
+      transcriptByParagraphs,
       showTranslatedData,
     ],
   );
@@ -215,7 +219,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
         if (originalActive) {
           await originalHighlightSearch.replaceSingleMatch(
-            transcriptDetails,
+            transcriptByParagraphs,
             findQuery,
             replaceQuery,
             processId,
@@ -241,8 +245,14 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           );
         }
       } else if (activeTranscriptType === 'original') {
+        console.log('[Find & Replace] Triggered replaceSingleMatch', {
+          findQuery,
+          replaceQuery,
+          processId,
+          currentHighlightIndex: originalHighlightIndex,
+        });
         await originalHighlightSearch.replaceSingleMatch(
-          transcriptDetails,
+          transcriptByParagraphs,
           findQuery,
           replaceQuery,
           processId,
@@ -285,7 +295,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         activeTranscriptType === 'original'
       ) {
         await originalHighlightSearch.replaceAllMatches(
-          transcriptDetails,
+          transcriptByParagraphs,
           findQuery,
           replaceQuery,
           processId,

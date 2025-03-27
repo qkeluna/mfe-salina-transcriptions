@@ -61,7 +61,11 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   ]);
 
   const { listRef } = useReactVirtualizedStore(['listRef']);
-  const { updateTranslation } = syncTranscript();
+  const {
+    findAndReplaceAllOriginal,
+    findAndReplaceSingle,
+    findAndReplaceAllTranslated,
+  } = syncTranscript();
 
   const [isReplacing, setIsReplacing] = useState(false);
 
@@ -133,6 +137,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
+            // Get the word ID from the first word in the segment
+            const wordId = item.words?.[0]?._id || item._id;
+
             positions.push({
               segmentIndex: item[indexKey],
               textPosition: match.index,
@@ -140,6 +147,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               text: match[0],
               timestamp_start: item.timestamp_start,
               transcription_segment: item.transcription_segment,
+              _id: wordId,
               ...(item.chapterId !== undefined && {
                 chapterId: item.chapterId,
               }),
@@ -181,7 +189,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         const segmentIndex =
           paragraph.segment_idx !== undefined ? paragraph.segment_idx : index;
-        console.log('segmentIndex', segmentIndex);
 
         const fullText = paragraph.words
           .map((word: TranscribeWord) => word.timestamp_text)
@@ -193,6 +200,23 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
+            // Find which word contains this match
+            let currentPosition = 0;
+            let matchingWordId = null;
+
+            // Iterate through words to find which one contains the match
+            for (const word of paragraph.words) {
+              const wordLength = word.timestamp_text.length;
+              if (
+                match.index >= currentPosition &&
+                match.index < currentPosition + wordLength + 1
+              ) {
+                matchingWordId = word._id;
+                break;
+              }
+              currentPosition += wordLength + 1; // +1 for the space
+            }
+
             positions.push({
               segmentIndex,
               textPosition: match.index,
@@ -200,6 +224,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               text: match[0],
               timestamp_start: paragraph.timestamp_start,
               transcription_segment: segmentIndex,
+              _id: matchingWordId, // Use the ID of the word where the match was found
               ...(paragraph.chapterId !== undefined && {
                 chapterId: paragraph.chapterId,
               }),
@@ -207,7 +232,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
         });
       });
-
       setHighlightPositions(type, positions);
       setTotalHighlights(type, positions.length);
     },
@@ -314,7 +338,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   const renderHighlightedTextForParagraphs = useCallback(
     (paragraphData: any, index: number) => {
-      console.log('index', index);
+      // console.log('index', index);
       if (
         !searchQuery.trim() ||
         (activeTranscriptType !== 'both' && activeTranscriptType !== type)
@@ -349,12 +373,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       return parts.map((part: string, idx: number) => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
-          console.log(
-            'Highlight info:',
-            highlightInfo,
-            'currentHighlightIndex:',
-            currentHighlightIndex,
-          );
+          // console.log(
+          //   'Highlight info:',
+          //   highlightInfo,
+          //   'currentHighlightIndex:',
+          //   currentHighlightIndex,
+          // );
 
           return (
             <span
@@ -389,67 +413,128 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   // Helper function to handle original data update
   const handleOriginalDataUpdate = async (
-    updatedItems: any[],
-    segmentsToUpdate: any[],
-    processId: string | null,
-    numberpagescached: number,
-    setTranscription: ((data: any[]) => void) | undefined,
-    updateTranscript: (data: any) => Promise<any>,
+    wordId: string | null,
+    replaceQuery: string,
+    processId?: string | null,
+    findQuery?: string,
+    findIds?: string[],
+    isReplaceAll: boolean = false,
   ) => {
-    await persistVideoTranscriptIDB(
-      processId || '',
-      null,
-      numberpagescached,
-      updatedItems,
-    );
-
-    if (processId) {
-      try {
-        await updateTranscript({
-          process_id: processId,
-          transcribe_timestamps: segmentsToUpdate,
+    console.log('wordId', wordId);
+    try {
+      if (!isReplaceAll && wordId) {
+        // Use findAndReplaceSingle for single word replacement
+        console.log('[Find & Replace] Calling `findAndReplaceSingle` with:', {
+          word_id: wordId,
+          replace_with: replaceQuery || '',
         });
-      } catch (error) {
-        displayToastError(`Failed to update transcript via API: ${error}`);
-      }
-    }
 
-    if (setTranscription) {
-      setTranscription(updatedItems);
+        await findAndReplaceSingle({
+          word_id: wordId,
+          replace_with: replaceQuery || '',
+        });
+
+        console.log('[Find & Replace] `findAndReplaceSingle` call success');
+        // Trigger refetch after successful single replacement
+        const refetchEvent = new CustomEvent('refetch-paragraphs');
+        document.dispatchEvent(refetchEvent);
+        const refetchEventSegments = new CustomEvent('refetch-segments');
+        document.dispatchEvent(refetchEventSegments);
+      } else if (processId) {
+        // Use findAndReplaceAllOriginal for multiple replacements
+        console.log(
+          '[Find & Replace] Calling `findAndReplaceAllOriginal` with:',
+          {
+            process_id: processId,
+            find: findQuery,
+            find_ids: findIds?.map((id) => ({ _id: id })),
+            replace_with: replaceQuery,
+          },
+        );
+
+        await findAndReplaceAllOriginal({
+          process_id: processId,
+          find: findQuery || '',
+          // find_ids: findIds?.map((id) => ({ _id: id })),
+          replace_with: replaceQuery || '',
+        });
+
+        console.log(
+          '[Find & Replace] `findAndReplaceAllOriginal` call success',
+        );
+        // Trigger refetch after successful multiple replacement
+        const refetchEvent = new CustomEvent('refetch-paragraphs');
+        document.dispatchEvent(refetchEvent);
+        const refetchEventSegments = new CustomEvent('refetch-segments');
+        document.dispatchEvent(refetchEventSegments);
+      }
+    } catch (error) {
+      console.error('[Find & Replace] Error in replacement:', error);
+      displayToastError(`Failed to update transcript via API: ${error}`);
     }
   };
 
   // Helper function to handle translated data update
   const handleTranslatedDataUpdate = async (
-    updatedItems: any[],
-    segmentsToUpdate: any[],
     processId: string | null,
-    setShowTranslatedData: ((data: any[]) => void) | undefined,
-    translationService?: string,
-    translationLanguage?: string,
-    isWordCountMatch?: boolean,
+    targetLanguage: string,
+    modelUsed: string,
+    createdBy: string,
+    findQuery: string,
+    findIds: any[],
+    replaceQuery: string,
+    updatedItems: any[],
+    // segmentsToUpdate: any[],
+    // processId: string | null,
+    // setShowTranslatedData: ((data: any[]) => void) | undefined,
+    // translationService?: string,
+    // translationLanguage?: string,
+    // isWordCountMatch?: boolean,
   ) => {
-    if (translationService && translationLanguage && isWordCountMatch) {
-      await persistVideoTranslationIDB(
-        processId || '',
-        `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-        translationLanguage,
-        updatedItems,
-      );
-    }
+    // if (translationService && translationLanguage && isWordCountMatch) {
+    //   await persistVideoTranslationIDB(
+    //     processId || '',
+    //     `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+    //     translationLanguage,
+    //     updatedItems,
+    //   );
+    // }
 
-    if (setShowTranslatedData) {
-      setShowTranslatedData(updatedItems);
-    }
-
+    // if (setShowTranslatedData) {
+    //   setShowTranslatedData(updatedItems);
+    // }
     if (processId) {
       try {
-        await updateTranslation({
+        const payload = {
           process_id: processId,
-          language_code: translationLanguage!,
-          gpt_translated_timestamps: segmentsToUpdate,
-        });
+          target_translation_iso_code: targetLanguage,
+          model_used: modelUsed,
+          created_by: createdBy,
+          find: findQuery,
+          find_ids: findIds.map((id) => ({ _id: id })),
+          replace_with: replaceQuery,
+        };
+
+        console.log(
+          '[Find & Replace] Calling `findAndReplaceAllTranslated` with:',
+          payload,
+        );
+
+        await findAndReplaceAllTranslated(payload);
+
+        console.log(
+          '[Find & Replace] `findAndReplaceAllTranslated` call success',
+        );
+
+        const refetchEvent = new CustomEvent('refetch-paragraphs');
+        document.dispatchEvent(refetchEvent);
+        const refetchEventSegments = new CustomEvent('refetch-segments');
+        document.dispatchEvent(refetchEventSegments);
       } catch (error) {
+        console.error(
+          '[Find & Replace] Error in `findAndReplaceAllTranslated`:',
+          error,
+        );
         displayToastError(
           `Failed to update translated transcript via API: ${error}`,
         );
@@ -459,19 +544,27 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   // Helper function to handle replacement results
   const handleReplacementResults = async (
+    // totalReplacements: number,
+    // updatedItems: any[],
+    // dataType: 'original' | 'translated',
+    // processId: string | null,
+    // // numberpagescached: number,
+    // // setTranscription: ((data: any[]) => void) | undefined,
+    // // setShowTranslatedData: ((data: any[]) => void) | undefined,
+    // // updateTranscript: (data: any) => Promise<any>,
     totalReplacements: number,
     updatedItems: any[],
     segmentsToUpdate: any[],
     dataType: 'original' | 'translated',
     processId: string | null,
-    numberpagescached: number,
-    setTranscription: ((data: any[]) => void) | undefined,
-    setShowTranslatedData: ((data: any[]) => void) | undefined,
-    updateTranscript: (data: any) => Promise<any>,
+    modelUsed: string,
+    createdBy: string,
     findQuery: string,
-    translationService?: string,
-    translationLanguage?: string,
-    isWordCountMatch?: boolean,
+    replaceQuery: string,
+    targetWord: string,
+    findIds: string[],
+    wordId: string | null,
+    targetLanguage?: string,
   ) => {
     if (totalReplacements <= 0) {
       return {
@@ -480,30 +573,54 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         message: 'No matches found to replace',
       };
     }
+    console.log('[Find & Replace] Starting handleReplacementResults with:', {
+      totalReplacements,
+      dataType,
+      processId,
+      findQuery,
+      replaceQuery,
+    });
 
     try {
       if (dataType === 'translated') {
+        console.log('Before translated data update');
+        if (!modelUsed || !createdBy || !targetLanguage || !findIds) {
+          throw new Error('Missing required parameters for translated update');
+        }
+
         await handleTranslatedDataUpdate(
-          updatedItems,
-          segmentsToUpdate,
           processId,
-          setShowTranslatedData,
-          translationService,
-          translationLanguage,
-          isWordCountMatch,
+          targetLanguage,
+          modelUsed,
+          createdBy,
+          findQuery,
+          findIds,
+          replaceQuery,
+          updatedItems,
+          // setShowTranslatedData,
+          // translationService,
+          // translationLanguage,
+          // isWordCountMatch,
         );
       } else {
+        console.log('Before handleOriginalDataUpdate', {
+          wordId,
+          replaceQuery,
+        });
         await handleOriginalDataUpdate(
-          updatedItems,
-          segmentsToUpdate,
+          wordId,
+          replaceQuery,
           processId,
-          numberpagescached,
-          setTranscription,
-          updateTranscript,
+          findQuery,
+          findIds,
+          totalReplacements > 1, // Pass true for replaceAll, false for single replacement
         );
+        console.log('After handleOriginalDataUpdate - success');
       }
 
+      console.log('Before scanTextForHighlights', { updatedItems, findQuery });
       scanTextForHighlights(updatedItems, findQuery, 'segment_idx');
+      console.log('After scanTextForHighlights');
 
       return {
         success: true,
@@ -512,6 +629,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updatedSegments: segmentsToUpdate,
       };
     } catch (error) {
+      console.error('Error in handleReplacementResults:', error);
       setIsReplacing(false);
 
       displayToastError(`Error during replace operation: ${error}`);
@@ -689,6 +807,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       translationLanguage?: string,
       isWordCountMatch?: boolean,
     ) => {
+      // Add debug log
+      console.log('replaceAllMatches called with:', {
+        items,
+        findQuery,
+        replaceQuery,
+      });
+
       if (!findQuery.trim()) {
         return {
           success: false,
@@ -733,20 +858,33 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         replaceQuery,
       );
 
+      const modelUsed = translationService || '';
+      const createdBy = '';
+      const targetWord = findQuery;
+      const findIds = highlightPositions.map((h) => h._id).filter(Boolean);
+      // Get the first word ID from the highlighted positions
+      const wordId = findIds[0]; // Use the first word ID instead of null
+
+      console.log('[Find & Replace] Triggered replaceAllMatches', {
+        findQuery,
+        replaceQuery,
+        processId,
+      });
+
       const result = await handleReplacementResults(
         totalReplacements,
         updatedItems,
         segmentsToUpdate,
         dataType,
         processId,
-        numberpagescached,
-        setTranscription,
-        setShowTranslatedData,
-        updateTranscript,
+        modelUsed,
+        createdBy,
         findQuery,
-        translationService,
+        replaceQuery,
+        targetWord,
+        findIds,
+        wordId,
         translationLanguage,
-        isWordCountMatch,
       );
 
       setIsReplacing(false);
@@ -778,7 +916,22 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       translationLanguage?: string,
       isWordCountMatch?: boolean,
     ) => {
+      const modelUsed = translationService || '';
+      const createdBy = ''; // Fill with actual user if needed
+      const targetWord = findQuery;
+      const findId: string[] = highlightPositions
+        .map((h) => h._id)
+        .filter(Boolean);
+
       const sourceItems = textKey === 'sentence' ? storedItems : items;
+
+      // Get the current word ID that needs replacement - using the specific ID from the highlight
+      const wordId = highlightPositions[currentHighlightIndex]._id;
+
+      if (!wordId) {
+        setIsReplacing(false);
+        return { success: false, message: 'No word ID found for replacement' };
+      }
 
       // console.log('sourceItems', sourceItems);
 
@@ -796,6 +949,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       }
 
       setIsReplacing(true);
+
+      //  const wordId = highlight._id;
+      //  if (!wordId) {
+      //    setIsReplacing(false);
+      //    return { success: false, message: 'No word ID found for replacement' };
+      //  }
 
       const updatedItems = JSON.parse(JSON.stringify(sourceItems));
 
@@ -825,26 +984,38 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updateSegmentsWithNewText(item, newText);
       }
 
+      // const wordId = highlight._id;
+      // if (!wordId) {
+      //   setIsReplacing(false);
+      //   return { success: false, message: 'No word ID found for replacement' };
+      // }
+
       // handle sentences
 
       const segmentsToUpdate = extractSegmentsToUpdate(updatedItems, [
         segmentIndex,
       ]);
+      console.log('[Find & Replace] Triggered replaceSingleMatch', {
+        findQuery,
+        replaceQuery,
+        processId,
+        currentHighlightIndex,
+      });
 
       const result = await handleReplacementResults(
         1,
         updatedItems,
         segmentsToUpdate,
         dataType,
-        processId,
-        numberpagescached,
-        setTranscription,
-        setShowTranslatedData,
-        updateTranscript,
+        processId || null,
+        modelUsed,
+        createdBy,
         findQuery,
-        translationService,
+        replaceQuery,
+        highlight.text,
+        findId,
+        wordId,
         translationLanguage,
-        isWordCountMatch,
       );
 
       if (highlightPositions.length > 1) {
