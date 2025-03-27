@@ -57,7 +57,6 @@ import VideoTranslateButton from '../VideoTranslateButton';
 import SentencesHeader from '../SentencesHeader';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import { useTranslateService } from '@/dataServices/salina/translateService';
-import { z } from 'zod';
 
 type Language = {
   label: string;
@@ -312,13 +311,13 @@ const TranslationsHeader = () => {
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
 
-        createWordTranslation({
+        await createWordTranslation({
           transcribe_id: processIdFromParams!,
           translate_by: isWordCountMatch
             ? TRANSLATION_SERVICE.O1MINI
             : TRANSLATION_SERVICE.GPT4O,
           language: translationLanguage!,
-          user_id: '66d2ac610adf734f5259e75c',
+          // user_id: '66d2ac610adf734f5259e75c',
         });
 
         queryClient.invalidateQueries({
@@ -471,7 +470,7 @@ const TranslationsHeader = () => {
         });
       }
     }
-  }, [translationLanguage, translationService, combinedSupportedLanguage]);
+  }, [translationLanguage, translationService]);
 
   return (
     <div

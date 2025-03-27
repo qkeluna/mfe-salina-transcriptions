@@ -42,7 +42,7 @@ const ApplyAllButton = () => {
 
   const applied = translatedSentencesDetails.every((sentence) => {
     if (sentence.idioms) {
-      return sentence.idioms.every((idiom) => idiom.status === 'applied');
+      return sentence.idioms.every((idiom: any) => idiom.status === 'applied');
     }
     return true;
   });

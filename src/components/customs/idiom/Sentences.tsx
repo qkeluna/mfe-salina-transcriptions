@@ -2,7 +2,7 @@
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
@@ -99,35 +99,20 @@ const Sentences = ({ active }: SentencesProps) => {
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = sortedSentences[index];
 
-    const translate = translatedSentencesDetails.find(
-      (everyItem: ITranscribedSentence) =>
-        everyItem.sentence_idx === item.sentence_idx,
+    const removeDuplicateWords = removeDuplicateObjectBaseOnTimestamp(
+      translatedSentencesDetails,
     );
 
-    const translatedItem = {
-      _id: 'id',
-      idioms: translate?.idioms || [],
-      timestamp_start: translate?.timestamp_start || '',
-      timestamp_end: translate?.timestamp_end || '',
-      version: 1,
-      timestamp_text: translate?.sentence || '',
-      sentence: translate?.sentence || '',
-      sentence_idx: translate?.sentence_idx || 0,
-      segments:
-        translate?.segments.map((segment) => {
-          return {
-            _id: segment._id,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            speaker: segment.speaker,
-            version: segment.version,
-            words: segment.words,
-            timestamp_text: segment.timestamp_text,
-            proofread: segment.proofread || false,
-            segment_idx: segment.segment_idx,
-          };
-        }) || [],
-    } as any;
+    const mappedIndex = removeDuplicateWords.map((item, idx) => {
+      return {
+        ...item,
+        sentence_idx: idx,
+      };
+    });
+
+    const translatedItem = mappedIndex.find(
+      (everyItem) => index === everyItem.sentence_idx,
+    );
 
     const isActive = item.timestamp_start === active;
 
@@ -135,7 +120,7 @@ const Sentences = ({ active }: SentencesProps) => {
       <CellMeasurer
         cache={cache}
         columnIndex={0}
-        // key={key}
+        key={key}
         parent={parent}
         rowIndex={index}
         style={style}
@@ -155,6 +140,7 @@ const Sentences = ({ active }: SentencesProps) => {
           >
             <div className="pb-[2rem] pt-[1rem] px-[1rem]">
               <SingleSentence
+                mappedIndex={index}
                 isActive={isActive}
                 sentenceLanguage={language}
                 {...item}

@@ -14,8 +14,9 @@ type IdiomsStoreType = {
   sentencesDetails: ITranscribedSentence[];
   setSentencesDetails: (value: ITranscribedSentence[]) => void;
 
-  translatedSentencesDetails: ITranscribedSentence[];
-  setTranslatedSentencesDetails: (value: ITranscribedSentence[]) => void;
+  translatedSentencesDetails: any[];
+  setTranslatedSentencesDetails: (value: any[]) => void;
+  addTranslatedSentencesDetails: (value: any[]) => void;
 
   sentenceActiveKey: string;
   setSentenceActiveKey: (value: string) => void;
@@ -49,6 +50,14 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
   translatedSentencesDetails: [],
   setTranslatedSentencesDetails: (value) =>
     set({ translatedSentencesDetails: value }),
+
+  addTranslatedSentencesDetails: (value) =>
+    set((state) => ({
+      translatedSentencesDetails: [
+        ...state.translatedSentencesDetails,
+        ...value,
+      ],
+    })),
 
   sentenceActiveKey: '',
   setSentenceActiveKey: (value) => set({ sentenceActiveKey: value }),

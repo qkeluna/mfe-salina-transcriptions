@@ -40,7 +40,6 @@ import {
   PendingParagraphEdits,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';

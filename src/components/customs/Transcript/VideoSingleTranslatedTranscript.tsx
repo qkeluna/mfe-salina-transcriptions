@@ -11,7 +11,6 @@ import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { TranslatedTimestampData } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
 import { TranscriptData } from '@/zustand/stores/translateStore';

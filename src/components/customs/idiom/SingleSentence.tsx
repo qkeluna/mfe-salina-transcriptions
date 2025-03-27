@@ -77,6 +77,7 @@ type Props = TranscribeSentence & {
   transcription?: TranscriptionType[];
   sortedSentences?: any[];
   translatedSentencesDetails?: ITranscribedSentence[];
+  mappedIndex?: number;
 };
 
 /**
@@ -106,6 +107,7 @@ const SingleSentence = (props: Props) => {
   const {
     // setTranscription,
     // transcription,
+    mappedIndex,
     sentence,
     sentence_idx,
     idioms,
@@ -1083,7 +1085,7 @@ const SingleSentence = (props: Props) => {
             moveCurrentTime(timestamp_start);
           }}
         >
-          {renderWords}
+          {isTranslated ? sentence : renderWords}
         </p>
       );
 
@@ -1208,7 +1210,7 @@ const SingleSentence = (props: Props) => {
         )}
       >
         <p className="tabular-nums">
-          {(sentence_idx + 1).toString().padStart(3, '0')}
+          {(mappedIndex || 0 + 1).toString().padStart(3, '0')}
         </p>
         <Icon.ArrowLeftTriangle className="flex-shrink-0 w-3" />
       </div>

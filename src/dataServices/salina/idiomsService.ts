@@ -21,6 +21,7 @@ export type TranslatedSentencePayloadType = {
   translated_by: string;
   origin_translation_iso_code: string;
   model: string;
+  version: number;
 } & SentencesPayloadType;
 
 type TranscriptAnylyzerPayloadType = {
@@ -40,6 +41,35 @@ type ReprocessSuggestedCorrectionPayload = {
   model: string;
   sentence_idx: number;
   idiom_idx: number;
+};
+
+type SentenceWord = {
+  _id: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+};
+
+type TranslatedSentence = {
+  _id: string;
+  process_id: string;
+  sentence: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  version: number;
+  idioms?: any[];
+
+  words: SentenceWord[];
+};
+
+type GetTranslatedSentenceResponse = {
+  data: TranslatedSentence[];
+  metadata: {
+    limit: number;
+    page: number;
+    total: number;
+    total_pages: number;
+  };
 };
 
 /**
@@ -225,7 +255,7 @@ export const useIdiomServices = () => {
 
     //   return response.data;
     // };
-    const response = await GET<any>({
+    const response = await GET<GetTranslatedSentenceResponse>({
       url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SENTENCE,
       params: payload,
     });

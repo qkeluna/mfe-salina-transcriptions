@@ -9,7 +9,6 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -19,13 +18,13 @@ import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
+import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
+import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
-import { toast } from '@/components/ui/use-toast';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
-import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 // const adjustAndCombineSegments = (data: any) => {
 //   let globalSegmentIdx = 0;

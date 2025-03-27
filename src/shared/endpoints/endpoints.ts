@@ -326,8 +326,10 @@ export const SALINA = {
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+      // TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
+
     },
 
     DELETE: {

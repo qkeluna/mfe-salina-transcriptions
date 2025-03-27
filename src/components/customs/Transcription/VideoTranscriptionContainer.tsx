@@ -1,7 +1,6 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { parseTranslation } from '@/lib/helpers/parseTranscript';
 import {
   calculateCpl,
   calculateCpm,
@@ -11,7 +10,6 @@ import {
   sortByTimestampStart,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
@@ -36,14 +34,10 @@ interface Props {
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
 state.
  */
-const VideoTranscriptionContainer = ({
-  transcription,
-  parsedCloseCaption,
-}: Props) => {
-  const { transcriptDetails, setCloseCaptionDetails } = transcribeStore([
+const VideoTranscriptionContainer = ({ transcription }: Props) => {
+  const { setCloseCaptionDetails } = transcribeStore([
     // 'setTranscriptDetails',
     'setCloseCaptionDetails',
-    'transcriptDetails',
   ]);
 
   const {

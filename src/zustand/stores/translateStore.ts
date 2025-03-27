@@ -1,12 +1,9 @@
+import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import {
-  TranslatedCloseCaption,
-  TranslatedParagraps,
-} from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ISegments } from './videoStore';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 
 type OnDemandTranslationType = {
   inProgress: boolean;
