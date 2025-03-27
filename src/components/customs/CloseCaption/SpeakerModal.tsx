@@ -140,7 +140,13 @@ export const SpeakerAssignmentModal = ({
       try {
         const speakersData = await getSpeakers({
           process_id: fileIdFromParams,
+          closeCaptionDetails,
         });
+
+        console.log(
+          'Speaker data received:',
+          speakersData.map((s) => s.speaker),
+        );
 
         if (!speakersData || speakersData.length === 0) {
           toast({
@@ -188,6 +194,8 @@ export const SpeakerAssignmentModal = ({
           {},
         );
 
+        console.log('Groups created:', Object.keys(groups));
+
         setSpeakerGroups(Object.values(groups));
         setCurrentSpeakerIndex(0);
       } catch (error) {
@@ -204,7 +212,7 @@ export const SpeakerAssignmentModal = ({
     };
 
     fetchAndGroupSpeakers();
-  }, [processId, isOpen, toast]);
+  }, [processId, isOpen, toast, closeCaptionDetails]);
 
   useEffect(() => {
     if (isOpen && processId) {

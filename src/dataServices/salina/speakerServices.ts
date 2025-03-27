@@ -16,6 +16,7 @@ interface WordSegment {
   confidence?: number;
   word?: string;
   word_segment_idx?: number | undefined;
+  is_deleted?: boolean;
 }
 
 export interface Speaker {
@@ -28,7 +29,19 @@ export interface Speaker {
   words?: WordSegment[];
   currentPage: number;
   lastPage: number;
-  version: string;
+  version: string | number;
+}
+
+// Define the structure of closeCaptionDetails for better type safety
+export interface CloseCaptionDetail {
+  _id: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker: string;
+  version: number;
+  words: WordSegment[];
+  timestamp_text: string;
+  segment_idx?: number;
 }
 
 interface IUpdateSpeaker {
@@ -56,9 +69,72 @@ export const updateSpeakerName = async (payload: IUpdateSpeaker) => {
   return response.data;
 };
 
-// = async (payload: IUpdateSegment) => {
+// New function that uses closeCaptionDetails instead of API calls
+export const getSpeakersFromCloseCaptions = (
+  closeCaptionDetails: CloseCaptionDetail[],
+) => {
+  try {
+    if (!closeCaptionDetails || closeCaptionDetails.length === 0) {
+      return [];
+    }
 
-export const getSpeakers = async ({ process_id }: { process_id: string }) => {
+    // Create a mapping of unique original speakers
+    const speakerMap = new Map();
+
+    closeCaptionDetails.forEach((segment) => {
+      // This ensures we keep track of the original speaker names for proper grouping
+      const speakerName = segment.speaker || 'etc';
+
+      // We want to preserve any original speaker designations
+      if (!speakerMap.has(speakerName)) {
+        speakerMap.set(speakerName, true);
+      }
+    });
+
+    const speakers = closeCaptionDetails.map((segment, index) => ({
+      speaker: segment?.speaker || 'etc',
+      timestamp_start: segment?.timestamp_start || '',
+      timestamp_end: segment?.timestamp_end || '',
+      timestamp_text: String(segment?.timestamp_text || ''),
+      version: typeof segment?.version === 'number' ? segment.version : 1,
+      _id: segment?._id || '',
+      segment_idx:
+        segment.segment_idx !== undefined ? segment.segment_idx : index,
+      words:
+        segment?.words?.map((word) => ({
+          _id: word._id || '',
+          speaker: word.speaker || segment?.speaker || 'etc',
+          version: typeof word.version === 'number' ? word.version : 1,
+          word_segment_idx: word.word_segment_idx || 0,
+          timestamp_text: word.timestamp_text,
+          timestamp_start: word.timestamp_start,
+          timestamp_end: word.timestamp_end,
+          confidence: word.confidence,
+          word: word.word || word.timestamp_text,
+        })) || [],
+    }));
+
+    return speakers;
+  } catch (error) {
+    console.error('Error processing closeCaptionDetails:', error);
+    return [];
+  }
+};
+
+// Keep the original function for compatibility, but make it use the local data if provided
+export const getSpeakers = async ({
+  process_id,
+  closeCaptionDetails,
+}: {
+  process_id: string;
+  closeCaptionDetails?: CloseCaptionDetail[];
+}) => {
+  // If we have closeCaptionDetails, use them directly
+  if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+    return getSpeakersFromCloseCaptions(closeCaptionDetails);
+  }
+
+  // Otherwise, fallback to the original API-based implementation
   try {
     let allSpeakers: Array<{
       speaker: string;
