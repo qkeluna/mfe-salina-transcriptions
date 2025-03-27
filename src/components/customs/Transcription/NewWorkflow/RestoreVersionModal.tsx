@@ -111,6 +111,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
 
       setTranscriptByParagraphs(formattedData);
       setCloseCaptionDetails(closeCaptionData);
+      // add sentence here
 
       const currentPage = versionHistoryParagraphs.pages
         .map((page) => page.pagination?.page)
