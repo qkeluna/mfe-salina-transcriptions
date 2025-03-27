@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 // Speaker Modal
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-underscore-dangle */
@@ -27,11 +28,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useMoveTime from '@/hooks/useMoveTime';
 import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
 import { BiSolidRightArrow } from 'react-icons/bi';
-import {
-  persistVideoTranscriptCloseCaptionIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
@@ -110,7 +107,7 @@ export const SpeakerAssignmentModal = ({
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const { setCurrentProcessId, updateSpeaker } = useSpeakerStore();
+  const { setCurrentProcessId } = useSpeakerStore();
   const { toast } = useToast();
 
   // track if names have been manually changed
@@ -119,15 +116,7 @@ export const SpeakerAssignmentModal = ({
   );
 
   // Changes
-  const { updateTranscript } = syncTranscript();
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
+  const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
@@ -290,7 +279,6 @@ export const SpeakerAssignmentModal = ({
   };
 
   const handleApply = () => {
-    console.log(closeCaptionDetails);
     // Flatten the groups back into individual speaker segments
     /*
     const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) => {
@@ -330,12 +318,9 @@ export const SpeakerAssignmentModal = ({
       const matchingGroup = speakerGroups.find((group) =>
         group.segments.some((segment) => segment._id === item._id),
       );
-      console.log(matchingGroup);
 
       if (matchingGroup) {
         const { originalName } = matchingGroup;
-        console.log(originalName);
-        console.log(matchingGroup);
         const speakerName = matchingGroup.newName;
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
@@ -354,7 +339,6 @@ export const SpeakerAssignmentModal = ({
       }
       return item;
     });
-    console.log(updatedCloseCaptionDetails);
 
     // First persist to IndexedDB
     /// / persistVideotranscriptCloseCaption
@@ -483,7 +467,6 @@ export const SpeakerAssignmentModal = ({
                 version: speaker.version,
               }),
             );
-            console.log(latestCloseCaptionDetails);
             setCloseCaptionDetails(latestCloseCaptionDetails);
           }
         } catch (error) {
