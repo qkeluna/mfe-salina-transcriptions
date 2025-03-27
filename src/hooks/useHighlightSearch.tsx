@@ -15,6 +15,7 @@ import {
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { toastLang } from '@/lib/lang/toastLang';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import {
   HighlightPosition,
@@ -162,6 +163,64 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     ],
   );
 
+  // New scan for new schema
+  const scanParagraphsForHighlights = useCallback(
+    (paragraphsData: any[], query: string) => {
+      if (!query.trim()) {
+        resetHighlight();
+        return;
+      }
+
+      setSearchQuery(type, query);
+
+      const positions: HighlightPosition[] = [];
+      const regex = getRegex(query);
+
+      paragraphsData.forEach((paragraph, index) => {
+        if (!paragraph.words || !paragraph.words.length) return;
+
+        const segmentIndex =
+          paragraph.segment_idx !== undefined ? paragraph.segment_idx : index;
+        console.log('segmentIndex', segmentIndex);
+
+        const fullText = paragraph.words
+          .map((word: TranscribeWord) => word.timestamp_text)
+          .join(' ');
+
+        if (!fullText) return;
+
+        const matches = [...(fullText.matchAll(regex) || [])];
+
+        matches.forEach((match) => {
+          if (match.index !== undefined) {
+            positions.push({
+              segmentIndex,
+              textPosition: match.index,
+              globalIndex: positions.length,
+              text: match[0],
+              timestamp_start: paragraph.timestamp_start,
+              transcription_segment: segmentIndex,
+              ...(paragraph.chapterId !== undefined && {
+                chapterId: paragraph.chapterId,
+              }),
+            });
+          }
+        });
+      });
+
+      setHighlightPositions(type, positions);
+      setTotalHighlights(type, positions.length);
+    },
+    [
+      type,
+      setHighlightPositions,
+      setTotalHighlights,
+      setSearchQuery,
+      resetHighlight,
+      getRegex,
+    ],
+  );
+
   const getTextField = useCallback(() => {
     return textKey === 'sentence' ? 'sentence' : 'timestamp_text';
   }, [textKey]);
@@ -211,6 +270,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   // Render the highlighted text from the current index
   const renderHighlightedText = useCallback(
     (text: string, currentIndex: number) => {
+      console.log('currentIndex', currentIndex);
       if (
         !searchQuery.trim() ||
         (activeTranscriptType !== 'both' && activeTranscriptType !== type)
@@ -250,6 +310,72 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       });
     },
     [searchQuery, type, highlightPositions, currentHighlightIndex],
+  );
+
+  const renderHighlightedTextForParagraphs = useCallback(
+    (paragraphData: any, index: number) => {
+      console.log('index', index);
+      if (
+        !searchQuery.trim() ||
+        (activeTranscriptType !== 'both' && activeTranscriptType !== type)
+      )
+        return (
+          paragraphData.words
+            ?.map((word: TranscribeWord) => word.timestamp_text)
+            .join(' ') || ''
+        );
+
+      const fullText =
+        paragraphData.words
+          ?.map((word: TranscribeWord) => word.timestamp_text)
+          .join(' ') || '';
+
+      if (!fullText) return '';
+
+      const regex = getRegex(searchQuery);
+
+      const segmentIndex =
+        paragraphData.segment_idx !== undefined
+          ? paragraphData.segment_idx
+          : index;
+
+      const currentHighlights = highlightPositions.filter(
+        (highlight) => highlight.segmentIndex === segmentIndex,
+      );
+
+      const parts = fullText.split(regex);
+      let highlightIdx = 0;
+
+      return parts.map((part: string, idx: number) => {
+        if (regex.test(part)) {
+          const highlightInfo = currentHighlights[highlightIdx++];
+          console.log(
+            'Highlight info:',
+            highlightInfo,
+            'currentHighlightIndex:',
+            currentHighlightIndex,
+          );
+
+          return (
+            <span
+              key={`highlight-${segmentIndex}-${idx}`}
+              className={cn(
+                'highlight',
+                currentHighlightIndex === highlightInfo?.globalIndex &&
+                  'active',
+              )}
+              data-highlight-index={highlightInfo?.globalIndex}
+              data-highlight-type={type}
+              data-segment-index={segmentIndex}
+            >
+              {part}
+            </span>
+          );
+        }
+        return part;
+      });
+    },
+    [searchQuery, type, highlightPositions, currentHighlightIndex, getRegex],
   );
 
   // Helper function to display toast error
@@ -781,7 +907,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   return {
     scanTextForHighlights,
+    scanParagraphsForHighlights,
     renderHighlightedText,
+    renderHighlightedTextForParagraphs,
     scrollToHighlight,
     isActiveSearch: !!searchQuery,
     searchQuery,

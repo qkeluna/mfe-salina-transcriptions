@@ -131,8 +131,8 @@ const VideoCaption = ({
   ]);
 
   const {
-    scanTextForHighlights,
-    renderHighlightedText,
+    scanParagraphsForHighlights,
+    renderHighlightedTextForParagraphs,
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('original');
@@ -492,7 +492,10 @@ const VideoCaption = ({
     if (searchQuery) {
       return (
         <div>
-          {renderHighlightedText(editInfo.text, captionDetails.segment_idx!)}
+          {renderHighlightedTextForParagraphs(
+            captionDetails,
+            mapedIdx,
+          )}
         </div>
       );
     }
@@ -502,7 +505,7 @@ const VideoCaption = ({
 
   useEffect(() => {
     if (closeCaptionDetails?.length) {
-      scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
+      scanParagraphsForHighlights(closeCaptionDetails, searchQuery);
     }
   }, [closeCaptionDetails, searchQuery, isMatchCase]);
 

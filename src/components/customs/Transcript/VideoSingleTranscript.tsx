@@ -28,12 +28,14 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
   active: string | undefined;
   paragraphsData: TranscriptByParagraphs;
   setIsTyping: (isTyping: boolean) => void;
+  segmentIndex: number;
 }
 
 /**
@@ -46,6 +48,7 @@ const VideoSingleTranscript = ({
   active,
   paragraphsData,
   setIsTyping,
+  segmentIndex,
 }: SingleTranscriptProps) => {
   const animationRef = useRef<HTMLSpanElement | null>(null);
 
@@ -64,8 +67,8 @@ const VideoSingleTranscript = ({
   ]);
 
   const {
-    scanTextForHighlights,
-    // renderHighlightedText,
+    scanParagraphsForHighlights,
+    renderHighlightedTextForParagraphs,
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('original');
@@ -75,19 +78,20 @@ const VideoSingleTranscript = ({
     'videoJSPlayerRef',
   ]);
   const {
-    transcriptDetails,
     selectedHighlightOption,
     addPendingEdit,
     pendingEdits,
     isSavingEdits,
     isTranscriptEditing,
   } = transcribeStore([
-    'transcriptDetails',
     'selectedHighlightOption',
     'addPendingEdit',
     'isSavingEdits',
     'pendingEdits',
     'isTranscriptEditing',
+  ]);
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -311,13 +315,13 @@ const VideoSingleTranscript = ({
       );
     }
 
-    // if (searchQuery) {
-    //   return (
-    //     <div>
-    //       {renderHighlightedText(data.timestamp_text, data.segment_idx)}
-    //     </div>
-    //   );
-    // }
+    if (searchQuery) {
+      return (
+        <div>
+          {renderHighlightedTextForParagraphs(paragraphsData, segmentIndex)}
+        </div>
+      );
+    }
 
     return (
       <div className="w-full flex flex-row flex-wrap">
@@ -327,10 +331,10 @@ const VideoSingleTranscript = ({
   };
 
   useEffect(() => {
-    if (transcriptDetails?.length) {
-      scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
+    if (transcriptByParagraphs?.length) {
+      scanParagraphsForHighlights(transcriptByParagraphs, searchQuery);
     }
-  }, [transcriptDetails, searchQuery, isMatchCase]);
+  }, [transcriptByParagraphs, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {

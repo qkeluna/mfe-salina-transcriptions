@@ -103,6 +103,7 @@ const VideoSingleTranscriptContainer = ({
         active={active}
         paragraphsData={paragraphsData}
         setIsTyping={setIsTyping}
+        segmentIndex={index}
       />
     </div>
   );
