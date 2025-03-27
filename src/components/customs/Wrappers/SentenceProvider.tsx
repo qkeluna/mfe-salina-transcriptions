@@ -28,6 +28,7 @@ const SentenceProvider = ({ children }: any) => {
     setSentenceActiveKey,
     sentencesDetails,
     setSentencesDetails,
+    callSentences,
   } = useIdiomsStore([
     'refetchApi',
     'setHasDataSentence',
@@ -35,6 +36,7 @@ const SentenceProvider = ({ children }: any) => {
     'setSentenceActiveKey',
     'sentencesDetails',
     'setSentencesDetails',
+    'callSentences',
   ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
@@ -59,9 +61,8 @@ const SentenceProvider = ({ children }: any) => {
       process_id: processIdFromParams!,
       page: 1,
     },
+    enabled: sentencesDetails.length === 0 && callSentences,
   });
-
-  console.log({ infiniteSentencesData });
 
   const handlePostTranscriptAnalyzer = async () => {
     try {
@@ -100,8 +101,6 @@ const SentenceProvider = ({ children }: any) => {
 
     return sentences;
   }, [infiniteSentencesData]);
-
-  console.log({ sentencesMemo });
 
   const contextValue = useMemo(
     () => ({

@@ -9,6 +9,7 @@ import {
 import localforagemain from 'localforage';
 import {
   TranscribeSegment,
+  TranscribeSentence,
   TranscriptByParagraphs,
 } from '../typings/salinaV2/ISalinaTranscribe';
 
@@ -479,6 +480,57 @@ async function persistVideoTranscriptCloseCaptionIDB(
 }
 
 /**
+ * Retrieve sentences from localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @returns {Promise<any>} The retrieved sentences.
+ */
+const getVideoTranscriptSentencesIDB = async (processId: string) => {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'sentences' });
+  return await localforage.getItem(processId).then((value: any) => {
+    return value;
+  });
+};
+
+/**
+ * Persist sentences in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the sentences are complete.
+ * @param {number} currentPage - The current page number of the sentences.
+ * @param {TranscribeSegment[]} sentences - The sentences data to be stored.
+ * @returns {Promise<any>} The updated video sentences.
+ */
+async function persistVideoTranscriptSentencesIDB(
+  processId: string,
+  isComplete: boolean | null,
+  currentPage: number,
+  sentences: TranscribeSentence[],
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'sentences' });
+  const currentVideoTranscript: IVideoTranscriptionDB =
+    await getVideoTranscriptSentencesIDB(processId);
+  return await localforage
+    .setItem(processId, {
+      isComplete:
+        isComplete !== null ? isComplete : currentVideoTranscript.isComplete,
+      numberpagescached: currentPage,
+      data: sentences,
+    })
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
+    });
+}
+
+/**
  * Persist video transcript in localForage.
  * @param {string} processId - The unique identifier for the video transcript.
  * @param {boolean | null} isComplete - Indicates if the transcript is complete.
@@ -630,6 +682,7 @@ export {
   getVideoThumnailIDB,
   getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
+  getVideoTranscriptSentencesIDB,
   getVideoTranslations,
   getVideoTranslationsIDB,
   getWaveFormIDB,
@@ -643,6 +696,7 @@ export {
   persistVideoTranscriptIDB,
   //
   persistVideoTranscriptParagraphsIDB,
+  persistVideoTranscriptSentencesIDB,
   persistVideoTranslation,
   persistVideoTranslationIDB,
   persistWaveFormIDB,

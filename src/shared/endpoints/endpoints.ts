@@ -325,6 +325,7 @@ export const SALINA = {
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
+      VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
 

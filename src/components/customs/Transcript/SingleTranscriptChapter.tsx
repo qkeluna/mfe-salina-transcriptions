@@ -6,6 +6,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -13,6 +14,7 @@ import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { splitTextByCPL } from '@/lib/helpers/splitTextByCpl';
 import {
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -53,7 +55,10 @@ const SingleTranscriptChapter = ({
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
-  const { isHighlightedText } = transcribeStore(['isHighlightedText']);
+  const { isHighlightedText, isWordConfidenceOn } = transcribeStore([
+    'isHighlightedText',
+    'isWordConfidenceOn',
+  ]);
   const { activeChapter, chapter } = useChapterStore([
     'activeChapter',
     'chapter',
@@ -80,6 +85,7 @@ const SingleTranscriptChapter = ({
     'setCurrentHighlightIndex',
   ]);
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -178,6 +184,8 @@ const SingleTranscriptChapter = ({
                 activeWordKey?.timestamp_start === textData?.timestamp_start &&
                 activeWordKey?.timestamp_text === textData?.timestamp_text &&
                 'text-white bg-[#E05044]',
+              isWordConfidenceOn &&
+                confidenceColor(textData?.confidence || 100, theme),
             )}
             onClick={() => {
               setEditInfo(sentences);
