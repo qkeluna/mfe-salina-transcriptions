@@ -50,9 +50,9 @@ import {
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
-import SentencesHeader from '../SentencesHeader';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import VersionHistoryContent from './VersionHistoryContent';
+import SentencesHeader from '../SentencesHeader';
 
 type Language = {
   label: string;
@@ -658,13 +658,6 @@ const TranslationsHeader = () => {
           </HoverCard>
         )}
 
-        {/* <SentencesHeader
-          processIdFromParams={processIdFromParams}
-          isTranslatingTranscript={isTranslatingTranscript}
-          hideTranslatedData={hideTranslatedData}
-          isWordCountLoading={isWordCountLoading}
-        /> */}
-
         {status === 'complete' && hideTranslatedData && (
           <div
             className={cn(
@@ -690,6 +683,13 @@ const TranslationsHeader = () => {
                 Edit Transcript
               </HoverCardContent>
             </HoverCard>
+
+            <SentencesHeader
+              processIdFromParams={processIdFromParams}
+              isTranslatingTranscript={isTranslatingTranscript}
+              hideTranslatedData={hideTranslatedData}
+              isWordCountLoading={isWordCountLoading}
+            />
 
             <Button
               variant="secondary"

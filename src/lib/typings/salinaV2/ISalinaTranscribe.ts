@@ -53,7 +53,7 @@ export interface TranscribeSentence {
   timestamp_end: string;
   version: number;
   // segments: TranscribeSegment[];
-  timestamp_text: string;
+  timestamp_text?: string;
   sentence: string;
   sentence_idx: number;
   words: TranscribeWord[];
@@ -66,8 +66,11 @@ export interface TranscriptByParagraphsWithoutSentences {
   version: number;
   segments: TranscribeSegment[];
   words?: TranscribeWord[];
+  // extended fields
   text?: string;
   chapter?: number;
+  sentence?: null;
+  idioms_available?: boolean;
 }
 
 export interface TranscriptByParagraphs {

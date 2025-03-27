@@ -15,7 +15,6 @@ import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   // index: number;
@@ -57,7 +56,6 @@ export const VideoTimelineCard = memo(
     //   'setTranscription',
     // ]);
     // console.log(timelineWholeWidth);
-    const [searchParams] = useSearchParams();
 
     const { videoDuration } = videoPlayerStore(['videoDuration']);
 
@@ -74,8 +72,6 @@ export const VideoTimelineCard = memo(
       'closeCaptionDetails',
       'setCloseCaptionDetails',
     ]);
-
-    const processId = searchParams.get('processId');
 
     const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
       timestampToWidth(
@@ -201,7 +197,7 @@ export const VideoTimelineCard = memo(
         timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
       };
 
-      console.log({ processId });
+      // console.log({ processId });
       // Update the width continuously while dragging
       const handleMouseMove = (moveEvent: MouseEvent) => {
         draggingState.current = true;

@@ -24,6 +24,7 @@ import {
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useCallback, useState } from 'react';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
   const {
@@ -109,12 +110,17 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   // Scan the text for highlighting and set the highlight positions
   const scanTextForHighlights = useCallback(
     (items: any[], query: string, indexKey: string = 'segment_idx') => {
+      // console.log('[Scan] Starting scan with:', {
+      //   itemsCount: items.length,
+      //   query,
+      //   indexKey,
+      //   textKey,
+      // });
+
       if (!query.trim()) {
         resetHighlight();
         return;
       }
-
-      // console.log('items', items);
 
       if (indexKey === 'sentence_idx') {
         setStoredItems(items);
@@ -134,20 +140,60 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (!item[textField]) return;
 
         const matches = [...(item[textField].matchAll(regex) || [])];
+        // console.log('[Scan] Found matches for item:', {
+        //   itemId: item._id,
+        //   matchesCount: matches.length,
+        //   words: item.words?.length,
+        // });
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
-            // Get the word ID from the first word in the segment
-            const wordId = item.words?.[0]?._id || item._id;
+            let currentPosition = 0;
+            let matchingWordId = null;
 
+            if (item.words && Array.isArray(item.words)) {
+              // console.log(
+              //   '[Scan] Searching for matching word at position:',
+              //   match.index,
+              // );
+
+              for (const word of item.words) {
+                const wordLength = word.timestamp_text.length;
+                // console.log('[Scan] Checking word:', {
+                //   word: word.timestamp_text,
+                //   wordId: word._id,
+                //   currentPosition,
+                //   wordLength,
+                //   matchIndex: match.index,
+                // });
+
+                if (
+                  match.index >= currentPosition &&
+                  match.index < currentPosition + wordLength + 1
+                ) {
+                  matchingWordId = word._id;
+                  // console.log('[Scan] Found matching word:', {
+                  //   wordId: matchingWordId,
+                  //   word: word.timestamp_text,
+                  // });
+                  break;
+                }
+                currentPosition += wordLength + 1;
+              }
+            }
+
+            // console.log(
+            //   '[Scan] Adding position with wordId:',
+            //   matchingWordId || item._id,
+            // );
             positions.push({
               segmentIndex: item[indexKey],
               textPosition: match.index,
               globalIndex: positions.length,
               text: match[0],
               timestamp_start: item.timestamp_start,
-              transcription_segment: item.transcription_segment,
-              _id: wordId,
+              transcription_segment: item[indexKey],
+              _id: matchingWordId || item._id,
               ...(item.chapterId !== undefined && {
                 chapterId: item.chapterId,
               }),
@@ -156,6 +202,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         });
       });
 
+      // console.log('[Scan] Final positions:', positions);
       setHighlightPositions(type, positions);
       setTotalHighlights(type, positions.length);
     },
@@ -420,21 +467,21 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     findIds?: string[],
     isReplaceAll: boolean = false,
   ) => {
-    console.log('wordId', wordId);
+    // console.log('wordId', wordId);
     try {
       if (!isReplaceAll && wordId) {
         // Use findAndReplaceSingle for single word replacement
-        console.log('[Find & Replace] Calling `findAndReplaceSingle` with:', {
-          word_id: wordId,
-          replace_with: replaceQuery || '',
-        });
+        // console.log('[Find & Replace] Calling `findAndReplaceSingle` with:', {
+        //   word_id: wordId,
+        //   replace_with: replaceQuery || '',
+        // });
 
         await findAndReplaceSingle({
           word_id: wordId,
           replace_with: replaceQuery || '',
         });
 
-        console.log('[Find & Replace] `findAndReplaceSingle` call success');
+        // console.log('[Find & Replace] `findAndReplaceSingle` call success');
         // Trigger refetch after successful single replacement
         const refetchEvent = new CustomEvent('refetch-paragraphs');
         document.dispatchEvent(refetchEvent);
@@ -442,15 +489,15 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         document.dispatchEvent(refetchEventSegments);
       } else if (processId) {
         // Use findAndReplaceAllOriginal for multiple replacements
-        console.log(
-          '[Find & Replace] Calling `findAndReplaceAllOriginal` with:',
-          {
-            process_id: processId,
-            find: findQuery,
-            find_ids: findIds?.map((id) => ({ _id: id })),
-            replace_with: replaceQuery,
-          },
-        );
+        // console.log(
+        //   '[Find & Replace] Calling `findAndReplaceAllOriginal` with:',
+        //   {
+        //     process_id: processId,
+        //     find: findQuery,
+        //     find_ids: findIds?.map((id) => ({ _id: id })),
+        //     replace_with: replaceQuery,
+        //   },
+        // );
 
         await findAndReplaceAllOriginal({
           process_id: processId,
@@ -459,9 +506,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           replace_with: replaceQuery || '',
         });
 
-        console.log(
-          '[Find & Replace] `findAndReplaceAllOriginal` call success',
-        );
+        // console.log(
+        //   '[Find & Replace] `findAndReplaceAllOriginal` call success',
+        // );
         // Trigger refetch after successful multiple replacement
         const refetchEvent = new CustomEvent('refetch-paragraphs');
         document.dispatchEvent(refetchEvent);
@@ -469,7 +516,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         document.dispatchEvent(refetchEventSegments);
       }
     } catch (error) {
-      console.error('[Find & Replace] Error in replacement:', error);
+      // console.error('[Find & Replace] Error in replacement:', error);
       displayToastError(`Failed to update transcript via API: ${error}`);
     }
   };
@@ -530,6 +577,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         document.dispatchEvent(refetchEvent);
         const refetchEventSegments = new CustomEvent('refetch-segments');
         document.dispatchEvent(refetchEventSegments);
+        const refetchEventSentences = new CustomEvent('refetch-sentences');
+        document.dispatchEvent(refetchEventSentences);
       } catch (error) {
         console.error(
           '[Find & Replace] Error in `findAndReplaceAllTranslated`:',

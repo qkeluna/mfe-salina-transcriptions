@@ -50,8 +50,9 @@ const VideoHighlightedTranscript = ({
     height: 25,
   });
 
-  const { selectedHighlightOption } = transcribeStore([
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
+    'isWordConfidenceOn',
   ]);
 
   const wordsParentRef = useRef<HTMLDivElement>(null);
@@ -126,7 +127,8 @@ const VideoHighlightedTranscript = ({
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                confidenceColor(textData?.confidence || 100, theme),
+                isWordConfidenceOn &&
+                  confidenceColor(textData?.confidence || 100, theme),
                 selectedHighlightOption === 'option1' &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&
@@ -148,6 +150,8 @@ const VideoHighlightedTranscript = ({
     activeWordKey,
     isSaving,
     selectedHighlightOption,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   useEffect(() => {

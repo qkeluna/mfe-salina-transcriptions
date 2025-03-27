@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,7 +28,7 @@ type SentencesProps = {
  * @param {any} active - The active state for the component.
  */
 const Sentences = ({ active }: SentencesProps) => {
-  const { sentencesMemo, language } = useSentenceProvider() as any;
+  const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -79,8 +80,10 @@ const Sentences = ({ active }: SentencesProps) => {
 
   const sortedSentences = useMemo(
     () =>
-      dynamicSort(sentencesMemo, [{ property: 'sentence_idx', order: 'asc' }]),
-    [sentencesMemo],
+      dynamicSort(sentencesDetails, [
+        { property: 'sentence_idx', order: 'asc' },
+      ]),
+    [sentencesDetails],
   );
 
   const calculateIndex = (item: string) => {
@@ -251,7 +254,7 @@ const Sentences = ({ active }: SentencesProps) => {
             className="scrollbar"
             width={width} // Set the width of the list
             height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
-            rowCount={sentencesMemo.length} // Total number of rows
+            rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={
               !isVideoPlaying && active ? calculateIndex(active) : undefined

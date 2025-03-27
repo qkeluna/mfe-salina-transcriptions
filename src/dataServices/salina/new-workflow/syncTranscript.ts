@@ -357,6 +357,51 @@ const syncTranscript = () => {
     });
   };
 
+  const getVersionHistorySentences = async (
+    payload: VersionHistoryByParagraphPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_SENTENCE,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getInfiniteVersionHistorySentences = ({
+    payload,
+    enabled,
+    queryKeyVersion,
+  }: {
+    payload: VersionHistoryByParagraphPayload;
+    enabled: boolean;
+    queryKeyVersion?: number;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: [
+        'version-history-sentences',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response = await getVersionHistorySentences(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
   // New Workflow for Find and Replace All Original
   const findAndReplaceAllOriginal = async (
     payload: IFindAndReplaceAllOriginalPayload,
@@ -408,6 +453,7 @@ const syncTranscript = () => {
     getVersionHistory,
     getVersion,
     getInfiniteVersionHistoryParagraphs,
+    getInfiniteVersionHistorySentences,
     findAndReplaceAllOriginal,
     findAndReplaceSingle,
     findAndReplaceAllTranslated,

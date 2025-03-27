@@ -83,12 +83,14 @@ const VideoSingleTranscript = ({
     pendingEdits,
     isSavingEdits,
     isTranscriptEditing,
+    isWordConfidenceOn,
   } = transcribeStore([
     'selectedHighlightOption',
     'addPendingEdit',
     'isSavingEdits',
     'pendingEdits',
     'isTranscriptEditing',
+    'isWordConfidenceOn',
   ]);
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
@@ -167,7 +169,8 @@ const VideoSingleTranscript = ({
                 'rounded-[4px] px-[1px]',
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
-                confidenceColor(textData?.confidence || 100, theme),
+                isWordConfidenceOn &&
+                  confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
                 jumpTime({
@@ -191,6 +194,8 @@ const VideoSingleTranscript = ({
     activeWordKey,
     selectedHighlightOption,
     videoJSPlayerRef,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   // Generates the highlighted HTML for the transcript
@@ -200,7 +205,7 @@ const VideoSingleTranscript = ({
     return getWordsArray
       .map((textData, index) => {
         const wordText = textData?.word || textData?.timestamp_text;
-        const wordSpan = `<span class="${confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        const wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
         const spaceSpan =
           index < getWordsArray.length - 1 ? '<span> </span>' : '';
         return wordSpan + spaceSpan;

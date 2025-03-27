@@ -121,6 +121,7 @@ const VideoCaption = ({
     isTranslationsEditing,
     addPendingEdit,
     pendingEdits,
+    isWordConfidenceOn,
   } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
@@ -128,6 +129,7 @@ const VideoCaption = ({
     'isTranslationsEditing',
     'addPendingEdit',
     'pendingEdits',
+    'isWordConfidenceOn',
   ]);
 
   const {
@@ -287,7 +289,7 @@ const VideoCaption = ({
     return wordsArray
       .map(
         (textData) =>
-          `<span class="${confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${textData.timestamp_text.trim()}</span>`,
+          `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${textData.timestamp_text.trim()}</span>`,
       )
       .join('');
   };
@@ -414,7 +416,8 @@ const VideoCaption = ({
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
                   'hover:bg-accent-main hover:text-white cursor-pointer',
-                confidenceColor(textData?.confidence || 100, theme),
+                isWordConfidenceOn &&
+                  confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
                 jumpTime({
@@ -443,6 +446,8 @@ const VideoCaption = ({
     videoJSPlayerRef,
     isTranscriptEditing,
     isTranslationsEditing,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   const renderCaption = () => {
