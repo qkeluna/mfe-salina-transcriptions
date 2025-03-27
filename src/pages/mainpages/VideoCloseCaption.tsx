@@ -269,6 +269,7 @@ const ClosedCaptionList = ({
                   )}
 
                   {/* {translatedItem && (
+                  {/* {translatedItem && (
                     <VideoSingleTranslate
                       key={`${translatedItem._id}`}
                       // parsedCloseCaption={outletContext?.parsedCloseCaption}
@@ -303,6 +304,37 @@ const ClosedCaptionList = ({
                       makewithsalinaroute={makewithsalinaroute}
                     />
                   )} */}
+
+                  {translatedItem && (
+                    <VideoSingleTranslate
+                      active={isActive}
+                      data={translatedItem}
+                      // data={{
+                      //   ...translatedItem,
+                      //   segment_idx: translatedItem.segment_idx as number,
+                      //   timestamp_wps: calculateWps({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      //   timestamp_wpm: calculateWpm({
+                      //     text: translatedItem.timestamp_text,
+                      //     endTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_end,
+                      //     ),
+                      //     startTimeInSec: timestampToSeconds(
+                      //       translatedItem.timestamp_start,
+                      //     ),
+                      //   }),
+                      // }}
+                      translatedData={showTranslatedCloseCaption}
+                      makewithsalinaroute={makewithsalinaroute}
+                    />
+                  )}
 
                   {translatedItem && (
                     <VideoSingleTranslate
@@ -363,18 +395,14 @@ const VideoCloseCaption = () => {
     processStatus,
     closeCaptionDetails,
     isTranscriptEditing,
-    setIsTranscriptEditing,
     pendingEdits,
-    setPendingEdits,
     isSavingEdits,
     setIsSavingEdits,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
     'isTranscriptEditing',
-    'setIsTranscriptEditing',
     'pendingEdits',
-    'setPendingEdits',
     'isSavingEdits',
     'setIsSavingEdits',
   ]);
@@ -546,10 +574,6 @@ const VideoCloseCaption = () => {
 
       const refetchEvent = new CustomEvent('refetch-segments');
       document.dispatchEvent(refetchEvent);
-
-      setPendingEdits({});
-      setIsTranscriptEditing(false);
-      setIsSavingEdits(false);
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);
@@ -635,6 +659,7 @@ const VideoCloseCaption = () => {
                   onTranscriptEditingClose={handleUpdateSegment}
                   position={hideTranslatedData ? 'full' : 'left'}
                   isSavingEdit={isSavingEdits}
+                  location="closeCaption"
                 />
               )}
             </AnimatePresence>

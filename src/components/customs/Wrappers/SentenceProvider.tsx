@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
@@ -21,13 +22,22 @@ const SentenceProvider = ({ children }: any) => {
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { transcriptAnalyzer, getInfiniteSentences1 } = useIdiomServices();
-  const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
-    useIdiomsStore([
-      'refetchApi',
-      'setHasDataSentence',
-      'progressiveSentence',
-      'setSentenceActiveKey',
-    ]);
+  const {
+    setHasDataSentence,
+    progressiveSentence,
+    setSentenceActiveKey,
+    sentencesDetails,
+    setSentencesDetails,
+    callSentences,
+  } = useIdiomsStore([
+    'refetchApi',
+    'setHasDataSentence',
+    'progressiveSentence',
+    'setSentenceActiveKey',
+    'sentencesDetails',
+    'setSentencesDetails',
+    'callSentences',
+  ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
     'hideTranslatedData',
@@ -51,9 +61,8 @@ const SentenceProvider = ({ children }: any) => {
       process_id: processIdFromParams!,
       page: 1,
     },
+    enabled: sentencesDetails.length === 0 && callSentences,
   });
-
-  console.log({ infiniteSentencesData });
 
   const handlePostTranscriptAnalyzer = async () => {
     try {
@@ -82,7 +91,7 @@ const SentenceProvider = ({ children }: any) => {
           sentence_idx: idx,
           _id: item._id,
           idioms: item.idioms || [],
-          sentence: item.timestamp_text,
+          sentence: item.timestamp_text || '',
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
           words: item.words.map((word: any) => ({
@@ -90,7 +99,10 @@ const SentenceProvider = ({ children }: any) => {
             timestamp_text: word.word || word.text || word.timestamp_text,
             timestamp_start: word.timestamp_start,
             timestamp_end: word.timestamp_end,
+            speaker: word.speaker || '',
+            version: word.version || 0,
           })),
+          version: item.version,
         };
       });
 
@@ -101,13 +113,13 @@ const SentenceProvider = ({ children }: any) => {
 
   const contextValue = useMemo(
     () => ({
-      sentencesMemo,
+      sentencesDetails,
       refetchSentenceApi,
       sentenceApiError,
       isFirstLoad,
       language: 'English',
     }),
-    [sentencesMemo, infiniteSentencesData],
+    [sentencesMemo, infiniteSentencesData, sentencesDetails],
   );
 
   useEffect(() => {
@@ -135,6 +147,7 @@ const SentenceProvider = ({ children }: any) => {
   useEffect(() => {
     if (sentencesMemo && sentencesMemo.length > 0) {
       setHasDataSentence(true);
+      setSentencesDetails(sentencesMemo);
     }
 
     if (isSentenceHasNextPage) {
@@ -145,7 +158,7 @@ const SentenceProvider = ({ children }: any) => {
   }, [infiniteSentencesData]);
 
   useEffect(() => {
-    const item = sentencesMemo.find(({ timestamp_end, timestamp_start }) =>
+    const item = sentencesDetails.find(({ timestamp_end, timestamp_start }) =>
       isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
@@ -161,7 +174,7 @@ const SentenceProvider = ({ children }: any) => {
   return (
     <SentenceContextProvider.Provider value={contextValue}>
       {/* sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined */}
-      {sentencesMemo.length === 0 ? (
+      {sentencesDetails.length === 0 ? (
         <div
           className={cn(
             'h-full',

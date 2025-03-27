@@ -43,8 +43,9 @@ const VideoHighlightedCaption = ({
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const { selectedHighlightOption } = transcribeStore([
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
+    'isWordConfidenceOn',
   ]);
 
   // const activeWordKey = useMemo(() => {
@@ -85,7 +86,8 @@ const VideoHighlightedCaption = ({
           <p
             className={cn(
               'inline-flex items-center justify-center',
-              confidenceColor(textData?.confidence || 100, theme),
+              isWordConfidenceOn &&
+                confidenceColor(textData?.confidence || 100, theme),
               selectedHighlightOption === 'option3' &&
                 timestampToSeconds(activeWordKey?.timestamp_start || '') >=
                   timestampToSeconds(textData.timestamp_start) &&
@@ -120,7 +122,7 @@ const VideoHighlightedCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [activeWordKey]);
+  }, [activeWordKey, isWordConfidenceOn, theme]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(

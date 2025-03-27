@@ -47,6 +47,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
+import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
 
 interface Props {
   className?: string;
@@ -166,8 +167,7 @@ const TranscriptList = ({
     const rect = targetElement.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const width = rect.width;
-    const height = rect.height;
+    const { width, height } = rect;
 
     // Calculate relative position within the element
     const relativeX = x / width;
@@ -314,6 +314,9 @@ const TranscriptList = ({
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
+              isTranscriptEditing &&
+                index === transcriptByParagraphsMemo.length - 1 &&
+                'pb-20',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&
@@ -412,24 +415,24 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const {
     isTranscriptEditing,
-    setIsTranscriptEditing,
     isTranslationsEditing,
+    setIsTranscriptEditing,
     setIsTranslationsEditing,
     pendingEdits,
-    setPendingEdits,
     processStatus,
     isSavingEdits,
     setIsSavingEdits,
+    setPendingEdits,
   } = transcribeStore([
     'isTranscriptEditing',
-    'setIsTranscriptEditing',
     'isTranslationsEditing',
+    'setIsTranscriptEditing',
     'setIsTranslationsEditing',
     'pendingEdits',
-    'setPendingEdits',
     'processStatus',
     'setIsSavingEdits',
     'isSavingEdits',
+    'setPendingEdits',
   ]);
   const { batchUpdateParagraph } = syncTranscript();
 
@@ -449,9 +452,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const { transcriptByParagraphs } = transcriptionStore([
-    'transcriptByParagraphs',
-  ]);
+  const { transcriptByParagraphs, setTranscriptByParagraphs } =
+    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
 
   const transcriptDetailsMemo = useMemo(() => {
     return transcriptByParagraphs || [];
@@ -486,28 +488,51 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
-    const payload = {
-      process_id: processId || '',
-      paragraph_updates: latestEdits as PendingParagraphEdits[],
-    };
-
-    console.log({ payload });
-
-    setPendingEdits({});
-    setIsTranscriptEditing(false);
-
     try {
       await batchUpdateParagraph({
         process_id: processId || '',
         paragraph_updates: latestEdits as PendingParagraphEdits[],
-      });
+      })
+        .then((response) => {
+          const responseData = response.data;
 
-      const refetchEvent = new CustomEvent('refetch-paragraphs');
-      document.dispatchEvent(refetchEvent);
+          if (responseData.success && responseData.data.paragraph_timestamps) {
+            const updatedTranscript = [...transcriptByParagraphs];
 
-      setPendingEdits({});
-      setIsTranscriptEditing(false);
-      setIsSavingEdits(false);
+            responseData.data.paragraph_timestamps.forEach((paragraph) => {
+              const paragraphIndex = updatedTranscript.findIndex(
+                (p) => p._id === paragraph.paragraph_id,
+              );
+
+              if (paragraphIndex !== -1) {
+                updatedTranscript[paragraphIndex] = {
+                  ...updatedTranscript[paragraphIndex],
+                  words: paragraph.words,
+                  timestamp_text: paragraph.paragraph_text,
+                };
+              }
+              console.log({
+                updatedTranscript,
+              });
+            });
+
+            persistVideoTranscriptParagraphsIDB(
+              processId || '',
+              true,
+              0,
+              updatedTranscript,
+            ).then(() => {
+              setIsTranscriptEditing(false);
+              setIsSavingEdits(false);
+              setPendingEdits({});
+              setTranscriptByParagraphs(updatedTranscript);
+            });
+          }
+        })
+        .catch((error) => {
+          console.log('error', error);
+          setIsSavingEdits(false);
+        });
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);
@@ -585,6 +610,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 onTranscriptEditingClose={handleUpdateParagraph}
                 position={hideTranslatedData ? 'full' : 'left'}
                 isSavingEdit={isSavingEdits}
+                location="transcript"
               />
             )}
 
@@ -597,6 +623,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 }}
                 position="right"
                 isSavingEdit={isSavingEdits}
+                location="closeCaption"
               />
             )}
           </AnimatePresence>

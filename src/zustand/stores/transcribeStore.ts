@@ -140,6 +140,9 @@ interface TranscribeState {
 
   versionHistory: VersionHistory[];
   setVersionHistory: (value: VersionHistory[]) => void;
+
+  isWordConfidenceOn: boolean;
+  setIsWordConfidenceOn: (value: boolean) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -268,6 +271,9 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   versionHistory: [],
   setVersionHistory: (value: VersionHistory[]) =>
     set({ versionHistory: value }),
+
+  isWordConfidenceOn: false,
+  setIsWordConfidenceOn: (value: boolean) => set({ isWordConfidenceOn: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

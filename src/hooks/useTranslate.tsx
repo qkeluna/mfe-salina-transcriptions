@@ -335,7 +335,7 @@ const useTranslate = () => {
       });
 
       addTranslatedSentencesDetails(transformData);
-
+      resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
       if (currentPage !== totalPages) {

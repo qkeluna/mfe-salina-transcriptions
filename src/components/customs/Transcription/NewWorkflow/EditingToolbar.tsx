@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-nested-ternary */
 import { FiCheck, FiX } from 'react-icons/fi';
 import { Redo2, Undo2 } from 'lucide-react';
@@ -11,6 +12,8 @@ import {
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useEffect, useState } from 'react';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -20,6 +23,7 @@ interface EditingToolbarProps {
   position?: 'left' | 'right' | 'full';
   className?: string;
   isSavingEdit: boolean;
+  location: 'transcript' | 'closeCaption';
 }
 
 const EditingToolbar = ({
@@ -30,19 +34,36 @@ const EditingToolbar = ({
   position = 'full',
   className,
   isSavingEdit,
+  location,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { setIsTranscriptEditing, setIsTranslationsEditing, setPendingEdits } =
-    transcribeStore([
-      'setIsTranscriptEditing',
-      'setIsTranslationsEditing',
-      'setPendingEdits',
-    ]);
+  const {
+    setIsTranscriptEditing,
+    setIsTranslationsEditing,
+    setPendingEdits,
+    pendingEdits,
+  } = transcribeStore([
+    'setIsTranscriptEditing',
+    'setIsTranslationsEditing',
+    'setPendingEdits',
+    'pendingEdits',
+  ]);
+
+  useKeyboardShortcuts();
+
+  const [editHistory, setEditHistory] = useState<Record<string, any[]>[]>([]);
+  const [historyPosition, setHistoryPosition] = useState(-1);
+  const [lastEditedParagraphId, setLastEditedParagraphId] = useState<
+    string | null
+  >(null);
 
   const resetEditing = () => {
     setIsTranscriptEditing(false);
     setIsTranslationsEditing(false);
     setPendingEdits({});
+    setEditHistory([]);
+    setHistoryPosition(-1);
+    setLastEditedParagraphId(null);
     resetReactVirtualized?.();
   };
 
@@ -62,6 +83,192 @@ const EditingToolbar = ({
 
   const editingMode = isTranscriptEditing ? 'transcript' : 'translation';
 
+  const getEditableElement = (paragraphId: string) => {
+    if (location === 'transcript') {
+      return document.getElementById(`editable-transcript-${paragraphId}`);
+    }
+
+    if (location === 'closeCaption') {
+      return document.getElementById(`editable-closeCaption-${paragraphId}`);
+    }
+
+    return null;
+  };
+
+  console.log({ historyPosition });
+  console.log({ editHistory });
+
+  // Check if undo or redo is possible
+  const canUndo = () => historyPosition > 0;
+  const canRedo = () => historyPosition < editHistory.length - 1;
+
+  const placeCursorAtEnd = (element: HTMLElement) => {
+    element.focus();
+    const range = document.createRange();
+    const selection = window.getSelection();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  };
+
+  // Go back one step in history to apply undo
+  const handleUndo = () => {
+    if (!canUndo()) return;
+
+    const newPosition = historyPosition - 1;
+    const previousState = editHistory[newPosition];
+
+    setPendingEdits(previousState);
+    setHistoryPosition(newPosition);
+
+    // Find the paragraph that changed for focusing
+    const paragraphIds = Object.keys(previousState);
+    if (paragraphIds.length > 0) {
+      const lastEdited = paragraphIds.reduce((a, b) =>
+        (previousState[a]?.length || 0) > (previousState[b]?.length || 0)
+          ? a
+          : b,
+      );
+      setLastEditedParagraphId(lastEdited);
+
+      setTimeout(() => {
+        const editableElement = getEditableElement(lastEdited);
+        if (editableElement && previousState[lastEdited]?.length > 0) {
+          const lastEdit =
+            previousState[lastEdited][previousState[lastEdited].length - 1];
+
+          if (lastEdit && lastEdit.htmlContent) {
+            editableElement.innerHTML = lastEdit.htmlContent;
+            placeCursorAtEnd(editableElement);
+          }
+        }
+      }, 0);
+    }
+  };
+
+  // Go forward one step in history to apply redo
+  const handleRedo = () => {
+    if (!canRedo()) return;
+
+    const newPosition = historyPosition + 1;
+    const nextState = editHistory[newPosition];
+
+    setPendingEdits(nextState);
+    setHistoryPosition(newPosition);
+
+    const paragraphIds = Object.keys(nextState);
+    if (paragraphIds.length > 0) {
+      const lastEdited = paragraphIds.reduce((a, b) =>
+        (nextState[a]?.length || 0) > (nextState[b]?.length || 0) ? a : b,
+      );
+      setLastEditedParagraphId(lastEdited);
+
+      setTimeout(() => {
+        const editableElement = getEditableElement(lastEdited);
+        if (editableElement && nextState[lastEdited]?.length > 0) {
+          const lastEdit =
+            nextState[lastEdited][nextState[lastEdited].length - 1];
+
+          if (lastEdit && lastEdit.htmlContent) {
+            editableElement.innerHTML = lastEdit.htmlContent;
+            placeCursorAtEnd(editableElement);
+          }
+        }
+      }, 0);
+    }
+  };
+
+  // Initialize history when pendingEdits changes
+  useEffect(() => {
+    const paragraphIds = Object.keys(pendingEdits);
+    if (paragraphIds.length > 0) {
+      // Find the last edited paragraph
+      const newLastEdited = paragraphIds.reduce((a, b) =>
+        (pendingEdits[a]?.length || 0) > (pendingEdits[b]?.length || 0) ? a : b,
+      );
+
+      if (
+        historyPosition === editHistory.length - 1 ||
+        historyPosition === -1
+      ) {
+        const newHistoryEntry = JSON.parse(JSON.stringify(pendingEdits));
+
+        if (historyPosition === -1 && editHistory.length === 0) {
+          setEditHistory([{}, newHistoryEntry]);
+          setHistoryPosition(1);
+        } else {
+          setEditHistory((prev) => [
+            ...prev.slice(0, historyPosition + 1),
+            newHistoryEntry,
+          ]);
+          setHistoryPosition((prev) => prev + 1);
+        }
+
+        setLastEditedParagraphId(newLastEdited);
+      }
+    }
+  }, [pendingEdits]);
+
+  // Focus on the last edited paragraph whenever it changes
+  useEffect(() => {
+    if (
+      lastEditedParagraphId &&
+      pendingEdits[lastEditedParagraphId]?.length > 0
+    ) {
+      const editableElement = getEditableElement(lastEditedParagraphId);
+      if (editableElement) {
+        const lastEdit =
+          pendingEdits[lastEditedParagraphId][
+            pendingEdits[lastEditedParagraphId].length - 1
+          ];
+
+        if (lastEdit && lastEdit.htmlContent) {
+          editableElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          });
+
+          if (historyPosition > 0) {
+            setTimeout(() => {
+              placeCursorAtEnd(editableElement);
+            }, 100);
+          }
+        }
+      }
+    }
+  }, [lastEditedParagraphId, pendingEdits]);
+
+  useEffect(() => {
+    return () => {
+      setEditHistory([]);
+      setHistoryPosition(-1);
+    };
+  }, []);
+
+  // Handle undo and redo using keyboard shortcuts
+  useEffect(() => {
+    const undoHandler = () => {
+      if (canUndo()) {
+        handleUndo();
+      }
+    };
+
+    const redoHandler = () => {
+      if (canRedo()) {
+        handleRedo();
+      }
+    };
+
+    document.addEventListener('app:undo', undoHandler);
+    document.addEventListener('app:redo', redoHandler);
+
+    return () => {
+      document.removeEventListener('app:undo', undoHandler);
+      document.removeEventListener('app:redo', redoHandler);
+    };
+  }, [handleUndo, handleRedo, canUndo, canRedo]);
+
   return (
     <motion.div
       className={cn(
@@ -77,8 +284,20 @@ const EditingToolbar = ({
     >
       <div className="bg-background-main border border-stroke-card shadow-md rounded-md w-full p-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Redo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
-          <Undo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
+          <Redo2
+            className={cn(
+              'w-5 h-5 text-icon-main transform rotate-180 cursor-pointer',
+              !canUndo() && 'pointer-events-none opacity-50',
+            )}
+            onClick={handleUndo}
+          />
+          <Undo2
+            className={cn(
+              'w-5 h-5 text-icon-main transform rotate-180 cursor-pointer',
+              !canRedo() && 'pointer-events-none opacity-50',
+            )}
+            onClick={handleRedo}
+          />
         </div>
 
         <div className="flex items-center gap-1">
@@ -112,7 +331,7 @@ const EditingToolbar = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="bg-transparent hover:bg-transparent p-0 h-fit"
+                className="bg-transparent hover:bg-transparent p-0 h-fit select-none"
                 icon={<FiCheck className="text-icon-main" size={16} />}
                 loading={isSavingEdit}
                 disabled={isSavingEdit}

@@ -15,18 +15,6 @@ import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe
 import VideoSingleTranscript from './VideoSingleTranscript';
 
 interface SingleTranscriptProps {
-  // data: {
-  //   proofread: boolean;
-  //   segment_idx: number;
-  //   timestamp_cpl: number;
-  //   timestamp_cpm: number;
-  //   timestamp_cps: number;
-  //   timestamp_end: string;
-  //   timestamp_start: string;
-  //   timestamp_text: string;
-  //   transcription_segment: number;
-  //   segments: ISegments[];
-  // };
   active: string | undefined;
   isTranscriptEditing: boolean;
   index: number;
@@ -111,25 +99,11 @@ const VideoSingleTranscriptContainer = ({
           `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
       )}
     >
-      {/* // <div ref={divRef}> */}
-      {/* {!isInView ? (
-        <div
-          className={cn(
-            'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0 h-[300px]',
-            selectedLanguageValue && 'w-[100%]',
-            makewithairoute && 'px-0 pt-0',
-          )}
-        />
-      ) : ( */}
       <VideoSingleTranscript
-        // data={data}
         active={active}
         paragraphsData={paragraphsData}
         setIsTyping={setIsTyping}
-        //   setTranscription={setTranscription}
-        // transcription={outletContext?.transcription}
       />
-      {/* )} */}
     </div>
   );
 };

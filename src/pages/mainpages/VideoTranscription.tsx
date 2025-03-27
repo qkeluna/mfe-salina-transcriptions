@@ -38,6 +38,7 @@ import {
   getVideoDataIDB,
   getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
+  getVideoTranscriptSentencesIDB,
   getWaveFormIDB,
   persistAudioBase64IDB,
   persistVideoBase64IDB,
@@ -61,6 +62,7 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -175,6 +177,10 @@ const VideoTranscription = () => {
     'setShowTranslatedData',
     'parsedCloseCaption',
   ]);
+  const { setCallSentences, setSentencesDetails } = useIdiomsStore([
+    'setCallSentences',
+    'setSentencesDetails',
+  ]);
 
   const { isFindAndReplaceModalOpen } = useMainStore([
     'isFindAndReplaceModalOpen',
@@ -197,6 +203,9 @@ const VideoTranscription = () => {
     setCloseCaptionDetails,
     setVersionHistory,
     addCloseCaptionDetails,
+    setIsSavingEdits,
+    setIsTranscriptEditing,
+    setPendingEdits,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -212,6 +221,9 @@ const VideoTranscription = () => {
     'setCloseCaptionDetails',
     'setVersionHistory',
     'addCloseCaptionDetails',
+    'setIsSavingEdits',
+    'setIsTranscriptEditing',
+    'setPendingEdits',
   ]);
   const {
     transcodedData,
@@ -317,6 +329,7 @@ const VideoTranscription = () => {
     hasNextPage: isSegmentHasNextPage,
     fetchNextPage: fetchNextPageSegments,
     refetch: refetchSegments,
+    isRefetching: isRefetchingSegments,
   } = getInfiniteSegments({
     payload: {
       process_id: id || '',
@@ -573,7 +586,6 @@ const VideoTranscription = () => {
         // cachePage.current = transcript.numberpagescached + 1 || 1;
         setInitialTranscript(transcript.data);
       } else {
-        console.log({ transcript: transcript.data });
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
@@ -604,10 +616,27 @@ const VideoTranscription = () => {
     }
   };
 
+  const getInitialSentences = async () => {
+    if (id) {
+      const sentence = await getVideoTranscriptSentencesIDB(id);
+
+      if (!sentence || !sentence.data || !sentence.isComplete) {
+        setCallSentences(true);
+        setSentencesDetails([]);
+      } else {
+        setSentencesDetails(sentence.data);
+        if (sentence.isComplete) {
+          setisTranscriptionComplete(true);
+        }
+      }
+    }
+  };
+
   const initailSummaryAndTranscriptLoad = async () => {
     if (id) {
       getInitialTranscript();
       getInitialCloseCaption();
+      getInitialSentences();
     }
   };
 
@@ -908,17 +937,20 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const fetchVersionHistory = async () => {
-      if (paragraphData) {
+      if (transcriptByParagraphs) {
         const transcriptVersion = await getVersionHistory({
           process_id: id || '',
         });
 
-        setVersionHistory(transcriptVersion.data.reverse());
+        const sortedVersions = [...transcriptVersion.data].sort(
+          (a, b) => b.version - a.version,
+        );
+        setVersionHistory(sortedVersions);
       }
     };
 
     fetchVersionHistory();
-  }, [paragraphData]);
+  }, [transcriptByParagraphs]);
 
   // useEffect(() => {
   //   if (
@@ -1004,8 +1036,6 @@ const VideoTranscription = () => {
     setStatus('complete');
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      console.log({ currentPage, totalPage });
-
       persistVideoTranscriptParagraphsIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);
@@ -1044,8 +1074,14 @@ const VideoTranscription = () => {
   }, [segmentData]);
 
   useEffect(() => {
-    const handleRefetchSegments = () => {
-      refetchSegments();
+    const handleRefetchSegments = async () => {
+      await refetchSegments();
+
+      if (!isRefetchingSegments) {
+        setPendingEdits({});
+        setIsSavingEdits(false);
+        setIsTranscriptEditing(false);
+      }
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);

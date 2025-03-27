@@ -24,9 +24,10 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useLocation } from 'react-router-dom';
+import _ from 'lodash';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
@@ -80,6 +81,7 @@ const VideoSingleTranscript = ({
     pendingEdits,
     isSavingEdits,
     isTranscriptEditing,
+    isWordConfidenceOn,
   } = transcribeStore([
     'transcriptDetails',
     'selectedHighlightOption',
@@ -87,6 +89,7 @@ const VideoSingleTranscript = ({
     'isSavingEdits',
     'pendingEdits',
     'isTranscriptEditing',
+    'isWordConfidenceOn',
   ]);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -116,6 +119,11 @@ const VideoSingleTranscript = ({
       });
     }
   }, [videoCurrentTime, getWordsArray]);
+
+  const latestPendingEdit = useMemo(() => {
+    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
+    return paragraphPendingEdits?.at(-1);
+  }, [pendingEdits, paragraphsData._id]);
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
@@ -157,7 +165,8 @@ const VideoSingleTranscript = ({
                 'rounded-[4px] px-[1px]',
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
-                confidenceColor(textData?.confidence || 100, theme),
+                isWordConfidenceOn &&
+                  confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
                 jumpTime({
@@ -168,7 +177,7 @@ const VideoSingleTranscript = ({
                 });
               }}
             >
-              {textData?.timestamp_text?.trim()}
+              {textData?.word || textData?.timestamp_text?.trim()}
             </span>
           </span>
         );
@@ -181,6 +190,8 @@ const VideoSingleTranscript = ({
     activeWordKey,
     selectedHighlightOption,
     videoJSPlayerRef,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   // Generates the highlighted HTML for the transcript
@@ -189,7 +200,8 @@ const VideoSingleTranscript = ({
 
     return getWordsArray
       .map((textData, index) => {
-        const wordSpan = `<span class="${confidenceColor(textData?.confidence || 100, theme)}">${textData.timestamp_text.trim()}</span>`;
+        const wordText = textData?.word || textData?.timestamp_text;
+        const wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
         const spaceSpan =
           index < getWordsArray.length - 1 ? '<span> </span>' : '';
         return wordSpan + spaceSpan;
@@ -219,10 +231,15 @@ const VideoSingleTranscript = ({
       paragraph_end: timestamp_end,
       paragraph_text: plainText,
       isInProgress: true,
+      htmlContent,
     };
 
     addPendingEdit(paragraphsData._id, paragraphUpdate);
   };
+
+  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
+    handleOnInputChange,
+  ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
   const handleSave = async () => {
@@ -239,22 +256,41 @@ const VideoSingleTranscript = ({
       paragraph_end: timestamp_end,
       paragraph_text: plainText,
       isInProgress: false,
+      htmlContent,
     };
 
-    addPendingEdit(paragraphsData._id, paragraphUpdate);
+    if (latestPendingEdit?.paragraph_text === plainText) {
+      addPendingEdit(paragraphsData._id, paragraphUpdate);
+      return;
+    }
+
     setIsTyping(false);
     setIsEditing(false);
   };
 
   const renderTranscript = () => {
     if (isEditing) {
+      const htmlContent =
+        latestPendingEdit?.htmlContent ||
+        editInfo.htmlContent ||
+        generateHighlightedHtml() ||
+        '';
+
       return (
         <ContentEditable
           id={`editable-transcript-${paragraphsData._id}`}
           className="outline-none min-h-[2rem]"
-          html={editInfo.htmlContent || generateHighlightedHtml() || ''}
-          onChange={handleOnInputChange}
+          html={htmlContent}
+          onChange={debounceHandler}
           onBlur={handleSave}
+          onKeyDown={(e) => {
+            if (
+              (e.ctrlKey || e.metaKey) &&
+              (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
+            ) {
+              e.preventDefault();
+            }
+          }}
         />
       );
     }
@@ -266,6 +302,16 @@ const VideoSingleTranscript = ({
           timestamp_end={timestamp_end}
           timestamp_start={timestamp_start}
           isSaving={isSavingEdits}
+        />
+      );
+    }
+
+    if (latestPendingEdit) {
+      return (
+        <div
+          className="w-full"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
         />
       );
     }
@@ -302,15 +348,13 @@ const VideoSingleTranscript = ({
   }, [isEditing, getWordsArray]);
 
   useEffect(() => {
-    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
-    const latestPendingEdit = paragraphPendingEdits?.at(-1);
-
     if (latestPendingEdit) {
       const text = latestPendingEdit.paragraph_text;
+      const { htmlContent } = latestPendingEdit;
 
       setEditInfo({
         text,
-        htmlContent: generateHighlightedHtml() || '',
+        htmlContent: htmlContent || generateHighlightedHtml(),
         isInProgress: latestPendingEdit.isInProgress,
       });
 
@@ -325,7 +369,7 @@ const VideoSingleTranscript = ({
         isInProgress: false,
       });
     }
-  }, [paragraphsData._id]);
+  }, [paragraphsData._id, latestPendingEdit]);
 
   return (
     <div

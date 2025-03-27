@@ -1,3 +1,6 @@
+/* eslint-disable consistent-return */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -23,8 +26,9 @@ const WordsSentence = ({ wordsArray }: Props) => {
 
   const { jumpTime, videoControls } = useMoveTime();
 
-  const { selectedHighlightOption } = transcribeStore([
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
+    'isWordConfidenceOn',
   ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -53,7 +57,6 @@ const WordsSentence = ({ wordsArray }: Props) => {
           <p
             className={cn(
               'inline-flex items-center justify-center',
-
               selectedHighlightOption === 'option3' &&
                 timestampToSeconds(activeWordKey?.timestamp_start || '') >=
                   timestampToSeconds(textData.timestamp_start) &&
@@ -88,7 +91,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [activeWordKey]);
+  }, [activeWordKey, isWordConfidenceOn, theme]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(

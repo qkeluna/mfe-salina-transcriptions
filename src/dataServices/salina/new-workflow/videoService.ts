@@ -93,6 +93,8 @@ const videoService = () => {
     });
   };
 
+  
+
   return {
     getInfiniteSegments,
     getInfiniteParagraphs,

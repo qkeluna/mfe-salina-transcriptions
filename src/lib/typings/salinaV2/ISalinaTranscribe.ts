@@ -9,6 +9,7 @@ export interface TranscribeMetadata {
   from_: number;
   to: number;
 }
+
 export interface TranscribeSentencesMetadata {
   current_page: number;
   items_per_page: number;
@@ -24,7 +25,7 @@ export interface TranscribeWord {
   speaker: string;
   version: number;
   confidence?: number;
-
+  word?: string;
   word_segment_idx?: number | undefined;
 }
 
@@ -65,6 +66,11 @@ export interface TranscriptByParagraphsWithoutSentences {
   version: number;
   segments: TranscribeSegment[];
   words?: TranscribeWord[];
+  // extended fields
+  text?: string;
+  chapter?: number;
+  sentence?: null;
+  idioms_available?: boolean;
 }
 
 export interface TranscriptByParagraphs {
@@ -72,6 +78,7 @@ export interface TranscriptByParagraphs {
   timestamp_start: string;
   timestamp_end: string;
   version: number;
+  timestamp_text?: string;
   // sentences: TranscribeSentence[];
   words: TranscribeWord[];
 }
@@ -117,6 +124,20 @@ export interface BatchUpdateParagraphPayload {
   paragraph_updates: PendingParagraphEdits[];
 }
 
+export interface BatchUpdateParagraphResponse {
+  success: boolean;
+  data: {
+    _id: string;
+    paragraph_timestamps: [
+      {
+        paragraph_id: string;
+        paragraph_text: string;
+        words: TranscribeWord[];
+      },
+    ];
+  };
+}
+
 export interface VersionHistory {
   date_created: string;
   version: number;
@@ -126,6 +147,23 @@ export interface VersionHistoryResponse {
   success: boolean;
   server_response: string;
   data: VersionHistory[];
+}
+
+export interface VersionHistoryByParagraphPayload {
+  process_id: string;
+  version: number;
+  limit?: number;
+  page?: number;
+}
+
+export interface VersionHistoryByParagraphResponse {
+  data: TranscriptByParagraphsWithoutSentences[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
 }
 
 /** WEBSOCKET RESPONSE TYPES */

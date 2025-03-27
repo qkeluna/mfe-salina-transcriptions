@@ -274,8 +274,10 @@ export const useIdiomServices = () => {
 
   const getInfiniteSentences1 = ({
     payload,
+    enabled,
   }: {
     payload: SentencesPayloadType;
+    enabled?: boolean;
   }) => {
     const responseInfiniteQuery = useInfiniteQuery({
       queryKey: ['transcript-sentences-v1', payload.page],
@@ -295,7 +297,7 @@ export const useIdiomServices = () => {
       },
 
       keepPreviousData: true,
-      enabled: true,
+      enabled,
       staleTime: Infinity,
       retry: 0,
     });
