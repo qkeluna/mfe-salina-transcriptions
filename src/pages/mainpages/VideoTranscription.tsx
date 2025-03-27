@@ -38,6 +38,7 @@ import {
   getVideoDataIDB,
   getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
+  getVideoTranscriptSentencesIDB,
   getWaveFormIDB,
   persistAudioBase64IDB,
   persistVideoBase64IDB,
@@ -61,6 +62,7 @@ import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -174,6 +176,10 @@ const VideoTranscription = () => {
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
     'parsedCloseCaption',
+  ]);
+  const { setCallSentences, setSentencesDetails } = useIdiomsStore([
+    'setCallSentences',
+    'setSentencesDetails',
   ]);
 
   const { isFindAndReplaceModalOpen } = useMainStore([
@@ -580,7 +586,6 @@ const VideoTranscription = () => {
         // cachePage.current = transcript.numberpagescached + 1 || 1;
         setInitialTranscript(transcript.data);
       } else {
-        console.log({ transcript: transcript.data });
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
@@ -611,10 +616,27 @@ const VideoTranscription = () => {
     }
   };
 
+  const getInitialSentences = async () => {
+    if (id) {
+      const sentence = await getVideoTranscriptSentencesIDB(id);
+
+      if (!sentence || !sentence.data || !sentence.isComplete) {
+        setCallSentences(true);
+        setSentencesDetails([]);
+      } else {
+        setSentencesDetails(sentence.data);
+        if (sentence.isComplete) {
+          setisTranscriptionComplete(true);
+        }
+      }
+    }
+  };
+
   const initailSummaryAndTranscriptLoad = async () => {
     if (id) {
       getInitialTranscript();
       getInitialCloseCaption();
+      getInitialSentences();
     }
   };
 
@@ -1014,8 +1036,6 @@ const VideoTranscription = () => {
     setStatus('complete');
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      console.log({ currentPage, totalPage });
-
       persistVideoTranscriptParagraphsIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);

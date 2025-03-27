@@ -32,6 +32,9 @@ type IdiomsStoreType = {
 
   isApplyModalOpen: boolean;
   setIsApplyModalOpen: (value: boolean) => void;
+
+  callSentences: boolean;
+  setCallSentences: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -67,6 +70,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
 
   isApplyModalOpen: false,
   setIsApplyModalOpen: (value) => set({ isApplyModalOpen: value }),
+
+  callSentences: false,
+  setCallSentences: (value) => set({ callSentences: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

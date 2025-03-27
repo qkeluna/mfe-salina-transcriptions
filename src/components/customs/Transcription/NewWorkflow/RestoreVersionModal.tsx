@@ -10,7 +10,11 @@ import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
+  persistVideoTranscriptSentencesIDB,
 } from '@/lib/helpers/localforagehelper';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useQueryClient } from 'react-query';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import Heading from '../../Typography/Heading';
 
 const RestoreVersionModal = ({ version }: { version: number }) => {
@@ -18,19 +22,27 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
     'modalConfig',
     'closeModal',
   ]);
-  const { getInfiniteVersionHistoryParagraphs } = syncTranscript();
+  const {
+    getInfiniteVersionHistoryParagraphs,
+    getInfiniteVersionHistorySentences,
+  } = syncTranscript();
   const { setTranscriptByParagraphs } = transcriptionStore([
     'setTranscriptByParagraphs',
   ]);
   const { setCloseCaptionDetails } = transcribeStore([
     'setCloseCaptionDetails',
   ]);
+  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  const queryClient = useQueryClient();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
 
   const [shouldFetch, setShouldFetch] = useState(false);
-  const [fetchComplete, setFetchComplete] = useState(false);
+  const [fetchParagraphsComplete, setFetchParagraphsComplete] = useState(false);
+  const [fetchSentencesComplete, setFetchSentencesComplete] = useState(false);
 
   const {
     data: versionHistoryParagraphs,
@@ -45,6 +57,18 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
       limit: 10,
       page: 1,
     },
+    enabled: !!processId && shouldFetch,
+    queryKeyVersion: version,
+  });
+
+  const {
+    data: versionHistorySentences,
+    fetchNextPage: fetchNextPageSentences,
+    hasNextPage: hasNextPageSentences,
+    isFetching: isFetchingSentences,
+    isLoading: isLoadingSentences,
+  } = getInfiniteVersionHistorySentences({
+    payload: { process_id: processId || '', version, limit: 10, page: 1 },
     enabled: !!processId && shouldFetch,
     queryKeyVersion: version,
   });
@@ -128,10 +152,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
           0,
           closeCaptionData,
         );
-        // console.log('currentPage', currentPage);
-        // console.log('totalPage', totalPage);
-        setFetchComplete(true);
-        closeModal(modalConfig);
+        setFetchParagraphsComplete(true);
         return;
       }
 
@@ -140,17 +161,86 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
       }
     } catch (error) {
       console.error(error);
-      setFetchComplete(true);
+      setFetchParagraphsComplete(true);
+      closeModal(modalConfig);
     }
   }, [versionHistoryParagraphs, shouldFetch]);
 
   useEffect(() => {
-    return () => {
-      if (fetchComplete) {
-        setShouldFetch(false);
+    if (!shouldFetch || !versionHistorySentences) return;
+
+    try {
+      queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
+
+      const rawData = versionHistorySentences.pages.flatMap(
+        (queryPage) => queryPage.data,
+      );
+
+      if (!rawData || rawData.length === 0) return;
+
+      const formattedData = rawData.map((item, index) => {
+        const words: TranscribeWord[] = (item.words || [])
+          .filter(Boolean)
+          .map((word) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text || word.word || '',
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+            speaker: word.speaker,
+            version: word.version,
+            confidence: word.confidence,
+            word: word.word,
+            word_segment_idx: word.word_segment_idx,
+          }));
+
+        return {
+          _id: item._id,
+          sentence_idx: index,
+          idioms_available: item.idioms_available,
+          timestamp_start: item.timestamp_start,
+          timestamp_end: item.timestamp_end,
+          version,
+          sentence: item.text || '',
+          words,
+        };
+      });
+      // add sentence here
+      setSentencesDetails(formattedData);
+
+      const currentPage = versionHistorySentences.pages
+        .map((page) => page.pagination?.page)
+        .at(-1);
+
+      const totalPage =
+        versionHistorySentences.pages[0].pagination?.total_pages;
+
+      if (currentPage && Number(currentPage!) === totalPage) {
+        persistVideoTranscriptSentencesIDB(processId!, true, 0, formattedData);
+        setFetchSentencesComplete(true);
+        resetReactVirtualized();
+        return;
       }
-    };
-  }, [fetchComplete]);
+
+      if (hasNextPageSentences) {
+        fetchNextPageSentences();
+      }
+    } catch (error) {
+      console.error(error);
+      setFetchSentencesComplete(true);
+      closeModal(modalConfig);
+    }
+  }, [versionHistorySentences, shouldFetch]);
+
+  useEffect(() => {
+    if (fetchParagraphsComplete && fetchSentencesComplete) {
+      setShouldFetch(false);
+      setFetchParagraphsComplete(false);
+      setFetchSentencesComplete(false);
+      closeModal(modalConfig);
+    }
+  }, [fetchParagraphsComplete, fetchSentencesComplete]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -176,8 +266,12 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
         <Button
           id="proceed-button-alert"
           variant="default"
-          loading={isFetching || isLoading}
-          disabled={isFetching || isLoading}
+          loading={
+            isFetching || isLoading || isFetchingSentences || isLoadingSentences
+          }
+          disabled={
+            isFetching || isLoading || isFetchingSentences || isLoadingSentences
+          }
           onClick={() => {
             setShouldFetch(true);
           }}

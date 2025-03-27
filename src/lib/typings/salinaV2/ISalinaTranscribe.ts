@@ -66,8 +66,11 @@ export interface TranscriptByParagraphsWithoutSentences {
   version: number;
   segments: TranscribeSegment[];
   words?: TranscribeWord[];
+  // extended fields
   text?: string;
   chapter?: number;
+  sentence?: null;
+  idioms_available?: boolean;
 }
 
 export interface TranscriptByParagraphs {

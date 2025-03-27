@@ -10,9 +10,11 @@ const VersionHistoryContent = ({ item }: { item: any }) => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
   const handleRestore = () => {
-    console.log('handleRestore', item.version);
     queryClient.invalidateQueries({
       queryKey: ['version-history-paragraphs'],
+    });
+    queryClient.invalidateQueries({
+      queryKey: ['version-history-sentences'],
     });
 
     setTimeout(() => {

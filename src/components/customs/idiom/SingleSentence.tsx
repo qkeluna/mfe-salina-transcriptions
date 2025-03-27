@@ -1047,7 +1047,7 @@ const SingleSentence = (props: Props) => {
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [isWordConfidenceOn, theme]);
+  }, [isWordConfidenceOn, theme, words]);
 
   const renderSentence = useMemo(() => {
     if (isActive)
