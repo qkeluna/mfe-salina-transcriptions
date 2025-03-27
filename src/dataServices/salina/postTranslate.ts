@@ -103,7 +103,23 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  const createVideoTranslation = async (payload: {
+    process_id: string;
+    translated_by: string;
+    origin_translation_iso_code: string;
+    target_translation_iso_code: string;
+    model: string;
+  }) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.POST.CREATE_VIDEO_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
   return {
+    createVideoTranslation,
     getTranslationProgress,
     userTranslateRequest,
     userTranslateDocsRequest,

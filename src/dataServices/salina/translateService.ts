@@ -142,7 +142,21 @@ export const useTranslateService = () => {
     return mutate;
   };
 
+  const createWordTranslation = async (payload: {
+    transcribe_id: string;
+    translate_by: string;
+    language: string;
+  }) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.CREATE_WORD_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
   return {
+    createWordTranslation,
     applyAllSuggestedChange,
     deleteTranslatedSegmentMutation,
     updateTranslatedSetence,

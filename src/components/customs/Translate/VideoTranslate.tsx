@@ -4,7 +4,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { memo, useEffect, useMemo, useState } from 'react';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
@@ -18,17 +17,18 @@ import {
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { memo, useEffect, useMemo, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useSearchParams } from 'react-router-dom';
 // import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { ISegments } from '@/zustand/stores/videoStore';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 
 interface SingleTranscriptProps {
-  data: TranslatedCloseCaption;
+  data: ITranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
   makewithsalinaroute?: boolean;
@@ -40,6 +40,8 @@ const VideoSingleTranslate = ({
   translatedData,
   makewithsalinaroute,
 }: SingleTranscriptProps) => {
+  console.log({ data });
+
   // const { toast } = useToast();
 
   // console.log({ parsedCloseCaption, data });
@@ -300,7 +302,11 @@ const VideoSingleTranslate = ({
     //   )
     // );
 
-    return renderWords;
+    if (wordsArray && wordsArray.length > 0) {
+      return renderWords;
+    }
+
+    return timestamp_text;
   };
 
   useEffect(() => {

@@ -25,9 +25,11 @@ import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import {
+  ITranscriptTimestamps,
+  ITranslatedCloseCaption,
+} from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -203,16 +205,8 @@ const ClosedCaptionList = ({
     const item = transcript[index];
 
     const translatedItem = showTranslatedCloseCaption.find(
-      (_: any, segmentIndex: number) => segmentIndex === index,
-    ) as TranslatedCloseCaption;
-
-    // const populatedTestData = populateText(
-    //   closeCaptionTestData as TranslatedCloseCaption[],
-    // );
-
-    // const transtedTestItem = populatedTestData.find(
-    //   (item, idx: number) => idx === index,
-    // );
+      (_: any, idx: number) => idx === index,
+    ) as ITranslatedCloseCaption;
 
     const isActive = item.timestamp_start === active;
 
