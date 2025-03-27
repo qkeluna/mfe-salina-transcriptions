@@ -173,7 +173,6 @@ const Sentences = ({ active }: SentencesProps) => {
                 setTranscription={setTranscription}
                 transcription={transcription}
                 sortedSentences={sortedSentences}
-                isTyping={isTyping}
                 setIsTyping={setIsTyping}
               />
             </div>
@@ -186,7 +185,6 @@ const Sentences = ({ active }: SentencesProps) => {
                     isTranslated
                     {...translatedItem}
                     translatedSentencesDetails={translatedSentencesDetails}
-                    isTyping={isTyping}
                     setIsTyping={setIsTyping}
                   />
                 ) : (

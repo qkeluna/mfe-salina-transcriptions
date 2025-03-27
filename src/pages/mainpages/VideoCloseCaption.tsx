@@ -52,6 +52,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -404,6 +405,9 @@ const VideoCloseCaption = () => {
     pendingEdits,
     isSavingEdits,
     setIsSavingEdits,
+    setCloseCaptionDetails,
+    setPendingEdits,
+    setIsTranscriptEditing,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -411,6 +415,9 @@ const VideoCloseCaption = () => {
     'pendingEdits',
     'isSavingEdits',
     'setIsSavingEdits',
+    'setCloseCaptionDetails',
+    'setPendingEdits',
+    'setIsTranscriptEditing',
   ]);
 
   const { batchUpdateSegment } = syncTranscript();
@@ -576,10 +583,54 @@ const VideoCloseCaption = () => {
       await batchUpdateSegment({
         process_id: processId || '',
         segment_updates: latestEdits as PendingSegmentEdits[],
-      });
+      }).then((response) => {
+        const responseData = response.data;
 
-      const refetchEvent = new CustomEvent('refetch-segments');
-      document.dispatchEvent(refetchEvent);
+        if (responseData.success && responseData.data.segment_timestamps) {
+          const updatedCloseCaption = [...closeCaptionDetails];
+
+          responseData.data.segment_timestamps.forEach((segment) => {
+            const segmentIndex = updatedCloseCaption.findIndex(
+              (item) => item._id === segment.segment_id,
+            );
+
+            if (segmentIndex !== -1) {
+              updatedCloseCaption[segmentIndex] = {
+                ...updatedCloseCaption[segmentIndex],
+                timestamp_text: segment.timestamp_text,
+                timestamp_start: segment.timestamp_start,
+                timestamp_end: segment.timestamp_end,
+                words: segment.words.map((word) => ({
+                  ...word,
+                  word: word.word || '',
+                  timestamp_text: word.word,
+                  _id: word.word_id || '',
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker,
+                  version: word.version,
+                  confidence: 1,
+                })),
+              };
+            }
+          });
+
+          persistVideoTranscriptCloseCaptionIDB(
+            processId || '',
+            true,
+            0,
+            updatedCloseCaption,
+          ).then(() => {
+            document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+            document.dispatchEvent(new CustomEvent('refetch-sentences'));
+
+            setIsTranscriptEditing(false);
+            setIsSavingEdits(false);
+            setPendingEdits({});
+            setCloseCaptionDetails(updatedCloseCaption);
+          });
+        }
+      });
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);

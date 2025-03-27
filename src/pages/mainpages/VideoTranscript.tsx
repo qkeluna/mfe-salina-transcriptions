@@ -523,9 +523,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   timestamp_text: paragraph.paragraph_text,
                 };
               }
-              console.log({
-                updatedTranscript,
-              });
             });
 
             persistVideoTranscriptParagraphsIDB(
@@ -534,6 +531,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
               0,
               updatedTranscript,
             ).then(() => {
+              document.dispatchEvent(new CustomEvent('refetch-segments'));
+              document.dispatchEvent(new CustomEvent('refetch-sentences'));
+
               setIsTranscriptEditing(false);
               setIsSavingEdits(false);
               setPendingEdits({});
