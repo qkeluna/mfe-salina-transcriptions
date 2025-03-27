@@ -1,3 +1,5 @@
+// Speaker caption
+
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
@@ -121,22 +123,22 @@ const SpeakerCaption = ({
     'setTranscription',
   ]);
   const { updateTranscript } = syncTranscript();
+  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+    'closeCaptionDetails',
+    'setCloseCaptionDetails',
+  ]);
 
-  // Memoize segment data lookup
+  // Memoize segment data lookup using closeCaptionDetails instead of transcription
   const segmentData = useMemo(() => {
-    if (!transcription || transcription_segment === undefined || !segment_id) {
+    if (!closeCaptionDetails || !segment_id) {
       return null;
     }
-    const currentTranscriptionPage = transcription[transcription_segment];
-    if (!currentTranscriptionPage?.segments) {
-      return null;
-    }
+
     return (
-      currentTranscriptionPage.segments.find(
-        (item) => item._id === segment_id.toString(),
-      ) || null
+      closeCaptionDetails.find((item) => item._id === segment_id.toString()) ||
+      null
     );
-  }, [transcription, transcription_segment, segment_id]);
+  }, [closeCaptionDetails, segment_id]);
 
   const uniqueSpeakers = useCallback(() => {
     if (!transcription) return [];

@@ -351,6 +351,7 @@ export const SALINA = {
 
     PUT: {
       UPDATE_TRANSLATION_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/update_segment`,
+      UPDATE_SPEAKER: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_speaker_labels`,
     },
   },
 
