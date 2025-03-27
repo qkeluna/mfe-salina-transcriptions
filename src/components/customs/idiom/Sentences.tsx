@@ -1,17 +1,19 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { ITranscribedSentence } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
-import { videoPlayerStore } from '@/zustand/stores';
+import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { toast } from '@/components/ui/use-toast';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -27,7 +29,7 @@ type SentencesProps = {
  * @param {any} active - The active state for the component.
  */
 const Sentences = ({ active }: SentencesProps) => {
-  const { sentencesMemo, language } = useSentenceProvider() as any;
+  const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -44,6 +46,11 @@ const Sentences = ({ active }: SentencesProps) => {
     'translationTargetLanguage',
   ]);
 
+  const { isTranscriptEditing, isSavingEdits } = transcribeStore([
+    'isTranscriptEditing',
+    'isSavingEdits',
+  ]);
+
   const { translatedSentencesDetails } = useIdiomsStore([
     'translatedSentencesDetails',
   ]);
@@ -53,6 +60,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const prevWidth = useRef<number>(0);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -79,8 +87,10 @@ const Sentences = ({ active }: SentencesProps) => {
 
   const sortedSentences = useMemo(
     () =>
-      dynamicSort(sentencesMemo, [{ property: 'sentence_idx', order: 'asc' }]),
-    [sentencesMemo],
+      dynamicSort(sentencesDetails, [
+        { property: 'sentence_idx', order: 'asc' },
+      ]),
+    [sentencesDetails],
   );
 
   const calculateIndex = (item: string) => {
@@ -163,6 +173,8 @@ const Sentences = ({ active }: SentencesProps) => {
                 setTranscription={setTranscription}
                 transcription={transcription}
                 sortedSentences={sortedSentences}
+                isTyping={isTyping}
+                setIsTyping={setIsTyping}
               />
             </div>
 
@@ -174,6 +186,8 @@ const Sentences = ({ active }: SentencesProps) => {
                     isTranslated
                     {...translatedItem}
                     translatedSentencesDetails={translatedSentencesDetails}
+                    isTyping={isTyping}
+                    setIsTyping={setIsTyping}
                   />
                 ) : (
                   <div
@@ -242,16 +256,67 @@ const Sentences = ({ active }: SentencesProps) => {
     };
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isTranscriptEditing) {
+        const isToolbarClick = !!(event.target as Element).closest(
+          '[data-editing-toolbar="transcript"]',
+        );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        if (isVideoContainer) return true;
+
+        if (isToolbarClick) return true;
+
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
+        );
+
+        if (isTranscriptContainer) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or close without saving to exit edit mode.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isTranscriptEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isTranscriptEditing]);
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
         return (
           <List
             ref={listRef}
-            className="scrollbar"
+            className={cn(
+              'scrollbar',
+              isTranscriptEditing &&
+                !isSavingEdits &&
+                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable rounded-md`,
+            )}
             width={width} // Set the width of the list
             height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
-            rowCount={sentencesMemo.length} // Total number of rows
+            rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={
               !isVideoPlaying && active ? calculateIndex(active) : undefined

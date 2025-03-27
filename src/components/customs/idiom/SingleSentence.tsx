@@ -71,12 +71,14 @@ type Props = TranscribeSentence & {
   isTranslated?: boolean;
   sentenceAdded?: ITranscribedSentence;
   sentenceLanguage: string;
-  setTranscription?: React.Dispatch<
-    React.SetStateAction<TranscriptionType[] | undefined>
-  >;
-  transcription?: TranscriptionType[];
+  // setTranscription?: React.Dispatch<
+  //   React.SetStateAction<TranscriptionType[] | undefined>
+  // >;
+  // transcription?: TranscriptionType[];
   sortedSentences?: any[];
   translatedSentencesDetails?: ITranscribedSentence[];
+  isTyping: boolean;
+  setIsTyping: (isTyping: boolean) => void;
 };
 
 /**

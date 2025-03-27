@@ -53,7 +53,7 @@ export interface TranscribeSentence {
   timestamp_end: string;
   version: number;
   // segments: TranscribeSegment[];
-  timestamp_text: string;
+  timestamp_text?: string;
   sentence: string;
   sentence_idx: number;
   words: TranscribeWord[];
