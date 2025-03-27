@@ -28,6 +28,7 @@ import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import VideoTagButton from './VideoTagButton';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { EXTENSION_NAME_REGEX } from '@/lib/constants';
 
 const TranscriptDescription = () => {
   const queryClient = useQueryClient();
@@ -438,10 +439,12 @@ const DescriptionInModal = ({
   formattedDate,
   videoDescriptionMemo,
 }: DescriptionInModalProps) => {
+  const transcriptName = fileName?.replace(EXTENSION_NAME_REGEX, '');
+
   return (
     <div className="flex gap-4 flex-col max-h-full bg-red-500/0 overflow-hidden">
       <div className="break-words w-[95%]">
-        <p className="line-clamp-5 font-semibold text-xl">{fileName}</p>
+        <p className="line-clamp-5 font-semibold text-xl">{transcriptName}</p>
       </div>
       <div className="bg-blue-100/0 max-h-[30rem] scrollbar">
         <p className="flex items-center gap-3 font-bold text-[.9rem]">

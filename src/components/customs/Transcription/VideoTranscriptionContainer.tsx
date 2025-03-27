@@ -122,75 +122,75 @@ const VideoTranscriptionContainer = ({
 
   useEffect(() => {
     resetReactVirtualized();
-    if (
-      parsedCloseCaption &&
-      parsedCloseCaption.length > 0 &&
-      transcriptDetails &&
-      transcriptDetails.length > 0
-    ) {
-      const parsedTranscription = parseTranslation(
-        parsedCloseCaption as any,
-        transcriptDetails,
-      );
+    // if (
+    //   parsedCloseCaption &&
+    //   parsedCloseCaption.length > 0 &&
+    //   transcriptDetails &&
+    //   transcriptDetails.length > 0
+    // ) {
+    //   const parsedTranscription = parseTranslation(
+    //     parsedCloseCaption as any,
+    //     transcriptDetails,
+    //   );
 
-      const closeCaptions = parsedTranscription.map((item) => {
-        return item.segments.map((segment: any, index: number) => {
-          return {
-            ...segment,
-            transcription_segment: index,
-            proofread: segment.proofread ? segment.proofread : false,
-          };
-        });
-      });
+    //   const closeCaptions = parsedTranscription.map((item) => {
+    //     return item.segments.map((segment: any, index: number) => {
+    //       return {
+    //         ...segment,
+    //         transcription_segment: index,
+    //         proofread: segment.proofread ? segment.proofread : false,
+    //       };
+    //     });
+    //   });
 
-      setShowTranslatedData(
-        parsedTranscription.map((item, index) => {
-          return {
-            ...item,
-            transcription_segment: index,
-            segments: item.segments,
-          };
-        }),
-      );
+    //   setShowTranslatedData(
+    //     parsedTranscription.map((item, index) => {
+    //       return {
+    //         ...item,
+    //         transcription_segment: index,
+    //         segments: item.segments,
+    //       };
+    //     }),
+    //   );
 
-      const finalCloseCaptions = closeCaptions.flat(1).map((item) => {
-        const timestamp: ITranslatedCloseCaption = {
-          segment_idx: item.segment_idx,
-          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-          timestamp_cpm: calculateCpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_cps: calculateCps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wps: calculateWps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          timestamp_text: item.timestamp_text,
-          transcription_segment: item.transcription_segment,
-          ...(item.words && { words: item.words }),
-          _id: item._id,
-          proofread: item.proofread,
-        };
+    //   const finalCloseCaptions = closeCaptions.flat(1).map((item) => {
+    //     const timestamp: ITranslatedCloseCaption = {
+    //       segment_idx: item.segment_idx,
+    //       timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+    //       timestamp_cpm: calculateCpm({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_wpm: calculateWpm({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_cps: calculateCps({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_wps: calculateWps({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_end: item.timestamp_end,
+    //       timestamp_start: item.timestamp_start,
+    //       timestamp_text: item.timestamp_text,
+    //       transcription_segment: item.transcription_segment,
+    //       ...(item.words && { words: item.words }),
+    //       _id: item._id,
+    //       proofread: item.proofread,
+    //     };
 
-        return timestamp;
-      });
+    //     return timestamp;
+    //   });
 
-      setShowTranslatedCloseCaption(finalCloseCaptions);
-    }
+    //   setShowTranslatedCloseCaption(finalCloseCaptions);
+    // }
 
     if (parsedTranslatedParagraphs && parsedTranslatedParagraphs.length > 0) {
       const reformedTranscription: TranscriptData[] =
@@ -216,7 +216,7 @@ const VideoTranscriptionContainer = ({
 
       setShowTranslatedData(sortedTranscription);
     }
-  }, [parsedCloseCaption, transcriptDetails, parsedTranslatedParagraphs]);
+  }, [parsedTranslatedParagraphs]);
 
   useEffect(() => {
     if (showTranslatedData && showTranslatedData.length > 0) {

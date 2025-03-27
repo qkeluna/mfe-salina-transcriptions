@@ -136,6 +136,8 @@ const VideoSingleTranslatedTranscript = ({
   // }, []);
 
   const handleReprocess = async () => {
+    console.log({ originalTranscriptData });
+
     // const newData = [...showTranslatedData];
 
     // const updatedData = newData.map((item) => {
@@ -174,8 +176,6 @@ const VideoSingleTranslatedTranscript = ({
     //   setShowTranslatedData(updateDataWhenError);
     //   setIsReprocessingChunk(false);
     // }
-
-    console.log('re process');
   };
 
   useEffect(() => {
@@ -192,7 +192,7 @@ const VideoSingleTranslatedTranscript = ({
         segment_idx === 0 &&
           isTranslationsEditing &&
           'border-t border-icon-main rounded-t-md',
-          segment_idx === translatedData.length - 1 &&
+        segment_idx === translatedData.length - 1 &&
           isTranslationsEditing &&
           'border-b border-icon-main rounded-md',
         isTranslationsEditing &&

@@ -56,6 +56,8 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import SentencesHeader from '../SentencesHeader';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
+import { useTranslateService } from '@/dataServices/salina/translateService';
+import { z } from 'zod';
 
 type Language = {
   label: string;
@@ -104,6 +106,8 @@ const TranslationsHeader = () => {
   const { setProgressiveSentence } = useIdiomsStore(['setProgressiveSentence']);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+
+  const { createWordTranslation } = useTranslateService();
 
   const { setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
@@ -308,6 +312,15 @@ const TranslationsHeader = () => {
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
 
+        createWordTranslation({
+          transcribe_id: processIdFromParams!,
+          translate_by: isWordCountMatch
+            ? TRANSLATION_SERVICE.O1MINI
+            : TRANSLATION_SERVICE.GPT4O,
+          language: translationLanguage!,
+          user_id: '66d2ac610adf734f5259e75c',
+        });
+
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
@@ -357,19 +370,6 @@ const TranslationsHeader = () => {
   useEffect(() => {
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
-
-      // segment_idx: number;
-      // segments: Segment[];
-      // timestamp_cpl: number;
-      // timestamp_cpm: number;
-      // timestamp_cps: number;
-      // timestamp_start: string;
-      // timestamp_end: string;
-      // timestamp_text: string;
-      // timestamp_wpm: number;
-      // timestamp_wps: number;
-      // transcription_segment: number;
-      // is_reprocess?: boolean;
 
       resetReactVirtualized();
 

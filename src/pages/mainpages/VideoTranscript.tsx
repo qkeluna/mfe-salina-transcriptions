@@ -329,7 +329,13 @@ const TranscriptList = ({
                 draggable
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
-                className={cn('w-full', getIndicatorClass(paragraphsData._id))}
+                className={cn(
+                  'w-[75%]',
+                  !hideTranslatedData && 'w-full',
+                  getIndicatorClass(paragraphsData._id),
+                  // 'shadow-[inset_0_-4px_0_blue]',
+                  // 'border-2 border-red-500',
+                )}
               >
                 <VideoSingleTranscriptContainer
                   active={active}
