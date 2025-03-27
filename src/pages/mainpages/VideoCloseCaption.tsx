@@ -237,7 +237,7 @@ const ClosedCaptionList = ({
           >
             <div
               className={cn(
-                'w-full flex items-center min-w-0 pt-2',
+                'w-full flex min-w-0 pt-2',
                 (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
@@ -304,37 +304,6 @@ const ClosedCaptionList = ({
                       makewithsalinaroute={makewithsalinaroute}
                     />
                   )} */}
-
-                  {translatedItem && (
-                    <VideoSingleTranslate
-                      active={isActive}
-                      data={translatedItem}
-                      // data={{
-                      //   ...translatedItem,
-                      //   segment_idx: translatedItem.segment_idx as number,
-                      //   timestamp_wps: calculateWps({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      //   timestamp_wpm: calculateWpm({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      // }}
-                      translatedData={showTranslatedCloseCaption}
-                      makewithsalinaroute={makewithsalinaroute}
-                    />
-                  )}
 
                   {translatedItem && (
                     <VideoSingleTranslate
