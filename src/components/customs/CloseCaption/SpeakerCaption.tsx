@@ -263,7 +263,7 @@ const SpeakerCaption = ({
               speaker_updates: [
                 {
                   segment_id: segmentToUpdate._id || '',
-                  new_speaker: '', // Empty string for removing speaker
+                  new_speaker: originalName, // Empty string for removing speaker
                 },
               ],
             });
@@ -413,12 +413,12 @@ const SpeakerCaption = ({
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
-    console.log(newName, oldName);
+    console.log(newName, getUserSpeakerName(oldName));
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
       return;
     }
-
+    console.log('passed first retunr');
     // Get the original name - extract the deepest original name
     const originalName =
       getOriginalSpeakerName(oldName) ||
@@ -438,7 +438,7 @@ const SpeakerCaption = ({
       // If new name matches original, just use that
       formattedNewName = newName;
     }
-
+    console.log(formattedNewName);
     // Batch state updates
     setState((prev) => ({
       ...prev,
@@ -455,7 +455,7 @@ const SpeakerCaption = ({
     if (closeCaptionDetails && processId) {
       // Get the user part of the old speaker name for matching
       const userOldName = getUserSpeakerName(oldName);
-
+      console.log(userOldName);
       // Create a copy of closeCaptionDetails for updates
       const updatedCloseCaptions = [...closeCaptionDetails];
 
@@ -474,7 +474,6 @@ const SpeakerCaption = ({
             acc.indices.push(index);
             return acc;
           }
-
           // For other segments, only update if they have the same user name
           // and are not empty speaker names
           const segmentUserName = getUserSpeakerName(item.speaker || '');
@@ -493,12 +492,12 @@ const SpeakerCaption = ({
         },
         { segments: [], indices: [] },
       );
-
+      console.log(segmentsToUpdate);
       // Update closeCaptionDetails with the new speaker names
       segmentsToUpdate.indices.forEach((index, i) => {
         updatedCloseCaptions[index] = segmentsToUpdate.segments[i];
       });
-
+      console.log(updatedCloseCaptions);
       // Update the closeCaptionDetails state
       setCloseCaptionDetails(updatedCloseCaptions);
 
@@ -510,13 +509,14 @@ const SpeakerCaption = ({
         updatedCloseCaptions,
       ).then(async () => {
         // Update speakers in the API one by one and track ID changes
+        console.log(newName);
         const updatePromises = segmentsToUpdate.segments.map((segment) =>
           updateSpeakerName({
             process_id: processId,
             speaker_updates: [
               {
                 segment_id: segment._id || '',
-                new_speaker: newName,
+                new_speaker: formattedNewName,
               },
             ],
           })
@@ -672,7 +672,7 @@ const SpeakerCaption = ({
               speaker_updates: [
                 {
                   segment_id: segmentToUpdate._id || '',
-                  new_speaker: selectedName,
+                  new_speaker: formattedName,
                 },
               ],
             });
