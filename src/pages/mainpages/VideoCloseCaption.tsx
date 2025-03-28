@@ -25,9 +25,11 @@ import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import {
+  ITranscriptTimestamps,
+  ITranslatedCloseCaption,
+} from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -52,6 +54,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -202,16 +205,8 @@ const ClosedCaptionList = ({
     const item = transcript[index];
 
     const translatedItem = showTranslatedCloseCaption.find(
-      (_: any, segmentIndex: number) => segmentIndex === index,
-    ) as TranslatedCloseCaption;
-
-    // const populatedTestData = populateText(
-    //   closeCaptionTestData as TranslatedCloseCaption[],
-    // );
-
-    // const transtedTestItem = populatedTestData.find(
-    //   (item, idx: number) => idx === index,
-    // );
+      (_: any, idx: number) => idx === index,
+    ) as ITranslatedCloseCaption;
 
     const isActive = item.timestamp_start === active;
 
@@ -243,7 +238,7 @@ const ClosedCaptionList = ({
           >
             <div
               className={cn(
-                'w-full flex items-center min-w-0 pt-2',
+                'w-full flex min-w-0 pt-2',
                 (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
@@ -315,37 +310,6 @@ const ClosedCaptionList = ({
                     <VideoSingleTranslate
                       active={isActive}
                       data={translatedItem}
-                      // data={{
-                      //   ...translatedItem,
-                      //   segment_idx: translatedItem.segment_idx as number,
-                      //   timestamp_wps: calculateWps({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      //   timestamp_wpm: calculateWpm({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      // }}
-                      translatedData={showTranslatedCloseCaption}
-                      makewithsalinaroute={makewithsalinaroute}
-                    />
-                  )}
-
-                  {translatedItem && (
-                    <VideoSingleTranslate
-                      active={isActive}
-                      data={translatedItem}
                       translatedData={showTranslatedCloseCaption}
                       makewithsalinaroute={makewithsalinaroute}
                     />
@@ -404,6 +368,9 @@ const VideoCloseCaption = () => {
     pendingEdits,
     isSavingEdits,
     setIsSavingEdits,
+    setCloseCaptionDetails,
+    setPendingEdits,
+    setIsTranscriptEditing,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -411,6 +378,9 @@ const VideoCloseCaption = () => {
     'pendingEdits',
     'isSavingEdits',
     'setIsSavingEdits',
+    'setCloseCaptionDetails',
+    'setPendingEdits',
+    'setIsTranscriptEditing',
   ]);
 
   const { batchUpdateSegment } = syncTranscript();
@@ -576,10 +546,54 @@ const VideoCloseCaption = () => {
       await batchUpdateSegment({
         process_id: processId || '',
         segment_updates: latestEdits as PendingSegmentEdits[],
-      });
+      }).then((response) => {
+        const responseData = response.data;
 
-      const refetchEvent = new CustomEvent('refetch-segments');
-      document.dispatchEvent(refetchEvent);
+        if (responseData.success && responseData.data.segment_timestamps) {
+          const updatedCloseCaption = [...closeCaptionDetails];
+
+          responseData.data.segment_timestamps.forEach((segment) => {
+            const segmentIndex = updatedCloseCaption.findIndex(
+              (item) => item._id === segment.segment_id,
+            );
+
+            if (segmentIndex !== -1) {
+              updatedCloseCaption[segmentIndex] = {
+                ...updatedCloseCaption[segmentIndex],
+                timestamp_text: segment.timestamp_text,
+                timestamp_start: segment.timestamp_start,
+                timestamp_end: segment.timestamp_end,
+                words: segment.words.map((word) => ({
+                  ...word,
+                  word: word.word || '',
+                  timestamp_text: word.word,
+                  _id: word.word_id || '',
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker,
+                  version: word.version,
+                  confidence: 1,
+                })),
+              };
+            }
+          });
+
+          persistVideoTranscriptCloseCaptionIDB(
+            processId || '',
+            true,
+            0,
+            updatedCloseCaption,
+          ).then(() => {
+            document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+            document.dispatchEvent(new CustomEvent('refetch-sentences'));
+
+            setIsTranscriptEditing(false);
+            setIsSavingEdits(false);
+            setPendingEdits({});
+            setCloseCaptionDetails(updatedCloseCaption);
+          });
+        }
+      });
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);

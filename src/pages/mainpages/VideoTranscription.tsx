@@ -1062,8 +1062,6 @@ const VideoTranscription = () => {
     setCloseCaptionDetails(data);
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      console.log({ currentPage, totalPage });
-
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);
@@ -1077,17 +1075,15 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const handleRefetchSegments = async () => {
+      console.log('[Refetch] Segments triggered!');
       await refetchSegments();
-
-      if (!isRefetchingSegments) {
-        setPendingEdits({});
-        setIsSavingEdits(false);
-        setIsTranscriptEditing(false);
-      }
+      console.log('[Refetch] Segments done');
+      setPendingEdits({});
+      setIsSavingEdits(false);
+      setIsTranscriptEditing(false);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
-
     return () => {
       document.removeEventListener('refetch-segments', handleRefetchSegments);
     };

@@ -1,20 +1,21 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { parseTranslation } from '@/lib/helpers/parseTranscript';
 import {
   calculateCpl,
   calculateCpm,
   calculateCps,
   calculateWpm,
   calculateWps,
-  // removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranscriptData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
@@ -33,22 +34,24 @@ interface Props {
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
 state.
  */
-const VideoTranscriptionContainer = ({
-  transcription,
-  parsedCloseCaption,
-}: Props) => {
-  const { transcriptDetails, setCloseCaptionDetails } = transcribeStore([
+const VideoTranscriptionContainer = ({ transcription }: Props) => {
+  const { setCloseCaptionDetails } = transcribeStore([
     // 'setTranscriptDetails',
     'setCloseCaptionDetails',
-    'transcriptDetails',
   ]);
 
-  const { setShowTranslatedData, setShowTranslatedCloseCaption } =
-    useTranslatedStore([
-      'showTranslatedCloseCaption',
-      'setShowTranslatedData',
-      'setShowTranslatedCloseCaption',
-    ]);
+  const {
+    setShowTranslatedData,
+    setShowTranslatedCloseCaption,
+    parsedTranslatedParagraphs,
+    showTranslatedData,
+  } = useTranslatedStore([
+    'showTranslatedCloseCaption',
+    'setShowTranslatedData',
+    'setShowTranslatedCloseCaption',
+    'parsedTranslatedParagraphs',
+    'showTranslatedData',
+  ]);
 
   const { setTranscriptByParagraphs, transcriptionAndSegments } =
     transcriptionStore([
@@ -113,76 +116,141 @@ const VideoTranscriptionContainer = ({
 
   useEffect(() => {
     resetReactVirtualized();
-    if (
-      parsedCloseCaption &&
-      parsedCloseCaption.length > 0 &&
-      transcriptDetails &&
-      transcriptDetails.length > 0
-    ) {
-      const parsedTranscription = parseTranslation(
-        parsedCloseCaption as any,
-        transcriptDetails,
-      );
+    // if (
+    //   parsedCloseCaption &&
+    //   parsedCloseCaption.length > 0 &&
+    //   transcriptDetails &&
+    //   transcriptDetails.length > 0
+    // ) {
+    //   const parsedTranscription = parseTranslation(
+    //     parsedCloseCaption as any,
+    //     transcriptDetails,
+    //   );
 
-      const closeCaptions = parsedTranscription.map((item) => {
-        return item.segments.map((segment: any, index: number) => {
+    //   const closeCaptions = parsedTranscription.map((item) => {
+    //     return item.segments.map((segment: any, index: number) => {
+    //       return {
+    //         ...segment,
+    //         transcription_segment: index,
+    //         proofread: segment.proofread ? segment.proofread : false,
+    //       };
+    //     });
+    //   });
+
+    //   setShowTranslatedData(
+    //     parsedTranscription.map((item, index) => {
+    //       return {
+    //         ...item,
+    //         transcription_segment: index,
+    //         segments: item.segments,
+    //       };
+    //     }),
+    //   );
+
+    //   const finalCloseCaptions = closeCaptions.flat(1).map((item) => {
+    //     const timestamp: ITranslatedCloseCaption = {
+    //       segment_idx: item.segment_idx,
+    //       timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+    //       timestamp_cpm: calculateCpm({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_wpm: calculateWpm({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_cps: calculateCps({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_wps: calculateWps({
+    //         text: item.timestamp_text,
+    //         endTimeInSec: timestampToSeconds(item.timestamp_end),
+    //         startTimeInSec: timestampToSeconds(item.timestamp_start),
+    //       }),
+    //       timestamp_end: item.timestamp_end,
+    //       timestamp_start: item.timestamp_start,
+    //       timestamp_text: item.timestamp_text,
+    //       transcription_segment: item.transcription_segment,
+    //       ...(item.words && { words: item.words }),
+    //       _id: item._id,
+    //       proofread: item.proofread,
+    //     };
+
+    //     return timestamp;
+    //   });
+
+    //   setShowTranslatedCloseCaption(finalCloseCaptions);
+    // }
+
+    if (parsedTranslatedParagraphs && parsedTranslatedParagraphs.length > 0) {
+      const reformedTranscription: TranscriptData[] =
+        parsedTranslatedParagraphs.map((item) => {
           return {
-            ...segment,
-            transcription_segment: index,
-            proofread: segment.proofread ? segment.proofread : false,
+            segment_idx: item.paragraph_idx,
+            segments: item.segments,
+            timestamp_cpl: 0,
+            timestamp_cpm: 0,
+            timestamp_cps: 0,
+            timestamp_start: item.segments[0].timestamp_start,
+            timestamp_end: item.segments.at(-1)?.timestamp_end || '',
+            timestamp_text: item.segments
+              .map((segment) => segment.timestamp_text)
+              .join(' '),
+            timestamp_wpm: 0,
+            timestamp_wps: 0,
+            transcription_segment: 0,
+          };
+        });
+
+      const sortedTranscription = sortByTimestampStart(reformedTranscription);
+
+      setShowTranslatedData(sortedTranscription);
+    }
+  }, [parsedTranslatedParagraphs]);
+
+  useEffect(() => {
+    if (showTranslatedData && showTranslatedData.length > 0) {
+      const reformedCloseCaptions = showTranslatedData.flatMap((item) => {
+        return item.segments.map((segment) => {
+          return {
+            segment_idx: item.segment_idx,
+            timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+            timestamp_cpm: calculateCpm({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_wpm: calculateWpm({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_cps: calculateCps({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_wps: calculateWps({
+              text: item.timestamp_text,
+              endTimeInSec: timestampToSeconds(item.timestamp_end),
+              startTimeInSec: timestampToSeconds(item.timestamp_start),
+            }),
+            timestamp_end: segment.timestamp_end,
+            timestamp_start: segment.timestamp_start,
+            timestamp_text: segment.timestamp_text,
           };
         });
       });
 
-      setShowTranslatedData(
-        parsedTranscription.map((item, index) => {
-          return {
-            ...item,
-            transcription_segment: index,
-            segments: item.segments,
-          };
-        }),
-      );
+      const sortedCloseCaptions = sortByTimestampStart(reformedCloseCaptions);
 
-      const finalCloseCaptions = closeCaptions.flat(1).map((item) => {
-        const timestamp: ITranslatedCloseCaption = {
-          segment_idx: item.segment_idx,
-          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-          timestamp_cpm: calculateCpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_cps: calculateCps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wps: calculateWps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          timestamp_text: item.timestamp_text,
-          transcription_segment: item.transcription_segment,
-          ...(item.words && { words: item.words }),
-          _id: item._id,
-          proofread: item.proofread,
-        };
-
-        return timestamp;
-      });
-
-      setShowTranslatedCloseCaption(finalCloseCaptions);
+      setShowTranslatedCloseCaption(sortedCloseCaptions);
     }
-  }, [parsedCloseCaption, transcriptDetails]);
+  }, [showTranslatedData]);
 
   return (
     <div>

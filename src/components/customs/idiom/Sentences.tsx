@@ -3,16 +3,17 @@
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { videoPlayerStore } from '@/zustand/stores';
+import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { toast } from '@/components/ui/use-toast';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -45,6 +46,11 @@ const Sentences = ({ active }: SentencesProps) => {
     'translationTargetLanguage',
   ]);
 
+  const { isTranscriptEditing, isSavingEdits } = transcribeStore([
+    'isTranscriptEditing',
+    'isSavingEdits',
+  ]);
+
   const { translatedSentencesDetails } = useIdiomsStore([
     'translatedSentencesDetails',
   ]);
@@ -54,6 +60,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const prevWidth = useRef<number>(0);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -103,36 +110,20 @@ const Sentences = ({ active }: SentencesProps) => {
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = sortedSentences[index];
 
-    const translate = translatedSentencesDetails.find(
-      (everyItem: ITranscribedSentence) =>
-        everyItem.sentence_idx === item.sentence_idx,
+    const removeDuplicateWords = removeDuplicateObjectBaseOnTimestamp(
+      translatedSentencesDetails,
     );
 
-    const translatedItem = {
-      _id: 'id',
-      idioms: translate?.idioms || [],
-      timestamp_start: translate?.timestamp_start || '',
-      timestamp_end: translate?.timestamp_end || '',
-      version: 1,
-      timestamp_text: translate?.sentence || '',
-      sentence: translate?.sentence || '',
-      sentence_idx: translate?.sentence_idx || 0,
-      segments:
-        translate?.segments.map((segment) => {
-          return {
-            // eslint-disable-next-line no-underscore-dangle
-            _id: segment._id,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            speaker: segment.speaker,
-            version: segment.version,
-            words: segment.words,
-            timestamp_text: segment.timestamp_text,
-            proofread: segment.proofread || false,
-            segment_idx: segment.segment_idx,
-          };
-        }) || [],
-    } as any;
+    const mappedIndex = removeDuplicateWords.map((item, idx) => {
+      return {
+        ...item,
+        sentence_idx: idx,
+      };
+    });
+
+    const translatedItem = mappedIndex.find(
+      (everyItem) => index === everyItem.sentence_idx,
+    );
 
     const isActive = item.timestamp_start === active;
 
@@ -140,7 +131,7 @@ const Sentences = ({ active }: SentencesProps) => {
       <CellMeasurer
         cache={cache}
         columnIndex={0}
-        // key={key}
+        key={key}
         parent={parent}
         rowIndex={index}
         style={style}
@@ -160,12 +151,14 @@ const Sentences = ({ active }: SentencesProps) => {
           >
             <div className="pb-[2rem] pt-[1rem] px-[1rem]">
               <SingleSentence
+                mappedIndex={index}
                 isActive={isActive}
                 sentenceLanguage={language}
                 {...item}
                 setTranscription={setTranscription}
                 transcription={transcription}
                 sortedSentences={sortedSentences}
+                setIsTyping={setIsTyping}
               />
             </div>
 
@@ -177,6 +170,7 @@ const Sentences = ({ active }: SentencesProps) => {
                     isTranslated
                     {...translatedItem}
                     translatedSentencesDetails={translatedSentencesDetails}
+                    setIsTyping={setIsTyping}
                   />
                 ) : (
                   <div
@@ -245,13 +239,64 @@ const Sentences = ({ active }: SentencesProps) => {
     };
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isTranscriptEditing) {
+        const isToolbarClick = !!(event.target as Element).closest(
+          '[data-editing-toolbar="transcript"]',
+        );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        if (isVideoContainer) return true;
+
+        if (isToolbarClick) return true;
+
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
+        );
+
+        if (isTranscriptContainer) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or close without saving to exit edit mode.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isTranscriptEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isTranscriptEditing]);
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
         return (
           <List
             ref={listRef}
-            className="scrollbar"
+            className={cn(
+              'scrollbar',
+              isTranscriptEditing &&
+                !isSavingEdits &&
+                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable rounded-md`,
+            )}
             width={width} // Set the width of the list
             height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
             rowCount={sentencesDetails.length} // Total number of rows

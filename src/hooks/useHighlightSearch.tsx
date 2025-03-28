@@ -7,8 +7,11 @@ import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
-  persistVideoTranscriptIDB,
+  // persistVideoTranscriptIDB,
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranscriptParagraphsIDB,
   persistVideoTranslationIDB,
+  persistVideoTranscriptSentencesIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
@@ -25,6 +28,10 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useCallback, useState } from 'react';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useLocation } from 'react-router-dom';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
   const {
@@ -61,6 +68,18 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     'isFindAndReplaceModalOpen',
   ]);
 
+  const { pathname } = useLocation();
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+
+  const { setTranscriptByParagraphs } = transcriptionStore([
+    'setTranscriptByParagraphs',
+  ]);
+
+  const { setCloseCaptionDetails } = transcribeStore([
+    'setCloseCaptionDetails',
+  ]);
+
   const { listRef } = useReactVirtualizedStore(['listRef']);
   const {
     findAndReplaceAllOriginal,
@@ -69,6 +88,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   } = syncTranscript();
 
   const [isReplacing, setIsReplacing] = useState(false);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   // Helper function to reset the highlight
   const resetHighlight = useCallback(() => {
@@ -420,12 +441,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       return parts.map((part: string, idx: number) => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
-          // console.log(
-          //   'Highlight info:',
-          //   highlightInfo,
-          //   'currentHighlightIndex:',
-          //   currentHighlightIndex,
-          // );
+          console.log(
+            // '123Highlight info:',
+            // // highlightInfo,
+            'currentHighlightIndex:',
+            currentHighlightIndex,
+          );
 
           return (
             <span
@@ -466,57 +487,138 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     findQuery?: string,
     findIds?: string[],
     isReplaceAll: boolean = false,
+    numberpagescached?: number,
+    updatedItems?: any[],
+    setShowTranslatedData?: (data: any[]) => void,
   ) => {
-    // console.log('wordId', wordId);
+    // if (setTranscriptByParagraphs && updatedItems) {
+    //   setTranscriptByParagraphs(updatedItems);
+    // }
+
+    // if (setCloseCaptionDetails && updatedItems) {
+    //   setCloseCaptionDetails(updatedItems);
+    // }
+
+    // if (processId && numberpagescached && updatedItems) {
+    //   await persistVideoTranscriptParagraphsIDB(
+    //     processId,
+    //     null,
+    //     numberpagescached,
+    //     updatedItems,
+    //   );
+    // }
+
+    // Now use this route to conditionally persist
+    // if (processId && numberpagescached && Array.isArray(updatedItems)) {
+    //   try {
+    //     if (pathname.includes('transcriptions/transcription')) {
+    //       console.log(
+    //         '[Persistence] Route matched: makewithai — Saving paragraphs',
+    //       );
+    //       await persistVideoTranscriptParagraphsIDB(
+    //         processId,
+    //         null,
+    //         numberpagescached,
+    //         updatedItems,
+    //       );
+    //       setTranscriptByParagraphs(updatedItems);
+    //     }
+
+    //     if (pathname.includes('/transcriptions/closecaption')) {
+    //       console.log(
+    //         '[Persistence] Route matched: /transcriptions/closecaption',
+    //       );
+
+    //       // Build new closed caption format
+    //       const updatedCloseCaption = [...closeCaptionDetails]; // from zustand store
+
+    //       updatedItems.forEach((segment) => {
+    //         const segmentIndex = updatedCloseCaption.findIndex(
+    //           (item) => item._id === segment.segment_id,
+    //         );
+
+    //         if (segmentIndex !== -1) {
+    //           updatedCloseCaption[segmentIndex] = {
+    //             ...updatedCloseCaption[segmentIndex],
+    //             timestamp_text: segment.timestamp_text,
+    //             timestamp_start: segment.timestamp_start,
+    //             timestamp_end: segment.timestamp_end,
+    //             words: segment.words.map((word: any) => ({
+    //               ...word,
+    //               word: word.word || '',
+    //               timestamp_text: word.word,
+    //               _id: word.word_id || '',
+    //               timestamp_start: word.timestamp_start,
+    //               timestamp_end: word.timestamp_end,
+    //               speaker: word.speaker,
+    //               version: word.version,
+    //               confidence: 1,
+    //             })),
+    //           };
+    //         }
+    //       });
+    //       console.log('11updatedItems', updatedItems);
+
+    //       await persistVideoTranscriptCloseCaptionIDB(
+    //         processId || '',
+    //         true,
+    //         0,
+    //         updatedCloseCaption,
+    //       );
+
+    //       // Update UI state
+    //       setCloseCaptionDetails(updatedCloseCaption);
+    //     }
+    //   } catch (err) {
+    //     displayToastError('Failed to persist transcript/close caption data.');
+    //     console.error('[Persistence Error]', err);
+    //   }
+    // }
+
+    // await persistVideoTranscriptCloseCaptionIDB(
+    //   processId,
+    //   null,
+    //   numberpagescached,
+    //   updatedItems,
+    // );
+
+    console.log('[IDB] Persisted video transcript:', {
+      processId,
+      numberpagescached,
+      updatedItems,
+    });
+
+    // Update the React state after persistence - properly access the store
+    // if (setCloseCaptionDetails && updatedItems) {
+    //   setCloseCaptionDetails(updatedItems);
+    // }
+
+    // if (setShowTranslatedData) {
+    //   setShowTranslatedData(updatedItems);
+    // }
+
     try {
       if (!isReplaceAll && wordId) {
         // Use findAndReplaceSingle for single word replacement
-        // console.log('[Find & Replace] Calling `findAndReplaceSingle` with:', {
-        //   word_id: wordId,
-        //   replace_with: replaceQuery || '',
-        // });
-
         await findAndReplaceSingle({
           word_id: wordId,
           replace_with: replaceQuery || '',
         });
 
-        // console.log('[Find & Replace] `findAndReplaceSingle` call success');
-        // Trigger refetch after successful single replacement
-        const refetchEvent = new CustomEvent('refetch-paragraphs');
-        document.dispatchEvent(refetchEvent);
-        const refetchEventSegments = new CustomEvent('refetch-segments');
-        document.dispatchEvent(refetchEventSegments);
+        // Trigger a UI update event after API success
+        // document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
       } else if (processId) {
         // Use findAndReplaceAllOriginal for multiple replacements
-        // console.log(
-        //   '[Find & Replace] Calling `findAndReplaceAllOriginal` with:',
-        //   {
-        //     process_id: processId,
-        //     find: findQuery,
-        //     find_ids: findIds?.map((id) => ({ _id: id })),
-        //     replace_with: replaceQuery,
-        //   },
-        // );
-
         await findAndReplaceAllOriginal({
           process_id: processId,
           find: findQuery || '',
-          // find_ids: findIds?.map((id) => ({ _id: id })),
           replace_with: replaceQuery || '',
         });
 
-        // console.log(
-        //   '[Find & Replace] `findAndReplaceAllOriginal` call success',
-        // );
-        // Trigger refetch after successful multiple replacement
-        const refetchEvent = new CustomEvent('refetch-paragraphs');
-        document.dispatchEvent(refetchEvent);
-        const refetchEventSegments = new CustomEvent('refetch-segments');
-        document.dispatchEvent(refetchEventSegments);
+        // Trigger a UI update event after API success
+        // document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
       }
     } catch (error) {
-      // console.error('[Find & Replace] Error in replacement:', error);
       displayToastError(`Failed to update transcript via API: ${error}`);
     }
   };
@@ -533,19 +635,19 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     updatedItems: any[],
     // segmentsToUpdate: any[],
     // processId: string | null,
-    // setShowTranslatedData: ((data: any[]) => void) | undefined,
-    // translationService?: string,
-    // translationLanguage?: string,
-    // isWordCountMatch?: boolean,
+    setShowTranslatedData: ((data: any[]) => void) | undefined,
+    translationService?: string,
+    translationLanguage?: string,
+    isWordCountMatch?: boolean,
   ) => {
-    // if (translationService && translationLanguage && isWordCountMatch) {
-    //   await persistVideoTranslationIDB(
-    //     processId || '',
-    //     `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-    //     translationLanguage,
-    //     updatedItems,
-    //   );
-    // }
+    if (translationService && translationLanguage && isWordCountMatch) {
+      await persistVideoTranslationIDB(
+        processId || '',
+        `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        translationLanguage,
+        updatedItems,
+      );
+    }
 
     // if (setShowTranslatedData) {
     //   setShowTranslatedData(updatedItems);
@@ -562,28 +664,28 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           replace_with: replaceQuery,
         };
 
-        console.log(
-          '[Find & Replace] Calling `findAndReplaceAllTranslated` with:',
-          payload,
-        );
+        // console.log(
+        //   '[Find & Replace] Calling `findAndReplaceAllTranslated` with:',
+        //   payload,
+        // );
 
         await findAndReplaceAllTranslated(payload);
 
-        console.log(
-          '[Find & Replace] `findAndReplaceAllTranslated` call success',
-        );
+        // console.log(
+        //   '[Find & Replace] `findAndReplaceAllTranslated` call success',
+        // );
 
-        const refetchEvent = new CustomEvent('refetch-paragraphs');
-        document.dispatchEvent(refetchEvent);
-        const refetchEventSegments = new CustomEvent('refetch-segments');
-        document.dispatchEvent(refetchEventSegments);
-        const refetchEventSentences = new CustomEvent('refetch-sentences');
-        document.dispatchEvent(refetchEventSentences);
+        // const refetchEvent = new CustomEvent('refetch-paragraphs');
+        // document.dispatchEvent(refetchEvent);
+        // const refetchEventSegments = new CustomEvent('refetch-segments');
+        // document.dispatchEvent(refetchEventSegments);
+        // const refetchEventSentences = new CustomEvent('refetch-sentences');
+        // document.dispatchEvent(refetchEventSentences);
       } catch (error) {
-        console.error(
-          '[Find & Replace] Error in `findAndReplaceAllTranslated`:',
-          error,
-        );
+        // console.error(
+        //   '[Find & Replace] Error in `findAndReplaceAllTranslated`:',
+        //   error,
+        // );
         displayToastError(
           `Failed to update translated transcript via API: ${error}`,
         );
@@ -593,14 +695,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   // Helper function to handle replacement results
   const handleReplacementResults = async (
-    // totalReplacements: number,
-    // updatedItems: any[],
-    // dataType: 'original' | 'translated',
-    // processId: string | null,
-    // // numberpagescached: number,
-    // // setTranscription: ((data: any[]) => void) | undefined,
-    // // setShowTranslatedData: ((data: any[]) => void) | undefined,
-    // // updateTranscript: (data: any) => Promise<any>,
+    numberpagescached: number,
     totalReplacements: number,
     updatedItems: any[],
     segmentsToUpdate: any[],
@@ -614,6 +709,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     findIds: string[],
     wordId: string | null,
     targetLanguage?: string,
+    translationService?: string,
+    translationLanguage?: string,
+    isWordCountMatch?: boolean,
+    setShowTranslatedData?: (data: any[]) => void,
   ) => {
     if (totalReplacements <= 0) {
       return {
@@ -622,17 +721,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         message: 'No matches found to replace',
       };
     }
-    console.log('[Find & Replace] Starting handleReplacementResults with:', {
-      totalReplacements,
-      dataType,
-      processId,
-      findQuery,
-      replaceQuery,
-    });
 
     try {
       if (dataType === 'translated') {
-        console.log('Before translated data update');
         if (!modelUsed || !createdBy || !targetLanguage || !findIds) {
           throw new Error('Missing required parameters for translated update');
         }
@@ -646,16 +737,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           findIds,
           replaceQuery,
           updatedItems,
-          // setShowTranslatedData,
-          // translationService,
-          // translationLanguage,
-          // isWordCountMatch,
+          setShowTranslatedData,
+          translationService,
+          translationLanguage,
+          isWordCountMatch,
         );
       } else {
-        console.log('Before handleOriginalDataUpdate', {
-          wordId,
-          replaceQuery,
-        });
         await handleOriginalDataUpdate(
           wordId,
           replaceQuery,
@@ -663,13 +750,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           findQuery,
           findIds,
           totalReplacements > 1, // Pass true for replaceAll, false for single replacement
+          numberpagescached,
+          updatedItems,
         );
-        console.log('After handleOriginalDataUpdate - success');
       }
 
-      console.log('Before scanTextForHighlights', { updatedItems, findQuery });
+      resetHighlight();
       scanTextForHighlights(updatedItems, findQuery, 'segment_idx');
-      console.log('After scanTextForHighlights');
 
       return {
         success: true,
@@ -678,7 +765,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updatedSegments: segmentsToUpdate,
       };
     } catch (error) {
-      console.error('Error in handleReplacementResults:', error);
       setIsReplacing(false);
 
       displayToastError(`Error during replace operation: ${error}`);
@@ -837,7 +923,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     return { totalReplacements, segmentsToUpdate };
   };
 
-  // Main function to replace all matches
   const replaceAllMatches = useCallback(
     async (
       items: any[],
@@ -856,13 +941,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       translationLanguage?: string,
       isWordCountMatch?: boolean,
     ) => {
-      // Add debug log
-      console.log('replaceAllMatches called with:', {
-        items,
-        findQuery,
-        replaceQuery,
-      });
-
       if (!findQuery.trim()) {
         return {
           success: false,
@@ -880,8 +958,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       }
 
       const regex = getRegex(findQuery);
-
-      // Create a deep copy of the items to avoid mutating the original
       const updatedItems = JSON.parse(JSON.stringify(sourceItems));
 
       const affectedSegmentIndices = [
@@ -900,27 +976,151 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setIsReplacing(true);
 
-      const { totalReplacements, segmentsToUpdate } = processReplacements(
-        updatedItems,
-        affectedSegmentIndices,
-        regex,
-        replaceQuery,
-      );
+      let totalReplacements = 0;
+
+      const textField = getTextField();
+
+      for (const segmentIndex of affectedSegmentIndices) {
+        const item = updatedItems[segmentIndex];
+        if (!item || !item[textField]) continue;
+
+        // 1. Replace all matches in segment-level text
+        const originalText = item[textField];
+        const newText = originalText.replace(regex, (match) => {
+          totalReplacements++;
+          return replaceQuery;
+        });
+        item[textField] = newText;
+
+        // 2. Update specific matching words
+        if (Array.isArray(item.words)) {
+          item.words.forEach((word: any) => {
+            if (regex.test(word.timestamp_text)) {
+              word.timestamp_text = word.timestamp_text.replace(
+                regex,
+                replaceQuery,
+              );
+
+              // 3. Update nested words if present
+              if (Array.isArray(word.words)) {
+                word.words.forEach((nestedWord: any) => {
+                  if (regex.test(nestedWord.timestamp_text)) {
+                    nestedWord.timestamp_text =
+                      nestedWord.timestamp_text.replace(regex, replaceQuery);
+                  }
+                });
+              }
+            }
+          });
+        }
+
+        if (textField === 'timestamp_text') {
+          updateSegmentsWithNewText(item, item[textField]);
+        }
+      }
 
       const modelUsed = translationService || '';
       const createdBy = '';
       const targetWord = findQuery;
       const findIds = highlightPositions.map((h) => h._id).filter(Boolean);
-      // Get the first word ID from the highlighted positions
-      const wordId = findIds[0]; // Use the first word ID instead of null
+      const wordId = findIds[0];
 
-      console.log('[Find & Replace] Triggered replaceAllMatches', {
-        findQuery,
-        replaceQuery,
-        processId,
-      });
+      if (dataType === 'original') {
+        if (processId && numberpagescached && Array.isArray(updatedItems)) {
+          try {
+            if (
+              pathname.includes(
+                'transcriptions/transcription || transcriptions/chapter',
+              )
+            ) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/transcription — Saving paragraphs',
+              );
+              await persistVideoTranscriptParagraphsIDB(
+                processId,
+                null,
+                numberpagescached,
+                updatedItems,
+              );
+              console.log('#updatedItems', updatedItems);
+              setTranscriptByParagraphs?.(updatedItems);
+            }
+
+            if (pathname.includes('/transcriptions/closecaption')) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/closecaption — Saving segments',
+              );
+
+              const updatedCloseCaption = [...closeCaptionDetails];
+
+              updatedItems.forEach((segment) => {
+                const segmentIndex = updatedCloseCaption.findIndex(
+                  (item) => item._id === segment.segment_id,
+                );
+
+                if (segmentIndex !== -1) {
+                  updatedCloseCaption[segmentIndex] = {
+                    ...updatedCloseCaption[segmentIndex],
+                    timestamp_text: segment.timestamp_text,
+                    timestamp_start: segment.timestamp_start,
+                    timestamp_end: segment.timestamp_end,
+                    words: segment.words.map((word: any) => ({
+                      ...word,
+                      word: word.word || '',
+                      timestamp_text: word.word,
+                      _id: word.word_id || '',
+                      timestamp_start: word.timestamp_start,
+                      timestamp_end: word.timestamp_end,
+                      speaker: word.speaker,
+                      version: word.version,
+                      confidence: 1,
+                    })),
+                  };
+                }
+              });
+
+              await persistVideoTranscriptCloseCaptionIDB(
+                processId || '',
+                true,
+                0,
+                updatedItems,
+              );
+              setCloseCaptionDetails?.(updatedItems);
+            }
+
+            if (pathname.includes('/transcriptions/sentence')) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/sentence — Saving sentences',
+              );
+
+              await persistVideoTranscriptSentencesIDB(
+                processId,
+                true,
+                numberpagescached,
+                updatedItems,
+              );
+              setSentencesDetails?.(updatedItems);
+            }
+            resetReactVirtualized();
+            // resetHighlight();
+          } catch (err) {
+            displayToastError(
+              'Failed to persist transcript/close caption/sentence data.',
+            );
+            console.error('[Persistence Error]', err);
+          }
+        }
+      } else if (dataType === 'translated' && setShowTranslatedData) {
+        setShowTranslatedData(updatedItems);
+      }
+
+      const segmentsToUpdate = extractSegmentsToUpdate(
+        updatedItems,
+        affectedSegmentIndices,
+      );
 
       const result = await handleReplacementResults(
+        numberpagescached,
         totalReplacements,
         updatedItems,
         segmentsToUpdate,
@@ -934,6 +1134,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         findIds,
         wordId,
         translationLanguage,
+        translationService,
+        translationLanguage,
+        isWordCountMatch,
+        setShowTranslatedData,
       );
 
       setIsReplacing(false);
@@ -941,11 +1145,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     },
     [
       getRegex,
-      scanTextForHighlights,
       highlightPositions,
       getTextField,
       textKey,
       storedItems,
+      extractSegmentsToUpdate,
+      handleReplacementResults,
+      updateSegmentsWithNewText,
+      //   setTranscriptByParagraphs,
     ],
   );
 
@@ -968,21 +1175,27 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const modelUsed = translationService || '';
       const createdBy = ''; // Fill with actual user if needed
       const targetWord = findQuery;
+      console.log('highlightPositions', highlightPositions);
       const findId: string[] = highlightPositions
         .map((h) => h._id)
         .filter(Boolean);
+
+      // console.log('[Find & Replace] Triggered replaceSingleMatch', {
+      //   findQuery,
+      //   replaceQuery,
+      //   processId,
+      //   dataType,
+      // });
 
       const sourceItems = textKey === 'sentence' ? storedItems : items;
 
       // Get the current word ID that needs replacement - using the specific ID from the highlight
       const wordId = highlightPositions[currentHighlightIndex]._id;
-
+      console.log('wordId', wordId);
       if (!wordId) {
         setIsReplacing(false);
         return { success: false, message: 'No word ID found for replacement' };
       }
-
-      // console.log('sourceItems', sourceItems);
 
       if (!sourceItems || sourceItems.length === 0) {
         return { success: false, message: 'No items to process' };
@@ -999,17 +1212,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setIsReplacing(true);
 
-      //  const wordId = highlight._id;
-      //  if (!wordId) {
-      //    setIsReplacing(false);
-      //    return { success: false, message: 'No word ID found for replacement' };
-      //  }
-
       const updatedItems = JSON.parse(JSON.stringify(sourceItems));
-
+      console.log('Renderr ]]Updating items', { updatedItems });
       const segmentIndex = highlight.transcription_segment;
       const item = updatedItems[segmentIndex];
-
       const textField = getTextField();
 
       if (!item || !item[textField]) {
@@ -1020,26 +1226,204 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         };
       }
 
+      // First update the segment-level text as before
       const originalText = item[textField];
       const beforeText = originalText.substring(0, highlight.textPosition);
       const afterText = originalText.substring(
         highlight.textPosition + highlight.text.length,
       );
       const newText = beforeText + replaceQuery + afterText;
-
       item[textField] = newText;
 
+      // Now we need to find and update the specific word
+      if (item.words && Array.isArray(item.words)) {
+        // Find the word with matching ID
+        const wordToUpdate = item.words.find(
+          (word: any) => word._id === wordId,
+        );
+        if (wordToUpdate) {
+          // Update this specific word's text
+          // console.log('Found word to update', wordToUpdate);
+          wordToUpdate.timestamp_text = replaceQuery;
+
+          // If this word has nested data, update that too
+          if (wordToUpdate.words && Array.isArray(wordToUpdate.words)) {
+            wordToUpdate.words.forEach((w: any) => {
+              if (w._id === wordId) {
+                w.timestamp_text = replaceQuery;
+              }
+            });
+          }
+        } else {
+          console.log('Could not find word with ID:', wordId);
+        }
+      }
+
+      // For segment-level updates, still call the existing function
       if (textField === 'timestamp_text') {
         updateSegmentsWithNewText(item, newText);
       }
 
-      // const wordId = highlight._id;
-      // if (!wordId) {
-      //   setIsReplacing(false);
-      //   return { success: false, message: 'No word ID found for replacement' };
-      // }
+      // console.log('1Updating items', {
+      //   updatedItems,
+      // });
+      // Update UI immediately for better user experience
+      if (dataType === 'original') {
+        if (processId && numberpagescached && Array.isArray(updatedItems)) {
+          try {
+            if (
+              pathname.includes('/transcriptions/transcription') ||
+              pathname.includes('/transcriptions/chapter')
+            ) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/transcription or /transcriptions/chapter — Saving paragraphs',
+              );
+              await persistVideoTranscriptParagraphsIDB(
+                processId,
+                null,
+                numberpagescached,
+                updatedItems,
+              );
+              console.log('#updatedItems', updatedItems);
+              setTranscriptByParagraphs?.(updatedItems);
+            }
 
-      // handle sentences
+            if (pathname.includes('/transcriptions/closecaption')) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/closecaption — Saving segments',
+              );
+
+              const updatedCloseCaption = [...closeCaptionDetails];
+
+              updatedItems.forEach((segment) => {
+                const segmentIndex = updatedCloseCaption.findIndex(
+                  (item) => item._id === segment.segment_id,
+                );
+
+                if (segmentIndex !== -1) {
+                  updatedCloseCaption[segmentIndex] = {
+                    ...updatedCloseCaption[segmentIndex],
+                    timestamp_text: segment.timestamp_text,
+                    timestamp_start: segment.timestamp_start,
+                    timestamp_end: segment.timestamp_end,
+                    words: segment.words.map((word: any) => ({
+                      ...word,
+                      word: word.word || '',
+                      timestamp_text: word.word,
+                      _id: word.word_id || '',
+                      timestamp_start: word.timestamp_start,
+                      timestamp_end: word.timestamp_end,
+                      speaker: word.speaker,
+                      version: word.version,
+                      confidence: 1,
+                    })),
+                  };
+                }
+              });
+
+              await persistVideoTranscriptCloseCaptionIDB(
+                processId || '',
+                true,
+                0,
+                updatedItems,
+              );
+              setCloseCaptionDetails?.(updatedItems);
+            }
+
+            if (pathname.includes('/transcriptions/sentence')) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/sentence — Saving sentences',
+              );
+
+              await persistVideoTranscriptSentencesIDB(
+                processId,
+                true,
+                numberpagescached,
+                updatedItems,
+              );
+              setSentencesDetails?.(updatedItems);
+            }
+            resetReactVirtualized();
+            // resetHighlight();
+          } catch (err) {
+            displayToastError(
+              'Failed to persist transcript/close caption/sentence data.',
+            );
+            console.error('[Persistence Error]', err);
+          }
+        }
+      } else if (dataType === 'translated' && setShowTranslatedData) {
+        setShowTranslatedData(updatedItems);
+      }
+
+      // if (dataType === 'original') {
+      //   if (processId && numberpagescached && Array.isArray(updatedItems)) {
+      //     try {
+      //       if (pathname.includes('transcriptions/transcription')) {
+      //         console.log('[Persistence] Route matched: Transcription');
+      //         await persistVideoTranscriptParagraphsIDB(
+      //           processId,
+      //           null,
+      //           numberpagescached,
+      //           updatedItems,
+      //         );
+      //         setTranscriptByParagraphs(updatedItems);
+      //         // console.log('45updatedItems', updatedItems);
+      //       }
+
+      //       if (pathname.includes('/transcriptions/closecaption')) {
+      //         console.log('[Persistence] Route matched: Close Caption');
+
+      //         // Build new closed caption format
+      //         const updatedCloseCaption = [...closeCaptionDetails]; // from zustand store
+
+      //         updatedItems.forEach((segment) => {
+      //           const segmentIndex = updatedCloseCaption.findIndex(
+      //             (item) => item._id === segment.segment_id,
+      //           );
+
+      //           if (segmentIndex !== -1) {
+      //             updatedCloseCaption[segmentIndex] = {
+      //               ...updatedCloseCaption[segmentIndex],
+      //               timestamp_text: segment.timestamp_text,
+      //               timestamp_start: segment.timestamp_start,
+      //               timestamp_end: segment.timestamp_end,
+      //               words: segment.words.map((word: any) => ({
+      //                 ...word,
+      //                 word: word.word || '',
+      //                 timestamp_text: word.word,
+      //                 _id: word.word_id || '',
+      //                 timestamp_start: word.timestamp_start,
+      //                 timestamp_end: word.timestamp_end,
+      //                 speaker: word.speaker,
+      //                 version: word.version,
+      //                 confidence: 1,
+      //               })),
+      //             };
+      //           }
+      //         });
+      //         console.log('11updatedItems', updatedItems);
+
+      //         await persistVideoTranscriptCloseCaptionIDB(
+      //           processId || '',
+      //           true,
+      //           0,
+      //           updatedCloseCaption,
+      //         );
+
+      //         // // Update UI state
+      //         setCloseCaptionDetails(updatedItems);
+      //       }
+      //     } catch (err) {
+      //       displayToastError(
+      //         'Failed to persist transcript/close caption data.',
+      //       );
+      //       console.error('[Persistence Error]', err);
+      //     }
+      //   }
+      // } else if (dataType === 'translated' && setShowTranslatedData) {
+      //   setShowTranslatedData(updatedItems);
+      // }
 
       const segmentsToUpdate = extractSegmentsToUpdate(updatedItems, [
         segmentIndex,
@@ -1052,6 +1436,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       });
 
       const result = await handleReplacementResults(
+        numberpagescached,
         1,
         updatedItems,
         segmentsToUpdate,
@@ -1065,6 +1450,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         findId,
         wordId,
         translationLanguage,
+        translationService,
+        translationLanguage,
+        isWordCountMatch,
+        setShowTranslatedData,
       );
 
       if (highlightPositions.length > 1) {
@@ -1088,6 +1477,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       getTextField,
       textKey,
       storedItems,
+      // setTranscriptByParagraphs,
     ],
   );
 
@@ -1146,3 +1536,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     getCombinedHighlights,
   };
 };
+function resetVirtualizedList() {
+  throw new Error('Function not implemented.');
+}

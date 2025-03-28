@@ -11,9 +11,12 @@ import {
   BatchUpdateParagraphPayload,
   BatchUpdateParagraphResponse,
   BatchUpdateSegmentPayload,
+  BatchUpdateSentenceResponse,
+  BatchUpdateSentencePayload,
   VersionHistoryByParagraphPayload,
   VersionHistoryByParagraphResponse,
   VersionHistoryResponse,
+  BatchUpdateSegmentResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
@@ -159,7 +162,7 @@ const syncTranscript = () => {
 
   // New Workflow for Batch Update Segment
   const batchUpdateSegment = async (payload: BatchUpdateSegmentPayload) => {
-    const response = await POST({
+    const response = await POST<BatchUpdateSegmentResponse>({
       url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SEGMENT,
       data: payload,
     });
@@ -171,6 +174,16 @@ const syncTranscript = () => {
   const batchUpdateParagraph = async (payload: BatchUpdateParagraphPayload) => {
     const response = await POST<BatchUpdateParagraphResponse>({
       url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_PARAGRAPH,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Batch Update Sentence
+  const batchUpdateSentence = async (payload: BatchUpdateSentencePayload) => {
+    const response = await POST<BatchUpdateSentenceResponse>({
+      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SENTENCE,
       data: payload,
     });
 
@@ -445,6 +458,7 @@ const syncTranscript = () => {
     updateTranscript,
     batchUpdateSegment,
     batchUpdateParagraph,
+    batchUpdateSentence,
     updateTranslation,
     getTranscript,
     updateSentence,

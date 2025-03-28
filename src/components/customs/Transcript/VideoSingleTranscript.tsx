@@ -350,6 +350,7 @@ const VideoSingleTranscript = ({
       }));
     }
   }, [isEditing, getWordsArray]);
+  // console.log('getWordsArray', getWordsArray);
 
   useEffect(() => {
     if (latestPendingEdit) {

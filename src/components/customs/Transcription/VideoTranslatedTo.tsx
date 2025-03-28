@@ -300,28 +300,16 @@ const VideoTranslatedTo = () => {
     };
   }, [processIdFromParams]);
 
+  console.log('processIdFromParams', { processIdFromParams });
+
   useEffect(() => {
+    console.log('translate socket');
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
-      // as {
-      //   data?: {
-      //     transcript_segment_idx?: number;
-      //     segments: any[];
-      //     language: string;
-      //     text: string;
-      //   };
-      //   process_type?: string;
-      //   progress_info?: string;
-      //   status?: string;
-      // };
 
-      // setIsTranslatingTranscript(true);
-      resetReactVirtualized();
+      console.log('translate parseData', { parseData });
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        // setIsReprocessingChunk(false);
-        // setIsTranslatingTranscript(false);
-
         socket.emit('join_room', processIdFromParams!);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
@@ -332,57 +320,109 @@ const VideoTranslatedTo = () => {
 
         handleGetTranslationProgress();
 
+        console.log('parseData', { parseData });
+        console.log('Data', { data });
+
         return;
       }
-
-      // const removeLastData = parseData.slice(0, parseData.length - 1);
-
-      // console.log({ removeLastData });
-
-      // const lastData = parseData[parseData.length - 1];
-
-      // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
 
       parseData.data.segments.forEach((item: any) => {
         addParsedCloseCaption(item);
       });
     });
 
-    socket.on('Status_translated', (data: string) => {
-      const parseData = JSON.parse(data);
-
-      if (
-        parseData.status === 'translated idiom extraction complete' ||
-        parseData.status === 'translated sentences complete'
-      ) {
-        if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-          });
-        }
-      }
-
-      if (
-        parseData.status ===
-          'no translations of specified model found - invalid request' ||
-        parseData.status ===
-          'Something went wrong with the translation process please try again later.'
-      ) {
-        handleRemoveTranslationUI();
-        toast({
-          variant: 'destructive',
-          title: parseData.status || 'Something went wrong!',
-          description: parseData.status,
-        });
-      }
-    });
-
     return () => {
       socket.off('translate');
-      socket.off('Status_translated');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
+
+  // useEffect(() => {
+  //   socket.on('translate', (data: string) => {
+  //     const parseData = JSON.parse(data);
+
+  //     // as {
+  //     //   data?: {
+  //     //     transcript_segment_idx?: number;
+  //     //     segments: any[];
+  //     //     language: string;
+  //     //     text: string;
+  //     //   };
+  //     //   process_type?: string;
+  //     //   progress_info?: string;
+  //     //   status?: string;
+  //     // };
+
+  //     // setIsTranslatingTranscript(true);
+  //     // resetReactVirtualized();
+
+  //     if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+  //       // setIsReprocessingChunk(false);
+  //       // setIsTranslatingTranscript(false);
+
+  //       socket.emit('join_room', processIdFromParams!);
+  //       if (!isTourOpen && !user?.salina_walkthrough) {
+  //         setStepIndex(2);
+  //         setIsTourOpen(true);
+  //       }
+
+  //       setIsReprocessingChunk(false);
+
+  //       handleGetTranslationProgress();
+
+  //       console.log('parseData', { parseData });
+  //       console.log('Data', { data });
+
+  //       return;
+  //     }
+
+  //     // const removeLastData = parseData.slice(0, parseData.length - 1);
+
+  //     // console.log({ removeLastData });
+
+  //     // const lastData = parseData[parseData.length - 1];
+
+  //     // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
+
+  //     parseData.data.segments.forEach((item: any) => {
+  //       addParsedCloseCaption(item);
+  //     });
+  //   });
+
+  //   socket.on('Status_translated', (data: string) => {
+  //     const parseData = JSON.parse(data);
+
+  //     if (
+  //       parseData.status === 'translated idiom extraction complete' ||
+  //       parseData.status === 'translated sentences complete'
+  //     ) {
+  //       if (translationLanguage) {
+  //         showTranslatedSentences({
+  //           target_translation_iso_code: translationLanguage!,
+  //           isWordCountMatchPayload: isWordCountMatch,
+  //         });
+  //       }
+  //     }
+
+  //     if (
+  //       parseData.status ===
+  //         'no translations of specified model found - invalid request' ||
+  //       parseData.status ===
+  //         'Something went wrong with the translation process please try again later.'
+  //     ) {
+  //       handleRemoveTranslationUI();
+  //       toast({
+  //         variant: 'destructive',
+  //         title: parseData.status || 'Something went wrong!',
+  //         description: parseData.status,
+  //       });
+  //     }
+  //   });
+
+  //   return () => {
+  //     socket.off('translate');
+  //     socket.off('Status_translated');
+  //   };
+  // }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
 
   useEffect(() => {
     if (!isTranslatingTranscript) {

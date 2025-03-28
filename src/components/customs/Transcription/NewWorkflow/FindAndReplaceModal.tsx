@@ -3,6 +3,7 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox, Input, Label } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { motion, useDragControls } from 'framer-motion';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -58,6 +59,12 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
+
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+
+  const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
+
+  // console.log('transcriptByParagraphs:', transcriptByParagraphs);
   const { numberpagescached, setTranscription } = useVideoStore([
     'numberpagescached',
     'setTranscription',
@@ -88,6 +95,11 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   const { pathname } = useLocation();
   const isChapterView = pathname.includes('chapter');
+  const dataSource = pathname.includes('/transcriptions/closecaption')
+    ? closeCaptionDetails
+    : pathname.includes('/transcriptions/sentence')
+      ? sentencesDetails
+      : transcriptByParagraphs;
 
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
@@ -110,6 +122,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           setSearchQuery('original', query);
           originalHighlightSearch.scanTextForHighlights(
             transcriptByParagraphs,
+            // closeCaptionDetails,
             query,
           );
         }
@@ -219,7 +232,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
         if (originalActive) {
           await originalHighlightSearch.replaceSingleMatch(
-            transcriptByParagraphs,
+            dataSource,
             findQuery,
             replaceQuery,
             processId,
@@ -251,8 +264,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           processId,
           currentHighlightIndex: originalHighlightIndex,
         });
+
         await originalHighlightSearch.replaceSingleMatch(
-          transcriptByParagraphs,
+          dataSource,
           findQuery,
           replaceQuery,
           processId,
@@ -295,7 +309,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         activeTranscriptType === 'original'
       ) {
         await originalHighlightSearch.replaceAllMatches(
-          transcriptByParagraphs,
+          dataSource,
           findQuery,
           replaceQuery,
           processId,
@@ -325,6 +339,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           isWordCountMatch || false,
         );
       }
+      // console.log('transcriptByParagraphs', transcriptByParagraphs);
+      // Dispatch events to ensure UI gets updated
+      // document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+      // document.dispatchEvent(new CustomEvent('refresh-transcript'));
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -569,6 +587,24 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       setActiveTranscriptType('original');
     }
   }, [hideTranslatedData]);
+
+  // // Add an effect to refresh transcript data when needed
+  // useEffect(() => {
+  //   const handleRefreshTranscript = () => {
+  //     // No need to access the store directly
+  //     // Just dispatching the event will trigger other components to refresh
+  //     console.log('[FindAndReplace] Refreshing transcript data');
+  //   };
+
+  //   document.addEventListener('refresh-transcript', handleRefreshTranscript);
+
+  //   return () => {
+  //     document.removeEventListener(
+  //       'refresh-transcript',
+  //       handleRefreshTranscript,
+  //     );
+  //   };
+  // }, [processId]);
 
   useEffect(() => {
     if (isFindAndReplaceModalOpen) {

@@ -57,8 +57,6 @@ const WordsSentence = ({ wordsArray }: Props) => {
           <p
             className={cn(
               'inline-flex items-center justify-center',
-              isWordConfidenceOn &&
-                confidenceColor(textData?.confidence || 100, theme),
               selectedHighlightOption === 'option3' &&
                 timestampToSeconds(activeWordKey?.timestamp_start || '') >=
                   timestampToSeconds(textData.timestamp_start) &&
@@ -76,6 +74,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(textData?.confidence || 100, theme),
                 selectedHighlightOption === 'option1' &&
                   timestampToSeconds(textData.timestamp_start) >=
                     timestampToSeconds(activeWordKey?.timestamp_start || '') &&

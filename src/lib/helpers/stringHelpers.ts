@@ -1074,7 +1074,7 @@ export const populateSegments = (data: TranscribeSegment[]) => {
 export const confidenceColor = (confidence: number, theme: string) => {
   let className = '';
 
-  if (confidence < 0.9) {
+  if (confidence < 0.8) {
     className += ' bg-[#FFFEC5]';
 
     if (theme !== 'light') {

@@ -301,7 +301,7 @@ const SentencesHeader = ({
           selectedMenu === 'figurative language' &&
           isInSentenceRoute && <ApplyAllButton />}
 
-        <WordMatchButton isInDropdown />
+        {!hideTranslatedData && <WordMatchButton isInDropdown />}
 
         <div className="flex items-center gap-2">
           <Switch
