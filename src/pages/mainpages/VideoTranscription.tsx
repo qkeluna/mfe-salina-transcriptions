@@ -1047,14 +1047,17 @@ const VideoTranscription = () => {
     }
   }, [paragraphData]);
 
-  // Fetch close caption details from segment data
   useEffect(() => {
     const data = segmentData?.pages.flatMap((queryPage) => queryPage.data);
 
     if (!data || !segmentData || data.length === 0) return;
 
-    const currentPage = segmentData.pages.map((page) => page.meta.page).at(-1);
+    if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+      console.log('Close caption data already available, skipping fetch.');
+      return; // Exit early if data is already available
+    }
 
+    const currentPage = segmentData.pages.map((page) => page.meta.page).at(-1);
     const totalPage = segmentData.pages[0].meta.total_pages;
 
     setCloseCaptionDetails(data);

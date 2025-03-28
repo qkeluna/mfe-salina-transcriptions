@@ -46,12 +46,10 @@ export interface CloseCaptionDetail {
 
 interface IUpdateSpeaker {
   process_id: string;
-  speaker_updates: [
-    {
-      segment_id: string;
-      new_speaker: string;
-    },
-  ];
+  speaker_updates: {
+    segment_id: string;
+    new_speaker: string;
+  }[];
 }
 
 const { GET, PUT } = useAxios();
@@ -67,6 +65,58 @@ export const updateSpeakerName = async (payload: IUpdateSpeaker) => {
   });
 
   return response.data;
+};
+
+// New batched update function with compatible return type
+export const updateSpeakerNameInBatches = async (payload: IUpdateSpeaker) => {
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  const { process_id, speaker_updates } = payload;
+  const BATCH_SIZE = 100;
+
+  // Split speaker_updates into batches of BATCH_SIZE
+  const batches = [];
+  for (let i = 0; i < speaker_updates.length; i += BATCH_SIZE) {
+    batches.push(speaker_updates.slice(i, i + BATCH_SIZE));
+  }
+
+  console.log(
+    `Processing ${speaker_updates.length} updates in ${batches.length} batches`,
+  );
+
+  // If no updates, return empty success response
+  if (batches.length === 0) {
+    return { success: true, message: 'No updates to process' };
+  }
+
+  // Process each batch sequentially to avoid overwhelming the server
+  let lastResponse = null;
+  for (let i = 0; i < batches.length; i++) {
+    const batchPayload = {
+      process_id,
+      speaker_updates: batches[i],
+    };
+
+    try {
+      // Show progress in console
+      console.log(
+        `Processing batch ${i + 1}/${batches.length} (${batches[i].length} updates)`,
+      );
+
+      const response = await PUT({
+        url: SALINA.TRANSCRIBE.PUT.UPDATE_SPEAKER,
+        data: batchPayload,
+      });
+
+      // Store the last response to return
+      lastResponse = response;
+    } catch (error) {
+      console.error(`Error in batch ${i + 1}:`, error);
+      throw error; // Re-throw to let caller handle the error
+    }
+  }
+
+  // Return the last response to maintain the same structure
+  return lastResponse!.data;
 };
 
 // New function that uses closeCaptionDetails instead of API calls

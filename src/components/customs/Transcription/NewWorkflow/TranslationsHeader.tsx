@@ -88,7 +88,7 @@ const TranslationsHeader = () => {
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
-  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(false);
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const {
@@ -741,8 +741,8 @@ const TranslationsHeader = () => {
                     opacity: 1,
                     backgroundColor: 'white',
                     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                    zIndex: 9999, // Extremely high z-index to ensure it's on top
-                    position: 'relative', // Add relative positioning
+                    zIndex: 9999,
+                    position: 'relative',
                   }}
                 >
                   Waiting for Segments data to load...

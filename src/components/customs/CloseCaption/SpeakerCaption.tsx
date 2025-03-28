@@ -27,7 +27,10 @@ import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { updateSpeakerName } from '@/dataServices/salina/speakerServices';
+import {
+  updateSpeakerName,
+  updateSpeakerNameInBatches,
+} from '@/dataServices/salina/speakerServices';
 // import { debounce } from 'lodash';
 import {
   HoverCard,
@@ -110,7 +113,7 @@ const SpeakerCaption = ({
   });
 
   // Add a state to track if API data loading is complete
-  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(false);
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
 
   const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
@@ -259,7 +262,7 @@ const SpeakerCaption = ({
         ).then(async () => {
           // Update only the current speaker in the API
           try {
-            const response = await updateSpeakerName({
+            const response = await updateSpeakerNameInBatches({
               process_id: processId,
               speaker_updates: [
                 {
@@ -493,59 +496,63 @@ const SpeakerCaption = ({
         currentTranscriptPage,
         updatedCloseCaptions,
       ).then(async () => {
-        // Update speakers in the API one by one and track ID changes
-        console.log(newName);
-        const updatePromises = segmentsToUpdate.segments.map((segment) =>
-          updateSpeakerName({
+        // Collect all speaker updates into a single array
+        const allSpeakerUpdates = segmentsToUpdate.segments.map((segment) => ({
+          segment_id: segment._id || '',
+          new_speaker: formattedNewName,
+        }));
+
+        console.log(`Batching ${allSpeakerUpdates.length} speaker updates`);
+
+        // Make a single API call with all updates
+        try {
+          const response = await updateSpeakerNameInBatches({
             process_id: processId,
-            speaker_updates: [
-              {
-                segment_id: segment._id || '',
-                new_speaker: formattedNewName,
-              },
-            ],
-          })
-            .then((response) => {
-              // Handle the API response with new segment IDs
-              if (
-                response?.data?.segments &&
-                response.data.segments.length > 0
-              ) {
-                const updatedSegmentId = response.data.segments[0].segment_id;
+            speaker_updates: allSpeakerUpdates,
+          });
 
-                // Update the segment ID in closeCaptionDetails
-                if (updatedCloseCaptions) {
-                  const newDetails = updatedCloseCaptions.map((item) => {
-                    if (item._id === segment._id) {
-                      return {
-                        ...item,
-                        _id: updatedSegmentId,
-                      };
-                    }
-                    return item;
-                  });
-                  setCloseCaptionDetails(newDetails);
+          // Handle the API response with new segment IDs
+          if (response?.data?.segments && response.data.segments.length > 0) {
+            // Create a mapping of old segment IDs to new segment IDs
+            const segmentIdMap: Record<string, string> = {};
+            response.data.segments.forEach((segment: any) => {
+              // Map original_segment_id to segment_id
+              // Assuming the API returns each segment with its original ID and new ID
+              segmentIdMap[segment.original_segment_id] = segment.segment_id;
+            });
+
+            // Update the segment IDs in closeCaptionDetails
+            if (updatedCloseCaptions) {
+              const newDetails = updatedCloseCaptions.map((item) => {
+                if (segmentIdMap[item._id]) {
+                  return {
+                    ...item,
+                    _id: segmentIdMap[item._id],
+                  };
                 }
+                return item;
+              });
+              setCloseCaptionDetails(newDetails);
+            }
 
-                // Also update the segment in the speaker store
-                if (speakers[processId]) {
+            // Also update the segments in the speaker store
+            if (speakers[processId]) {
+              segmentsToUpdate.segments.forEach((segment) => {
+                if (segmentIdMap[segment._id]) {
                   updateSpeaker(processId, {
                     speaker: formattedNewName,
                     timestamp_start: segment.timestamp_start,
                     timestamp_end: segment.timestamp_end,
                     segment_idx: segment.segment_idx,
-                    segment_id: updatedSegmentId,
+                    segment_id: segmentIdMap[segment._id],
                   });
                 }
-              }
-            })
-            .catch((error) => {
-              console.error('Error updating speaker name:', error);
-            }),
-        );
-
-        // Wait for all updates to complete
-        await Promise.all(updatePromises);
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error updating speaker names:', error);
+        }
       });
     } else if (processId) {
       // Just update the speaker store if no closeCaptionDetails
@@ -643,7 +650,7 @@ const SpeakerCaption = ({
         ).then(async () => {
           // Update ONLY this segment in the API
           try {
-            const response = await updateSpeakerName({
+            const response = await updateSpeakerNameInBatches({
               process_id: processId,
               speaker_updates: [
                 {

@@ -21,6 +21,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   getSpeakers,
   updateSpeakerName,
+  updateSpeakerNameInBatches,
 } from '@/dataServices/salina/speakerServices';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -360,66 +361,28 @@ export const SpeakerAssignmentModal = ({
         currentTranscriptPage,
         updatedCloseCaptionDetails!,
       ).then(async () => {
-        // Replace nested for-of loops with array methods
-        const updatePromises = speakerGroups.flatMap((group) =>
-          group.segments.map((segment) =>
-            updateSpeakerName({
-              process_id: fileIdFromParams,
-              speaker_updates: [
-                {
-                  segment_id: segment._id || '',
-                  new_speaker: group.newName,
-                },
-              ],
-            })
-              .then((response) => {
-                // Check if response contains the updated segment ID
-                if (
-                  response?.data?.segments &&
-                  response.data.segments.length > 0
-                ) {
-                  const updatedSegmentId = response.data.segments[0].segment_id;
-
-                  // Update the segment ID in closeCaptionDetails
-                  if (updatedCloseCaptionDetails) {
-                    const newDetails = updatedCloseCaptionDetails.map(
-                      (item) => {
-                        if (item._id === segment._id) {
-                          return { ...item, _id: updatedSegmentId };
-                        }
-                        return item;
-                      },
-                    );
-                    setCloseCaptionDetails(newDetails);
-                  }
-
-                  // Instead of directly modifying the parameter:
-                  // segment._id = updatedSegmentId;
-
-                  // Update the speakerGroups state if needed
-                  setSpeakerGroups((prevGroups) =>
-                    prevGroups.map((g) => ({
-                      ...g,
-                      segments: g.segments.map((s) =>
-                        s._id === segment._id
-                          ? { ...s, _id: updatedSegmentId }
-                          : s,
-                      ),
-                    })),
-                  );
-                }
-              })
-              .catch((error) => {
-                console.error('Error updating speaker name:', error);
-              }),
-          ),
+        // Collect all speaker updates into a single array
+        const allSpeakerUpdates = speakerGroups.flatMap((group) =>
+          group.segments.map((segment) => ({
+            segment_id: segment._id || '',
+            new_speaker: group.newName,
+          })),
         );
 
-        // Wait for all updates to complete
-        await Promise.all(updatePromises);
+        console.log(
+          `Collected ${allSpeakerUpdates.length} speaker updates for batching`,
+        );
 
-        // Fetch updated speakers after all updates are complete
         try {
+          // Call updateSpeakerNameInBatches once with all updates
+          const response = await updateSpeakerNameInBatches({
+            process_id: fileIdFromParams,
+            speaker_updates: allSpeakerUpdates,
+          });
+
+          console.log('Speaker updates completed successfully');
+
+          // Fetch updated speakers after all updates are complete
           const updatedSpeakers = await getSpeakers({
             process_id: fileIdFromParams,
           });
@@ -478,7 +441,7 @@ export const SpeakerAssignmentModal = ({
             setCloseCaptionDetails(latestCloseCaptionDetails);
           }
         } catch (error) {
-          console.error('Error refreshing speakers:', error);
+          console.error('Error updating speaker names:', error);
         }
       });
     }
@@ -564,127 +527,92 @@ export const SpeakerAssignmentModal = ({
         currentTranscriptPage,
         updatedCloseCaptionDetails!,
       ).then(async () => {
-        // Update speaker names in the API
-        const updatePromises = updatedGroups.flatMap((group) =>
-          group.segments.map((segment) =>
-            updateSpeakerName({
-              process_id: fileIdFromParams,
-              speaker_updates: [
-                {
-                  segment_id: segment._id || '',
-                  new_speaker: group.newName,
-                },
-              ],
-            })
-              .then((response) => {
-                // Update segment IDs if needed
-                if (
-                  response?.data?.segments &&
-                  response.data.segments.length > 0
-                ) {
-                  const updatedSegmentId = response.data.segments[0].segment_id;
-
-                  // Update the segment ID in closeCaptionDetails
-                  if (updatedCloseCaptionDetails) {
-                    const newDetails = updatedCloseCaptionDetails.map(
-                      (item) => {
-                        if (item._id === segment._id) {
-                          return {
-                            ...item,
-                            _id: updatedSegmentId,
-                            speaker: group.newName,
-                          };
-                        }
-                        return item;
-                      },
-                    );
-                    setCloseCaptionDetails(newDetails);
-                  }
-
-                  // Update speakerGroups with new IDs
-                  setSpeakerGroups((prevGroups) =>
-                    prevGroups.map((g) => ({
-                      ...g,
-                      segments: g.segments.map((s) =>
-                        s._id === segment._id
-                          ? { ...s, _id: updatedSegmentId }
-                          : s,
-                      ),
-                    })),
-                  );
-                }
-              })
-              .catch((error) => {
-                console.error('Error updating speaker name:', error);
-              }),
-          ),
+        // Collect all speaker updates into a single array
+        const allSpeakerUpdates = updatedGroups.flatMap((group) =>
+          group.segments.map((segment) => ({
+            segment_id: segment._id || '',
+            new_speaker: group.newName,
+          })),
         );
 
-        // Wait for all updates to complete
-        await Promise.all(updatePromises);
+        console.log(
+          `Collected ${allSpeakerUpdates.length} speaker updates for batching`,
+        );
 
-        // Fetch updated speakers after all updates are complete
         try {
-          const updatedSpeakers = await getSpeakers({
+          // Call updateSpeakerNameInBatches once with all updates
+          const response = await updateSpeakerNameInBatches({
             process_id: fileIdFromParams,
+            speaker_updates: allSpeakerUpdates, // Passing the array of updates here
           });
 
-          // Refresh local state with the latest data from the server
-          if (updatedSpeakers.length > 0) {
-            // Group speakers by their names again
-            const refreshedGroups = updatedSpeakers.reduce<
-              Record<string, SpeakerGroup>
-            >((acc, speaker) => {
-              const speakerName = speaker.speaker || 'Unknown';
+          console.log('Speaker updates completed successfully');
 
-              if (!acc[speakerName]) {
-                acc[speakerName] = {
-                  originalName: speakerName,
-                  newName: speakerName,
-                  segments: [],
-                };
-              }
+          // Fetch updated speakers after all updates are complete
+          try {
+            const updatedSpeakers = await getSpeakers({
+              process_id: fileIdFromParams,
+            });
 
-              acc[speakerName].segments.push({
-                timestamp_start: speaker.timestamp_start,
-                timestamp_end: speaker.timestamp_end,
-                segment_idx: speaker.segment_idx,
-                timestamp_text: speaker.timestamp_text,
-                words: speaker.words,
-                _id: speaker._id,
-              });
+            // Refresh local state with the latest data from the server
+            if (updatedSpeakers.length > 0) {
+              // Group speakers by their names again
+              const refreshedGroups = updatedSpeakers.reduce<
+                Record<string, SpeakerGroup>
+              >((acc, speaker) => {
+                const speakerName = speaker.speaker || 'Unknown';
 
-              return acc;
-            }, {});
+                if (!acc[speakerName]) {
+                  acc[speakerName] = {
+                    originalName: speakerName,
+                    newName: speakerName,
+                    segments: [],
+                  };
+                }
 
-            // Refresh close caption details with updated IDs
-            const latestCloseCaptionDetails = updatedSpeakers.map(
-              (speaker) => ({
-                speaker: speaker.speaker,
-                timestamp_start: speaker.timestamp_start,
-                timestamp_end: speaker.timestamp_end,
-                timestamp_text: speaker.timestamp_text,
-                _id: speaker._id,
-                segment_idx: speaker.segment_idx,
-                words: speaker.words.map((word) => ({
-                  _id: word._id || '',
-                  timestamp_text: word.timestamp_text || '',
-                  timestamp_start: word.timestamp_start || '',
-                  timestamp_end: word.timestamp_end || '',
+                acc[speakerName].segments.push({
+                  timestamp_start: speaker.timestamp_start,
+                  timestamp_end: speaker.timestamp_end,
+                  segment_idx: speaker.segment_idx,
+                  timestamp_text: speaker.timestamp_text,
+                  words: speaker.words,
+                  _id: speaker._id,
+                });
+
+                return acc;
+              }, {});
+
+              // Refresh close caption details with updated IDs
+              const latestCloseCaptionDetails = updatedSpeakers.map(
+                (speaker) => ({
                   speaker: speaker.speaker,
-                  version: word.version,
-                  confidence: word.confidence || undefined,
-                  word: (word as any).word || '',
-                  word_segment_idx: (word as any).word_segment_idx || 0,
-                })),
-                version: (speaker as any).version || 1,
-              }),
-            );
+                  timestamp_start: speaker.timestamp_start,
+                  timestamp_end: speaker.timestamp_end,
+                  timestamp_text: speaker.timestamp_text,
+                  _id: speaker._id,
+                  segment_idx: speaker.segment_idx,
+                  words: speaker.words.map((word) => ({
+                    _id: word._id || '',
+                    timestamp_text: word.timestamp_text || '',
+                    timestamp_start: word.timestamp_start || '',
+                    timestamp_end: word.timestamp_end || '',
+                    speaker: speaker.speaker,
+                    version: word.version,
+                    confidence: word.confidence || undefined,
+                    word: (word as any).word || '',
+                    word_segment_idx: (word as any).word_segment_idx || 0,
+                  })),
+                  version: (speaker as any).version || 1,
+                }),
+              );
 
-            setCloseCaptionDetails(latestCloseCaptionDetails);
+              setCloseCaptionDetails(latestCloseCaptionDetails);
+            }
+          } catch (error) {
+            console.error('Error refreshing speakers:', error);
           }
         } catch (error) {
-          console.error('Error refreshing speakers:', error);
+          console.error('Error updating speaker names:', error);
         }
       });
     }
