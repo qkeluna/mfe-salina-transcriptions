@@ -94,7 +94,7 @@ const VideoSingleTranscriptContainer = ({
           `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
         index === length - 1 &&
           isTranscriptEditing &&
-          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
         isTranscriptEditing &&
           `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
       )}

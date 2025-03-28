@@ -12,10 +12,10 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   addWhiteSpaces,
   confidenceColor,
+  confidenceColorForTiptap,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -25,10 +25,10 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
 import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
 interface SingleTranscriptProps {
   active: string | undefined;
@@ -91,7 +91,6 @@ const VideoSingleTranscript = ({
     'isTranscriptEditing',
     'isWordConfidenceOn',
   ]);
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
@@ -192,6 +191,7 @@ const VideoSingleTranscript = ({
     videoJSPlayerRef,
     isWordConfidenceOn,
     theme,
+    isTranscriptEditing,
   ]);
 
   // Generates the highlighted HTML for the transcript
@@ -201,7 +201,18 @@ const VideoSingleTranscript = ({
     return getWordsArray
       .map((textData, index) => {
         const wordText = textData?.word || textData?.timestamp_text;
-        const wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        let wordSpan = '';
+
+        if (isEditing && isWordConfidenceOn) {
+          if (textData?.confidence && textData.confidence < 0.8) {
+            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
+          } else {
+            wordSpan = `<span>${wordText}</span>`;
+          }
+        } else {
+          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        }
+
         const spaceSpan =
           index < getWordsArray.length - 1 ? '<span> </span>' : '';
         return wordSpan + spaceSpan;
@@ -209,14 +220,11 @@ const VideoSingleTranscript = ({
       .join('');
   };
 
-  const handleOnInputChange = (e: any) => {
+  const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
     setIsEditing(true);
-    resetReactVirtualized();
 
-    const htmlContent = e.target.value;
-    const plainText = addWhiteSpaces(htmlContent);
-
+    const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
 
     setEditInfo({
@@ -242,14 +250,7 @@ const VideoSingleTranscript = ({
   ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
-  const handleSave = async () => {
-    const editableElement = document.getElementById(
-      `editable-transcript-${paragraphsData._id}`,
-    );
-
-    const htmlContent = editableElement?.innerHTML || '';
-    const plainText = addWhiteSpaces(htmlContent);
-
+  const handleSave = async (plainText: string, htmlContent: string) => {
     const paragraphUpdate = {
       paragraph_id: paragraphsData._id,
       paragraph_start: timestamp_start,
@@ -277,20 +278,10 @@ const VideoSingleTranscript = ({
         '';
 
       return (
-        <ContentEditable
-          id={`editable-transcript-${paragraphsData._id}`}
-          className="outline-none min-h-[2rem]"
-          html={htmlContent}
+        <EditableContent
+          content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
-          onKeyDown={(e) => {
-            if (
-              (e.ctrlKey || e.metaKey) &&
-              (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
-            ) {
-              e.preventDefault();
-            }
-          }}
         />
       );
     }

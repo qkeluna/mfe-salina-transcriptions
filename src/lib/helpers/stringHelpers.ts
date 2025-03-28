@@ -1074,7 +1074,7 @@ export const populateSegments = (data: TranscribeSegment[]) => {
 export const confidenceColor = (confidence: number, theme: string) => {
   let className = '';
 
-  if (confidence < 0.9) {
+  if (confidence < 0.8) {
     className += ' bg-[#FFFEC5]';
 
     if (theme !== 'light') {
@@ -1083,6 +1083,15 @@ export const confidenceColor = (confidence: number, theme: string) => {
   }
 
   return className;
+};
+
+export const confidenceColorForTiptap = (confidence: number, theme: string) => {
+  if (confidence < 0.8) {
+    return theme === 'light'
+      ? "style='background-color: #FFFEC5; color: white'"
+      : "style='background-color: #FFFEC5; color: black'";
+  }
+  return '';
 };
 
 export const addWhiteSpaces = (htmlContent: string) => {
