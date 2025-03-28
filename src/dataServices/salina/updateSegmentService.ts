@@ -59,6 +59,23 @@ export const updateSegmentServices = () => {
     return mutate;
   };
 
+  const deleteSegmentV2 = async (payload: DeleteSegementPayload) => {
+    const response = await DELETE({
+      url: SALINA.TRANSCRIBE.SYNC.DELETE_SEGMENT,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const deleteSegmentMutationV2 = () => {
+    const mutate = useMutation({
+      mutationFn: deleteSegmentV2,
+    });
+
+    return mutate;
+  };
+
   /**
    * Updates a segment with the provided payload.
    * @param {IUpdateSegment} payload - The payload containing the segment update data.
@@ -86,5 +103,7 @@ export const updateSegmentServices = () => {
     deteleteSegement,
     updateSegment,
     deleteSegmentMutation,
+    deleteSegmentV2,
+    deleteSegmentMutationV2,
   };
 };

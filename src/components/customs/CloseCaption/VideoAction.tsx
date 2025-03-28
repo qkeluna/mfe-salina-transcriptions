@@ -8,31 +8,23 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { mergeSegments } from '@/lib/helpers/adjustSegment';
-import {
-  // persistVideoData,
-  persistVideoTranscriptCloseCaptionIDB,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
+// import { mergeSegments } from '@/lib/helpers/adjustSegment';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  ISegments,
-  TranscriptionType,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ISegments } from '@/zustand/stores/videoStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 type ActionProps = {
   captionDetails: ITranscriptTimestamps;
-  setTranscription:
-    | React.Dispatch<React.SetStateAction<TranscriptionType[] | undefined>>
-    | any;
-  transcription?: TranscriptionType[];
+  // setTranscription:
+  //   | React.Dispatch<React.SetStateAction<TranscriptionType[] | undefined>>
+  //   | any;
+  // transcription?: TranscriptionType[];
   mapedIdx: number;
 };
 
@@ -44,11 +36,7 @@ type ActionProps = {
  * @param {React.Dispatch<React.SetStateAction<IProgressiveTranscription[] | undefined>>} setTranscription - Function to update the transcription state.
  * @param {IProgressiveTranscription[]} [transcription] - Current transcription data.
  */
-const VideoAction = ({
-  captionDetails,
-  setTranscription,
-  mapedIdx,
-}: ActionProps) => {
+const VideoAction = ({ captionDetails, mapedIdx }: ActionProps) => {
   const { segment_idx, proofread, _id } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
@@ -71,18 +59,6 @@ const VideoAction = ({
     'isTranslationsEditing',
   ]);
 
-  const {
-    // transcodedData,
-    // setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
-    'isTranscriptionComplete',
-    'currentTranscriptPage',
-  ]);
-
   const { isTranslatingTranscript, parsedCloseCaption, setParsedCloseCaption } =
     useTranslatedStore([
       'isTranslatingTranscript',
@@ -98,11 +74,9 @@ const VideoAction = ({
     isLoading: isDeletingTranslatedSegment,
   } = deleteTranslatedSegmentMutation();
 
-  const { deleteSegmentMutation } = updateSegmentServices();
+  const { deleteSegmentMutationV2 } = updateSegmentServices();
   const { mutate: deleteSegment, isLoading: isDeletingSegment } =
-    deleteSegmentMutation();
-
-  // const { updateTranscript: updateTranscriptSync } = syncTranscript();
+    deleteSegmentMutationV2();
 
   const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
@@ -125,18 +99,17 @@ const VideoAction = ({
               };
             });
 
-          const updatedTranscription = mergeSegments(
-            filteredArray as ISegments[],
-          );
+          setCloseCaptionDetails(filteredArray);
 
-          await persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscription,
-          );
+          document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+          document.dispatchEvent(new CustomEvent('refetch-sentences'));
 
-          setTranscription(updatedTranscription);
+          await persistVideoTranscriptCloseCaptionIDB(
+            processId!,
+            true,
+            0,
+            filteredArray,
+          );
 
           resetReactVirtualized();
         },
