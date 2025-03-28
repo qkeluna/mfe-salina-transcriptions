@@ -715,17 +715,40 @@ const TranslationsHeader = () => {
               isWordCountLoading={isWordCountLoading}
             />
 
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSpeakerModalOpen(true);
-                setInsideModal(true);
-              }}
-              disabled={!isDataLoadingComplete}
-              className="font-semibold r-0 select-none"
-            >
-              Detect Speaker
-            </Button>
+            <HoverCard>
+              <HoverCardTrigger asChild>
+                <div>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSpeakerModalOpen(true);
+                      setInsideModal(true);
+                    }}
+                    disabled={!isDataLoadingComplete}
+                    className="font-semibold r-0 select-none"
+                  >
+                    Detect Speaker
+                  </Button>
+                </div>
+              </HoverCardTrigger>
+              {!isDataLoadingComplete && (
+                <HoverCardContent
+                  side="left"
+                  align="center"
+                  alignOffset={-6}
+                  className="w-fit p-2"
+                  style={{
+                    opacity: 1,
+                    backgroundColor: 'white',
+                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                    zIndex: 9999, // Extremely high z-index to ensure it's on top
+                    position: 'relative', // Add relative positioning
+                  }}
+                >
+                  Waiting for Segments data to load...
+                </HoverCardContent>
+              )}
+            </HoverCard>
             <SpeakerAssignmentModal
               isOpen={speakerModalOpen}
               onClose={() => {

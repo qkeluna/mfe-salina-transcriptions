@@ -29,6 +29,11 @@ import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforage
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { updateSpeakerName } from '@/dataServices/salina/speakerServices';
 // import { debounce } from 'lodash';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -693,10 +698,6 @@ const SpeakerCaption = ({
       }
     };
 
-    // Only listen for the event, don't set based on existing data
-    // This ensures we only enable after the VideoTranscription component
-    // confirms ALL data is loaded
-
     document.addEventListener(
       'closecaption-data-complete',
       handleCloseCaptionComplete as EventListener,
@@ -714,9 +715,9 @@ const SpeakerCaption = ({
   return (
     <div
       className={cn(
-        '!flex items-center !gap-2',
+        '!flex items-center !gap-2 relative',
         (isTranscriptEditing || !isDataLoadingComplete) &&
-          'pointer-events-none opacity-50',
+          'pointer-events-none',
       )}
     >
       <div className="relative w-auto min-w-[100px]">
@@ -759,7 +760,7 @@ const SpeakerCaption = ({
                     onClick={handleRemoveSpeaker}
                     variant="ghost"
                     className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
-                   hover:bg-transparent opacity-0 group-hover/input:opacity-100 transition-opacity duration-200"
+                   duration-200"
                     disabled={!isDataLoadingComplete}
                   >
                     <IoMdClose
@@ -798,6 +799,30 @@ const SpeakerCaption = ({
           </PopoverContent>
         </Popover>
       </div>
+
+      {!isDataLoadingComplete && (
+        <HoverCard>
+          <HoverCardTrigger asChild>
+            <div
+              className="absolute inset-0 z-999"
+              style={{ pointerEvents: 'all' }}
+            />
+          </HoverCardTrigger>
+          <HoverCardContent
+            side="top"
+            align="center"
+            sideOffset={-22}
+            className="w-fit p-2 z-[999]"
+            style={{
+              backgroundColor: 'white',
+              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+              transform: 'translateX(-40%)', // Shift left to better center
+            }}
+          >
+            Waiting for Segments data to load...
+          </HoverCardContent>
+        </HoverCard>
+      )}
     </div>
   );
 };
