@@ -22,7 +22,7 @@ import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
-const { GET, POST } = useAxios();
+const { GET, POST, PUT } = useAxios();
 
 export interface IUpdateTimestampPayload {
   _id?: string;
@@ -392,6 +392,20 @@ const syncTranscript = () => {
     });
   };
 
+  const proofreadSegment = async (payload: {
+    process_id: string;
+    proofread_updates: {
+      segment_id: string;
+      proofread: boolean;
+    }[];
+  }) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.SYNC.PROOFREAD_SEGMENT,
+      data: payload,
+    });
+    return response;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -409,6 +423,7 @@ const syncTranscript = () => {
     getVersion,
     getInfiniteVersionHistoryParagraphs,
     getInfiniteVersionHistorySentences,
+    proofreadSegment,
   };
 };
 

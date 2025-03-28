@@ -305,6 +305,9 @@ export const SALINA = {
       BATCH_UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_segment`,
       BATCH_UPDATE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_paragraph`,
       BATCH_UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/v2/sentences/batch_update`,
+
+      PROOFREAD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/proofread`,
+      DELETE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/segment`,
     },
 
     GET: {
@@ -332,7 +335,6 @@ export const SALINA = {
       VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
       VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
-
     },
 
     DELETE: {

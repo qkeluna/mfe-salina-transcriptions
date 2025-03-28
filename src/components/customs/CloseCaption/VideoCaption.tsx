@@ -185,6 +185,46 @@ const VideoCaption = ({
     }
   }, [videoCurrentTime, wordsArray]);
 
+  const calculateCharacters = (
+    value: string,
+    endTimeInSec: number,
+    startTimeInSec: number,
+  ) => {
+    const charactersPerLine = calculateCpl({ text: value });
+
+    const wordsPerSec = calculateWps({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const wordsPerMin = calculateWpm({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const charactersPerSec = calculateCps({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const charactersPerMin = calculateCpm({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    return {
+      wps: wordsPerSec,
+      wpm: wordsPerMin,
+      cps: charactersPerSec,
+      cpm: charactersPerMin,
+      cpl: charactersPerLine,
+    };
+  };
+
   const latestPendingEdit = useMemo(() => {
     const captionPendingEdits = pendingEdits[captionDetails._id!];
     return captionPendingEdits?.at(-1);
@@ -538,16 +578,26 @@ const VideoCaption = ({
         setIsEditing(true);
       }
     } else {
-      setEditInfo({
-        text: timestamp_text,
-        htmlContent: generateHighlightedHtml(),
-        wps: 0,
-        wpm: 0,
-        cps: 0,
-        cpm: 0,
-        cpl: 0,
-        isInProgress: false,
-      });
+      const words = wordsArray?.map((word) => word.timestamp_text).join(' ');
+
+      if (words) {
+        const newCalculatedCharacters = calculateCharacters(
+          words,
+          timestampToSeconds(timestamp_end),
+          timestampToSeconds(timestamp_start),
+        );
+
+        setEditInfo({
+          text: timestamp_text,
+          htmlContent: generateHighlightedHtml(),
+          wps: newCalculatedCharacters.wps,
+          wpm: newCalculatedCharacters.wpm,
+          cps: newCalculatedCharacters.cps,
+          cpm: newCalculatedCharacters.cpm,
+          cpl: newCalculatedCharacters.cpl,
+          isInProgress: false,
+        });
+      }
     }
   }, [captionDetails._id, latestPendingEdit]);
 
@@ -646,7 +696,7 @@ const VideoCaption = ({
             <VideoAction
               mapedIdx={mapedIdx!}
               captionDetails={{ ...captionDetails, segment_idx: segment_index }}
-              setTranscription={setTranscription}
+              // setTranscription={setTranscription}
             />
           </div>
         </div>
