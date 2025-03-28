@@ -371,6 +371,24 @@ const VideoSingleTranscript = ({
     }
   }, [paragraphsData._id, latestPendingEdit]);
 
+  useEffect(() => {
+    if (isEditing) {
+      const editableElement = document.querySelector(
+        `#editable-transcript-${paragraphsData._id}`,
+      ) as HTMLElement;
+      if (editableElement) {
+        editableElement.focus();
+        const range = document.createRange();
+        range.selectNodeContents(editableElement);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing, latestPendingEdit?.htmlContent, editInfo.htmlContent]);
+
   return (
     <div
       className={cn(
