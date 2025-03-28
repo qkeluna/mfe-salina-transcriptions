@@ -338,7 +338,7 @@ const useTranslate = () => {
       resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
-      if (currentPage !== totalPages) {
+      if (currentPage < totalPages) {
         await showTranslatedSentences({
           target_translation_iso_code,
           isWordCountMatchPayload,
@@ -881,7 +881,7 @@ const useTranslate = () => {
 
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
-      if (currentPage !== totalPages) {
+      if (currentPage < totalPages) {
         const currentProgress = Math.floor((currentPage / totalPages) * 100);
 
         setTranslatedProgress(currentProgress);

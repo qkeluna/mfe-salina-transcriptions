@@ -108,7 +108,7 @@ const TranslationsHeader = () => {
     setTranslationTargetLanguage,
     isReprocessingChunk,
     isWordCountLoading,
-    setIsWordCountLoading,
+    // setIsWordCountLoading,
     setIsReprocessingTranslation,
     addParsedTranslatedParagraphs,
     showTranslatedData,
@@ -161,7 +161,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
-    createTranslateForWordMatchCount,
+    // createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -637,14 +637,16 @@ const TranslationsHeader = () => {
                   isWordCountLoading
                 }
                 onClick={async () => {
-                  setIsWordCountLoading(true);
-                  await createTranslateForWordMatchCount({
-                    language: translationTargetLanguage,
-                    isWordCountMatchPayload: isWordCountMatch,
-                    reprocess: true,
-                  });
+                  // setIsWordCountLoading(true);
+                  // await createTranslateForWordMatchCount({
+                  //   language: translationTargetLanguage,
+                  //   isWordCountMatchPayload: isWordCountMatch,
+                  //   reprocess: true,
+                  // });
 
-                  setIsWordCountLoading(false);
+                  console.log('reprocess');
+
+                  // setIsWordCountLoading(false);
                 }}
               />
             </HoverCardTrigger>
