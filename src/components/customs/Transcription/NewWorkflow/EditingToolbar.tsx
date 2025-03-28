@@ -64,7 +64,7 @@ const EditingToolbar = ({
     setEditHistory([]);
     setHistoryPosition(-1);
     setLastEditedParagraphId(null);
-    resetReactVirtualized?.();
+    resetReactVirtualized();
   };
 
   const shouldShowToolbar = isTranscriptEditing || isTranslationsEditing;
@@ -326,7 +326,7 @@ const EditingToolbar = ({
               className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2"
               onClick={() => {
                 handleClose?.();
-                resetReactVirtualized?.();
+                resetEditing();
               }}
             >
               <Button

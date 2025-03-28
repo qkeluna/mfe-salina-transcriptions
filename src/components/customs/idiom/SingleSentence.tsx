@@ -36,12 +36,12 @@ import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   addWhiteSpaces,
   confidenceColor,
+  confidenceColorForTiptap,
   extractServerErrorMessage,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -59,14 +59,13 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import RenderEditableSentence from './RenderEditableSentence';
 import WordsSentence from './WordsSentence';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -96,7 +95,6 @@ const SingleSentence = (props: Props) => {
   const processIdFromParams = searchParams.get('processId');
   const translationServiceFromParams = searchParams.get('translationService');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const [inProgress] = useState(false);
   const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -425,32 +423,35 @@ const SingleSentence = (props: Props) => {
     return sentencePendingEdits?.at(-1);
   }, [pendingEdits, sentence_idx]);
 
-  const handleEditMode = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (
-      (e.ctrlKey || e.metaKey) &&
-      (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
-    ) {
-      e.preventDefault();
-    }
-  };
-
   const generateHighlightedHtml = () => {
     if (!words || words.length === 0) return sentence;
 
     return words
-      .map(
-        (textData) =>
-          `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${(textData.timestamp_text || textData.word || '').trim()}</span>`,
-      )
+      .map((textData, index) => {
+        const wordText = textData?.word || textData?.timestamp_text;
+        let wordSpan = '';
+
+        if (isEditing && isWordConfidenceOn) {
+          if (textData?.confidence && textData.confidence < 0.8) {
+            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText.trim()}</mark>`;
+          } else {
+            wordSpan = `<span>${wordText.trim()}</span>`;
+          }
+        } else {
+          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${wordText.trim()}</span>`;
+        }
+
+        const spaceSpan = index < words.length - 1 ? '<span> </span>' : '';
+        return wordSpan + spaceSpan;
+      })
       .join('');
   };
 
-  const handleOnInputChange = (e: ContentEditableEvent) => {
+  const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    resetReactVirtualized({ rowIndex: sentence_idx });
 
-    const htmlContent = e.target.value;
-    const value = addWhiteSpaces(htmlContent);
+    const plainText = addWhiteSpaces(text);
+    const value = plainText.replace(/\n/g, '');
 
     const sentenceUpdate = {
       timestamp_text: value,
@@ -466,14 +467,7 @@ const SingleSentence = (props: Props) => {
     handleOnInputChange,
   ]);
 
-  const handleSave = async () => {
-    const editableElement = document.getElementById(
-      `editable-sentence-${sentence_idx}`,
-    );
-
-    const htmlContent = editableElement?.innerHTML || '';
-    const plainText = addWhiteSpaces(htmlContent);
-
+  const handleSave = async (plainText: string, htmlContent: string) => {
     const sentenceUpdate = {
       timestamp_text: plainText,
       htmlContent,
@@ -926,7 +920,7 @@ const SingleSentence = (props: Props) => {
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [isWordConfidenceOn, theme, words]);
+  }, [isWordConfidenceOn, theme, words, isTranscriptEditing]);
 
   const renderSentence = useMemo(() => {
     if (isEditing) {
@@ -938,13 +932,10 @@ const SingleSentence = (props: Props) => {
 
       return (
         <span className="break-words text-text-paragraph w-full">
-          <ContentEditable
-            id={`editable-sentence-${sentence_idx}`}
-            className="outline-none ml-1"
-            html={htmlContent}
+          <EditableContent
+            content={htmlContent}
             onChange={debounceHandler}
             onBlur={handleSave}
-            onKeyDown={handleEditMode}
           />
         </span>
       );
@@ -992,14 +983,10 @@ const SingleSentence = (props: Props) => {
         // }}
         // onKeyDown={handleKeyEvent}
       >
-        <RenderEditableSentence
-          partOfSentence={partOfSentence}
-          isEditing={isEditing}
-          editInfo={editInfo.text}
-          handleOnInputChange={debounceHandler}
-          handleEditMode={handleEditMode}
-          id={sentence_idx.toString()}
-          handleSave={handleSave}
+        <EditableContent
+          content={partOfSentence}
+          onChange={debounceHandler}
+          onBlur={handleSave}
         />
       </span>
     ));
@@ -1011,6 +998,7 @@ const SingleSentence = (props: Props) => {
     selectedHighlightOption,
     isWordConfidenceOn,
     theme,
+    isTranscriptEditing,
   ]);
 
   const renderSingleSentence = () => {

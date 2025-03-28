@@ -170,6 +170,10 @@
   animation: gradient 1.8s ease-in-out infinite;
 }
 
+.ProseMirror:focus {
+  outline: none;
+}
+
 /* .vjs_video_3-dimensions {
   width: 100% !important;
   height: 100% !important;
