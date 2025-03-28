@@ -212,15 +212,6 @@ const SpeakerCaption = ({
       previousSpeakerNameRef.current ||
       '';
 
-    // When removing, set to original name (will display as blank)
-    updateSpeaker(processId, {
-      speaker: originalName,
-      timestamp_start,
-      timestamp_end,
-      segment_idx,
-      segment_id,
-    });
-
     setState((prev) => ({
       ...prev,
       speakerName: originalName,
@@ -284,15 +275,6 @@ const SpeakerCaption = ({
                 return item;
               });
               setCloseCaptionDetails(newDetails);
-
-              // Also update the segment in the speaker store
-              updateSpeaker(processId, {
-                speaker: originalName,
-                timestamp_start,
-                timestamp_end,
-                segment_idx,
-                segment_id: updatedSegmentId,
-              });
             }
           } catch (error) {
             console.error('Error updating speaker name:', error);

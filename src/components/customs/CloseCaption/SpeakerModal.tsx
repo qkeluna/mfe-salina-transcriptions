@@ -360,12 +360,21 @@ export const SpeakerAssignmentModal = ({
         currentTranscriptPage,
         updatedCloseCaptionDetails!,
       ).then(async () => {
-        // Collect all speaker updates into a single array
+        // Format proper speaker names with [orig: ] tags when needed
         const allSpeakerUpdates = speakerGroups.flatMap((group) =>
-          group.segments.map((segment) => ({
-            segment_id: segment._id || '',
-            new_speaker: group.newName,
-          })),
+          group.segments.map((segment) => {
+            const { originalName } = group;
+            const speakerName = group.newName;
+            const formattedName =
+              originalName !== speakerName && originalName !== 'Unknown'
+                ? `${speakerName} [orig: ${originalName}]`
+                : speakerName;
+
+            return {
+              segment_id: segment._id || '',
+              new_speaker: formattedName,
+            };
+          }),
         );
 
         console.log(
@@ -374,6 +383,10 @@ export const SpeakerAssignmentModal = ({
 
         try {
           // Call updateSpeakerNameInBatches once with all updates
+          await updateSpeakerNameInBatches({
+            process_id: fileIdFromParams,
+            speaker_updates: allSpeakerUpdates,
+          });
 
           console.log('Speaker updates completed successfully');
 
@@ -498,12 +511,21 @@ export const SpeakerAssignmentModal = ({
         currentTranscriptPage,
         updatedCloseCaptionDetails!,
       ).then(async () => {
-        // Collect all speaker updates into a single array
+        // Format proper speaker names with [orig: ] tags when needed
         const allSpeakerUpdates = updatedGroups.flatMap((group) =>
-          group.segments.map((segment) => ({
-            segment_id: segment._id || '',
-            new_speaker: group.newName,
-          })),
+          group.segments.map((segment) => {
+            const { originalName } = group;
+            const speakerName = group.newName;
+            const formattedName =
+              originalName !== speakerName && originalName !== 'Unknown'
+                ? `${speakerName} [orig: ${originalName}]`
+                : speakerName;
+
+            return {
+              segment_id: segment._id || '',
+              new_speaker: formattedName,
+            };
+          }),
         );
 
         console.log(
@@ -514,7 +536,7 @@ export const SpeakerAssignmentModal = ({
           // Call updateSpeakerNameInBatches once with all updates
           await updateSpeakerNameInBatches({
             process_id: fileIdFromParams,
-            speaker_updates: allSpeakerUpdates, // Passing the array of updates here
+            speaker_updates: allSpeakerUpdates,
           });
 
           console.log('Speaker updates completed successfully');
