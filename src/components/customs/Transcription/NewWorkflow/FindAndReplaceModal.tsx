@@ -99,7 +99,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     ? closeCaptionDetails
     : pathname.includes('/transcriptions/sentence')
       ? sentencesDetails
-      : transcriptByParagraphs;
+      : pathname.includes('/transcriptions/chapter') ||
+          pathname.includes('/transcriptions/transcription')
+        ? transcriptByParagraphs
+        : transcriptByParagraphs; // fallback
 
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);

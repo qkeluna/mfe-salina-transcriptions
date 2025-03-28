@@ -1028,11 +1028,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       if (dataType === 'original') {
         if (processId && numberpagescached && Array.isArray(updatedItems)) {
           try {
-            if (
-              pathname.includes(
-                'transcriptions/transcription || transcriptions/chapter',
-              )
-            ) {
+            if (pathname.includes('transcriptions/transcription')) {
               console.log(
                 '[Persistence] Route matched: /transcriptions/transcription — Saving paragraphs',
               );
@@ -1043,6 +1039,20 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                 updatedItems,
               );
               console.log('#updatedItems', updatedItems);
+              setTranscriptByParagraphs?.(updatedItems);
+            }
+
+            if (pathname.includes('transcriptions/chapter')) {
+              console.log(
+                '[Persistence] Route matched: /transcriptions/chapter — Saving paragraphs',
+              );
+              await persistVideoTranscriptParagraphsIDB(
+                processId,
+                null,
+                numberpagescached,
+                updatedItems,
+              );
+              console.log('#99updatedItems', updatedItems);
               setTranscriptByParagraphs?.(updatedItems);
             }
 
@@ -1272,8 +1282,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (processId && numberpagescached && Array.isArray(updatedItems)) {
           try {
             if (
-              pathname.includes('/transcriptions/transcription') ||
-              pathname.includes('/transcriptions/chapter')
+              pathname.includes('/transcriptions/transcription')
+              // ||
+              // pathname.includes('/transcriptions/chapter')
             ) {
               console.log(
                 '[Persistence] Route matched: /transcriptions/transcription or /transcriptions/chapter — Saving paragraphs',
@@ -1428,7 +1439,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const segmentsToUpdate = extractSegmentsToUpdate(updatedItems, [
         segmentIndex,
       ]);
-      console.log('[Find & Replace] Triggered replaceSingleMatch', {
+      console.log('1[Find & Replace] Triggered replaceSingleMatch', {
         findQuery,
         replaceQuery,
         processId,
