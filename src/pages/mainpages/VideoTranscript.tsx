@@ -122,6 +122,14 @@ const TranscriptList = ({
   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
+
+  const { addPendingEdit, pendingEdits } = transcribeStore([
+    'addPendingEdit',
+    'pendingEdits',
+  ]);
+
+  console.log({ pendingEdits });
+
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const [isTyping, setIsTyping] = useState<boolean>(false);
@@ -133,6 +141,9 @@ const TranscriptList = ({
   const [targetItem, setTargetItem] = useState<TranscriptByParagraphs | null>(
     null,
   );
+
+  const [draggedHtmlContent, setDraggedHtmlContent] = useState<string>('');
+  const [targetHtmlContent, setTargetHtmlContent] = useState<string>('');
 
   const [dragDirection, setDragDirection] = useState<
     'left' | 'right' | 'top' | 'bottom' | null
@@ -160,8 +171,6 @@ const TranscriptList = ({
   ): 'left' | 'right' | 'top' | 'bottom' | null => {
     const targetElement = itemRefs.current.get(targetId);
 
-    console.log({ targetElement, targetId });
-
     if (!targetElement || !targetId) return null;
 
     const rect = targetElement.getBoundingClientRect();
@@ -187,7 +196,15 @@ const TranscriptList = ({
     // Set the drag image to be the element itself (follows cursor)
     const draggedElement = itemRefs.current.get(item.timestamp_start);
 
-    console.log({ draggedElement });
+    const element = (
+      document.getElementById(item.timestamp_start)?.childNodes[0].childNodes[0]
+        .childNodes[0].childNodes[0].childNodes[0].childNodes[0]
+        .childNodes[0] as HTMLElement
+    )?.innerHTML;
+
+    setDraggedHtmlContent(element);
+
+    console.log({ draggedElement, element });
 
     if (draggedElement) {
       // This offset centers the element under the cursor
@@ -224,6 +241,19 @@ const TranscriptList = ({
     const direction = getDragDirection(e, targetId);
     setDragDirection(direction);
     setTargetItem(transcriptByParagraphs[targetNextIndex]);
+
+    // const targetHtmlContent = (
+    //   document.getElementById(targetId)?.childNodes[0].childNodes[0]
+    //     .childNodes[0].childNodes[0].childNodes[0].childNodes[0] as HTMLElement
+    // )?.innerHTML;
+
+    const targetNode =
+      itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
+        .childNodes[0].childNodes[0].childNodes[0];
+
+    const targetHtmlContent = (targetNode as HTMLElement)?.innerHTML;
+
+    setTargetHtmlContent(targetHtmlContent);
   };
 
   // Get indicator class based on drag direction
@@ -232,9 +262,9 @@ const TranscriptList = ({
 
     switch (dragDirection) {
       case 'left':
-        return 'border-l-[0px] border-primary';
+        return 'border-l-[1px] border-primary';
       case 'right':
-        return 'border-r-[0px] border-primary';
+        return 'border-r-[1px] border-primary';
       case 'top':
         return 'border-t-[0px] border-primary';
       case 'bottom':
@@ -328,6 +358,42 @@ const TranscriptList = ({
                 }}
                 onDragStart={(e) => handleDragStart(e, paragraphsData)}
                 onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
+                onDragEnd={() => {
+                  console.log('drag end');
+                  console.log({ draggedItem, targetItem });
+
+                  if (dragDirection === 'left') {
+                    addPendingEdit(draggedItem?._id || '', {
+                      paragraph_id: draggedItem?._id || '',
+                      paragraph_text: draggedItem?.timestamp_text || '',
+                      paragraph_start: draggedItem?.timestamp_start || '',
+                      paragraph_end: draggedItem?.timestamp_end || '',
+                      htmlContent: ``,
+                    });
+
+                    addPendingEdit(targetItem?._id || '', {
+                      paragraph_id: targetItem?._id || '',
+                      paragraph_text: targetItem?.timestamp_text || '',
+                      paragraph_start: targetItem?.timestamp_start || '',
+                      paragraph_end: targetItem?.timestamp_end || '',
+                      htmlContent: `${draggedHtmlContent}${targetHtmlContent}`,
+                    });
+                  }
+
+                  if (dragDirection === 'right') {
+                    addPendingEdit(targetItem?._id || '', {
+                      paragraph_id: targetItem?._id || '',
+                      paragraph_text: targetItem?.timestamp_text || '',
+                      paragraph_start: targetItem?.timestamp_start || '',
+                      paragraph_end: targetItem?.timestamp_end || '',
+                      htmlContent: `${targetHtmlContent} ${draggedHtmlContent}`,
+                    });
+                  }
+
+                  setDragDirection(null);
+
+                  resetReactVirtualized();
+                }}
                 draggable
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}

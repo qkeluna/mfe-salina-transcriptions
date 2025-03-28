@@ -115,6 +115,7 @@ const EditingToolbar = ({
   // Go back one step in history to apply undo
   const handleUndo = () => {
     if (!canUndo()) return;
+    resetReactVirtualized();
 
     const newPosition = historyPosition - 1;
     const previousState = editHistory[newPosition];
@@ -150,6 +151,8 @@ const EditingToolbar = ({
   // Go forward one step in history to apply redo
   const handleRedo = () => {
     if (!canRedo()) return;
+
+    resetReactVirtualized();
 
     const newPosition = historyPosition + 1;
     const nextState = editHistory[newPosition];

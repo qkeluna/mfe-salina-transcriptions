@@ -277,6 +277,8 @@ const VideoSingleTranscript = ({
         generateHighlightedHtml() ||
         '';
 
+      console.log({ htmlContent });
+
       return (
         <EditableContent
           content={htmlContent}
@@ -386,6 +388,7 @@ const VideoSingleTranscript = ({
         'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
         selectedLanguageValue && 'w-[100%]',
         makewithsalinaroute && 'px-0 pt-0',
+        latestPendingEdit?.htmlContent === '' && 'hidden',
       )}
     >
       <div className="bg-red-500/0 w-full">
@@ -441,7 +444,14 @@ const VideoSingleTranscript = ({
               </p>
             </div>
 
-            <div className={cn('flex items-center mt-4 gap-2', '')}>
+            <div
+              className={cn(
+                'flex items-center mt-4 gap-2',
+                // Object.keys(latestPendingEdit || {}).length === 0 &&
+                //   latestPendingEdit?.innerHTML === '' &&
+                //   'hidden',
+              )}
+            >
               <p className="font-[400] text-[10px] text-[#64748b]">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')
