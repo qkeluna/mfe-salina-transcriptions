@@ -313,10 +313,7 @@ const useTranslate = () => {
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: modelUsedPayload,
-        origin_translation_iso_code:
-          videoDetails?.transcript_detected_iso_code! || 'en',
-        model: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt-4',
-        version: 1,
+        model: isWordCountMatchPayload ? 'gpt-o1-mini' : 'gpt-4o',
         page,
       });
 
