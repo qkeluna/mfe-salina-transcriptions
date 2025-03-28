@@ -319,10 +319,10 @@ const useTranslate = () => {
 
       const data = response.data;
 
-      const transformData = data.map((item, idx) => {
+      const transformData = data.map((item: any, idx) => {
         return {
           _id: item._id,
-          sentence: item.sentence,
+          sentence: item.timestamp_text,
           sentence_idx: idx,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,

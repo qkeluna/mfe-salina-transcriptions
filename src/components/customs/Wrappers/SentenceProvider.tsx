@@ -115,8 +115,6 @@ const SentenceProvider = ({ children }: any) => {
         };
       });
 
-    console.log({ sentences });
-
     return sentences;
   }, [infiniteSentencesData]);
 

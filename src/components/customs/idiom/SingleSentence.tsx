@@ -1120,7 +1120,7 @@ const SingleSentence = (props: Props) => {
         )}
       >
         <p className="tabular-nums">
-          {(mappedIndex || 0 + 1).toString().padStart(3, '0')}
+          {(mappedIndex! + 1).toString().padStart(3, '0')}
         </p>
         <Icon.ArrowLeftTriangle className="flex-shrink-0 w-3" />
       </div>
