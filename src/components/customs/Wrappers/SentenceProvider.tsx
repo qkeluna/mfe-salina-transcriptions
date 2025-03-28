@@ -110,6 +110,7 @@ const SentenceProvider = ({ children }: any) => {
             timestamp_end: word.timestamp_end,
             speaker: word.speaker || '',
             version: word.version || 0,
+            confidence: word.confidence,
           })),
           version: item.version,
         };
