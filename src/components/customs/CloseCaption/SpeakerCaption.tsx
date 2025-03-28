@@ -104,6 +104,9 @@ const SpeakerCaption = ({
     open: false,
   });
 
+  // Add a state to track if API data loading is complete
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(false);
+
   const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
@@ -681,12 +684,39 @@ const SpeakerCaption = ({
     onSpeakerChange?.(selectedName);
   };
 
+  // Listen for the closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      // Check if this is the correct process ID before enabling
+      if (event.detail?.id === processId) {
+        setIsDataLoadingComplete(true);
+      }
+    };
+
+    // Only listen for the event, don't set based on existing data
+    // This ensures we only enable after the VideoTranscription component
+    // confirms ALL data is loaded
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+    console.log(isDataLoadingComplete);
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [processId, closeCaptionDetails]);
+
   const displayName = getDisplayName(state.speakerName);
   return (
     <div
       className={cn(
         '!flex items-center !gap-2',
-        isTranscriptEditing && 'pointer-events-none',
+        (isTranscriptEditing || !isDataLoadingComplete) &&
+          'pointer-events-none opacity-50',
       )}
     >
       <div className="relative w-auto min-w-[100px]">
@@ -721,6 +751,7 @@ const SpeakerCaption = ({
                       open: true,
                     }))
                   }
+                  disabled={!isDataLoadingComplete}
                 />
                 {state.inputValue && (
                   <Button
@@ -729,6 +760,7 @@ const SpeakerCaption = ({
                     variant="ghost"
                     className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
                    hover:bg-transparent opacity-0 group-hover/input:opacity-100 transition-opacity duration-200"
+                    disabled={!isDataLoadingComplete}
                   >
                     <IoMdClose
                       size={16}

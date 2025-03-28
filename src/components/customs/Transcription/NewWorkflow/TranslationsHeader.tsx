@@ -36,7 +36,7 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from 'react-query';
@@ -88,6 +88,8 @@ const TranslationsHeader = () => {
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(false);
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const {
     translationTargetLanguage,
@@ -167,6 +169,28 @@ const TranslationsHeader = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
+
+  // Listen for the closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      // Check if this is the correct process ID before enabling
+      if (event.detail?.id === processIdFromParams) {
+        setIsDataLoadingComplete(true);
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+    console.log(isDataLoadingComplete);
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [processIdFromParams, closeCaptionDetails]);
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -697,6 +721,7 @@ const TranslationsHeader = () => {
                 setSpeakerModalOpen(true);
                 setInsideModal(true);
               }}
+              disabled={!isDataLoadingComplete}
               className="font-semibold r-0 select-none"
             >
               Detect Speaker

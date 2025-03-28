@@ -1065,6 +1065,13 @@ const VideoTranscription = () => {
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);
+
+      // Dispatch custom event when all close caption data is loaded
+      const completionEvent = new CustomEvent('closecaption-data-complete', {
+        detail: { id, data },
+      });
+      document.dispatchEvent(completionEvent);
+
       return;
     }
 
