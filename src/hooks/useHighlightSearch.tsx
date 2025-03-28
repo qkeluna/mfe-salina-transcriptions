@@ -213,7 +213,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               globalIndex: positions.length,
               text: match[0],
               timestamp_start: item.timestamp_start,
-              transcription_segment: item[indexKey],
+              transcription_segment:
+                item[indexKey] || item.transcription_segment,
               _id: matchingWordId || item._id,
               ...(item.chapterId !== undefined && {
                 chapterId: item.chapterId,
@@ -1189,13 +1190,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const findId: string[] = highlightPositions
         .map((h) => h._id)
         .filter(Boolean);
-
-      // console.log('[Find & Replace] Triggered replaceSingleMatch', {
-      //   findQuery,
-      //   replaceQuery,
-      //   processId,
-      //   dataType,
-      // });
+      console.log('findId', findId);
 
       const sourceItems = textKey === 'sentence' ? storedItems : items;
 
@@ -1251,6 +1246,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         const wordToUpdate = item.words.find(
           (word: any) => word._id === wordId,
         );
+        console.log({ wordToUpdate });
         if (wordToUpdate) {
           // Update this specific word's text
           // console.log('Found word to update', wordToUpdate);
@@ -1259,6 +1255,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           // If this word has nested data, update that too
           if (wordToUpdate.words && Array.isArray(wordToUpdate.words)) {
             wordToUpdate.words.forEach((w: any) => {
+              console.log({ w });
               if (w._id === wordId) {
                 w.timestamp_text = replaceQuery;
               }
@@ -1274,6 +1271,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updateSegmentsWithNewText(item, newText);
       }
 
+      console.log({
+        processId,
+        numberpagescached,
+        Array: Array.isArray(updatedItems),
+      });
+
       // console.log('1Updating items', {
       //   updatedItems,
       // });
@@ -1282,9 +1285,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (processId && numberpagescached && Array.isArray(updatedItems)) {
           try {
             if (
-              pathname.includes('/transcriptions/transcription')
+              // pathname.includes('/transcriptions/transcription')
               // ||
-              // pathname.includes('/transcriptions/chapter')
+              pathname.includes('/transcriptions/chapter')
             ) {
               console.log(
                 '[Persistence] Route matched: /transcriptions/transcription or /transcriptions/chapter — Saving paragraphs',
