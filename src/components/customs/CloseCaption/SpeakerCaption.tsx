@@ -23,14 +23,11 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 
-import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
-  updateSpeakerName,
-  updateSpeakerNameInBatches,
-} from '@/dataServices/salina/speakerServices';
+import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
 // import { debounce } from 'lodash';
 import {
   HoverCard,
@@ -128,7 +125,7 @@ const SpeakerCaption = ({
     ]);
 
   const previousSpeakerNameRef = useRef<string | null>(null);
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
 
   // Memoize segment data lookup using closeCaptionDetails
   const segmentData = useMemo(() => {
@@ -156,7 +153,7 @@ const SpeakerCaption = ({
     // Filter out empty speakers and return unique values
     return Array.from(new Set(allSpeakers)).filter(Boolean);
   }, [closeCaptionDetails]);
-
+  /*
   // Clean, simple version of updateAllMatchingSpeakers
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
     if (!processId || !oldName) return;
@@ -205,7 +202,7 @@ const SpeakerCaption = ({
       });
     }
   };
-
+*/
   const handleRemoveSpeaker = () => {
     if (!processId) return;
 
@@ -340,7 +337,7 @@ const SpeakerCaption = ({
       inputValue: getDisplayName(state.speakerName),
     }));
   }, [state.speakerName]);
-
+  /*
   // Update closeCaptionDetails and API
   const updateCloseCaptionsAndAPI = (
     currentCloseCaptions: any[],
@@ -397,7 +394,7 @@ const SpeakerCaption = ({
       });
     }
   };
-
+*/
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;

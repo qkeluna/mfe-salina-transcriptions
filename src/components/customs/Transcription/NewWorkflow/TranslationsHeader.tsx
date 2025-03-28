@@ -48,10 +48,10 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
-import { useTranslateService } from '@/dataServices/salina/translateService';
 import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
 

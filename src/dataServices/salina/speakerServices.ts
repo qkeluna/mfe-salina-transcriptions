@@ -79,10 +79,6 @@ export const updateSpeakerNameInBatches = async (payload: IUpdateSpeaker) => {
     batches.push(speaker_updates.slice(i, i + BATCH_SIZE));
   }
 
-  console.log(
-    `Processing ${speaker_updates.length} updates in ${batches.length} batches`,
-  );
-
   // If no updates, return empty success response
   if (batches.length === 0) {
     return { success: true, message: 'No updates to process' };
@@ -98,9 +94,6 @@ export const updateSpeakerNameInBatches = async (payload: IUpdateSpeaker) => {
 
     try {
       // Show progress in console
-      console.log(
-        `Processing batch ${i + 1}/${batches.length} (${batches[i].length} updates)`,
-      );
 
       const response = await PUT({
         url: SALINA.TRANSCRIBE.PUT.UPDATE_SPEAKER,
@@ -110,6 +103,7 @@ export const updateSpeakerNameInBatches = async (payload: IUpdateSpeaker) => {
       // Store the last response to return
       lastResponse = response;
     } catch (error) {
+      // eslint-disable-next-line no-console
       console.error(`Error in batch ${i + 1}:`, error);
       throw error; // Re-throw to let caller handle the error
     }
@@ -166,6 +160,7 @@ export const getSpeakersFromCloseCaptions = (
 
     return speakers;
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error processing closeCaptionDetails:', error);
     return [];
   }

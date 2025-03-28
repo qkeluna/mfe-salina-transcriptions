@@ -20,7 +20,6 @@ import { Separator } from '@/components/ui/separator';
 import { useSearchParams } from 'react-router-dom';
 import {
   getSpeakers,
-  updateSpeakerName,
   updateSpeakerNameInBatches,
 } from '@/dataServices/salina/speakerServices';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
@@ -375,10 +374,6 @@ export const SpeakerAssignmentModal = ({
 
         try {
           // Call updateSpeakerNameInBatches once with all updates
-          const response = await updateSpeakerNameInBatches({
-            process_id: fileIdFromParams,
-            speaker_updates: allSpeakerUpdates,
-          });
 
           console.log('Speaker updates completed successfully');
 
@@ -390,30 +385,6 @@ export const SpeakerAssignmentModal = ({
           // Refresh local state with the latest data from the server
           if (updatedSpeakers.length > 0) {
             // Group speakers by their names again
-            const updatedGroups = updatedSpeakers.reduce<
-              Record<string, SpeakerGroup>
-            >((acc, speaker) => {
-              const speakerName = speaker.speaker || 'Unknown';
-
-              if (!acc[speakerName]) {
-                acc[speakerName] = {
-                  originalName: speakerName,
-                  newName: speakerName,
-                  segments: [],
-                };
-              }
-
-              acc[speakerName].segments.push({
-                timestamp_start: speaker.timestamp_start,
-                timestamp_end: speaker.timestamp_end,
-                segment_idx: speaker.segment_idx,
-                timestamp_text: speaker.timestamp_text,
-                words: speaker.words,
-                _id: speaker._id,
-              });
-
-              return acc;
-            }, {});
 
             // Refresh close caption details with updated IDs
             const latestCloseCaptionDetails = updatedSpeakers.map(
@@ -541,7 +512,7 @@ export const SpeakerAssignmentModal = ({
 
         try {
           // Call updateSpeakerNameInBatches once with all updates
-          const response = await updateSpeakerNameInBatches({
+          await updateSpeakerNameInBatches({
             process_id: fileIdFromParams,
             speaker_updates: allSpeakerUpdates, // Passing the array of updates here
           });
@@ -557,30 +528,6 @@ export const SpeakerAssignmentModal = ({
             // Refresh local state with the latest data from the server
             if (updatedSpeakers.length > 0) {
               // Group speakers by their names again
-              const refreshedGroups = updatedSpeakers.reduce<
-                Record<string, SpeakerGroup>
-              >((acc, speaker) => {
-                const speakerName = speaker.speaker || 'Unknown';
-
-                if (!acc[speakerName]) {
-                  acc[speakerName] = {
-                    originalName: speakerName,
-                    newName: speakerName,
-                    segments: [],
-                  };
-                }
-
-                acc[speakerName].segments.push({
-                  timestamp_start: speaker.timestamp_start,
-                  timestamp_end: speaker.timestamp_end,
-                  segment_idx: speaker.segment_idx,
-                  timestamp_text: speaker.timestamp_text,
-                  words: speaker.words,
-                  _id: speaker._id,
-                });
-
-                return acc;
-              }, {});
 
               // Refresh close caption details with updated IDs
               const latestCloseCaptionDetails = updatedSpeakers.map(
