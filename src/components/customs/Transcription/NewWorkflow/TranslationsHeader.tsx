@@ -51,6 +51,7 @@ import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
 
@@ -77,6 +78,8 @@ const TranslationsHeader = () => {
   const { setProgressiveSentence } = useIdiomsStore(['setProgressiveSentence']);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+
+  const { createWordTranslation } = useTranslateService();
 
   const { setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
@@ -107,8 +110,10 @@ const TranslationsHeader = () => {
     setTranslationTargetLanguage,
     isReprocessingChunk,
     isWordCountLoading,
-    setIsWordCountLoading,
+    // setIsWordCountLoading,
     setIsReprocessingTranslation,
+    addParsedTranslatedParagraphs,
+    showTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -131,6 +136,7 @@ const TranslationsHeader = () => {
     'isWordCountLoading',
     'setIsWordCountLoading',
     'setIsReprocessingTranslation',
+    'addParsedTranslatedParagraphs',
   ]);
 
   const {
@@ -157,7 +163,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
-    createTranslateForWordMatchCount,
+    // createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -301,6 +307,15 @@ const TranslationsHeader = () => {
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
 
+        await createWordTranslation({
+          transcribe_id: processIdFromParams!,
+          translate_by: isWordCountMatch
+            ? TRANSLATION_SERVICE.O1MINI
+            : TRANSLATION_SERVICE.GPT4O,
+          language: translationLanguage!,
+          // user_id: '66d2ac610adf734f5259e75c',
+        });
+
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
@@ -360,25 +375,10 @@ const TranslationsHeader = () => {
   useEffect(() => {
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
-      // as {
-      //   data?: {
-      //     transcript_segment_idx?: number;
-      //     segments: any[];
-      //     language: string;
-      //     text: string;
-      //   };
-      //   process_type?: string;
-      //   progress_info?: string;
-      //   status?: string;
-      // };
 
-      // setIsTranslatingTranscript(true);
       resetReactVirtualized();
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        // setIsReprocessingChunk(false);
-        // setIsTranslatingTranscript(false);
-
         socket.emit('join_room', processIdFromParams!);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
@@ -392,13 +392,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      // const removeLastData = parseData.slice(0, parseData.length - 1);
-
-      // console.log({ removeLastData });
-
-      // const lastData = parseData[parseData.length - 1];
-
-      // setTranslatedProgress(parseData.progress_info.percentDoneAsNumber);
+      addParsedTranslatedParagraphs(parseData.data);
 
       parseData.data.segments.forEach((item: any) => {
         addParsedCloseCaption(item);
@@ -451,7 +445,7 @@ const TranslationsHeader = () => {
               `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
               // translationService,
               filterCurrentSelectedLanguage[0].value,
-              parsedCloseCaption,
+              showTranslatedData,
             );
 
             // o1-mini' : 'gpt-4o
@@ -459,7 +453,7 @@ const TranslationsHeader = () => {
         }
       }
     }
-  }, [isTranslatingTranscript, parsedCloseCaption]);
+  }, [isTranslatingTranscript, parsedCloseCaption, showTranslatedData]);
 
   useEffect(() => {
     setSupportedLanguages({
@@ -482,7 +476,7 @@ const TranslationsHeader = () => {
         });
       }
     }
-  }, [translationLanguage, translationService, combinedSupportedLanguage]);
+  }, [translationLanguage, translationService]);
 
   // console.log(versionHistory);
 
@@ -667,14 +661,16 @@ const TranslationsHeader = () => {
                   isWordCountLoading
                 }
                 onClick={async () => {
-                  setIsWordCountLoading(true);
-                  await createTranslateForWordMatchCount({
-                    language: translationTargetLanguage,
-                    isWordCountMatchPayload: isWordCountMatch,
-                    reprocess: true,
-                  });
+                  // setIsWordCountLoading(true);
+                  // await createTranslateForWordMatchCount({
+                  //   language: translationTargetLanguage,
+                  //   isWordCountMatchPayload: isWordCountMatch,
+                  //   reprocess: true,
+                  // });
 
-                  setIsWordCountLoading(false);
+                  console.log('reprocess');
+
+                  // setIsWordCountLoading(false);
                 }}
               />
             </HoverCardTrigger>

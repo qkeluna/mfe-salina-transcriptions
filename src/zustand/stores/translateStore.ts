@@ -1,8 +1,6 @@
+import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import {
-  TranslatedCloseCaption,
-  TranslatedParagraps,
-} from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ISegments } from './videoStore';
@@ -48,6 +46,7 @@ export interface TranscriptData {
   transcription_segment: number;
   is_reprocess?: boolean;
 }
+
 interface Segment {
   segment_idx: number;
   timestamp_text: string;
@@ -58,6 +57,13 @@ interface Segment {
   timestamp_cps: number;
   timestamp_cpm: number;
   timestamp_cpl: number;
+}
+
+interface ParsedData {
+  text: string;
+  language: string;
+  paragraph_idx: number;
+  segments: Segment[];
 }
 
 interface TranslatedStoreType {
@@ -86,8 +92,8 @@ interface TranslatedStoreType {
   setIsTranslatingTranscript: (data: boolean) => void;
 
   // showTranslatedCloseCaption: ITranslatedCloseCaption[];
-  showTranslatedCloseCaption: TranslatedCloseCaption[];
-  setShowTranslatedCloseCaption: (data: any) => void;
+  showTranslatedCloseCaption: ITranslatedCloseCaption[];
+  setShowTranslatedCloseCaption: (data: ITranslatedCloseCaption[]) => void;
 
   translatedProgress: number;
   setTranslatedProgress: (value: number) => void;
@@ -143,6 +149,10 @@ interface TranslatedStoreType {
 
   translatedParagraphs: TranslatedParagraps;
   setTranslatedParagraphs: (value: TranslatedParagraps) => void;
+
+  parsedTranslatedParagraphs: ParsedData[];
+  setParsedTranslatedParagraphs: (value: ParsedData[]) => void;
+  addParsedTranslatedParagraphs: (value: ParsedData) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -313,6 +323,16 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   setTranslatedParagraphs: (value: TranslatedParagraps) =>
     set({ translatedParagraphs: value }),
+
+  // store parsed translated paragraphs
+  parsedTranslatedParagraphs: [],
+  setParsedTranslatedParagraphs: (value) =>
+    set({ parsedTranslatedParagraphs: value }),
+
+  addParsedTranslatedParagraphs: (value) =>
+    set((state) => ({
+      parsedTranslatedParagraphs: [...state.parsedTranslatedParagraphs, value],
+    })),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

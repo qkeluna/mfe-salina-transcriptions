@@ -279,6 +279,9 @@ export const SALINA = {
       // new enpoint for translation
       GET_TRANSLATED_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
       GET_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/transcript/hierarchical`,
+      GET_TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence`,
+
+      CREATE_WORD_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/words/create`,
     },
 
     AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,
@@ -301,6 +304,7 @@ export const SALINA = {
       UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_text`,
       BATCH_UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_segment`,
       BATCH_UPDATE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_paragraph`,
+      BATCH_UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/v2/sentences/batch_update`,
     },
 
     GET: {
@@ -323,10 +327,12 @@ export const SALINA = {
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+      // TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
       VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
+
     },
 
     DELETE: {
@@ -347,6 +353,9 @@ export const SALINA = {
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
       APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
+
+      // New Endpoints for Salina Transcribe V2 for new schema
+      CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
     },
 
     PUT: {

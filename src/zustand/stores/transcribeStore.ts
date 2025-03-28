@@ -57,7 +57,7 @@ export type CloseCaptionType = 'off' | 'transcript' | 'translated';
 export type TranscriptView = 'transcript' | 'closecaption' | 'sentence';
 
 interface TranscribeState {
-  closeCaptionDetails?: TranscribeSegment[];
+  closeCaptionDetails: TranscribeSegment[];
   chunkedCloseCaptionDetails?: TranscribeSegment[];
   transcriptDetails: any[];
   videoDetails: ITranscribeSchema | undefined;

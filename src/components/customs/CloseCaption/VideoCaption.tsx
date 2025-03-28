@@ -649,9 +649,9 @@ const VideoCaption = ({
 
           <div className={cn('hidden self-center group-hover:block')}>
             <VideoAction
+              mapedIdx={mapedIdx!}
               captionDetails={{ ...captionDetails, segment_idx: segment_index }}
               setTranscription={setTranscription}
-              transcription={transcription}
             />
           </div>
         </div>

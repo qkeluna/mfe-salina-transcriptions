@@ -10,6 +10,7 @@ import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 
@@ -44,6 +45,13 @@ const SentenceProvider = ({ children }: any) => {
     'translationTargetLanguage',
   ]);
 
+  const { setPendingEdits, setIsSavingEdits, setIsTranscriptEditing } =
+    transcribeStore([
+      'setPendingEdits',
+      'setIsSavingEdits',
+      'setIsTranscriptEditing',
+    ]);
+
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { mutateAsync: postTranscriptAnalyzer } =
@@ -56,6 +64,7 @@ const SentenceProvider = ({ children }: any) => {
     isLoading: isFirstLoad,
     fetchNextPage: fetchNextPageSentence,
     hasNextPage: isSentenceHasNextPage,
+    isRefetching: isRefetchingSentences,
   } = getInfiniteSentences1({
     payload: {
       process_id: processIdFromParams!,
@@ -94,10 +103,19 @@ const SentenceProvider = ({ children }: any) => {
           sentence: item.timestamp_text || '',
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
-          words: item.words,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.word || word.text || word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+            speaker: word.speaker || '',
+            version: word.version || 0,
+          })),
           version: item.version,
         };
       });
+
+    console.log({ sentences });
 
     return sentences;
   }, [infiniteSentencesData]);
@@ -159,6 +177,24 @@ const SentenceProvider = ({ children }: any) => {
   if (sentenceApiError && !isFirstLoad) {
     return <div className="text-center text-red-500">Fetching error</div>;
   }
+
+  useEffect(() => {
+    const handleRefetchSentences = async () => {
+      await refetchSentenceApi();
+
+      if (!isRefetchingSentences) {
+        setPendingEdits({});
+        setIsSavingEdits(false);
+        setIsTranscriptEditing(false);
+      }
+    };
+
+    document.addEventListener('refetch-sentences', handleRefetchSentences);
+
+    return () => {
+      document.removeEventListener('refetch-sentences', handleRefetchSentences);
+    };
+  }, [refetchSentenceApi]);
 
   // console.log({ sentencesMemo: sentencesMemo[0].idioms === undefined });
 

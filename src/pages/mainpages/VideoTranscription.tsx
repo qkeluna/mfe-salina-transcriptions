@@ -315,6 +315,8 @@ const VideoTranscription = () => {
     data: paragraphData,
     hasNextPage: isParagraphHasNextPage1,
     fetchNextPage: fetchNextPageParagraphs1,
+    refetch: refetchParagraphs,
+    isRefetching: isRefetchingParagraphs,
   } = getInfiniteParagraphs({
     payload: {
       process_id: id || '',
@@ -1063,8 +1065,6 @@ const VideoTranscription = () => {
     setCloseCaptionDetails(data);
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      console.log({ currentPage, totalPage });
-
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);
@@ -1100,6 +1100,27 @@ const VideoTranscription = () => {
       document.removeEventListener('refetch-segments', handleRefetchSegments);
     };
   }, [refetchSegments]);
+
+  useEffect(() => {
+    const handleRefetchParagraphs = async () => {
+      await refetchParagraphs();
+
+      if (!isRefetchingParagraphs) {
+        setPendingEdits({});
+        setIsSavingEdits(false);
+        setIsTranscriptEditing(false);
+      }
+    };
+
+    document.addEventListener('refetch-paragraphs', handleRefetchParagraphs);
+
+    return () => {
+      document.removeEventListener(
+        'refetch-paragraphs',
+        handleRefetchParagraphs,
+      );
+    };
+  }, [refetchParagraphs]);
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId) {

@@ -27,6 +27,7 @@ export interface TranscribeWord {
   confidence?: number;
   word?: string;
   word_segment_idx?: number | undefined;
+  word_id?: string;
 }
 
 export interface TranscribeSegment {
@@ -44,6 +45,7 @@ export interface TranscribeSegment {
   timestamp_wps?: number;
   proofread?: boolean;
   segment_idx?: number;
+  segment_id?: string;
 }
 
 export interface TranscribeSentence {
@@ -119,6 +121,29 @@ export interface BatchUpdateSegmentPayload {
   segment_updates: PendingSegmentEdits[];
 }
 
+interface UpdateSegmentResponse {
+  segment_id: string;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  words: {
+    word_id: string;
+    word: string;
+    timestamp_start: string;
+    timestamp_end: string;
+    speaker: string;
+    version: number;
+  }[];
+}
+
+export interface BatchUpdateSegmentResponse {
+  success: boolean;
+  data: {
+    _id: string;
+    segment_timestamps: UpdateSegmentResponse[];
+  };
+}
+
 export interface BatchUpdateParagraphPayload {
   process_id: string;
   paragraph_updates: PendingParagraphEdits[];
@@ -136,6 +161,31 @@ export interface BatchUpdateParagraphResponse {
       },
     ];
   };
+}
+
+export interface PendingSentenceEdits {
+  process_id: string;
+  timestamp_text: string;
+  timestamp_start: string;
+}
+
+export interface BatchUpdateSentencePayload {
+  process_id: string;
+  sentences: PendingSentenceEdits[];
+}
+
+interface UpdateSentenceResponse {
+  timestamp_start: string;
+  timestamp_end: string;
+  word: string;
+  version: number;
+  confidence: number;
+  speaker: string;
+}
+
+export interface BatchUpdateSentenceResponse {
+  server_response: string;
+  sentences: UpdateSentenceResponse[];
 }
 
 export interface VersionHistory {
