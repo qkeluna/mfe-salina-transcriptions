@@ -652,7 +652,6 @@ const VideoCaption = ({
               mapedIdx={mapedIdx!}
               captionDetails={{ ...captionDetails, segment_idx: segment_index }}
               setTranscription={setTranscription}
-              transcription={transcription}
             />
           </div>
         </div>

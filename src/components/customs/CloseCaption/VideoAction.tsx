@@ -5,7 +5,6 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -48,10 +47,9 @@ type ActionProps = {
 const VideoAction = ({
   captionDetails,
   setTranscription,
-  transcription,
   mapedIdx,
 }: ActionProps) => {
-  const { segment_idx, proofread, transcription_segment, _id } = captionDetails;
+  const { segment_idx, proofread, _id } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -74,8 +72,8 @@ const VideoAction = ({
   ]);
 
   const {
-    transcodedData,
-    setTranscodedData,
+    // transcodedData,
+    // setTranscodedData,
     isTranscriptionComplete,
     currentTranscriptPage,
   } = useVideoStore([
@@ -104,7 +102,7 @@ const VideoAction = ({
   const { mutate: deleteSegment, isLoading: isDeletingSegment } =
     deleteSegmentMutation();
 
-  const { updateTranscript: updateTranscriptSync } = syncTranscript();
+  // const { updateTranscript: updateTranscriptSync } = syncTranscript();
 
   const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
@@ -214,11 +212,7 @@ const VideoAction = ({
 
     const clonedCloseCaptionDetails = closeCaptionDetails;
 
-    console.log({ clonedCloseCaptionDetails });
-
     const arrayToBeUpdated = [];
-
-    console.log({ mapedIdx });
 
     // const allSegments = closeCaptionDetails;
 
@@ -226,14 +220,10 @@ const VideoAction = ({
       arrayToBeUpdated.push(clonedCloseCaptionDetails[i]);
     }
 
-    console.log({ arrayToBeUpdated });
-
     const updatedArray = arrayToBeUpdated.map((item) => ({
       ...item,
       proofread: !proofread_multiple,
     }));
-
-    console.log({ updatedArray });
 
     const updatedSegments = clonedCloseCaptionDetails?.map((segment) => {
       const updatedItem = updatedArray.find((item) => item._id === segment._id);
@@ -244,8 +234,6 @@ const VideoAction = ({
 
       return segment;
     });
-
-    console.log({ updatedSegments });
 
     setCloseCaptionDetails(updatedSegments!);
 
@@ -259,8 +247,6 @@ const VideoAction = ({
   const handleUpdateProofRead = async () => {
     setFollowUpButton(false);
 
-    console.log({ closeCaptionDetails, captionDetails });
-
     const clonedCloseCaptionDetails = closeCaptionDetails;
 
     const updatedCC = clonedCloseCaptionDetails?.map((ccDetails: any) =>
@@ -269,7 +255,6 @@ const VideoAction = ({
         : ccDetails,
     );
 
-    console.log({ updatedCC });
     setCloseCaptionDetails(updatedCC!);
     handleSaveToIndexedDB(updatedCC!);
   };
