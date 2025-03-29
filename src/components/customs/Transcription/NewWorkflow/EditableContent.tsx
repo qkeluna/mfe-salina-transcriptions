@@ -11,12 +11,14 @@ interface EditableContentProps {
   content: string;
   onChange: (text: string, htmlContent: string) => void;
   onBlur: (plainText: string, htmlContent: string) => void;
+  id: string;
 }
 
 const EditableContent = ({
   content,
   onChange,
   onBlur,
+  id,
 }: EditableContentProps) => {
   const editor = useEditor({
     extensions: [
@@ -82,7 +84,7 @@ const EditableContent = ({
     }
   }, [editor, onChange]);
 
-  return <EditorContent editor={editor} onBlur={handleBlur} />;
+  return <EditorContent id={id} editor={editor} onBlur={handleBlur} />;
 };
 
 export default EditableContent;

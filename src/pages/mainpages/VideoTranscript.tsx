@@ -123,17 +123,13 @@ const TranscriptList = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
-  const { addPendingEdit, pendingEdits } = transcribeStore([
-    'addPendingEdit',
-    'pendingEdits',
-  ]);
-
-  console.log({ pendingEdits });
+  const { addPendingEdit } = transcribeStore(['addPendingEdit']);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const prevWidth = useRef<number>(0);
+
   const [draggedItem, setDraggedItem] = useState<TranscriptByParagraphs | null>(
     null,
   );
@@ -146,7 +142,8 @@ const TranscriptList = ({
   const [targetHtmlContent, setTargetHtmlContent] = useState<string>('');
 
   const [targetStringContent, setTargetStringContent] = useState<string>('');
-  const [draggedStringContent, setDraggedStringContent] = useState<string>('');
+
+  const targetMergeIndex = useRef<number>(0);
 
   const [dragDirection, setDragDirection] = useState<
     'left' | 'right' | 'top' | 'bottom' | null
@@ -197,7 +194,13 @@ const TranscriptList = ({
     e.dataTransfer.effectAllowed = 'move';
 
     // Set the drag image to be the element itself (follows cursor)
-    const draggedElement = itemRefs.current.get(item.timestamp_start);
+    // const draggedElement = itemRefs.current.get(item.timestamp_start);
+
+    // const target = document.getElementById(
+    //   `draggable-transcript-word-container-${item.timestamp_start}`,
+    // );
+
+    // console.log(target);
 
     const targetElement = document.getElementById(item.timestamp_start)
       ?.childNodes[0].childNodes[0].childNodes[0].childNodes[0].childNodes[0]
@@ -209,13 +212,14 @@ const TranscriptList = ({
     setDraggedHtmlContent(element);
     setTargetStringContent(targetContent.split('\n').join(' '));
 
-    if (draggedElement) {
-      // This offset centers the element under the cursor
-      const rect = draggedElement.getBoundingClientRect();
-      const offsetX = e.clientX - rect.left;
-      const offsetY = e.clientY - rect.top;
-      e.dataTransfer.setDragImage(draggedElement, offsetX, offsetY);
-    }
+    // if (draggedElement) {
+    //   console.log(draggedElement);
+    //   // This offset centers the element under the cursor
+    //   const rect = draggedElement.getBoundingClientRect();
+    //   const offsetX = e.clientX - rect.left;
+    //   const offsetY = e.clientY - rect.top;
+    //   e.dataTransfer.setDragImage(draggedElement, offsetX, offsetY);
+    // }
   };
 
   const handleDragOver = (
@@ -224,6 +228,7 @@ const TranscriptList = ({
   ) => {
     e.preventDefault();
     setDragDirection(null);
+    targetMergeIndex.current = 0;
     if (!draggedItem || draggedItem._id === targetId) return;
 
     const transcriptByParagraphs: TranscriptByParagraphs[] =
@@ -237,18 +242,13 @@ const TranscriptList = ({
       (item) => item._id === targetId,
     );
 
-    if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
+    targetMergeIndex.current = targetCurrentIndex - targetNextIndex;
 
-    console.log({ targetCurrentIndex, targetNextIndex });
+    if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
 
     const direction = getDragDirection(e, targetId);
     setDragDirection(direction);
     setTargetItem(transcriptByParagraphs[targetNextIndex]);
-
-    // const targetHtmlContent = (
-    //   document.getElementById(targetId)?.childNodes[0].childNodes[0]
-    //     .childNodes[0].childNodes[0].childNodes[0].childNodes[0] as HTMLElement
-    // )?.innerHTML;
 
     const targetNode =
       itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
@@ -256,9 +256,9 @@ const TranscriptList = ({
 
     const targetHtmlContent = (targetNode as HTMLElement)?.innerHTML;
 
-    const targetStringContent = (targetNode as HTMLElement)?.innerText;
+    // const targetStringContent = (targetNode as HTMLElement)?.innerText;
 
-    setDraggedStringContent(targetNode.split('\n').join(' '));
+    // setDraggedStringContent(targetStringContent.split('\n').join(' '));
 
     setTargetHtmlContent(targetHtmlContent);
   };
@@ -367,12 +367,11 @@ const TranscriptList = ({
                 onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
                 onDragEnd={() => {
                   console.log('drag end');
-                  console.log({ draggedItem, targetItem });
 
-                  if (dragDirection === 'left') {
+                  if (targetMergeIndex.current === -1) {
                     addPendingEdit(draggedItem?._id || '', {
                       paragraph_id: draggedItem?._id || '',
-                      paragraph_text: draggedItem?.timestamp_text || '',
+                      paragraph_text: ``,
                       paragraph_start: draggedItem?.timestamp_start || '',
                       paragraph_end: draggedItem?.timestamp_end || '',
                       htmlContent: ``,
@@ -380,17 +379,17 @@ const TranscriptList = ({
 
                     addPendingEdit(targetItem?._id || '', {
                       paragraph_id: targetItem?._id || '',
-                      paragraph_text: targetItem?.timestamp_text || '',
+                      paragraph_text: targetStringContent || '',
                       paragraph_start: targetItem?.timestamp_start || '',
                       paragraph_end: targetItem?.timestamp_end || '',
                       htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
                     });
                   }
 
-                  if (dragDirection === 'right') {
+                  if (targetMergeIndex.current === 1) {
                     addPendingEdit(draggedItem?._id || '', {
                       paragraph_id: draggedItem?._id || '',
-                      paragraph_text: draggedItem?.timestamp_text || '',
+                      paragraph_text: '',
                       paragraph_start: draggedItem?.timestamp_start || '',
                       paragraph_end: draggedItem?.timestamp_end || '',
                       htmlContent: ``,
@@ -409,7 +408,7 @@ const TranscriptList = ({
 
                   resetReactVirtualized();
                 }}
-                draggable
+                draggable={isTranscriptEditing}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 className={cn(
@@ -429,6 +428,8 @@ const TranscriptList = ({
                   index={index}
                   length={transcriptByParagraphsMemo.length}
                 />
+
+                {/* <div draggable>hello</div> */}
               </div>
             )}
 
@@ -516,6 +517,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'setPendingEdits',
   ]);
   const { batchUpdateParagraph } = syncTranscript();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { translationTargetLanguage, hideTranslatedData, showTranslatedData } =
     useTranslatedStore([
@@ -594,6 +596,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
               }
             });
 
+            resetReactVirtualized();
+
             persistVideoTranscriptParagraphsIDB(
               processId || '',
               true,
@@ -602,7 +606,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ).then(() => {
               document.dispatchEvent(new CustomEvent('refetch-segments'));
               document.dispatchEvent(new CustomEvent('refetch-sentences'));
-
+              resetReactVirtualized();
               setIsTranscriptEditing(false);
               setIsSavingEdits(false);
               setPendingEdits({});

@@ -23,12 +23,11 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { motion } from 'framer-motion';
+import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import _ from 'lodash';
-import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
   active: string | undefined;
@@ -47,8 +46,6 @@ const VideoSingleTranscript = ({
   paragraphsData,
   setIsTyping,
 }: SingleTranscriptProps) => {
-  const animationRef = useRef<HTMLSpanElement | null>(null);
-
   const { timestamp_end, timestamp_start } = paragraphsData;
 
   const timestamp_text = paragraphsData.words
@@ -279,6 +276,7 @@ const VideoSingleTranscript = ({
 
       return (
         <EditableContent
+          id={`editable-transcript-${paragraphsData._id}`}
           content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
@@ -307,16 +305,11 @@ const VideoSingleTranscript = ({
       );
     }
 
-    // if (searchQuery) {
-    //   return (
-    //     <div>
-    //       {renderHighlightedText(data.timestamp_text, data.segment_idx)}
-    //     </div>
-    //   );
-    // }
-
     return (
-      <div className="w-full flex flex-row flex-wrap">
+      <div
+        id={`draggable-transcript-item-${paragraphsData._id}`}
+        className="w-full flex flex-row flex-wrap"
+      >
         {getGroupTranscription}
       </div>
     );
@@ -362,23 +355,37 @@ const VideoSingleTranscript = ({
     }
   }, [paragraphsData._id, latestPendingEdit]);
 
+  // This useEffect handles the focus and cursor placement when editing a transcript paragraph
   useEffect(() => {
+    // Only execute when in editing mode
     if (isEditing) {
+      // Find the editable element using its unique ID based on paragraph ID
       const editableElement = document.querySelector(
         `#editable-transcript-${paragraphsData._id}`,
-      ) as HTMLElement;
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
       if (editableElement) {
+        // Focus the element to make it ready for input
         editableElement.focus();
+
+        // Create a new text range to control cursor position
         const range = document.createRange();
+
+        // Select all contents of the editable element
         range.selectNodeContents(editableElement);
+        // Move the cursor to the end of the content
         range.collapse(false);
 
+        // Get the current text selection
         const selection = window.getSelection();
+        // Clear any existing selections
         selection?.removeAllRanges();
+        // Apply our new range with cursor at the end
         selection?.addRange(range);
       }
     }
-  }, [isEditing, latestPendingEdit?.htmlContent, editInfo.htmlContent]);
+  }, [isEditing]);
 
   return (
     <div
@@ -386,7 +393,8 @@ const VideoSingleTranscript = ({
         'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
         selectedLanguageValue && 'w-[100%]',
         makewithsalinaroute && 'px-0 pt-0',
-        latestPendingEdit?.htmlContent === '' && 'hidden',
+        (latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
+          'hidden',
       )}
     >
       <div className="bg-red-500/0 w-full">
@@ -412,16 +420,6 @@ const VideoSingleTranscript = ({
             }}
           >
             {renderTranscript()}
-
-            {active === timestamp_start && (
-              <motion.span
-                ref={animationRef}
-                // animate={motionStyle}
-                className={cn(
-                  'absolute bg-red-500 -z-10 transition-all ease-out duration-300 shadow-sm',
-                )}
-              />
-            )}
           </p>
 
           <div className="flex items-center justify-between">
@@ -463,8 +461,6 @@ const VideoSingleTranscript = ({
       </div>
     </div>
   );
-
-  // return <div>{paragraphsData._id}</div>;
 };
 
 export default memo(VideoSingleTranscript);
