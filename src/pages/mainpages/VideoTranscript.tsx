@@ -145,6 +145,9 @@ const TranscriptList = ({
   const [draggedHtmlContent, setDraggedHtmlContent] = useState<string>('');
   const [targetHtmlContent, setTargetHtmlContent] = useState<string>('');
 
+  const [targetStringContent, setTargetStringContent] = useState<string>('');
+  const [draggedStringContent, setDraggedStringContent] = useState<string>('');
+
   const [dragDirection, setDragDirection] = useState<
     'left' | 'right' | 'top' | 'bottom' | null
   >(null);
@@ -196,15 +199,15 @@ const TranscriptList = ({
     // Set the drag image to be the element itself (follows cursor)
     const draggedElement = itemRefs.current.get(item.timestamp_start);
 
-    const element = (
-      document.getElementById(item.timestamp_start)?.childNodes[0].childNodes[0]
-        .childNodes[0].childNodes[0].childNodes[0].childNodes[0]
-        .childNodes[0] as HTMLElement
-    )?.innerHTML;
+    const targetElement = document.getElementById(item.timestamp_start)
+      ?.childNodes[0].childNodes[0].childNodes[0].childNodes[0].childNodes[0]
+      .childNodes[0].childNodes[0] as HTMLElement;
+
+    const element = targetElement?.innerHTML;
+    const targetContent = targetElement.innerText;
 
     setDraggedHtmlContent(element);
-
-    console.log({ draggedElement, element });
+    setTargetStringContent(targetContent.split('\n').join(' '));
 
     if (draggedElement) {
       // This offset centers the element under the cursor
@@ -252,6 +255,10 @@ const TranscriptList = ({
         .childNodes[0].childNodes[0].childNodes[0];
 
     const targetHtmlContent = (targetNode as HTMLElement)?.innerHTML;
+
+    const targetStringContent = (targetNode as HTMLElement)?.innerText;
+
+    setDraggedStringContent(targetNode.split('\n').join(' '));
 
     setTargetHtmlContent(targetHtmlContent);
   };
@@ -376,11 +383,19 @@ const TranscriptList = ({
                       paragraph_text: targetItem?.timestamp_text || '',
                       paragraph_start: targetItem?.timestamp_start || '',
                       paragraph_end: targetItem?.timestamp_end || '',
-                      htmlContent: `${draggedHtmlContent}${targetHtmlContent}`,
+                      htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
                     });
                   }
 
                   if (dragDirection === 'right') {
+                    addPendingEdit(draggedItem?._id || '', {
+                      paragraph_id: draggedItem?._id || '',
+                      paragraph_text: draggedItem?.timestamp_text || '',
+                      paragraph_start: draggedItem?.timestamp_start || '',
+                      paragraph_end: draggedItem?.timestamp_end || '',
+                      htmlContent: ``,
+                    });
+
                     addPendingEdit(targetItem?._id || '', {
                       paragraph_id: targetItem?._id || '',
                       paragraph_text: targetItem?.timestamp_text || '',

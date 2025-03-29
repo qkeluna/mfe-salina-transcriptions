@@ -277,8 +277,6 @@ const VideoSingleTranscript = ({
         generateHighlightedHtml() ||
         '';
 
-      console.log({ htmlContent });
-
       return (
         <EditableContent
           content={htmlContent}
