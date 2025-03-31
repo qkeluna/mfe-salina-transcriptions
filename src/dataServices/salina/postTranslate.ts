@@ -20,12 +20,12 @@ type TranslatePayload = {
   };
 };
 
-type TranslateWordMatchPayload = Omit<TranslatePayload, 'to_reprocess'> & {
-  update_segments: {
-    transcript_segment_idx?: number;
-    segments?: any[];
-  };
-};
+// type TranslateWordMatchPayload = Omit<TranslatePayload, 'to_reprocess'> & {
+//   update_segments: {
+//     transcript_segment_idx?: number;
+//     segments?: any[];
+//   };
+// };
 
 type GetTranslationProgressResponse = {
   success: boolean;
@@ -34,6 +34,17 @@ type GetTranslationProgressResponse = {
     progress_percent_whole: number;
     process_id: string;
   };
+};
+
+type reprocessTrasnlatePayload = {
+  process_id: string;
+  translated_by: string;
+  paragraph_id?: string;
+  origin_translation_iso_code: string;
+  target_translation_iso_code: string;
+  is_reprocess: boolean;
+  is_match_word_count: boolean;
+  model: string;
 };
 
 const { POST, GET } = useAxios();
@@ -58,7 +69,7 @@ const userTranslateRequestService = () => {
   };
 
   const userTranslateRequestForWordMathchCount = async (
-    payload: TranslateWordMatchPayload,
+    payload: reprocessTrasnlatePayload,
   ) => {
     const response = await POST<any>({
       url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION_WORD_MATCH_COUNT,

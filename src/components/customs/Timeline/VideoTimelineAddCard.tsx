@@ -13,15 +13,13 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
+import { ISegments } from '@/zustand/stores/videoStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
-import { adjustAndCombineSegments } from '@/lib/helpers/adjustSegment';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
@@ -88,14 +86,10 @@ export const VideoTimelineAddCard = ({
 
   // const { getTranscriptParagraphs } = syncTranscript();
 
-  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-
-  const { transcription, setTranscription, isTranscriptionComplete } =
-    useVideoStore([
-      'transcription',
-      'setTranscription',
-      'isTranscriptionComplete',
-    ]);
+  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+    'closeCaptionDetails',
+    'setCloseCaptionDetails',
+  ]);
 
   const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
     'parsedCloseCaption',
@@ -177,86 +171,112 @@ export const VideoTimelineAddCard = ({
 
   const updateTranscription = (ApiResponseData: {
     _id: string;
-    segment_idx: number;
-    sentence_idx: number;
-    chapter: number;
+    segment_idx?: number;
+    sentence_idx?: number;
+    chapter?: number;
     timestamp_start: string;
     timestamp_end: string;
     timestamp_text: string;
   }): {
     success: boolean;
-    updatedTranscription: typeof transcription;
+    // updatedCloseCaptionDetails: typeof clonedCloseCaptionDetails;
   } => {
     const segmentToBeAdded = {
-      segment_idx: ApiResponseData.segment_idx,
+      // segment_idx: ApiResponseData.segment_idx,
       timestamp_end: ApiResponseData.timestamp_end,
       timestamp_start: ApiResponseData.timestamp_start,
       timestamp_text: ApiResponseData.timestamp_text,
       _id: ApiResponseData._id,
       speaker: 'etc',
+      words: [],
+      version: 0,
     };
 
-    const updatedTranscription = transcription; // Clone the outer array
+    const clonedCloseCaptionDetails = closeCaptionDetails;
 
-    // Access the specific chapter directly
-    const chapterToUpdate = updatedTranscription?.[ApiResponseData.chapter];
+    const index = clonedCloseCaptionDetails.findIndex(
+      (seg) => seg.timestamp_start === segmentToBeAdded.timestamp_end,
+    );
 
-    if (chapterToUpdate) {
-      const segments = [...chapterToUpdate.segments]; // Clone the segments array
+    console.log({ index });
 
-      // Find the index of the matching segment
-      const index = segments.findIndex(
-        (seg) => seg.segment_idx === ApiResponseData.segment_idx,
-      );
-
-      if (index === -1) {
-        toast({
-          variant: 'destructive',
-          title: 'Segment not found',
-          description: 'Reloading the page. Please wait...',
-          // action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
-
-        setTimeout(() => {
-          persistVideoTranscriptIDB(processId || '', false, 0, []).then(() => {
-            window.location.reload();
-          });
-        }, 1000);
-
-        return {
-          success: false,
-          updatedTranscription,
-        };
-      }
-
-      // Insert or append the new segment
-      if (index !== -1) {
-        segments.splice(index, 0, segmentToBeAdded); // Insert at the found index
-      }
-
-      // Update the chapter with the new segments array
-      updatedTranscription[ApiResponseData.chapter] = {
-        ...chapterToUpdate,
-        segments,
-      };
+    if (index !== -1) {
+      clonedCloseCaptionDetails.splice(index, 0, segmentToBeAdded);
     }
 
-    const adjustedTranscription = adjustAndCombineSegments(
-      updatedTranscription!,
-    );
-    setTranscription(adjustedTranscription);
+    setCloseCaptionDetails(clonedCloseCaptionDetails);
 
-    persistVideoTranscriptIDB(
+    persistVideoTranscriptCloseCaptionIDB(
       processId || '',
-      isTranscriptionComplete,
+      true,
       0,
-      adjustedTranscription || [],
+      clonedCloseCaptionDetails,
     );
 
     return {
       success: true,
-      updatedTranscription: adjustedTranscription,
     };
+
+    // if (index !== -1) {
+
+    // const updatedTranscription = transcription; // Clone the outer array
+
+    // if (chapterToUpdate) {
+    //   const segments = [...chapterToUpdate.segments]; // Clone the segments array
+
+    //   // Find the index of the matching segment
+    //   const index = segments.findIndex(
+    //     (seg) => seg.segment_idx === ApiResponseData.segment_idx,
+    //   );
+
+    //   if (index === -1) {
+    //     toast({
+    //       variant: 'destructive',
+    //       title: 'Segment not found',
+    //       description: 'Reloading the page. Please wait...',
+    //       // action: <ToastAction altText="Try again">Try again</ToastAction>,
+    //     });
+
+    //     setTimeout(() => {
+    //       persistVideoTranscriptIDB(processId || '', false, 0, []).then(() => {
+    //         window.location.reload();
+    //       });
+    //     }, 1000);
+
+    //     return {
+    //       success: false,
+    //       updatedTranscription,
+    //     };
+    //   }
+
+    //   // Insert or append the new segment
+    //   if (index !== -1) {
+    //     segments.splice(index, 0, segmentToBeAdded); // Insert at the found index
+    //   }
+
+    //   // Update the chapter with the new segments array
+    //   updatedTranscription[ApiResponseData.chapter] = {
+    //     ...chapterToUpdate,
+    //     segments,
+    //   };
+    // }
+
+    // const adjustedTranscription = adjustAndCombineSegments(
+    //   updatedTranscription!,
+    // );
+    // setTranscription(adjustedTranscription);
+
+    // persistVideoTranscriptIDB(
+    //   processId || '',
+    //   isTranscriptionComplete,
+    //   0,
+    //   adjustedTranscription || [],
+    // );
+
+    // return {
+    //   success: true,
+    //   updatedTranscription: adjustedTranscription,
+    // };
   };
 
   const handleAddTimestamp = async (newTimestamp: TranscribeSegment) => {
@@ -282,10 +302,21 @@ export const VideoTimelineAddCard = ({
           timestamp_text: '',
         },
         {
-          onSuccess: async (response) => {
+          onSuccess: async (response: any) => {
             const newSegment = response.data;
 
-            const { success } = updateTranscription(newSegment);
+            console.log({ newSegment });
+
+            const news = {
+              _id: newSegment.segment,
+              timestamp_text: '',
+              timestamp_start: newTimestamp.timestamp_start,
+              timestamp_end: newTimestamp.timestamp_end,
+              speaker: newSegment.speaker,
+              version: newSegment.version,
+            };
+
+            const { success } = updateTranscription(news);
 
             if (success) {
               navigate(`/transcriptions/closecaption${search}`, {
@@ -293,7 +324,7 @@ export const VideoTimelineAddCard = ({
               });
 
               jumpTime({
-                time: timestampToSeconds(newSegment.timestamp_start) + 0.3,
+                time: timestampToSeconds(newTimestamp.timestamp_start) + 0.3,
                 playVideo: true,
               });
 

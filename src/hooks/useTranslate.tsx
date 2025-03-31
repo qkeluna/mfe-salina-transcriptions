@@ -101,10 +101,11 @@ const useTranslate = () => {
     setParsedCloseCaption,
     setIsReprocessingTranslation,
     setIsReprocessingChunk,
-    parsedCloseCaption,
+    // parsedCloseCaption,
     setTranslatedParagraphs,
     setParsedTranslatedParagraphs,
     showTranslatedData,
+    showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -129,6 +130,7 @@ const useTranslate = () => {
     'setTranslatedParagraphs',
     'setParsedTranslatedParagraphs',
     'showTranslatedData',
+    'showTranslatedCloseCaption',
   ]);
 
   const translatePayload = {
@@ -513,37 +515,35 @@ const useTranslate = () => {
     language,
     isWordCountMatchPayload,
     reprocess = false,
-    toReprocessData,
+    // toReprocessData,
     transcriptSegemtIdx,
+    paragraph_id,
   }: {
     language: SelectedLanguage;
     isWordCountMatchPayload: boolean;
     reprocess?: boolean;
-    toReprocessData?: any[];
+    // toReprocessData?: any[];
     transcriptSegemtIdx?: number;
+    paragraph_id?: string;
   }) => {
+    console.log({ transcriptSegemtIdx });
+
     const payload = {
       process_id: processId!,
+      translated_by: 'gpt',
+      ...(paragraph_id && { paragraph_id }),
       origin_translation_iso_code:
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value || 'en',
-      translated_by: 'gpt',
       is_reprocess: reprocess,
       is_match_word_count: isWordCountMatchPayload,
       model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
-      update_segments: {
-        ...(typeof transcriptSegemtIdx === 'number' && {
-          paragraph_idx: transcriptSegemtIdx,
-        }),
-        ...(toReprocessData && {
-          segments: toReprocessData,
-        }),
-      },
     };
 
-    const clonedParseCC = parsedCloseCaption;
+    const clonedShowTranslatedCloseCaption = showTranslatedCloseCaptionZustand;
+    const clonedShowTranslatedParagraphs = showTranslatedData;
 
-    if (toReprocessData) {
+    if (paragraph_id) {
       setIsReprocessingChunk(true);
     } else {
       setIsReprocessingTranslation(true);
@@ -580,9 +580,13 @@ const useTranslate = () => {
 
       setIsReprocessingTranslation(false);
 
-      if (!toReprocessData) {
-        setParsedCloseCaption(clonedParseCC);
-      }
+      // if (!paragraph_id) {
+      //   // setParsedCloseCaption(clonedParseCC);
+      //   setShowTranslatedData(clonedShowTranslatedParagraphs);
+      //   setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
+      // }
+      setShowTranslatedData(clonedShowTranslatedParagraphs);
+      setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
 
       return 'error';
     }

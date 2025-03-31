@@ -33,7 +33,7 @@ interface TranslatedDocsMarkdown {
 }
 
 export interface TranscriptData {
-  segment_idx: number;
+  index_item: number;
   segments: Segment[];
   timestamp_cpl: number;
   timestamp_cpm: number;

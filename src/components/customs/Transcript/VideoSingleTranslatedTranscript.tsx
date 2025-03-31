@@ -50,14 +50,12 @@ const VideoSingleTranslatedTranscript = ({
     timestamp_start,
     // paragraph_idx,
     // words: wordsArray,
-    segment_idx,
+    index_item,
   } = data;
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   // const { theme } = useTheme();
-
-  console.log({ originalTranscriptData });
 
   // const {
   //   translationTargetLanguage,
@@ -137,22 +135,26 @@ const VideoSingleTranslatedTranscript = ({
   const handleReprocess = async () => {
     console.log({ originalTranscriptData });
 
-    // const newData = [...showTranslatedData];
+    // const clonedShowTranslatedParagraphs = [...showTranslatedData];
 
-    // const updatedData = newData.map((item) => {
-    //   if (item.segment_idx === segment_idx) {
-    //     return { ...item, is_reprocess: true };
+    // console.log({ clonedShowTranslatedParagraphs, index_item });
+
+    // const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
+    //   return { ...item, is_reprocess: false };
+    // });
+
+    // const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
+    //   if (idx === index_item) {
+    //     return { ...item, is_reprocess: false }; // should be true
     //   }
     //   return item;
     // });
 
     // setShowTranslatedData(updatedData);
 
-    // const IdsTobeReprocessed = originalTranscriptData.segments.map((item) => {
-    //   return {
-    //     _id: item._id,
-    //   };
-    // });
+    // const IdsTobeReprocessed = updatedData[index_item]
+
+    // console.log({ IdsTobeReprocessed });
 
     // console.log(originalTranscriptData.segments);
 
@@ -188,10 +190,10 @@ const VideoSingleTranslatedTranscript = ({
       className={cn(
         'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
         makewithsalinaroute && 'bg-input-and-foreground-main',
-        segment_idx === 0 &&
+        index_item === 0 &&
           isTranslationsEditing &&
           'border-t border-icon-main rounded-t-md',
-        segment_idx === translatedData.length - 1 &&
+        index_item === translatedData.length - 1 &&
           isTranslationsEditing &&
           'border-b border-icon-main rounded-md',
         isTranslationsEditing &&

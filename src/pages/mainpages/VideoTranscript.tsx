@@ -378,9 +378,10 @@ const TranscriptList = ({
                     });
 
                     addPendingEdit(targetItem?._id || '', {
+                      type: 'merge',
                       paragraph_id: targetItem?._id || '',
                       paragraph_text: targetStringContent || '',
-                      paragraph_start: targetItem?.timestamp_start || '',
+                      paragraph_start: draggedItem?.timestamp_start || '', // draggedItem?.timestamp_start
                       paragraph_end: targetItem?.timestamp_end || '',
                       htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
                     });
@@ -396,10 +397,11 @@ const TranscriptList = ({
                     });
 
                     addPendingEdit(targetItem?._id || '', {
+                      type: 'merge',
                       paragraph_id: targetItem?._id || '',
                       paragraph_text: targetItem?.timestamp_text || '',
                       paragraph_start: targetItem?.timestamp_start || '',
-                      paragraph_end: targetItem?.timestamp_end || '',
+                      paragraph_end: draggedItem?.timestamp_end || '', // draggedItem?.timestamp_end
                       htmlContent: `${targetHtmlContent} ${draggedHtmlContent}`,
                     });
                   }
@@ -559,7 +561,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
       const editsForParagraph = pendingEdits[paragraphId];
       const latestEdit = editsForParagraph[editsForParagraph.length - 1];
 
+      console.log({ asd: latestEdit });
+
       return {
+        type: latestEdit.type || 'edit',
         paragraph_id: latestEdit.paragraph_id,
         paragraph_text: latestEdit.paragraph_text,
         ...(latestEdit.paragraph_start && {
@@ -590,7 +595,12 @@ const VideoTranscript = ({ className = '' }: Props) => {
               if (paragraphIndex !== -1) {
                 updatedTranscript[paragraphIndex] = {
                   ...updatedTranscript[paragraphIndex],
-                  words: paragraph.words,
+                  words: paragraph.words.map((word) => {
+                    return {
+                      ...word,
+                      timestamp_text: word.word || word.timestamp_text,
+                    };
+                  }),
                   timestamp_text: paragraph.paragraph_text,
                 };
               }

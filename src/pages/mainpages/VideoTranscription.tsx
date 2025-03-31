@@ -608,6 +608,7 @@ const VideoTranscription = () => {
         setCallSegments(true);
         setCloseCaptionDetails([]);
         // cachePage.current = transcript.numberpagescached + 1 || 1;
+
         setInitialCloseCaption(initialCloseCaption.data);
       } else {
         setCloseCaptionDetails(initialCloseCaption.data);

@@ -42,21 +42,6 @@ export const VideoTimelineCard = memo(
     // timelineWholeWidth,
     transcription,
   }: Props) => {
-    // const {
-    //   transcodedData,
-    //   setTranscodedData,
-    //   currentTranscriptPage,
-    //   isTranscriptionComplete,
-    //   setTranscription,
-    // } = useVideoStore([
-    //   'transcodedData',
-    //   'setTranscodedData',
-    //   'currentTranscriptPage',
-    //   'isTranscriptionComplete',
-    //   'setTranscription',
-    // ]);
-    // console.log(timelineWholeWidth);
-
     const { videoDuration } = videoPlayerStore(['videoDuration']);
 
     const draggingState = useRef(false);
@@ -469,29 +454,12 @@ export const VideoTimelineCard = memo(
       const handleMouseMove = (moveEvent: MouseEvent) => {
         draggingState.current = true;
         resetReactVirtualized();
+
         const deltaX = moveEvent.clientX - initialMouseX;
+
         newLeftAdjustment = Math.max(
           Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
         );
-
-        // const a = Math.max(
-        //   Math.min(cardAlignmentStart + deltaX, cardAlignmentEnd - thumbSize),
-        // );
-
-        // console.log({
-        //   movingLeft: cardAlignmentStart + deltaX,
-        //   fixedLeft: cardAlignmentEnd - thumbSize,
-        //   thumbSize,
-        //   newAdjustmentLeft: a,
-        // });
-
-        // console.log({ newLeftAdjustment, deltaX });
-
-        // console.log(deltaX, newLeftAdjustment);
-        // newLeftAdjustment = Math.max(
-        //   Math.min(newLeftAdjustment, cardAlignmentEnd - thumbSize),
-        //   index === 0 ? 0 : previousTimestampEndToNumber,
-        // );
 
         // code here to set timestamp end after dragging
         const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
@@ -999,19 +967,6 @@ export const VideoTimelineCard = memo(
 
     return (
       <div
-        // title={JSON.stringify(
-        //   {
-        //     cardAlignmentStart,
-        //     cardAlignmentEnd,
-        //     endTimeToWidth,
-        //     right,
-        //     cardWidth,
-        //     cardParagraphWidth,
-        //     nextTimestampStartToNumber,
-        //   },
-        //   null,
-        //   4,
-        // )}
         className="absolute flex rounded-[4px] py-1 cursor-pointer z-10"
         style={{
           left: cardAlignmentStart,
@@ -1019,10 +974,10 @@ export const VideoTimelineCard = memo(
           width: cardWidth,
           minWidth: 10,
         }}
-        key={timestampToWidth(
-          transcript.timestamp_start!,
-          transcript.timestamp_end!,
-        )}
+        // key={timestampToWidth(
+        //   transcript.timestamp_start!,
+        //   transcript.timestamp_end!,
+        // )}
         title={transcript.timestamp_text}
         onDoubleClick={() => {
           jumpTime({
@@ -1069,11 +1024,6 @@ export const VideoTimelineCard = memo(
                 });
               }}
             >
-              {/* Index */}
-              {/* <span className="text-sm font-bold">
-              {addNumberPadding(transcript.segment_idx! + 1, 3)}
-            </span> */}
-
               {/* Caption */}
               <div
                 className="ellipsisText  p-0 text-xs text-ellipsis"

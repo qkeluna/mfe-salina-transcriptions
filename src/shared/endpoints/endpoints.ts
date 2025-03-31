@@ -342,13 +342,15 @@ export const SALINA = {
     },
 
     POST: {
-      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+      // ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/update_segment`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
       ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
       REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
       CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
-      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+      // CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/match-word-count`,
 
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,

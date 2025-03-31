@@ -102,8 +102,6 @@ const TranslationsHeader = () => {
     setTranslatedProgress,
     setIsTranslatingTranscript,
     setIsReprocessingChunk,
-    parsedCloseCaption,
-    addParsedCloseCaption,
     speakerModalOpen,
     setSpeakerModalOpen,
     isWordCountMatch,
@@ -125,7 +123,6 @@ const TranslationsHeader = () => {
     'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
     'parsedCloseCaption',
-    'addParsedCloseCaption',
     'speakerModalOpen',
     'setSpeakerModalOpen',
     'isWordCountMatch',
@@ -163,7 +160,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
-    // createTranslateForWordMatchCount,
+    createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -392,11 +389,13 @@ const TranslationsHeader = () => {
         return;
       }
 
+      console.log({ parseData });
+
       addParsedTranslatedParagraphs(parseData.data);
 
-      parseData.data.segments.forEach((item: any) => {
-        addParsedCloseCaption(item);
-      });
+      // parseData.data.segments.forEach((item: any) => {
+      //   addParsedCloseCaption(item);
+      // });
     });
 
     socket.on('Status_translated', (data: string) => {
@@ -437,7 +436,7 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     if (!isTranslatingTranscript) {
-      if (parsedCloseCaption && parsedCloseCaption.length > 0) {
+      if (showTranslatedData && showTranslatedData.length > 0) {
         if (translationService) {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
@@ -453,7 +452,7 @@ const TranslationsHeader = () => {
         }
       }
     }
-  }, [isTranslatingTranscript, parsedCloseCaption, showTranslatedData]);
+  }, [isTranslatingTranscript, showTranslatedData]);
 
   useEffect(() => {
     setSupportedLanguages({
@@ -662,11 +661,12 @@ const TranslationsHeader = () => {
                 }
                 onClick={async () => {
                   // setIsWordCountLoading(true);
-                  // await createTranslateForWordMatchCount({
-                  //   language: translationTargetLanguage,
-                  //   isWordCountMatchPayload: isWordCountMatch,
-                  //   reprocess: true,
-                  // });
+
+                  await createTranslateForWordMatchCount({
+                    language: translationTargetLanguage,
+                    isWordCountMatchPayload: isWordCountMatch,
+                    reprocess: true,
+                  });
 
                   console.log('reprocess');
 
