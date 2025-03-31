@@ -12,10 +12,10 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   addWhiteSpaces,
   confidenceColor,
+  confidenceColorForTiptap,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -23,11 +23,10 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { motion } from 'framer-motion';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
-import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -50,8 +49,6 @@ const VideoSingleTranscript = ({
   setIsTyping,
   segmentIndex,
 }: SingleTranscriptProps) => {
-  const animationRef = useRef<HTMLSpanElement | null>(null);
-
   const { timestamp_end, timestamp_start } = paragraphsData;
 
   const timestamp_text = paragraphsData.words
@@ -95,7 +92,6 @@ const VideoSingleTranscript = ({
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
@@ -196,6 +192,7 @@ const VideoSingleTranscript = ({
     videoJSPlayerRef,
     isWordConfidenceOn,
     theme,
+    isTranscriptEditing,
   ]);
 
   // Generates the highlighted HTML for the transcript
@@ -205,7 +202,18 @@ const VideoSingleTranscript = ({
     return getWordsArray
       .map((textData, index) => {
         const wordText = textData?.word || textData?.timestamp_text;
-        const wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        let wordSpan = '';
+
+        if (isEditing && isWordConfidenceOn) {
+          if (textData?.confidence && textData.confidence < 0.8) {
+            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
+          } else {
+            wordSpan = `<span>${wordText}</span>`;
+          }
+        } else {
+          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        }
+
         const spaceSpan =
           index < getWordsArray.length - 1 ? '<span> </span>' : '';
         return wordSpan + spaceSpan;
@@ -213,14 +221,11 @@ const VideoSingleTranscript = ({
       .join('');
   };
 
-  const handleOnInputChange = (e: any) => {
+  const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
     setIsEditing(true);
-    resetReactVirtualized();
 
-    const htmlContent = e.target.value;
-    const plainText = addWhiteSpaces(htmlContent);
-
+    const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
 
     setEditInfo({
@@ -246,14 +251,7 @@ const VideoSingleTranscript = ({
   ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
-  const handleSave = async () => {
-    const editableElement = document.getElementById(
-      `editable-transcript-${paragraphsData._id}`,
-    );
-
-    const htmlContent = editableElement?.innerHTML || '';
-    const plainText = addWhiteSpaces(htmlContent);
-
+  const handleSave = async (plainText: string, htmlContent: string) => {
     const paragraphUpdate = {
       paragraph_id: paragraphsData._id,
       paragraph_start: timestamp_start,
@@ -281,20 +279,11 @@ const VideoSingleTranscript = ({
         '';
 
       return (
-        <ContentEditable
+        <EditableContent
           id={`editable-transcript-${paragraphsData._id}`}
-          className="outline-none min-h-[2rem]"
-          html={htmlContent}
+          content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
-          onKeyDown={(e) => {
-            if (
-              (e.ctrlKey || e.metaKey) &&
-              (e.key === 'z' || e.key === 'y' || (e.shiftKey && e.key === 'z'))
-            ) {
-              e.preventDefault();
-            }
-          }}
         />
       );
     }
@@ -329,7 +318,10 @@ const VideoSingleTranscript = ({
     }
 
     return (
-      <div className="w-full flex flex-row flex-wrap">
+      <div
+        id={`draggable-transcript-item-${paragraphsData._id}`}
+        className="w-full flex flex-row flex-wrap"
+      >
         {getGroupTranscription}
       </div>
     );
@@ -376,12 +368,46 @@ const VideoSingleTranscript = ({
     }
   }, [paragraphsData._id, latestPendingEdit]);
 
+  // This useEffect handles the focus and cursor placement when editing a transcript paragraph
+  useEffect(() => {
+    // Only execute when in editing mode
+    if (isEditing) {
+      // Find the editable element using its unique ID based on paragraph ID
+      const editableElement = document.querySelector(
+        `#editable-transcript-${paragraphsData._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
+      if (editableElement) {
+        // Focus the element to make it ready for input
+        editableElement.focus();
+
+        // Create a new text range to control cursor position
+        const range = document.createRange();
+
+        // Select all contents of the editable element
+        range.selectNodeContents(editableElement);
+        // Move the cursor to the end of the content
+        range.collapse(false);
+
+        // Get the current text selection
+        const selection = window.getSelection();
+        // Clear any existing selections
+        selection?.removeAllRanges();
+        // Apply our new range with cursor at the end
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
+
   return (
     <div
       className={cn(
         'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
         selectedLanguageValue && 'w-[100%]',
         makewithsalinaroute && 'px-0 pt-0',
+        (latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
+          'hidden',
       )}
     >
       <div className="bg-red-500/0 w-full">
@@ -407,16 +433,6 @@ const VideoSingleTranscript = ({
             }}
           >
             {renderTranscript()}
-
-            {active === timestamp_start && (
-              <motion.span
-                ref={animationRef}
-                // animate={motionStyle}
-                className={cn(
-                  'absolute bg-red-500 -z-10 transition-all ease-out duration-300 shadow-sm',
-                )}
-              />
-            )}
           </p>
 
           <div className="flex items-center justify-between">
@@ -437,7 +453,14 @@ const VideoSingleTranscript = ({
               </p>
             </div>
 
-            <div className={cn('flex items-center mt-4 gap-2', '')}>
+            <div
+              className={cn(
+                'flex items-center mt-4 gap-2',
+                // Object.keys(latestPendingEdit || {}).length === 0 &&
+                //   latestPendingEdit?.innerHTML === '' &&
+                //   'hidden',
+              )}
+            >
               <p className="font-[400] text-[10px] text-[#64748b]">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')
@@ -451,8 +474,6 @@ const VideoSingleTranscript = ({
       </div>
     </div>
   );
-
-  // return <div>{paragraphsData._id}</div>;
 };
 
 export default memo(VideoSingleTranscript);

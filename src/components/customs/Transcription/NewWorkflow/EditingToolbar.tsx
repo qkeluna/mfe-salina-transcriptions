@@ -64,7 +64,7 @@ const EditingToolbar = ({
     setEditHistory([]);
     setHistoryPosition(-1);
     setLastEditedParagraphId(null);
-    resetReactVirtualized?.();
+    resetReactVirtualized();
   };
 
   const shouldShowToolbar = isTranscriptEditing || isTranslationsEditing;
@@ -115,6 +115,7 @@ const EditingToolbar = ({
   // Go back one step in history to apply undo
   const handleUndo = () => {
     if (!canUndo()) return;
+    resetReactVirtualized();
 
     const newPosition = historyPosition - 1;
     const previousState = editHistory[newPosition];
@@ -150,6 +151,8 @@ const EditingToolbar = ({
   // Go forward one step in history to apply redo
   const handleRedo = () => {
     if (!canRedo()) return;
+
+    resetReactVirtualized();
 
     const newPosition = historyPosition + 1;
     const nextState = editHistory[newPosition];
@@ -326,7 +329,7 @@ const EditingToolbar = ({
               className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2"
               onClick={() => {
                 handleClose?.();
-                resetReactVirtualized?.();
+                resetEditing();
               }}
             >
               <Button

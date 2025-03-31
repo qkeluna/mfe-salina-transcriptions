@@ -71,7 +71,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
   const { pathname } = useLocation();
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+  const { sentencesDetails, setSentencesDetails } = useIdiomsStore([
+    'sentencesDetails',
+    'setSentencesDetails',
+  ]);
 
   const { setTranscriptByParagraphs, transcriptByParagraphs } =
     transcriptionStore(['setTranscriptByParagraphs', 'transcriptByParagraphs']);
@@ -131,13 +134,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   // Scan the text for highlighting and set the highlight positions
   const scanTextForHighlights = useCallback(
     (items: any[], query: string, indexKey: string = 'segment_idx') => {
-      // console.log('[Scan] Starting scan with:', {
-      //   itemsCount: items.length,
-      //   query,
-      //   indexKey,
-      //   textKey,
-      // });
-
       if (!query.trim()) {
         resetHighlight();
         return;
@@ -161,32 +157,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (!item[textField]) return;
 
         const matches = [...(item[textField].matchAll(regex) || [])];
-        // console.log('[Scan] Found matches for item:', {
-        //   itemId: item._id,
-        //   matchesCount: matches.length,
-        //   words: item.words?.length,
-        // });
-
         matches.forEach((match) => {
           if (match.index !== undefined) {
             let currentPosition = 0;
             let matchingWordId = null;
 
             if (item.words && Array.isArray(item.words)) {
-              // console.log(
-              //   '[Scan] Searching for matching word at position:',
-              //   match.index,
-              // );
-
               for (const word of item.words) {
                 const wordLength = word.timestamp_text.length;
-                // console.log('[Scan] Checking word:', {
-                //   word: word.timestamp_text,
-                //   wordId: word._id,
-                //   currentPosition,
-                //   wordLength,
-                //   matchIndex: match.index,
-                // });
 
                 if (
                   match.index >= currentPosition &&
@@ -412,13 +390,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       )
         return (
           paragraphData.words
-            ?.map((word: TranscribeWord) => word.timestamp_text)
+            ?.map((word: TranscribeWord) => word.timestamp_text || word.word)
             .join(' ') || ''
         );
 
       const fullText =
         paragraphData.words
-          ?.map((word: TranscribeWord) => word.timestamp_text)
+          ?.map((word: TranscribeWord) => word.timestamp_text || word.word)
           .join(' ') || '';
 
       if (!fullText) return '';
@@ -572,6 +550,43 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
 
           // add sentence
+          if (sentencesDetails) {
+            const sentenceCopy = [...sentencesDetails];
+
+            const sentenceIndex = sentenceCopy.findIndex(
+              (sentence) => sentence._id === belongs_to.sentence,
+            );
+
+            if (sentenceIndex !== -1) {
+              sentenceCopy[sentenceIndex].words = sentenceCopy[
+                sentenceIndex
+              ].words.map((word) =>
+                word.timestamp_start === new_word.timestamp_start
+                  ? {
+                      ...word,
+                      _id: new_word._id,
+                      timestamp_text: new_word.word,
+                      word: new_word.word,
+                      confidence: new_word.confidence,
+                      speaker: new_word.speaker,
+                      is_deleted: false,
+                      version: new_word.version,
+                    }
+                  : word,
+              );
+            }
+
+            console.log({ sentenceCopy });
+
+            persistVideoTranscriptSentencesIDB(
+              processId || '',
+              true,
+              0,
+              sentenceCopy,
+            ).then(() => {
+              setSentencesDetails(sentenceCopy);
+            });
+          }
         }
       } else if (processId && isReplaceAll) {
         // Use findAndReplaceAllOriginal for multiple replacements
@@ -1292,7 +1307,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       //         const updatedCloseCaption = [...closeCaptionDetails];
 
       //         updatedItems.forEach((segment) => {
-      //           const matchedSegmentIndex = updatedCloseCaption.findIndex(  
+      //           const matchedSegmentIndex = updatedCloseCaption.findIndex(
       //             (item) => item._id === segment.segment_id,
       //           );
 

@@ -36,7 +36,7 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from 'react-query';
@@ -48,10 +48,10 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
-import { useTranslateService } from '@/dataServices/salina/translateService';
 import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
 
@@ -91,6 +91,8 @@ const TranslationsHeader = () => {
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const {
     translationTargetLanguage,
@@ -108,7 +110,7 @@ const TranslationsHeader = () => {
     setTranslationTargetLanguage,
     isReprocessingChunk,
     isWordCountLoading,
-    setIsWordCountLoading,
+    // setIsWordCountLoading,
     setIsReprocessingTranslation,
     addParsedTranslatedParagraphs,
     showTranslatedData,
@@ -161,7 +163,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
-    createTranslateForWordMatchCount,
+    // createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -173,6 +175,28 @@ const TranslationsHeader = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
+
+  // Listen for the closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      // Check if this is the correct process ID before enabling
+      if (event.detail?.id === processIdFromParams) {
+        setIsDataLoadingComplete(true);
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+    console.log(isDataLoadingComplete);
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [processIdFromParams, closeCaptionDetails]);
 
   const sieveLanguagesMemo = useMemo(() => {
     if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
@@ -637,14 +661,16 @@ const TranslationsHeader = () => {
                   isWordCountLoading
                 }
                 onClick={async () => {
-                  setIsWordCountLoading(true);
-                  await createTranslateForWordMatchCount({
-                    language: translationTargetLanguage,
-                    isWordCountMatchPayload: isWordCountMatch,
-                    reprocess: true,
-                  });
+                  // setIsWordCountLoading(true);
+                  // await createTranslateForWordMatchCount({
+                  //   language: translationTargetLanguage,
+                  //   isWordCountMatchPayload: isWordCountMatch,
+                  //   reprocess: true,
+                  // });
 
-                  setIsWordCountLoading(false);
+                  console.log('reprocess');
+
+                  // setIsWordCountLoading(false);
                 }}
               />
             </HoverCardTrigger>
@@ -685,16 +711,40 @@ const TranslationsHeader = () => {
               isWordCountLoading={isWordCountLoading}
             />
 
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSpeakerModalOpen(true);
-                setInsideModal(true);
-              }}
-              className="font-semibold r-0 select-none"
-            >
-              Detect Speaker
-            </Button>
+            <HoverCard>
+              <HoverCardTrigger asChild>
+                <div>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSpeakerModalOpen(true);
+                      setInsideModal(true);
+                    }}
+                    disabled={!isDataLoadingComplete}
+                    className="font-semibold r-0 select-none"
+                  >
+                    Detect Speaker
+                  </Button>
+                </div>
+              </HoverCardTrigger>
+              {!isDataLoadingComplete && (
+                <HoverCardContent
+                  side="left"
+                  align="center"
+                  alignOffset={-6}
+                  className="w-fit p-2"
+                  style={{
+                    opacity: 1,
+                    backgroundColor: 'white',
+                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                    zIndex: 9999,
+                    position: 'relative',
+                  }}
+                >
+                  Waiting for Segments data to load...
+                </HoverCardContent>
+              )}
+            </HoverCard>
             <SpeakerAssignmentModal
               isOpen={speakerModalOpen}
               onClose={() => {

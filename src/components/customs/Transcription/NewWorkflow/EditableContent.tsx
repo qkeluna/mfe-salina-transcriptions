@@ -1,0 +1,90 @@
+/* eslint-disable consistent-return */
+import { useEditor, EditorContent } from '@tiptap/react';
+import Document from '@tiptap/extension-document';
+import Highlight from '@tiptap/extension-highlight';
+import Paragraph from '@tiptap/extension-paragraph';
+import Text from '@tiptap/extension-text';
+import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
+import { useEffect } from 'react';
+
+interface EditableContentProps {
+  content: string;
+  onChange: (text: string, htmlContent: string) => void;
+  onBlur: (plainText: string, htmlContent: string) => void;
+  id: string;
+}
+
+const EditableContent = ({
+  content,
+  onChange,
+  onBlur,
+  id,
+}: EditableContentProps) => {
+  const editor = useEditor({
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      Highlight.configure({ multicolor: true }),
+    ],
+    content: '',
+    editorProps: {
+      attributes: {
+        class: 'outline-none min-h-[2rem]', // Apply the same styles
+      },
+      handleDOMEvents: {
+        keydown: (_, event) => {
+          if (
+            (event.ctrlKey || event.metaKey) &&
+            (event.key === 'z' ||
+              event.key === 'y' ||
+              (event.shiftKey && event.key === 'z'))
+          ) {
+            event.preventDefault();
+          }
+        },
+      },
+    },
+  });
+
+  const handleBlur = () => {
+    if (editor && onBlur) {
+      const htmlContent = editor.getHTML();
+      const plainText = addWhiteSpaces(editor.getText());
+
+      onBlur(plainText, htmlContent);
+    }
+  };
+
+  useEffect(() => {
+    if (editor && content) {
+      const { state } = editor;
+      const { selection } = state;
+
+      editor.commands.setContent(content, false); // false prevents focus shift
+      editor.commands.setTextSelection(selection); // Restore selection
+    }
+  }, [editor, content]);
+
+  useEffect(() => {
+    if (editor && onChange) {
+      const handleUpdate = () => {
+        const htmlContent = editor.getHTML();
+        const plainText = addWhiteSpaces(editor.getText());
+        const value = plainText.replace(/\n/g, '');
+
+        onChange(value, htmlContent); // Pass both plain text and HTML
+      };
+
+      editor.on('update', handleUpdate);
+
+      return () => {
+        editor.off('update', handleUpdate);
+      };
+    }
+  }, [editor, onChange]);
+
+  return <EditorContent id={id} editor={editor} onBlur={handleBlur} />;
+};
+
+export default EditableContent;

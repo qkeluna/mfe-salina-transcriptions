@@ -313,19 +313,16 @@ const useTranslate = () => {
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: modelUsedPayload,
-        origin_translation_iso_code:
-          videoDetails?.transcript_detected_iso_code! || 'en',
-        model: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt-4',
-        version: 1,
+        model: isWordCountMatchPayload ? 'gpt-o1-mini' : 'gpt-4o',
         page,
       });
 
       const data = response.data;
 
-      const transformData = data.map((item, idx) => {
+      const transformData = data.map((item: any, idx) => {
         return {
           _id: item._id,
-          sentence: item.sentence,
+          sentence: item.timestamp_text,
           sentence_idx: idx,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
@@ -338,7 +335,7 @@ const useTranslate = () => {
       resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
-      if (currentPage !== totalPages) {
+      if (currentPage < totalPages) {
         await showTranslatedSentences({
           target_translation_iso_code,
           isWordCountMatchPayload,
@@ -881,7 +878,7 @@ const useTranslate = () => {
 
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
-      if (currentPage !== totalPages) {
+      if (currentPage < totalPages) {
         const currentProgress = Math.floor((currentPage / totalPages) * 100);
 
         setTranslatedProgress(currentProgress);

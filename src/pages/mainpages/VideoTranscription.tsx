@@ -1049,14 +1049,12 @@ const VideoTranscription = () => {
     }
   }, [paragraphData]);
 
-  // Fetch close caption details from segment data
   useEffect(() => {
     const data = segmentData?.pages.flatMap((queryPage) => queryPage.data);
 
     if (!data || !segmentData || data.length === 0) return;
 
     const currentPage = segmentData.pages.map((page) => page.meta.page).at(-1);
-
     const totalPage = segmentData.pages[0].meta.total_pages;
 
     setCloseCaptionDetails(data);
@@ -1065,6 +1063,13 @@ const VideoTranscription = () => {
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);
 
       setisTranscriptionComplete(true);
+
+      // Dispatch custom event when all close caption data is loaded
+      const completionEvent = new CustomEvent('closecaption-data-complete', {
+        detail: { id, data },
+      });
+      document.dispatchEvent(completionEvent);
+
       return;
     }
 

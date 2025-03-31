@@ -1,3 +1,5 @@
+// Speaker caption
+
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
@@ -21,11 +23,17 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 
-import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
 // import { debounce } from 'lodash';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -33,7 +41,7 @@ interface SpeakerCaptionProps {
   processId?: string;
   segment_idx: number;
   segment_id: string;
-  transcription_segment?: number;
+  // transcription_segment?: number;
   onSpeakerChange?: (speaker: string) => void;
 }
 
@@ -90,7 +98,7 @@ const SpeakerCaption = ({
   processId,
   segment_idx,
   segment_id,
-  transcription_segment,
+  // transcription_segment,
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
@@ -101,70 +109,51 @@ const SpeakerCaption = ({
     open: false,
   });
 
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
+  // Add a state to track if API data loading is complete
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
+
+  const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
 
-  const { isTranscriptEditing } = transcribeStore(['isTranscriptEditing']);
+  const { isTranscriptEditing, closeCaptionDetails, setCloseCaptionDetails } =
+    transcribeStore([
+      'isTranscriptEditing',
+      'closeCaptionDetails',
+      'setCloseCaptionDetails',
+    ]);
 
   const previousSpeakerNameRef = useRef<string | null>(null);
-  const { transcription, setTranscription } = useVideoStore([
-    'transcription',
-    'setTranscription',
-  ]);
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
 
-  // Memoize segment data lookup
+  // Memoize segment data lookup using closeCaptionDetails
   const segmentData = useMemo(() => {
-    if (!transcription || transcription_segment === undefined || !segment_id) {
+    if (!closeCaptionDetails || !segment_id) {
       return null;
     }
-    const currentTranscriptionPage = transcription[transcription_segment];
-    if (!currentTranscriptionPage?.segments) {
-      return null;
-    }
+
     return (
-      currentTranscriptionPage.segments.find(
-        (item) => item._id === segment_id.toString(),
-      ) || null
+      closeCaptionDetails.find((item) => item._id === segment_id.toString()) ||
+      null
     );
-  }, [transcription, transcription_segment, segment_id]);
+  }, [closeCaptionDetails, segment_id]);
 
   const uniqueSpeakers = useCallback(() => {
-    if (!transcription) return [];
-    // Collect all speakers from all transcription pages
-    const allSpeakers = transcription.flatMap((page) => {
-      if (!page || !page.segments) return [];
+    if (!closeCaptionDetails) return [];
 
-      // Extract speaker names from each segment
-      return page.segments.map((segment) => {
-        const speakerName = segment.speaker
-          ? getUserSpeakerName(segment.speaker)
-          : '';
-        return !shouldDisplayAsEmpty(segment.speaker || '') ? speakerName : '';
-      });
+    // Collect all speakers from closeCaptionDetails
+    const allSpeakers = closeCaptionDetails.map((segment) => {
+      const speakerName = segment.speaker
+        ? getUserSpeakerName(segment.speaker)
+        : '';
+      return !shouldDisplayAsEmpty(segment.speaker || '') ? speakerName : '';
     });
 
     // Filter out empty speakers and return unique values
     return Array.from(new Set(allSpeakers)).filter(Boolean);
-  }, [transcription]);
-  // Use a debounced function for API updates
-  /* const debouncedUpdateAPI = useCallback(
-    debounce((updatedTranscript, matchingSegments) => {
-      // API update logic here
-      // This prevents multiple rapid API calls
-    }, 500),
-    [processId],
-  ); */
-
+  }, [closeCaptionDetails]);
+  /*
   // Clean, simple version of updateAllMatchingSpeakers
   const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
     if (!processId || !oldName) return;
@@ -213,7 +202,7 @@ const SpeakerCaption = ({
       });
     }
   };
-
+*/
   const handleRemoveSpeaker = () => {
     if (!processId) return;
 
@@ -223,74 +212,80 @@ const SpeakerCaption = ({
       previousSpeakerNameRef.current ||
       '';
 
-    // When removing, set to original name (will display as blank)
-    updateSpeaker(processId, {
-      speaker: originalName,
-      timestamp_start,
-      timestamp_end,
-      segment_idx,
-      segment_id,
-    });
-
     setState((prev) => ({
       ...prev,
       speakerName: originalName,
       inputValue: '',
     }));
 
-    // Update the transcription and API
-    if (transcription && transcription_segment !== undefined && processId) {
-      const updatedTranscript = [...transcription];
-      const currentPage = updatedTranscript[transcription_segment];
+    // Update the closeCaptionDetails and API
+    if (closeCaptionDetails && processId) {
+      // Create a copy of closeCaptionDetails
+      const updatedCloseCaptions = [...closeCaptionDetails];
 
-      if (currentPage && currentPage.segments) {
-        // Find the current segment
-        const segmentIndex = currentPage.segments.findIndex(
-          (item: any) => item._id === segment_id,
-        );
+      // Find only the current segment
+      const segmentIndex = updatedCloseCaptions.findIndex(
+        (item) => item._id === segment_id,
+      );
 
-        if (segmentIndex !== -1) {
-          // Update the segment with the original name
-          currentPage.segments[segmentIndex] = {
-            ...currentPage.segments[segmentIndex],
-            speaker: originalName,
-          };
+      if (segmentIndex !== -1) {
+        // Update only the current segment with the original name
+        updatedCloseCaptions[segmentIndex] = {
+          ...updatedCloseCaptions[segmentIndex],
+          speaker: originalName,
+        };
 
-          // Create an array with just the current segment for API update
-          const segmentForAPI = [currentPage.segments[segmentIndex]];
-          // Update the transcription state
+        // Prepare only the current segment for API update
+        const segmentToUpdate = updatedCloseCaptions[segmentIndex];
 
-          setTranscription(updatedTranscript);
+        // Update the closeCaptionDetails state
+        setCloseCaptionDetails(updatedCloseCaptions);
 
-          // Persist to IndexedDB and update API
-          if (processId) {
-            persistVideoTranscriptIDB(
-              processId,
-              isTranscriptionComplete,
-              currentTranscriptPage,
-              updatedTranscript,
-            ).then(() => {
-              // Update the API with just the current segment
-              updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: segmentForAPI,
-              });
+        // First persist to IndexedDB
+        persistVideoTranscriptCloseCaptionIDB(
+          processId,
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedCloseCaptions,
+        ).then(async () => {
+          // Update only the current speaker in the API
+          try {
+            const response = await updateSpeakerNameInBatches({
+              process_id: processId,
+              speaker_updates: [
+                {
+                  segment_id: segmentToUpdate._id || '',
+                  new_speaker: originalName, // Empty string for removing speaker
+                },
+              ],
             });
-            // Update transcoded data if available
-            if (setTranscodedData && transcodedData) {
-              setTranscodedData({
-                ...transcodedData,
-                transcript: updatedTranscript,
+
+            // Handle the API response with new segment ID
+            if (response?.data?.segments && response.data.segments.length > 0) {
+              const updatedSegmentId = response.data.segments[0].segment_id;
+
+              // Update the segment ID in closeCaptionDetails
+              const newDetails = updatedCloseCaptions.map((item) => {
+                if (item._id === segmentToUpdate._id) {
+                  return {
+                    ...item,
+                    _id: updatedSegmentId,
+                  };
+                }
+                return item;
               });
+              setCloseCaptionDetails(newDetails);
             }
+          } catch (error) {
+            console.error('Error updating speaker name:', error);
           }
-        }
+        });
       }
     }
     onSpeakerChange?.('');
   };
 
-  // Initialize speaker name from transcription data
+  // Initialize speaker name from closeCaptionDetails
   useEffect(() => {
     if (segmentData && segmentData.speaker) {
       setState((prev) => ({
@@ -304,9 +299,9 @@ const SpeakerCaption = ({
   useEffect(() => {
     if (!processId || !speakers[processId]) return;
 
-    // New logic using segment_idx
+    // New logic using segment_id
     const matchingSpeaker = Object.values(speakers[processId]).find(
-      (segment) => segment.segment_id === segment_id, // Match by segment_idx
+      (segment) => segment.segment_id === segment_id,
     );
 
     if (matchingSpeaker) {
@@ -315,7 +310,7 @@ const SpeakerCaption = ({
         speakerName: matchingSpeaker.speaker,
       }));
     }
-  }, [processId, segment_idx, speakers]);
+  }, [processId, segment_id, speakers]);
 
   // Initialize inputValue when speakerName changes
   useEffect(() => {
@@ -324,69 +319,54 @@ const SpeakerCaption = ({
       inputValue: getDisplayName(state.speakerName),
     }));
   }, [state.speakerName]);
-
-  // Move the heavy processing to a separate function
-  const updateTranscriptionAndAPI = (
-    currentTranscription: any[],
-    // currentTranscriptionSegment: number,
+  /*
+  // Update closeCaptionDetails and API
+  const updateCloseCaptionsAndAPI = (
+    currentCloseCaptions: any[],
     oldSpeakerName: string,
     newFormattedName: string,
   ) => {
     // Get the user part of the old speaker name
     const userOldName = getUserSpeakerName(oldSpeakerName);
 
-    // Create a copy of the transcription array
-    const updatedTranscript = [...currentTranscription];
+    // Create a copy of the closeCaptionDetails array
+    const updatedCloseCaptions = [...currentCloseCaptions];
 
     // Track all segments that were updated for API call
-    const updatedSegments: ISegments[] = [];
+    const updatedSegments: any[] = [];
 
-    // Update matching segments across ALL pages of the transcript
-    updatedTranscript.forEach((page: any, pageIndex: number) => {
-      if (!page || !page.segments) return;
+    // Update matching segments
+    updatedCloseCaptions.forEach((segment, index) => {
+      // Always update the current segment
+      if (segment._id === segment_id) {
+        const updatedSegment = { ...segment, speaker: newFormattedName };
+        updatedCloseCaptions[index] = updatedSegment;
+        updatedSegments.push(updatedSegment);
+        return;
+      }
 
-      let pageUpdated = false;
-      const newSegments = page.segments.map((segment: ISegments) => {
-        // Always update the current segment
-        if (segment._id === segment_id) {
-          const updatedSegment = { ...segment, speaker: newFormattedName };
-          updatedSegments.push(updatedSegment);
-          pageUpdated = true;
-          return updatedSegment;
-        }
-
-        // For other segments, only update if they have exactly the same user name
-        const segmentUserName = getUserSpeakerName(segment.speaker || '');
-        if (
-          segmentUserName === userOldName &&
-          !shouldDisplayAsEmpty(segment.speaker || '')
-        ) {
-          const updatedSegment = { ...segment, speaker: newFormattedName };
-          updatedSegments.push(updatedSegment);
-          pageUpdated = true;
-          return updatedSegment;
-        }
-
-        return segment;
-      });
-
-      if (pageUpdated) {
-        updatedTranscript[pageIndex] = {
-          ...page,
-          segments: newSegments,
-        };
+      // For other segments, only update if they have exactly the same user name
+      const segmentUserName = getUserSpeakerName(segment.speaker || '');
+      if (
+        segmentUserName === userOldName &&
+        !shouldDisplayAsEmpty(segment.speaker || '')
+      ) {
+        const updatedSegment = { ...segment, speaker: newFormattedName };
+        updatedCloseCaptions[index] = updatedSegment;
+        updatedSegments.push(updatedSegment);
       }
     });
-    // Update the transcription state
-    setTranscription(updatedTranscript);
+
+    // Update the closeCaptionDetails state
+    setCloseCaptionDetails(updatedCloseCaptions);
 
     if (updatedSegments.length > 0 && processId) {
       // First persist to IndexedDB
-      persistVideoTranscriptIDB(
+      persistVideoTranscriptCloseCaptionIDB(
         processId,
         isTranscriptionComplete,
         currentTranscriptPage,
-        updatedTranscript,
+        updatedCloseCaptions,
       ).then(() => {
         // Then update the API with all updated segments
         updateTranscript({
@@ -394,30 +374,24 @@ const SpeakerCaption = ({
           transcribe_timestamps: updatedSegments,
         });
       });
-
-      // Update transcoded data if available
-      if (setTranscodedData && transcodedData) {
-        setTranscodedData({
-          ...transcodedData,
-          transcript: updatedTranscript,
-        });
-      }
     }
   };
-
+*/
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
+    console.log(newName, getUserSpeakerName(oldName));
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
       return;
     }
-
+    console.log('passed first retunr');
     // Get the original name - extract the deepest original name
     const originalName =
       getOriginalSpeakerName(oldName) ||
       previousSpeakerNameRef.current ||
       oldName;
+
     // Format the new name to preserve the original
     let formattedNewName;
 
@@ -426,13 +400,12 @@ const SpeakerCaption = ({
       formattedNewName = originalName;
     } else if (originalName !== newName) {
       // If there's a new name different from original, format with [orig: ]
-      // Make sure we're not creating nested tags
       formattedNewName = `${newName} [orig: ${originalName}]`;
     } else {
       // If new name matches original, just use that
       formattedNewName = newName;
     }
-
+    console.log(formattedNewName);
     // Batch state updates
     setState((prev) => ({
       ...prev,
@@ -445,41 +418,157 @@ const SpeakerCaption = ({
       previousSpeakerNameRef.current = oldName;
     }
 
-    // Update the store with the formatted name
-    if (processId) {
-      if (currentProcessId && oldName) {
-        // Use requestIdleCallback for non-critical updates
-        requestIdleCallback(() => {
-          updateAllMatchingSpeakers(newName, oldName);
-        });
-      } else {
-        // Just update this segment if there was no previous name
-        updateSpeaker(processId, {
-          speaker: formattedNewName,
-          timestamp_start,
-          timestamp_end,
-          segment_idx,
-          segment_id,
+    // Find all segments with matching speaker names
+    if (closeCaptionDetails && processId) {
+      // Get the user part of the old speaker name for matching
+      const userOldName = getUserSpeakerName(oldName);
+      console.log(userOldName);
+      // Create a copy of closeCaptionDetails for updates
+      const updatedCloseCaptions = [...closeCaptionDetails];
+
+      // Find all segments that should be updated (current segment + matching names)
+      const segmentsToUpdate = updatedCloseCaptions.reduce<{
+        segments: any[];
+        indices: number[];
+      }>(
+        (acc, item, index) => {
+          // Always update the current segment
+          if (item._id === segment_id) {
+            acc.segments.push({
+              ...item,
+              speaker: formattedNewName,
+            });
+            acc.indices.push(index);
+            return acc;
+          }
+          // For other segments, only update if they have the same user name
+          // and are not empty speaker names
+          const segmentUserName = getUserSpeakerName(item.speaker || '');
+          if (
+            segmentUserName === userOldName &&
+            !shouldDisplayAsEmpty(item.speaker || '')
+          ) {
+            acc.segments.push({
+              ...item,
+              speaker: formattedNewName,
+            });
+            acc.indices.push(index);
+          }
+
+          return acc;
+        },
+        { segments: [], indices: [] },
+      );
+      console.log(segmentsToUpdate);
+      // Update closeCaptionDetails with the new speaker names
+      segmentsToUpdate.indices.forEach((index, i) => {
+        updatedCloseCaptions[index] = segmentsToUpdate.segments[i];
+      });
+      console.log(updatedCloseCaptions);
+      // Update the closeCaptionDetails state
+      setCloseCaptionDetails(updatedCloseCaptions);
+
+      // First persist to IndexedDB
+      persistVideoTranscriptCloseCaptionIDB(
+        processId,
+        isTranscriptionComplete,
+        currentTranscriptPage,
+        updatedCloseCaptions,
+      ).then(async () => {
+        // Collect all speaker updates into a single array
+        const allSpeakerUpdates = segmentsToUpdate.segments.map((segment) => ({
+          segment_id: segment._id || '',
+          new_speaker: formattedNewName,
+        }));
+
+        console.log(`Batching ${allSpeakerUpdates.length} speaker updates`);
+
+        // Make a single API call with all updates
+        try {
+          const response = await updateSpeakerNameInBatches({
+            process_id: processId,
+            speaker_updates: allSpeakerUpdates,
+          });
+
+          // Handle the API response with new segment IDs
+          if (response?.data?.segments && response.data.segments.length > 0) {
+            // Create a mapping of old segment IDs to new segment IDs
+            const segmentIdMap: Record<string, string> = {};
+            response.data.segments.forEach((segment: any) => {
+              // Map original_segment_id to segment_id
+              // Assuming the API returns each segment with its original ID and new ID
+              segmentIdMap[segment.original_segment_id] = segment.segment_id;
+            });
+
+            // Update the segment IDs in closeCaptionDetails
+            if (updatedCloseCaptions) {
+              const newDetails = updatedCloseCaptions.map((item) => {
+                if (segmentIdMap[item._id]) {
+                  return {
+                    ...item,
+                    _id: segmentIdMap[item._id],
+                  };
+                }
+                return item;
+              });
+              setCloseCaptionDetails(newDetails);
+            }
+
+            // Also update the segments in the speaker store
+            if (speakers[processId]) {
+              segmentsToUpdate.segments.forEach((segment) => {
+                if (segmentIdMap[segment._id]) {
+                  updateSpeaker(processId, {
+                    speaker: formattedNewName,
+                    timestamp_start: segment.timestamp_start,
+                    timestamp_end: segment.timestamp_end,
+                    segment_idx: segment.segment_idx,
+                    segment_id: segmentIdMap[segment._id],
+                  });
+                }
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error updating speaker names:', error);
+        }
+      });
+    } else if (processId) {
+      // Just update the speaker store if no closeCaptionDetails
+      // Update current segment
+      updateSpeaker(processId, {
+        speaker: formattedNewName,
+        timestamp_start,
+        timestamp_end,
+        segment_idx,
+        segment_id,
+      });
+
+      // Update matching segments in speaker store
+      if (currentProcessId && oldName && !shouldDisplayAsEmpty(oldName)) {
+        const userOldName = getUserSpeakerName(oldName);
+
+        Object.values(speakers[processId] || {}).forEach((segment) => {
+          const segmentSpeakerName = getUserSpeakerName(segment.speaker);
+
+          if (
+            segment.segment_id !== segment_id &&
+            segmentSpeakerName === userOldName
+          ) {
+            updateSpeaker(processId, {
+              ...segment,
+              speaker: formattedNewName,
+            });
+          }
         });
       }
-    }
-    // Use requestAnimationFrame for UI-blocking operations
-    if (transcription && transcription_segment !== undefined && processId) {
-      requestAnimationFrame(() => {
-        updateTranscriptionAndAPI(
-          transcription,
-          // transcription_segment,
-          oldName,
-          formattedNewName,
-        );
-      });
     }
 
     onSpeakerChange?.(newName);
   };
 
   const handleSelectSpeaker = (selectedName: string) => {
-    // Get the original name directly from segmentData instead of state
+    // Get the original name directly from segmentData
     const originalName = segmentData
       ? getOriginalSpeakerName(segmentData.speaker || '')
       : '';
@@ -487,7 +576,7 @@ const SpeakerCaption = ({
     // Format the new name to preserve the original
     let formattedName;
     if (originalName && originalName !== selectedName) {
-      // Always include original name if it exists and is different from selected name
+      // Always include original name if it exists and is different
       formattedName = `${selectedName} [orig: ${originalName}]`;
     } else {
       formattedName = selectedName;
@@ -500,8 +589,8 @@ const SpeakerCaption = ({
       open: false,
     }));
 
-    if (processId) {
-      // Update the store
+    if (processId && closeCaptionDetails) {
+      // Update ONLY this segment in the store
       updateSpeaker(processId, {
         speaker: formattedName,
         timestamp_start,
@@ -510,64 +599,111 @@ const SpeakerCaption = ({
         segment_id,
       });
 
-      // Update the API
-      if (transcription && transcription_segment !== undefined) {
-        const updatedTranscript = [...transcription];
-        const currentPage = updatedTranscript[transcription_segment];
+      // Find ONLY the current segment in closeCaptionDetails by exact ID match
+      const segmentIndex = closeCaptionDetails.findIndex(
+        (item) => item._id === segment_id,
+      );
 
-        if (currentPage && currentPage.segments) {
-          // Find the current segment
-          const segmentIndex = currentPage.segments.findIndex(
-            (item: any) => item._id === segment_id,
-          );
+      if (segmentIndex !== -1) {
+        // Create a copy of closeCaptionDetails
+        const updatedCloseCaptions = [...closeCaptionDetails];
 
-          if (segmentIndex !== -1) {
-            // Update the segment with the new formatted name
-            currentPage.segments[segmentIndex] = {
-              ...currentPage.segments[segmentIndex],
-              speaker: formattedName,
-            };
+        // Get the specific segment to update
+        const segmentToUpdate = updatedCloseCaptions[segmentIndex];
 
-            // Create an array with just the current segment for API update
-            const segmentForAPI = [currentPage.segments[segmentIndex]];
-            // Update the transcription state
-            setTranscription(updatedTranscript);
+        // Update ONLY this segment with the new formatted name
+        updatedCloseCaptions[segmentIndex] = {
+          ...segmentToUpdate,
+          speaker: formattedName,
+        };
 
-            // Persist to IndexedDB and update API
-            persistVideoTranscriptIDB(
-              processId,
-              isTranscriptionComplete,
-              currentTranscriptPage,
-              updatedTranscript,
-            ).then(() => {
-              // Update the API with just the current segment
-              updateTranscript({
-                process_id: processId,
-                transcribe_timestamps: segmentForAPI,
-              });
+        // Update the closeCaptionDetails state
+        setCloseCaptionDetails(updatedCloseCaptions);
+
+        // First persist to IndexedDB
+        persistVideoTranscriptCloseCaptionIDB(
+          processId,
+          isTranscriptionComplete,
+          currentTranscriptPage,
+          updatedCloseCaptions,
+        ).then(async () => {
+          // Update ONLY this segment in the API
+          try {
+            const response = await updateSpeakerNameInBatches({
+              process_id: processId,
+              speaker_updates: [
+                {
+                  segment_id: segmentToUpdate._id || '',
+                  new_speaker: formattedName,
+                },
+              ],
             });
 
-            // Update transcoded data if available
-            if (setTranscodedData && transcodedData) {
-              setTranscodedData({
-                ...transcodedData,
-                transcript: updatedTranscript,
+            // Handle the API response with new segment ID
+            if (response?.data?.segments && response.data.segments.length > 0) {
+              const updatedSegmentId = response.data.segments[0].segment_id;
+
+              // Update ONLY this segment ID in closeCaptionDetails
+              const newDetails = updatedCloseCaptions.map((item) => {
+                if (item._id === segmentToUpdate._id) {
+                  return {
+                    ...item,
+                    _id: updatedSegmentId,
+                  };
+                }
+                return item;
+              });
+
+              setCloseCaptionDetails(newDetails);
+
+              // Also update ONLY this segment in the speaker store
+              updateSpeaker(processId, {
+                speaker: formattedName,
+                timestamp_start,
+                timestamp_end,
+                segment_idx,
+                segment_id: updatedSegmentId,
               });
             }
+          } catch (error) {
+            console.error('Error updating speaker name:', error);
           }
-        }
+        });
       }
     }
 
     onSpeakerChange?.(selectedName);
   };
 
+  // Listen for the closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      // Check if this is the correct process ID before enabling
+      if (event.detail?.id === processId) {
+        setIsDataLoadingComplete(true);
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+    console.log(isDataLoadingComplete);
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [processId, closeCaptionDetails]);
+
   const displayName = getDisplayName(state.speakerName);
   return (
     <div
       className={cn(
-        '!flex items-center !gap-2',
-        isTranscriptEditing && 'pointer-events-none',
+        '!flex items-center !gap-2 relative',
+        (isTranscriptEditing || !isDataLoadingComplete) &&
+          'pointer-events-none',
       )}
     >
       <div className="relative w-auto min-w-[100px]">
@@ -602,6 +738,7 @@ const SpeakerCaption = ({
                       open: true,
                     }))
                   }
+                  disabled={!isDataLoadingComplete}
                 />
                 {state.inputValue && (
                   <Button
@@ -609,7 +746,8 @@ const SpeakerCaption = ({
                     onClick={handleRemoveSpeaker}
                     variant="ghost"
                     className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
-                   hover:bg-transparent opacity-0 group-hover/input:opacity-100 transition-opacity duration-200"
+                   duration-200"
+                    disabled={!isDataLoadingComplete}
                   >
                     <IoMdClose
                       size={16}
@@ -647,6 +785,30 @@ const SpeakerCaption = ({
           </PopoverContent>
         </Popover>
       </div>
+
+      {!isDataLoadingComplete && (
+        <HoverCard>
+          <HoverCardTrigger asChild>
+            <div
+              className="absolute inset-0 z-999"
+              style={{ pointerEvents: 'all' }}
+            />
+          </HoverCardTrigger>
+          <HoverCardContent
+            side="top"
+            align="center"
+            sideOffset={-22}
+            className="w-fit p-2 z-[999]"
+            style={{
+              backgroundColor: 'white',
+              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+              transform: 'translateX(-40%)', // Shift left to better center
+            }}
+          >
+            Waiting for Segments data to load...
+          </HoverCardContent>
+        </HoverCard>
+      )}
     </div>
   );
 };

@@ -19,9 +19,9 @@ type SentencesPayloadType = {
 export type TranslatedSentencePayloadType = {
   target_translation_iso_code: string;
   translated_by: string;
-  origin_translation_iso_code: string;
+  origin_translation_iso_code?: string;
   model: string;
-  version: number;
+  version?: number;
 } & SentencesPayloadType;
 
 type TranscriptAnylyzerPayloadType = {

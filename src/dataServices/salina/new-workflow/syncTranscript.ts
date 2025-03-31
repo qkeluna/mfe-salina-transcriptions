@@ -451,6 +451,20 @@ const syncTranscript = () => {
     return response;
   };
 
+  const proofreadSegment = async (payload: {
+    process_id: string;
+    proofread_updates: {
+      segment_id: string;
+      proofread: boolean;
+    }[];
+  }) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.SYNC.PROOFREAD_SEGMENT,
+      data: payload,
+    });
+    return response;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -471,6 +485,7 @@ const syncTranscript = () => {
     findAndReplaceAllOriginal,
     findAndReplaceSingle,
     findAndReplaceAllTranslated,
+    proofreadSegment,
   };
 };
 
