@@ -1082,6 +1082,37 @@ const SingleSentence = (props: Props) => {
     }
   }, [sentence_idx, latestPendingEdit]);
 
+  useEffect(() => {
+    // Only execute when in editing mode
+    if (isEditing) {
+      // Find the editable element using its unique ID based on paragraph ID
+      const editableElement = document.querySelector(
+        `#editable-sentence-${_id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
+      if (editableElement) {
+        // Focus the element to make it ready for input
+        editableElement.focus();
+
+        // Create a new text range to control cursor position
+        const range = document.createRange();
+
+        // Select all contents of the editable element
+        range.selectNodeContents(editableElement);
+        // Move the cursor to the end of the content
+        range.collapse(false);
+
+        // Get the current text selection
+        const selection = window.getSelection();
+        // Clear any existing selections
+        selection?.removeAllRanges();
+        // Apply our new range with cursor at the end
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
+
   if (isTranslated && inProgress) {
     return (
       <div className={cn('h-[100%] space-y-[1rem]')}>

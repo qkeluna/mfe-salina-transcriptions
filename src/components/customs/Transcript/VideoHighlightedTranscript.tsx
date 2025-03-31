@@ -41,7 +41,7 @@ const VideoHighlightedTranscript = ({
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
 
-  const filteredWordsArray = getWordsArray.filter((item) => item != null);
+  const filteredWordsArray = getWordsArray.filter((item) => item.word != null);
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,
@@ -137,7 +137,7 @@ const VideoHighlightedTranscript = ({
                 isSaving && 'opacity-[0.5]',
               )}
             >
-              {textData?.timestamp_text?.trim()}
+              {textData?.timestamp_text?.trim() || textData?.word}
             </p>
           </p>
         );

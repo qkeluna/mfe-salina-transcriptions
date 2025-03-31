@@ -307,7 +307,7 @@ const EditingToolbar = ({
         <div className="flex items-center gap-1">
           <HoverCard>
             <HoverCardTrigger
-              className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2"
+              className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2 flex flex-col items-center justify-center"
               onClick={resetEditing}
             >
               <Button

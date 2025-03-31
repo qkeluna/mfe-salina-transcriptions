@@ -5,6 +5,7 @@ import Sentences from '@/components/customs/idiom/Sentences';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { persistVideoTranscriptSentencesIDB } from '@/lib/helpers/localforagehelper';
 import {
   PendingSentenceEdits,
@@ -26,6 +27,8 @@ import { useSearchParams } from 'react-router-dom';
  */
 const SentenceContainer = () => {
   const { batchUpdateSentence } = syncTranscript();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
   const { sentenceActiveKey, sentencesDetails, setSentencesDetails } =
     useIdiomsStore([
       'sentenceActiveKey',
@@ -118,10 +121,12 @@ const SentenceContainer = () => {
             document.dispatchEvent(new CustomEvent('refetch-segments'));
             document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
 
+            setSentencesDetails(updatedSentences);
+            resetReactVirtualized();
+
             setIsTranscriptEditing(false);
             setIsSavingEdits(false);
             setPendingEdits({});
-            setSentencesDetails(updatedSentences);
           });
         }
       });

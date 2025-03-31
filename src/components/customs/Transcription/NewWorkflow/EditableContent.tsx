@@ -6,6 +6,7 @@ import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
 import { useEffect } from 'react';
+import { useTheme } from '@/components/ui/theme-provider';
 
 interface EditableContentProps {
   content: string;
@@ -20,12 +21,19 @@ const EditableContent = ({
   onBlur,
   id,
 }: EditableContentProps) => {
+  const { theme } = useTheme();
+
   const editor = useEditor({
     extensions: [
       Document,
       Paragraph,
       Text,
-      Highlight.configure({ multicolor: true }),
+      Highlight.configure({
+        multicolor: true,
+        HTMLAttributes: {
+          class: theme === 'dark' ? 'dark-mode-mark' : 'light-mode-mark',
+        },
+      }),
     ],
     content: '',
     editorProps: {
@@ -83,6 +91,27 @@ const EditableContent = ({
       };
     }
   }, [editor, onChange]);
+
+  useEffect(() => {
+    if (!document.getElementById('tiptap-mark-styles')) {
+      const styleEl = document.createElement('style');
+      styleEl.id = 'tiptap-mark-styles';
+      styleEl.innerHTML = `
+        .dark-mode-mark {
+          color: black !important;
+          background-color: #FFFEC5 !important;
+          border-radius: 6px !important;
+        }
+        
+        .light-mode-mark {
+          color: white !important;
+          background-color: #FFFEC5 !important;
+          border-radius: 6px !important;
+        }
+      `;
+      document.head.appendChild(styleEl);
+    }
+  }, [editor, content]);
 
   return <EditorContent id={id} editor={editor} onBlur={handleBlur} />;
 };
