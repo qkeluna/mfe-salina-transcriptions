@@ -51,10 +51,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
-  const { transcriptDetails, processStatus } = transcribeStore([
-    'transcriptDetails',
-    'processStatus',
-  ]);
+  const { processStatus } = transcribeStore(['processStatus']);
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
@@ -77,7 +74,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
       );
       return activeChapter?.timestamp_start;
     }
-    const item: any = transcriptDetails?.find(
+    const item: any = transcriptByParagraphs?.find(
       ({ timestamp_end, timestamp_start }: any) =>
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
@@ -175,7 +172,12 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   ]);
 
   useEffect(() => {
-    if (transcriptDetails && searchQuery && isInChapter && hideTranslatedData) {
+    if (
+      transcriptByParagraphs &&
+      searchQuery &&
+      isInChapter &&
+      hideTranslatedData
+    ) {
       const allWords = chapter.chapterize.flatMap((chapterItem) => {
         const wordsInChapter = chapterWords[chapterItem.id] || [];
 
@@ -184,6 +186,8 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
           word: word.timestamp_text,
           segment_idx: word.word_segment_idx,
           timestamp_start: word.timestamp_start,
+          transcription_segment: chapterItem.id,
+          _id: word._id,
         }));
       });
 
@@ -192,7 +196,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
       }
     }
   }, [
-    transcriptDetails,
+    transcriptByParagraphs,
     searchQuery,
     isInChapter,
     chapter.chapterize,
@@ -328,7 +332,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
                   </div>
                 );
               })
-            : transcriptDetails?.map((item: any) => (
+            : transcriptByParagraphs?.map((item: any) => (
                 <div
                   key={`transcript-key-${item.segment_idx}`}
                   id={item.timestamp_start}

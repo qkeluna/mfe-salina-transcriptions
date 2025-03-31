@@ -27,12 +27,14 @@ import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
   active: string | undefined;
   paragraphsData: TranscriptByParagraphs;
   setIsTyping: (isTyping: boolean) => void;
+  segmentIndex: number;
 }
 
 /**
@@ -45,6 +47,7 @@ const VideoSingleTranscript = ({
   active,
   paragraphsData,
   setIsTyping,
+  segmentIndex,
 }: SingleTranscriptProps) => {
   const { timestamp_end, timestamp_start } = paragraphsData;
 
@@ -61,8 +64,8 @@ const VideoSingleTranscript = ({
   ]);
 
   const {
-    scanTextForHighlights,
-    // renderHighlightedText,
+    scanParagraphsForHighlights,
+    renderHighlightedTextForParagraphs,
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('original');
@@ -72,7 +75,6 @@ const VideoSingleTranscript = ({
     'videoJSPlayerRef',
   ]);
   const {
-    transcriptDetails,
     selectedHighlightOption,
     addPendingEdit,
     pendingEdits,
@@ -80,13 +82,15 @@ const VideoSingleTranscript = ({
     isTranscriptEditing,
     isWordConfidenceOn,
   } = transcribeStore([
-    'transcriptDetails',
     'selectedHighlightOption',
     'addPendingEdit',
     'isSavingEdits',
     'pendingEdits',
     'isTranscriptEditing',
     'isWordConfidenceOn',
+  ]);
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
   ]);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -305,6 +309,14 @@ const VideoSingleTranscript = ({
       );
     }
 
+    if (searchQuery) {
+      return (
+        <div>
+          {renderHighlightedTextForParagraphs(paragraphsData, segmentIndex)}
+        </div>
+      );
+    }
+
     return (
       <div
         id={`draggable-transcript-item-${paragraphsData._id}`}
@@ -316,10 +328,10 @@ const VideoSingleTranscript = ({
   };
 
   useEffect(() => {
-    if (transcriptDetails?.length) {
-      scanTextForHighlights(transcriptDetails, searchQuery, 'segment_idx');
+    if (transcriptByParagraphs?.length) {
+      scanParagraphsForHighlights(transcriptByParagraphs, searchQuery);
     }
-  }, [transcriptDetails, searchQuery, isMatchCase]);
+  }, [transcriptByParagraphs, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {
@@ -330,6 +342,7 @@ const VideoSingleTranscript = ({
       }));
     }
   }, [isEditing, getWordsArray]);
+  // console.log('getWordsArray', getWordsArray);
 
   useEffect(() => {
     if (latestPendingEdit) {

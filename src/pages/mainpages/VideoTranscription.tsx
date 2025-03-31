@@ -331,7 +331,6 @@ const VideoTranscription = () => {
     hasNextPage: isSegmentHasNextPage,
     fetchNextPage: fetchNextPageSegments,
     refetch: refetchSegments,
-    isRefetching: isRefetchingSegments,
   } = getInfiniteSegments({
     payload: {
       process_id: id || '',
@@ -1081,17 +1080,15 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const handleRefetchSegments = async () => {
+      // console.log('[Refetch] Segments triggered!');
       await refetchSegments();
-
-      if (!isRefetchingSegments) {
-        setPendingEdits({});
-        setIsSavingEdits(false);
-        setIsTranscriptEditing(false);
-      }
+      // console.log('[Refetch] Segments done');
+      setPendingEdits({});
+      setIsSavingEdits(false);
+      setIsTranscriptEditing(false);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
-
     return () => {
       document.removeEventListener('refetch-segments', handleRefetchSegments);
     };

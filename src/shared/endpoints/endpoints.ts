@@ -364,6 +364,9 @@ export const SALINA = {
 
     PUT: {
       UPDATE_TRANSLATION_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/update_segment`,
+      FIND_AND_REPLACE_ALL_ORIGINAL: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/find_and_replace`,
+      FIND_AND_REPLACE_ORIGINAL: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/find_and_replace_single`,
+      FIND_AND_REPLACE_ALL_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/find_and_replace`,
       UPDATE_SPEAKER: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_speaker_labels`,
     },
   },

@@ -9,6 +9,7 @@ export interface HighlightPosition {
   globalIndex: number;
   chapterId?: string;
   transcription_segment: number;
+  _id: string;
 }
 
 interface SearchState {

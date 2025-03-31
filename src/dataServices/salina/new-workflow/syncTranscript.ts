@@ -78,6 +78,29 @@ type TranscriptParagraphsResponseType = {
   };
 };
 
+interface IFindAndReplaceAllOriginalPayload {
+  process_id: string;
+  find: string;
+  replace_with: string;
+}
+
+interface IFindAndReplaceSinglePayload {
+  word_id: string;
+  replace_with: string;
+}
+
+interface IFindAndReplaceAllTranslatedPayload {
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  created_by: string;
+  find: string;
+  find_ids: {
+    _id: string;
+  }[];
+  replace_with: string;
+}
+
 /**
  * Synchronizes transcript operations including fetching and updating transcripts and translations.
  */
@@ -392,6 +415,42 @@ const syncTranscript = () => {
     });
   };
 
+  // New Workflow for Find and Replace All Original
+  const findAndReplaceAllOriginal = async (
+    payload: IFindAndReplaceAllOriginalPayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ALL_ORIGINAL,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Find and Replace Single
+  const findAndReplaceSingle = async (
+    payload: IFindAndReplaceSinglePayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ORIGINAL,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Find and Replace All Translated
+  const findAndReplaceAllTranslated = async (
+    payload: IFindAndReplaceAllTranslatedPayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ALL_TRANSLATED,
+      data: payload,
+    });
+
+    return response;
+  };
+
   const proofreadSegment = async (payload: {
     process_id: string;
     proofread_updates: {
@@ -423,6 +482,9 @@ const syncTranscript = () => {
     getVersion,
     getInfiniteVersionHistoryParagraphs,
     getInfiniteVersionHistorySentences,
+    findAndReplaceAllOriginal,
+    findAndReplaceSingle,
+    findAndReplaceAllTranslated,
     proofreadSegment,
   };
 };

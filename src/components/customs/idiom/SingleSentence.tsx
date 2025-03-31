@@ -131,7 +131,7 @@ const SingleSentence = (props: Props) => {
   // const queryClient = useQueryClient();
 
   const {
-    scanTextForHighlights,
+    scanParagraphsForHighlights,
     renderHighlightedText,
     searchQuery,
     isMatchCase,
@@ -1006,7 +1006,10 @@ const SingleSentence = (props: Props) => {
 
   const renderSingleSentence = () => {
     if (searchQuery) {
-      return <span>{renderHighlightedText(sentence, sentence_idx)}</span>;
+      const combinedWords = words
+        .map((word: any) => word.timestamp_text || word.word)
+        .join(' ');
+      return <span>{renderHighlightedText(combinedWords, sentence_idx)}</span>;
     }
 
     return renderSentence;
@@ -1021,7 +1024,7 @@ const SingleSentence = (props: Props) => {
       transcript = sortedSentences || [];
     }
 
-    scanTextForHighlights(transcript, searchQuery, 'sentence_idx');
+    scanParagraphsForHighlights(transcript, searchQuery);
   }, [
     sortedSentences,
     translatedSentencesDetails,

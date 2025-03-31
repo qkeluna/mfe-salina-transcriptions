@@ -152,6 +152,7 @@ const SentenceProvider = ({ children }: any) => {
     };
   }, [processIdFromParams, translationLanguageFromParams]);
 
+
   useEffect(() => {
     if (sentencesMemo && sentencesMemo.length > 0) {
       setHasDataSentence(true);
