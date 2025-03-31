@@ -457,7 +457,7 @@ const VideoSingleTranscript = ({
             <div>
               <p
                 id={`${paragraphsData._id}-timestamp-start`}
-                className="invisible"
+                className="sr-only"
               >
                 {latestPendingEdit?.paragraph_start || timestamp_start}
               </p>

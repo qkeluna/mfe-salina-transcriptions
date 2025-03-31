@@ -609,14 +609,18 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
-    const filterPayload = latestEdits.filter(
-      (edit) => edit.paragraph_text !== '' && edit.type === 'merge',
+    console.log({ latestEdits });
+
+    const filteredPayload = latestEdits.filter(
+      (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
+
+    console.log({ filteredPayload });
 
     try {
       await batchUpdateParagraph({
         process_id: processId || '',
-        paragraph_updates: filterPayload as PendingParagraphEdits[],
+        paragraph_updates: filteredPayload as PendingParagraphEdits[],
       })
         .then((response) => {
           const responseData = response.data;
