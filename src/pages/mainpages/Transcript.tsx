@@ -51,10 +51,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
-  const { transcriptDetails, processStatus } = transcribeStore([
-    'transcriptDetails',
-    'processStatus',
-  ]);
+  const { processStatus } = transcribeStore(['processStatus']);
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);

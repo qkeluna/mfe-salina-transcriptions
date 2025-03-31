@@ -331,7 +331,6 @@ const VideoTranscription = () => {
     hasNextPage: isSegmentHasNextPage,
     fetchNextPage: fetchNextPageSegments,
     refetch: refetchSegments,
-    isRefetching: isRefetchingSegments,
   } = getInfiniteSegments({
     payload: {
       process_id: id || '',
@@ -1080,9 +1079,9 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const handleRefetchSegments = async () => {
-      console.log('[Refetch] Segments triggered!');
+      // console.log('[Refetch] Segments triggered!');
       await refetchSegments();
-      console.log('[Refetch] Segments done');
+      // console.log('[Refetch] Segments done');
       setPendingEdits({});
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);

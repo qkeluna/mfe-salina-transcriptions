@@ -10,11 +10,11 @@ import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
   transcribeStore,
   useTranslatedStore,
-  useVideoStore,
+  // useVideoStore,
 } from '@/zustand/stores';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useAnimation } from '@/hooks/useAnimation';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
@@ -65,13 +65,13 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
 
   // console.log('transcriptByParagraphs:', transcriptByParagraphs);
-  const { numberpagescached, setTranscription } = useVideoStore([
-    'numberpagescached',
-    'setTranscription',
-  ]);
+  // const { numberpagescached } = useVideoStore([
+  //   'numberpagescached',
+  //   'setTranscription',
+  // ]);
   const {
     showTranslatedData,
-    setShowTranslatedData,
+    // setShowTranslatedData,
     hideTranslatedData,
     isWordCountMatch,
   } = useTranslatedStore([
@@ -86,7 +86,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const { fadeIn, fadeOut, scaleIn, scaleOut } = useAnimation();
 
   const controls = useDragControls();
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -235,63 +235,63 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
         if (originalActive) {
           await originalHighlightSearch.replaceSingleMatch(
-            dataSource,
+            // dataSource,
             findQuery,
             replaceQuery,
             processId,
-            numberpagescached,
-            setTranscription,
-            updateTranscript,
-            'original',
+            // numberpagescached,
+            // setTranscription,
+            // updateTranscript,
+            // 'original',
           );
         } else if (translatedActive) {
           await translatedHighlightSearch.replaceSingleMatch(
-            showTranslatedData,
+            // showTranslatedData,
             findQuery,
             replaceQuery,
             processId,
-            numberpagescached,
-            undefined,
-            updateTranscript,
-            'translated',
-            setShowTranslatedData,
-            translationService || '',
-            translationLanguage || '',
-            isWordCountMatch || false,
+            // numberpagescached,
+            // undefined,
+            // updateTranscript,
+            // 'translated',
+            // setShowTranslatedData,
+            // translationService || '',
+            // translationLanguage || '',
+            // isWordCountMatch || false,
           );
         }
       } else if (activeTranscriptType === 'original') {
-        console.log('[1Find & Replace] Triggered replaceSingleMatch', {
-          findQuery,
-          replaceQuery,
-          processId,
-          currentHighlightIndex: originalHighlightIndex,
-        });
+        // console.log('[1Find & Replace] Triggered replaceSingleMatch', {
+        //   findQuery,
+        //   replaceQuery,
+        //   processId,
+        //   currentHighlightIndex: originalHighlightIndex,
+        // });
 
         await originalHighlightSearch.replaceSingleMatch(
-          dataSource,
+          // dataSource,
           findQuery,
           replaceQuery,
           processId,
-          numberpagescached,
-          setTranscription,
-          updateTranscript,
-          'original',
+          // numberpagescached,
+          // setTranscription,
+          // updateTranscript,
+          // 'original',
         );
       } else {
         await translatedHighlightSearch.replaceSingleMatch(
-          showTranslatedData,
+          // showTranslatedData,
           findQuery,
           replaceQuery,
           processId,
-          numberpagescached,
-          undefined,
-          updateTranscript,
-          'translated',
-          setShowTranslatedData,
-          translationService || '',
-          translationLanguage || '',
-          isWordCountMatch || false,
+          // numberpagescached,
+          // undefined,
+          // updateTranscript,
+          // 'translated',
+          // setShowTranslatedData,
+          // translationService || '',
+          // translationLanguage || '',
+          // isWordCountMatch || false,
         );
       }
     } catch (error) {
@@ -316,16 +316,16 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           findQuery,
           replaceQuery,
           processId,
-          numberpagescached,
+          // numberpagescached,
           'original',
           true,
         );
-        console.log('[2Find & Replace] Triggered replaceAllMatches', {
-          findQuery,
-          replaceQuery,
-          processId,
-          currentHighlightIndex: originalHighlightIndex,
-        });
+        // console.log('[2Find & Replace] Triggered replaceAllMatches', {
+        //   findQuery,
+        //   replaceQuery,
+        //   processId,
+        //   currentHighlightIndex: originalHighlightIndex,
+        // });
       }
 
       if (
@@ -337,14 +337,12 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           findQuery,
           replaceQuery,
           processId,
-          numberpagescached,
-          undefined,
-          updateTranscript,
+          // numberpagescached,
           'translated',
-          setShowTranslatedData,
+          isWordCountMatch || false,
+          // setShowTranslatedData,
           translationService || '',
           translationLanguage || '',
-          isWordCountMatch || false,
         );
       }
       // console.log('transcriptByParagraphs', transcriptByParagraphs);
