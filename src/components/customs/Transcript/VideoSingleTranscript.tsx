@@ -444,23 +444,26 @@ const VideoSingleTranscript = ({
                 )}
               />
               <p
+                id={`${paragraphsData._id}-timestamp-end`}
                 className={cn(
                   'text-[0.75rem] text-black',
                   theme !== 'light' && 'text-[#C4C4C4]',
                 )}
               >
-                {timestamp_end}
+                {latestPendingEdit?.paragraph_end || timestamp_end}
               </p>
             </div>
 
-            <div
-              className={cn(
-                'flex items-center mt-4 gap-2',
-                // Object.keys(latestPendingEdit || {}).length === 0 &&
-                //   latestPendingEdit?.innerHTML === '' &&
-                //   'hidden',
-              )}
-            >
+            <div>
+              <p
+                id={`${paragraphsData._id}-timestamp-start`}
+                className="invisible"
+              >
+                {latestPendingEdit?.paragraph_start || timestamp_start}
+              </p>
+            </div>
+
+            <div className={cn('flex items-center mt-4 gap-2')}>
               <p className="font-[400] text-[10px] text-[#64748b]">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')

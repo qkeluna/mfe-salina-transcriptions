@@ -146,6 +146,14 @@ const TranscriptList = ({
 
   const targetMergeIndex = useRef<number>(0);
 
+  // const [draggedElementTime, setDraggedElementTime] = useState<{
+  //   timestamp_start: string;
+  //   timestamp_end: string;
+  // }>({
+  //   timestamp_start: '',
+  //   timestamp_end: '',
+  // });
+
   const [dragDirection, setDragDirection] = useState<
     'left' | 'right' | 'top' | 'bottom' | null
   >(null);
@@ -257,10 +265,6 @@ const TranscriptList = ({
 
     const targetHtmlContent = (targetNode as HTMLElement)?.innerHTML;
 
-    // const targetStringContent = (targetNode as HTMLElement)?.innerText;
-
-    // setDraggedStringContent(targetStringContent.split('\n').join(' '));
-
     setTargetHtmlContent(targetHtmlContent);
   };
 
@@ -370,7 +374,18 @@ const TranscriptList = ({
                   console.log('drag end');
 
                   if (targetMergeIndex.current === -1) {
+                    const timestampStartElement = document.getElementById(
+                      `${draggedItem?._id}-timestamp-start`,
+                    )?.innerText;
+
+                    const timestampEndElement = document.getElementById(
+                      `${targetItem?._id}-timestamp-end`,
+                    )?.innerText;
+
+                    console.log({ timestampStartElement, timestampEndElement });
+
                     addPendingEdit(draggedItem?._id || '', {
+                      type: 'merge',
                       paragraph_id: draggedItem?._id || '',
                       paragraph_text: ``,
                       paragraph_start: draggedItem?.timestamp_start || '',
@@ -382,14 +397,23 @@ const TranscriptList = ({
                       type: 'merge',
                       paragraph_id: targetItem?._id || '',
                       paragraph_text: targetStringContent || '',
-                      paragraph_start: draggedItem?.timestamp_start || '', // draggedItem?.timestamp_start
-                      paragraph_end: targetItem?.timestamp_end || '',
+                      paragraph_start: timestampStartElement || '', // draggedItem?.timestamp_start
+                      paragraph_end: timestampEndElement || '',
                       htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
                     });
                   }
 
                   if (targetMergeIndex.current === 1) {
+                    const timestampEndElement = document.getElementById(
+                      `${draggedItem?._id}-timestamp-end`,
+                    )?.innerText;
+
+                    const timestampStartElement = document.getElementById(
+                      `${targetItem?._id}-timestamp-start`,
+                    )?.innerText;
+
                     addPendingEdit(draggedItem?._id || '', {
+                      type: 'merge',
                       paragraph_id: draggedItem?._id || '',
                       paragraph_text: '',
                       paragraph_start: draggedItem?.timestamp_start || '',
@@ -401,8 +425,8 @@ const TranscriptList = ({
                       type: 'merge',
                       paragraph_id: targetItem?._id || '',
                       paragraph_text: targetItem?.timestamp_text || '',
-                      paragraph_start: targetItem?.timestamp_start || '',
-                      paragraph_end: draggedItem?.timestamp_end || '', // draggedItem?.timestamp_end
+                      paragraph_start: timestampStartElement || '',
+                      paragraph_end: timestampEndElement || '', // draggedItem?.timestamp_end
                       htmlContent: `${targetHtmlContent} ${draggedHtmlContent}`,
                     });
                   }
@@ -566,12 +590,16 @@ const VideoTranscript = ({ className = '' }: Props) => {
       const editsForParagraph = pendingEdits[paragraphId];
       const latestEdit = editsForParagraph[editsForParagraph.length - 1];
 
-      console.log({ asd: latestEdit });
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = latestEdit.htmlContent;
+
+      // Extract text content
+      const extractedText = tempDiv.textContent || tempDiv.innerText || '';
 
       return {
         type: latestEdit.type || 'edit',
         paragraph_id: latestEdit.paragraph_id,
-        paragraph_text: latestEdit.paragraph_text,
+        paragraph_text: extractedText,
         ...(latestEdit.paragraph_start && {
           paragraph_start: latestEdit.paragraph_start,
         }),
@@ -581,10 +609,14 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
+    const filterPayload = latestEdits.filter(
+      (edit) => edit.paragraph_text !== '' && edit.type === 'merge',
+    );
+
     try {
       await batchUpdateParagraph({
         process_id: processId || '',
-        paragraph_updates: latestEdits as PendingParagraphEdits[],
+        paragraph_updates: filterPayload as PendingParagraphEdits[],
       })
         .then((response) => {
           const responseData = response.data;
@@ -608,6 +640,22 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   }),
                   timestamp_text: paragraph.paragraph_text,
                 };
+              }
+            });
+
+            latestEdits.forEach((edit) => {
+              if (edit.type === 'merge' && edit.paragraph_text === '') {
+                const paragraphIndex = updatedTranscript.findIndex(
+                  (p) => p._id === edit.paragraph_id,
+                );
+
+                if (paragraphIndex !== -1) {
+                  updatedTranscript[paragraphIndex] = {
+                    ...updatedTranscript[paragraphIndex],
+                    timestamp_text: '',
+                    words: [],
+                  };
+                }
               }
             });
 
