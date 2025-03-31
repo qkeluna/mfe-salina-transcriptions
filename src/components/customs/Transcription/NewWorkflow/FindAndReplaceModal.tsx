@@ -3,12 +3,12 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox, Input, Label } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+// import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { motion, useDragControls } from 'framer-motion';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
-  transcribeStore,
+  // transcribeStore,
   useTranslatedStore,
   // useVideoStore,
 } from '@/zustand/stores';
@@ -60,9 +60,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'transcriptByParagraphs',
   ]);
 
-  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+  // const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
-  const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
+  // const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
 
   // console.log('transcriptByParagraphs:', transcriptByParagraphs);
   // const { numberpagescached } = useVideoStore([
@@ -73,7 +73,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     showTranslatedData,
     // setShowTranslatedData,
     hideTranslatedData,
-    isWordCountMatch,
+    // isWordCountMatch,
   } = useTranslatedStore([
     'showTranslatedData',
     'setShowTranslatedData',
@@ -90,19 +90,19 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  const translationService = searchParams.get('translationService');
-  const translationLanguage = searchParams.get('translationLanguage');
+  // const translationService = searchParams.get('translationService');
+  // const translationLanguage = searchParams.get('translationLanguage');
 
   const { pathname } = useLocation();
   const isChapterView = pathname.includes('chapter');
-  const dataSource = pathname.includes('/transcriptions/closecaption')
-    ? closeCaptionDetails
-    : pathname.includes('/transcriptions/sentence')
-      ? sentencesDetails
-      : pathname.includes('/transcriptions/chapter') ||
-          pathname.includes('/transcriptions/transcription')
-        ? transcriptByParagraphs
-        : transcriptByParagraphs; // fallback
+  // const dataSource = pathname.includes('/transcriptions/closecaption')
+  //   ? closeCaptionDetails
+  //   : pathname.includes('/transcriptions/sentence')
+  //     ? sentencesDetails
+  //     : pathname.includes('/transcriptions/chapter') ||
+  //         pathname.includes('/transcriptions/transcription')
+  //       ? transcriptByParagraphs
+  //       : transcriptByParagraphs; // fallback
 
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
@@ -312,20 +312,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         activeTranscriptType === 'original'
       ) {
         await originalHighlightSearch.replaceAllMatches(
-          dataSource,
           findQuery,
           replaceQuery,
           processId,
-          // numberpagescached,
-          'original',
-          true,
         );
-        // console.log('[2Find & Replace] Triggered replaceAllMatches', {
-        //   findQuery,
-        //   replaceQuery,
-        //   processId,
-        //   currentHighlightIndex: originalHighlightIndex,
-        // });
       }
 
       if (
@@ -333,22 +323,16 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         activeTranscriptType === 'translated'
       ) {
         await translatedHighlightSearch.replaceAllMatches(
-          showTranslatedData,
+          // showTranslatedData,
           findQuery,
           replaceQuery,
           processId,
-          // numberpagescached,
-          'translated',
-          isWordCountMatch || false,
-          // setShowTranslatedData,
-          translationService || '',
-          translationLanguage || '',
+          // 'translated',
+          // isWordCountMatch || false,
+          // translationService || '',
+          // translationLanguage || '',
         );
       }
-      // console.log('transcriptByParagraphs', transcriptByParagraphs);
-      // Dispatch events to ensure UI gets updated
-      // document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-      // document.dispatchEvent(new CustomEvent('refresh-transcript'));
     } catch (error) {
       toast({
         variant: 'destructive',
