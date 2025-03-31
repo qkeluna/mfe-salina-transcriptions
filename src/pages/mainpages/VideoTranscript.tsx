@@ -48,6 +48,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 
 interface Props {
   className?: string;
@@ -518,6 +519,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'isSavingEdits',
     'setPendingEdits',
   ]);
+  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
+    'setSentencesDetails',
+    'setCallSentences',
+  ]);
   const { batchUpdateParagraph } = syncTranscript();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -616,11 +621,15 @@ const VideoTranscript = ({ className = '' }: Props) => {
             ).then(() => {
               document.dispatchEvent(new CustomEvent('refetch-segments'));
               document.dispatchEvent(new CustomEvent('refetch-sentences'));
+              setSentencesDetails([]);
+              setCallSentences(true);
+
+              setTranscriptByParagraphs(updatedTranscript);
               resetReactVirtualized();
+
               setIsTranscriptEditing(false);
               setIsSavingEdits(false);
               setPendingEdits({});
-              setTranscriptByParagraphs(updatedTranscript);
             });
           }
         })

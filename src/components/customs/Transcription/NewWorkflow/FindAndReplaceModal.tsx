@@ -577,6 +577,12 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       dragControls={controls}
       dragMomentum={false}
       dragConstraints={parentRef}
+      dragListener={false}
+      onPointerDown={(e) => {
+        if (!(e.target as HTMLElement).closest('input')) {
+          controls.start(e);
+        }
+      }}
     >
       <div className="flex items-center border-b border-stroke-card px-4">
         <Heading level={7} className="font-semibold">

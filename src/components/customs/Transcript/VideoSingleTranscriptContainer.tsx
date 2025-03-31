@@ -48,9 +48,13 @@ const VideoSingleTranscriptContainer = ({
           '.video-container',
         );
 
-        if (isVideoContainer) return true;
+        const isInactiveModal = !!(event.target as Element).closest(
+          '.inactive-modal',
+        );
 
+        if (isVideoContainer) return true;
         if (isToolbarClick) return true;
+        if (isInactiveModal) return true;
 
         const isTranscriptContainer = !!(event.target as Element).closest(
           '.transcript-container-editable',

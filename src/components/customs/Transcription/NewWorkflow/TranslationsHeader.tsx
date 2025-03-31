@@ -186,7 +186,6 @@ const TranslationsHeader = () => {
       'closecaption-data-complete',
       handleCloseCaptionComplete as EventListener,
     );
-    console.log(isDataLoadingComplete);
     return () => {
       document.removeEventListener(
         'closecaption-data-complete',

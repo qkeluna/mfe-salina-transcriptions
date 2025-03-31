@@ -59,6 +59,7 @@ export interface IWordSegments {
   _id?: string;
   speaker?: string;
   version?: number;
+  word?: string;
 }
 
 export interface ISegments {

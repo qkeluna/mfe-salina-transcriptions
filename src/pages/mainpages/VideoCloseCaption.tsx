@@ -55,6 +55,7 @@ import {
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -383,7 +384,13 @@ const VideoCloseCaption = () => {
     'setIsTranscriptEditing',
   ]);
 
+  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
+    'setSentencesDetails',
+    'setCallSentences',
+  ]);
+
   const { batchUpdateSegment } = syncTranscript();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
   //   id,
@@ -586,11 +593,15 @@ const VideoCloseCaption = () => {
           ).then(() => {
             document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
             document.dispatchEvent(new CustomEvent('refetch-sentences'));
+            setSentencesDetails([]);
+            setCallSentences(true);
+
+            setCloseCaptionDetails(updatedCloseCaption);
+            resetReactVirtualized();
 
             setIsTranscriptEditing(false);
             setIsSavingEdits(false);
             setPendingEdits({});
-            setCloseCaptionDetails(updatedCloseCaption);
           });
         }
       });
@@ -611,9 +622,13 @@ const VideoCloseCaption = () => {
           '.video-container',
         );
 
-        if (isVideoContainer) return true;
+        const isInactiveModal = !!(event.target as Element).closest(
+          '.inactive-modal',
+        );
 
+        if (isVideoContainer) return true;
         if (isToolbarClick) return true;
+        if (isInactiveModal) return true;
 
         const isTranscriptContainer = !!(event.target as Element).closest(
           '.transcript-container-editable',

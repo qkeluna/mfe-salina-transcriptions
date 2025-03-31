@@ -267,7 +267,7 @@ const VideoSingleTranscript = ({
   };
 
   const renderTranscript = () => {
-    if (isEditing) {
+    if (isEditing && isTranscriptEditing) {
       const htmlContent =
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
