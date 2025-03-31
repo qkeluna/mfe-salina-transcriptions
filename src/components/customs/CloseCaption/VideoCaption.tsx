@@ -72,6 +72,7 @@ const VideoCaption = ({
   setIsTyping,
 }: CaptionProps) => {
   const {
+    _id,
     segment_idx,
     timestamp_cpl,
     timestamp_wpm,
@@ -501,6 +502,7 @@ const VideoCaption = ({
     if (isEditing) {
       return (
         <EditableContent
+          id={`editable-caption-${_id}`}
           content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}

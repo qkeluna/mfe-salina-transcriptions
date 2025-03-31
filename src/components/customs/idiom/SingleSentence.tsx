@@ -119,6 +119,7 @@ const SingleSentence = (props: Props) => {
     sortedSentences,
     translatedSentencesDetails,
     words,
+    _id,
     setIsTyping,
   } = props;
 
@@ -933,6 +934,7 @@ const SingleSentence = (props: Props) => {
       return (
         <span className="break-words text-text-paragraph w-full">
           <EditableContent
+            id={`editable-sentence-${_id}`}
             content={htmlContent}
             onChange={debounceHandler}
             onBlur={handleSave}
@@ -984,6 +986,7 @@ const SingleSentence = (props: Props) => {
         // onKeyDown={handleKeyEvent}
       >
         <EditableContent
+          id={`editable-sentence-${_id}`}
           content={partOfSentence}
           onChange={debounceHandler}
           onBlur={handleSave}
