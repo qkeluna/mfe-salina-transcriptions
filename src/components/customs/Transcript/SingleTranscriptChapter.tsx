@@ -197,7 +197,7 @@ const SingleTranscriptChapter = ({
           >
             {searchQuery
               ? highlightText(textData.timestamp_text, index)
-              : textData.timestamp_text.trim()}
+              : textData.timestamp_text?.trim() || textData.word?.trim() || ''}
           </span>
         </span>
       );

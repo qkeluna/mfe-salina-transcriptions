@@ -181,6 +181,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
 
         return wordsInChapter.map((word) => ({
           timestamp_text: word.timestamp_text,
+          word: word.timestamp_text,
           segment_idx: word.word_segment_idx,
           timestamp_start: word.timestamp_start,
         }));

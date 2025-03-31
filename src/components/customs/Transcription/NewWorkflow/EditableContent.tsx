@@ -97,14 +97,8 @@ const EditableContent = ({
       const styleEl = document.createElement('style');
       styleEl.id = 'tiptap-mark-styles';
       styleEl.innerHTML = `
-        .dark-mode-mark {
+        .dark-mode-mark, .light-mode-mark {
           color: black !important;
-          background-color: #FFFEC5 !important;
-          border-radius: 6px !important;
-        }
-        
-        .light-mode-mark {
-          color: white !important;
           background-color: #FFFEC5 !important;
           border-radius: 6px !important;
         }
