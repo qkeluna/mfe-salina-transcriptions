@@ -261,7 +261,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           );
         }
       } else if (activeTranscriptType === 'original') {
-        console.log('[Find & Replace] Triggered replaceSingleMatch', {
+        console.log('[1Find & Replace] Triggered replaceSingleMatch', {
           findQuery,
           replaceQuery,
           processId,
@@ -317,10 +317,15 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           replaceQuery,
           processId,
           numberpagescached,
-          setTranscription,
-          updateTranscript,
           'original',
+          true,
         );
+        console.log('[2Find & Replace] Triggered replaceAllMatches', {
+          findQuery,
+          replaceQuery,
+          processId,
+          currentHighlightIndex: originalHighlightIndex,
+        });
       }
 
       if (
