@@ -284,9 +284,9 @@ const VideoSingleTranscript = ({
   const renderTranscript = () => {
     if (isEditing || isTranscriptEditing) {
       const htmlContent =
-        generateHighlightedHtml() ||
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
+        generateHighlightedHtml() ||
         '';
 
       return (
