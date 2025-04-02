@@ -11,6 +11,7 @@ import {
   sortByTimestampStart,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
@@ -20,6 +21,9 @@ import {
 import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
+import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
+import { useSearchParams } from 'react-router-dom';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
 
 interface Props {
   transcription?: TranscriptionType[];
@@ -35,9 +39,15 @@ interface Props {
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
 state.
  */
+
 const VideoTranscriptionContainer = ({ transcription }: Props) => {
+  const [searchParams] = useSearchParams();
+
+  const processId = searchParams.get('processId');
+  const translationService = searchParams.get('translationService');
+  const target_translation_iso_code = searchParams.get('translationLanguage');
+
   const { setCloseCaptionDetails } = transcribeStore([
-    // 'setTranscriptDetails',
     'setCloseCaptionDetails',
   ]);
 
@@ -46,12 +56,14 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
     setShowTranslatedCloseCaption,
     parsedTranslatedParagraphs,
     showTranslatedData,
+    isWordCountMatch,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedData',
     'setShowTranslatedCloseCaption',
     'parsedTranslatedParagraphs',
     'showTranslatedData',
+    'isWordCountMatch',
   ]);
 
   const { setTranscriptByParagraphs, transcriptionAndSegments } =
@@ -59,6 +71,10 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       'setTranscriptByParagraphs',
       'transcriptionAndSegments',
     ]);
+
+  const { translatedSentencesDetails } = useIdiomsStore([
+    'translatedSentencesDetails',
+  ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -186,6 +202,23 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
         removeDuplicateObjectBaseOnTimestamp(sortedCloseCaptions);
 
       setShowTranslatedCloseCaption(uniqueCloseCaptions);
+    }
+  }, [showTranslatedData]);
+
+  useEffect(() => {
+    if (
+      processId &&
+      translatedSentencesDetails &&
+      translatedSentencesDetails.length > 0 &&
+      target_translation_iso_code
+    ) {
+      persistVideoTranslationIDB(
+        processId,
+        `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        target_translation_iso_code,
+        translatedSentencesDetails,
+        'sentence',
+      );
     }
   }, [showTranslatedData]);
 
