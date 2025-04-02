@@ -49,12 +49,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { useTranslateService } from '@/dataServices/salina/translateService';
+import { useResetTranslation } from '@/hooks/useResetTranslation';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
-import { useResetTranslation } from '@/hooks/useResetTranslation';
 
 type Language = {
   label: string;
@@ -392,7 +392,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      console.log({ translation: parseData });
+      // console.log({ translation: parseData });
 
       addParsedTranslatedParagraphs(parseData.data);
 
@@ -625,7 +625,7 @@ const TranslationsHeader = () => {
             <DropdownMenu>
               <DropdownMenuTrigger
                 id="version-history-original-button"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 pointer-events-none opacity-50" // temporary hidden
+                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
               >
                 <Icon.History className="text-icon-main w-5 h-5" />
               </DropdownMenuTrigger>
@@ -652,8 +652,7 @@ const TranslationsHeader = () => {
               )}
             </DropdownMenu>
           </HoverCardTrigger>
-          {/* temporary hidden */}
-          <HoverCardContent className="w-fit hidden">History</HoverCardContent>
+          <HoverCardContent className="w-fit">History</HoverCardContent>
         </HoverCard>
 
         {!hideTranslatedData && (
