@@ -140,6 +140,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const reformedTranscription: TranscriptData[] =
         parsedTranslatedParagraphs.map((item) => {
           return {
+            _id: item.paragraph_id,
             index_item: item.paragraph_idx,
             segments: item.segments,
             timestamp_cpl: 0,

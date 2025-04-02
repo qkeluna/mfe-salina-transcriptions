@@ -417,6 +417,7 @@ const VideoSingleTranscript = ({
   //     }
   //   }
   // }, [isEditing]);
+
   // This useEffect handles the focus and cursor placement when editing a transcript paragraph
   // useEffect(() => {
   //   if (isEditing) {

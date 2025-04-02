@@ -33,6 +33,7 @@ interface TranslatedDocsMarkdown {
 }
 
 export interface TranscriptData {
+  _id: string;
   index_item: number;
   segments: Segment[];
   timestamp_cpl: number;
@@ -60,6 +61,7 @@ interface Segment {
 }
 
 interface ParsedData {
+  paragraph_id: string;
   text: string;
   language: string;
   paragraph_idx: number;

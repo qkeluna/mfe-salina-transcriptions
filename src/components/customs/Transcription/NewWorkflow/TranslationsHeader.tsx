@@ -392,7 +392,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      // console.log({ translation: parseData });
+      console.log({ translation: parseData });
 
       addParsedTranslatedParagraphs(parseData.data);
 
