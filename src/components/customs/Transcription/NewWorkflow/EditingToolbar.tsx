@@ -92,6 +92,10 @@ const EditingToolbar = ({
       return document.getElementById(`editable-closeCaption-${paragraphId}`);
     }
 
+    if (location === 'sentence') {
+      return document.getElementById(`editable-sentence-${paragraphId}`);
+    }
+
     return null;
   };
 

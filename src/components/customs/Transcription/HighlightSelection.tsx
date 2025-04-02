@@ -55,7 +55,7 @@ const HighlightSelection = () => {
     >
       <SelectTrigger
         className={cn(
-          'w-[125px] border-stroke-card select-none',
+          'w-[125px] bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph select-none',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
         )}

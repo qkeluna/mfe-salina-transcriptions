@@ -388,8 +388,6 @@ const TranslationsHeader = () => {
         return;
       }
 
-      console.log({ parseData });
-
       addParsedTranslatedParagraphs(parseData.data);
 
       // parseData.data.segments.forEach((item: any) => {
@@ -535,7 +533,10 @@ const TranslationsHeader = () => {
             <HoverCard>
               <HoverCardTrigger className="flex items-center">
                 <DropdownMenu>
-                  <DropdownMenuTrigger id="version-history-original-button">
+                  <DropdownMenuTrigger
+                    id="version-history-original-button"
+                    className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
+                  >
                     <Icon.History className="text-icon-main w-5 h-5" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -613,10 +614,13 @@ const TranslationsHeader = () => {
           combinedSupportedLanguage={combinedSupportedLanguage}
         />
 
-        <HoverCard>
+        <HoverCard openDelay={1} closeDelay={1}>
           <HoverCardTrigger className="flex items-center">
             <DropdownMenu>
-              <DropdownMenuTrigger id="version-history-original-button">
+              <DropdownMenuTrigger
+                id="version-history-original-button"
+                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
+              >
                 <Icon.History className="text-icon-main w-5 h-5" />
               </DropdownMenuTrigger>
               {versionHistory && (
@@ -667,8 +671,6 @@ const TranslationsHeader = () => {
                     reprocess: true,
                   });
 
-                  console.log('reprocess');
-
                   // setIsWordCountLoading(false);
                 }}
               />
@@ -684,15 +686,15 @@ const TranslationsHeader = () => {
               isInChapterRoute && 'hidden',
             )}
           >
-            <HoverCard>
-              <HoverCardTrigger>
+            <HoverCard openDelay={1} closeDelay={1}>
+              <HoverCardTrigger className="flex items-center">
                 <Button
                   id="transcript-edit-button"
                   icon={
                     <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                   }
                   variant="ghost"
-                  className="bg-transparent hover:bg-transparent px-2"
+                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
                   onClick={() => {
                     setIsTranscriptEditing(true);
                   }}

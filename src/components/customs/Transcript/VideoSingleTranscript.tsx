@@ -26,8 +26,9 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
@@ -94,15 +95,11 @@ const VideoSingleTranscript = ({
   ]);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [editInfo, setEditInfo] = useState({
-    text: timestamp_text,
-    htmlContent: '',
-    isInProgress: false,
-  });
 
   const { getActiveWordSegment1 } = useActiveKeyWord();
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const getWordsArray = useMemo(() => {
     const wordsArray = paragraphsData.words || [];
@@ -124,6 +121,14 @@ const VideoSingleTranscript = ({
     const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
     return paragraphPendingEdits?.at(-1);
   }, [pendingEdits, paragraphsData._id]);
+
+  const [editInfo, setEditInfo] = useState({
+    text: getWordsArray
+      ?.map((item) => item?.word || item?.timestamp_text)
+      .join(' '),
+    htmlContent: '',
+    isInProgress: false,
+  });
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
@@ -223,7 +228,7 @@ const VideoSingleTranscript = ({
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    setIsEditing(true);
+    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -335,14 +340,17 @@ const VideoSingleTranscript = ({
 
   useEffect(() => {
     if (isEditing) {
+      const text = getWordsArray
+        ?.map((item) => item?.word || item?.timestamp_text)
+        .join(' ');
+
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text || '',
+        text: text || '',
         htmlContent: generateHighlightedHtml() || '',
       }));
     }
   }, [isEditing, getWordsArray]);
-  // console.log('getWordsArray', getWordsArray);
 
   useEffect(() => {
     if (latestPendingEdit) {
@@ -360,8 +368,12 @@ const VideoSingleTranscript = ({
         setIsEditing(true);
       }
     } else {
+      const words = getWordsArray
+        ?.map((word) => word.word || word.timestamp_text)
+        .join(' ');
+
       setEditInfo({
-        text: timestamp_text || '',
+        text: words || '',
         htmlContent: generateHighlightedHtml() || '',
         isInProgress: false,
       });
@@ -370,31 +382,21 @@ const VideoSingleTranscript = ({
 
   // This useEffect handles the focus and cursor placement when editing a transcript paragraph
   useEffect(() => {
-    // Only execute when in editing mode
     if (isEditing) {
-      // Find the editable element using its unique ID based on paragraph ID
       const editableElement = document.querySelector(
         `#editable-transcript-${paragraphsData._id}`,
       )?.childNodes[0] as HTMLElement;
 
       // If the editable element exists
       if (editableElement) {
-        // Focus the element to make it ready for input
         editableElement.focus();
 
-        // Create a new text range to control cursor position
         const range = document.createRange();
-
-        // Select all contents of the editable element
         range.selectNodeContents(editableElement);
-        // Move the cursor to the end of the content
         range.collapse(false);
 
-        // Get the current text selection
         const selection = window.getSelection();
-        // Clear any existing selections
         selection?.removeAllRanges();
-        // Apply our new range with cursor at the end
         selection?.addRange(range);
       }
     }
