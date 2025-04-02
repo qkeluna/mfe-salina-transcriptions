@@ -115,13 +115,13 @@ const EditingToolbar = ({
   // Go back one step in history to apply undo
   const handleUndo = () => {
     if (!canUndo()) return;
-    resetReactVirtualized();
 
     const newPosition = historyPosition - 1;
     const previousState = editHistory[newPosition];
 
     setPendingEdits(previousState);
     setHistoryPosition(newPosition);
+    resetReactVirtualized();
 
     // Find the paragraph that changed for focusing
     const paragraphIds = Object.keys(previousState);
@@ -152,14 +152,12 @@ const EditingToolbar = ({
   const handleRedo = () => {
     if (!canRedo()) return;
 
-    resetReactVirtualized();
-
     const newPosition = historyPosition + 1;
     const nextState = editHistory[newPosition];
 
     setPendingEdits(nextState);
     setHistoryPosition(newPosition);
-
+    resetReactVirtualized();
     const paragraphIds = Object.keys(nextState);
     if (paragraphIds.length > 0) {
       const lastEdited = paragraphIds.reduce((a, b) =>

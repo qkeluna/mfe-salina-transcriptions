@@ -198,8 +198,6 @@ export const VideoTimelineAddCard = ({
       (seg) => seg.timestamp_start === segmentToBeAdded.timestamp_end,
     );
 
-    console.log({ index });
-
     if (index !== -1) {
       clonedCloseCaptionDetails.splice(index, 0, segmentToBeAdded);
     }
@@ -216,67 +214,6 @@ export const VideoTimelineAddCard = ({
     return {
       success: true,
     };
-
-    // if (index !== -1) {
-
-    // const updatedTranscription = transcription; // Clone the outer array
-
-    // if (chapterToUpdate) {
-    //   const segments = [...chapterToUpdate.segments]; // Clone the segments array
-
-    //   // Find the index of the matching segment
-    //   const index = segments.findIndex(
-    //     (seg) => seg.segment_idx === ApiResponseData.segment_idx,
-    //   );
-
-    //   if (index === -1) {
-    //     toast({
-    //       variant: 'destructive',
-    //       title: 'Segment not found',
-    //       description: 'Reloading the page. Please wait...',
-    //       // action: <ToastAction altText="Try again">Try again</ToastAction>,
-    //     });
-
-    //     setTimeout(() => {
-    //       persistVideoTranscriptIDB(processId || '', false, 0, []).then(() => {
-    //         window.location.reload();
-    //       });
-    //     }, 1000);
-
-    //     return {
-    //       success: false,
-    //       updatedTranscription,
-    //     };
-    //   }
-
-    //   // Insert or append the new segment
-    //   if (index !== -1) {
-    //     segments.splice(index, 0, segmentToBeAdded); // Insert at the found index
-    //   }
-
-    //   // Update the chapter with the new segments array
-    //   updatedTranscription[ApiResponseData.chapter] = {
-    //     ...chapterToUpdate,
-    //     segments,
-    //   };
-    // }
-
-    // const adjustedTranscription = adjustAndCombineSegments(
-    //   updatedTranscription!,
-    // );
-    // setTranscription(adjustedTranscription);
-
-    // persistVideoTranscriptIDB(
-    //   processId || '',
-    //   isTranscriptionComplete,
-    //   0,
-    //   adjustedTranscription || [],
-    // );
-
-    // return {
-    //   success: true,
-    //   updatedTranscription: adjustedTranscription,
-    // };
   };
 
   const handleAddTimestamp = async (newTimestamp: TranscribeSegment) => {

@@ -314,8 +314,8 @@ const useTranslate = () => {
       const response = await getTranslatedSentence({
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
-        translated_by: modelUsedPayload,
-        model: isWordCountMatchPayload ? 'gpt-o1-mini' : 'gpt-4o',
+        translated_by: 'gpt',
+        model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
         page,
       });
 
@@ -546,7 +546,7 @@ const useTranslate = () => {
     if (paragraph_id) {
       setIsReprocessingChunk(true);
     } else {
-      setIsReprocessingTranslation(true);
+      // setIsReprocessingTranslation(true);
       setTranslatedSentencesDetails([]);
       setShowTranslatedCloseCaption([]);
       setShowTranslatedData([]);

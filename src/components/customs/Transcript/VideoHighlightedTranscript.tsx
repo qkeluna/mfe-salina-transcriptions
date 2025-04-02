@@ -41,7 +41,9 @@ const VideoHighlightedTranscript = ({
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
 
-  const filteredWordsArray = getWordsArray.filter((item) => item.word != null);
+  const filteredWordsArray = getWordsArray.filter(
+    (item) => item.timestamp_text != null,
+  );
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,

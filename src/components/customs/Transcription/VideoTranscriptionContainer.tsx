@@ -185,8 +185,6 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const uniqueCloseCaptions =
         removeDuplicateObjectBaseOnTimestamp(sortedCloseCaptions);
 
-      console.log({ uniqueCloseCaptions });
-
       setShowTranslatedCloseCaption(uniqueCloseCaptions);
     }
   }, [showTranslatedData]);

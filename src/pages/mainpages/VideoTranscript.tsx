@@ -146,14 +146,6 @@ const TranscriptList = ({
 
   const targetMergeIndex = useRef<number>(0);
 
-  // const [draggedElementTime, setDraggedElementTime] = useState<{
-  //   timestamp_start: string;
-  //   timestamp_end: string;
-  // }>({
-  //   timestamp_start: '',
-  //   timestamp_end: '',
-  // });
-
   const [dragDirection, setDragDirection] = useState<
     'left' | 'right' | 'top' | 'bottom' | null
   >(null);
@@ -168,39 +160,38 @@ const TranscriptList = ({
     return indexFinder;
   };
 
-  // const scrollToItem = (item: string) => {
-  //   if (!listRef || !listRef.current) return;
-  //   const index = calculateIndex(item); // figure out what index the item should have
-  //   listRef.current.scrollToRow(index); // second parameter here could be 'auto', 'smart', 'center', 'end', 'start'
-  // };
-
   const getDragDirection = (
-    e: React.DragEvent<HTMLDivElement>,
+    // e: React.DragEvent<HTMLDivElement>,
     targetId: string,
   ): 'left' | 'right' | 'top' | 'bottom' | null => {
     const targetElement = itemRefs.current.get(targetId);
 
     if (!targetElement || !targetId) return null;
 
-    const rect = targetElement.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const { width, height } = rect;
+    // * uncomment this to get the drag direction
+    // const rect = targetElement.getBoundingClientRect();
+    // const x = e.clientX - rect.left;
+    // const y = e.clientY - rect.top;
+    // const { width, height } = rect;
 
-    // Calculate relative position within the element
-    const relativeX = x / width;
-    const relativeY = y / height;
+    // // Calculate relative position within the element
+    // const relativeX = x / width;
+    // const relativeY = y / height;
 
-    // Determine direction based on position
-    if (relativeX < 0.3) return 'left';
-    if (relativeX > 0.7) return 'right';
-    if (relativeY < 0.5) return 'top';
-    return 'bottom';
+    // // Determine direction based on position
+    // if (relativeX < 0.3) return 'left';
+    // if (relativeX > 0.7) return 'right';
+    // if (relativeY < 0.5) return 'top';
+    // return 'bottom';
+
+    return 'left';
   };
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, item: any) => {
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = 'move';
+
+    document.dispatchEvent(new CustomEvent('is-dragging', { detail: true }));
 
     // Set the drag image to be the element itself (follows cursor)
     // const draggedElement = itemRefs.current.get(item.timestamp_start);
@@ -219,6 +210,7 @@ const TranscriptList = ({
     const targetContent = targetElement.innerText;
 
     setDraggedHtmlContent(element);
+
     setTargetStringContent(targetContent.split('\n').join(' '));
 
     // if (draggedElement) {
@@ -255,7 +247,8 @@ const TranscriptList = ({
 
     if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
 
-    const direction = getDragDirection(e, targetId);
+    const direction = getDragDirection(targetId);
+    // const direction = getDragDirection(e, targetId);
     setDragDirection(direction);
     setTargetItem(transcriptByParagraphs[targetNextIndex]);
 
@@ -382,8 +375,6 @@ const TranscriptList = ({
                       `${targetItem?._id}-timestamp-end`,
                     )?.innerText;
 
-                    console.log({ timestampStartElement, timestampEndElement });
-
                     addPendingEdit(draggedItem?._id || '', {
                       type: 'merge',
                       paragraph_id: draggedItem?._id || '',
@@ -439,24 +430,31 @@ const TranscriptList = ({
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                 className={cn(
-                  'w-[75%]',
+                  'w-[75%] relative',
                   !hideTranslatedData && 'w-full',
-                  getIndicatorClass(paragraphsData._id),
+                  // getIndicatorClass(paragraphsData._id),
                   // 'shadow-[inset_0_-4px_0_blue]',
                   // 'border-2 border-red-500',
                 )}
               >
-                <VideoSingleTranscriptContainer
-                  active={active}
-                  isTyping={isTyping}
-                  setIsTyping={setIsTyping}
-                  paragraphsData={paragraphsData}
-                  isTranscriptEditing={isTranscriptEditing}
-                  index={index}
-                  length={transcriptByParagraphsMemo.length}
-                />
-
-                {/* <div draggable>hello</div> */}
+                <>
+                  <VideoSingleTranscriptContainer
+                    active={active}
+                    isTyping={isTyping}
+                    setIsTyping={setIsTyping}
+                    paragraphsData={paragraphsData}
+                    isTranscriptEditing={isTranscriptEditing}
+                    index={index}
+                    length={transcriptByParagraphsMemo.length}
+                  />
+                  <div
+                    draggable
+                    className={cn(
+                      'absolute top-0 left-[5%] w-[1px] h-full',
+                      getIndicatorClass(paragraphsData._id),
+                    )}
+                  />
+                </>
               </div>
             )}
 
@@ -547,7 +545,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'setSentencesDetails',
     'setCallSentences',
   ]);
-  const { batchUpdateParagraph } = syncTranscript();
+  const { batchUpdateParagraphMutation } = syncTranscript();
+
+  const {
+    mutate: batchUpdateParagraphMute,
+    isLoading: isBatchUpdateParagraphLoading,
+  } = batchUpdateParagraphMutation();
+
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { translationTargetLanguage, hideTranslatedData, showTranslatedData } =
@@ -609,43 +613,85 @@ const VideoTranscript = ({ className = '' }: Props) => {
       };
     });
 
-    console.log({ latestEdits });
-
     const filteredPayload = latestEdits.filter(
       (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
 
-    console.log({ filteredPayload });
-
-    try {
-      await batchUpdateParagraph({
+    // replace by mutation since it has loading state built in
+    batchUpdateParagraphMute(
+      {
         process_id: processId || '',
         paragraph_updates: filteredPayload as PendingParagraphEdits[],
-      })
-        .then((response) => {
+      },
+      {
+        onSuccess: async (response) => {
+          console.log('response', response);
+
           const responseData = response.data;
 
-          if (responseData.success && responseData.data.paragraph_timestamps) {
-            const updatedTranscript = [...transcriptByParagraphs];
+          if (responseData && responseData.paragraph_timestamps) {
+            const clonedTranscript = transcriptByParagraphs;
 
-            responseData.data.paragraph_timestamps.forEach((paragraph) => {
-              const paragraphIndex = updatedTranscript.findIndex(
-                (p) => p._id === paragraph.paragraph_id,
-              );
-
-              if (paragraphIndex !== -1) {
-                updatedTranscript[paragraphIndex] = {
-                  ...updatedTranscript[paragraphIndex],
-                  words: paragraph.words.map((word) => {
+            const transformedResponse = responseData.paragraph_timestamps.map(
+              (item) => {
+                return {
+                  ...item,
+                  timestamp_text: item.paragraph_text,
+                  words: item.words.map((word) => {
                     return {
                       ...word,
                       timestamp_text: word.word || word.timestamp_text,
                     };
                   }),
-                  timestamp_text: paragraph.paragraph_text,
                 };
-              }
-            });
+              },
+            );
+
+            const updatedTranscript = clonedTranscript.map(
+              (clonedParagraph) => {
+                const matchedParagraph = transformedResponse.find(
+                  (apiParagraph) =>
+                    apiParagraph.paragraph_id === clonedParagraph._id,
+                );
+
+                const matchOldParagraph = transformedResponse.find(
+                  (apiParagraph) =>
+                    apiParagraph.paragraph_old_id === clonedParagraph._id,
+                );
+
+                // add condition if merge since merge will be diffrent or new id, the old id should be in response, to check where to replace the new merged paragraph
+
+                // (if apiParagraph.old_id === clonedParagraph._id) replace the old object with the new object
+
+                if (matchOldParagraph) {
+                  return {
+                    ...clonedParagraph,
+                    _id: matchOldParagraph.paragraph_id,
+                    timestamp_start: matchOldParagraph.words[0].timestamp_start,
+                    timestamp_end:
+                      matchOldParagraph.words.at(-1)?.timestamp_end || '',
+                    timestamp_text: matchOldParagraph.paragraph_text,
+                    words: matchOldParagraph.words,
+                  };
+                }
+
+                if (matchedParagraph) {
+                  return {
+                    ...clonedParagraph,
+                    timestamp_text: matchedParagraph.paragraph_text,
+                    words: matchedParagraph.words.map((word) => {
+                      return {
+                        //* make sure to transform the word key with timestamp_text
+                        ...word,
+                        timestamp_text: word.word || word.timestamp_text,
+                      };
+                    }),
+                  };
+                }
+
+                return clonedParagraph;
+              },
+            );
 
             latestEdits.forEach((edit) => {
               if (edit.type === 'merge' && edit.paragraph_text === '') {
@@ -663,36 +709,127 @@ const VideoTranscript = ({ className = '' }: Props) => {
               }
             });
 
-            resetReactVirtualized();
+            const filteredMergeParagraphs = updatedTranscript.filter(
+              (paragraph) => paragraph.timestamp_text !== '',
+            );
 
             persistVideoTranscriptParagraphsIDB(
               processId || '',
               true,
               0,
-              updatedTranscript,
+              filteredMergeParagraphs,
             ).then(() => {
               document.dispatchEvent(new CustomEvent('refetch-segments'));
               document.dispatchEvent(new CustomEvent('refetch-sentences'));
               setSentencesDetails([]);
               setCallSentences(true);
 
-              setTranscriptByParagraphs(updatedTranscript);
-              resetReactVirtualized();
+              setTranscriptByParagraphs(filteredMergeParagraphs);
 
               setIsTranscriptEditing(false);
               setIsSavingEdits(false);
               setPendingEdits({});
+
+              resetReactVirtualized();
             });
           }
-        })
-        .catch((error) => {
+        },
+
+        onError: (error) => {
           console.log('error', error);
           setIsSavingEdits(false);
-        });
-    } catch (error) {
-      console.log('error', error);
-      setIsSavingEdits(false);
-    }
+        },
+      },
+    );
+
+    // try {
+    //   await batchUpdateParagraph({
+    //     process_id: processId || '',
+    //     paragraph_updates: filteredPayload as PendingParagraphEdits[],
+    //   })
+    //     .then((response) => {
+    //       const responseData = response.data;
+
+    //       if (responseData.success && responseData.data.paragraph_timestamps) {
+    //         const clonedTranscript = transcriptByParagraphs;
+
+    //         const apiResponseResult = responseData.data.paragraph_timestamps;
+
+    //         const updatedTranscript = clonedTranscript.map((paragraph) => {
+    //           const matchedParagraph = apiResponseResult.find(
+    //             (apiParagraph) => apiParagraph.paragraph_id === paragraph._id,
+    //           );
+
+    //           // add condition if merge since merge will be diffrent or new id, the old id should be in response, to check where to replace the new merged paragraph
+
+    //           if (matchedParagraph) {
+    //             return {
+    //               ...paragraph,
+    //               timestamp_text: matchedParagraph.paragraph_text,
+    //               words: matchedParagraph.words.map((word) => {
+    //                 return {
+    //                   ...word,
+    //                   timestamp_text: word.word || word.timestamp_text,
+    //                 };
+    //               }),
+    //             };
+    //           }
+
+    //           return paragraph;
+    //         });
+
+    //         latestEdits.forEach((edit) => {
+    //           if (edit.type === 'merge' && edit.paragraph_text === '') {
+    //             const paragraphIndex = updatedTranscript.findIndex(
+    //               (p) => p._id === edit.paragraph_id,
+    //             );
+
+    //             if (paragraphIndex !== -1) {
+    //               updatedTranscript[paragraphIndex] = {
+    //                 ...updatedTranscript[paragraphIndex],
+    //                 timestamp_text: '',
+    //                 words: [],
+    //               };
+    //             }
+    //           }
+    //         });
+
+    //         resetReactVirtualized();
+
+    //         persistVideoTranscriptParagraphsIDB(
+    //           processId || '',
+    //           true,
+    //           0,
+    //           updatedTranscript,
+    //         ).then(() => {
+    //           document.dispatchEvent(new CustomEvent('refetch-segments'));
+    //           document.dispatchEvent(new CustomEvent('refetch-sentences'));
+    //           setSentencesDetails([]);
+    //           setCallSentences(true);
+
+    //           setTranscriptByParagraphs(updatedTranscript);
+    //           resetReactVirtualized();
+
+    //           setIsTranscriptEditing(false);
+    //           setIsSavingEdits(false);
+    //           setPendingEdits({});
+
+    //           toast({
+    //             variant: 'success',
+    //             title: 'Transcript updated successfully',
+    //             // description: 'Transcript updated successfully',
+    //           });
+    //         });
+    //       }
+    //     })
+    //     .catch((error) => {
+    //       console.log('error', error);
+    //       setIsSavingEdits(false);
+    //     });
+    // } catch (error) {
+    //   console.log('error', error);
+    //   setIsSavingEdits(false);
+    // }
   };
 
   useLayoutEffect(() => {
@@ -744,6 +881,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',
             (makewithsalinaroute || isInChapter) && 'w-[100%]',
+            isBatchUpdateParagraphLoading && 'opacity-80 pointer-events-none',
           )}
         >
           <TranscriptProvider>

@@ -54,6 +54,7 @@ import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
+import { useResetTranslation } from '@/hooks/useResetTranslation';
 
 type Language = {
   label: string;
@@ -164,6 +165,7 @@ const TranslationsHeader = () => {
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
+  const { resetTranslation } = useResetTranslation();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -276,14 +278,16 @@ const TranslationsHeader = () => {
   const handleRemoveTranslationUI = () => {
     setHideTranslatedData(true);
 
-    setSearchParams(
-      (prevParams) => {
-        prevParams.delete('translationLanguage');
-        prevParams.delete('translationService');
-        return prevParams;
-      },
-      { replace: true },
-    );
+    setTimeout(() => {
+      setSearchParams(
+        (prevParams) => {
+          prevParams.delete('translationLanguage');
+          prevParams.delete('translationService');
+          return prevParams;
+        },
+        { replace: true },
+      );
+    }, 0);
   };
 
   const handleGetTranslationProgress = async () => {
@@ -388,7 +392,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      console.log({ parseData });
+      console.log({ translation: parseData });
 
       addParsedTranslatedParagraphs(parseData.data);
 
@@ -435,8 +439,8 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     if (!isTranslatingTranscript) {
-      if (showTranslatedData && showTranslatedData.length > 0) {
-        if (translationService) {
+      if (translationService) {
+        if (showTranslatedData && showTranslatedData.length > 0) {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
@@ -667,8 +671,6 @@ const TranslationsHeader = () => {
                     reprocess: true,
                   });
 
-                  console.log('reprocess');
-
                   // setIsWordCountLoading(false);
                 }}
               />
@@ -789,6 +791,7 @@ const TranslationsHeader = () => {
                     handleRemoveTranslationUI();
                     setIsTranslatingTranscript(false);
                     setIsReprocessingChunk(false);
+                    resetTranslation();
                     if (selectedCCToShow === 'translated') {
                       setSelectedCCToShow('transcript');
                     }

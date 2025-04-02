@@ -29,6 +29,7 @@ import { useLocation } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 interface SingleTranscriptProps {
   active: string | undefined;
@@ -57,6 +58,7 @@ const VideoSingleTranscript = ({
     .join(' ');
 
   const { pathname } = useLocation();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const { selectedLanguageValue } = useTranslatedStore([
@@ -132,6 +134,7 @@ const VideoSingleTranscript = ({
    * @returns {JSX.Element[]} An array of span elements representing the words within the timestamp.
    */
   const getGroupTranscription = useMemo(() => {
+    resetReactVirtualized();
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
 
@@ -271,7 +274,7 @@ const VideoSingleTranscript = ({
   };
 
   const renderTranscript = () => {
-    if (isEditing && isTranscriptEditing) {
+    if (isEditing || isTranscriptEditing) {
       const htmlContent =
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
@@ -368,37 +371,37 @@ const VideoSingleTranscript = ({
     }
   }, [paragraphsData._id, latestPendingEdit]);
 
-  // This useEffect handles the focus and cursor placement when editing a transcript paragraph
-  useEffect(() => {
-    // Only execute when in editing mode
-    if (isEditing) {
-      // Find the editable element using its unique ID based on paragraph ID
-      const editableElement = document.querySelector(
-        `#editable-transcript-${paragraphsData._id}`,
-      )?.childNodes[0] as HTMLElement;
+  // // This useEffect handles the focus and cursor placement when editing a transcript paragraph
+  // useEffect(() => {
+  //   // Only execute when in editing mode
+  //   if (isEditing) {
+  //     // Find the editable element using its unique ID based on paragraph ID
+  //     const editableElement = document.querySelector(
+  //       `#editable-transcript-${paragraphsData._id}`,
+  //     )?.childNodes[0] as HTMLElement;
 
-      // If the editable element exists
-      if (editableElement) {
-        // Focus the element to make it ready for input
-        editableElement.focus();
+  //     // If the editable element exists
+  //     if (editableElement) {
+  //       // Focus the element to make it ready for input
+  //       editableElement.focus();
 
-        // Create a new text range to control cursor position
-        const range = document.createRange();
+  //       // Create a new text range to control cursor position
+  //       const range = document.createRange();
 
-        // Select all contents of the editable element
-        range.selectNodeContents(editableElement);
-        // Move the cursor to the end of the content
-        range.collapse(false);
+  //       // Select all contents of the editable element
+  //       range.selectNodeContents(editableElement);
+  //       // Move the cursor to the end of the content
+  //       range.collapse(false);
 
-        // Get the current text selection
-        const selection = window.getSelection();
-        // Clear any existing selections
-        selection?.removeAllRanges();
-        // Apply our new range with cursor at the end
-        selection?.addRange(range);
-      }
-    }
-  }, [isEditing]);
+  //       // Get the current text selection
+  //       const selection = window.getSelection();
+  //       // Clear any existing selections
+  //       selection?.removeAllRanges();
+  //       // Apply our new range with cursor at the end
+  //       selection?.addRange(range);
+  //     }
+  //   }
+  // }, [isEditing]);
 
   return (
     <div

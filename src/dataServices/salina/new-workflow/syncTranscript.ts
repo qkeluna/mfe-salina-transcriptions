@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-restricted-syntax */
+import { toast } from '@/components/ui/use-toast';
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
-import { useInfiniteQuery, useQuery } from 'react-query';
+import { useInfiniteQuery, useMutation, useQuery } from 'react-query';
 
 const { GET, POST, PUT } = useAxios();
 
@@ -171,15 +172,35 @@ const syncTranscript = () => {
   };
 
   // New Workflow for Batch Update Paragraph
-  const batchUpdateParagraph = async (payload: BatchUpdateParagraphPayload) => {
+  const batchUpdateParagraph = async (
+    payload: BatchUpdateParagraphPayload,
+  ): Promise<BatchUpdateParagraphResponse> => {
     const response = await POST<BatchUpdateParagraphResponse>({
       url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_PARAGRAPH,
       data: payload,
     });
 
-    return response;
+    return response.data;
   };
 
+  const batchUpdateParagraphMutation = () => {
+    const mutate = useMutation<
+      BatchUpdateParagraphResponse,
+      Error,
+      BatchUpdateParagraphPayload
+    >({
+      mutationFn: batchUpdateParagraph,
+      onSuccess: () => {
+        toast({
+          variant: 'success',
+          title: 'Transcript updated successfully',
+          duration: 1000,
+        });
+      },
+    });
+
+    return mutate;
+  };
   // New Workflow for Batch Update Sentence
   const batchUpdateSentence = async (payload: BatchUpdateSentencePayload) => {
     const response = await POST<BatchUpdateSentenceResponse>({
@@ -486,6 +507,7 @@ const syncTranscript = () => {
     findAndReplaceSingle,
     findAndReplaceAllTranslated,
     proofreadSegment,
+    batchUpdateParagraphMutation,
   };
 };
 

@@ -157,6 +157,7 @@ export interface BatchUpdateParagraphResponse {
       {
         paragraph_id: string;
         paragraph_text: string;
+        paragraph_old_id: string;
         words: TranscribeWord[];
       },
     ];
