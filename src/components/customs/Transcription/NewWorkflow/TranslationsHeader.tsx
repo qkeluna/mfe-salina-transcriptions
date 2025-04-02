@@ -535,7 +535,7 @@ const TranslationsHeader = () => {
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     id="version-history-original-button"
-                    className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
+                    className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 "
                   >
                     <Icon.History className="text-icon-main w-5 h-5" />
                   </DropdownMenuTrigger>
@@ -563,7 +563,7 @@ const TranslationsHeader = () => {
               <HoverCardContent className="w-fit">History</HoverCardContent>
             </HoverCard>
 
-            <HoverCard>
+            <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger className="flex items-center">
                 <Button
                   id="transcript-edit-button"
@@ -571,7 +571,7 @@ const TranslationsHeader = () => {
                     <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                   }
                   variant="ghost"
-                  className="bg-transparent hover:bg-transparent px-2"
+                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
                   onClick={() => {
                     setIsTranscriptEditing(true);
                   }}
@@ -619,7 +619,7 @@ const TranslationsHeader = () => {
             <DropdownMenu>
               <DropdownMenuTrigger
                 id="version-history-original-button"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
+                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 pointer-events-none opacity-50" // temporary hidden
               >
                 <Icon.History className="text-icon-main w-5 h-5" />
               </DropdownMenuTrigger>
@@ -646,14 +646,15 @@ const TranslationsHeader = () => {
               )}
             </DropdownMenu>
           </HoverCardTrigger>
-          <HoverCardContent className="w-fit">History</HoverCardContent>
+          {/* temporary hidden */}
+          <HoverCardContent className="w-fit hidden">History</HoverCardContent>
         </HoverCard>
 
         {!hideTranslatedData && (
-          <HoverCard>
+          <HoverCard openDelay={1} closeDelay={1}>
             <HoverCardTrigger>
               <Button
-                className="bg-transparent hover:bg-transparent hover:text-text-paragraph"
+                className="bg-transparent cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
                 size="icon"
                 variant="ghost"
                 icon={<Icon.Reload className="w-5 h-5" />}
@@ -759,7 +760,7 @@ const TranslationsHeader = () => {
 
         {!hideTranslatedData && translationTargetLanguage.label && (
           <div className="ml-auto flex items-center w-fit">
-            <HoverCard>
+            <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger>
                 <Button
                   id="translate-edit-button"
@@ -767,21 +768,22 @@ const TranslationsHeader = () => {
                     <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                   }
                   variant="ghost"
-                  className="bg-transparent hover:bg-transparent px-2 ml-auto"
+                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto pointer-events-none opacity-50" // temporary hidden
                   onClick={() => {
                     setIsTranslationsEditing(true);
                   }}
                 />
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit">
+              {/* temporary hidden */}
+              <HoverCardContent className="w-fit hidden">
                 Edit Transcript
               </HoverCardContent>
             </HoverCard>
 
-            <HoverCard>
+            <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger>
                 <Button
-                  className="hover:bg-transparent hover:text-text-paragraph"
+                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 hover:text-text-paragraph"
                   id="close-menu-button-videotranslated"
                   icon={<FiX size={24} />}
                   size="icon"

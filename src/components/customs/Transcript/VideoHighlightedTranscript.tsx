@@ -41,7 +41,9 @@ const VideoHighlightedTranscript = ({
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
 
-  const filteredWordsArray = getWordsArray.filter((item) => item.word != null);
+  const filteredWordsArray = getWordsArray.filter(
+    (item) => (item.word || item.timestamp_text) != null,
+  );
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,
@@ -104,15 +106,16 @@ const VideoHighlightedTranscript = ({
           activeTimestampStart >= texDataTimestampStart &&
           activeTimestampEnd <= texDataTimestampEnd;
 
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          activeTimestampStart >= texDataTimestampStart;
+
         return (
           <p
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               'inline-flex items-center justify-center break-words min-w-0',
-              selectedHighlightOption === 'option3' &&
-                activeTimestampStart >= texDataTimestampStart &&
-                'text-white bg-[#E05044]',
-
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
               isSaving && 'opacity-[0.5]',
             )}
             onClick={() => {
@@ -128,7 +131,11 @@ const VideoHighlightedTranscript = ({
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 isWordConfidenceOn &&
-                  confidenceColor(textData?.confidence || 100, theme),
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
                 selectedHighlightOption === 'option1' &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&

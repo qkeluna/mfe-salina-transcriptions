@@ -222,7 +222,7 @@ const VideoSingleTranslatedTranscript = ({
 
       <div className={cn('flex justify-end items-center mt-auto', '   ')}>
         <Button
-          className="hover:bg-transparent hover:text-text-paragraph text-text-paragraph"
+          className="hover:bg-transparent hover:text-[#64748b] text-[#64748b]"
           size="icon"
           variant="ghost"
           icon={<Icon.Reload className="w-4" />}

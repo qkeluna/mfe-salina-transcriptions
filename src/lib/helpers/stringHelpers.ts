@@ -1071,13 +1071,17 @@ export const populateSegments = (data: TranscribeSegment[]) => {
   });
 };
 
-export const confidenceColor = (confidence: number, theme: string) => {
+export const confidenceColor = (
+  confidence: number,
+  theme: string,
+  isHighlightedForOption3?: boolean,
+) => {
   let className = '';
 
   if (confidence < 0.8) {
     className += ' bg-[#FFFEC5]';
 
-    if (theme !== 'light') {
+    if (theme !== 'light' || isHighlightedForOption3) {
       className += ' text-black';
     }
   }

@@ -148,17 +148,18 @@ const VideoSingleTranscript = ({
 
     if (wordsWithinTimestamp) {
       return wordsWithinTimestamp.map((textData, i: number) => {
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          activeWordKey?.timestamp_start! >= textData.timestamp_start &&
+          timestampToSeconds(textData.timestamp_start) >= start &&
+          timestampToSeconds(textData.timestamp_end) <= end;
+
         return (
           <span
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               ' px-[1px] break-words min-w-0',
-
-              selectedHighlightOption === 'option3' &&
-                activeWordKey?.timestamp_start! >= textData.timestamp_start &&
-                timestampToSeconds(textData.timestamp_start) >= start &&
-                timestampToSeconds(textData.timestamp_end) <= end &&
-                'text-white bg-[#E05044]',
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
             )}
           >
             <span className=""> </span>
@@ -171,7 +172,11 @@ const VideoSingleTranscript = ({
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
-                  confidenceColor(textData?.confidence || 100, theme),
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
               )}
               onClick={() => {
                 jumpTime({
