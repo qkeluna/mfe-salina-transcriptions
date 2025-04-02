@@ -215,7 +215,7 @@ const VideoSingleTranscript = ({
         const wordText = textData?.word || textData?.timestamp_text;
         let wordSpan = '';
 
-        if (isEditing && isWordConfidenceOn) {
+        if (isWordConfidenceOn) {
           if (textData?.confidence && textData.confidence < 0.8) {
             wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
           } else {
@@ -284,9 +284,9 @@ const VideoSingleTranscript = ({
   const renderTranscript = () => {
     if (isEditing || isTranscriptEditing) {
       const htmlContent =
+        generateHighlightedHtml() ||
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
-        generateHighlightedHtml() ||
         '';
 
       return (

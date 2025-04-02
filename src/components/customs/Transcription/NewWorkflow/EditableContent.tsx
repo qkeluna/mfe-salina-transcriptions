@@ -94,6 +94,7 @@ const EditableContent = ({
 
   useEffect(() => {
     if (!document.getElementById('tiptap-mark-styles')) {
+      console.log('tiptap-mark-styles');
       const styleEl = document.createElement('style');
       styleEl.id = 'tiptap-mark-styles';
       styleEl.innerHTML = `
@@ -107,7 +108,14 @@ const EditableContent = ({
     }
   }, [editor, content]);
 
-  return <EditorContent id={id} editor={editor} onBlur={handleBlur} />;
+  return (
+    <EditorContent
+      className="ProseMirror-focused"
+      id={id}
+      editor={editor}
+      onBlur={handleBlur}
+    />
+  );
 };
 
 export default EditableContent;
