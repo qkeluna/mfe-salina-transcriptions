@@ -318,6 +318,25 @@ const TranscriptList = ({
     };
   }, [isFirstRenderState]);
 
+  // Force recalculation of list when edit mode changes
+  useEffect(() => {
+    if (listRef.current) {
+      if (transcriptByParagraphsMemo.length > 0) {
+        cache.clear(transcriptByParagraphsMemo.length - 1, 0);
+      }
+
+      listRef.current.recomputeRowHeights();
+
+      resetReactVirtualized();
+
+      setTimeout(() => {
+        if (listRef.current) {
+          listRef.current.recomputeRowHeights();
+        }
+      }, 50);
+    }
+  }, [isTranscriptEditing]);
+
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
     const paragraphsData = transcriptByParagraphsMemo[

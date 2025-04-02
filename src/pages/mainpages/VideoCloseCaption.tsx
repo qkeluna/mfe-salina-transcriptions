@@ -102,6 +102,7 @@ const ClosedCaptionList = ({
   makewithsalinaroute,
   isInChapter,
   setIsTyping,
+  isTranscriptEditing,
 }: any) => {
   const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
@@ -231,6 +232,9 @@ const ClosedCaptionList = ({
                 !makewithsalinaroute &&
                 !isInChapter &&
                 'grid-cols-2 ',
+              isTranscriptEditing &&
+                index === filteredcloseCaptionDetails.length - 1 &&
+                'pb-20',
             )}
             key={key}
             style={style}
@@ -323,6 +327,25 @@ const ClosedCaptionList = ({
       </CellMeasurer>
     );
   };
+
+  // Force recalculation of list when edit mode changes
+  useEffect(() => {
+    if (listRef.current) {
+      if (filteredcloseCaptionDetails.length > 0) {
+        cache.clear(filteredcloseCaptionDetails.length - 1, 0);
+      }
+
+      listRef.current.recomputeRowHeights();
+
+      resetReactVirtualized();
+
+      setTimeout(() => {
+        if (listRef.current) {
+          listRef.current.recomputeRowHeights();
+        }
+      }, 50);
+    }
+  }, [isTranscriptEditing]);
 
   return (
     <AutoSizer disableHeight>
@@ -521,6 +544,7 @@ const VideoCloseCaption = () => {
             makewithsalinaroute={makewithsalinaroute}
             isInChapter={isInChapter}
             outletContext={outletContext}
+            isTranscriptEditing={isTranscriptEditing}
           />
         </ClosedCaptionProvider>
       ),

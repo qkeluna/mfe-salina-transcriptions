@@ -146,6 +146,9 @@ const Sentences = ({ active }: SentencesProps) => {
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 'grid grid-cols-2',
+              isTranscriptEditing &&
+                index === sentencesDetails.length - 1 &&
+                'pb-20',
             )}
             onLoad={measure}
           >
@@ -238,6 +241,24 @@ const Sentences = ({ active }: SentencesProps) => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (listRef.current) {
+      if (sentencesDetails.length > 0) {
+        cache.clear(sentencesDetails.length - 1, 0);
+      }
+
+      listRef.current.recomputeRowHeights();
+
+      resetReactVirtualized();
+
+      setTimeout(() => {
+        if (listRef.current) {
+          listRef.current.recomputeRowHeights();
+        }
+      }, 50);
+    }
+  }, [isTranscriptEditing]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
