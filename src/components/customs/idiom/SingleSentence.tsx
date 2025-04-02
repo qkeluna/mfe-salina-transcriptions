@@ -62,6 +62,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
@@ -174,6 +175,7 @@ const SingleSentence = (props: Props) => {
     ]);
 
   const { jumpTime, videoControls } = useMoveTime();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const {
     setShowNotes,
@@ -450,6 +452,7 @@ const SingleSentence = (props: Props) => {
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
+    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');

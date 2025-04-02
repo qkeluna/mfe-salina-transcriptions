@@ -26,10 +26,10 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
   active: string | undefined;
@@ -58,7 +58,6 @@ const VideoSingleTranscript = ({
     .join(' ');
 
   const { pathname } = useLocation();
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const { selectedLanguageValue } = useTranslatedStore([
@@ -96,15 +95,11 @@ const VideoSingleTranscript = ({
   ]);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [editInfo, setEditInfo] = useState({
-    text: timestamp_text,
-    htmlContent: '',
-    isInProgress: false,
-  });
 
   const { getActiveWordSegment1 } = useActiveKeyWord();
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const getWordsArray = useMemo(() => {
     const wordsArray = paragraphsData.words || [];
@@ -127,6 +122,14 @@ const VideoSingleTranscript = ({
     return paragraphPendingEdits?.at(-1);
   }, [pendingEdits, paragraphsData._id]);
 
+  const [editInfo, setEditInfo] = useState({
+    text: getWordsArray
+      ?.map((item) => item?.word || item?.timestamp_text)
+      .join(' '),
+    htmlContent: '',
+    isInProgress: false,
+  });
+
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
    * Maps the filtered words to a span element for rendering.
@@ -146,17 +149,18 @@ const VideoSingleTranscript = ({
 
     if (wordsWithinTimestamp) {
       return wordsWithinTimestamp.map((textData, i: number) => {
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          activeWordKey?.timestamp_start! >= textData.timestamp_start &&
+          timestampToSeconds(textData.timestamp_start) >= start &&
+          timestampToSeconds(textData.timestamp_end) <= end;
+
         return (
           <span
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               ' px-[1px] break-words min-w-0',
-
-              selectedHighlightOption === 'option3' &&
-                activeWordKey?.timestamp_start! >= textData.timestamp_start &&
-                timestampToSeconds(textData.timestamp_start) >= start &&
-                timestampToSeconds(textData.timestamp_end) <= end &&
-                'text-white bg-[#E05044]',
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
             )}
           >
             <span className=""> </span>
@@ -169,7 +173,11 @@ const VideoSingleTranscript = ({
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
-                  confidenceColor(textData?.confidence || 100, theme),
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
               )}
               onClick={() => {
                 jumpTime({
@@ -226,7 +234,7 @@ const VideoSingleTranscript = ({
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    setIsEditing(true);
+    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -338,14 +346,17 @@ const VideoSingleTranscript = ({
 
   useEffect(() => {
     if (isEditing) {
+      const text = getWordsArray
+        ?.map((item) => item?.word || item?.timestamp_text)
+        .join(' ');
+
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text || '',
+        text: text || '',
         htmlContent: generateHighlightedHtml() || '',
       }));
     }
   }, [isEditing, getWordsArray]);
-  // console.log('getWordsArray', getWordsArray);
 
   useEffect(() => {
     if (latestPendingEdit) {
@@ -363,8 +374,12 @@ const VideoSingleTranscript = ({
         setIsEditing(true);
       }
     } else {
+      const words = getWordsArray
+        ?.map((word) => word.word || word.timestamp_text)
+        .join(' ');
+
       setEditInfo({
-        text: timestamp_text || '',
+        text: words || '',
         htmlContent: generateHighlightedHtml() || '',
         isInProgress: false,
       });
@@ -398,6 +413,27 @@ const VideoSingleTranscript = ({
   //       // Clear any existing selections
   //       selection?.removeAllRanges();
   //       // Apply our new range with cursor at the end
+  //       selection?.addRange(range);
+  //     }
+  //   }
+  // }, [isEditing]);
+  // This useEffect handles the focus and cursor placement when editing a transcript paragraph
+  // useEffect(() => {
+  //   if (isEditing) {
+  //     const editableElement = document.querySelector(
+  //       `#editable-transcript-${paragraphsData._id}`,
+  //     )?.childNodes[0] as HTMLElement;
+
+  //     // If the editable element exists
+  //     if (editableElement) {
+  //       editableElement.focus();
+
+  //       const range = document.createRange();
+  //       range.selectNodeContents(editableElement);
+  //       range.collapse(false);
+
+  //       const selection = window.getSelection();
+  //       selection?.removeAllRanges();
   //       selection?.addRange(range);
   //     }
   //   }

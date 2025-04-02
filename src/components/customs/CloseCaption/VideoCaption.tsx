@@ -37,6 +37,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useTheme } from '@/components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import _ from 'lodash';
 import CaptionSmallPills from './CaptionSmallPills';
 import TimeStamps from './TimeStamps';
@@ -169,6 +170,7 @@ const VideoCaption = ({
 
   const { updateTranscript } = syncTranscript();
   const { getActiveWordSegment } = useActiveKeyWord();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
 
@@ -353,6 +355,7 @@ const VideoCaption = ({
    */
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
+    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -607,31 +610,21 @@ const VideoCaption = ({
   }, [captionDetails._id, latestPendingEdit]);
 
   useEffect(() => {
-    // Only execute when in editing mode
     if (isEditing) {
-      // Find the editable element using its unique ID based on paragraph ID
       const editableElement = document.querySelector(
         `#editable-caption-${captionDetails._id}`,
       )?.childNodes[0] as HTMLElement;
 
       // If the editable element exists
       if (editableElement) {
-        // Focus the element to make it ready for input
         editableElement.focus();
 
-        // Create a new text range to control cursor position
         const range = document.createRange();
-
-        // Select all contents of the editable element
         range.selectNodeContents(editableElement);
-        // Move the cursor to the end of the content
         range.collapse(false);
 
-        // Get the current text selection
         const selection = window.getSelection();
-        // Clear any existing selections
         selection?.removeAllRanges();
-        // Apply our new range with cursor at the end
         selection?.addRange(range);
       }
     }

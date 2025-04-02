@@ -69,7 +69,7 @@ const SentencesHeader = ({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <HoverCard>
+      <HoverCard openDelay={1} closeDelay={1}>
         <HoverCardTrigger>
           <PopoverTrigger
             className="flex items-center focus-visible:outline-none"
@@ -82,7 +82,7 @@ const SentencesHeader = ({
             <div className="relative">
               <Button
                 id="more-button-videotranslated"
-                className="bg-transparent hover:bg-transparent px-2 hover:text-text-paragraph"
+                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
                 variant="ghost"
                 icon={<Icon.ThreeVerticalDots className="w-4" />}
                 childClass="flex-row-reverse"

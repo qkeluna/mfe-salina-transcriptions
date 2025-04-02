@@ -266,20 +266,24 @@ const TranscriptionsHeader = () => {
       </div>
 
       <div className="flex items-center w-[25rem] h-full border-x border-stroke-card px-6">
-        {/* <ExpandableSearchBar transcript={transcriptDetails} type="original" /> */}
-        <Button
-          icon={
-            <SearchIcon
-              size={20}
-              className="aspect-square text-[#7B7B80] cursor-pointer"
-            />
-          }
-          variant="ghost"
-          className="border border-stroke-card hover:bg-hover-main px-2"
-          onClick={() =>
-            setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
-          }
-        />
+        <HoverCard openDelay={1} closeDelay={1}>
+          <HoverCardTrigger asChild>
+            <div
+              className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300"
+              onClick={() =>
+                setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
+              }
+            >
+              <SearchIcon
+                size={20}
+                className="aspect-square text-[#7B7B80] cursor-pointer m-1"
+              />
+            </div>
+          </HoverCardTrigger>
+          <HoverCardContent className="px-2 py-1 w-fit" align="center">
+            Search
+          </HoverCardContent>
+        </HoverCard>
       </div>
 
       <div className="flex items-center h-full gap-6 bg-red-500/0">
