@@ -41,7 +41,7 @@ const VideoSingleTranslate = ({
   isTyping,
 }: SingleTranscriptProps) => {
   const {
-    // segment_idx,
+    segment_idx,
     timestamp_end,
     timestamp_start,
     timestamp_text,
@@ -235,7 +235,10 @@ const VideoSingleTranslate = ({
     }
 
     if (searchQuery) {
-      return renderHighlightedText(editInfo?.text || timestamp_text || '', 1);
+      return renderHighlightedText(
+        editInfo?.text || timestamp_text || '',
+        segment_idx || 0,
+      );
     }
 
     // return (

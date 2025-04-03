@@ -63,6 +63,7 @@ import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
@@ -214,7 +215,7 @@ const SingleSentence = (props: Props) => {
   // const { updateSentenceTranslation } = syncTranscript();
   const { handleGetTranslationTranscript } = useTranslate();
 
-  // const { updateTranscript } = syncTranscript();
+  const { updateTranscript } = syncTranscript();
 
   const determineModalWidth = useCallback(
     ({
@@ -472,6 +473,7 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
+    // Create the update object for the sentence
     const sentenceUpdate = {
       timestamp_text: plainText,
       htmlContent,
@@ -479,13 +481,47 @@ const SingleSentence = (props: Props) => {
       timestamp_start,
     };
 
+    // Ensure we're not duplicating an identical edit
     if (latestPendingEdit?.timestamp_text === plainText) {
       addPendingEdit(sentence_idx.toString(), sentenceUpdate);
       return;
     }
 
-    setIsTyping(false);
-    setIsEditing(false);
+    // Add the edit to the pending edits (this updates the local state)
+    addPendingEdit(sentence_idx.toString(), sentenceUpdate);
+
+    // Force synchronization with the original content and other views
+    // This ensures that updates propagate to all views (closecaption, transcript, and sentence)
+    try {
+      // Clear typing state
+      setIsTyping(false);
+      setIsEditing(false);
+
+      // Reset virtualization to ensure proper rendering after update
+      resetReactVirtualized();
+
+      // Synchronize with the server to ensure all views are updated
+      if (processIdFromParams) {
+        await updateTranscript({
+          process_id: processIdFromParams,
+          transcribe_timestamps: [
+            {
+              segment_idx: Number(sentence_idx),
+              timestamp_text: plainText,
+              timestamp_start,
+              timestamp_end: timestamp_start, // Using timestamp_start as a fallback
+            },
+          ],
+        });
+      }
+    } catch (error) {
+      console.error('Error synchronizing sentence update:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Update Error',
+        description: 'Failed to synchronize sentence update. Please try again.',
+      });
+    }
   };
 
   const idiomDetection = useMemo(() => {
@@ -1008,14 +1044,27 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const renderSingleSentence = () => {
-    if (searchQuery) {
-      const combinedWords = words
-        .map((word: any) => word.timestamp_text || word.word)
-        .join(' ');
-      return <span>{renderHighlightedText(combinedWords, sentence_idx)}</span>;
-    }
+    try {
+      if (searchQuery) {
+        if (!words || !Array.isArray(words)) {
+          return <span>{sentence}</span>;
+        }
 
-    return renderSentence;
+        const combinedWords = words
+          .map((word: any) => word.timestamp_text || word.word)
+          .join(' ');
+        return (
+          <span>
+            {renderHighlightedText(combinedWords, Number(sentence_idx))}
+          </span>
+        );
+      }
+
+      return renderSentence;
+    } catch (error) {
+      console.error('Error in renderSingleSentence:', error);
+      return <span>{sentence || ''}</span>;
+    }
   };
 
   useEffect(() => {
