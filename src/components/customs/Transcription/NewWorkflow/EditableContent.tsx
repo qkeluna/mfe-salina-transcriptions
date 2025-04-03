@@ -5,7 +5,7 @@ import Highlight from '@tiptap/extension-highlight';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { useTheme } from '@/components/ui/theme-provider';
 
 interface EditableContentProps {
@@ -76,25 +76,36 @@ const EditableContent = ({
 
   useEffect(() => {
     if (editor && onChange) {
-      const handleUpdate = () => {
-        const htmlContent = editor.getHTML();
-        const plainText = addWhiteSpaces(editor.getText());
-        const value = plainText.replace(/\n/g, '');
+      let timeoutId: NodeJS.Timeout;
 
-        onChange(value, htmlContent); // Pass both plain text and HTML
+      const handleUpdate = () => {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
+
+        timeoutId = setTimeout(() => {
+          const htmlContent = editor.getHTML();
+          const plainText = addWhiteSpaces(editor.getText());
+          const value = plainText.replace(/\n/g, '');
+
+          onChange(value, htmlContent);
+        }, 300);
       };
 
       editor.on('update', handleUpdate);
 
       return () => {
         editor.off('update', handleUpdate);
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
       };
     }
   }, [editor, onChange]);
 
   useEffect(() => {
     if (!document.getElementById('tiptap-mark-styles')) {
-      console.log('tiptap-mark-styles');
+      // console.log('tiptap-mark-styles');
       const styleEl = document.createElement('style');
       styleEl.id = 'tiptap-mark-styles';
       styleEl.innerHTML = `
@@ -118,4 +129,4 @@ const EditableContent = ({
   );
 };
 
-export default EditableContent;
+export default memo(EditableContent);

@@ -36,6 +36,7 @@ interface SingleTranscriptProps {
   paragraphsData: TranscriptByParagraphs;
   setIsTyping: (isTyping: boolean) => void;
   segmentIndex: number;
+  isTyping: boolean;
 }
 
 /**
@@ -49,6 +50,7 @@ const VideoSingleTranscript = ({
   paragraphsData,
   setIsTyping,
   segmentIndex,
+  isTyping,
 }: SingleTranscriptProps) => {
   const { timestamp_end, timestamp_start } = paragraphsData;
 
@@ -233,7 +235,10 @@ const VideoSingleTranscript = ({
   };
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
-    setIsTyping(true);
+    if (!isTyping) {
+      setIsTyping(true);
+    }
+
     resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
@@ -259,6 +264,9 @@ const VideoSingleTranscript = ({
 
   const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
     handleOnInputChange,
+    paragraphsData._id,
+    timestamp_start,
+    timestamp_end,
   ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits

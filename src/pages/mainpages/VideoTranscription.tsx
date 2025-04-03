@@ -170,12 +170,12 @@ const VideoTranscription = () => {
     resetTranslatedData,
     setShowTranslatedCloseCaption,
     setShowTranslatedData,
-    parsedCloseCaption,
+    // parsedCloseCaption,
   } = useTranslatedStore([
     'resetTranslatedData',
     'setShowTranslatedCloseCaption',
     'setShowTranslatedData',
-    'parsedCloseCaption',
+    // 'parsedCloseCaption',
   ]);
   const { setCallSentences, setSentencesDetails } = useIdiomsStore([
     'setCallSentences',
@@ -1137,7 +1137,7 @@ const VideoTranscription = () => {
           <ResizablePanel minSize={50}>
             <VideoTranscriptionContainer
               transcription={transcription}
-              parsedCloseCaption={parsedCloseCaption}
+              // parsedCloseCaption={parsedCloseCaption}
               key="transcript-key"
             />
           </ResizablePanel>

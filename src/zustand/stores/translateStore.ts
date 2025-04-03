@@ -45,9 +45,10 @@ export interface TranscriptData {
   timestamp_wps: number;
   transcription_segment: number;
   is_reprocess?: boolean;
+  _id: string;
 }
 
-interface Segment {
+export interface Segment {
   segment_idx: number;
   timestamp_text: string;
   timestamp_start: string;
@@ -64,6 +65,7 @@ interface ParsedData {
   language: string;
   paragraph_idx: number;
   segments: Segment[];
+  _id: string;
 }
 
 interface TranslatedStoreType {

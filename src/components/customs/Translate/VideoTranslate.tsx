@@ -4,9 +4,8 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
+  addWhiteSpaces,
   calculateCpl,
   calculateCpm,
   calculateCps,
@@ -16,22 +15,21 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useMemo, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
-import { useSearchParams } from 'react-router-dom';
-// import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
-import { ISegments } from '@/zustand/stores/videoStore';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import _ from 'lodash';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
 interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
   makewithsalinaroute?: boolean;
+  setIsTyping: (isTyping: boolean) => void;
+  isTyping: boolean;
 }
 
 const VideoSingleTranslate = ({
@@ -39,13 +37,9 @@ const VideoSingleTranslate = ({
   active,
   translatedData,
   makewithsalinaroute,
+  setIsTyping,
+  isTyping,
 }: SingleTranscriptProps) => {
-  // const { toast } = useToast();
-
-  // console.log({ parsedCloseCaption, data });
-
-  // const { updateTranslateTimestamp } = useUpdateTimestamp();
-
   const {
     // segment_idx,
     timestamp_end,
@@ -54,23 +48,16 @@ const VideoSingleTranslate = ({
     words: wordsArray,
   } = data;
 
-  // const decodedTranslatedText = textAreaValue(timestamp_text || '');
-
-  const { selectedCCToShow } = transcribeStore([
+  const {
+    selectedCCToShow,
+    pendingEdits,
+    addPendingEdit,
+    isTranslationsEditing,
+  } = transcribeStore([
     'selectedCCToShow',
-    // 'closeCaptionDetails',
-  ]);
-
-  // const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-
-  const [searchParams] = useSearchParams();
-  const processId = searchParams.get('processId');
-
-  const { updateTranslation } = syncTranscript();
-
-  const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
-    'parsedCloseCaption',
-    'setParsedCloseCaption',
+    'pendingEdits',
+    'addPendingEdit',
+    'isTranslationsEditing',
   ]);
 
   const {
@@ -80,9 +67,7 @@ const VideoSingleTranslate = ({
     isMatchCase,
   } = useHighlightSearch('translated');
 
-  const translationLanguage = searchParams.get('translationLanguage');
-
-  // const { isUpdatingTimestamp } = useTranslate();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -95,27 +80,20 @@ const VideoSingleTranslate = ({
     cpl: 0,
   });
 
-  const handleOnInputChange = (e: any) => {
-    // const value = e.currentTarget.textContent!;
-    const value = e.currentTarget.innerText.replace(/\n/g, '');
+  const latestPendingEdit = useMemo(() => {
+    const paragraphPendingEdits = pendingEdits[data.segment_idx!.toString()];
+    return paragraphPendingEdits?.at(-1);
+  }, [pendingEdits, data.segment_idx]);
 
-    if (value.length > MAXIMUM_CHARACTERS_CLOSECAPTION) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: value.substr(0, MAXIMUM_CHARACTERS_CLOSECAPTION),
-      }));
-
-      return;
+  const handleOnInputChange = (text: string, htmlContent: string) => {
+    if (!isTyping) {
+      setIsTyping(true);
     }
 
-    if (!value.length) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: ' ',
-      }));
+    resetReactVirtualized();
 
-      return;
-    }
+    const plainText = addWhiteSpaces(text);
+    const value = plainText.replace(/\n/g, '');
 
     const charactersPerLine = calculateCpl({ text: value });
 
@@ -155,85 +133,44 @@ const VideoSingleTranslate = ({
       cpl: charactersPerLine,
       text: value,
     }));
-  };
 
-  const updateTimestampText = (
-    { updatedText }: { updatedText: string },
-    // translations: IProgressiveTranslation[],
-    // outerIndex: number,
-    // segmentIdentifier: number,
-    // newText: string,
-  ) => {
-    const translatedSegments = parsedCloseCaption;
-
-    const segmentToUpdate = translatedSegments.find(
-      (segment) => segment._id === data._id,
-    );
-
-    const updatedSegment = {
-      ...segmentToUpdate,
-      timestamp_text: updatedText,
+    const segmentUpdate = {
+      segment_id: data.segment_idx!,
+      timestamp_text: value,
+      timestamp_start,
+      timestamp_end,
+      isInProgress: true,
+      htmlContent,
     };
 
-    const updatedTranslatedSegments = translatedSegments.map((segment) =>
-      segment._id === data._id ? updatedSegment : segment,
-    );
-
-    // const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-    //   ...item,
-    //   segments: updatedTranslatedSegments,
-    // }));
-
-    setParsedCloseCaption(updatedTranslatedSegments as ISegments[]);
-
-    updateTranslation({
-      process_id: processId!,
-      language_code: translationLanguage!,
-      gpt_translated_timestamps: [updatedSegment],
-    });
+    addPendingEdit(data.segment_idx!.toString(), segmentUpdate);
   };
 
-  const handleSubmit = async () => {
-    const trimmedEditedValue = editInfo.text.trim();
+  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
+    handleOnInputChange,
+    data.segment_idx,
+    timestamp_start,
+    timestamp_end,
+  ]);
 
-    if (
-      trimmedEditedValue === '' ||
-      timestamp_text?.trim() === trimmedEditedValue
-    ) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: timestamp_text || '',
-      }));
-      setIsEditing(false);
+  const handleSave = async (plainText: string, htmlContent: string) => {
+    const segmentUpdate = {
+      segment_id: data.segment_idx!,
+      timestamp_text: plainText,
+      timestamp_start,
+      timestamp_end,
+      htmlContent,
+      isInProgress: false,
+    };
+
+    if (latestPendingEdit?.timestamp_text === plainText) {
+      addPendingEdit(data.segment_idx!.toString(), segmentUpdate);
       return;
     }
 
-    updateTimestampText({ updatedText: trimmedEditedValue });
-
-    setEditInfo((prev) => ({
-      ...prev,
-      text: trimmedEditedValue,
-    }));
-
+    setIsTyping(false);
     setIsEditing(false);
   };
-
-  const handleKeyEvent = async (
-    event: React.KeyboardEvent<HTMLParagraphElement>,
-  ) => {
-    if (event.key === 'Enter') {
-      handleSubmit();
-    }
-  };
-
-  // useEffect(() => {
-  //   const decodedTranslatedTexts = textAreaValue(timestamp_text);
-
-  //   setEditInfo((prev) => ({
-  //     ...prev,
-  //     text: decodedTranslatedTexts,
-  //   }));
-  // }, [timestamp_text]);
 
   const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
@@ -279,15 +216,22 @@ const VideoSingleTranslate = ({
   }, []);
 
   const renderContent = () => {
-    if (isEditing) {
+    if (isEditing && isTranslationsEditing) {
+      const textContent =
+        latestPendingEdit?.timestamp_text || editInfo.text || timestamp_text;
+
       return (
-        <ContentEditable
-          id="editable-closeCaption-translated"
-          className="captionedit outline-none"
-          html={editInfo.text}
-          onChange={handleOnInputChange}
+        <EditableContent
+          id={`editable-closeCaption-translated-${data.segment_idx}`}
+          content={textContent}
+          onChange={debounceHandler}
+          onBlur={handleSave}
         />
       );
+    }
+
+    if (latestPendingEdit && !isEditing) {
+      return latestPendingEdit.timestamp_text;
     }
 
     if (searchQuery) {
@@ -308,22 +252,34 @@ const VideoSingleTranslate = ({
   };
 
   useEffect(() => {
-    if (isEditing) {
-      const editableElement = document.querySelector(
-        '#editable-closeCaption-translated',
-      ) as HTMLElement;
-      if (editableElement) {
-        editableElement.focus();
-        const range = document.createRange();
-        range.selectNodeContents(editableElement);
-        range.collapse(false);
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.timestamp_text;
 
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
+      const startTimeInSec = timestampToSeconds(
+        latestPendingEdit.timestamp_start,
+      );
+      const endTimeInSec = timestampToSeconds(latestPendingEdit.timestamp_end);
+
+      setEditInfo({
+        text,
+        wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
+        wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
+        cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
+        cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
+        cpl: calculateCpl({ text }),
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+        setIsEditing(true);
+      } else {
+        setEditInfo((prev) => ({
+          ...prev,
+          text: timestamp_text,
+        }));
       }
     }
-  }, [isEditing]);
+  }, [data.segment_idx, latestPendingEdit]);
 
   useEffect(() => {
     if (translatedData?.length) {
@@ -331,29 +287,13 @@ const VideoSingleTranslate = ({
     }
   }, [translatedData, searchQuery, isMatchCase]);
 
-  // const active: any = useMemo(() => {
-  //   const item = closeCaptionDetails?.find(
-  //     ({
-  //       timestamp_end: timestamp_end_cc,
-  //       timestamp_start: timestamp_start_cc,
-  //     }: any) =>
-  //       isInBetweenCurrent(
-  //         timestamp_start_cc,
-  //         timestamp_end_cc,
-  //         videoCurrentTime,
-  //       ),
-  //   );
-
-  //   return item;
-  // }, [videoCurrentTime, closeCaptionDetails]);
-
   return (
     <div
       className={cn(
         'flex items-start py-[8px] px-5 h-full w-full min-w-0 pt-3 bg-background-translated',
         makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
-      key={data._id}
+      key={data.segment_idx}
     >
       <div className="h-full items-start gap-2 w-full bg-green-500/0">
         <div className="w-full h-full bg-red-500/0">
@@ -366,51 +306,32 @@ const VideoSingleTranslate = ({
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',
-                  isEditing && 'outline-0 outline-black',
+                  (isEditing || isTranslationsEditing) &&
+                    'outline-none cursor-text',
                 )}
                 onClick={() => {
-                  setIsEditing(true);
+                  if (isEditing) return;
+
+                  if (isTranslationsEditing) {
+                    setIsEditing(true);
+                  }
+
                   setEditInfo((prev) => ({
                     ...prev,
                     text: timestamp_text || ' ',
                   }));
                 }}
-                onBlur={handleSubmit}
-                onKeyDown={handleKeyEvent}
               >
                 {renderContent()}
-                {/* {!isEditing &&
-                  (editInfo.text || (
-                    <span className="text-xs opacity-40">
-                      [add caption here]
-                    </span>
-                  ))}
-
-                {isEditing && (
-                  <ContentEditable
-                    id="editable-closeCaption-translated"
-                    className="captionedit outline-none"
-                    html={editInfo.text}
-                    onChange={handleOnInputChange}
-                  />
-                )} */}
-                {/* {decodedString} */}
               </p>
-              {/* {(isUpdatingTimestamp ||
-                (onDemandTranslation.inProgress &&
-                  onDemandTranslation.id === _id)) && (
-                <AnimatedLoader color="#27286d" />
-              )} */}
             </div>
 
             <div className="mt-auto">
-              {/* {translationTargetLanguage.label ? ( */}
               <CaptionSmallPills
                 cpl={editInfo.cpl}
                 wpm={editInfo.wpm}
                 wps={editInfo.wps}
               />
-              {/* ) : null} */}
             </div>
           </div>
         </div>

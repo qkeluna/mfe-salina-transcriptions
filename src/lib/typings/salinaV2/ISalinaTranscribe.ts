@@ -133,6 +133,7 @@ interface UpdateSegmentResponse {
     timestamp_end: string;
     speaker: string;
     version: number;
+    confidence: number;
   }[];
 }
 
