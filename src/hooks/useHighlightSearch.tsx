@@ -590,106 +590,248 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         console.log('responseData', responseData);
 
-        // 1. Update and persist transcriptByParagraphs if it exists
-        if (transcriptByParagraphs) {
-          // For replace all, we need to refetch the entire transcript
-          // or update all matching words in all paragraphs
-          const regex = getRegex(findQuery || '');
-          const transcriptCopy = [...transcriptByParagraphs];
+        // Check if response contains updated words data
+        if (responseData.success && responseData.data) {
+          const { updated_words: updatedWords } = responseData.data;
 
-          // Loop through all paragraphs and update matching words
-          let hasChanges = false;
-          transcriptCopy.forEach((paragraph) => {
-            if (paragraph.words && Array.isArray(paragraph.words)) {
-              paragraph.words.forEach((word) => {
-                if (regex.test(word.timestamp_text)) {
-                  word.timestamp_text = word.timestamp_text.replace(
-                    regex,
-                    replaceQuery,
+          if (Array.isArray(updatedWords) && updatedWords.length > 0) {
+            // Process the API response directly instead of regex replacement
+            console.log(
+              `Successfully updated ${updatedWords.length} words via API`,
+            );
+
+            // 1. Update paragraphs
+            if (transcriptByParagraphs) {
+              const transcriptCopy = [...transcriptByParagraphs];
+              let hasChanges = false;
+
+              updatedWords.forEach(({ new_word, belongs_to }) => {
+                if (belongs_to?.paragraph) {
+                  const paragraphIndex = transcriptCopy.findIndex(
+                    (paragraph) => paragraph._id === belongs_to.paragraph,
                   );
-                  word.word = word.timestamp_text;
-                  hasChanges = true;
+
+                  if (paragraphIndex !== -1) {
+                    transcriptCopy[paragraphIndex].words = transcriptCopy[
+                      paragraphIndex
+                    ].words.map((word) =>
+                      word.timestamp_start === new_word.timestamp_start
+                        ? {
+                            ...word,
+                            _id: new_word._id,
+                            timestamp_text: new_word.word,
+                            word: new_word.word,
+                            confidence: new_word.confidence,
+                            speaker: new_word.speaker,
+                            is_deleted: false,
+                            version: new_word.version,
+                          }
+                        : word,
+                    );
+                    hasChanges = true;
+                  }
                 }
               });
+
+              if (hasChanges) {
+                persistVideoTranscriptParagraphsIDB(
+                  processId,
+                  true,
+                  0,
+                  transcriptCopy,
+                ).then(() => {
+                  setTranscriptByParagraphs(transcriptCopy);
+                });
+              }
             }
-          });
 
-          if (hasChanges) {
-            // Persist changes to IndexedDB
-            persistVideoTranscriptParagraphsIDB(
-              processId,
-              true,
-              0,
-              transcriptCopy,
-            ).then(() => {
-              setTranscriptByParagraphs(transcriptCopy);
-            });
-          }
-        }
+            // 2. Update close captions
+            if (closeCaptionDetails) {
+              const closeCaptionCopy = [...closeCaptionDetails];
+              let hasChanges = false;
 
-        // 2. Update and persist closeCaptionDetails if it exists
-        if (closeCaptionDetails) {
-          const regex = getRegex(findQuery || '');
-          const closeCaptionCopy = [...closeCaptionDetails];
-
-          let hasChanges = false;
-          closeCaptionCopy.forEach((segment) => {
-            if (segment.words && Array.isArray(segment.words)) {
-              segment.words.forEach((word) => {
-                if (regex.test(word.timestamp_text)) {
-                  word.timestamp_text = word.timestamp_text.replace(
-                    regex,
-                    replaceQuery,
+              updatedWords.forEach(({ new_word, belongs_to }) => {
+                if (belongs_to?.segment) {
+                  const segmentIndex = closeCaptionCopy.findIndex(
+                    (caption) => caption._id === belongs_to.segment,
                   );
-                  word.word = word.timestamp_text;
-                  hasChanges = true;
+
+                  if (segmentIndex !== -1) {
+                    closeCaptionCopy[segmentIndex].words = closeCaptionCopy[
+                      segmentIndex
+                    ].words.map((word) =>
+                      word.timestamp_start === new_word.timestamp_start
+                        ? {
+                            ...word,
+                            _id: new_word._id,
+                            timestamp_text: new_word.word,
+                            word: new_word.word,
+                            confidence: new_word.confidence,
+                            speaker: new_word.speaker,
+                            is_deleted: false,
+                            version: new_word.version,
+                          }
+                        : word,
+                    );
+                    hasChanges = true;
+                  }
                 }
               });
+
+              if (hasChanges) {
+                persistVideoTranscriptCloseCaptionIDB(
+                  processId,
+                  true,
+                  0,
+                  closeCaptionCopy,
+                ).then(() => {
+                  setCloseCaptionDetails(closeCaptionCopy);
+                });
+              }
             }
-          });
 
-          if (hasChanges) {
-            persistVideoTranscriptCloseCaptionIDB(
-              processId,
-              true,
-              0,
-              closeCaptionCopy,
-            ).then(() => {
-              setCloseCaptionDetails(closeCaptionCopy);
-            });
-          }
-        }
+            // 3. Update sentences
+            if (sentencesDetails) {
+              const sentencesCopy = [...sentencesDetails];
+              let hasChanges = false;
 
-        // 3. Update and persist sentencesDetails if it exists
-        if (sentencesDetails) {
-          const regex = getRegex(findQuery || '');
-          const sentencesCopy = [...sentencesDetails];
-
-          let hasChanges = false;
-          sentencesCopy.forEach((sentence) => {
-            if (sentence.words && Array.isArray(sentence.words)) {
-              sentence.words.forEach((word) => {
-                if (regex.test(word.timestamp_text)) {
-                  word.timestamp_text = word.timestamp_text.replace(
-                    regex,
-                    replaceQuery,
+              updatedWords.forEach(({ new_word, belongs_to }) => {
+                if (belongs_to?.sentence) {
+                  const sentenceIndex = sentencesCopy.findIndex(
+                    (sentence) => sentence._id === belongs_to.sentence,
                   );
-                  word.word = word.timestamp_text;
-                  hasChanges = true;
+
+                  if (sentenceIndex !== -1) {
+                    sentencesCopy[sentenceIndex].words = sentencesCopy[
+                      sentenceIndex
+                    ].words.map((word) =>
+                      word.timestamp_start === new_word.timestamp_start
+                        ? {
+                            ...word,
+                            _id: new_word._id,
+                            timestamp_text: new_word.word,
+                            word: new_word.word,
+                            confidence: new_word.confidence,
+                            speaker: new_word.speaker,
+                            is_deleted: false,
+                            version: new_word.version,
+                          }
+                        : word,
+                    );
+                    hasChanges = true;
+                  }
                 }
               });
-            }
-          });
 
-          if (hasChanges) {
-            persistVideoTranscriptSentencesIDB(
-              processId,
-              true,
-              0,
-              sentencesCopy,
-            ).then(() => {
-              setSentencesDetails(sentencesCopy);
-            });
+              if (hasChanges) {
+                persistVideoTranscriptSentencesIDB(
+                  processId,
+                  true,
+                  0,
+                  sentencesCopy,
+                ).then(() => {
+                  setSentencesDetails(sentencesCopy);
+                });
+              }
+            }
+          } else {
+            // Fallback to current regex approach if API response doesn't contain updated_words
+            const regex = getRegex(findQuery || '');
+            // 1. Update transcriptByParagraphs if it exists
+            if (transcriptByParagraphs) {
+              const transcriptCopy = [...transcriptByParagraphs];
+              let hasChanges = false;
+
+              transcriptCopy.forEach((paragraph) => {
+                if (paragraph.words && Array.isArray(paragraph.words)) {
+                  paragraph.words.forEach((word) => {
+                    if (regex.test(word.timestamp_text)) {
+                      word.timestamp_text = word.timestamp_text.replace(
+                        regex,
+                        replaceQuery,
+                      );
+                      word.word = word.timestamp_text;
+                      hasChanges = true;
+                    }
+                  });
+                }
+              });
+
+              if (hasChanges) {
+                persistVideoTranscriptParagraphsIDB(
+                  processId,
+                  true,
+                  0,
+                  transcriptCopy,
+                ).then(() => {
+                  setTranscriptByParagraphs(transcriptCopy);
+                });
+              }
+            }
+
+            // 2. Update and persist closeCaptionDetails if it exists
+            if (closeCaptionDetails) {
+              const closeCaptionCopy = [...closeCaptionDetails];
+              let hasChanges = false;
+
+              closeCaptionCopy.forEach((segment) => {
+                if (segment.words && Array.isArray(segment.words)) {
+                  segment.words.forEach((word) => {
+                    if (regex.test(word.timestamp_text)) {
+                      word.timestamp_text = word.timestamp_text.replace(
+                        regex,
+                        replaceQuery,
+                      );
+                      word.word = word.timestamp_text;
+                      hasChanges = true;
+                    }
+                  });
+                }
+              });
+
+              if (hasChanges) {
+                persistVideoTranscriptCloseCaptionIDB(
+                  processId,
+                  true,
+                  0,
+                  closeCaptionCopy,
+                ).then(() => {
+                  setCloseCaptionDetails(closeCaptionCopy);
+                });
+              }
+            }
+
+            // 3. Update and persist sentencesDetails if it exists
+            if (sentencesDetails) {
+              const sentencesCopy = [...sentencesDetails];
+              let hasChanges = false;
+
+              sentencesCopy.forEach((sentence) => {
+                if (sentence.words && Array.isArray(sentence.words)) {
+                  sentence.words.forEach((word) => {
+                    if (regex.test(word.timestamp_text)) {
+                      word.timestamp_text = word.timestamp_text.replace(
+                        regex,
+                        replaceQuery,
+                      );
+                      word.word = word.timestamp_text;
+                      hasChanges = true;
+                    }
+                  });
+                }
+              });
+
+              if (hasChanges) {
+                persistVideoTranscriptSentencesIDB(
+                  processId,
+                  true,
+                  0,
+                  sentencesCopy,
+                ).then(() => {
+                  setSentencesDetails(sentencesCopy);
+                });
+              }
+            }
           }
         }
       }
