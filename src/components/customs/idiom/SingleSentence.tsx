@@ -1046,13 +1046,45 @@ const SingleSentence = (props: Props) => {
   const renderSingleSentence = () => {
     try {
       if (searchQuery) {
+        console.log('Rendering SingleSentence with search query:', {
+          searchQuery,
+          isTranslated,
+          sentence_idx,
+          hasWords: !!words && Array.isArray(words),
+          wordCount: words?.length || 0,
+        });
+
+        // For translated content, we might not have words array
+        if (isTranslated) {
+          return (
+            <span>
+              {renderHighlightedText(sentence || '', Number(sentence_idx))}
+            </span>
+          );
+        }
+
+        // For original content, try to use words array
         if (!words || !Array.isArray(words)) {
-          return <span>{sentence}</span>;
+          console.log('No words array available, using sentence text directly');
+          return (
+            <span>
+              {renderHighlightedText(sentence || '', Number(sentence_idx))}
+            </span>
+          );
         }
 
         const combinedWords = words
           .map((word: any) => word.timestamp_text || word.word)
           .join(' ');
+
+        console.log('Using combined words for highlighting', {
+          combinedWordsSample:
+            combinedWords.substring(0, 50) +
+            (combinedWords.length > 50 ? '...' : ''),
+          matches:
+            combinedWords.match(new RegExp(searchQuery, 'gi'))?.length || 0,
+        });
+
         return (
           <span>
             {renderHighlightedText(combinedWords, Number(sentence_idx))}
@@ -1075,6 +1107,17 @@ const SingleSentence = (props: Props) => {
     } else {
       transcript = sortedSentences || [];
     }
+
+    // Add debug logs to understand what data we're working with
+    console.log('SingleSentence scanning highlights:', {
+      isTranslated,
+      translatedSentencesDetailsLength: translatedSentencesDetails?.length || 0,
+      sortedSentencesLength: sortedSentences?.length || 0,
+      transcriptLength: transcript.length,
+      searchQuery,
+      type: isTranslated ? 'translated' : 'original',
+      sampleData: transcript.length > 0 ? transcript[0] : null,
+    });
 
     scanParagraphsForHighlights(transcript, searchQuery);
   }, [

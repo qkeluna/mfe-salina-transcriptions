@@ -510,7 +510,14 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             translatedActive &&
             pos.index === translatedHighlightIndex),
       );
-      // console.log('currentPosition', currentPosition);
+
+      // If position not found in combined highlights, use individual index
+      const effectivePosition =
+        currentPosition !== -1
+          ? currentPosition
+          : originalActive
+            ? originalHighlightIndex
+            : translatedHighlightIndex;
 
       return {
         currentIndex: originalActive
@@ -518,7 +525,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           : translatedHighlightIndex,
         totalHighlights: orderedHighlights.length,
         activeType: originalActive ? 'original' : 'translated',
-        currentPosition,
+        currentPosition: effectivePosition,
       };
     }
 
