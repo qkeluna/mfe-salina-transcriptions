@@ -25,12 +25,18 @@ import ReactMarkdown from 'react-markdown';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import LazyLoader from '../LazyLoader/LazyLoader';
-import VideoTagButton from './VideoTagButton';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { EXTENSION_NAME_REGEX } from '@/lib/constants';
+import LazyLoader from '../LazyLoader/LazyLoader';
+import VideoTagButton from './VideoTagButton';
+import Heading from '../Typography/Heading';
+import ProofreadProgress from './ProofreadProgress';
 
-const TranscriptDescription = () => {
+const TranscriptDescription = ({
+  transcriptName,
+}: {
+  transcriptName: string | undefined;
+}) => {
   const queryClient = useQueryClient();
 
   const { getChatRoomDao } = bebotChatroomService();
@@ -196,16 +202,17 @@ const TranscriptDescription = () => {
       }
 
       const splitText = xhr.responseText.split('}{');
-      const cleanText = splitText.map((item) =>
-        item
-          .replace(`"content": "`, '')
-          .replace(/"$/, '')
-          .replace('{', '')
-          .replace('}', '')
-          .replace('\\"', '"')
-          .replace('\\n\\n', '\n\n')
-          .replace('\\n', '\n')
-          .replace('\\u', ''),
+      const cleanText = splitText.map(
+        (item) =>
+          item
+            .replace(`"content": "`, '')
+            .replace(/"$/, '')
+            .replace('{', '')
+            .replace('}', '')
+            .replace('\\"', '"')
+            .replace('\\n\\n', '\n\n')
+            .replace('\\n', '\n'),
+        // .replace('\\u', ''), commented out because it removes the unicode characters
       );
       const joinText = cleanText.join('').replace(/"$/, '');
 
@@ -280,6 +287,25 @@ const TranscriptDescription = () => {
     return botResponse || videoDetails?.description;
   }, [botResponse, videoDetails?.description]);
 
+  const extractDurationAndBrief = (content: string | undefined) => {
+    if (!content) return { duration: '', briefTitle: '', briefContent: '' };
+
+    const durationMatch = content.match(/\*\*Duration\*\*\s*([0-9:]+)/);
+    const duration = durationMatch ? durationMatch[1] : '';
+
+    let briefContent = '';
+    if (content.includes('**Brief**')) {
+      const briefPart = content.split('**Brief**')[1].trim();
+      briefContent = briefPart;
+    }
+
+    return { duration, briefTitle: 'Brief', briefContent };
+  };
+
+  const processedContent = useMemo(() => {
+    return extractDurationAndBrief(videoDescriptionMemo);
+  }, [videoDescriptionMemo]);
+
   const viewDescription = () => {
     setModalConfig({
       modalOpen: true,
@@ -287,7 +313,8 @@ const TranscriptDescription = () => {
         <MemoizedDescriptionInModal
           fileName={videoDetails?.transcription_name!}
           formattedDate={formattedDate}
-          videoDescriptionMemo={videoDescriptionMemo!}
+          // videoDescriptionMemo={videoDescriptionMemo!}
+          processedContent={processedContent}
         />
       ),
       modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-6 pb-8 overflow-hidden', // h-[min(70%,45rem)]
@@ -324,18 +351,19 @@ const TranscriptDescription = () => {
         const descriptionContainerScrollHeight =
           descriptionRef.current.scrollHeight;
         const height = parentRef.current.clientHeight;
-        setHasOverflow(height - 50 < descriptionContainerScrollHeight);
+
+        setHasOverflow(height - 100 < descriptionContainerScrollHeight);
 
         const a = parentRef.current;
         if (a) {
           const domHeight = +a.offsetHeight;
           const totalLines = domHeight / 32;
-          setLines(Math.floor(totalLines) - 2);
+          setLines(Math.floor(totalLines) - 3);
         }
       }
     };
 
-    observeDivHeight(); // Initial height check
+    setTimeout(observeDivHeight, 100);
 
     const observer = new ResizeObserver(observeDivHeight);
     if (parentRef.current) {
@@ -347,7 +375,7 @@ const TranscriptDescription = () => {
         observer.unobserve(parentRef.current);
       }
     };
-  }, [videoDetails?.description, botResponse]);
+  }, [videoDetails?.description, botResponse, processedContent.briefContent]);
 
   return (
     <div
@@ -357,63 +385,74 @@ const TranscriptDescription = () => {
         theme === 'light' && 'bg-background-500',
       )}
     >
-      <div className="h-full bg-red-500/0 px-3 relative ">
+      <div className="h-full bg-red-500/0 p-4 relative ">
         <div className="bg-red-500/0 flex items-center justify-between mb-3">
-          <p className="flex items-center gap-3 font-bold text-[.9rem]">
-            Uploaded {formattedDate}
-          </p>
+          <Heading
+            title={transcriptName}
+            level={6}
+            className="font-bold line-clamp-1"
+          >
+            {transcriptName}
+          </Heading>
           <div className="flex items-center">
             <VideoTagButton />
-            <Button
-              id="view-description-button-transcript"
-              onClick={viewDescription}
-              variant="link"
-              className="hidden"
-            >
-              View Description
-            </Button>
           </div>
         </div>
 
+        <ProofreadProgress />
+        <div className="bg-red-500/0 flex items-center justify-between my-2 font-normal">
+          <p className="flex items-center gap-4 text-[12px] leading-[20px]">
+            Uploaded {formattedDate}
+          </p>
+          <p className="flex items-center text-[12px] leading-[20px]">
+            Duration {processedContent.duration}
+          </p>
+        </div>
+
         {isFetchingSummary.current ? (
-          <LazyLoader parentClassName="h-min bg-transparent " />
+          <LazyLoader parentClassName="h-min bg-transparent mt-4" />
         ) : (
-          <div className="h-min bg-transparent">
-            {!videoDescriptionMemo && (
+          <div className="h-min bg-transparent mt-4">
+            {!processedContent.briefContent && (
               <p className="text-center">No Description Available</p>
             )}
-            {videoDescriptionMemo && (
-              <div
-                className="bg-red-500/0 h-full"
-                ref={descriptionRef}
-                id="description"
-                style={{
-                  ...(hasOverflow && {
-                    overflow: 'hidden',
-                    display: '-webkit-box',
-                    WebkitBoxOrient: 'vertical',
-                    WebkitLineClamp: lines || 1,
-                  }),
-                }}
-              >
-                <ReactMarkdown
-                  className=""
-                  children={videoDescriptionMemo}
-                  remarkPlugins={[remarkGfm]}
-                  components={markDownElements({
-                    customA:
-                      'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
-                  })}
-                />
+            {processedContent.briefContent && (
+              <div className="bg-red-500/0 h-full">
+                <h3 className="font-semibold text-[14px] mb-1 text-text-paragraph">
+                  {processedContent.briefTitle}
+                </h3>
+                <div
+                  className="bg-red-500/0 h-full"
+                  ref={descriptionRef}
+                  id="description"
+                  style={{
+                    ...(hasOverflow && {
+                      overflow: 'hidden',
+                      display: '-webkit-box',
+                      WebkitBoxOrient: 'vertical',
+                      WebkitLineClamp: lines || 1,
+                    }),
+                  }}
+                >
+                  <ReactMarkdown
+                    className=""
+                    children={processedContent.briefContent}
+                    remarkPlugins={[remarkGfm]}
+                    components={markDownElements({
+                      customA:
+                        'mb-6 text-[12px] leading-[20px] underline break-words',
+                    })}
+                  />
+                </div>
               </div>
             )}
             {hasOverflow && (
-              <div className="bg-blue-500/0 mt-auto flex justify-end relative">
+              <div className="bg-blue-500/0 mt-auto flex justify-start relative">
                 <Button
                   id="see-more-button-transcript"
                   onClick={viewDescription}
                   variant="link"
-                  className="text-text-paragraph"
+                  className="text-text-paragraph p-0 font-semibold"
                 >
                   See More
                 </Button>
@@ -431,13 +470,17 @@ export default memo(TranscriptDescription);
 type DescriptionInModalProps = {
   fileName: string;
   formattedDate: string;
-  videoDescriptionMemo: string;
+  processedContent: {
+    duration: string;
+    briefTitle: string;
+    briefContent: string;
+  };
 };
 
 const DescriptionInModal = ({
   fileName,
   formattedDate,
-  videoDescriptionMemo,
+  processedContent,
 }: DescriptionInModalProps) => {
   const transcriptName = fileName?.replace(EXTENSION_NAME_REGEX, '');
 
@@ -447,27 +490,42 @@ const DescriptionInModal = ({
         <p className="line-clamp-5 font-semibold text-xl">{transcriptName}</p>
       </div>
       <div className="bg-blue-100/0 max-h-[30rem] scrollbar">
-        <p className="flex items-center gap-3 font-bold text-[.9rem]">
-          Uploaded {formattedDate}
-        </p>
-        <div className="bg-red-500/0">
-          <ReactMarkdown
-            className=""
-            children={videoDescriptionMemo}
-            remarkPlugins={[remarkGfm]}
-            components={markDownElements({
-              customP:
-                'line whitespace-wrap mb-6 break-words text-[1rem] leading-[1.5rem]',
-              customA:
-                'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
-              customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
-              customH2:
-                'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
-              customH3:
-                'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
-              customPre: 'auto w-max-[5rem]',
-            })}
-          />
+        <div className="flex items-center gap-6 border-b border-stroke-card pb-4">
+          <div className="flex flex-col items-start gap-1">
+            <p className="font-medium text-[14px] leading-[22px]">Uploaded</p>
+            <p className="text-[14px] leading-[22px]">{formattedDate}</p>
+          </div>
+          <div className="flex flex-col items-start gap-1">
+            <p className="font-medium text-[14px] leading-[22px]">Duration</p>
+            <p className="text-[14px] leading-[22px]">
+              {processedContent.duration}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-red-500/0 mt-4">
+          <div className="flex flex-col items-start gap-1">
+            <p className="font-semibold text-[14px] leading-[22px]">
+              {processedContent.briefTitle}
+            </p>
+            <ReactMarkdown
+              className=""
+              children={processedContent.briefContent}
+              remarkPlugins={[remarkGfm]}
+              components={markDownElements({
+                customP:
+                  'line whitespace-wrap mb-6 break-words text-[14px] leading-[24px]',
+                customA:
+                  'mb-6 text-[14px] leading-[24px] underline break-words',
+                customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
+                customH2:
+                  'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
+                customH3:
+                  'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
+                customPre: 'auto w-max-[5rem]',
+              })}
+            />
+          </div>
         </div>
       </div>
     </div>

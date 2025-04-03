@@ -259,7 +259,7 @@ const VideoSingleTranslate = ({
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-[15px] leading-[28px] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 // selectedHighlightOption === 'option1' &&
                 //   timestampToSeconds(textData.timestamp_start) >=
                 //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
@@ -362,7 +362,7 @@ const VideoSingleTranslate = ({
             <div className="w-full flex gap-2 items-center">
               <p
                 className={cn(
-                  'font-normal text-[0.938rem] leading-[1.75rem] text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
+                  'font-normal text-[15px] leading-[28px] text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',

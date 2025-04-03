@@ -7,9 +7,7 @@ import { memo, useRef } from 'react';
 import screenfull from 'screenfull';
 import { EXTENSION_NAME_REGEX, TRANSCRIPT_YT } from '@/lib/constants';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import Heading from '../Typography/Heading';
 import VideoUploadController from '../Video/VideoUploadController';
-import ProofreadProgress from './ProofreadProgress';
 import VideoUploadPlayer from './VideoUploadPlayer';
 import TranscriptDescription from './TranscriptDescription';
 
@@ -102,7 +100,7 @@ const TranscriptVideoUpload = () => {
             'p-5 pt-3 pb-3 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
           )}
         >
-          <div>
+          {/* <div>
             <Heading
               title={transcriptName}
               level={6}
@@ -112,9 +110,9 @@ const TranscriptVideoUpload = () => {
             </Heading>
           </div>
 
-          <ProofreadProgress />
+          <ProofreadProgress /> */}
 
-          <TranscriptDescription />
+          <TranscriptDescription transcriptName={transcriptName} />
         </div>
       </div>
     </div>

@@ -1,4 +1,3 @@
-import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import TagsModal from './TagsModal';
@@ -20,16 +19,17 @@ const VideoTagButton = () => {
   return (
     <Button
       id="handle-tags-button-transcript"
-      className="font-semibold"
+      className="font-semibold p-0 h-fit"
       size="sm"
-      variant="ghost"
+      variant="link"
       onClick={() => {
         handleTags();
       }}
     >
-      <div className="flex gap-2 items-center">
+      <p className="text-xs text-text-paragraph">View tags</p>
+      {/* <div className="flex gap-2 items-center">
         <Icon.Tags /> Tags
-      </div>
+      </div> */}
     </Button>
   );
 };

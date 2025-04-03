@@ -202,7 +202,7 @@ const VideoSingleTranslatedTranscript = ({
         )}
       >
         <p
-          className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
+          className="text-[15px] leading-[28px] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
           onClick={() => {
             handleMoveTime({ time: timestampToSeconds(timestamp_start) });
           }}

@@ -169,7 +169,7 @@ const VideoSingleTranscript = ({
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[1px]',
+                'rounded-[4px] px-[1px] text-[15px] leading-[28px]',
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&

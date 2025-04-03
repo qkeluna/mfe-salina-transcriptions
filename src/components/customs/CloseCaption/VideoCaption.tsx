@@ -457,7 +457,7 @@ const VideoCaption = ({
               key={`text-${textData.word_segment_idx}`}
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
-                'rounded-[4px] px-[1px] break-words min-w-0',
+                'rounded-[4px] px-[1px] break-words min-w-0 text-[15px] leading-[28px]',
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
                   'hover:bg-accent-main hover:text-white cursor-pointer',
@@ -662,7 +662,7 @@ const VideoCaption = ({
           <p
             id={`close-caption-text-parent-id-${mapedIdx + 1}`}
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] h-full py-0 bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
+              'font-normal text-[15px] leading-[28px] h-full py-0 bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
               active &&
                 (selectedHighlightOption === 'off' ||
                   !selectedHighlightOption) &&

@@ -903,7 +903,7 @@ const SingleSentence = (props: Props) => {
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center',
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center text-[15px] leading-[28px]',
                 !isTranscriptEditing &&
                   'hover:bg-accent-main hover:text-white cursor-pointer',
                 isWordConfidenceOn &&
@@ -952,7 +952,7 @@ const SingleSentence = (props: Props) => {
     if (!idiomDetection)
       return (
         <p
-          className="cursor-pointer"
+          className="cursor-pointer text-[15px] leading-[28px]"
           onClick={() => {
             setEditInfo({
               text: sentence,
