@@ -319,7 +319,7 @@ const useTranslate = () => {
         page,
       });
 
-      const data = response.data;
+      const { data } = response;
 
       const transformData = data.map((item: any, idx) => {
         return {
@@ -1039,6 +1039,8 @@ const useTranslate = () => {
     // }
 
     try {
+      const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
+
       const persistedTranslation = await getVideoTranslationsIDB(
         processId || '',
         // selectedPlatformZustandVal,
@@ -1068,9 +1070,9 @@ const useTranslate = () => {
             showTranslatedCloseCaption.length && {
               target_language: language.value,
             }),
-          ...(selectedPlatformZustandVal &&
+          ...(modelUsedPayload &&
             showTranslatedCloseCaption.length && {
-              translation_model: selectedPlatformZustandVal,
+              translation_model: modelUsedPayload,
             }),
         });
       } else {
