@@ -9,6 +9,7 @@ import { Button } from '@/components/ui';
 // import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import useTranslate from '@/hooks/useTranslate';
 import {
   addWhiteSpaces,
   timestampToSeconds,
@@ -16,7 +17,8 @@ import {
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
-import { TranscriptData } from '@/zustand/stores/translateStore';
+import { TranscriptData,
+  useTranslatedStore, } from '@/zustand/stores/translateStore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import _ from 'lodash';
@@ -68,20 +70,20 @@ const VideoSingleTranslatedTranscript = ({
   const isInChapter = pathname.includes('chapter');
   // const { theme } = useTheme();
 
-  // const {
-  //   translationTargetLanguage,
-  //   isWordCountMatch,
-  //   showTranslatedData,
-  //   setShowTranslatedData,
-  //   setIsReprocessingChunk,
-  // } = useTranslatedStore([
-  //   'translationTargetLanguage',
-  //   'isWordCountMatch',
-  //   'showTranslatedData',
-  //   'setShowTranslatedData',
-  //   'isReprocessingChunk',
-  //   'setIsReprocessingChunk',
-  // ]);
+  const {
+    translationTargetLanguage,
+    isWordCountMatch,
+    showTranslatedData,
+    setShowTranslatedData,
+    setIsReprocessingChunk,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'isWordCountMatch',
+    'showTranslatedData',
+    'setShowTranslatedData',
+    'isReprocessingChunk',
+    'setIsReprocessingChunk',
+  ]);
 
   const { isTranslationsEditing, addPendingEdit, pendingEdits } =
     transcribeStore([
@@ -90,7 +92,7 @@ const VideoSingleTranslatedTranscript = ({
       'pendingEdits',
     ]);
 
-  // const { createTranslateForWordMatchCount } = useTranslate();
+  const { createTranslateForWordMatchCount } = useTranslate();
 
   const {
     scanTextForHighlights,
@@ -243,18 +245,18 @@ const VideoSingleTranslatedTranscript = ({
   const handleReprocess = async () => {
     console.log({ originalTranscriptData });
 
-    // const clonedShowTranslatedParagraphs = showTranslatedData;
+    const clonedShowTranslatedParagraphs = showTranslatedData;
 
-    // console.log({ clonedShowTranslatedParagraphs, index_item });
+    console.log({ clonedShowTranslatedParagraphs, index_item });
 
-    // const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
-    //   if (idx === index_item) {
-    //     return { ...item, is_reprocess: true }; // should be true
-    //   }
-    //   return item;
-    // });
+    const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
+      if (idx === index_item) {
+        return { ...item, is_reprocess: true }; // should be true
+      }
+      return item;
+    });
 
-    // setShowTranslatedData(updatedData);
+    setShowTranslatedData(updatedData);
 
     // const IdsTobeReprocessed = updatedData[index_item]
 
@@ -262,15 +264,17 @@ const VideoSingleTranslatedTranscript = ({
 
     // console.log(originalTranscriptData.segments);
 
-    // const response = await createTranslateForWordMatchCount({
-    //   language: translationTargetLanguage,
-    //   isWordCountMatchPayload: isWordCountMatch,
-    //   toReprocessData: originalTranscriptData.segments,
-    //   transcriptSegemtIdx: segment_idx,
-    //   reprocess: true,
-    // });
+    const response = await createTranslateForWordMatchCount({
+      language: translationTargetLanguage,
+      isWordCountMatchPayload: isWordCountMatch,
+      // toReprocessData: originalTranscriptData.segments,
+      // transcriptSegemtIdx: segment_idx,
+      paragraph_id: originalTranscriptData._id,
+      reprocess: true,
+    });
 
-    // if (response === 'error') {
+    if (response === 'error') {
+      setShowTranslatedData(clonedShowTranslatedParagraphs);
     //   const updateDataWhenError = updatedData.map((item) => {
     //     if (item.segment_idx === segment_idx) {
     //       return { ...item, is_reprocess: false };
@@ -279,8 +283,8 @@ const VideoSingleTranslatedTranscript = ({
     //   });
 
     //   setShowTranslatedData(updateDataWhenError);
-    //   setIsReprocessingChunk(false);
-    // }
+      setIsReprocessingChunk(false);
+    }
   };
 
   useEffect(() => {

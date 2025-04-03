@@ -292,9 +292,9 @@ const VideoSingleTranscript = ({
   const renderTranscript = () => {
     if (isEditing || isTranscriptEditing) {
       const htmlContent =
-        generateHighlightedHtml() ||
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
+        generateHighlightedHtml() ||
         '';
 
       return (
@@ -425,6 +425,7 @@ const VideoSingleTranscript = ({
   //     }
   //   }
   // }, [isEditing]);
+
   // This useEffect handles the focus and cursor placement when editing a transcript paragraph
   // useEffect(() => {
   //   if (isEditing) {
