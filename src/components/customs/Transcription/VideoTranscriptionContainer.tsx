@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -18,16 +19,16 @@ import {
   TranscriptData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
-import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
+import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
-import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { useSearchParams } from 'react-router-dom';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
+import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
   transcription?: TranscriptionType[];
-  parsedCloseCaption?: ISegments[];
+  // parsedCloseCaption?: ISegments[];
 }
 
 /**

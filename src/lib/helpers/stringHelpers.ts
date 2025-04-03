@@ -1,7 +1,9 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
 import Pako from 'pako';
+import { Segment, TranscriptData } from '@/zustand/stores/translateStore';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -1188,4 +1190,94 @@ export function sortTranscriptData(
   return sortByTimestampStart(data);
 }
 
-// Helper function to convert timestamp to seconds
+// initial helper functions for segmenting translated transcript
+
+export const segmentEditedText = (
+  editedText: string,
+  originalSegments: Segment[],
+) => {
+  if (!originalSegments.length || !editedText.trim()) return [];
+
+  const words = editedText.trim().split(/\s+/);
+  const totalWords = words.length;
+
+  // Calculate the original proportions of each segment
+  const originalTotalLength = originalSegments.reduce(
+    (sum, segment) => sum + segment.timestamp_text.trim().split(/\s+/).length,
+    0,
+  );
+
+  // Create a map of proportions for each segment
+  const proportions = originalSegments.map((segment) => {
+    const segmentWordCount = segment.timestamp_text.trim().split(/\s+/).length;
+    return segmentWordCount / originalTotalLength;
+  });
+
+  // Distribute words according to segment proportions
+  let wordIndex = 0;
+
+  return originalSegments.map((segment, i) => {
+    // Calculate how many words this segment should have based on its proportion
+    const wordCount =
+      i === originalSegments.length - 1
+        ? totalWords - wordIndex // Last segment gets remaining words
+        : Math.max(1, Math.round(totalWords * proportions[i]));
+
+    // Extract the words for this segment
+    const segmentWords = words.slice(wordIndex, wordIndex + wordCount);
+    wordIndex += wordCount;
+
+    // Calculate time-based metrics
+    const startTimeInSec = timestampToSeconds(segment.timestamp_start);
+    const endTimeInSec = timestampToSeconds(segment.timestamp_end);
+    const segmentText = segmentWords.join(' ');
+
+    // Create updated segment with new text but preserve timing
+    return {
+      ...segment,
+      timestamp_text: segmentText,
+      timestamp_cpl: calculateCpl({ text: segmentText }),
+      timestamp_cps: calculateCps({
+        text: segmentText,
+        endTimeInSec,
+        startTimeInSec,
+      }),
+      timestamp_cpm: calculateCpm({
+        text: segmentText,
+        endTimeInSec,
+        startTimeInSec,
+      }),
+    };
+  });
+};
+
+export const updateTranslatedDataWithEditedText = (
+  paragraphId: string,
+  editedText: string,
+  translatedData: TranscriptData[],
+): TranscriptData[] => {
+  return translatedData.map((item) => {
+    if (item._id === paragraphId) {
+      // Process this paragraph's segments
+      const updatedSegments = segmentEditedText(editedText, item.segments);
+
+      // Update the word segments for each segment
+      const segmentsWithWords = updatedSegments.map((segment) => ({
+        ...segment,
+        // words: createWordSegments(
+        //   segment.timestamp_text,
+        //   segment.timestamp_start,
+        //   segment.timestamp_end,
+        // ),
+      }));
+
+      // Return updated paragraph
+      return {
+        ...item,
+        segments: segmentsWithWords,
+        timestamp_text: editedText,
+      };
+    }
+    return item;
+  });
+};

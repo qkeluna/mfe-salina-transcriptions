@@ -10,7 +10,10 @@ import { Button } from '@/components/ui';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  addWhiteSpaces,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
@@ -18,8 +21,11 @@ import {
   TranscriptData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import _ from 'lodash';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
 // type TranscriptionData = {
 //   proofread: boolean;
@@ -38,6 +44,8 @@ interface SingleTranscriptTranslatedProps {
   data: TranscriptData;
   translatedData: TranscriptData[];
   originalTranscriptData: TranscriptByParagraphs;
+  setIsTyping: (isTyping: boolean) => void;
+  isTyping: boolean;
 }
 
 /**
@@ -48,10 +56,13 @@ const VideoSingleTranslatedTranscript = ({
   data,
   translatedData,
   originalTranscriptData,
+  setIsTyping,
+  isTyping,
 }: SingleTranscriptTranslatedProps) => {
   const {
     timestamp_text,
     timestamp_start,
+    timestamp_end,
     // paragraph_idx,
     // words: wordsArray,
     index_item,
@@ -76,7 +87,12 @@ const VideoSingleTranslatedTranscript = ({
     'setIsReprocessingChunk',
   ]);
 
-  const { isTranslationsEditing } = transcribeStore(['isTranslationsEditing']);
+  const { isTranslationsEditing, addPendingEdit, pendingEdits } =
+    transcribeStore([
+      'isTranslationsEditing',
+      'addPendingEdit',
+      'pendingEdits',
+    ]);
 
   const { createTranslateForWordMatchCount } = useTranslate();
 
@@ -88,6 +104,17 @@ const VideoSingleTranslatedTranscript = ({
   } = useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editInfo, setEditInfo] = useState({
+    text: timestamp_text,
+  });
+
+  const latestPendingEdit = useMemo(() => {
+    const paragraphPendingEdits = pendingEdits[data._id];
+    return paragraphPendingEdits?.at(-1);
+  }, [pendingEdits, data._id]);
 
   // const encodedString = timestamp_text.trim();
 
@@ -136,12 +163,93 @@ const VideoSingleTranslatedTranscript = ({
   //   return <span className="text-xs opacity-40">[add caption here]</span>;
   // }, []);
 
+  const handleOnInputChange = (text: string, htmlContent: string) => {
+    if (!isTyping) {
+      setIsTyping(true);
+    }
+
+    resetReactVirtualized();
+
+    const plainText = addWhiteSpaces(text);
+    const value = plainText.replace(/\n/g, '');
+
+    setEditInfo({
+      text: value,
+    });
+
+    const paragraphUpdate = {
+      paragraph_id: data._id,
+      paragraph_start: timestamp_start,
+      paragraph_end: timestamp_end,
+      paragraph_text: plainText,
+      isInProgress: true,
+      htmlContent,
+    };
+
+    addPendingEdit(data._id, paragraphUpdate);
+  };
+
+  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
+    handleOnInputChange,
+    data._id,
+    timestamp_start,
+    timestamp_end,
+  ]);
+
+  const handleSave = async (plainText: string, htmlContent: string) => {
+    const paragraphUpdate = {
+      paragraph_id: data._id,
+      paragraph_start: timestamp_start,
+      paragraph_end: timestamp_end,
+      paragraph_text: plainText,
+      isInProgress: false,
+      htmlContent,
+    };
+
+    if (latestPendingEdit?.paragraph_text === plainText) {
+      addPendingEdit(data._id, paragraphUpdate);
+      return;
+    }
+
+    setIsTyping(false);
+    setIsEditing(false);
+  };
+
+  const renderTranscript = useCallback(() => {
+    if (isEditing && isTranslationsEditing) {
+      const textContent =
+        latestPendingEdit?.paragraph_text || editInfo.text || timestamp_text;
+
+      return (
+        <EditableContent
+          id={`editable-translated-transcript-${data._id}`}
+          content={textContent}
+          onChange={debounceHandler}
+          onBlur={handleSave}
+        />
+      );
+    }
+
+    if (latestPendingEdit && !isEditing) {
+      return latestPendingEdit.paragraph_text;
+    }
+
+    return timestamp_text;
+  }, [
+    isEditing,
+    isTranslationsEditing,
+    latestPendingEdit,
+    editInfo.text,
+    timestamp_text,
+    data._id,
+  ]);
+
   const handleReprocess = async () => {
-    console.log({ originalTranscriptData });
+    // console.log({ originalTranscriptData });
 
     const clonedShowTranslatedParagraphs = showTranslatedData;
 
-    console.log({ clonedShowTranslatedParagraphs, index_item });
+    // console.log({ clonedShowTranslatedParagraphs, index_item });
 
     const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
       if (idx === index_item) {
@@ -169,9 +277,31 @@ const VideoSingleTranslatedTranscript = ({
 
     if (response === 'error') {
       setShowTranslatedData(clonedShowTranslatedParagraphs);
+      //   const updateDataWhenError = updatedData.map((item) => {
+      //     if (item.segment_idx === segment_idx) {
+      //       return { ...item, is_reprocess: false };
+      //     }
+      //     return item;
+      //   });
+
+      //   setShowTranslatedData(updateDataWhenError);
       setIsReprocessingChunk(false);
     }
   };
+
+  useEffect(() => {
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.paragraph_text;
+
+      setEditInfo({
+        text,
+      });
+    } else {
+      setEditInfo({
+        text: timestamp_text,
+      });
+    }
+  }, [data._id, latestPendingEdit]);
 
   useEffect(() => {
     if (translatedData?.length) {
@@ -186,12 +316,12 @@ const VideoSingleTranslatedTranscript = ({
         makewithsalinaroute && 'bg-input-and-foreground-main',
         index_item === 0 &&
           isTranslationsEditing &&
-          'border-t border-icon-main rounded-t-md',
+          `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
         index_item === translatedData.length - 1 &&
           isTranslationsEditing &&
-          'border-b border-icon-main rounded-md',
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
         isTranslationsEditing &&
-          'border-x border-icon-main bg-background-translated z-[101] transcript-container-editable',
+          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} bg-background-translated z-[101] transcript-container-editable`,
       )}
     >
       <div
@@ -202,15 +332,24 @@ const VideoSingleTranslatedTranscript = ({
         )}
       >
         <p
-          className="text-[15px] leading-[28px] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
+          className={cn(
+            'text-[15px] leading-[28px] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph',
+            isTranslationsEditing && 'cursor-text',
+          )}
           onClick={() => {
-            handleMoveTime({ time: timestampToSeconds(timestamp_start) });
+            if (isEditing) return;
+
+            if (isTranslationsEditing) {
+              setIsEditing(true);
+            } else {
+              handleMoveTime({ time: timestampToSeconds(timestamp_start) });
+            }
           }}
         >
           {/* {searchQuery
             ? renderHighlightedText(decodedString, data.paragraph_idx)
             : decodedString} */}
-          {timestamp_text}
+          {renderTranscript()}
         </p>
       </div>
 

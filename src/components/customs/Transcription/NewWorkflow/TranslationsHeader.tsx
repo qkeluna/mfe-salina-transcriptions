@@ -773,14 +773,13 @@ const TranslationsHeader = () => {
                     <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                   }
                   variant="ghost"
-                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto pointer-events-none opacity-50" // temporary hidden
+                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto"
                   onClick={() => {
                     setIsTranslationsEditing(true);
                   }}
                 />
               </HoverCardTrigger>
-              {/* temporary hidden */}
-              <HoverCardContent className="w-fit hidden">
+              <HoverCardContent className="w-fit">
                 Edit Transcript
               </HoverCardContent>
             </HoverCard>
