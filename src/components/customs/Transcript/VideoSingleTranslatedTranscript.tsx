@@ -27,19 +27,6 @@ import _ from 'lodash';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
-type TranscriptionData = {
-  // proofread: boolean;
-  segment_idx: number;
-  // timestamp_cpl: number;
-  // timestamp_cpm: number;
-  // timestamp_cps: number;
-  // timestamp_end: string;
-  // timestamp_start: string;
-  // timestamp_text: string;
-  // transcription_segment: number;
-  // segments: ISegments[];
-};
-
 interface SingleTranscriptTranslatedProps {
   data: TranscriptData;
   translatedData: TranscriptData[];
@@ -66,7 +53,6 @@ const VideoSingleTranslatedTranscript = ({
     // paragraph_idx,
     // words: wordsArray,
     index_item,
-    _id,
     transcription_segment,
   } = data;
   const { pathname } = useLocation();
@@ -353,8 +339,7 @@ const VideoSingleTranslatedTranscript = ({
                 timestamp_text,
                 Number(index_item || transcription_segment),
               )
-            : timestamp_text}
-          {renderTranscript()}
+            : renderTranscript()}
         </p>
       </div>
 

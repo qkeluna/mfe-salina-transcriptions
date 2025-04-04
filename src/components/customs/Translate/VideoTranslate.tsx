@@ -88,12 +88,6 @@ const VideoSingleTranslate = ({
   // Update the ref when timestamp_text changes
   useEffect(() => {
     if (timestamp_text !== prevTimestampTextRef.current) {
-      console.log(
-        'Text changed from',
-        prevTimestampTextRef.current,
-        'to',
-        timestamp_text,
-      );
       contentRef.current = timestamp_text || '';
       prevTimestampTextRef.current = timestamp_text || '';
 
@@ -320,7 +314,6 @@ const VideoSingleTranslate = ({
   useEffect(() => {
     const handleTranslationUpdate = (event: CustomEvent) => {
       if (event.detail?.type === 'closeCaption') {
-        console.log(`Caption ${segment_idx} received update event`);
         // Force re-render on next tick to ensure data is ready
         setTimeout(() => {
           setEditInfo((prev) => {

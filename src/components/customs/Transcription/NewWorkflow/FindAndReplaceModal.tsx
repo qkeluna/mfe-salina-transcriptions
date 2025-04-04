@@ -3,18 +3,12 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox, Input, Label } from '@/components/ui';
 import { useMainStore } from '@/zustand/stores/mainStore';
-// import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { motion, useDragControls } from 'framer-motion';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import {
-  // transcribeStore,
-  useTranslatedStore,
-  // useVideoStore,
-} from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useAnimation } from '@/hooks/useAnimation';
-// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
@@ -55,20 +49,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'setActiveTranscriptType',
     'activeTranscriptType',
   ]);
-  // const { transcriptDetails } = transcribeStore(['transcriptDetails']);
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
 
-  // const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-
-  // const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
-
-  // console.log('transcriptByParagraphs:', transcriptByParagraphs);
-  // const { numberpagescached } = useVideoStore([
-  //   'numberpagescached',
-  //   'setTranscription',
-  // ]);
   const {
     showTranslatedData,
     // setShowTranslatedData,
@@ -86,7 +70,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const { fadeIn, fadeOut, scaleIn, scaleOut } = useAnimation();
 
   const controls = useDragControls();
-  // const { updateTranscript } = syncTranscript();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -95,22 +78,11 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   const { pathname } = useLocation();
   const isChapterView = pathname.includes('chapter');
-  // const dataSource = pathname.includes('/transcriptions/closecaption')
-  //   ? closeCaptionDetails
-  //   : pathname.includes('/transcriptions/sentence')
-  //     ? sentencesDetails
-  //     : pathname.includes('/transcriptions/chapter') ||
-  //         pathname.includes('/transcriptions/transcription')
-  //       ? transcriptByParagraphs
-  //       : transcriptByParagraphs; // fallback
 
   const [findQuery, setFindQuery] = useState(originalSearchQuery);
   const [currentMatchCase, setCurrentMatchCase] = useState(isMatchCase);
   const [replaceQuery, setReplaceQuery] = useState('');
   const [isReplaceAll, setIsReplaceAll] = useState(false);
-
-  // console.log('showTranslatedData', showTranslatedData);
-  // console.log('parsedCloseCaption', parsedCloseCaption);
 
   // Helper function to update search queries based on active transcript type
   const updateSearchQueries = useCallback(
@@ -125,7 +97,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           setSearchQuery('original', query);
           originalHighlightSearch.scanTextForHighlights(
             transcriptByParagraphs,
-            // closeCaptionDetails,
             query,
           );
         }
@@ -235,63 +206,28 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
         if (originalActive) {
           await originalHighlightSearch.replaceSingleMatch(
-            // dataSource,
             findQuery,
             replaceQuery,
             processId,
-            // numberpagescached,
-            // setTranscription,
-            // updateTranscript,
-            // 'original',
           );
         } else if (translatedActive) {
           await translatedHighlightSearch.replaceSingleMatch(
-            // showTranslatedData,
             findQuery,
             replaceQuery,
             processId,
-            // numberpagescached,
-            // undefined,
-            // updateTranscript,
-            // 'translated',
-            // setShowTranslatedData,
-            // translationService || '',
-            // translationLanguage || '',
-            // isWordCountMatch || false,
           );
         }
       } else if (activeTranscriptType === 'original') {
-        // console.log('[1Find & Replace] Triggered replaceSingleMatch', {
-        //   findQuery,
-        //   replaceQuery,
-        //   processId,
-        //   currentHighlightIndex: originalHighlightIndex,
-        // });
-
         await originalHighlightSearch.replaceSingleMatch(
-          // dataSource,
           findQuery,
           replaceQuery,
           processId,
-          // numberpagescached,
-          // setTranscription,
-          // updateTranscript,
-          // 'original',
         );
       } else {
         await translatedHighlightSearch.replaceSingleMatch(
-          // showTranslatedData,
           findQuery,
           replaceQuery,
           processId,
-          // numberpagescached,
-          // undefined,
-          // updateTranscript,
-          // 'translated',
-          // setShowTranslatedData,
-          // translationService || '',
-          // translationLanguage || '',
-          // isWordCountMatch || false,
         );
       }
     } catch (error) {
@@ -323,14 +259,9 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         activeTranscriptType === 'translated'
       ) {
         await translatedHighlightSearch.replaceAllMatches(
-          // showTranslatedData,
           findQuery,
           replaceQuery,
           processId,
-          // 'translated',
-          // isWordCountMatch || false,
-          // translationService || '',
-          // translationLanguage || '',
         );
       }
     } catch (error) {
@@ -384,8 +315,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         newIndex = currentIndex <= 0 ? totalHighlights - 1 : currentIndex - 1;
       }
 
-      // console.log('newIndex', newIndex);
-
       setCurrentHighlightIndex(
         transcriptType as 'original' | 'translated',
         newIndex,
@@ -418,7 +347,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       const orderedHighlights = originalHighlightSearch.getCombinedHighlights(
         translatedHighlightSearch,
       );
-      // console.log('orderedHighlights', orderedHighlights);
 
       const currentPosition = orderedHighlights.findIndex(
         (pos) =>

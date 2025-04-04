@@ -1046,15 +1046,6 @@ const SingleSentence = (props: Props) => {
   const renderSingleSentence = () => {
     try {
       if (searchQuery) {
-        console.log('Rendering SingleSentence with search query:', {
-          searchQuery,
-          isTranslated,
-          sentence_idx,
-          mappedIndex,
-          hasWords: !!words && Array.isArray(words),
-          wordCount: words?.length || 0,
-        });
-
         // For translated content, we might not have words array
         if (isTranslated) {
           return (
@@ -1071,7 +1062,6 @@ const SingleSentence = (props: Props) => {
 
         // For original content, try to use words array
         if (!words || !Array.isArray(words)) {
-          console.log('No words array available, using sentence text directly');
           return (
             <span>
               {renderHighlightedText(
@@ -1087,15 +1077,6 @@ const SingleSentence = (props: Props) => {
         const combinedWords = words
           .map((word: any) => word.timestamp_text || word.word)
           .join(' ');
-
-        console.log('Using combined words for highlighting', {
-          combinedWordsSample:
-            combinedWords.substring(0, 50) +
-            (combinedWords.length > 50 ? '...' : ''),
-          matches:
-            combinedWords.match(new RegExp(searchQuery, 'gi'))?.length || 0,
-          usingIndex: mappedIndex !== undefined ? mappedIndex : sentence_idx,
-        });
 
         return (
           <span>
@@ -1120,27 +1101,13 @@ const SingleSentence = (props: Props) => {
     let transcript: any[] = [];
 
     if (translatedSentencesDetails?.length) {
-      // For translated sentences, ensure we have the right indexes for scanning
       transcript = translatedSentencesDetails.map((item, idx) => ({
         ...item,
-        // Ensure we use mappedIndex if available to maintain correct position references
         _mapped_index: mappedIndex !== undefined ? mappedIndex : idx,
       }));
     } else {
       transcript = sortedSentences || [];
     }
-
-    console.log('SingleSentence scanning highlights:', {
-      isTranslated,
-      translatedSentencesDetailsLength: translatedSentencesDetails?.length || 0,
-      sortedSentencesLength: sortedSentences?.length || 0,
-      transcriptLength: transcript.length,
-      mappedIndex,
-      sentence_idx,
-      searchQuery,
-      type: isTranslated ? 'translated' : 'original',
-      sampleData: transcript.length > 0 ? transcript[0] : null,
-    });
 
     scanParagraphsForHighlights(transcript, searchQuery);
   }, [
