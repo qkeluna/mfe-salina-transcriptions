@@ -1050,6 +1050,7 @@ const SingleSentence = (props: Props) => {
           searchQuery,
           isTranslated,
           sentence_idx,
+          mappedIndex,
           hasWords: !!words && Array.isArray(words),
           wordCount: words?.length || 0,
         });
@@ -1058,7 +1059,12 @@ const SingleSentence = (props: Props) => {
         if (isTranslated) {
           return (
             <span>
-              {renderHighlightedText(sentence || '', Number(sentence_idx))}
+              {renderHighlightedText(
+                sentence || '',
+                mappedIndex !== undefined
+                  ? Number(mappedIndex)
+                  : Number(sentence_idx),
+              )}
             </span>
           );
         }
@@ -1068,7 +1074,12 @@ const SingleSentence = (props: Props) => {
           console.log('No words array available, using sentence text directly');
           return (
             <span>
-              {renderHighlightedText(sentence || '', Number(sentence_idx))}
+              {renderHighlightedText(
+                sentence || '',
+                mappedIndex !== undefined
+                  ? Number(mappedIndex)
+                  : Number(sentence_idx),
+              )}
             </span>
           );
         }
@@ -1083,11 +1094,17 @@ const SingleSentence = (props: Props) => {
             (combinedWords.length > 50 ? '...' : ''),
           matches:
             combinedWords.match(new RegExp(searchQuery, 'gi'))?.length || 0,
+          usingIndex: mappedIndex !== undefined ? mappedIndex : sentence_idx,
         });
 
         return (
           <span>
-            {renderHighlightedText(combinedWords, Number(sentence_idx))}
+            {renderHighlightedText(
+              combinedWords,
+              mappedIndex !== undefined
+                ? Number(mappedIndex)
+                : Number(sentence_idx),
+            )}
           </span>
         );
       }
@@ -1103,17 +1120,23 @@ const SingleSentence = (props: Props) => {
     let transcript: any[] = [];
 
     if (translatedSentencesDetails?.length) {
-      transcript = translatedSentencesDetails;
+      // For translated sentences, ensure we have the right indexes for scanning
+      transcript = translatedSentencesDetails.map((item, idx) => ({
+        ...item,
+        // Ensure we use mappedIndex if available to maintain correct position references
+        _mapped_index: mappedIndex !== undefined ? mappedIndex : idx,
+      }));
     } else {
       transcript = sortedSentences || [];
     }
 
-    // Add debug logs to understand what data we're working with
     console.log('SingleSentence scanning highlights:', {
       isTranslated,
       translatedSentencesDetailsLength: translatedSentencesDetails?.length || 0,
       sortedSentencesLength: sortedSentences?.length || 0,
       transcriptLength: transcript.length,
+      mappedIndex,
+      sentence_idx,
       searchQuery,
       type: isTranslated ? 'translated' : 'original',
       sampleData: transcript.length > 0 ? transcript[0] : null,
@@ -1126,6 +1149,7 @@ const SingleSentence = (props: Props) => {
     searchQuery,
     isTranslated,
     isMatchCase,
+    mappedIndex,
   ]);
 
   // useEffect(() => {

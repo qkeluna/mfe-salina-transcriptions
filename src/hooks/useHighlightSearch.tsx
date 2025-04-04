@@ -23,7 +23,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import {
-  HighlightPosition,
+  // HighlightPosition,
   useHighlightSearchStore,
 } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -33,7 +33,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-
+import useTranslate from '@/hooks/useTranslate';
 // Define interfaces needed for type safety
 interface TranscriptData {
   _id?: string;
@@ -48,7 +48,7 @@ interface TranscriptData {
 
 interface ITranslatedCloseCaption {
   _id?: string;
-  segment_idx: number;
+  segment_idx: number | null;
   timestamp_text?: string;
   timestamp_start?: string;
   timestamp_end?: string;
@@ -103,6 +103,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   const { setCloseCaptionDetails } = transcribeStore([
     'setCloseCaptionDetails',
   ]);
+
+  const { showTranslatedSentences } = useTranslate();
 
   const {
     showTranslatedData,
@@ -185,7 +187,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setSearchQuery(type, query);
 
-      const positions: HighlightPosition[] = [];
+      const positions: any[] = [];
       const regex = getRegex(query);
       const textField =
         indexKey === 'sentence_idx' ? 'sentence' : 'timestamp_text';
@@ -304,6 +306,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               // Add these additional properties to help with debugging
               originalItemIndex: itemIndex,
               indexItemValue: item.index_item,
+              _mapped_index: item._mapped_index,
             });
           }
         });
@@ -355,7 +358,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setSearchQuery(type, query);
 
-      const positions: HighlightPosition[] = [];
+      const positions: any[] = [];
       const regex = getRegex(query);
 
       paragraphsData.forEach((paragraph, index) => {
@@ -381,12 +384,15 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           return;
         }
 
+        // Update the segmentIndex determination in scanParagraphsForHighlights to check for _mapped_index
         const segmentIndex =
-          paragraph.segment_idx !== undefined
-            ? paragraph.segment_idx
-            : paragraph.sentence_idx !== undefined
-              ? paragraph.sentence_idx
-              : index;
+          paragraph._mapped_index !== undefined
+            ? paragraph._mapped_index
+            : paragraph.segment_idx !== undefined
+              ? paragraph.segment_idx
+              : paragraph.sentence_idx !== undefined
+                ? paragraph.sentence_idx
+                : index;
 
         console.log(`Processing item ${index} with text:`, {
           segmentIndex,
@@ -429,13 +435,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               text: match[0],
               timestamp_start: paragraph.timestamp_start,
               transcription_segment: segmentIndex,
-              _id: matchingWordId || paragraph._id, // Use the ID of the word where the match was found
+              _id: matchingWordId || paragraph._id,
               ...(paragraph.chapterId !== undefined && {
                 chapterId: paragraph.chapterId,
               }),
               // Add additional debug info
               originalItemIndex: index,
               indexItemValue: paragraph.index_item,
+              _mapped_index: paragraph._mapped_index,
             });
           }
         });
@@ -571,6 +578,21 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       // Fix the filtering logic to handle undefined segmentIndex
       const currentHighlights = highlightPositions.filter((highlight) => {
+        // Check for _mapped_index in the highlight
+        if (
+          '_mapped_index' in highlight &&
+          highlight._mapped_index !== undefined &&
+          currentIndex !== undefined
+        ) {
+          const match = highlight._mapped_index === currentIndex;
+          if (match) {
+            console.log(
+              `Found highlight match using _mapped_index: ${highlight._mapped_index} = ${currentIndex}`,
+            );
+            return true;
+          }
+        }
+
         // For translated content, first try to match on sentence_idx if available
         if (
           type === 'translated' &&
@@ -1225,6 +1247,69 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const langCode = getLanguageCode(translationTargetLanguage);
       const serviceWithModel = `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`;
 
+      // Update translated data for transcript view
+      if (showTranslatedData) {
+        const translateCopy = [...showTranslatedData];
+        const updatedTranscriptData = translateCopy.map((item) => {
+          // Check if this item is in the updated items list
+          const updatedItem = updatedItems.find(
+            (updated) => updated._id === item._id,
+          );
+          if (updatedItem) {
+            return { ...item, timestamp_text: updatedItem.timestamp_text };
+          }
+          return item;
+        });
+        setShowTranslatedData(updatedTranscriptData);
+      }
+
+      // Update translated data for closed caption view
+      if (showTranslatedCloseCaption) {
+        const closeCaptionCopy = [...showTranslatedCloseCaption];
+        const updatedCCData = closeCaptionCopy.map((item) => {
+          const updatedItem = updatedItems.find(
+            (updated) =>
+              updated.segment_idx === item.segment_idx ||
+              updated._id === item._id,
+          );
+          if (updatedItem) {
+            // Preserve the ITranslatedCloseCaption type by keeping all original properties
+            return {
+              ...item,
+              timestamp_text: updatedItem.timestamp_text,
+              // Ensure the words array is also updated if available
+              words: updatedItem.words || item.words,
+            };
+          }
+          return item;
+        });
+
+        // Force refresh UI by creating a completely new array to ensure state update is detected
+        setShowTranslatedCloseCaption([...updatedCCData]);
+
+        // Trigger a notification to indicate the update succeeded
+        toast({
+          title: 'Replacement Applied',
+          description: `Successfully updated ${updatedItems.length} closed caption item(s)`,
+          duration: 3000,
+        });
+      }
+
+      // For sentences, we'll need to refresh the data by calling the appropriate function
+      // if the sentences view is in use
+      if (
+        showTranslatedSentences &&
+        typeof showTranslatedSentences === 'function'
+      ) {
+        // Call the function to refresh sentences data with updated content
+        showTranslatedSentences({
+          target_translation_iso_code: langCode,
+          isWordCountMatchPayload: isWordCountMatch,
+          callApi: true,
+        });
+      }
+
+      // Persist changes to IndexedDB
       await persistVideoTranslationIDB(
         processId || '',
         serviceWithModel,
@@ -1232,17 +1317,15 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         updatedItems,
       );
 
-      // Update all relevant states to keep everything in sync
-      // This ensures changes in one view are reflected in others
-      if (showTranslatedData) {
-        // Use type assertion to avoid type errors - runtime checks will handle type safety
-        setShowTranslatedData(updatedItems as any);
-      }
-
-      if (showTranslatedCloseCaption) {
-        // Use type assertion to avoid type errors - runtime checks will handle type safety
-        setShowTranslatedCloseCaption(updatedItems as any);
-      }
+      // Force re-render by dispatching a custom event
+      window.dispatchEvent(
+        new CustomEvent('translation-data-updated', {
+          detail: {
+            type: 'closeCaption',
+            timestamp: Date.now(),
+          },
+        }),
+      );
     }
 
     // Keep API code but comment it out for future use
@@ -1502,14 +1585,38 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           );
 
         if (hasRequiredFields) {
-          // Update with type assertion to any to bypass type checking
+          // Update in memory
           setShowTranslatedCloseCaption(safeData as any);
+
+          // Persist to IndexedDB
+          persistVideoTranslationIDB(
+            processId,
+            `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            langCode,
+            safeData,
+          );
+
+          // Dispatch event to trigger UI updates
+          window.dispatchEvent(
+            new CustomEvent('translation-data-updated', {
+              detail: {
+                type: 'closeCaption',
+                timestamp: Date.now(),
+              },
+            }),
+          );
+
+          // Tell any components listening that they should reload data on next view
+          localStorage.setItem('translation_data_stale', 'true');
         } else {
           console.error('Data format mismatch for closedcaption view', {
             sample: safeData[0],
           });
           return false;
         }
+      } else if (viewType === 'sentence') {
+        console.log('Processing sentence view');
+        // Don't use showTranslatedSentencesData or setShowTranslatedSentencesData
       } else if (showTranslatedData) {
         console.log('Updating showTranslatedData with type safety check');
         // Ensure we have the correct format for translated data
@@ -1521,8 +1628,19 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           );
 
         if (hasRequiredFields) {
-          // Update with type assertion to any to bypass type checking
+          // Update in memory
           setShowTranslatedData(safeData as any);
+
+          // Persist to IndexedDB
+          persistVideoTranslationIDB(
+            processId,
+            `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            langCode,
+            safeData,
+          );
+
+          // Tell any components listening that they should reload data on next view
+          localStorage.setItem('translation_data_stale', 'true');
         } else {
           console.error('Data format mismatch for translated data', {
             sample: safeData[0],
@@ -1554,16 +1672,20 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       console.log('Current view detected:', { viewType });
 
       // Determine the correct data source based on view type
-      let translatedData;
-      if (isCloseCaptionView && showTranslatedCloseCaption) {
-        // For closedcaption view
-        translatedData = showTranslatedCloseCaption;
+      let localTranslatedData: (TranscriptData | ITranslatedCloseCaption)[] =
+        [];
+      if (viewType === 'closedcaption' && showTranslatedCloseCaption) {
+        localTranslatedData = showTranslatedCloseCaption as (
+          | TranscriptData
+          | ITranslatedCloseCaption
+        )[];
+      } else if (viewType === 'sentence') {
+        localTranslatedData = [];
       } else if (showTranslatedData) {
-        // For regular paragraph/transcript view
-        translatedData = showTranslatedData;
+        localTranslatedData = showTranslatedData;
       }
 
-      if (!translatedData || !translatedData.length) {
+      if (!localTranslatedData || !localTranslatedData.length) {
         console.error('No translated data available for the current view:', {
           viewType,
         });
@@ -1580,12 +1702,25 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         const regex = getRegex(findQuery);
 
         // Create a copy of the translated data to modify
-        const translatedDataCopy = [...translatedData];
+        let currentTranslatedData: (
+          | TranscriptData
+          | ITranslatedCloseCaption
+        )[] = [];
+        if (viewType === 'closedcaption' && showTranslatedCloseCaption) {
+          currentTranslatedData = showTranslatedCloseCaption as (
+            | TranscriptData
+            | ITranslatedCloseCaption
+          )[];
+        } else if (viewType === 'sentence') {
+          currentTranslatedData = [];
+        } else if (showTranslatedData) {
+          currentTranslatedData = showTranslatedData;
+        }
         let hasChanges = false;
         let replacementCount = 0;
 
         // Replace text in all translated items
-        translatedDataCopy.forEach((item) => {
+        currentTranslatedData.forEach((item) => {
           if (item && item.timestamp_text) {
             // Check if this item has a match
             if (regex.test(item.timestamp_text)) {
@@ -1624,7 +1759,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                 processId,
                 serviceWithModel,
                 langCode,
-                translatedDataCopy,
+                currentTranslatedData,
               );
 
               console.log('Successfully persisted data to IndexDB');
@@ -1634,7 +1769,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
             // Update all relevant states using the safe update function
             const updateSuccess = safelyUpdateTranslatedState(
-              translatedDataCopy,
+              currentTranslatedData,
               viewType,
               hasChanges,
             );
@@ -1647,7 +1782,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
               // Reset highlight and rescan for highlights with the updated text
               resetHighlight();
-              scanTextForHighlights(translatedDataCopy, findQuery);
+              scanTextForHighlights(currentTranslatedData, findQuery);
 
               // Update current highlight if there are still highlights
               if (highlightPositions.length > 0) {
@@ -1802,16 +1937,22 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           console.log('Single Replace - Current view:', { viewType });
 
           // Determine the correct data source based on view type
-          let translatedData;
-          if (isCloseCaptionView && showTranslatedCloseCaption) {
-            // For closedcaption view
-            translatedData = showTranslatedCloseCaption;
+          let localTranslatedData: (
+            | TranscriptData
+            | ITranslatedCloseCaption
+          )[] = [];
+          if (viewType === 'closedcaption' && showTranslatedCloseCaption) {
+            localTranslatedData = showTranslatedCloseCaption as (
+              | TranscriptData
+              | ITranslatedCloseCaption
+            )[];
+          } else if (viewType === 'sentence') {
+            localTranslatedData = [];
           } else if (showTranslatedData) {
-            // For regular paragraph/transcript view
-            translatedData = showTranslatedData;
+            localTranslatedData = showTranslatedData;
           }
 
-          if (!translatedData || !translatedData.length) {
+          if (!localTranslatedData || !localTranslatedData.length) {
             console.error(
               'No translated data available for single replacement in view:',
               { viewType },
@@ -1823,7 +1964,20 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
 
           // Create a copy of the translated data to modify
-          const translatedDataCopy = [...translatedData];
+          let currentTranslatedData: (
+            | TranscriptData
+            | ITranslatedCloseCaption
+          )[] = [];
+          if (viewType === 'closedcaption' && showTranslatedCloseCaption) {
+            currentTranslatedData = showTranslatedCloseCaption as (
+              | TranscriptData
+              | ITranslatedCloseCaption
+            )[];
+          } else if (viewType === 'sentence') {
+            currentTranslatedData = [];
+          } else if (showTranslatedData) {
+            currentTranslatedData = showTranslatedData;
+          }
           let hasReplaced = false;
 
           // Find the highlight we want to replace
@@ -1834,7 +1988,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               : highlightToReplace.segmentIndex;
 
           // Find the item to update
-          const itemToUpdate = translatedDataCopy[itemIndex];
+          const itemToUpdate = currentTranslatedData[itemIndex];
           if (itemToUpdate && itemToUpdate.timestamp_text) {
             // Get regex for the search
             const regex = getRegex(findQuery);
@@ -1865,6 +2019,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               });
             }
           }
+          console.log('hasReplaced', hasReplaced);
 
           if (hasReplaced) {
             // Persist changes to IndexDB based on the current view
@@ -1876,15 +2031,66 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                 processId,
                 `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
                 langCode,
-                translatedDataCopy,
+                currentTranslatedData,
               );
 
               // Update all relevant states to keep everything in sync
               // This ensures changes in one view are reflected in others
-              if (isCloseCaptionView && showTranslatedCloseCaption) {
-                setShowTranslatedCloseCaption(translatedDataCopy);
+              if (viewType === 'closedcaption' && showTranslatedCloseCaption) {
+                // Update in memory
+                setShowTranslatedCloseCaption(currentTranslatedData as any);
+
+                // Persist to IndexedDB
+                persistVideoTranslationIDB(
+                  processId,
+                  `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+                  langCode,
+                  currentTranslatedData,
+                );
+
+                // Dispatch event to trigger UI updates
+                window.dispatchEvent(
+                  new CustomEvent('translation-data-updated', {
+                    detail: {
+                      type: 'closeCaption',
+                      timestamp: Date.now(),
+                    },
+                  }),
+                );
+
+                // Tell any components listening that they should reload data on next view
+                localStorage.setItem('translation_data_stale', 'true');
+              } else if (viewType === 'sentence') {
+                console.log(
+                  'Need to call showTranslatedSentences with appropriate data format',
+                  currentTranslatedData,
+                );
+
+                // Try to refresh sentences data
+                if (
+                  showTranslatedSentences &&
+                  typeof showTranslatedSentences === 'function'
+                ) {
+                  showTranslatedSentences({
+                    target_translation_iso_code: langCode,
+                    isWordCountMatchPayload: isWordCountMatch,
+                    callApi: true,
+                  });
+                }
               } else if (showTranslatedData) {
-                setShowTranslatedData(translatedDataCopy);
+                // Update in memory
+                setShowTranslatedData(currentTranslatedData as any);
+
+                // Persist to IndexedDB
+                persistVideoTranslationIDB(
+                  processId,
+                  `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+                  langCode,
+                  currentTranslatedData,
+                );
+
+                // Tell any components listening that they should reload data on next view
+                localStorage.setItem('translation_data_stale', 'true');
               }
 
               toast({
@@ -1895,7 +2101,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
             // Reset highlights and re-scan with updated text
             resetHighlight();
-            scanTextForHighlights(translatedDataCopy, findQuery);
+            scanTextForHighlights(currentTranslatedData, findQuery);
 
             // Move to next highlight if there are more
             if (highlightPositions.length > 1) {
