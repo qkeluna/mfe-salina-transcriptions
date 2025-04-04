@@ -848,6 +848,7 @@ const VideoTranscription = () => {
         return {
           _id: item._id,
           language_code: '',
+          words: sortByTimestampStart(item.words ?? []),
           segments: sortByTimestampStart(
             item.segments.map((segment) => {
               return {
@@ -874,19 +875,30 @@ const VideoTranscription = () => {
           timestamp_start: item.timestamp_start,
           version: 0,
           speaker: '',
-          words: item.segments.flatMap((segment) => {
-            return segment.words.map((word) => {
-              return {
-                _id: word._id,
-                timestamp_end: word.timestamp_end,
-                timestamp_start: word.timestamp_start,
-                timestamp_text: word.word,
-                speaker: word.speaker || '',
-                version: 0,
-                confidence: word.confidence,
-              };
-            });
+          words: item.words.flatMap((word) => {
+            return {
+              _id: word._id,
+              timestamp_end: word.timestamp_end,
+              timestamp_start: word.timestamp_start,
+              timestamp_text: word.word,
+              speaker: word.speaker || '',
+              version: 0,
+              confidence: word.confidence,
+            };
           }),
+          // words: item.segments.flatMap((segment) => {
+          //   return segment.words.map((word) => {
+          //     return {
+          //       _id: word._id,
+          //       timestamp_end: word.timestamp_end,
+          //       timestamp_start: word.timestamp_start,
+          //       timestamp_text: word.word,
+          //       speaker: word.speaker || '',
+          //       version: 0,
+          //       confidence: word.confidence,
+          //     };
+          //   });
+          // }),
         };
       });
 

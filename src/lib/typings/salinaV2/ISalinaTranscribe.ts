@@ -228,6 +228,7 @@ export interface WebsocketTranscriptionResponse {
   timestamp_end: string;
   timestamp_start: string;
   transcription_segment: number;
+  words: WebsocketWord[];
 }
 
 export interface WebsocketSegment {

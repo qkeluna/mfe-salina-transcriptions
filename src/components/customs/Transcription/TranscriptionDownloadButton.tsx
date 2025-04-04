@@ -118,7 +118,7 @@ const TrancriptionDownloadButton = ({
         <TooltipWrapper content="Download">
           <Button
             id="transcription-salina-download-transcript"
-            icon={<Download className="w-5 text-icon-main" />}
+            icon={<Download className="w-5 h-5 text-icon-main" />}
             variant="ghost"
             className="!text-[14px] hover:bg-hover-icon"
             childClass={cn(

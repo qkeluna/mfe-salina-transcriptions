@@ -32,10 +32,10 @@ const VersionHistoryContent = ({ item }: { item: any }) => {
   };
 
   return (
-    <div className="grid grid-cols-2 items-start">
+    <div className="grid grid-cols-2 items-start w-full">
       <div className="flex items-start flex-col">
         <p className="text-text-paragraph text-xs font-semibold">
-          {dateString.date}
+          {item.version === 0 ? 'Revert to Original' : dateString.date}
         </p>
         <p className="text-placeholder-main text-[10px]">{dateString.time}</p>
       </div>

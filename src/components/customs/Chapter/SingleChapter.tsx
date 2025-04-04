@@ -63,7 +63,7 @@ const SingleChapter = ({
       <div className="flex items-start gap-4 w-full">
         <p
           className={cn(
-            'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full flex items-center justify-center cursor-pointer',
+            'font-semibold text-[15px] text-text-paragraph bg-home-card px-2 h-fit rounded-full flex items-center justify-center cursor-pointer',
             active?.title === title && 'bg-primary-500 text-white',
           )}
           onClick={() => {
@@ -82,7 +82,7 @@ const SingleChapter = ({
                 h3: ({ children, ...props }) => (
                   <h3
                     className={cn(
-                      'font-semibold text-[0.938rem] text-text-paragraph cursor-pointer',
+                      'font-semibold text-[15px] text-text-paragraph cursor-pointer',
                       active?.title === title && 'text-primary-500',
                     )}
                     onClick={() => {
@@ -96,7 +96,7 @@ const SingleChapter = ({
                 p: ({ children, ...props }) => (
                   <p
                     className={cn(
-                      'font-semibold text-[0.938rem] text-text-paragraph cursor-pointer',
+                      'font-semibold text-[15px] leading-[28px] text-text-paragraph cursor-pointer',
                       active?.title === title && 'text-primary-500',
                     )}
                     onClick={() => {
@@ -136,7 +136,7 @@ const SingleChapter = ({
                 h3: ({ children, ...props }) => (
                   <h3
                     key={`chap-${chapterNumber}-heading-${index}`}
-                    className="font-semibold text-[0.938rem] text-text-paragraph"
+                    className="font-semibold text-[15px] leading-[28px] text-text-paragraph"
                     {...props}
                   >
                     {children}
@@ -145,7 +145,7 @@ const SingleChapter = ({
                 p: ({ children, ...props }) => (
                   <p
                     key={`chap-${chapterNumber}-paragraph-${index}`}
-                    className="font-normal text-[0.938rem] leading-[1.75rem] w-full break-words pr-6 mb-6 text-text-paragraph"
+                    className="font-normal text-[15px] leading-[28px] w-full break-words pr-6 mb-6 text-text-paragraph"
                     {...props}
                   >
                     {children}

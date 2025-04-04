@@ -161,12 +161,12 @@ const TranscriptionsHeader = () => {
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="p-2">
+        <div className="pl-3">
           <Button
             variant="ghost"
-            icon={<Icon.Back className="size-[1.5rem]" />}
+            icon={<Icon.Back className="w-5 h-5" />}
             id="transcript-back-button"
-            className="hover:bg-hover-card hover:text-icon-main"
+            className="hover:bg-hover-dropdown hover:text-icon-main px-2"
             size="sm"
             onClick={handleNavigatePage}
           />
@@ -199,7 +199,7 @@ const TranscriptionsHeader = () => {
                         ? `transcription-navlink-${link.path} text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[14px] after:left-[0] z-[50] after:rounded-full font-semibold`
                         : '';
 
-                    return `${active} block`; // style for active route
+                    return `${active} block hover:text-accent-main`; // style for active route
                   }}
                   to={`${activeNavLink === 'transcription' ? 'transcription' : link.path}${search}`}
                   state={{ ...state }}
@@ -226,21 +226,6 @@ const TranscriptionsHeader = () => {
                       e.preventDefault();
                       return;
                     }
-
-                    // if (link.path === 'chapter' && isChaptersTabDisabled) {
-                    //   setModalConfig({
-                    //     modalChildren: (
-                    //       <TranscriptInProgressModal
-                    //         path="Chapters"
-                    //         isFor="sentences"
-                    //       />
-                    //     ),
-                    //     modalOpen: true,
-                    //     modalClass: 'w-full max-w-[495px]',
-                    //   });
-                    //   e.preventDefault();
-                    //   return;
-                    // }
 
                     if (
                       link.path !== 'makewithsalina' &&
@@ -303,7 +288,7 @@ const TranscriptionsHeader = () => {
                 ? `transcription-navlink-makewithsalina text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold`
                 : '';
 
-              return `${active} block`; // style for active route
+              return `${active} block hover:text-accent-main`; // style for active route
             }}
             to={`${activeNavLink === 'transcription' ? 'transcription' : MAIN_ROUTES.MAKE_WITH_AI}${search}`}
             state={{ ...state }}
@@ -439,7 +424,7 @@ const TranscriptionsHeader = () => {
                 icon={
                   <Icon.VideoToggle
                     className={cn(
-                      'w-[1.4rem] text-icon-main',
+                      'w-5 h-5 text-icon-main',
                       showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
                     )}
                   />

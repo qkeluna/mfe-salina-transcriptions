@@ -316,7 +316,7 @@ const SingleTranscriptChapter = ({
       <div className={cn('bg-red-500/0 w-full flex gap-4')}>
         <p
           className={cn(
-            'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
+            'font-semibold text-[15px] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
             isInCurrentChapter && 'bg-primary-500 text-white',
           )}
         >
@@ -326,7 +326,7 @@ const SingleTranscriptChapter = ({
         <div>
           <p
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
+              'font-normal text-[15px] leading-[28px] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
               isInCurrentChapter && !isHighlightedText && 'font-semibold',
             )}
             onBlur={handleSubmit}

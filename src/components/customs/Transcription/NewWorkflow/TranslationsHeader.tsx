@@ -392,7 +392,7 @@ const TranslationsHeader = () => {
         return;
       }
 
-      console.log({ translation: parseData });
+      // console.log({ translation: parseData });
 
       addParsedTranslatedParagraphs(parseData.data);
 
@@ -557,6 +557,8 @@ const TranslationsHeader = () => {
                             'flex flex-col',
                             index !== versionHistory.length - 1 &&
                               'border-b border-stroke-card ',
+                            index === versionHistory.length - 1 &&
+                              'border-t border-stroke-card',
                           )}
                         >
                           <VersionHistoryContent item={item} />
@@ -620,12 +622,41 @@ const TranslationsHeader = () => {
           combinedSupportedLanguage={combinedSupportedLanguage}
         />
 
+        {!hideTranslatedData && (
+          <HoverCard openDelay={1} closeDelay={1}>
+            <HoverCardTrigger>
+              <Button
+                className="bg-transparent cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
+                size="icon"
+                variant="ghost"
+                icon={<Icon.Reload className="w-5 h-5" />}
+                disabled={
+                  isTranslatingTranscript ||
+                  isReprocessingChunk ||
+                  isWordCountLoading
+                }
+                onClick={async () => {
+                  await createTranslateForWordMatchCount({
+                    language: translationTargetLanguage,
+                    isWordCountMatchPayload: isWordCountMatch,
+                    reprocess: true,
+                  });
+                }}
+              />
+            </HoverCardTrigger>
+            <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
+          </HoverCard>
+        )}
+
         <HoverCard openDelay={1} closeDelay={1}>
           <HoverCardTrigger className="flex items-center">
             <DropdownMenu>
               <DropdownMenuTrigger
                 id="version-history-original-button"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2"
+                className={cn(
+                  'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2',
+                  !hideTranslatedData && 'pointer-events-none opacity-50', // temporary
+                )}
               >
                 <Icon.History className="text-icon-main w-5 h-5" />
               </DropdownMenuTrigger>
@@ -642,6 +673,8 @@ const TranslationsHeader = () => {
                           'flex flex-col',
                           index !== versionHistory.length - 1 &&
                             'border-b border-stroke-card ',
+                          index === versionHistory.length - 1 &&
+                            'border-t border-stroke-card',
                         )}
                       >
                         <VersionHistoryContent item={item} />
@@ -654,36 +687,6 @@ const TranslationsHeader = () => {
           </HoverCardTrigger>
           <HoverCardContent className="w-fit">History</HoverCardContent>
         </HoverCard>
-
-        {!hideTranslatedData && (
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger>
-              <Button
-                className="bg-transparent cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
-                size="icon"
-                variant="ghost"
-                icon={<Icon.Reload className="w-5 h-5" />}
-                disabled={
-                  isTranslatingTranscript ||
-                  isReprocessingChunk ||
-                  isWordCountLoading
-                }
-                onClick={async () => {
-                  // setIsWordCountLoading(true);
-
-                  await createTranslateForWordMatchCount({
-                    language: translationTargetLanguage,
-                    isWordCountMatchPayload: isWordCountMatch,
-                    reprocess: true,
-                  });
-
-                  // setIsWordCountLoading(false);
-                }}
-              />
-            </HoverCardTrigger>
-            <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
-          </HoverCard>
-        )}
 
         {status === 'complete' && hideTranslatedData && (
           <div
