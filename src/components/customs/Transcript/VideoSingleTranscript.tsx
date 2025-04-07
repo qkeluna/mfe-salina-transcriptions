@@ -120,9 +120,11 @@ const VideoSingleTranscript = ({
   }, [videoCurrentTime, getWordsArray]);
 
   const latestPendingEdit = useMemo(() => {
-    const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
-    return paragraphPendingEdits?.at(-1);
-  }, [pendingEdits, paragraphsData._id]);
+    if (isTranscriptEditing) {
+      const paragraphPendingEdits = pendingEdits[paragraphsData._id!];
+      return paragraphPendingEdits?.at(-1);
+    }
+  }, [pendingEdits, paragraphsData._id, isTranscriptEditing]);
 
   const [editInfo, setEditInfo] = useState({
     text: getWordsArray

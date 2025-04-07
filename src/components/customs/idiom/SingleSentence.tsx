@@ -63,7 +63,6 @@ import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
@@ -188,6 +187,7 @@ const SingleSentence = (props: Props) => {
     addPendingEdit,
     pendingEdits,
     isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'setShowNotes',
     'setShowChatroom',
@@ -198,6 +198,7 @@ const SingleSentence = (props: Props) => {
     'addPendingEdit',
     'pendingEdits',
     'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
   const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setDefaultQuery, isBotTyping } = useChatStore([
@@ -215,7 +216,7 @@ const SingleSentence = (props: Props) => {
   // const { updateSentenceTranslation } = syncTranscript();
   const { handleGetTranslationTranscript } = useTranslate();
 
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
 
   const determineModalWidth = useCallback(
     ({
@@ -487,41 +488,10 @@ const SingleSentence = (props: Props) => {
       return;
     }
 
-    // Add the edit to the pending edits (this updates the local state)
-    addPendingEdit(sentence_idx.toString(), sentenceUpdate);
+    setIsTyping(false);
+    setIsEditing(false);
 
-    // Force synchronization with the original content and other views
-    // This ensures that updates propagate to all views (closecaption, transcript, and sentence)
-    try {
-      // Clear typing state
-      setIsTyping(false);
-      setIsEditing(false);
-
-      // Reset virtualization to ensure proper rendering after update
-      resetReactVirtualized();
-
-      // Synchronize with the server to ensure all views are updated
-      if (processIdFromParams) {
-        await updateTranscript({
-          process_id: processIdFromParams,
-          transcribe_timestamps: [
-            {
-              segment_idx: Number(sentence_idx),
-              timestamp_text: plainText,
-              timestamp_start,
-              timestamp_end: timestamp_start, // Using timestamp_start as a fallback
-            },
-          ],
-        });
-      }
-    } catch (error) {
-      console.error('Error synchronizing sentence update:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Update Error',
-        description: 'Failed to synchronize sentence update. Please try again.',
-      });
-    }
+    resetReactVirtualized();
   };
 
   const idiomDetection = useMemo(() => {
@@ -963,7 +933,7 @@ const SingleSentence = (props: Props) => {
   }, [isWordConfidenceOn, theme, words, isTranscriptEditing]);
 
   const renderSentence = useMemo(() => {
-    if (isEditing) {
+    if (isEditing && !isTranslationsEditing) {
       const htmlContent =
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
@@ -985,23 +955,33 @@ const SingleSentence = (props: Props) => {
     if (isActive)
       return <WordsSentence wordsArray={words as TranscribeWord[]} />;
 
-    if (!idiomDetection)
+    if (!idiomDetection) {
+      if (isTranslated && isEditing) {
+        return (
+          <EditableContent
+            id={`editable-sentence-${_id}`}
+            content={latestPendingEdit?.htmlContent || sentence}
+            onChange={debounceHandler}
+            onBlur={handleSave}
+          />
+        );
+      }
+
       return (
         <p
           className="cursor-pointer text-[15px] leading-[28px]"
           onClick={() => {
-            setEditInfo({
-              text: sentence,
-              htmlContent: generateHighlightedHtml(),
-              isInProgress: false,
-            });
-            setIsEditing(true);
+            if (isEditing) return;
+            if (isTranslationsEditing) {
+              setIsEditing(true);
+            }
             moveCurrentTime(timestamp_start);
           }}
         >
           {isTranslated ? sentence : renderWords}
         </p>
       );
+    }
 
     if (latestPendingEdit) {
       return (
@@ -1041,6 +1021,7 @@ const SingleSentence = (props: Props) => {
     isWordConfidenceOn,
     theme,
     isTranscriptEditing,
+    isTranslationsEditing,
   ]);
 
   const renderSingleSentence = () => {

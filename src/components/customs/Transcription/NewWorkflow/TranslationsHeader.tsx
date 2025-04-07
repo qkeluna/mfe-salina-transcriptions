@@ -767,7 +767,7 @@ const TranslationsHeader = () => {
         )}
 
         {!hideTranslatedData && translationTargetLanguage.label && (
-          <div className="ml-auto flex items-center w-fit">
+          <div className="ml-auto flex items-center w-fit gap-2">
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger>
                 <Button

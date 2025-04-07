@@ -46,9 +46,9 @@ const Sentences = ({ active }: SentencesProps) => {
     'translationTargetLanguage',
   ]);
 
-  const { isTranscriptEditing, isSavingEdits } = transcribeStore([
+  const { isTranscriptEditing, isTranslationsEditing } = transcribeStore([
     'isTranscriptEditing',
-    'isSavingEdits',
+    'isTranslationsEditing',
   ]);
 
   const { translatedSentencesDetails } = useIdiomsStore([
@@ -146,13 +146,25 @@ const Sentences = ({ active }: SentencesProps) => {
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 'grid grid-cols-2',
-              isTranscriptEditing &&
+              (isTranscriptEditing || isTranslationsEditing) &&
                 index === sentencesDetails.length - 1 &&
                 'pb-20',
             )}
             onLoad={measure}
           >
-            <div className="pb-[2rem] pt-[1rem] px-[1rem]">
+            <div
+              className={cn(
+                'pb-[2rem] pt-[1rem] px-[1rem]',
+                index === 0 &&
+                  isTranscriptEditing &&
+                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                index === sentencesDetails.length - 1 &&
+                  isTranscriptEditing &&
+                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                isTranscriptEditing &&
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+              )}
+            >
               <SingleSentence
                 mappedIndex={index}
                 isActive={isActive}
@@ -166,7 +178,19 @@ const Sentences = ({ active }: SentencesProps) => {
             </div>
 
             {translationTargetLanguage.label && !hideTranslatedData && (
-              <div className="bg-background-translated pt-[1rem] px-[1rem]">
+              <div
+                className={cn(
+                  'bg-background-translated pt-[1rem] px-[1rem]',
+                  index === 0 &&
+                    isTranslationsEditing &&
+                    `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                  index === sentencesDetails.length - 1 &&
+                    isTranslationsEditing &&
+                    `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                  isTranslationsEditing &&
+                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                )}
+              >
                 {translatedItem ? (
                   <SingleSentence
                     sentenceLanguage={language}
@@ -262,10 +286,14 @@ const Sentences = ({ active }: SentencesProps) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (isTranscriptEditing) {
-        const isToolbarClick = !!(event.target as Element).closest(
-          '[data-editing-toolbar="transcript"]',
-        );
+      if (isTranscriptEditing || isTranslationsEditing) {
+        const isToolbarClick =
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="transcript"]',
+          ) ||
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="translation"]',
+          );
 
         const isVideoContainer = !!(event.target as Element).closest(
           '.video-container',
@@ -301,14 +329,14 @@ const Sentences = ({ active }: SentencesProps) => {
       return true;
     };
 
-    if (isTranscriptEditing) {
+    if (isTranscriptEditing || isTranslationsEditing) {
       document.addEventListener('click', handleClickOutside, true);
 
       return () => {
         document.removeEventListener('click', handleClickOutside, true);
       };
     }
-  }, [isTranscriptEditing]);
+  }, [isTranscriptEditing, isTranslationsEditing]);
 
   return (
     <AutoSizer disableHeight>
@@ -316,12 +344,7 @@ const Sentences = ({ active }: SentencesProps) => {
         return (
           <List
             ref={listRef}
-            className={cn(
-              'scrollbar',
-              isTranscriptEditing &&
-                !isSavingEdits &&
-                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable rounded-md`,
-            )}
+            className="scrollbar"
             width={width} // Set the width of the list
             height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
             rowCount={sentencesDetails.length} // Total number of rows
@@ -336,12 +359,6 @@ const Sentences = ({ active }: SentencesProps) => {
         );
       }}
     </AutoSizer>
-
-    // <div className="h-[10rem] scrollbar">
-    //   {sortedSentences.map((item) => {
-    //     return <p>div</p>;
-    //   })}
-    // </div>
   );
 };
 

@@ -390,8 +390,6 @@ const TranscriptList = ({
                 onDragStart={(e) => handleDragStart(e, paragraphsData)}
                 onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
                 onDragEnd={() => {
-                  console.log('drag end');
-
                   if (targetMergeIndex.current === -1) {
                     const timestampStartElement = document.getElementById(
                       `${draggedItem?._id}-timestamp-start`,

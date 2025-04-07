@@ -6,7 +6,11 @@ import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/Editi
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { persistVideoTranscriptSentencesIDB } from '@/lib/helpers/localforagehelper';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
+import {
+  persistVideoTranscriptSentencesIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import {
   PendingSentenceEdits,
   TranscribeWord,
@@ -29,12 +33,19 @@ const SentenceContainer = () => {
   const { batchUpdateSentence } = syncTranscript();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { sentenceActiveKey, sentencesDetails, setSentencesDetails } =
-    useIdiomsStore([
-      'sentenceActiveKey',
-      'sentencesDetails',
-      'setSentencesDetails',
-    ]);
+  const {
+    sentenceActiveKey,
+    sentencesDetails,
+    setSentencesDetails,
+    translatedSentencesDetails,
+    setTranslatedSentencesDetails,
+  } = useIdiomsStore([
+    'sentenceActiveKey',
+    'sentencesDetails',
+    'setSentencesDetails',
+    'translatedSentencesDetails',
+    'setTranslatedSentencesDetails',
+  ]);
   const {
     isTranscriptEditing,
     isSavingEdits,
@@ -42,6 +53,8 @@ const SentenceContainer = () => {
     pendingEdits,
     setPendingEdits,
     setIsTranscriptEditing,
+    isTranslationsEditing,
+    setIsTranslationsEditing,
   } = transcribeStore([
     'isTranscriptEditing',
     'isSavingEdits',
@@ -49,11 +62,18 @@ const SentenceContainer = () => {
     'pendingEdits',
     'setPendingEdits',
     'setIsTranscriptEditing',
+    'isTranslationsEditing',
+    'setIsTranslationsEditing',
   ]);
-  const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
+  const { hideTranslatedData, isWordCountMatch } = useTranslatedStore([
+    'hideTranslatedData',
+    'isWordCountMatch',
+  ]);
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationService = searchParams.get('translationService');
+  const targetTranslationISOCode = searchParams.get('translationLanguage');
 
   const handleUpdateSentence = async () => {
     setIsSavingEdits(true);
@@ -136,6 +156,55 @@ const SentenceContainer = () => {
     }
   };
 
+  const handleUpdateTranslatedSentence = async () => {
+    setIsSavingEdits(true);
+
+    const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
+      const latestEdit = edits[edits.length - 1];
+      return {
+        process_id: processId || '',
+        timestamp_text: latestEdit.timestamp_text,
+        ...(latestEdit.timestamp_start && {
+          timestamp_start: latestEdit.timestamp_start,
+        }),
+      };
+    });
+
+    try {
+      if (translatedSentencesDetails && translatedSentencesDetails.length > 0) {
+        const updatedTranslatedSentences = [...translatedSentencesDetails];
+
+        latestEdits.forEach((edit) => {
+          const paragraphIndex = updatedTranslatedSentences.findIndex(
+            (paragraph) => paragraph.timestamp_start === edit.timestamp_start,
+          );
+
+          if (paragraphIndex !== -1) {
+            updatedTranslatedSentences[paragraphIndex].sentence =
+              edit.timestamp_text;
+          }
+        });
+
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+          targetTranslationISOCode || '',
+          updatedTranslatedSentences,
+          'sentence',
+        ).then(() => {
+          setTranslatedSentencesDetails(updatedTranslatedSentences);
+          resetReactVirtualized();
+          setIsTranslationsEditing(false);
+          setIsSavingEdits(false);
+          setPendingEdits({});
+        });
+      }
+    } catch (error) {
+      console.log('error', error);
+      setIsSavingEdits(false);
+    }
+  };
+
   return (
     <div className="h-[100%] bg-red-500/0 transcript-content pt-1">
       <SentenceProvider>
@@ -149,6 +218,17 @@ const SentenceContainer = () => {
             isTranslationsEditing={false}
             onTranscriptEditingClose={handleUpdateSentence}
             position={hideTranslatedData ? 'full' : 'left'}
+            isSavingEdit={isSavingEdits}
+            location="sentence"
+          />
+        )}
+
+        {isTranslationsEditing && (
+          <EditingToolbar
+            isTranscriptEditing={false}
+            isTranslationsEditing={isTranslationsEditing}
+            onTranslationsEditingClose={handleUpdateTranslatedSentence}
+            position="right"
             isSavingEdit={isSavingEdits}
             location="sentence"
           />

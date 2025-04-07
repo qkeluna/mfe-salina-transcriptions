@@ -40,7 +40,7 @@ const EditableContent = ({
     content: '',
     editorProps: {
       attributes: {
-        class: 'outline-none min-h-[2rem]', // Apply the same styles
+        class: 'outline-none min-h-[2rem] text-[15px] leading-[28px]', // Apply the same styles
       },
       handleDOMEvents: {
         keydown: (_, event) => {
