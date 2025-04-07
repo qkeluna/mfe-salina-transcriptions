@@ -73,11 +73,15 @@ const useTranslate = () => {
     createVideoTranslation,
   } = userTranslateRequestService();
   const { getTranslatedSentence, transcriptAnalyzer } = useIdiomServices();
-  const { setTranslatedSentencesDetails, addTranslatedSentencesDetails } =
-    useIdiomsStore([
-      'setTranslatedSentencesDetails',
-      'addTranslatedSentencesDetails',
-    ]);
+  const {
+    setTranslatedSentencesDetails,
+    addTranslatedSentencesDetails,
+    translatedSentencesDetails,
+  } = useIdiomsStore([
+    'setTranslatedSentencesDetails',
+    'addTranslatedSentencesDetails',
+    'translatedSentencesDetails',
+  ]);
 
   const { handleGetVttLink } = getFileLinksService();
 
@@ -526,8 +530,6 @@ const useTranslate = () => {
     transcriptSegemtIdx?: number;
     paragraph_id?: string;
   }) => {
-    console.log({ transcriptSegemtIdx });
-
     const payload = {
       process_id: processId!,
       translated_by: 'gpt',
@@ -540,8 +542,11 @@ const useTranslate = () => {
       model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
     };
 
+    console.log({ transcriptSegemtIdx });
+
     const clonedShowTranslatedCloseCaption = showTranslatedCloseCaptionZustand;
     const clonedShowTranslatedParagraphs = showTranslatedData;
+    const clonedTranslatedSentencesDetails = translatedSentencesDetails;
 
     if (paragraph_id) {
       setIsReprocessingChunk(true);
@@ -587,6 +592,7 @@ const useTranslate = () => {
       // }
       setShowTranslatedData(clonedShowTranslatedParagraphs);
       setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
+      setTranslatedSentencesDetails(clonedTranslatedSentencesDetails);
 
       return 'error';
     }
@@ -854,7 +860,9 @@ const useTranslate = () => {
     reprocess?: boolean;
     page?: number;
   }) => {
-    const clonedShowTranslatedData = showTranslatedData;
+    const clonedShowTranslatedCloseCaption = showTranslatedCloseCaptionZustand;
+    const clonedShowTranslatedParagraphs = showTranslatedData;
+    const clonedTranslatedSentencesDetails = translatedSentencesDetails;
 
     setIsTranslatingTranscript(true);
     setTranslatedSentencesDetails([]);
@@ -965,7 +973,9 @@ const useTranslate = () => {
         // return;
       }
 
-      setShowTranslatedData(clonedShowTranslatedData);
+      setShowTranslatedData(clonedShowTranslatedParagraphs);
+      setTranslatedSentencesDetails(clonedTranslatedSentencesDetails);
+      setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
 
       setIsTranslatingTranscript(false);
     }

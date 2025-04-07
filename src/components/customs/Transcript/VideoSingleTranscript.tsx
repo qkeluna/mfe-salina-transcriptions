@@ -37,6 +37,7 @@ interface SingleTranscriptProps {
   setIsTyping: (isTyping: boolean) => void;
   segmentIndex: number;
   isTyping: boolean;
+  virtualizedIndex: number;
 }
 
 /**
@@ -51,6 +52,7 @@ const VideoSingleTranscript = ({
   setIsTyping,
   segmentIndex,
   isTyping,
+  virtualizedIndex,
 }: SingleTranscriptProps) => {
   const { timestamp_end, timestamp_start } = paragraphsData;
 
@@ -241,8 +243,6 @@ const VideoSingleTranscript = ({
       setIsTyping(true);
     }
 
-    resetReactVirtualized();
-
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
 
@@ -305,6 +305,7 @@ const VideoSingleTranscript = ({
           content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
+          resetIndex={virtualizedIndex}
         />
       );
     }

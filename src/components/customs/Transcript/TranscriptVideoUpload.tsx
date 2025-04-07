@@ -51,7 +51,7 @@ const TranscriptVideoUpload = () => {
     transcodedData.default_title;
 
   return (
-    <div className="bg-background-main h-full">
+    <div className="bg-background-translated h-full">
       <div className="flex flex-col h-full">
         <div
           className={cn(
@@ -97,7 +97,7 @@ const TranscriptVideoUpload = () => {
 
         <div
           className={cn(
-            'p-5 pt-3 pb-3 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
+            'p-4 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
           )}
         >
           {/* <div>

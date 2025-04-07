@@ -355,7 +355,6 @@ const VideoCaption = ({
    */
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -544,6 +543,7 @@ const VideoCaption = ({
           content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
+          resetIndex={mapedIdx}
           onKeyDown={handleKeyDown}
         />
       );
@@ -722,6 +722,10 @@ const VideoCaption = ({
                 'border outline-1 outline-black rounded-sm',
             )}
             onClick={() => {
+              resetReactVirtualized({
+                rowIndex: mapedIdx,
+              });
+
               if (isSharedVideo) return;
               if (isEditing) return;
 

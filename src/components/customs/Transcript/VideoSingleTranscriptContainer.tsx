@@ -22,6 +22,7 @@ interface SingleTranscriptProps {
   isTyping: boolean;
   setIsTyping: (isTyping: boolean) => void;
   paragraphsData: TranscriptByParagraphs;
+  virtualizedIndex: number;
 }
 
 const VideoSingleTranscriptContainer = ({
@@ -33,6 +34,7 @@ const VideoSingleTranscriptContainer = ({
   isTyping,
   setIsTyping,
   paragraphsData,
+  virtualizedIndex,
 }: SingleTranscriptProps) => {
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -109,6 +111,7 @@ const VideoSingleTranscriptContainer = ({
         setIsTyping={setIsTyping}
         segmentIndex={index}
         isTyping={isTyping}
+        virtualizedIndex={virtualizedIndex}
       />
     </div>
   );
