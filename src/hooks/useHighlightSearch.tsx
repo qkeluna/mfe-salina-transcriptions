@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-loop-func */
 /* eslint-disable no-restricted-syntax */
@@ -10,7 +11,6 @@ import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
-  // persistVideoTranscriptIDB,
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
   persistVideoTranslationIDB,
@@ -19,10 +19,7 @@ import {
 import { toastLang } from '@/lib/lang/toastLang';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import {
-  // HighlightPosition,
-  useHighlightSearchStore,
-} from '@/zustand/stores/highlightSearchStore';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useCallback, useState } from 'react';
@@ -35,28 +32,6 @@ import {
 } from '@/zustand/stores/translateStore';
 import useTranslate from '@/hooks/useTranslate';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
-// Define interfaces needed for type safety
-
-// interface TranscriptData {
-//   _id?: string;
-//   index_item?: number;
-//   segments?: any[];
-//   timestamp_text?: string;
-//   timestamp_start?: string;
-//   timestamp_end?: string;
-//   words?: TranscribeWord[];
-//   [key: string]: any;
-// }
-
-// interface ITranslatedCloseCaption {
-//   _id?: string;
-//   segment_idx: number | null;
-//   timestamp_text?: string;
-//   timestamp_start?: string;
-//   timestamp_end?: string;
-//   words?: TranscribeWord[];
-//   [key: string]: any;
-// }
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
   const {
@@ -126,7 +101,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   const {
     findAndReplaceAllOriginal,
     findAndReplaceSingle,
-    // findAndReplaceAllTranslated,
+    findAndReplaceAllTranslated,
   } = syncTranscript();
 
   const [isReplacing, setIsReplacing] = useState(false);
@@ -190,39 +165,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       const textField =
         indexKey === 'sentence_idx' ? 'sentence' : 'timestamp_text';
 
-      // Log the structure of the first few items to debug
-      // console.log(
-      //   `First few items structure for ${type}:`,
-      //   items.slice(0, 3).map((item) => ({
-      //     index_item: item.index_item,
-      //     segment_idx: item.segment_idx,
-      //     transcription_segment: item.transcription_segment,
-      //     _id: item._id,
-      //     has_indexKey: !!item[indexKey],
-      //     indexKey_value: item[indexKey],
-      //   })),
-      // );
-
-      // Find a stable indexing field across all items
-      // let mostReliableIndex = indexKey;
-      // if (
-      //   items.length > 0 &&
-      //   items.every((item) => item.index_item !== undefined)
-      // ) {
-      //   mostReliableIndex = 'index_item';
-      //   console.log(`Using index_item as most reliable index for ${type}`);
-      // } else if (
-      //   items.length > 0 &&
-      //   items.every((item) => item._id !== undefined)
-      // ) {
-      //   mostReliableIndex = '_id';
-      //   console.log(`Using _id as most reliable index for ${type}`);
-      // }
-
       // Create a mapping between original items and their index for consistent reference
       const itemIndexMapping = new Map();
       items.forEach((item, idx) => {
-        // Try to find the most stable ID possible
         const itemId = item._id || item[indexKey] || item.segment_idx || idx;
         itemIndexMapping.set(itemId, idx);
       });
@@ -232,16 +177,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         const matches = [...(item[textField].matchAll(regex) || [])];
 
-        // Skip items with 0 matches to avoid console spam
         if (matches.length === 0) return;
-
-        // console.log(`Found ${matches.length} matches in item:`, {
-        //   index: itemIndex,
-        //   id: item._id,
-        //   indexKey: item[indexKey],
-        //   segment_idx: item.segment_idx,
-        //   index_item: item.index_item,
-        // });
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
@@ -264,12 +200,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
 
-            // Make sure we have a valid segmentIndex - fallback to itemIndex if necessary
             let segmentIndex;
 
             // Try to find a valid segmentIndex in this priority order
             if (item.index_item !== undefined) {
-              // index_item is often the most consistent across original/translated
               segmentIndex = item.index_item;
             } else if (item[indexKey] !== undefined) {
               segmentIndex = item[indexKey];
@@ -298,7 +232,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               ...(item.chapterId !== undefined && {
                 chapterId: item.chapterId,
               }),
-              // Add these additional properties to help with debugging
               originalItemIndex: itemIndex,
               indexItemValue: item.index_item,
               _mapped_index: item._mapped_index,
@@ -306,19 +239,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
         });
       });
-
-      // console.log(`Scanned highlights for ${type}:`, {
-      //   query,
-      //   positionsCount: positions.length,
-      //   // Group positions by segmentIndex to see distribution
-      //   bySegmentIndex: positions.reduce(
-      //     (acc, pos) => {
-      //       acc[pos.segmentIndex] = (acc[pos.segmentIndex] || 0) + 1;
-      //       return acc;
-      //     },
-      //     {} as Record<string | number, number>,
-      //   ),
-      // });
 
       setHighlightPositions(type, positions);
       setTotalHighlights(type, positions.length);
@@ -343,40 +263,24 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         return;
       }
 
-      // Add debugging for input data
-      // console.log(`scanParagraphsForHighlights for ${type}:`, {
-      //   dataLength: paragraphsData.length,
-      //   query,
-      //   sampleData:
-      //     paragraphsData.length > 0 ? paragraphsData.slice(0, 2) : 'No data',
-      // });
-
       setSearchQuery(type, query);
 
       const positions: any[] = [];
       const regex = getRegex(query);
 
       paragraphsData.forEach((paragraph, index) => {
-        // For sentence view, the structure might be different
-        // Let's check various fields that might contain the text content
         const sentenceText = paragraph.sentence || paragraph.timestamp_text;
 
-        // First try to get text from words array
         let fullText = '';
         if (paragraph.words && paragraph.words.length) {
           fullText = paragraph.words
             .map((word: TranscribeWord) => word.timestamp_text || word.word)
             .join(' ');
-        }
-        // If no words array or it didn't produce text, use sentence field
-        else if (sentenceText) {
+        } else if (sentenceText) {
           fullText = sentenceText;
         }
 
-        // Skip if no text content found
-        if (!fullText) {
-          return;
-        }
+        if (!fullText) return;
 
         // Update the segmentIndex determination in scanParagraphsForHighlights to check for _mapped_index
         const segmentIndex =
@@ -392,7 +296,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         matches.forEach((match) => {
           if (match.index !== undefined) {
-            // Find which word contains this match
             let currentPosition = 0;
             let matchingWordId = null;
 
@@ -423,7 +326,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               ...(paragraph.chapterId !== undefined && {
                 chapterId: paragraph.chapterId,
               }),
-              // Add additional debug info
               originalItemIndex: index,
               indexItemValue: paragraph.index_item,
               _mapped_index: paragraph._mapped_index,
@@ -448,50 +350,32 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   // Scroll to the current highlighted text
   const scrollToHighlight = useCallback(
     (index: number) => {
-      if (index < 0 || index >= highlightPositions.length) {
-        return;
-      }
-      // First try the most specific selector with both index and type
       const highlightElement = document.querySelector(
-        `[data-highlight-index="${highlightPositions[index].globalIndex}"][data-highlight-type="${type}"]`,
+        `[data-highlight-index="${index}"][data-highlight-type="${type}"]`,
       );
 
-      // If not found directly, try to find the highlight in the virtual list
       if (!highlightElement) {
         if (listRef?.current) {
           const targetHighlight = highlightPositions[index];
           if (targetHighlight) {
-            // Scroll to the row containing the highlight
             listRef.current.scrollToRow(targetHighlight.segmentIndex);
-
-            // Set active highlight index to ensure it's highlighted when it comes into view
-            setCurrentHighlightIndex(type, index);
-
-            // After scrolling, retry finding the element
-            setTimeout(() => {
-              const retryElement = document.querySelector(
-                `[data-highlight-index="${targetHighlight.globalIndex}"][data-highlight-type="${type}"]`,
-              );
-              if (retryElement) {
-                retryElement.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'center',
-                });
-
-                // Add a temporary class to make it more visible
-                retryElement.classList.add('highlight-flashing');
-                setTimeout(() => {
-                  retryElement.classList.remove('highlight-flashing');
-                }, 1000);
-              }
-            }, 100);
           }
-          return;
         }
+
+        setTimeout(() => {
+          const retryElement = document.querySelector(
+            `[data-highlight-index="${index}"][data-highlight-type="${type}"]`,
+          );
+          if (retryElement) {
+            retryElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+          }
+        }, 100);
         return;
       }
 
-      // If found directly, scroll to it
       const rect = highlightElement.getBoundingClientRect();
       const headerHeight = 95;
 
@@ -500,15 +384,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           behavior: 'smooth',
           block: 'center',
         });
-
-        // Add a temporary class to make it more visible
-        highlightElement.classList.add('highlight-flashing');
-        setTimeout(() => {
-          highlightElement.classList.remove('highlight-flashing');
-        }, 1000);
       }
     },
-    [listRef, highlightPositions, type, setCurrentHighlightIndex],
+    [listRef, highlightPositions, type],
   );
 
   // Render the highlighted text from the current index
@@ -522,18 +400,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       const regex = getRegex(searchQuery);
 
-      // Fix the filtering logic to handle undefined segmentIndex
       const currentHighlights = highlightPositions.filter((highlight) => {
-        // Check for _mapped_index in the highlight
         if (
           '_mapped_index' in highlight &&
           highlight._mapped_index !== undefined &&
           currentIndex !== undefined
         ) {
           const match = highlight._mapped_index === currentIndex;
-          if (match) {
-            return true;
-          }
+          if (match) return true;
         }
 
         // For translated content, first try to match on sentence_idx if available
@@ -542,35 +416,24 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           highlight.transcription_segment !== undefined
         ) {
           const match = highlight.transcription_segment === currentIndex;
-          if (match) {
-            return true;
-          }
+          if (match) return true;
         }
 
-        // If index_item is present, use that for matching since it's most reliable
         if (
           highlight.indexItemValue !== undefined &&
           currentIndex !== undefined
         ) {
           const match = highlight.indexItemValue === currentIndex;
-          if (match) {
-            return true;
-          }
+          if (match) return true;
         }
 
-        // If the segmentIndex is undefined, we might need a different strategy
-        if (highlight.segmentIndex === undefined) {
-          return false;
-        }
+        if (highlight.segmentIndex === undefined) return false;
 
-        // Check all variations of the index for matching
         const match =
           highlight.segmentIndex === currentIndex ||
           highlight.originalItemIndex === currentIndex;
 
-        if (match) {
-          return true;
-        }
+        if (match) return true;
 
         return false;
       });
@@ -664,14 +527,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
 
-          // Find the global index of this highlight
           const globalHighlightIndex = highlightInfo
             ? highlightPositions.findIndex(
                 (h) => h.globalIndex === highlightInfo.globalIndex,
               )
             : -1;
 
-          // Check if this highlight is the active one
           const isActiveHighlight =
             highlightInfo &&
             currentHighlightIndex !== -1 &&
@@ -764,7 +625,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   ) => {
     try {
       if (!isReplaceAll && wordId) {
-        // Use findAndReplaceSingle for single word replacement
         const response = await findAndReplaceSingle({
           word_id: wordId,
           replace_with: replaceQuery || '',
@@ -886,22 +746,18 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
         }
       } else if (processId && isReplaceAll) {
-        // Use findAndReplaceAllOriginal for multiple replacements
         const response = await findAndReplaceAllOriginal({
           process_id: processId,
           find: findQuery || '',
           replace_with: replaceQuery || '',
         });
 
-        // Now add code to update and persist all stores after replace all
         const responseData = response.data;
 
-        // Check if response contains updated words data
         if (responseData.success && responseData.data) {
           const { updated_words: updatedWords } = responseData.data;
 
           if (Array.isArray(updatedWords) && updatedWords.length > 0) {
-            // 1. Update paragraphs
             if (transcriptByParagraphs) {
               const transcriptCopy = [...transcriptByParagraphs];
               let hasChanges = false;
@@ -946,7 +802,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
 
-            // 2. Update close captions
             if (closeCaptionDetails) {
               const closeCaptionCopy = [...closeCaptionDetails];
               let hasChanges = false;
@@ -991,7 +846,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
 
-            // 3. Update sentences
             if (sentencesDetails) {
               const sentencesCopy = [...sentencesDetails];
               let hasChanges = false;
@@ -1036,9 +890,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
           } else {
-            // Fallback to current regex approach if API response doesn't contain updated_words
             const regex = getRegex(findQuery || '');
-            // 1. Update transcriptByParagraphs if it exists
+
             if (transcriptByParagraphs) {
               const transcriptCopy = [...transcriptByParagraphs];
               let hasChanges = false;
@@ -1070,7 +923,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
 
-            // 2. Update and persist closeCaptionDetails if it exists
             if (closeCaptionDetails) {
               const closeCaptionCopy = [...closeCaptionDetails];
               let hasChanges = false;
@@ -1102,7 +954,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               }
             }
 
-            // 3. Update and persist sentencesDetails if it exists
             if (sentencesDetails) {
               const sentencesCopy = [...sentencesDetails];
               let hasChanges = false;
@@ -1163,98 +1014,99 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       replaceQuery: string,
       processId: string | null,
     ) => {
-      // Get the current view type
-      const viewType = getViewType();
+      const serviceId = translationService || 'default';
+      const langCode = getLanguageCode(translationTargetLanguage);
+      const serviceWithModel = isWordCountMatch
+        ? `${TRANSLATION_SERVICE.O1MINI}`
+        : `${TRANSLATION_SERVICE.GPT4O}`;
 
-      // Determine the correct data source based on view type
-      let localTranslatedData: (TranscriptData | ITranslatedCloseCaption)[] =
-        [];
-      if (viewType === 'sentence') {
-        localTranslatedData = [];
-      } else if (showTranslatedData) {
-        localTranslatedData = showTranslatedData;
-      }
+      const response = await findAndReplaceAllTranslated({
+        process_id: processId!,
+        target_translation_iso_code: langCode,
+        model_used: serviceWithModel,
+        find: findQuery,
+        replace_with: replaceQuery,
+      });
 
-      if (!localTranslatedData || !localTranslatedData.length) {
-        return {
-          success: false,
-          message: 'No translated data available for this view',
-        };
-      }
+      if (response.data.success && response.data.data) {
+        const viewType = getViewType();
 
-      try {
-        setIsReplacing(true);
-
-        // Create a regex for the search
-        const regex = getRegex(findQuery);
-
-        // Create a copy of the translated data to modify
-        let currentTranslatedData: (
-          | TranscriptData
-          | ITranslatedCloseCaption
-        )[] = [];
+        // Determine the correct data source based on view type
+        let localTranslatedData: (TranscriptData | ITranslatedCloseCaption)[] =
+          [];
         if (viewType === 'sentence') {
-          currentTranslatedData = [];
+          localTranslatedData = [];
         } else if (showTranslatedData) {
-          currentTranslatedData = showTranslatedData;
+          localTranslatedData = showTranslatedData;
         }
-        let hasChanges = false;
-        let replacementCount = 0;
 
-        // Replace text in all translated items
-        currentTranslatedData.forEach((item) => {
-          if (item && item.timestamp_text) {
-            // Check if this item has a match
-            if (regex.test(item.timestamp_text)) {
-              // Replace text and track changes
-              const originalText = item.timestamp_text;
-              item.timestamp_text = item.timestamp_text.replace(
-                regex,
-                replaceQuery,
-              );
+        if (!localTranslatedData || !localTranslatedData.length) {
+          return {
+            success: false,
+            message: 'No translated data available for this view',
+          };
+        }
 
-              if (
-                'segments' in item &&
-                item.segments &&
-                Array.isArray(item.segments)
-              ) {
-                for (const segment of item.segments) {
-                  if (
-                    segment.timestamp_text &&
-                    regex.test(segment.timestamp_text)
-                  ) {
-                    segment.timestamp_text = segment.timestamp_text.replace(
-                      regex,
-                      replaceQuery,
-                    );
-                    break;
+        try {
+          setIsReplacing(true);
+
+          const regex = getRegex(findQuery);
+
+          let currentTranslatedData: (
+            | TranscriptData
+            | ITranslatedCloseCaption
+          )[] = [];
+          if (viewType === 'sentence') {
+            currentTranslatedData = [];
+          } else if (showTranslatedData) {
+            currentTranslatedData = showTranslatedData;
+          }
+          let hasChanges = false;
+          let replacementCount = 0;
+
+          // Replace text in all translated items
+          currentTranslatedData.forEach((item) => {
+            if (item && item.timestamp_text) {
+              if (regex.test(item.timestamp_text)) {
+                const originalText = item.timestamp_text;
+                item.timestamp_text = item.timestamp_text.replace(
+                  regex,
+                  replaceQuery,
+                );
+
+                if (
+                  'segments' in item &&
+                  item.segments &&
+                  Array.isArray(item.segments)
+                ) {
+                  for (const segment of item.segments) {
+                    if (
+                      segment.timestamp_text &&
+                      regex.test(segment.timestamp_text)
+                    ) {
+                      segment.timestamp_text = segment.timestamp_text.replace(
+                        regex,
+                        replaceQuery,
+                      );
+                      break;
+                    }
                   }
                 }
-              }
 
-              // If text actually changed, count it as a replacement
-              if (originalText !== item.timestamp_text) {
-                replacementCount++;
-                hasChanges = true;
+                if (originalText !== item.timestamp_text) {
+                  replacementCount++;
+                  hasChanges = true;
+                }
               }
             }
-          }
-        });
+          });
 
-        if (hasChanges) {
-          // Persist changes to IndexDB based on the view type
-          if (processId && translationTargetLanguage) {
-            const serviceId = translationService || 'default';
-            const langCode = getLanguageCode(translationTargetLanguage);
-            const serviceWithModel = isWordCountMatch
-              ? `${serviceId}-${TRANSLATION_SERVICE.O1MINI}`
-              : `${serviceId}-${TRANSLATION_SERVICE.GPT4O}`;
-
-            try {
+          if (hasChanges) {
+            if (processId && translationTargetLanguage) {
               if (showTranslatedData) {
                 await persistVideoTranslationIDB(
                   processId,
-                  serviceWithModel,
+                  `${serviceId}-${serviceWithModel}`,
                   langCode,
                   currentTranslatedData,
                 ).then(() => {
@@ -1264,15 +1116,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                     })) as TranscriptData[],
                   );
 
-                  toast({
-                    title: toastLang.success,
-                    description: `Replaced ${replacementCount} occurrences of "${findQuery}" with "${replaceQuery}"`,
-                  });
-
                   resetHighlight();
                   scanTextForHighlights(currentTranslatedData, findQuery);
 
-                  // Update current highlight if there are still highlights
                   if (highlightPositions.length > 0) {
                     const nextIndex = 0;
                     setCurrentHighlightIndex(type, nextIndex);
@@ -1280,38 +1126,26 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                   }
                 });
               }
-            } catch (persistError) {
-              toast({
-                variant: 'destructive',
-                title: toastLang.error,
-                description: `Error updating translated text: ${persistError}`,
-              });
             }
           }
-        } else {
-          toast({
-            variant: 'default',
-            title: 'No matches found',
-            description: `No matches found for "${findQuery}"`,
-          });
-        }
 
-        setIsReplacing(false);
-        return {
-          success: true,
-          replacements: replacementCount,
-          message: hasChanges
-            ? `Replaced ${replacementCount} occurrences`
-            : 'No matches found',
-          viewType,
-        };
-      } catch (error) {
-        setIsReplacing(false);
-        displayToastError(`Error replacing translated text: ${error}`);
-        return {
-          success: false,
-          message: 'Failed to replace text',
-        };
+          setIsReplacing(false);
+          return {
+            success: true,
+            replacements: replacementCount,
+            message: hasChanges
+              ? `Replaced ${replacementCount} occurrences`
+              : 'No matches found',
+            viewType,
+          };
+        } catch (error) {
+          setIsReplacing(false);
+          displayToastError(`Error replacing translated text: ${error}`);
+          return {
+            success: false,
+            message: 'Failed to replace text',
+          };
+        }
       }
     },
     [
@@ -1338,13 +1172,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       replaceQuery: string,
       processId: string | null,
     ) => {
-      // Set the replacing state to true
       setIsReplacing(true);
 
       try {
-        // Handle different replacement based on type
         if (type === 'translated') {
-          // Use the translated text replacement function
           return await replaceTranslatedText(
             findQuery,
             replaceQuery,
@@ -1354,11 +1185,11 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
         // Original text replacement
         await handleOriginalDataUpdate(
-          null, // wordId is null for replace all
-          replaceQuery, // replace with this text
-          processId, // process ID
-          findQuery, // find query
-          true, // isReplaceAll = true
+          null,
+          replaceQuery,
+          processId,
+          findQuery,
+          true,
         );
 
         // Update the highlight index if there are more highlights
@@ -1380,7 +1211,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           message: 'Failed to replace text',
         };
       } finally {
-        // Reset the replacing state
         setIsReplacing(false);
       }
     },
@@ -1407,7 +1237,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       try {
         if (type === 'translated') {
-          // For translated text, we'll handle just a single replacement
           if (
             currentHighlightIndex === -1 ||
             !highlightPositions[currentHighlightIndex]
@@ -1418,124 +1247,141 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             };
           }
 
-          // Get the current view type
-          const viewType = getViewType();
+          const serviceId = translationService || 'default';
+          const langCode = getLanguageCode(translationTargetLanguage);
+          const serviceWithModel = isWordCountMatch
+            ? `${TRANSLATION_SERVICE.O1MINI}`
+            : `${TRANSLATION_SERVICE.GPT4O}`;
 
-          // Create a copy of the translated data to modify
-          let currentTranslatedData: (
-            | TranscriptData
-            | ITranslatedCloseCaption
-          )[] = [];
+          const response = await findAndReplaceAllTranslated({
+            process_id: processId!,
+            target_translation_iso_code: langCode,
+            model_used: serviceWithModel,
+            find: findQuery,
+            replace_with: replaceQuery,
+          });
 
-          if (viewType === 'sentence') {
-            currentTranslatedData = [];
-          } else if (showTranslatedData) {
-            currentTranslatedData = showTranslatedData;
-          }
-          let hasReplaced = false;
+          if (response.data.success && response.data.data) {
+            const viewType = getViewType();
 
-          // Find the highlight we want to replace
-          const highlightToReplace = highlightPositions[currentHighlightIndex];
-          const itemIndex =
-            highlightToReplace.originalItemIndex !== undefined
-              ? highlightToReplace.originalItemIndex
-              : highlightToReplace.segmentIndex;
+            let currentTranslatedData: (
+              | TranscriptData
+              | ITranslatedCloseCaption
+            )[] = [];
 
-          // Find the item to update
-          const itemToUpdate = currentTranslatedData[itemIndex];
-          if (itemToUpdate && itemToUpdate.timestamp_text) {
-            // Get regex for the search
-            const regex = getRegex(findQuery);
+            if (viewType === 'sentence') {
+              currentTranslatedData = [];
+            } else if (showTranslatedData) {
+              currentTranslatedData = showTranslatedData;
+            }
+            let hasReplaced = false;
 
-            // Build a replacement function that only replaces the first occurrence
-            let hasReplacedFirstMatch = false;
-            const replacementFunction = (match: string) => {
-              if (hasReplacedFirstMatch) {
-                return match;
-              }
-              hasReplacedFirstMatch = true;
-              return replaceQuery;
-            };
+            const highlightToReplace =
+              highlightPositions[currentHighlightIndex];
+            const itemIndex =
+              highlightToReplace.originalItemIndex !== undefined
+                ? highlightToReplace.originalItemIndex
+                : highlightToReplace.segmentIndex;
 
-            // Replace just the first occurrence of the matched text
-            const originalText = itemToUpdate.timestamp_text;
-            itemToUpdate.timestamp_text = itemToUpdate.timestamp_text.replace(
-              regex,
-              replacementFunction,
-            );
+            const itemToUpdate = currentTranslatedData[itemIndex];
+            if (itemToUpdate && itemToUpdate.timestamp_text) {
+              const regex = getRegex(findQuery);
 
-            if (
-              'segments' in itemToUpdate &&
-              itemToUpdate.segments &&
-              Array.isArray(itemToUpdate.segments)
-            ) {
-              hasReplacedFirstMatch = false;
-              for (const segment of itemToUpdate.segments) {
-                if (
-                  segment.timestamp_text &&
-                  regex.test(segment.timestamp_text)
-                ) {
-                  segment.timestamp_text = segment.timestamp_text.replace(
-                    regex,
-                    replacementFunction,
-                  );
-                  break;
+              let hasReplacedFirstMatch = false;
+              const replacementFunction = (match: string) => {
+                if (hasReplacedFirstMatch) {
+                  return match;
+                }
+                hasReplacedFirstMatch = true;
+                return replaceQuery;
+              };
+
+              const originalText = itemToUpdate.timestamp_text;
+              itemToUpdate.timestamp_text = itemToUpdate.timestamp_text.replace(
+                regex,
+                replacementFunction,
+              );
+
+              if (
+                'segments' in itemToUpdate &&
+                itemToUpdate.segments &&
+                Array.isArray(itemToUpdate.segments)
+              ) {
+                hasReplacedFirstMatch = false;
+                for (const segment of itemToUpdate.segments) {
+                  if (
+                    segment.timestamp_text &&
+                    regex.test(segment.timestamp_text)
+                  ) {
+                    segment.timestamp_text = segment.timestamp_text.replace(
+                      regex,
+                      replacementFunction,
+                    );
+                    break;
+                  }
                 }
               }
+
+              if (originalText !== itemToUpdate.timestamp_text) {
+                hasReplaced = true;
+              }
             }
 
-            if (originalText !== itemToUpdate.timestamp_text) {
-              hasReplaced = true;
-            }
-          }
-
-          if (hasReplaced) {
-            // Persist changes to IndexDB based on the current view
-            if (processId && translationTargetLanguage) {
-              const serviceId = translationService || 'default';
-              const langCode = getLanguageCode(translationTargetLanguage);
-
-              // Update all relevant states to keep everything in sync
-              // This ensures changes in one view are reflected in others
-              if (viewType === 'sentence') {
-                // Try to refresh sentences data
-                if (
-                  showTranslatedSentences &&
-                  typeof showTranslatedSentences === 'function'
-                ) {
-                  showTranslatedSentences({
-                    target_translation_iso_code: langCode,
-                    isWordCountMatchPayload: isWordCountMatch,
-                    callApi: true,
+            if (hasReplaced) {
+              if (processId && translationTargetLanguage) {
+                if (viewType === 'sentence') {
+                  if (
+                    showTranslatedSentences &&
+                    typeof showTranslatedSentences === 'function'
+                  ) {
+                    showTranslatedSentences({
+                      target_translation_iso_code: langCode,
+                      isWordCountMatchPayload: isWordCountMatch,
+                      callApi: true,
+                    });
+                  }
+                } else if (showTranslatedData) {
+                  persistVideoTranslationIDB(
+                    processId,
+                    `${serviceId}-${serviceWithModel}`,
+                    langCode,
+                    currentTranslatedData,
+                  ).then(() => {
+                    setShowTranslatedData(
+                      currentTranslatedData.map((item) => ({
+                        ...item,
+                      })) as TranscriptData[],
+                    );
                   });
                 }
-              } else if (showTranslatedData) {
-                // Persist to IndexedDB
-                persistVideoTranslationIDB(
-                  processId,
-                  `${serviceId}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-                  langCode,
-                  currentTranslatedData,
-                ).then(() => {
-                  setShowTranslatedData(
-                    currentTranslatedData.map((item) => ({
-                      ...item,
-                    })) as TranscriptData[],
-                  );
-                });
               }
 
-              toast({
-                title: toastLang.success,
-                description: `Replaced "${findQuery}" with "${replaceQuery}"`,
-              });
+              resetHighlight();
+              scanTextForHighlights(currentTranslatedData, findQuery);
+
+              if (highlightPositions.length > 1) {
+                const nextIndex =
+                  (currentHighlightIndex + 1) % highlightPositions.length;
+                setCurrentHighlightIndex(type, nextIndex);
+                scrollToHighlight(nextIndex);
+              }
+
+              return {
+                success: true,
+                message: 'Successfully replaced match',
+                viewType,
+              };
             }
 
-            // Reset highlights and re-scan with updated text
-            resetHighlight();
-            scanTextForHighlights(currentTranslatedData, findQuery);
+            // Original text replacement logic
+            const wordId = highlightPositions[currentHighlightIndex]._id;
+            await handleOriginalDataUpdate(
+              wordId,
+              replaceQuery,
+              processId,
+              findQuery,
+            );
 
-            // Move to next highlight if there are more
             if (highlightPositions.length > 1) {
               const nextIndex =
                 (currentHighlightIndex + 1) % highlightPositions.length;
@@ -1545,37 +1391,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
             return {
               success: true,
-              message: 'Successfully replaced match',
-              viewType,
+              message: 'Successfully replaced word',
             };
           }
-
-          return {
-            success: false,
-            message: 'Failed to replace text',
-          };
         }
-
-        // Original text replacement logic
-        const wordId = highlightPositions[currentHighlightIndex]._id;
-        await handleOriginalDataUpdate(
-          wordId,
-          replaceQuery,
-          processId,
-          findQuery,
-        );
-
-        if (highlightPositions.length > 1) {
-          const nextIndex =
-            (currentHighlightIndex + 1) % highlightPositions.length;
-          setCurrentHighlightIndex(type, nextIndex);
-          scrollToHighlight(nextIndex);
-        }
-
-        return {
-          success: true,
-          message: 'Successfully replaced word',
-        };
       } catch (error) {
         displayToastError(`Error replacing text: ${error}`);
         return {
@@ -1605,8 +1424,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       getRegex,
     ],
   );
-
-  // console.log('storedItems', storedItems);
 
   // Get all highlight positions from both searches
   const getCombinedHighlights = useCallback(
