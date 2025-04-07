@@ -7,12 +7,14 @@ import Text from '@tiptap/extension-text';
 import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
 import { memo, useEffect } from 'react';
 import { useTheme } from '@/components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 interface EditableContentProps {
   content: string;
   onChange: (text: string, htmlContent: string) => void;
   onBlur: (plainText: string, htmlContent: string) => void;
   id: string;
+  resetIndex?: number;
 }
 
 const EditableContent = ({
@@ -20,8 +22,11 @@ const EditableContent = ({
   onChange,
   onBlur,
   id,
+  resetIndex,
 }: EditableContentProps) => {
   const { theme } = useTheme();
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const editor = useEditor({
     extensions: [
@@ -79,6 +84,10 @@ const EditableContent = ({
       let timeoutId: NodeJS.Timeout;
 
       const handleUpdate = () => {
+        if (resetIndex != null) {
+          resetReactVirtualized({ rowIndex: resetIndex });
+        }
+
         if (timeoutId) {
           clearTimeout(timeoutId);
         }

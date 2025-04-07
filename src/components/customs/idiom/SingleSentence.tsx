@@ -253,7 +253,7 @@ const SingleSentence = (props: Props) => {
         }
 
         if (fos.length >= 50) {
-          return 'max-w-[20rem]';
+          return 'max-w-[20rem] min-w-[20rem]';
         }
 
         return 'max-w-[20rem]';
@@ -453,7 +453,6 @@ const SingleSentence = (props: Props) => {
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -663,7 +662,7 @@ const SingleSentence = (props: Props) => {
 
                 <DropdownMenuContent
                   className={cn(
-                    'bg-background-main shadow-lg rounded-md w-fit max-w-[30rem] p-0 ml-5 mb-5',
+                    'bg-background-main shadow-lg rounded-md w-fit max-w-[30rem] p-0 ml-5 mb-5 min-w-[15rem]',
 
                     determineModalWidth({
                       status: status!,
@@ -977,6 +976,7 @@ const SingleSentence = (props: Props) => {
             content={htmlContent}
             onChange={debounceHandler}
             onBlur={handleSave}
+            resetIndex={sentence_idx}
           />
         </span>
       );
@@ -1024,12 +1024,7 @@ const SingleSentence = (props: Props) => {
         // }}
         // onKeyDown={handleKeyEvent}
       >
-        <EditableContent
-          id={`editable-sentence-${_id}`}
-          content={partOfSentence}
-          onChange={debounceHandler}
-          onBlur={handleSave}
-        />
+        {partOfSentence}
       </span>
     ));
   }, [

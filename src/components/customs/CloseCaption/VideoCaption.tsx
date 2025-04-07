@@ -355,7 +355,6 @@ const VideoCaption = ({
    */
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
-    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -509,6 +508,7 @@ const VideoCaption = ({
           content={htmlContent}
           onChange={debounceHandler}
           onBlur={handleSave}
+          resetIndex={mapedIdx}
         />
       );
     }
@@ -533,10 +533,7 @@ const VideoCaption = ({
     if (searchQuery) {
       return (
         <div>
-          {renderHighlightedTextForParagraphs(
-            captionDetails,
-            mapedIdx,
-          )}
+          {renderHighlightedTextForParagraphs(captionDetails, mapedIdx)}
         </div>
       );
     }
@@ -671,6 +668,10 @@ const VideoCaption = ({
                 'outline-none cursor-text',
             )}
             onClick={() => {
+              resetReactVirtualized({
+                rowIndex: mapedIdx,
+              });
+
               if (isSharedVideo) return;
               if (isEditing) return;
 
