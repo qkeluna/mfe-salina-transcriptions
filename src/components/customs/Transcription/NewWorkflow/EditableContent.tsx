@@ -13,6 +13,7 @@ interface EditableContentProps {
   onChange: (text: string, htmlContent: string) => void;
   onBlur: (plainText: string, htmlContent: string) => void;
   id: string;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
 }
 
 const EditableContent = ({
@@ -20,6 +21,7 @@ const EditableContent = ({
   onChange,
   onBlur,
   id,
+  onKeyDown,
 }: EditableContentProps) => {
   const { theme } = useTheme();
 
@@ -125,6 +127,7 @@ const EditableContent = ({
       id={id}
       editor={editor}
       onBlur={handleBlur}
+      onKeyDown={onKeyDown}
     />
   );
 };

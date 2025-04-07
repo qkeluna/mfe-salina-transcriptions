@@ -76,6 +76,7 @@ export const TranscriptTimestamps = z.object({
   isPendingUpdate: z.boolean().optional(),
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
+  isTemp: z.boolean().optional(),
 });
 
 export const TranscribeProgressBar = z.object({
@@ -414,8 +415,6 @@ export const TranscribeTimestampIdiom = z.object({
   ref_num: z.number(),
   status: z.string(),
 });
-
-
 
 export const TranscribeTimestampSentence = z.object({
   sentence_idx: z.number(),
