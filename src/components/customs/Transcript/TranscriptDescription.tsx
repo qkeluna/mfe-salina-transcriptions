@@ -1,7 +1,7 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
@@ -10,7 +10,6 @@ import { markDownElements } from '@/hooks/useMarkDown';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { createXHRError } from '@/lib/lang/xhrErrors';
-import { cn } from '@/lib/utils';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -43,7 +42,6 @@ const TranscriptDescription = ({
   // const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
   const { setCurrentRoomId } = useChatroomStore();
   const { user } = useAuthStore();
-  const { theme } = useTheme();
   const { setCurrentFileId } = useFileStore();
 
   const { selectedModel } = useMainStore(['selectedModel']);
@@ -380,12 +378,9 @@ const TranscriptDescription = ({
   return (
     <div
       ref={parentRef}
-      className={cn(
-        'bg-card-main relative rounded-md h-[100%] pt-2 overflow-hidden mt-1.5 text-text-paragraph',
-        theme === 'light' && 'bg-background-500',
-      )}
+      className="relative rounded-md h-[100%] verflow-hidden mt-1.5 text-text-paragraph"
     >
-      <div className="h-full bg-red-500/0 p-4 relative ">
+      <div className="h-full bg-red-500/0 relative">
         <div className="bg-red-500/0 flex items-center justify-between mb-3">
           <Heading
             title={transcriptName}

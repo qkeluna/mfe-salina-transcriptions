@@ -46,6 +46,7 @@ export interface TranscribeSegment {
   proofread?: boolean;
   segment_idx?: number;
   segment_id?: string;
+  isTemp?: boolean;
 }
 
 export interface TranscribeSentence {

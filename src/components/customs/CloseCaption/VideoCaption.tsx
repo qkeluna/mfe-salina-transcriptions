@@ -423,6 +423,21 @@ const VideoCaption = ({
   ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
+    if (captionDetails.isTemp) {
+      const cleanedText = plainText
+        .replace(/\n+$/, '')
+        .replace(/\s+$/, '')
+        .trim();
+
+      const submitEvent = new CustomEvent('segmentTextSubmit', {
+        detail: {
+          id: captionDetails._id,
+          text: cleanedText,
+        },
+      });
+      document.dispatchEvent(submitEvent);
+    }
+
     const segmentUpdate = {
       segment_id: captionDetails._id!,
       timestamp_text: plainText,
@@ -494,6 +509,26 @@ const VideoCaption = ({
     theme,
   ]);
 
+  // keydown event for temporary segments
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!captionDetails.isTemp) return;
+
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+
+      const editableElement = document.querySelector(
+        `#editable-caption-${captionDetails._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      if (editableElement) {
+        const text = editableElement.innerText || '';
+        const html = editableElement.innerHTML || '';
+
+        handleSave(text, html);
+      }
+    }
+  };
+
   const renderCaption = () => {
     const htmlContent =
       latestPendingEdit?.htmlContent ||
@@ -509,6 +544,7 @@ const VideoCaption = ({
           onChange={debounceHandler}
           onBlur={handleSave}
           resetIndex={mapedIdx}
+          onKeyDown={handleKeyDown}
         />
       );
     }
@@ -546,6 +582,22 @@ const VideoCaption = ({
       scanParagraphsForHighlights(closeCaptionDetails, searchQuery);
     }
   }, [closeCaptionDetails, searchQuery, isMatchCase]);
+
+  useEffect(() => {
+    if (
+      captionDetails.isTemp &&
+      captionDetails.timestamp_text === '' &&
+      !isEditing
+    ) {
+      setIsEditing(true);
+
+      setEditInfo((prev) => ({
+        ...prev,
+        text: '',
+        htmlContent: '',
+      }));
+    }
+  }, [captionDetails._id]);
 
   useEffect(() => {
     if (isEditing) {
@@ -666,6 +718,8 @@ const VideoCaption = ({
                 'font-semibold',
               (isEditing || isTranscriptEditing || isTranslationsEditing) &&
                 'outline-none cursor-text',
+              captionDetails.isTemp &&
+                'border outline-1 outline-black rounded-sm',
             )}
             onClick={() => {
               resetReactVirtualized({

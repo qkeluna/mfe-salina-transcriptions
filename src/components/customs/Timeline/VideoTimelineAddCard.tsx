@@ -1,3 +1,4 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-cycle */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -20,32 +21,23 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
-import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranscribeSegment,
+  TranscribeWord,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 
-// const adjustAndCombineSegments = (data: any) => {
-//   let globalSegmentIdx = 0;
-
-//   return data.map((item: any) => {
-//     const combinedText = item.segments
-//       .map((s: any) => s.timestamp_text)
-//       .join(' ');
-//     const timestampStart = item.segments[0]?.timestamp_start || '';
-//     const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
-
-//     return {
-//       ...item,
-//       timestamp_text: combinedText, // Merged text from all segments
-//       timestamp_start: timestampStart, // Start from first segment
-//       timestamp_end: timestampEnd, // End from last segment
-//       segments: item.segments.map((segment: any) => ({
-//         ...segment,
-//         segment_idx: globalSegmentIdx++, // Ensure incremental indexing
-//       })),
-//     };
-//   });
-// };
+interface SegmentType {
+  _id: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+  speaker: string;
+  words: TranscribeWord[];
+  version: number;
+  isTemp?: boolean;
+}
 
 interface Props {
   transcript: TranscribeSegment;
@@ -177,22 +169,51 @@ export const VideoTimelineAddCard = ({
     timestamp_start: string;
     timestamp_end: string;
     timestamp_text: string;
+    words: TranscribeWord[];
+    isTemp?: boolean;
   }): {
     success: boolean;
     // updatedCloseCaptionDetails: typeof clonedCloseCaptionDetails;
   } => {
-    const segmentToBeAdded = {
-      // segment_idx: ApiResponseData.segment_idx,
+    const segmentToBeAdded: SegmentType = {
+      _id: ApiResponseData._id,
       timestamp_end: ApiResponseData.timestamp_end,
       timestamp_start: ApiResponseData.timestamp_start,
       timestamp_text: ApiResponseData.timestamp_text,
-      _id: ApiResponseData._id,
       speaker: 'etc',
-      words: [],
+      words: ApiResponseData.words || [],
       version: 0,
     };
 
+    if (ApiResponseData.isTemp) {
+      segmentToBeAdded.isTemp = true;
+    }
+
     const clonedCloseCaptionDetails = closeCaptionDetails;
+
+    const existingIndex = clonedCloseCaptionDetails.findIndex(
+      (seg) => seg._id === segmentToBeAdded._id,
+    );
+
+    if (existingIndex !== -1) {
+      clonedCloseCaptionDetails.splice(existingIndex, 1);
+    }
+
+    // remove temporary segments and remove focus
+    if (!ApiResponseData.isTemp) {
+      for (let i = clonedCloseCaptionDetails.length - 1; i >= 0; i--) {
+        if (clonedCloseCaptionDetails[i].isTemp) {
+          clonedCloseCaptionDetails.splice(i, 1);
+        }
+      }
+
+      setTimeout(() => {
+        const activeElement = document.activeElement as HTMLElement;
+        if (activeElement && activeElement.blur) {
+          activeElement.blur();
+        }
+      }, 0);
+    }
 
     const index = clonedCloseCaptionDetails.findIndex(
       (seg) => seg.timestamp_start === segmentToBeAdded.timestamp_end,
@@ -200,20 +221,87 @@ export const VideoTimelineAddCard = ({
 
     if (index !== -1) {
       clonedCloseCaptionDetails.splice(index, 0, segmentToBeAdded);
+    } else {
+      clonedCloseCaptionDetails.push(segmentToBeAdded);
     }
 
-    setCloseCaptionDetails(clonedCloseCaptionDetails);
+    setCloseCaptionDetails([...clonedCloseCaptionDetails]);
+    // console.log(clonedCloseCaptionDetails);
 
-    persistVideoTranscriptCloseCaptionIDB(
-      processId || '',
-      true,
-      0,
-      clonedCloseCaptionDetails,
-    );
+    if (!ApiResponseData.isTemp) {
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        clonedCloseCaptionDetails.filter((seg) => !seg.isTemp),
+      );
+    }
 
     return {
       success: true,
     };
+  };
+
+  // remove temp segments in closeCaptionDetails array to ensure it is removed in UI
+  const removeTempSegment = (tempId: string) => {
+    const filteredSegments = closeCaptionDetails.filter(
+      (seg) => seg._id !== tempId,
+    );
+    setCloseCaptionDetails(filteredSegments);
+  };
+
+  // add segment with text using the addSegment endpoint
+  const handleAddSegmentWithText = (tempId: string, text: string) => {
+    setIsLoading(true);
+
+    const tempSegment = closeCaptionDetails.find((seg) => seg._id === tempId);
+    if (!tempSegment) return;
+
+    addSegment(
+      {
+        process_id: processId || '',
+        timestamp_start: tempSegment.timestamp_start,
+        timestamp_end: tempSegment.timestamp_end,
+        segment_idx: tempSegment.segment_idx!,
+        timestamp_text: text,
+      },
+      {
+        onSuccess: async (response: any) => {
+          const newSegment = response.data;
+          // console.log({ newSegment });
+
+          const formattedWords =
+            newSegment.words?.map((word: any) => ({
+              timestamp_end: word.timestamp_end,
+              timestamp_start: word.timestamp_start,
+              confidence: word.confidence || 1.0,
+              timestamp_text: word.word,
+              word_segment_idx: word.word_idx,
+              _id: word._id,
+            })) || [];
+
+          const newAddSegment = {
+            _id: newSegment.segment,
+            timestamp_text: text,
+            timestamp_start: tempSegment.timestamp_start,
+            timestamp_end: tempSegment.timestamp_end,
+            speaker: newSegment.speaker,
+            version: newSegment.version,
+            words: formattedWords,
+            isTemp: false,
+          };
+
+          updateTranscription(newAddSegment);
+
+          setIsLoading(false);
+          resetReactVirtualized();
+        },
+        onError: () => {
+          removeTempSegment(tempId);
+          setIsLoading(false);
+        },
+      },
+    );
   };
 
   const handleAddTimestamp = async (newTimestamp: TranscribeSegment) => {
@@ -223,61 +311,60 @@ export const VideoTimelineAddCard = ({
 
     setIsLoading(true);
 
-    // console.log({ oldTranscript: transcription });
-
     if (newTimestamp && closeCaptionDetails) {
       if (translationLanguage) {
         handleAddTranslationSegment(newTimestamp);
       }
 
-      addSegment(
-        {
-          process_id: processId || '',
-          timestamp_start: newTimestamp.timestamp_start,
-          timestamp_end: newTimestamp.timestamp_end,
-          segment_idx: newTimestamp.segment_idx!,
-          timestamp_text: '',
-        },
-        {
-          onSuccess: async (response: any) => {
-            const newSegment = response.data;
+      const tempId = ObjectID(new Date().getSeconds()).toHexString();
 
-            console.log({ newSegment });
+      const tempSegment = {
+        _id: tempId,
+        timestamp_text: '',
+        timestamp_start: newTimestamp.timestamp_start,
+        timestamp_end: newTimestamp.timestamp_end,
+        speaker: newTimestamp.speaker,
+        version: newTimestamp.version,
+        words: newTimestamp.words,
+        isTemp: true,
+      };
 
-            const news = {
-              _id: newSegment.segment,
-              timestamp_text: '',
-              timestamp_start: newTimestamp.timestamp_start,
-              timestamp_end: newTimestamp.timestamp_end,
-              speaker: newSegment.speaker,
-              version: newSegment.version,
-            };
+      const { success } = updateTranscription(tempSegment);
 
-            const { success } = updateTranscription(news);
+      if (success) {
+        navigate(`/transcriptions/closecaption${search}`, {
+          state: { ...state },
+        });
 
-            if (success) {
-              navigate(`/transcriptions/closecaption${search}`, {
-                state: { ...state },
-              });
+        jumpTime({
+          time: timestampToSeconds(newTimestamp.timestamp_start) + 0.3,
+          playVideo: true,
+        });
 
-              jumpTime({
-                time: timestampToSeconds(newTimestamp.timestamp_start) + 0.3,
-                playVideo: true,
-              });
+        videoControls({ play: false, mute: true });
+        videoControls({ mute: false });
 
-              videoControls({ play: false, mute: true });
-              videoControls({ mute: false });
+        setIsLoading(false);
+        resetReactVirtualized();
 
-              setIsLoading(false);
-              resetReactVirtualized();
+        // event listener to call the addSegment endpoint and persist new text to indexedDB
+        document.addEventListener(
+          'segmentTextSubmit',
+          function handleSubmit(e) {
+            const event = e as CustomEvent<{ id: string; text: string }>;
+            if (event.detail.id === tempId) {
+              document.removeEventListener('segmentTextSubmit', handleSubmit);
+
+              const { text } = event.detail;
+              if (text.trim()) {
+                handleAddSegmentWithText(tempId, text);
+              } else {
+                removeTempSegment(tempId);
+              }
             }
           },
-
-          onError: () => {
-            setIsLoading(false);
-          },
-        },
-      );
+        );
+      }
     }
   };
 
