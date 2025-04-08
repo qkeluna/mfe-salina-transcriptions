@@ -969,7 +969,7 @@ const MessageBar = ({
                 </div>
 
                 <Popover>
-                  <TooltipWrapper side="bottom" content="Select Focus">
+                  <TooltipWrapper side="top" content="Select Focus">
                     <PopoverTrigger asChild>
                       <Button
                         id="source-button-chatroom"
@@ -979,7 +979,7 @@ const MessageBar = ({
                             : 'Salina Assistant'
                         }
                         variant="outline"
-                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-card"
+                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-main"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !activeChatroomId ||
@@ -1024,7 +1024,7 @@ const MessageBar = ({
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <TooltipWrapper side="bottom" content="Select Attachments">
+                    <TooltipWrapper side="top" content="Select Attachments">
                       <DropdownMenuTrigger className="ml-auto" asChild>
                         <Button
                           id="attachments-button-chatroom"
@@ -1168,41 +1168,33 @@ const MessageBar = ({
 
                 <div className="flex items-center h-full gap-2">
                   <DropdownMenu>
-                    <HoverCard openDelay={1} closeDelay={1}>
-                      <HoverCardTrigger asChild>
-                        <DropdownMenuTrigger className="" asChild>
-                          <Button
-                            id="open-menu-button-chatroom"
-                            variant="outline"
-                            icon={
-                              <Icon.ThreeVerticalDots
-                                className={cn('w-[1rem] rotate-90')}
-                              />
-                            }
-                            size="sm"
-                            className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-card hover:text-icon-main"
-                            disabled={
-                              isLoading ||
-                              isBotTyping ||
-                              progressLoading ||
-                              !!(
-                                fileProgress &&
-                                fileProgress <= 100 &&
-                                fileStatus === 'Processing'
-                              ) ||
-                              uploadToApp.UploadedFiles.length !== 0 ||
-                              disableMessageBar
-                            }
-                          />
-                        </DropdownMenuTrigger>
-                      </HoverCardTrigger>
-                      <HoverCardContent
-                        className="px-2 py-1 w-fit"
-                        align="center"
-                      >
-                        <p>Select Menu</p>
-                      </HoverCardContent>
-                    </HoverCard>
+                    <DropdownMenuTrigger className="flex items-center" asChild>
+                      <TooltipWrapper side="top" content="Select Menu">
+                        <Button
+                          id="open-menu-button-chatroom"
+                          variant="outline"
+                          icon={
+                            <Icon.ThreeVerticalDots
+                              className={cn('w-[1rem] rotate-90')}
+                            />
+                          }
+                          size="sm"
+                          className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main"
+                          disabled={
+                            isLoading ||
+                            isBotTyping ||
+                            progressLoading ||
+                            !!(
+                              fileProgress &&
+                              fileProgress <= 100 &&
+                              fileStatus === 'Processing'
+                            ) ||
+                            uploadToApp.UploadedFiles.length !== 0 ||
+                            disableMessageBar
+                          }
+                        />
+                      </TooltipWrapper>
+                    </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
                       <DropdownMenuGroup>
                         <DropdownMenuItem
