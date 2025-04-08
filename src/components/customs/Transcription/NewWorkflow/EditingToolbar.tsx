@@ -340,7 +340,9 @@ const EditingToolbar = ({
                 className="bg-transparent hover:bg-transparent p-0 h-fit select-none"
                 icon={<FiCheck className="text-icon-main" size={16} />}
                 loading={isSavingEdit}
-                disabled={isSavingEdit}
+                disabled={
+                  isSavingEdit || Object.keys(pendingEdits).length === 0
+                }
               >
                 <p className="text-text-paragraph text-sm">Done</p>
               </Button>

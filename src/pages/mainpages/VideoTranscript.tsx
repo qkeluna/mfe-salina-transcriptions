@@ -96,8 +96,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'setShowTranslatedData',
   ]);
 
-  console.log({ translationTargetLanguage });
-
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');

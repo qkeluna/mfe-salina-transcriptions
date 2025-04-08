@@ -10,7 +10,12 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { useTheme } from '@/components/ui/theme-provider';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import useMoveTime from '@/hooks/useMoveTime';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
@@ -31,20 +36,15 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
+import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import useMoveTime from '@/hooks/useMoveTime';
-import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import _ from 'lodash';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
+import SpeakerCaption from './SpeakerCaption';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
 import VideoHighlightedCaption from './VideoHighlightedCaption';
-import SpeakerCaption from './SpeakerCaption';
-import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 
 interface CaptionProps {
   mapedIdx: number;
@@ -122,6 +122,7 @@ const VideoCaption = ({
     addPendingEdit,
     pendingEdits,
     isWordConfidenceOn,
+    setCloseCaptionDetails,
   } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
@@ -130,6 +131,7 @@ const VideoCaption = ({
     'addPendingEdit',
     'pendingEdits',
     'isWordConfidenceOn',
+    'setCloseCaptionDetails',
   ]);
 
   const {
@@ -423,6 +425,23 @@ const VideoCaption = ({
   ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
+    if (captionDetails.isTemp && captionDetails.timestamp_text === '') {
+      const filteredTranslatedCloseCaption = closeCaptionDetails.filter(
+        (item) => !(item._id === captionDetails._id),
+      );
+
+      if (filteredTranslatedCloseCaption) {
+        setIsEditing(false);
+        console.log(
+          'filteredTranslatedCloseCaption',
+          filteredTranslatedCloseCaption,
+        );
+        setCloseCaptionDetails(filteredTranslatedCloseCaption);
+      }
+
+      return;
+    }
+
     if (captionDetails.isTemp) {
       const cleanedText = plainText
         .replace(/\n+$/, '')

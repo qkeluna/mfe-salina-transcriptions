@@ -156,7 +156,27 @@ export const VideoTimelineCard = memo(
         },
       );
 
-      setCloseCaptionDetails(updatedCloseCaptionDetails!);
+      const filteredTranslatedCloseCaption = updatedCloseCaptionDetails.filter(
+        (item) => !(item.isTemp && item.timestamp_text === ''),
+      );
+
+      if (filteredTranslatedCloseCaption) {
+        setCloseCaptionDetails(filteredTranslatedCloseCaption);
+      }
+
+      // if (captionDetails.isTemp && captionDetails.timestamp_text === '') {
+      //   const filteredTranslatedCloseCaption = closeCaptionDetails.filter(
+      //     (item) => !(item._id === captionDetails._id),
+      //   );
+
+      //   if (filteredTranslatedCloseCaption) {
+      //     setIsEditing(false);
+      //     console.log(
+      //       'filteredTranslatedCloseCaption',
+      //       filteredTranslatedCloseCaption,
+      //     );
+      //     setCloseCaptionDetails(filteredTranslatedCloseCaption);
+      //   }
     };
 
     const handleWidthRight = ({

@@ -51,6 +51,7 @@ const TimeStamps = ({
     'videoPlayer',
     'setIsVideoPlaying',
   ]);
+
   const { pathname } = useLocation();
   const { jumpTime } = useMoveTime();
   const isSharedVideo = pathname === '/transcriptions/shared';
@@ -160,9 +161,9 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 items-center bg-background-500 p-[.25rem] tabular-nums text-black rounded-[6px]',
+            'flex cursor-pointer gap-2 items-center bg-background-500 p-[.25rem] tabular-nums text-black rounded-[6px] hover:outline hover:outline-black hover:outline-[1px]',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
-            theme !== 'light' && 'bg-placeholder-main',
+            theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
           <ArrowRight size={16} />
@@ -202,9 +203,9 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 tabular-nums items-center bg-background-500 p-[.25rem] text-[#000000] rounded-[6px]',
+            'flex cursor-pointer gap-2 tabular-nums items-center hover:outline hover:outline-black hover:outline-[1px] bg-background-500 p-[.25rem] text-[#000000] rounded-[6px]',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
-            theme !== 'light' && 'bg-placeholder-main',
+            theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
           <p className="font-[400] text-[12px]">{end}</p>
