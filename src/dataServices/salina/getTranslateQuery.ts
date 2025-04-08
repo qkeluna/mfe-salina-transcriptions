@@ -9,7 +9,10 @@ import {
   // ITranslateProgressResponse,
   IUpdateTranslatedDocsRequest,
 } from '@/lib/typings/IDocumentsTranslate';
-import { TranslatedCloseCaption, TranslatedParagraphApiResponse } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import {
+  TranslatedCloseCaption,
+  TranslatedParagraphApiResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useQuery } from 'react-query';
 
@@ -42,13 +45,44 @@ type TranslateQueryPayload = {
   segment_idx?: number;
 };
 
+export interface TranslatedData {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  segments: Segment[];
+}
+
+export interface Segment {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  words: Word[];
+}
+
+export interface Word {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  timestamp_text: string;
+  model_used: string;
+}
+
 type TranslateParagrapResponse = {
-  success: boolean;
-  message: string;
-  server_response: string;
-  data: {
-    translated_timestamps: any[];
-  };
+  // success: boolean;
+  // message: string;
+  // server_response: string;
+  // data: {
+  //   translated_timestamps: any[];
+  // };
+  data: TranslatedData[];
   metadata: {
     from_: null;
     limit: number;
@@ -206,8 +240,8 @@ export const useTranslateQuery = () => {
 
   const getUserTranslateParagraph = async (payload: {
     process_id: string;
-    target_translation_iso_code: string;
-    translated_by: string;
+    language_code: string;
+    model_used: string;
     skip?: number;
     limit?: number;
     // model_used: string;

@@ -96,6 +96,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'isWordCountMatch',
     'setShowTranslatedData',
   ]);
+
+  console.log({ translationTargetLanguage });
+
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
@@ -202,9 +205,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   return {
                     ...clonedParagraph,
                     _id: matchOldParagraph.paragraph_id,
-                    timestamp_start: matchOldParagraph.words[0].timestamp_start,
-                    timestamp_end:
-                      matchOldParagraph.words.at(-1)?.timestamp_end || '',
+                    // timestamp_start: matchOldParagraph.words[0].timestamp_start,
+                    // timestamp_end:
+                    //   matchOldParagraph.words.at(-1)?.timestamp_end || '',
                     timestamp_text: matchOldParagraph.paragraph_text,
                     words: matchOldParagraph.words,
                   };

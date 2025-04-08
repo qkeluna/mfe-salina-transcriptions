@@ -16,6 +16,14 @@ export const TranscribeWordTimestamp = z.object({
   _id: z.string().optional(),
 });
 
+export const TranslatedTranscribeWordTimestamp = z.object({
+  _id: z.string(),
+  process_id: z.string(),
+  target_translation_iso_code: z.string(),
+  timestamp_text: z.string(),
+  model_used: z.string(),
+});
+
 export const SpeakerTranscribeWordTimestamp = z.object({
   // confidence: z.number(),
   timestamp_start: z.string(),
@@ -76,6 +84,28 @@ export const TranscriptTimestamps = z.object({
   isPendingUpdate: z.boolean().optional(),
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
+  isTemp: z.boolean().optional(),
+});
+
+export const TranslatedTranscriptTimestamps = z.object({
+  _id: z.string().optional(),
+  proofread: z.boolean(),
+  increment_idx: z.number().optional(),
+  speaker: z.string().optional(),
+  // addTimestamp_idx: z.number().optional(),
+  segment_idx: z.number().nullable(),
+  timestamp_cpl: z.number(),
+  timestamp_cpm: z.number(),
+  timestamp_wpm: z.number(),
+  timestamp_cps: z.number(),
+  timestamp_wps: z.number(),
+  timestamp_end: z.string(),
+  timestamp_start: z.string(),
+  timestamp_text: z.string(),
+  // status: z.string().optional(), // status only use if you add
+  isPendingUpdate: z.boolean().optional(),
+  transcription_segment: z.number().optional(),
+  words: z.array(TranslatedTranscribeWordTimestamp).optional(),
   isTemp: z.boolean().optional(),
 });
 

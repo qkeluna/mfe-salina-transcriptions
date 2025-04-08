@@ -101,7 +101,6 @@ const useTranslate = () => {
     isWordCountMatch,
     toReprocessTranslatedData,
     setIsWordCountMatch,
-    addParsedCloseCaption,
     setParsedCloseCaption,
     setIsReprocessingTranslation,
     setIsReprocessingChunk,
@@ -109,6 +108,7 @@ const useTranslate = () => {
     setTranslatedParagraphs,
     setParsedTranslatedParagraphs,
     showTranslatedData,
+    addParsedTranslatedParagraphs,
     showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
   } = useTranslatedStore([
     'setTranslatedBy',
@@ -126,7 +126,6 @@ const useTranslate = () => {
     'isWordCountMatch',
     'toReprocessTranslatedData',
     'setIsWordCountMatch',
-    'addParsedCloseCaption',
     'setParsedCloseCaption',
     'setIsReprocessingTranslation',
     'setIsReprocessingChunk',
@@ -135,6 +134,7 @@ const useTranslate = () => {
     'setParsedTranslatedParagraphs',
     'showTranslatedData',
     'showTranslatedCloseCaption',
+    'addParsedTranslatedParagraphs',
   ]);
 
   const translatePayload = {
@@ -874,19 +874,46 @@ const useTranslate = () => {
     try {
       const response = await getUserTranslateParagraph({
         process_id: processId!,
-        target_translation_iso_code: language.value,
-        translated_by: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt',
-        // model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt',
+        language_code: language.value,
+        model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
         skip: page,
       });
 
-      const translatedData = response.data.translated_timestamps;
+      const translatedData = response.data;
 
-      const allSegments = translatedData.flatMap((item) => item.segments);
+      console.log({ translatedData });
 
-      allSegments.forEach((segment) => {
-        addParsedCloseCaption(segment);
+      translatedData.forEach((item, idx) => {
+        addParsedTranslatedParagraphs({
+          paragraph_id: item._id,
+          _id: item._id,
+          text: item.timestamp_text,
+          language: item.target_translation_iso_code,
+          paragraph_idx: idx,
+          segments: item.segments.map((segment, idx) => {
+            return {
+              segment_idx: idx,
+              timestamp_text: segment.timestamp_text,
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              speaker: '',
+              _id: segment._id,
+              timestamp_cps: 0,
+              timestamp_cpm: 0,
+              timestamp_cpl: 0,
+              words: segment.words,
+            };
+          }),
+        });
       });
+
+      // const allSegments = translatedData.flatMap((item) => item.segments);
+
+      // allSegments.forEach((segment) => {
+      //   addParsedCloseCaption(segment);
+      // });
+
+      // addParsedTranslatedParagraphs(translatedData);
 
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
@@ -932,18 +959,20 @@ const useTranslate = () => {
     } catch (error) {
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
-      console.log({ serverResponse, detail });
+      // if (serverResponse === undefined) {
+      //   setIsTranslatingTranscript(false);
+      // }
 
-      if (serverResponse === undefined) {
-        setIsTranslatingTranscript(false);
-      }
-
-      const errorMessages = ['Sentence not found', 'Not Found'];
+      const errorMessages = [
+        'Sentence not found',
+        'Not Found',
+        'Transcription not found',
+      ];
 
       if (
-        errorMessages.includes(serverResponse.toLowerCase()) ||
+        errorMessages.includes(serverResponse?.toLowerCase()) ||
         errorMessages.includes(serverResponse) ||
-        errorMessages.includes(detail.toLowerCase()) ||
+        errorMessages.includes(detail?.toLowerCase()) ||
         errorMessages.includes(detail)
       ) {
         translateVideo({
@@ -972,6 +1001,8 @@ const useTranslate = () => {
 
         // return;
       }
+
+      console.log({ serverResponse, detail });
 
       setShowTranslatedData(clonedShowTranslatedParagraphs);
       setTranslatedSentencesDetails(clonedTranslatedSentencesDetails);

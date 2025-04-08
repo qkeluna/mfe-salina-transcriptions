@@ -87,8 +87,10 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
         return {
           _id: item._id || '',
           version: 0,
-          timestamp_end: item.segments.at(-1)?.timestamp_end || '',
-          timestamp_start: item.segments[0].timestamp_start,
+          timestamp_end: item.timestamp_end || '',
+          timestamp_start: item.timestamp_start || '',
+          // timestamp_end: item.segments.at(-1)?.timestamp_end || '',
+          // timestamp_start: item.segments[0].timestamp_start,
           segments: item.segments.map((segment) => {
             return {
               _id: segment._id || '',
@@ -135,6 +137,8 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
     }
   }, [transcription, transcriptionAndSegments]);
 
+
+  // translated version
   useEffect(() => {
     resetReactVirtualized();
     if (parsedTranslatedParagraphs && parsedTranslatedParagraphs.length > 0) {
@@ -194,6 +198,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             timestamp_end: segment.timestamp_end,
             timestamp_start: segment.timestamp_start,
             timestamp_text: segment.timestamp_text,
+            words: segment.words,
           };
         });
       });

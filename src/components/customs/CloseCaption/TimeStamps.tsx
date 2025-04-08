@@ -173,7 +173,10 @@ const TimeStamps = ({
       {isEditing.edit && isEditing.position === 'start' && (
         <Input
           id="timestamp-input-start"
-          className={cn('w-[8rem]', theme !== 'light' && 'text-text-paragraph')}
+          className={cn(
+            'w-[8rem] text-[13px]',
+            theme !== 'light' && 'text-text-paragraph',
+          )}
           value={isEditing.timestamp}
           onChange={editTimestamp}
           autoFocus
@@ -212,7 +215,10 @@ const TimeStamps = ({
       {isEditing.edit && isEditing.position === 'end' && (
         <Input
           id="timestamp-input-end"
-          className={cn('w-[8rem]', theme !== 'light' && 'text-text-paragraph')}
+          className={cn(
+            'w-[8rem] text-[13px]',
+            theme !== 'light' && 'text-text-paragraph',
+          )}
           value={isEditing.timestamp}
           onChange={editTimestamp}
           autoFocus

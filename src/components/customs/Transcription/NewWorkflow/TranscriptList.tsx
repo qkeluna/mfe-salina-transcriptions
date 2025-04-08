@@ -88,13 +88,13 @@ const TranscriptList = ({
 
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
-//   const calculateIndex = (item: string) => {
-//     const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
-//       return find.timestamp_start === item;
-//     });
+  //   const calculateIndex = (item: string) => {
+  //     const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
+  //       return find.timestamp_start === item;
+  //     });
 
-//     return indexFinder;
-//   };
+  //     return indexFinder;
+  //   };
 
   const getDragDirection = (
     // e: React.DragEvent<HTMLDivElement>,
@@ -238,6 +238,12 @@ const TranscriptList = ({
     const transcriptElement = document.getElementById(
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
+
+    console.log({
+      translationTargetLanguage: translationTargetLanguage.label,
+      hideTranslatedData,
+      makewithsalinaroute,
+    });
 
     if (transcriptElement) {
       resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize

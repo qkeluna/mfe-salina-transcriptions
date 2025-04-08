@@ -9,6 +9,7 @@ import { Button } from '@/components/ui';
 // import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
 import {
   addWhiteSpaces,
@@ -21,11 +22,11 @@ import {
   TranscriptData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
+import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import _ from 'lodash';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import TranslatedWordRender from '../Translate/TranslatedWord';
 
 interface SingleTranscriptTranslatedProps {
   data: TranscriptData;
@@ -52,6 +53,7 @@ const VideoSingleTranslatedTranscript = ({
     timestamp_end,
     // paragraph_idx,
     // words: wordsArray,
+    segments,
     index_item,
     transcription_segment,
   } = data;
@@ -59,6 +61,9 @@ const VideoSingleTranslatedTranscript = ({
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   // const { theme } = useTheme();
+  const words = useMemo(() => {
+    return segments.flatMap((segment) => segment.words ?? []) || [];
+  }, [segments]);
 
   const {
     translationTargetLanguage,
@@ -222,6 +227,10 @@ const VideoSingleTranslatedTranscript = ({
       return latestPendingEdit.paragraph_text;
     }
 
+    if (words.length !== 0) {
+      return <TranslatedWordRender words={words} />;
+    }
+
     return timestamp_text;
   }, [
     isEditing,
@@ -342,6 +351,8 @@ const VideoSingleTranslatedTranscript = ({
             : renderTranscript()}
         </p>
       </div>
+
+      {/* {words.length !== 0 && <TranslatedWordRender words={words} />} */}
 
       <div className={cn('flex justify-end items-center mt-auto', '   ')}>
         <Button

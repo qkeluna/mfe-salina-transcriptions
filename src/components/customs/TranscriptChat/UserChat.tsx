@@ -13,7 +13,7 @@ import {
   IDeleteChatRequestPayload,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
-import { cn } from '@/lib/utils';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -82,12 +82,7 @@ const UserChat = ({
     ),
   );
 
-  const relativeDateCreated = DateTime.fromFormat(
-    createdDate || '',
-    'yyyy-MM-dd HH:mm:ss',
-  )
-    .plus({ hour: 8 })
-    .toRelative();
+  const relativeDateCreated = getRelativeDate(createdDate || '');
 
   const duration = DateTime.now().diff(
     DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({
@@ -155,8 +150,8 @@ const UserChat = ({
         <div className="flex flex-col items-end gap-1 mb-4">
           <div
             className={cn(
-              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph',
-              file && 'bg-transparent px-0 py-0',
+              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-3',
+              file && 'bg-transparent px-0 py-0 mb-0',
               makewithairoute &&
                 !makewithaidocs &&
                 'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
@@ -338,7 +333,7 @@ const UserChat = ({
           {!isLoading && (
             <span className="mr-2 text-right text-xxs opacity-40 text-text-paragraph">
               {duration > 7
-                ? DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss')
+                ? DateTime.fromISO(createdDate || '')
                     .plus({ hour: 8 })
                     .toLocaleString()
                 : relativeDateCreated}
