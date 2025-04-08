@@ -22,7 +22,6 @@ import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate'
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
@@ -66,6 +65,7 @@ import {
   calculateCpl,
 } from '@/lib/helpers/stringHelpers';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -448,7 +448,7 @@ const VideoCloseCaption = () => {
     'setCallSentences',
   ]);
 
-  const { batchUpdateSegment } = syncTranscript();
+  const { batchUpdateSegment } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({

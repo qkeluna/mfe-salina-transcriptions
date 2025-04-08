@@ -22,7 +22,6 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import TranscriptList from '@/components/customs/Transcription/NewWorkflow/TranscriptList';
 import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
@@ -36,6 +35,7 @@ import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 
 interface Props {
   className?: string;
@@ -73,7 +73,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'setSentencesDetails',
     'setCallSentences',
   ]);
-  const { batchUpdateParagraphMutation } = syncTranscript();
+  const { batchUpdateParagraphMutation, batchUpdateTranslatedParagraph } =
+    batchUpdate();
 
   const {
     mutate: batchUpdateParagraphMute,
@@ -281,7 +282,36 @@ const VideoTranscript = ({ className = '' }: Props) => {
     setIsSavingEdits(true);
     const paragraphIds = Object.keys(pendingEdits);
 
+    // const latestEdits = paragraphIds.map((paragraphId) => {
+    //   const editsForParagraph = pendingEdits[paragraphId];
+    //   const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+
+    //   return {
+    //     type: 'edit',
+    //     paragraph_id: latestEdit.paragraph_id,
+    //     paragraph_text: latestEdit.paragraph_text,
+    //     ...(latestEdit.paragraph_start && {
+    //       paragraph_start: latestEdit.paragraph_start,
+    //     }),
+    //     ...(latestEdit.paragraph_end && {
+    //       paragraph_end: latestEdit.paragraph_end,
+    //     }),
+    //   };
+    // });
+
     try {
+      const modelUsed = isWordCountMatch
+        ? TRANSLATION_SERVICE.O1MINI
+        : TRANSLATION_SERVICE.GPT4O;
+
+      // const response = await batchUpdateTranslatedParagraph({
+      //   process_id: processId || '',
+      //   model_used: modelUsed,
+      //   target_translation_iso_code: targetTranslationISOCode || '',
+      //   paragraph_updates: latestEdits,
+      // });
+      // console.log(response);
+
       if (showTranslatedData) {
         let translatedDataCopy = [...showTranslatedData];
 
@@ -299,7 +329,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
         await persistVideoTranslationIDB(
           processId || '',
-          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+          `${translationService}-${modelUsed}`,
           targetTranslationISOCode || '',
           translatedDataCopy,
         );

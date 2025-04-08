@@ -1,0 +1,134 @@
+import { useAxios } from '@/hooks/useAxios';
+import {
+  VersionHistoryByParagraphPayload,
+  VersionHistoryByParagraphResponse,
+  VersionHistoryResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { SALINA } from '@/shared/endpoints/endpoints';
+import { useInfiniteQuery } from 'react-query';
+
+const { GET } = useAxios();
+
+const versionHistory = () => {
+  const getVersionHistory = async (payload: { process_id: string }) => {
+    const response = await GET<VersionHistoryResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY,
+      params: { process_id: payload.process_id },
+    });
+    return response.data;
+  };
+
+  const getVersion = async (payload: {
+    process_id: string;
+    version: number;
+    limit?: number;
+    page?: number;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.VIEW_VERSION,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getVersionHistoryParagraphs = async (
+    payload: VersionHistoryByParagraphPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_PARAGRAPH,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getInfiniteVersionHistoryParagraphs = ({
+    payload,
+    enabled,
+    queryKeyVersion,
+  }: {
+    payload: VersionHistoryByParagraphPayload;
+    enabled: boolean;
+    queryKeyVersion?: number;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: [
+        'version-history-paragraphs',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response = await getVersionHistoryParagraphs(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
+  const getVersionHistorySentences = async (
+    payload: VersionHistoryByParagraphPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_SENTENCE,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getInfiniteVersionHistorySentences = ({
+    payload,
+    enabled,
+    queryKeyVersion,
+  }: {
+    payload: VersionHistoryByParagraphPayload;
+    enabled: boolean;
+    queryKeyVersion?: number;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: [
+        'version-history-sentences',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response = await getVersionHistorySentences(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
+  return {
+    getVersionHistory,
+    getVersion,
+    getVersionHistoryParagraphs,
+    getInfiniteVersionHistoryParagraphs,
+    getVersionHistorySentences,
+    getInfiniteVersionHistorySentences,
+  };
+};
+
+export default versionHistory;

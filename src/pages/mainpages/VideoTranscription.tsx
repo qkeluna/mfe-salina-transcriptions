@@ -24,8 +24,8 @@ import {
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -280,7 +280,7 @@ const VideoTranscription = () => {
     'addTranscriptByParagraphs',
   ]);
 
-  const { getVersionHistory } = syncTranscript();
+  const { getVersionHistory } = versionHistory();
   const { getVideoDetailsQuery } = videoServices();
 
   const [callParagraphs, setCallParagraphs] = useState(false);

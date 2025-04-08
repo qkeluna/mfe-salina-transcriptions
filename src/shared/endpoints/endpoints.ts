@@ -282,6 +282,8 @@ export const SALINA = {
       GET_TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence`,
 
       CREATE_WORD_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/words/create`,
+      BATCH_UPDATE_PARAGRAPH_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/batch-update`,
+      BATCH_UPDATE_SENTENCE_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence/batch_update`,
     },
 
     AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,

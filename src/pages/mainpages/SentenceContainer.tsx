@@ -4,7 +4,7 @@
 import Sentences from '@/components/customs/idiom/Sentences';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
@@ -30,7 +30,7 @@ import { useSearchParams } from 'react-router-dom';
  * It provides the necessary context and manages the active sentence state.
  */
 const SentenceContainer = () => {
-  const { batchUpdateSentence } = syncTranscript();
+  const { batchUpdateSentence, batchUpdateTranslatedSentence } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const {
@@ -171,34 +171,62 @@ const SentenceContainer = () => {
     });
 
     try {
-      if (translatedSentencesDetails && translatedSentencesDetails.length > 0) {
-        const updatedTranslatedSentences = [...translatedSentencesDetails];
+      await batchUpdateTranslatedSentence({
+        process_id: processId || '',
+        sentences: latestEdits as PendingSentenceEdits[],
+        model_used: isWordCountMatch
+          ? TRANSLATION_SERVICE.O1MINI
+          : TRANSLATION_SERVICE.GPT4O,
+        target_translation_iso_code: targetTranslationISOCode || '',
+      }).then((response) => {
+        if (response.data && Array.isArray(response.data)) {
+          const updatedTranslatedSentences = [...translatedSentencesDetails];
 
-        latestEdits.forEach((edit) => {
-          const paragraphIndex = updatedTranslatedSentences.findIndex(
-            (paragraph) => paragraph.timestamp_start === edit.timestamp_start,
-          );
+          response.data.forEach((item) => {
+            const oldSentence = item.old_sentence;
+            const newSentence = item.new_sentence;
 
-          if (paragraphIndex !== -1) {
-            updatedTranslatedSentences[paragraphIndex].sentence =
-              edit.timestamp_text;
-          }
-        });
+            const oldSentenceIndex = updatedTranslatedSentences.findIndex(
+              (sentence) =>
+                sentence.timestamp_start === oldSentence.timestamp_start,
+            );
 
-        persistVideoTranslationIDB(
-          processId || '',
-          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-          targetTranslationISOCode || '',
-          updatedTranslatedSentences,
-          'sentence',
-        ).then(() => {
-          setTranslatedSentencesDetails(updatedTranslatedSentences);
-          resetReactVirtualized();
-          setIsTranslationsEditing(false);
-          setIsSavingEdits(false);
-          setPendingEdits({});
-        });
-      }
+            if (oldSentenceIndex !== -1) {
+              updatedTranslatedSentences[oldSentenceIndex] = {
+                ...updatedTranslatedSentences[oldSentenceIndex],
+                words: newSentence.words.map((w: TranscribeWord) => ({
+                  ...w,
+                  _id: w._id,
+                  word: w.word,
+                  timestamp_start: w.timestamp_start,
+                  timestamp_end: w.timestamp_end,
+                  speaker: w.speaker,
+                  version: w.version,
+                  confidence: w.confidence,
+                  timestamp_text: w.timestamp_text,
+                })),
+                sentence: newSentence.timestamp_text,
+                _id: newSentence.sentence_id,
+              };
+            }
+          });
+
+          persistVideoTranslationIDB(
+            processId || '',
+            `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            targetTranslationISOCode || '',
+            updatedTranslatedSentences,
+            'sentence',
+          ).then(() => {
+            setTranslatedSentencesDetails(updatedTranslatedSentences);
+            resetReactVirtualized();
+
+            setIsTranslationsEditing(false);
+            setIsSavingEdits(false);
+            setPendingEdits({});
+          });
+        }
+      });
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);

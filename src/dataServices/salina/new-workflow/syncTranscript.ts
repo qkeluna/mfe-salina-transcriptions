@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-restricted-syntax */
-import { toast } from '@/components/ui/use-toast';
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
@@ -8,20 +7,9 @@ import {
   IUpdateSentenceRequest,
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
-import {
-  BatchUpdateParagraphPayload,
-  BatchUpdateParagraphResponse,
-  BatchUpdateSegmentPayload,
-  BatchUpdateSentenceResponse,
-  BatchUpdateSentencePayload,
-  VersionHistoryByParagraphPayload,
-  VersionHistoryByParagraphResponse,
-  VersionHistoryResponse,
-  BatchUpdateSegmentResponse,
-} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
-import { useInfiniteQuery, useMutation, useQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST, PUT } = useAxios();
 
@@ -157,56 +145,6 @@ const syncTranscript = () => {
     return response;
   };
 
-  // New Workflow for Batch Update Segment
-  const batchUpdateSegment = async (payload: BatchUpdateSegmentPayload) => {
-    const response = await POST<BatchUpdateSegmentResponse>({
-      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SEGMENT,
-      data: payload,
-    });
-
-    return response;
-  };
-
-  // New Workflow for Batch Update Paragraph
-  const batchUpdateParagraph = async (
-    payload: BatchUpdateParagraphPayload,
-  ): Promise<BatchUpdateParagraphResponse> => {
-    const response = await POST<BatchUpdateParagraphResponse>({
-      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_PARAGRAPH,
-      data: payload,
-    });
-
-    return response.data;
-  };
-
-  const batchUpdateParagraphMutation = () => {
-    const mutate = useMutation<
-      BatchUpdateParagraphResponse,
-      Error,
-      BatchUpdateParagraphPayload
-    >({
-      mutationFn: batchUpdateParagraph,
-      onSuccess: () => {
-        toast({
-          variant: 'success',
-          title: 'Transcript updated successfully',
-          duration: 1000,
-        });
-      },
-    });
-
-    return mutate;
-  };
-  // New Workflow for Batch Update Sentence
-  const batchUpdateSentence = async (payload: BatchUpdateSentencePayload) => {
-    const response = await POST<BatchUpdateSentenceResponse>({
-      url: SALINA.TRANSCRIBE.SYNC.BATCH_UPDATE_SENTENCE,
-      data: payload,
-    });
-
-    return response;
-  };
-
   /**
    * Updates the translation with the provided payload.
    *
@@ -321,117 +259,6 @@ const syncTranscript = () => {
     return responseQuery;
   };
 
-  const getVersionHistory = async (payload: { process_id: string }) => {
-    const response = await GET<VersionHistoryResponse>({
-      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY,
-      params: { process_id: payload.process_id },
-    });
-    return response.data;
-  };
-
-  const getVersion = async (payload: {
-    process_id: string;
-    version: number;
-    limit?: number;
-    page?: number;
-  }) => {
-    const response = await GET<any>({
-      url: SALINA.TRANSCRIBE.GET.VIEW_VERSION,
-      params: payload,
-    });
-    return response.data;
-  };
-
-  const getVersionHistoryParagraphs = async (
-    payload: VersionHistoryByParagraphPayload,
-  ) => {
-    const response = await GET<VersionHistoryByParagraphResponse>({
-      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_PARAGRAPH,
-      params: payload,
-    });
-    return response.data;
-  };
-
-  const getInfiniteVersionHistoryParagraphs = ({
-    payload,
-    enabled,
-    queryKeyVersion,
-  }: {
-    payload: VersionHistoryByParagraphPayload;
-    enabled: boolean;
-    queryKeyVersion?: number;
-  }) => {
-    return useInfiniteQuery({
-      queryKey: [
-        'version-history-paragraphs',
-        payload.page,
-        payload.version,
-        queryKeyVersion || payload.version,
-      ],
-      queryFn: async ({ pageParam }) => {
-        const pagePayload: VersionHistoryByParagraphPayload = {
-          ...payload,
-          page: pageParam || payload.page,
-        };
-        const response = await getVersionHistoryParagraphs(pagePayload);
-        return response;
-      },
-      getNextPageParam: (lastPage) => {
-        const nextPage = (lastPage.pagination.page || 0) + 1;
-        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
-      },
-      keepPreviousData: true,
-      enabled,
-      staleTime: Infinity,
-      retry: 0,
-    });
-  };
-
-  const getVersionHistorySentences = async (
-    payload: VersionHistoryByParagraphPayload,
-  ) => {
-    const response = await GET<VersionHistoryByParagraphResponse>({
-      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_SENTENCE,
-      params: payload,
-    });
-    return response.data;
-  };
-
-  const getInfiniteVersionHistorySentences = ({
-    payload,
-    enabled,
-    queryKeyVersion,
-  }: {
-    payload: VersionHistoryByParagraphPayload;
-    enabled: boolean;
-    queryKeyVersion?: number;
-  }) => {
-    return useInfiniteQuery({
-      queryKey: [
-        'version-history-sentences',
-        payload.page,
-        payload.version,
-        queryKeyVersion || payload.version,
-      ],
-      queryFn: async ({ pageParam }) => {
-        const pagePayload: VersionHistoryByParagraphPayload = {
-          ...payload,
-          page: pageParam || payload.page,
-        };
-        const response = await getVersionHistorySentences(pagePayload);
-        return response;
-      },
-      getNextPageParam: (lastPage) => {
-        const nextPage = (lastPage.pagination.page || 0) + 1;
-        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
-      },
-      keepPreviousData: true,
-      enabled,
-      staleTime: Infinity,
-      retry: 0,
-    });
-  };
-
   // New Workflow for Find and Replace All Original
   const findAndReplaceAllOriginal = async (
     payload: IFindAndReplaceAllOriginalPayload,
@@ -487,23 +314,15 @@ const syncTranscript = () => {
     useTranscriptParagraphsQuery,
     getTranscriptParagraphs,
     updateTranscript,
-    batchUpdateSegment,
-    batchUpdateParagraph,
-    batchUpdateSentence,
     updateTranslation,
     getTranscript,
     updateSentence,
     updateSentenceTranslation,
     getTranscriptDetails,
-    getVersionHistory,
-    getVersion,
-    getInfiniteVersionHistoryParagraphs,
-    getInfiniteVersionHistorySentences,
     findAndReplaceAllOriginal,
     findAndReplaceSingle,
     findAndReplaceAllTranslated,
     proofreadSegment,
-    batchUpdateParagraphMutation,
   };
 };
 
