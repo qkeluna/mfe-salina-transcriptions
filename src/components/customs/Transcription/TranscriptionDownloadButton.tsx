@@ -120,7 +120,7 @@ const TrancriptionDownloadButton = ({
             id="transcription-salina-download-transcript"
             icon={<Download className="w-5 h-5 text-icon-main" />}
             variant="ghost"
-            className="!text-[14px] hover:bg-hover-icon"
+            className="!text-[14px] hover:bg-hover-icon p-2"
             childClass={cn(
               'capitalize font-semibold flex-row-reverse !text-[14px]',
             )}

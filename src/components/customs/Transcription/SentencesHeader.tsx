@@ -18,16 +18,12 @@ import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useLocation } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import WordMatchButton from '../Translate/WordMatchButton';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ApplyAllButton from '../Translate/ApplyAllButton';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 interface HeaderProps {
   processIdFromParams: string | null;
@@ -69,34 +65,30 @@ const SentencesHeader = ({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <HoverCard openDelay={1} closeDelay={1}>
-        <HoverCardTrigger>
-          <PopoverTrigger
-            className="flex items-center focus-visible:outline-none"
-            disabled={
-              isTranslatingTranscript ||
-              isReprocessingChunk ||
-              isWordCountLoading
-            }
-          >
-            <div className="relative">
-              <Button
-                id="more-button-videotranslated"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
-                variant="ghost"
-                icon={<Icon.ThreeVerticalDots className="w-4" />}
-                childClass="flex-row-reverse"
-                disabled={
-                  isTranslatingTranscript ||
-                  isReprocessingChunk ||
-                  isWordCountLoading
-                }
-              />
-            </div>
-          </PopoverTrigger>
-        </HoverCardTrigger>
-        <HoverCardContent className="w-fit">More</HoverCardContent>
-      </HoverCard>
+      <TooltipWrapper side="bottom" content="More">
+        <PopoverTrigger
+          className="flex items-center focus-visible:outline-none"
+          disabled={
+            isTranslatingTranscript || isReprocessingChunk || isWordCountLoading
+          }
+        >
+          <div className="relative">
+            <Button
+              id="more-button-videotranslated"
+              className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
+              variant="ghost"
+              icon={<Icon.ThreeVerticalDots className="w-4" />}
+              childClass="flex-row-reverse"
+              disabled={
+                isTranslatingTranscript ||
+                isReprocessingChunk ||
+                isWordCountLoading
+              }
+            />
+          </div>
+        </PopoverTrigger>
+      </TooltipWrapper>
+
       <PopoverContent
         className="flex gap-3 w-full items-center"
         onMouseLeave={() => setIsOpen(false)}
