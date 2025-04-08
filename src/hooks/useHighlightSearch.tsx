@@ -1024,8 +1024,11 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         process_id: processId!,
         target_translation_iso_code: langCode,
         model_used: serviceWithModel,
-        find: findQuery,
-        replace_with: replaceQuery,
+        find: highlightPositions.map((item) => ({
+          word_id: item._id,
+          word_text: findQuery,
+        })),
+        replace: replaceQuery,
       });
 
       if (response.data.success && response.data.data) {
@@ -1253,12 +1256,19 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             ? `${TRANSLATION_SERVICE.O1MINI}`
             : `${TRANSLATION_SERVICE.GPT4O}`;
 
+          const selectedWord = highlightPositions[currentHighlightIndex];
+
           const response = await findAndReplaceAllTranslated({
             process_id: processId!,
             target_translation_iso_code: langCode,
             model_used: serviceWithModel,
-            find: findQuery,
-            replace_with: replaceQuery,
+            find: [
+              {
+                word_id: selectedWord._id,
+                word_text: findQuery,
+              },
+            ],
+            replace: replaceQuery,
           });
 
           if (response.data.success && response.data.data) {

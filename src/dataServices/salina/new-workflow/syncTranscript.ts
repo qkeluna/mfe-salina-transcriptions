@@ -82,8 +82,11 @@ interface IFindAndReplaceAllTranslatedPayload {
   process_id: string;
   target_translation_iso_code: string;
   model_used: string;
-  find: string;
-  replace_with: string;
+  find: {
+    word_id: string;
+    word_text: string;
+  }[];
+  replace: string;
 }
 
 /**
