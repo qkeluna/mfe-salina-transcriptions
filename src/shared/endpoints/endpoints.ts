@@ -324,7 +324,8 @@ export const SALINA = {
       VIDEO_TRANSLATION_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/reprocessed_chunks`,
       TRANSLATION_PROGRESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/get_translation_progress`,
       TRANSRIPT_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/paragraphs`,
-      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
+      // TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
+      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraphs`,
 
       // New Endpoints for Salina Transcribe V2
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,

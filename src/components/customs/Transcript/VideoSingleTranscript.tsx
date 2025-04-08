@@ -280,14 +280,16 @@ const VideoSingleTranscript = ({
       htmlContent,
     };
 
+    setIsTyping(false);
+    setIsEditing(false);
+
     if (latestPendingEdit?.paragraph_text === plainText) {
       addPendingEdit(paragraphsData._id, paragraphUpdate);
       return;
     }
-
-    setIsTyping(false);
-    setIsEditing(false);
   };
+
+  console.log({ isEditing, isTranscriptEditing });
 
   const renderTranscript = () => {
     if (isEditing || isTranscriptEditing) {

@@ -874,9 +874,8 @@ const useTranslate = () => {
     try {
       const response = await getUserTranslateParagraph({
         process_id: processId!,
-        target_translation_iso_code: language.value,
-        translated_by: isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt',
-        // model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt',
+        language_code: language.value,
+        model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
         skip: page,
       });
 
@@ -932,18 +931,20 @@ const useTranslate = () => {
     } catch (error) {
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
-      console.log({ serverResponse, detail });
+      // if (serverResponse === undefined) {
+      //   setIsTranslatingTranscript(false);
+      // }
 
-      if (serverResponse === undefined) {
-        setIsTranslatingTranscript(false);
-      }
-
-      const errorMessages = ['Sentence not found', 'Not Found'];
+      const errorMessages = [
+        'Sentence not found',
+        'Not Found',
+        'Transcription not found',
+      ];
 
       if (
-        errorMessages.includes(serverResponse.toLowerCase()) ||
+        errorMessages.includes(serverResponse?.toLowerCase()) ||
         errorMessages.includes(serverResponse) ||
-        errorMessages.includes(detail.toLowerCase()) ||
+        errorMessages.includes(detail?.toLowerCase()) ||
         errorMessages.includes(detail)
       ) {
         translateVideo({
@@ -972,6 +973,8 @@ const useTranslate = () => {
 
         // return;
       }
+
+      console.log({ serverResponse, detail });
 
       setShowTranslatedData(clonedShowTranslatedParagraphs);
       setTranslatedSentencesDetails(clonedTranslatedSentencesDetails);

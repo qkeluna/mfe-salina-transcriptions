@@ -9,7 +9,10 @@ import {
   // ITranslateProgressResponse,
   IUpdateTranslatedDocsRequest,
 } from '@/lib/typings/IDocumentsTranslate';
-import { TranslatedCloseCaption, TranslatedParagraphApiResponse } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import {
+  TranslatedCloseCaption,
+  TranslatedParagraphApiResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useQuery } from 'react-query';
 
@@ -206,8 +209,8 @@ export const useTranslateQuery = () => {
 
   const getUserTranslateParagraph = async (payload: {
     process_id: string;
-    target_translation_iso_code: string;
-    translated_by: string;
+    language_code: string;
+    model_used: string;
     skip?: number;
     limit?: number;
     // model_used: string;
