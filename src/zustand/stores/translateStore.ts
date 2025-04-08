@@ -48,6 +48,14 @@ export interface TranscriptData {
   is_reprocess?: boolean;
 }
 
+export interface TranslatedWord {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  timestamp_text: string;
+  model_used: string;
+}
+
 export interface Segment {
   segment_idx: number;
   timestamp_text: string;
@@ -58,6 +66,7 @@ export interface Segment {
   timestamp_cps: number;
   timestamp_cpm: number;
   timestamp_cpl: number;
+  words?: TranslatedWord[];
 }
 
 interface ParsedData {

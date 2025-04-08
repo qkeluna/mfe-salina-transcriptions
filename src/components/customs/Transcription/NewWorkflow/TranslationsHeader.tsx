@@ -162,6 +162,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
+    handleGetTranslationTranscript,
     createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
@@ -175,6 +176,10 @@ const TranslationsHeader = () => {
 
   const { getYandexSupportedLanguages } = useYandexCountries();
   const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
+
+  const [translatedLanguage, setTranslatedLanguage] = useState<
+    SelectedLanguage | undefined
+  >(undefined);
 
   // Listen for the closecaption-data-complete event
   useEffect(() => {
@@ -315,6 +320,16 @@ const TranslationsHeader = () => {
             : TRANSLATION_SERVICE.GPT4O,
           language: translationLanguage!,
           // user_id: '66d2ac610adf734f5259e75c',
+        });
+
+        // handleLanguageSelect({
+        //   language: translationTargetLanguage,
+        //   isWordCountMatchPayload: isWordCountMatch,
+        // });
+
+        handleGetTranslationTranscript({
+          language: translationTargetLanguage,
+          isWordCountMatchPayload: isWordCountMatch,
         });
 
         queryClient.invalidateQueries({
@@ -465,21 +480,30 @@ const TranslationsHeader = () => {
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
+  const language = useMemo(() => {
+    if (!translationLanguage) return undefined;
+    return combinedSupportedLanguage.find(
+      (lang) => lang.value.toLowerCase() === translationLanguage.toLowerCase(),
+    );
+  }, [combinedSupportedLanguage, translationLanguage]);
+
   useEffect(() => {
     if (translationLanguage) {
-      const language = combinedSupportedLanguage.find(
-        (lang) =>
-          lang.value.toLowerCase() === translationLanguage.toLowerCase(),
-      );
       if (language) {
-        setTranslationTargetLanguage(language);
+        setTranslatedLanguage(language);
         handleLanguageSelect({
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
       }
     }
-  }, [translationLanguage, translationService]);
+  }, [translationLanguage, language]);
+
+  useEffect(() => {
+    if (translatedLanguage) {
+      setTranslationTargetLanguage(translatedLanguage);
+    }
+  }, [translatedLanguage]);
 
   // console.log(versionHistory);
 

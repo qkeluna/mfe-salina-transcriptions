@@ -101,7 +101,6 @@ const useTranslate = () => {
     isWordCountMatch,
     toReprocessTranslatedData,
     setIsWordCountMatch,
-    addParsedCloseCaption,
     setParsedCloseCaption,
     setIsReprocessingTranslation,
     setIsReprocessingChunk,
@@ -109,6 +108,7 @@ const useTranslate = () => {
     setTranslatedParagraphs,
     setParsedTranslatedParagraphs,
     showTranslatedData,
+    addParsedTranslatedParagraphs,
     showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
   } = useTranslatedStore([
     'setTranslatedBy',
@@ -126,7 +126,6 @@ const useTranslate = () => {
     'isWordCountMatch',
     'toReprocessTranslatedData',
     'setIsWordCountMatch',
-    'addParsedCloseCaption',
     'setParsedCloseCaption',
     'setIsReprocessingTranslation',
     'setIsReprocessingChunk',
@@ -135,6 +134,7 @@ const useTranslate = () => {
     'setParsedTranslatedParagraphs',
     'showTranslatedData',
     'showTranslatedCloseCaption',
+    'addParsedTranslatedParagraphs',
   ]);
 
   const translatePayload = {
@@ -879,13 +879,41 @@ const useTranslate = () => {
         skip: page,
       });
 
-      const translatedData = response.data.translated_timestamps;
+      const translatedData = response.data;
 
-      const allSegments = translatedData.flatMap((item) => item.segments);
+      console.log({ translatedData });
 
-      allSegments.forEach((segment) => {
-        addParsedCloseCaption(segment);
+      translatedData.forEach((item, idx) => {
+        addParsedTranslatedParagraphs({
+          paragraph_id: item._id,
+          _id: item._id,
+          text: item.timestamp_text,
+          language: item.target_translation_iso_code,
+          paragraph_idx: idx,
+          segments: item.segments.map((segment, idx) => {
+            return {
+              segment_idx: idx,
+              timestamp_text: segment.timestamp_text,
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              speaker: '',
+              _id: segment._id,
+              timestamp_cps: 0,
+              timestamp_cpm: 0,
+              timestamp_cpl: 0,
+              words: segment.words,
+            };
+          }),
+        });
       });
+
+      // const allSegments = translatedData.flatMap((item) => item.segments);
+
+      // allSegments.forEach((segment) => {
+      //   addParsedCloseCaption(segment);
+      // });
+
+      // addParsedTranslatedParagraphs(translatedData);
 
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 

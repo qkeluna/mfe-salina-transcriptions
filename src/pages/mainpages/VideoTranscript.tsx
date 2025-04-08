@@ -95,6 +95,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'isWordCountMatch',
     'setShowTranslatedData',
   ]);
+
+  console.log({ translationTargetLanguage });
+
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');

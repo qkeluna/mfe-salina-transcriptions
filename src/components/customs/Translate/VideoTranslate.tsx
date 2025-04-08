@@ -23,6 +23,7 @@ import _ from 'lodash';
 import { toast } from '@/components/ui/use-toast';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import TranslatedWordRender from './TranslatedWord';
 
 interface SingleTranscriptProps {
   data: ITranslatedCloseCaption;
@@ -47,7 +48,8 @@ const VideoSingleTranslate = ({
     timestamp_start,
     timestamp_text,
     words: wordsArray,
-    _id,
+
+    // _id,
   } = data;
 
   const contentRef = useRef<string>(timestamp_text || '');
@@ -216,24 +218,24 @@ const VideoSingleTranslate = ({
     });
   };
 
-  const renderWords = useMemo(() => {
-    if (wordsArray && wordsArray.length > 0) {
-      return wordsArray.map((textData: any, index: number) => {
-        return (
-          <p
-            key={`word-${_id}-${index}`}
-            className="inline-flex items-center justify-center"
-          >
-            <p className="inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-[15px] leading-[28px] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white">
-              {textData.timestamp_text}
-            </p>
-          </p>
-        );
-      });
-    }
+  // const renderWords = useMemo(() => {
+  //   if (wordsArray && wordsArray.length > 0) {
+  //     return wordsArray.map((textData: any, index: number) => {
+  //       return (
+  //         <p
+  //           key={`word-${_id}-${index}`}
+  //           className="inline-flex items-center justify-center"
+  //         >
+  //           <p className="inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-[15px] leading-[28px] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white">
+  //             {textData.timestamp_text}
+  //           </p>
+  //         </p>
+  //       );
+  //     });
+  //   }
 
-    return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [wordsArray, _id]);
+  //   return <span className="text-xs opacity-40">[add caption here]</span>;
+  // }, [wordsArray, _id]);
 
   const renderContent = () => {
     if (isEditing && isTranslationsEditing) {
@@ -266,7 +268,7 @@ const VideoSingleTranslate = ({
     }
 
     if (wordsArray && wordsArray.length > 0) {
-      return renderWords;
+      return <TranslatedWordRender words={wordsArray as any} />;
     }
 
     // Always prefer contentRef as the source of truth

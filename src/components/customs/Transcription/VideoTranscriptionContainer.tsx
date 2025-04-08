@@ -198,6 +198,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             timestamp_end: segment.timestamp_end,
             timestamp_start: segment.timestamp_start,
             timestamp_text: segment.timestamp_text,
+            words: segment.words,
           };
         });
       });

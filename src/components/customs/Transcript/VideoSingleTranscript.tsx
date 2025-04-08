@@ -291,8 +291,6 @@ const VideoSingleTranscript = ({
     }
   };
 
-  console.log({ isEditing, isTranscriptEditing });
-
   const renderTranscript = () => {
     if (isEditing || isTranscriptEditing) {
       const htmlContent =

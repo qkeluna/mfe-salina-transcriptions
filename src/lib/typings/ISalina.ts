@@ -29,15 +29,19 @@ import {
   TranscribeWordTimestamp,
   TranscribeSchemaResponseSpeakerSchema,
   abortUploadRequestPayload,
+  TranslatedTranscriptTimestamps,
 } from '@/schema/salina';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
 
 export type ITranscriptTimestamps = z.infer<typeof TranscriptTimestamps>;
+export type ITranslatedTranscriptTimestamps = z.infer<
+  typeof TranslatedTranscriptTimestamps
+>;
 
 export type ITranscribeWordTimestamps = z.infer<typeof TranscribeWordTimestamp>;
 
-export type ITranslatedCloseCaption = Omit<ITranscriptTimestamps, 'proofread'>;
+export type ITranslatedCloseCaption = Omit<ITranslatedTranscriptTimestamps, 'proofread'>;
 
 export type ITranscriptWordsTimestamps = z.infer<typeof transcribeWords>;
 
