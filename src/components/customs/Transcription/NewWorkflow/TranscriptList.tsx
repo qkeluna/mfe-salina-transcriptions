@@ -48,9 +48,8 @@ const TranscriptList = ({
   //   const context: any = useTranscriptContext(); // Access the context
   //   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
 
-  const { transcriptByParagraphs } = transcriptionStore([
-    'transcriptByParagraphs',
-  ]);
+  const { transcriptByParagraphs, setTranscriptByParagraphs } =
+    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
 
   const transcriptByParagraphsMemo = useMemo(() => {
     return transcriptByParagraphs;
@@ -59,7 +58,10 @@ const TranscriptList = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
-  const { addPendingEdit } = transcribeStore(['addPendingEdit']);
+  const { addPendingEdit, pendingEdits } = transcribeStore([
+    'addPendingEdit',
+    'pendingEdits',
+  ]);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
@@ -100,6 +102,8 @@ const TranscriptList = ({
     // e: React.DragEvent<HTMLDivElement>,
     targetId: string,
   ): 'left' | 'right' | 'top' | 'bottom' | null => {
+    console.log({ targetId });
+
     const targetElement = itemRefs.current.get(targetId);
 
     if (!targetElement || !targetId) return null;
@@ -166,27 +170,66 @@ const TranscriptList = ({
     e.preventDefault();
     setDragDirection(null);
     targetMergeIndex.current = 0;
+
     if (!draggedItem || draggedItem._id === targetId) return;
 
     const transcriptByParagraphs: TranscriptByParagraphs[] =
       transcriptByParagraphsMemo;
 
-    const targetCurrentIndex = transcriptByParagraphs.findIndex(
-      (item) => item._id === draggedItem._id,
+    const parentChildren = document.getElementById('transcript-list-parent')
+      ?.children[0] as HTMLElement;
+
+    const childNodes = parentChildren.childNodes;
+
+    const currentList = [];
+
+    for (const child of childNodes) {
+      const a =
+        child.childNodes[0].childNodes[0].childNodes[0].childNodes[0]
+          .childNodes[0].childNodes[0].childNodes[0];
+
+      const targetHtmlContent = (a as HTMLElement)?.innerHTML;
+
+      if (child instanceof HTMLElement && targetHtmlContent !== undefined) {
+        // ensure it's an Element node
+        currentList.push(child.dataset.id as string); // will be an empty string if no id is set
+      }
+    }
+
+    const currentListparagraphs = transcriptByParagraphsMemo.map(
+      (item) => item._id,
     );
 
-    const targetNextIndex = transcriptByParagraphs.findIndex(
-      (item) => item._id === targetId,
+    console.log({ currentList, currentListparagraphs });
+
+    const targetCurrentIndex = currentList.findIndex(
+      (item) => item === draggedItem._id,
     );
+
+    const targetNextIndex = currentList.findIndex((item) => item === targetId);
+
+    console.log({ targetNextIndex });
+
+    // console.log({ targetCurrentIndex, targetNextIndex });
 
     targetMergeIndex.current = targetCurrentIndex - targetNextIndex;
 
     if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
 
     const direction = getDragDirection(targetId);
-    // const direction = getDragDirection(e, targetId);
+
     setDragDirection(direction);
-    setTargetItem(transcriptByParagraphs[targetNextIndex]);
+    const listItem = currentList[targetNextIndex];
+
+    console.log({ listItem });
+
+    const listItemParagraph = transcriptByParagraphsMemo.find(
+      (item) => item._id === listItem,
+    );
+
+    console.log({ listItemParagraph });
+
+    setTargetItem(listItemParagraph!);
 
     const targetNode =
       itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
@@ -201,6 +244,7 @@ const TranscriptList = ({
   const getIndicatorClass = (itemId: string) => {
     if (itemId !== targetItem?._id) return '';
 
+    console.log({ itemId, targetItemid: targetItem?._id, dragDirection });
     switch (dragDirection) {
       case 'left':
         return 'border-l-[1px] border-primary';
@@ -239,12 +283,6 @@ const TranscriptList = ({
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
 
-    console.log({
-      translationTargetLanguage: translationTargetLanguage.label,
-      hideTranslatedData,
-      makewithsalinaroute,
-    });
-
     if (transcriptElement) {
       resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
     }
@@ -262,9 +300,16 @@ const TranscriptList = ({
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
+
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
+
+    // const filtered = transcriptByParagraphsMemo.filter(
+    //   (item) => item._id !== latestPendingEdit?.paragraph_id,
+    // );
+
+    // console.log({ filtered, latestPendingEdit });
 
     const translatedItem = showTranslatedData.find((_, idx) => index === idx);
 
@@ -282,6 +327,7 @@ const TranscriptList = ({
             key={key}
             style={style}
             id={paragraphsData.timestamp_start}
+            data-id={paragraphsData._id}
             onLoad={measure}
             className={cn(
               'grid',
@@ -364,6 +410,16 @@ const TranscriptList = ({
                     });
                   }
 
+                  // const updatedTranscript = transcriptByParagraphsMemo.filter(
+                  //   (item) => {
+                  //     return item._id !== draggedItem?._id;
+                  //   },
+                  // );
+
+                  // console.log({ updatedTranscript });
+
+                  // setTranscriptByParagraphs(updatedTranscript);
+
                   setDragDirection(null);
 
                   resetReactVirtualized();
@@ -374,7 +430,7 @@ const TranscriptList = ({
                 className={cn(
                   'w-[75%] relative',
                   !hideTranslatedData && 'w-full',
-                  // getIndicatorClass(paragraphsData._id),
+                  getIndicatorClass(paragraphsData._id),
                   // 'shadow-[inset_0_-4px_0_blue]',
                   // 'border-2 border-red-500',
                 )}
@@ -439,6 +495,7 @@ const TranscriptList = ({
       {({ width }) => {
         return (
           <List
+            id="transcript-list-parent"
             ref={listRef}
             className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list

@@ -316,8 +316,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     }
   };
 
-  // console.log(showTranslatedData);
-
   useLayoutEffect(() => {
     if (active) {
       const element = document.getElementById(active);

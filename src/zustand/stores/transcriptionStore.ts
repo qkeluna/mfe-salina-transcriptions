@@ -40,6 +40,15 @@ interface TranscribeState {
   addTranscriptionAndSegments: (
     transcriptionAndSegments: WebsocketTranscriptionResponse,
   ) => void;
+
+  // transcript merge state
+  // transcriptMergeState: TranscriptByParagraphs[][];
+  // setTranscriptMergeState: (
+  //   transcriptMergeState: TranscriptByParagraphs[],
+  // ) => void;
+  // addTranscriptMergeState: (
+  //   transcriptMergeState: TranscriptByParagraphs[],
+  // ) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -92,6 +101,8 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         transcriptionAndSegments,
       ],
     })),
+
+    
 });
 
 export const useTranscriptionStore = create<TranscribeState>()(

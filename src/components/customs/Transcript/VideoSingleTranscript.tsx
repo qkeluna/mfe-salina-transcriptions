@@ -147,14 +147,8 @@ const VideoSingleTranscript = ({
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
 
-    const wordsWithinTimestamp = getWordsArray?.filter(
-      (word) =>
-        timestampToSeconds(word?.timestamp_start) >= start &&
-        timestampToSeconds(word?.timestamp_end) <= end,
-    );
-
-    if (wordsWithinTimestamp) {
-      return wordsWithinTimestamp.map((textData, i: number) => {
+    if (getWordsArray) {
+      return getWordsArray.map((textData, i: number) => {
         const isHighlightedForOption3 =
           selectedHighlightOption === 'option3' &&
           activeWordKey?.timestamp_start! >= textData.timestamp_start &&
@@ -483,7 +477,8 @@ const VideoSingleTranscript = ({
               }
             }}
           >
-            {renderTranscript()}
+            {!(latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
+              renderTranscript()}
           </p>
 
           <div className="flex items-center justify-between">
