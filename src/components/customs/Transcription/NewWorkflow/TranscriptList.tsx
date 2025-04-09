@@ -48,8 +48,9 @@ const TranscriptList = ({
   //   const context: any = useTranscriptContext(); // Access the context
   //   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
 
-  const { transcriptByParagraphs, setTranscriptByParagraphs } =
-    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
+  ]);
 
   const transcriptByParagraphsMemo = useMemo(() => {
     return transcriptByParagraphs;
@@ -58,10 +59,7 @@ const TranscriptList = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
-  const { addPendingEdit, pendingEdits } = transcribeStore([
-    'addPendingEdit',
-    'pendingEdits',
-  ]);
+  const { addPendingEdit } = transcribeStore(['addPendingEdit']);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
@@ -173,8 +171,8 @@ const TranscriptList = ({
 
     if (!draggedItem || draggedItem._id === targetId) return;
 
-    const transcriptByParagraphs: TranscriptByParagraphs[] =
-      transcriptByParagraphsMemo;
+    // const transcriptByParagraphs: TranscriptByParagraphs[] =
+    //   transcriptByParagraphsMemo;
 
     const parentChildren = document.getElementById('transcript-list-parent')
       ?.children[0] as HTMLElement;
