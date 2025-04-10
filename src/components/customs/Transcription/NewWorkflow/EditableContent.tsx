@@ -45,7 +45,7 @@ const EditableContent = ({
     content: '',
     editorProps: {
       attributes: {
-        class: 'outline-none min-h-[2rem] text-[15px] leading-[28px]', // Apply the same styles
+        class: 'outline-none min-h-[2rem] text-transcript', // Apply the same styles
       },
       handleDOMEvents: {
         keydown: (_, event) => {
@@ -85,11 +85,13 @@ const EditableContent = ({
     if (editor && onChange) {
       let timeoutId: NodeJS.Timeout;
 
-      const handleUpdate = () => {
+      const handleResetHeight = () => {
         if (resetIndex != null) {
           resetReactVirtualized({ rowIndex: resetIndex });
         }
+      };
 
+      const handleUpdate = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
@@ -103,7 +105,10 @@ const EditableContent = ({
         }, 300);
       };
 
-      editor.on('update', handleUpdate);
+      editor.on('update', () => {
+        handleResetHeight();
+        handleUpdate();
+      });
 
       return () => {
         editor.off('update', handleUpdate);

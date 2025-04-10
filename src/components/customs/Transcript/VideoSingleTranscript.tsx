@@ -169,7 +169,7 @@ const VideoSingleTranscript = ({
               key={`text-${textData?.timestamp_start}`}
               id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[1px] text-[15px] leading-[28px]',
+                'rounded-[4px] px-[1px] text-transcript',
                 !isTranscriptEditing &&
                   'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
@@ -281,12 +281,11 @@ const VideoSingleTranscript = ({
 
     if (latestPendingEdit?.paragraph_text === plainText) {
       addPendingEdit(paragraphsData._id, paragraphUpdate);
-      return;
     }
   };
 
   const renderTranscript = () => {
-    if (isEditing || isTranscriptEditing) {
+    if (isEditing && isTranscriptEditing) {
       const htmlContent =
         latestPendingEdit?.htmlContent ||
         editInfo.htmlContent ||
@@ -477,8 +476,9 @@ const VideoSingleTranscript = ({
               }
             }}
           >
-            {!(latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
-              renderTranscript()}
+            {!(
+              latestPendingEdit?.htmlContent === '' || timestamp_text === ''
+            ) && renderTranscript()}
           </p>
 
           <div className="flex items-center justify-between">

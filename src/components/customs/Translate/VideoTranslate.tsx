@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -18,9 +19,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import _ from 'lodash';
-import { toast } from '@/components/ui/use-toast';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
@@ -74,8 +73,6 @@ const VideoSingleTranslate = ({
     isMatchCase,
   } = useHighlightSearch('translated');
 
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
-
   const [isEditing, setIsEditing] = useState(false);
 
   const [editInfo, setEditInfo] = useState({
@@ -116,16 +113,16 @@ const VideoSingleTranslate = ({
   }, [timestamp_text, timestamp_start, timestamp_end]);
 
   const latestPendingEdit = useMemo(() => {
-    const paragraphPendingEdits = pendingEdits[data.segment_idx!.toString()];
-    return paragraphPendingEdits?.at(-1);
-  }, [pendingEdits, data.segment_idx]);
+    if (isTranslationsEditing) {
+      const paragraphPendingEdits = pendingEdits[data._id!.toString()];
+      return paragraphPendingEdits?.at(-1);
+    }
+  }, [pendingEdits, data._id, isTranslationsEditing]);
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
     if (!isTyping) {
       setIsTyping(true);
     }
-
-    resetReactVirtualized();
 
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
@@ -173,7 +170,7 @@ const VideoSingleTranslate = ({
     contentRef.current = value;
 
     const segmentUpdate = {
-      segment_id: data.segment_idx!,
+      segment_id: data._id!,
       timestamp_text: value,
       timestamp_start,
       timestamp_end,
@@ -181,19 +178,19 @@ const VideoSingleTranslate = ({
       htmlContent,
     };
 
-    addPendingEdit(data.segment_idx!.toString(), segmentUpdate);
+    addPendingEdit(data._id!.toString(), segmentUpdate);
   };
 
   const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
     handleOnInputChange,
-    data.segment_idx,
+    data._id,
     timestamp_start,
     timestamp_end,
   ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
     const segmentUpdate = {
-      segment_id: data.segment_idx!,
+      segment_id: data._id!,
       timestamp_text: plainText,
       timestamp_start,
       timestamp_end,
@@ -202,20 +199,13 @@ const VideoSingleTranslate = ({
     };
 
     if (latestPendingEdit?.timestamp_text === plainText) {
-      addPendingEdit(data.segment_idx!.toString(), segmentUpdate);
+      addPendingEdit(data._id!.toString(), segmentUpdate);
       return;
     }
 
     setIsTyping(false);
     setIsEditing(false);
     contentRef.current = plainText;
-
-    // Notify that a manual edit was completed
-    toast({
-      title: 'Edit Applied',
-      description: 'The caption has been updated',
-      duration: 2000,
-    });
   };
 
   // const renderWords = useMemo(() => {
@@ -226,7 +216,7 @@ const VideoSingleTranslate = ({
   //           key={`word-${_id}-${index}`}
   //           className="inline-flex items-center justify-center"
   //         >
-  //           <p className="inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-[15px] leading-[28px] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white">
+  //           <p className="inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-transcript justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white">
   //             {textData.timestamp_text}
   //           </p>
   //         </p>
@@ -247,7 +237,7 @@ const VideoSingleTranslate = ({
 
       return (
         <EditableContent
-          id={`editable-closeCaption-translated-${data.segment_idx}`}
+          id={`editable-closeCaption-translated-${data._id}`}
           content={textContent}
           onChange={debounceHandler}
           onBlur={handleSave}
@@ -268,7 +258,13 @@ const VideoSingleTranslate = ({
     }
 
     if (wordsArray && wordsArray.length > 0) {
-      return <TranslatedWordRender words={wordsArray as any} />;
+      return (
+        <TranslatedWordRender
+          words={wordsArray as any}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
     }
 
     // Always prefer contentRef as the source of truth
@@ -304,7 +300,7 @@ const VideoSingleTranslate = ({
         }));
       }
     }
-  }, [data.segment_idx, latestPendingEdit]);
+  }, [data._id, latestPendingEdit]);
 
   useEffect(() => {
     if (translatedData?.length) {
@@ -387,10 +383,10 @@ const VideoSingleTranslate = ({
         <div className="w-full h-full bg-red-500/0">
           <div className="h-[2.75rem] invisible" />
           <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
-            <div className="w-full flex gap-2 items-center">
+            <div className="w-full flex gap-2 items-cente">
               <p
                 className={cn(
-                  'font-normal text-[15px] leading-[28px] text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
+                  'font-normal !text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',

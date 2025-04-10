@@ -18,7 +18,6 @@ interface SingleTranscriptProps {
   active: string | undefined;
   isTranscriptEditing: boolean;
   index: number;
-  length: number;
   isTyping: boolean;
   setIsTyping: (isTyping: boolean) => void;
   paragraphsData: TranscriptByParagraphs;
@@ -30,7 +29,6 @@ const VideoSingleTranscriptContainer = ({
   active,
   isTranscriptEditing,
   index,
-  length,
   isTyping,
   setIsTyping,
   paragraphsData,
@@ -90,21 +88,7 @@ const VideoSingleTranscriptContainer = ({
   }, [isTranscriptEditing, index]);
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        '',
-        hideTranslatedData && 'w-full',
-        index === 0 &&
-          isTranscriptEditing &&
-          `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
-        index === length - 1 &&
-          isTranscriptEditing &&
-          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
-        isTranscriptEditing &&
-          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
-      )}
-    >
+    <div ref={containerRef} className={cn('', hideTranslatedData && 'w-full')}>
       <VideoSingleTranscript
         active={active}
         paragraphsData={paragraphsData}

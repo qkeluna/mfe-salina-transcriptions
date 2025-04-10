@@ -21,7 +21,7 @@ export const useReactVirtualizeHelpers = () => {
       if (listRef.current) {
         listRef.current.recomputeRowHeights(rowIndex);
       }
-    }, 0);
+    }, 1);
   };
 
   return { resetReactVirtualized };

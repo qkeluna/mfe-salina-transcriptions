@@ -99,9 +99,6 @@ const EditingToolbar = ({
     return null;
   };
 
-  // console.log({ historyPosition });
-  // console.log({ editHistory });
-
   // Check if undo or redo is possible
   const canUndo = () => historyPosition > 0;
   const canRedo = () => historyPosition < editHistory.length - 1;
@@ -328,7 +325,11 @@ const EditingToolbar = ({
           </HoverCard>
           <HoverCard>
             <HoverCardTrigger
-              className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2"
+              className={cn(
+                'flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2',
+                (isSavingEdit || Object.keys(pendingEdits).length === 0) &&
+                  'pointer-events-none',
+              )}
               onClick={() => {
                 handleClose?.();
                 resetEditing();

@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import Button from '@/components/ui/button';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -15,6 +14,7 @@ import {
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import Heading from '../../Typography/Heading';
 
 const RestoreVersionModal = ({ version }: { version: number }) => {
@@ -25,7 +25,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
   const {
     getInfiniteVersionHistoryParagraphs,
     getInfiniteVersionHistorySentences,
-  } = syncTranscript();
+  } = versionHistory();
   const { setTranscriptByParagraphs } = transcriptionStore([
     'setTranscriptByParagraphs',
   ]);

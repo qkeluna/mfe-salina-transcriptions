@@ -24,8 +24,8 @@ import {
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -280,7 +280,7 @@ const VideoTranscription = () => {
     'addTranscriptByParagraphs',
   ]);
 
-  const { getVersionHistory } = syncTranscript();
+  const { getVersionHistory } = versionHistory();
   const { getVideoDetailsQuery } = videoServices();
 
   const [callParagraphs, setCallParagraphs] = useState(false);
@@ -965,6 +965,23 @@ const VideoTranscription = () => {
 
     fetchVersionHistory();
   }, [transcriptByParagraphs]);
+
+  // useEffect(() => {
+  //   const fetchTranslatedVersionHistory = async () => {
+  //     if (showTranslatedData) {
+  //       const transcriptVersion = await getVersionHistory({
+  //         process_id: id || '',
+  //       });
+
+  //       const sortedVersions = [...transcriptVersion.data].sort(
+  //         (a, b) => b.version - a.version,
+  //       );
+  //       setTranslatedVersionHistory(sortedVersions);
+  //     }
+  //   };
+
+  //   fetchTranslatedVersionHistory();
+  // }, [showTranslatedData]);
 
   // useEffect(() => {
   //   if (

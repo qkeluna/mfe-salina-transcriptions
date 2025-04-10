@@ -198,6 +198,7 @@ const Sentences = ({ active }: SentencesProps) => {
                     {...translatedItem}
                     translatedSentencesDetails={translatedSentencesDetails}
                     setIsTyping={setIsTyping}
+                    mappedIndex={index}
                   />
                 ) : (
                   <div

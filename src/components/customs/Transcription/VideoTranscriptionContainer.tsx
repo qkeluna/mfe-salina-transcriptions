@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { useSearchParams } from 'react-router-dom';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
+// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
@@ -47,6 +48,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   const processId = searchParams.get('processId');
   const translationService = searchParams.get('translationService');
   const target_translation_iso_code = searchParams.get('translationLanguage');
+  // const [callSegments, setCallSegments] = useState(false);
 
   const { setCloseCaptionDetails } = transcribeStore([
     'setCloseCaptionDetails',
@@ -77,7 +79,24 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
     'translatedSentencesDetails',
   ]);
 
+  // const { getInfiniteSegmentsUpdatedTimestamp } = syncTranscript();
+
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  // const { data: segmentsUpdatedTimestamp } =
+  //   getInfiniteSegmentsUpdatedTimestamp({
+  //     payload: {
+  //       process_id: processId || '',
+  //       target_translation_iso_code: target_translation_iso_code || '',
+  //       model_used: isWordCountMatch
+  //         ? TRANSLATION_SERVICE.O1MINI
+  //         : TRANSLATION_SERVICE.GPT4O,
+  //       skip: 0,
+  //       limit: 10,
+  //     },
+  //     enable:
+  //       showTranslatedData && showTranslatedData.length > 0 && callSegments,
+  //   });
 
   useEffect(() => {
     resetReactVirtualized();
@@ -150,7 +169,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             timestamp_cpl: 0,
             timestamp_cpm: 0,
             timestamp_cps: 0,
-            timestamp_start: item.segments[0].timestamp_start,
+            timestamp_start: item.segments?.[0]?.timestamp_start || '',
             timestamp_end: item.segments.at(-1)?.timestamp_end || '',
             timestamp_text: item.segments
               .map((segment) => segment.timestamp_text)
@@ -172,6 +191,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const reformedCloseCaptions = showTranslatedData.flatMap((item) => {
         return item.segments.map((segment) => {
           return {
+            _id: segment._id,
             segment_idx: segment.segment_idx,
             timestamp_cpl: calculateCpl({ text: segment.timestamp_text }),
             timestamp_cpm: calculateCpm({

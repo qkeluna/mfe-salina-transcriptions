@@ -53,9 +53,9 @@ import { useResetTranslation } from '@/hooks/useResetTranslation';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
-import VersionHistoryContent from './VersionHistoryContent';
 import SentencesHeader from '../SentencesHeader';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
+import VersionHistoryDropdown from './VersionHistoryDropdown';
 
 type Language = {
   label: string;
@@ -147,6 +147,7 @@ const TranslationsHeader = () => {
     isTranslationsEditing,
     setIsTranslationsEditing,
     versionHistory,
+    // translatedVersionHistory,
   } = transcribeStore([
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -157,6 +158,7 @@ const TranslationsHeader = () => {
     'isTranslationsEditing',
     'setIsTranslationsEditing',
     'versionHistory',
+    // 'translatedVersionHistory',
   ]);
 
   const {
@@ -502,8 +504,6 @@ const TranslationsHeader = () => {
     }
   }, [translatedLanguage]);
 
-  // console.log(versionHistory);
-
   return (
     <div
       className={cn(
@@ -558,33 +558,7 @@ const TranslationsHeader = () => {
 
         {!hideTranslatedData && (
           <>
-            <DropdownMenu>
-              <TooltipWrapper side="bottom" content="History">
-                <DropdownMenuTrigger
-                  id="version-history-original-button"
-                  className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center"
-                >
-                  <Icon.History className="text-icon-main w-5 h-5" />
-                </DropdownMenuTrigger>
-              </TooltipWrapper>
-              <DropdownMenuContent side="right" align="start" alignOffset={-6}>
-                {versionHistory.map((item, index) => {
-                  return (
-                    <DropdownMenuItem
-                      className={cn(
-                        'flex flex-col',
-                        index !== versionHistory.length - 1 &&
-                          'border-b border-stroke-card ',
-                        index === versionHistory.length - 1 &&
-                          'border-t border-stroke-card',
-                      )}
-                    >
-                      <VersionHistoryContent item={item} />
-                    </DropdownMenuItem>
-                  );
-                })}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <VersionHistoryDropdown data={versionHistory} />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
               <Button
@@ -655,38 +629,10 @@ const TranslationsHeader = () => {
           </TooltipWrapper>
         )}
 
-        <DropdownMenu>
-          <TooltipWrapper side="bottom" content="History">
-            <DropdownMenuTrigger
-              id="version-history-original-button"
-              className={cn(
-                'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
-                !hideTranslatedData && 'pointer-events-none opacity-50', // temporary
-              )}
-            >
-              <Icon.History className="text-icon-main w-5 h-5" />
-            </DropdownMenuTrigger>
-          </TooltipWrapper>
-          {versionHistory && (
-            <DropdownMenuContent side="right" align="start" alignOffset={-6}>
-              {versionHistory.map((item, index) => {
-                return (
-                  <DropdownMenuItem
-                    className={cn(
-                      'flex flex-col',
-                      index !== versionHistory.length - 1 &&
-                        'border-b border-stroke-card ',
-                      index === versionHistory.length - 1 &&
-                        'border-t border-stroke-card',
-                    )}
-                  >
-                    <VersionHistoryContent item={item} />
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          )}
-        </DropdownMenu>
+        <VersionHistoryDropdown
+          data={hideTranslatedData ? versionHistory : []}
+        />
+        {/* translatedVersionHistory */}
 
         {status === 'complete' && hideTranslatedData && (
           <div

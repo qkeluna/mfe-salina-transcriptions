@@ -9,7 +9,6 @@ import { Button } from '@/components/ui';
 // import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
 import {
   addWhiteSpaces,
@@ -34,6 +33,7 @@ interface SingleTranscriptTranslatedProps {
   originalTranscriptData: TranscriptByParagraphs;
   setIsTyping: (isTyping: boolean) => void;
   isTyping: boolean;
+  virtualizedIndex: number;
 }
 
 /**
@@ -46,6 +46,7 @@ const VideoSingleTranslatedTranscript = ({
   originalTranscriptData,
   setIsTyping,
   isTyping,
+  virtualizedIndex,
 }: SingleTranscriptTranslatedProps) => {
   const {
     timestamp_text,
@@ -97,7 +98,6 @@ const VideoSingleTranslatedTranscript = ({
   } = useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
@@ -161,8 +161,6 @@ const VideoSingleTranslatedTranscript = ({
       setIsTyping(true);
     }
 
-    resetReactVirtualized();
-
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
 
@@ -219,6 +217,7 @@ const VideoSingleTranslatedTranscript = ({
           content={textContent}
           onChange={debounceHandler}
           onBlur={handleSave}
+          resetIndex={virtualizedIndex}
         />
       );
     }
@@ -228,7 +227,13 @@ const VideoSingleTranslatedTranscript = ({
     }
 
     if (words.length !== 0) {
-      return <TranslatedWordRender words={words} />;
+      return (
+        <TranslatedWordRender
+          words={words}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
     }
 
     return timestamp_text;
@@ -330,7 +335,7 @@ const VideoSingleTranslatedTranscript = ({
       >
         <p
           className={cn(
-            'text-[15px] leading-[28px] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph',
+            '!text-transcript w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph',
             isTranslationsEditing && 'cursor-text',
           )}
           onClick={() => {
