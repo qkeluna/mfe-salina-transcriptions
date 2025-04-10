@@ -1,8 +1,12 @@
-/* eslint-disable react/no-array-index-key */
+import useMoveTime from '@/hooks/useMoveTime';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { TranslatedWord } from '@/zustand/stores/translateStore';
 
 const TranslatedWordRender = ({ words }: { words: TranslatedWord[] }) => {
+
+  const { jumpTime, videoControls } = useMoveTime();
+
   return (
     <div className="text-text-paragraph">
       {words.map((word, i) => {
@@ -29,6 +33,16 @@ const TranslatedWordRender = ({ words }: { words: TranslatedWord[] }) => {
                 //     isHighlightedForOption3,
                 //   ),
               )}
+              onClick={() => {
+                if (!word?.timestamp_start) return;
+
+                jumpTime({
+                  time: timestampToSeconds(word.timestamp_start),
+                });
+                videoControls({
+                  play: false,
+                });
+              }}
             >
               {word.timestamp_text}
             </span>

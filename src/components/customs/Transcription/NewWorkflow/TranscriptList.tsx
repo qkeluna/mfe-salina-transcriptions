@@ -169,27 +169,59 @@ const TranscriptList = ({
     e.preventDefault();
     setDragDirection(null);
     targetMergeIndex.current = 0;
+
     if (!draggedItem || draggedItem._id === targetId) return;
 
-    const transcriptByParagraphsCopy: TranscriptByParagraphs[] =
-      transcriptByParagraphsMemo;
+    // const transcriptByParagraphs: TranscriptByParagraphs[] =
+    //   transcriptByParagraphsMemo;
 
-    const targetCurrentIndex = transcriptByParagraphsCopy.findIndex(
-      (item) => item._id === draggedItem._id,
+    const parentChildren = document.getElementById('transcript-list-parent')
+      ?.children[0] as HTMLElement;
+
+    const { childNodes } = parentChildren;
+
+    const currentList = [];
+
+    for (const child of childNodes) {
+      const a =
+        child.childNodes[0].childNodes[0].childNodes[0].childNodes[0]
+          .childNodes[0].childNodes[0].childNodes[0];
+
+      const targetInnerHtmlContent = (a as HTMLElement)?.innerHTML;
+
+      if (
+        child instanceof HTMLElement &&
+        targetInnerHtmlContent !== undefined
+      ) {
+        // ensure it's an Element node
+        currentList.push(child.dataset.id as string); // will be an empty string if no id is set
+      }
+    }
+
+    // const currentListparagraphs = transcriptByParagraphsMemo.map(
+    //   (item) => item._id,
+    // );
+
+    const targetCurrentIndex = currentList.findIndex(
+      (item) => item === draggedItem._id,
     );
 
-    const targetNextIndex = transcriptByParagraphsCopy.findIndex(
-      (item) => item._id === targetId,
-    );
+    const targetNextIndex = currentList.findIndex((item) => item === targetId);
 
     targetMergeIndex.current = targetCurrentIndex - targetNextIndex;
 
     if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
 
     const direction = getDragDirection(targetId);
-    // const direction = getDragDirection(e, targetId);
+
     setDragDirection(direction);
-    setTargetItem(transcriptByParagraphs[targetNextIndex]);
+    const listItem = currentList[targetNextIndex];
+
+    const listItemParagraph = transcriptByParagraphsMemo.find(
+      (item) => item._id === listItem,
+    );
+
+    setTargetItem(listItemParagraph!);
 
     const targetNode =
       itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
@@ -259,6 +291,7 @@ const TranscriptList = ({
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
+
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
@@ -279,6 +312,7 @@ const TranscriptList = ({
             key={key}
             style={style}
             id={paragraphsData.timestamp_start}
+            data-id={paragraphsData._id}
             onLoad={measure}
             className={cn(
               'grid',
@@ -359,6 +393,16 @@ const TranscriptList = ({
                     });
                   }
 
+                  // const updatedTranscript = transcriptByParagraphsMemo.filter(
+                  //   (item) => {
+                  //     return item._id !== draggedItem?._id;
+                  //   },
+                  // );
+
+                  // console.log({ updatedTranscript });
+
+                  // setTranscriptByParagraphs(updatedTranscript);
+
                   setDragDirection(null);
 
                   resetReactVirtualized();
@@ -377,6 +421,7 @@ const TranscriptList = ({
                     `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                   isTranscriptEditing &&
                     `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                  getIndicatorClass(paragraphsData._id),
                 )}
               >
                 <VideoSingleTranscriptContainer
@@ -437,6 +482,7 @@ const TranscriptList = ({
       {({ width }) => {
         return (
           <List
+            id="transcript-list-parent"
             ref={listRef}
             className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list

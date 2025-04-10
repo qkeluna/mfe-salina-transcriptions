@@ -59,8 +59,6 @@ const videoService = () => {
       params: payload,
     });
 
-    console.log({ response: response.data });
-
     return response.data;
   };
 
@@ -92,8 +90,6 @@ const videoService = () => {
       retry: 0,
     });
   };
-
-  
 
   return {
     getInfiniteSegments,

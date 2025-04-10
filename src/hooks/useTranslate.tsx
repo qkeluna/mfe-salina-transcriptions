@@ -1078,12 +1078,14 @@ const useTranslate = () => {
     // }
 
     try {
-      const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
+      const modelUsedPayload = isWordCountMatchPayload
+        ? TRANSLATION_SERVICE.O1MINI
+        : TRANSLATION_SERVICE.GPT4O;
 
       const persistedTranslation = await getVideoTranslationsIDB(
         processId || '',
         // selectedPlatformZustandVal,
-        `${selectedPlatformZustandVal}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        `${selectedPlatformZustandVal}-${modelUsedPayload}`,
         language.value,
       );
 
