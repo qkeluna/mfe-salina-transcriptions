@@ -569,6 +569,8 @@ const VideoCloseCaption = () => {
       active,
       hideTranslatedData,
       showTranslatedCloseCaption,
+      isTyping,
+      setIsTyping,
     ],
   );
 
@@ -674,8 +676,6 @@ const VideoCloseCaption = () => {
         target_translation_iso_code: targetTranslationISOCode || '',
         segments: latestEdits,
       }).then((response) => {
-        console.log(response);
-
         if (response.data && Array.isArray(response.data)) {
           const updatedTranslatedData = [...showTranslatedData];
 
@@ -731,15 +731,13 @@ const VideoCloseCaption = () => {
             }
           });
 
-          console.log(updatedTranslatedData);
-
           persistVideoTranslationIDB(
             processId || '',
             `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
             targetTranslationISOCode || '',
             updatedTranslatedData,
           ).then(() => {
-            setShowTranslatedData([...updatedTranslatedData]);
+            setShowTranslatedData(updatedTranslatedData);
             resetReactVirtualized();
 
             setIsSavingEdits(false);

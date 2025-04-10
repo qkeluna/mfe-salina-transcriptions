@@ -476,8 +476,9 @@ const VideoSingleTranscript = ({
               }
             }}
           >
-            {!(latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
-              renderTranscript()}
+            {!(
+              latestPendingEdit?.htmlContent === '' || timestamp_text === ''
+            ) && renderTranscript()}
           </p>
 
           <div className="flex items-center justify-between">

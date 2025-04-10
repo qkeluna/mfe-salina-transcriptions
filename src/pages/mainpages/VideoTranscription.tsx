@@ -967,6 +967,23 @@ const VideoTranscription = () => {
   }, [transcriptByParagraphs]);
 
   // useEffect(() => {
+  //   const fetchTranslatedVersionHistory = async () => {
+  //     if (showTranslatedData) {
+  //       const transcriptVersion = await getVersionHistory({
+  //         process_id: id || '',
+  //       });
+
+  //       const sortedVersions = [...transcriptVersion.data].sort(
+  //         (a, b) => b.version - a.version,
+  //       );
+  //       setTranslatedVersionHistory(sortedVersions);
+  //     }
+  //   };
+
+  //   fetchTranslatedVersionHistory();
+  // }, [showTranslatedData]);
+
+  // useEffect(() => {
   //   if (
   //     !transcriptParagraphs ||
   //     transcriptParagraphs?.pages[0].data.length === 0

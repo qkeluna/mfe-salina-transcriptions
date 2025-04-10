@@ -1,10 +1,20 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable react/no-array-index-key */
 import useMoveTime from '@/hooks/useMoveTime';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { TranslatedWord } from '@/zustand/stores/translateStore';
 
-const TranslatedWordRender = ({ words }: { words: TranslatedWord[] }) => {
-
+const TranslatedWordRender = ({
+  words,
+  isTranscriptEditing,
+  isTranslationsEditing,
+}: {
+  words: TranslatedWord[];
+  isTranscriptEditing: boolean;
+  isTranslationsEditing: boolean;
+}) => {
   const { jumpTime, videoControls } = useMoveTime();
 
   return (
@@ -24,8 +34,10 @@ const TranslatedWordRender = ({ words }: { words: TranslatedWord[] }) => {
               //   key={`text-${textData?.timestamp_start}`}
               //   id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[.5px] text-transcript',
-                'cursor-pointer relative hover:bg-accent-main hover:text-white',
+                'rounded-[4px] px-[.5px] text-transcript cursor-pointer relative',
+                !isTranscriptEditing &&
+                  !isTranslationsEditing &&
+                  'hover:bg-accent-main hover:text-white',
                 // isWordConfidenceOn &&
                 //   confidenceColor(
                 //     textData?.confidence || 100,

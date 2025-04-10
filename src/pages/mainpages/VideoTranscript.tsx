@@ -15,11 +15,7 @@ import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponen
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
-  Segment,
-  TranslatedWord,
-  useTranslatedStore,
-} from '@/zustand/stores/translateStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
@@ -36,6 +32,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import useTranslate from '@/hooks/useTranslate';
 
 interface Props {
   className?: string;
@@ -82,6 +79,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
   } = batchUpdateParagraphMutation();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const { handleGetTranslationTranscript } = useTranslate();
 
   const {
     translationTargetLanguage,
@@ -310,56 +309,56 @@ const VideoTranscript = ({ className = '' }: Props) => {
         model_used: modelUsed,
         target_translation_iso_code: targetTranslationISOCode || '',
         paragraph_updates: latestEdits,
-      }).then((response) => {
-        if (response.data && Array.isArray(response.data)) {
-          const updatedTranslatedData = [...showTranslatedData];
+      }).then(() => {
+        handleGetTranslationTranscript({
+          language: translationTargetLanguage,
+          isWordCountMatchPayload: isWordCountMatch,
+        });
+        // commented out for now since there is no response from the api
 
-          response.data.forEach((item) => {
-            const oldParagraph = item.old_paragraph;
-            const newParagraph = item.new_paragraph;
-
-            const paragraphIndex = updatedTranslatedData.findIndex(
-              (paragraph) => paragraph._id === oldParagraph.paragraph_id,
-            );
-
-            if (paragraphIndex !== -1) {
-              updatedTranslatedData[paragraphIndex] = {
-                ...updatedTranslatedData[paragraphIndex],
-                timestamp_text: newParagraph.paragraph_text,
-                segments: newParagraph.segments.map((segment: Segment) => {
-                  return {
-                    ...segment,
-                    timestamp_text: segment.timestamp_text,
-                    timestamp_start: segment.timestamp_start,
-                    timestamp_end: segment.timestamp_end,
-                    _id: segment._id,
-                    speaker: segment.speaker,
-                    words: segment.words?.map((w: TranslatedWord) => ({
-                      ...w,
-                      __id: w._id,
-                      timestamp_text: w.timestamp_text,
-                    })),
-                  };
-                }),
-              };
-            }
-          });
-
-          console.log({ updatedTranslatedData });
-
-          // persistVideoTranslationIDB(
-          //   processId || '',
-          //   `${translationService}-${modelUsed}`,
-          //   targetTranslationISOCode || '',
-          //   updatedTranslatedData,
-          // ).then(() => {
-          //   setShowTranslatedData([...updatedTranslatedData]);
-          //   resetReactVirtualized();
-
-          //   setIsSavingEdits(false);
-          //   setIsTranslationsEditing(false);
-          // });
-        }
+        // if (response.data && Array.isArray(response.data)) {
+        // const updatedTranslatedData = [...showTranslatedData];
+        // response.data.forEach((item) => {
+        //   const oldParagraph = item.old_paragraph;
+        //   const newParagraph = item.new_paragraph;
+        //   const paragraphIndex = updatedTranslatedData.findIndex(
+        //     (paragraph) => paragraph._id === oldParagraph.paragraph_id,
+        //   );
+        //   if (paragraphIndex !== -1) {
+        //     updatedTranslatedData[paragraphIndex] = {
+        //       ...updatedTranslatedData[paragraphIndex],
+        //       timestamp_text: newParagraph.paragraph_text,
+        //       segments: newParagraph.segments.map((segment: Segment) => {
+        //         return {
+        //           ...segment,
+        //           timestamp_text: segment.timestamp_text,
+        //           timestamp_start: segment.timestamp_start,
+        //           timestamp_end: segment.timestamp_end,
+        //           _id: segment._id,
+        //           speaker: segment.speaker,
+        //           words: segment.words?.map((w: TranslatedWord) => ({
+        //             ...w,
+        //             __id: w._id,
+        //             timestamp_text: w.timestamp_text,
+        //           })),
+        //         };
+        //       }),
+        //     };
+        //   }
+        // });
+        // console.log({ updatedTranslatedData });
+        // persistVideoTranslationIDB(
+        //   processId || '',
+        //   `${translationService}-${modelUsed}`,
+        //   targetTranslationISOCode || '',
+        //   updatedTranslatedData,
+        // ).then(() => {
+        //   setShowTranslatedData([...updatedTranslatedData]);
+        //   resetReactVirtualized();
+        //   setIsSavingEdits(false);
+        //   setIsTranslationsEditing(false);
+        // });
+        // }
       });
 
       // if (showTranslatedData) {

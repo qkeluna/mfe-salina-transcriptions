@@ -258,7 +258,13 @@ const VideoSingleTranslate = ({
     }
 
     if (wordsArray && wordsArray.length > 0) {
-      return <TranslatedWordRender words={wordsArray as any} />;
+      return (
+        <TranslatedWordRender
+          words={wordsArray as any}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
     }
 
     // Always prefer contentRef as the source of truth
@@ -377,10 +383,10 @@ const VideoSingleTranslate = ({
         <div className="w-full h-full bg-red-500/0">
           <div className="h-[2.75rem] invisible" />
           <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
-            <div className="w-full flex gap-2 items-center">
+            <div className="w-full flex gap-2 items-cente">
               <p
                 className={cn(
-                  'font-normal text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
+                  'font-normal !text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',

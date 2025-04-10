@@ -436,12 +436,12 @@ const SingleSentence = (props: Props) => {
 
         if (isEditing && isWordConfidenceOn) {
           if (textData?.confidence && textData.confidence < 0.8) {
-            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText.trim()}</mark>`;
+            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
           } else {
-            wordSpan = `<span>${wordText.trim()}</span>`;
+            wordSpan = `<span>${wordText}</span>`;
           }
         } else {
-          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${wordText.trim()}</span>`;
+          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${wordText}</span>`;
         }
 
         const spaceSpan = index < words.length - 1 ? '<span> </span>' : '';

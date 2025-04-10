@@ -169,7 +169,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             timestamp_cpl: 0,
             timestamp_cpm: 0,
             timestamp_cps: 0,
-            timestamp_start: item.segments[0].timestamp_start,
+            timestamp_start: item.segments?.[0]?.timestamp_start || '',
             timestamp_end: item.segments.at(-1)?.timestamp_end || '',
             timestamp_text: item.segments
               .map((segment) => segment.timestamp_text)

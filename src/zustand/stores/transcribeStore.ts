@@ -141,6 +141,9 @@ interface TranscribeState {
   versionHistory: VersionHistory[];
   setVersionHistory: (value: VersionHistory[]) => void;
 
+  translatedVersionHistory: VersionHistory[];
+  setTranslatedVersionHistory: (value: VersionHistory[]) => void;
+
   isWordConfidenceOn: boolean;
   setIsWordConfidenceOn: (value: boolean) => void;
 }
@@ -271,6 +274,10 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   versionHistory: [],
   setVersionHistory: (value: VersionHistory[]) =>
     set({ versionHistory: value }),
+
+  translatedVersionHistory: [],
+  setTranslatedVersionHistory: (value: VersionHistory[]) =>
+    set({ translatedVersionHistory: value }),
 
   isWordConfidenceOn: false,
   setIsWordConfidenceOn: (value: boolean) => set({ isWordConfidenceOn: value }),

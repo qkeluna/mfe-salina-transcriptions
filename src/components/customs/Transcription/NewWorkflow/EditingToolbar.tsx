@@ -325,7 +325,11 @@ const EditingToolbar = ({
           </HoverCard>
           <HoverCard>
             <HoverCardTrigger
-              className="flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2"
+              className={cn(
+                'flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2',
+                (isSavingEdit || Object.keys(pendingEdits).length === 0) &&
+                  'pointer-events-none',
+              )}
               onClick={() => {
                 handleClose?.();
                 resetEditing();

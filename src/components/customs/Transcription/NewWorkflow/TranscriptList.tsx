@@ -296,7 +296,9 @@ const TranscriptList = ({
       index
     ] as TranscriptByParagraphs;
 
-    const translatedItem = showTranslatedData.find((_, idx) => index === idx);
+    const translatedItem = showTranslatedData
+      .filter((item) => item.segments.length > 0)
+      .find((_, idx) => index === idx);
 
     return (
       <CellMeasurer

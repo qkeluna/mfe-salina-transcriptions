@@ -283,7 +283,7 @@ export const SALINA = {
       GET_TRANSLATED_SEGMENT_TIMESTAMPS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
 
       CREATE_WORD_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/words/create`,
-      BATCH_UPDATE_PARAGRAPH_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/batch-update`,
+      BATCH_UPDATE_PARAGRAPH_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/batch-update-translated`,
       BATCH_UPDATE_SEGMENT_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/segments/batch_update`,
       BATCH_UPDATE_SENTENCE_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence/batch_update`,
     },

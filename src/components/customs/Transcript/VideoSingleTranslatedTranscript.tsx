@@ -227,7 +227,13 @@ const VideoSingleTranslatedTranscript = ({
     }
 
     if (words.length !== 0) {
-      return <TranslatedWordRender words={words} />;
+      return (
+        <TranslatedWordRender
+          words={words}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
     }
 
     return timestamp_text;
