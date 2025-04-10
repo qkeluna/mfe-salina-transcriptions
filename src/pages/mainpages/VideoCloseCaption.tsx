@@ -260,11 +260,14 @@ const ClosedCaptionList = ({
                   'hidden',
                 index === 0 &&
                   isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
                 index === filteredcloseCaptionDetails.length - 1 &&
                   isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                 isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
               )}
             >
@@ -676,6 +679,8 @@ const VideoCloseCaption = () => {
         target_translation_iso_code: targetTranslationISOCode || '',
         segments: latestEdits,
       }).then((response) => {
+        console.log(response);
+
         if (response.data && Array.isArray(response.data)) {
           const updatedTranslatedData = [...showTranslatedData];
 

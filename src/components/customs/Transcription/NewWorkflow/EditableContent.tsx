@@ -85,11 +85,13 @@ const EditableContent = ({
     if (editor && onChange) {
       let timeoutId: NodeJS.Timeout;
 
-      const handleUpdate = () => {
+      const handleResetHeight = () => {
         if (resetIndex != null) {
           resetReactVirtualized({ rowIndex: resetIndex });
         }
+      };
 
+      const handleUpdate = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
@@ -103,7 +105,10 @@ const EditableContent = ({
         }, 300);
       };
 
-      editor.on('update', handleUpdate);
+      editor.on('update', () => {
+        handleResetHeight();
+        handleUpdate();
+      });
 
       return () => {
         editor.off('update', handleUpdate);

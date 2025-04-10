@@ -425,17 +425,13 @@ const VideoCaption = ({
   ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
-    if (captionDetails.isTemp && captionDetails.timestamp_text === '') {
+    if (captionDetails.isTemp && plainText === '') {
       const filteredTranslatedCloseCaption = closeCaptionDetails.filter(
         (item) => !(item._id === captionDetails._id),
       );
 
       if (filteredTranslatedCloseCaption) {
         setIsEditing(false);
-        console.log(
-          'filteredTranslatedCloseCaption',
-          filteredTranslatedCloseCaption,
-        );
         setCloseCaptionDetails(filteredTranslatedCloseCaption);
       }
 
