@@ -100,8 +100,6 @@ const TranscriptList = ({
     // e: React.DragEvent<HTMLDivElement>,
     targetId: string,
   ): 'left' | 'right' | 'top' | 'bottom' | null => {
-    console.log({ targetId });
-
     const targetElement = itemRefs.current.get(targetId);
 
     if (!targetElement || !targetId) return null;
@@ -194,21 +192,15 @@ const TranscriptList = ({
       }
     }
 
-    const currentListparagraphs = transcriptByParagraphsMemo.map(
-      (item) => item._id,
-    );
-
-    console.log({ currentList, currentListparagraphs });
+    // const currentListparagraphs = transcriptByParagraphsMemo.map(
+    //   (item) => item._id,
+    // );
 
     const targetCurrentIndex = currentList.findIndex(
       (item) => item === draggedItem._id,
     );
 
     const targetNextIndex = currentList.findIndex((item) => item === targetId);
-
-    console.log({ targetNextIndex });
-
-    // console.log({ targetCurrentIndex, targetNextIndex });
 
     targetMergeIndex.current = targetCurrentIndex - targetNextIndex;
 
@@ -219,13 +211,9 @@ const TranscriptList = ({
     setDragDirection(direction);
     const listItem = currentList[targetNextIndex];
 
-    console.log({ listItem });
-
     const listItemParagraph = transcriptByParagraphsMemo.find(
       (item) => item._id === listItem,
     );
-
-    console.log({ listItemParagraph });
 
     setTargetItem(listItemParagraph!);
 
@@ -242,7 +230,6 @@ const TranscriptList = ({
   const getIndicatorClass = (itemId: string) => {
     if (itemId !== targetItem?._id) return '';
 
-    console.log({ itemId, targetItemid: targetItem?._id, dragDirection });
     switch (dragDirection) {
       case 'left':
         return 'border-l-[1px] border-primary';
@@ -302,12 +289,6 @@ const TranscriptList = ({
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
-
-    // const filtered = transcriptByParagraphsMemo.filter(
-    //   (item) => item._id !== latestPendingEdit?.paragraph_id,
-    // );
-
-    // console.log({ filtered, latestPendingEdit });
 
     const translatedItem = showTranslatedData.find((_, idx) => index === idx);
 

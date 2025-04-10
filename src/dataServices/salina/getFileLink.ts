@@ -49,8 +49,8 @@ const getFileLinksService = () => {
       const response = await getVttLink(payload);
 
       setVttLink({
-        original: response.original,
-        translated: response.translated,
+        original: response.original_vtt_file,
+        translated: response.translated_vtt_file || '',
       });
     } catch (error) {
       console.log(error);
