@@ -72,9 +72,9 @@ const TranslateVideoButton = ({
       </div>
       <DropdownMenuItem
         asChild
-        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90"
+        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90 focus:text-white focus-visible:ring-0"
       >
-        <Button disabled={!language} onClick={clickTranslate}>
+        <Button className="" disabled={!language} onClick={clickTranslate}>
           Translate
         </Button>
       </DropdownMenuItem>

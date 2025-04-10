@@ -4,16 +4,12 @@ import { FiCheck, FiX } from 'react-icons/fi';
 import { Redo2, Undo2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useState } from 'react';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -304,54 +300,33 @@ const EditingToolbar = ({
         </div>
 
         <div className="flex items-center gap-1">
-          <HoverCard>
-            <HoverCardTrigger
-              className="cursor-pointer hover:bg-[#F7D6D3] hover:stroke-[#D93025] rounded-md p-2 flex flex-col items-center justify-center"
+          <TooltipWrapper side="bottom" content="Quit editing?">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="bg-transparent hover:bg-[#F7D6D3] text-icon-main hover:text-black p-[6px]"
+              icon={<FiX className="cursor-pointer" size={16} />}
+              disabled={isSavingEdit}
               onClick={resetEditing}
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                className="bg-transparent hover:bg-transparent p-0 h-fit"
-                icon={
-                  <FiX className="text-icon-main cursor-pointer" size={16} />
-                }
-                disabled={isSavingEdit}
-              />
-            </HoverCardTrigger>
-            <HoverCardContent className="w-fit text-xs text-text-paragraph">
-              Quit editing?
-            </HoverCardContent>
-          </HoverCard>
-          <HoverCard>
-            <HoverCardTrigger
-              className={cn(
-                'flex items-center gap-2 cursor-pointer hover:bg-[#DEFFEB] hover:stroke-[#32D291] rounded-md p-2',
-                (isSavingEdit || Object.keys(pendingEdits).length === 0) &&
-                  'pointer-events-none',
-              )}
+            />
+          </TooltipWrapper>
+
+          <TooltipWrapper side="bottom" content="Finished editing?">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="bg-transparent hover:bg-[#DEFFEB] hover:stroke-[#32D291] text-icon-main hover:text-black p-[6px] h-fit select-none"
+              icon={<FiCheck size={16} />}
+              loading={isSavingEdit}
+              disabled={isSavingEdit || Object.keys(pendingEdits).length === 0}
               onClick={() => {
                 handleClose?.();
                 resetEditing();
               }}
             >
-              <Button
-                variant="ghost"
-                size="sm"
-                className="bg-transparent hover:bg-transparent p-0 h-fit select-none"
-                icon={<FiCheck className="text-icon-main" size={16} />}
-                loading={isSavingEdit}
-                disabled={
-                  isSavingEdit || Object.keys(pendingEdits).length === 0
-                }
-              >
-                <p className="text-text-paragraph text-sm">Done</p>
-              </Button>
-            </HoverCardTrigger>
-            <HoverCardContent className="w-fit text-xs text-text-paragraph">
-              Finished editing?
-            </HoverCardContent>
-          </HoverCard>
+              <p className="text-sm">Done</p>
+            </Button>
+          </TooltipWrapper>
         </div>
       </div>
     </motion.div>
