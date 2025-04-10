@@ -164,7 +164,6 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
-    handleGetTranslationTranscript,
     createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
@@ -329,10 +328,10 @@ const TranslationsHeader = () => {
         //   isWordCountMatchPayload: isWordCountMatch,
         // });
 
-        handleGetTranslationTranscript({
-          language: translationTargetLanguage,
-          isWordCountMatchPayload: isWordCountMatch,
-        });
+        // handleGetTranslationTranscript({
+        //   language: translationTargetLanguage,
+        //   isWordCountMatchPayload: isWordCountMatch,
+        // });
 
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
@@ -409,8 +408,6 @@ const TranslationsHeader = () => {
 
         return;
       }
-
-      // console.log({ translation: parseData });
 
       addParsedTranslatedParagraphs(parseData.data);
 

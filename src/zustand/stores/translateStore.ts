@@ -59,15 +59,15 @@ export interface TranslatedWord {
 }
 
 export interface Segment {
+  _id: string;
   segment_idx: number;
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
-  speaker: string;
-  _id: string;
-  timestamp_cps: number;
-  timestamp_cpm: number;
-  timestamp_cpl: number;
+  speaker?: string;
+  timestamp_cps?: number;
+  timestamp_cpm?: number;
+  timestamp_cpl?: number;
   words?: TranslatedWord[];
 }
 
