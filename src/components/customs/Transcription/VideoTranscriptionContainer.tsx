@@ -203,7 +203,8 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
               timestamp_start: word.timestamp_start,
               timestamp_end: word.timestamp_end,
               process_id: word.process_id || '',
-              target_translation_iso_code: word.target_translation_iso_code || '',
+              target_translation_iso_code:
+                word.target_translation_iso_code || '',
               model_used: word.model_used || '',
             })),
           };
