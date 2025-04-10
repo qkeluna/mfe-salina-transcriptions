@@ -15,7 +15,11 @@ import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponen
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  Segment,
+  TranslatedWord,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
@@ -24,11 +28,7 @@ import TranscriptList from '@/components/customs/Transcription/NewWorkflow/Trans
 import { toast } from '@/components/ui/use-toast';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
-import {
-  persistVideoTranscriptParagraphsIDB,
-  persistVideoTranslationIDB,
-} from '@/lib/helpers/localforagehelper';
-import { updateTranslatedDataWithEditedText } from '@/lib/helpers/stringHelpers';
+import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -88,16 +88,14 @@ const VideoTranscript = ({ className = '' }: Props) => {
     hideTranslatedData,
     showTranslatedData,
     isWordCountMatch,
-    setShowTranslatedData,
+    // setShowTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
     'showTranslatedData',
     'isWordCountMatch',
-    'setShowTranslatedData',
+    // 'setShowTranslatedData',
   ]);
-
-  console.log({ translationTargetLanguage });
 
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
@@ -105,7 +103,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  const translationService = searchParams.get('translationService');
+  // const translationService = searchParams.get('translationService');
   const targetTranslationISOCode = searchParams.get('translationLanguage');
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -285,70 +283,117 @@ const VideoTranscript = ({ className = '' }: Props) => {
     setIsSavingEdits(true);
     const paragraphIds = Object.keys(pendingEdits);
 
-    // const latestEdits = paragraphIds.map((paragraphId) => {
-    //   const editsForParagraph = pendingEdits[paragraphId];
-    //   const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+    const latestEdits = paragraphIds.map((paragraphId) => {
+      const editsForParagraph = pendingEdits[paragraphId];
+      const latestEdit = editsForParagraph[editsForParagraph.length - 1];
 
-    //   return {
-    //     type: 'edit',
-    //     paragraph_id: latestEdit.paragraph_id,
-    //     paragraph_text: latestEdit.paragraph_text,
-    //     ...(latestEdit.paragraph_start && {
-    //       paragraph_start: latestEdit.paragraph_start,
-    //     }),
-    //     ...(latestEdit.paragraph_end && {
-    //       paragraph_end: latestEdit.paragraph_end,
-    //     }),
-    //   };
-    // });
+      return {
+        type: 'edit',
+        paragraph_id: latestEdit.paragraph_id,
+        paragraph_text: latestEdit.paragraph_text.replace('"', ''),
+        ...(latestEdit.paragraph_start && {
+          paragraph_start: latestEdit.paragraph_start,
+        }),
+        ...(latestEdit.paragraph_end && {
+          paragraph_end: latestEdit.paragraph_end,
+        }),
+      };
+    });
 
     try {
       const modelUsed = isWordCountMatch
         ? TRANSLATION_SERVICE.O1MINI
         : TRANSLATION_SERVICE.GPT4O;
 
-      // const response = await batchUpdateTranslatedParagraph({
-      //   process_id: processId || '',
-      //   model_used: modelUsed,
-      //   target_translation_iso_code: targetTranslationISOCode || '',
-      //   paragraph_updates: latestEdits,
-      // });
-      // console.log(response);
+      await batchUpdateTranslatedParagraph({
+        process_id: processId || '',
+        model_used: modelUsed,
+        target_translation_iso_code: targetTranslationISOCode || '',
+        paragraph_updates: latestEdits,
+      }).then((response) => {
+        if (response.data && Array.isArray(response.data)) {
+          const updatedTranslatedData = [...showTranslatedData];
 
-      if (showTranslatedData) {
-        let translatedDataCopy = [...showTranslatedData];
+          response.data.forEach((item) => {
+            const oldParagraph = item.old_paragraph;
+            const newParagraph = item.new_paragraph;
 
-        for (const paragraphId of paragraphIds) {
-          const editsForParagraph = pendingEdits[paragraphId];
-          const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+            const paragraphIndex = updatedTranslatedData.findIndex(
+              (paragraph) => paragraph._id === oldParagraph.paragraph_id,
+            );
 
-          // temporary parsing of translated data
-          translatedDataCopy = updateTranslatedDataWithEditedText(
-            paragraphId,
-            latestEdit.paragraph_text,
-            translatedDataCopy,
-          );
+            if (paragraphIndex !== -1) {
+              updatedTranslatedData[paragraphIndex] = {
+                ...updatedTranslatedData[paragraphIndex],
+                timestamp_text: newParagraph.paragraph_text,
+                segments: newParagraph.segments.map((segment: Segment) => {
+                  return {
+                    ...segment,
+                    timestamp_text: segment.timestamp_text,
+                    timestamp_start: segment.timestamp_start,
+                    timestamp_end: segment.timestamp_end,
+                    _id: segment._id,
+                    speaker: segment.speaker,
+                    words: segment.words?.map((w: TranslatedWord) => ({
+                      ...w,
+                      __id: w._id,
+                      timestamp_text: w.timestamp_text,
+                    })),
+                  };
+                }),
+              };
+            }
+          });
+
+          console.log({ updatedTranslatedData });
+
+          // persistVideoTranslationIDB(
+          //   processId || '',
+          //   `${translationService}-${modelUsed}`,
+          //   targetTranslationISOCode || '',
+          //   updatedTranslatedData,
+          // ).then(() => {
+          //   setShowTranslatedData([...updatedTranslatedData]);
+          //   resetReactVirtualized();
+
+          //   setIsSavingEdits(false);
+          //   setIsTranslationsEditing(false);
+          // });
         }
+      });
 
-        await persistVideoTranslationIDB(
-          processId || '',
-          `${translationService}-${modelUsed}`,
-          targetTranslationISOCode || '',
-          translatedDataCopy,
-        );
+      // if (showTranslatedData) {
+      //   let translatedDataCopy = [...showTranslatedData];
 
-        setShowTranslatedData(translatedDataCopy);
-        setIsSavingEdits(false);
-        setIsTranslationsEditing(false);
-      }
+      //   for (const paragraphId of paragraphIds) {
+      //     const editsForParagraph = pendingEdits[paragraphId];
+      //     const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+
+      //     // temporary parsing of translated data
+      //     translatedDataCopy = updateTranslatedDataWithEditedText(
+      //       paragraphId,
+      //       latestEdit.paragraph_text,
+      //       translatedDataCopy,
+      //     );
+      //   }
+
+      //   await persistVideoTranslationIDB(
+      //     processId || '',
+      //     `${translationService}-${modelUsed}`,
+      //     targetTranslationISOCode || '',
+      //     translatedDataCopy,
+      //   );
+
+      //   setShowTranslatedData(translatedDataCopy);
+      //   setIsSavingEdits(false);
+      //   setIsTranslationsEditing(false);
+      // }
     } catch (error) {
       console.error('Error updating translated paragraphs:', error);
       setIsSavingEdits(false);
       setIsTranslationsEditing(false);
     }
   };
-
-  // console.log(showTranslatedData);
 
   useLayoutEffect(() => {
     if (active) {

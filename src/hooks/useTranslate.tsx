@@ -338,7 +338,7 @@ const useTranslate = () => {
       });
 
       addTranslatedSentencesDetails(transformData);
-      resetReactVirtualized();
+      // resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
       if (currentPage < totalPages) {
@@ -346,6 +346,7 @@ const useTranslate = () => {
           target_translation_iso_code,
           isWordCountMatchPayload,
           page: currentPage + 1,
+          callApi,
         });
 
         return;
@@ -881,8 +882,6 @@ const useTranslate = () => {
 
       const translatedData = response.data;
 
-      console.log({ translatedData });
-
       translatedData.forEach((item, idx) => {
         addParsedTranslatedParagraphs({
           paragraph_id: item._id,
@@ -890,9 +889,9 @@ const useTranslate = () => {
           text: item.timestamp_text,
           language: item.target_translation_iso_code,
           paragraph_idx: idx,
-          segments: item.segments.map((segment, idx) => {
+          segments: item.segments.map((segment, segmentIdx) => {
             return {
-              segment_idx: idx,
+              segment_idx: segmentIdx,
               timestamp_text: segment.timestamp_text,
               timestamp_start: segment.timestamp_start,
               timestamp_end: segment.timestamp_end,
@@ -934,6 +933,7 @@ const useTranslate = () => {
       showTranslatedSentences({
         target_translation_iso_code: language.value,
         isWordCountMatchPayload,
+        callApi: true,
       });
 
       setIsTranslatingTranscript(false);
@@ -1001,8 +1001,6 @@ const useTranslate = () => {
 
         // return;
       }
-
-      console.log({ serverResponse, detail });
 
       setShowTranslatedData(clonedShowTranslatedParagraphs);
       setTranslatedSentencesDetails(clonedTranslatedSentencesDetails);
@@ -1090,7 +1088,6 @@ const useTranslate = () => {
       );
 
       if (persistedTranslation) {
-        console.log({ persistedTranslation });
         setSelectedLanguageValue(language.value);
         setSelectedLanguageLabel(language.label);
         setTranslationTargetLanguage(language);
@@ -1101,6 +1098,7 @@ const useTranslate = () => {
         showTranslatedSentences({
           target_translation_iso_code: language.value,
           isWordCountMatchPayload,
+          callApi: true,
         });
 
         resetReactVirtualized();
@@ -1149,8 +1147,6 @@ const useTranslate = () => {
     handleGetTranslationTranscript,
     createTranslateForWordMatchCount,
     showTranslatedCloseCaption,
-
-    //
     showTranslatedParagraphs,
     showTranslatedSegments,
   };

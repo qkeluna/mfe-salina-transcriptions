@@ -8,6 +8,8 @@ import {
   BatchUpdateSentencePayload,
   BatchUpdateSentenceResponse,
   BatchUpdateTranslatedParagraphPayload,
+  BatchUpdateTranslatedSegmentPayload,
+  BatchUpdateTranslatedSegmentResponse,
   BatchUpdateTranslatedSentencePayload,
   BatchUpdateTranslatedSentenceResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -76,6 +78,17 @@ const batchUpdate = () => {
     return response;
   };
 
+  const batchUpdateTranslatedSegment = async (
+    payload: BatchUpdateTranslatedSegmentPayload,
+  ) => {
+    const response = await POST<BatchUpdateTranslatedSegmentResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.BATCH_UPDATE_SEGMENT_TRANSLATED,
+      data: payload,
+    });
+
+    return response;
+  };
+
   const batchUpdateTranslatedSentence = async (
     payload: BatchUpdateTranslatedSentencePayload,
   ) => {
@@ -92,6 +105,7 @@ const batchUpdate = () => {
     batchUpdateParagraphMutation,
     batchUpdateSentence,
     batchUpdateTranslatedParagraph,
+    batchUpdateTranslatedSegment,
     batchUpdateTranslatedSentence,
   };
 };

@@ -7,6 +7,7 @@ import {
   IUpdateSentenceRequest,
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
+import { GetSegmentsUpdatedTimestampResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
@@ -87,6 +88,14 @@ interface IFindAndReplaceAllTranslatedPayload {
     word_text: string;
   }[];
   replace: string;
+}
+
+interface IGetSegmentsUpdatedTimestampPayload {
+  process_id: string;
+  target_translation_iso_code?: string;
+  model_used?: string;
+  skip?: number;
+  limit?: number;
 }
 
 /**
@@ -262,6 +271,49 @@ const syncTranscript = () => {
     return responseQuery;
   };
 
+  const getSegmentsUpdatedTimestamp = async (
+    payload: IGetSegmentsUpdatedTimestampPayload,
+  ) => {
+    const response = await GET<GetSegmentsUpdatedTimestampResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SEGMENT_TIMESTAMPS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteSegmentsUpdatedTimestamp = ({
+    payload,
+    enable,
+  }: {
+    payload: IGetSegmentsUpdatedTimestampPayload;
+    enable: boolean;
+  }) => {
+    const responseQuery = useInfiniteQuery({
+      queryKey: ['segments-updated-timestamp', payload.skip],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: IGetSegmentsUpdatedTimestampPayload = {
+          ...payload,
+          skip: pageParam || payload.skip,
+        };
+
+        const response = await getSegmentsUpdatedTimestamp(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.metadata.skip || 0) + 1;
+        return nextPage <= lastPage.metadata.total ? nextPage : null;
+      },
+
+      enabled: enable,
+      staleTime: Infinity,
+      retry: 0,
+    });
+
+    return responseQuery;
+  };
+
   // New Workflow for Find and Replace All Original
   const findAndReplaceAllOriginal = async (
     payload: IFindAndReplaceAllOriginalPayload,
@@ -326,6 +378,7 @@ const syncTranscript = () => {
     findAndReplaceSingle,
     findAndReplaceAllTranslated,
     proofreadSegment,
+    getInfiniteSegmentsUpdatedTimestamp,
   };
 };
 

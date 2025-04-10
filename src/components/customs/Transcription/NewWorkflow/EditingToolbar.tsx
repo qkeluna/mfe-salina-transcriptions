@@ -99,9 +99,6 @@ const EditingToolbar = ({
     return null;
   };
 
-  // console.log({ historyPosition });
-  // console.log({ editHistory });
-
   // Check if undo or redo is possible
   const canUndo = () => historyPosition > 0;
   const canRedo = () => historyPosition < editHistory.length - 1;

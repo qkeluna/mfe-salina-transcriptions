@@ -205,6 +205,8 @@ const SentenceContainer = () => {
                   confidence: w.confidence,
                   timestamp_text: w.timestamp_text,
                 })),
+                timestamp_start: newSentence.timestamp_start,
+                timestamp_end: newSentence.timestamp_end,
                 sentence: newSentence.timestamp_text,
                 _id: newSentence.sentence_id,
               };

@@ -33,7 +33,10 @@ import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranslatedWord,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
 import { AnimatePresence } from 'framer-motion';
@@ -58,12 +61,6 @@ import {
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import {
-  timestampToSeconds,
-  calculateCps,
-  calculateCpm,
-  calculateCpl,
-} from '@/lib/helpers/stringHelpers';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import VideoCaptionContainer from './VideoCaptionContainer';
@@ -221,7 +218,7 @@ const ClosedCaptionList = ({
     const item = transcript[index];
 
     const translatedItem = showTranslatedCloseCaption.find(
-      (_: any, idx: number) => idx === index,
+      (_: any, translatedIdx: number) => translatedIdx === index,
     ) as ITranslatedCloseCaption;
 
     const isActive = item.timestamp_start === active;
@@ -360,25 +357,6 @@ const ClosedCaptionList = ({
     );
   };
 
-  // Force recalculation of list when edit mode changes
-  // useEffect(() => {
-  //   if (listRef.current) {
-  //     if (filteredcloseCaptionDetails.length > 0) {
-  //       cache.clear(filteredcloseCaptionDetails.length - 1, 0);
-  //     }
-
-  //     listRef.current.recomputeRowHeights();
-
-  //     resetReactVirtualized();
-
-  //     setTimeout(() => {
-  //       if (listRef.current) {
-  //         listRef.current.recomputeRowHeights();
-  //       }
-  //     }, 50);
-  //   }
-  // }, [isTranscriptEditing]);
-
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
@@ -448,13 +426,8 @@ const VideoCloseCaption = () => {
     'setCallSentences',
   ]);
 
-  const { batchUpdateSegment } = batchUpdate();
+  const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-
-  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-  //   id,
-  //   setisTranscriptPaginationCalled,
-  // });
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -687,74 +660,94 @@ const VideoCloseCaption = () => {
         segment_id: latestEdit.segment_id,
         timestamp_text: latestEdit.timestamp_text,
         timestamp_start: latestEdit.timestamp_start,
-        timestamp_end: latestEdit.timestamp_end,
       };
     });
 
+    console.log(latestEdits);
+
     try {
-      if (showTranslatedData && showTranslatedData.length > 0) {
-        const updatedTranslatedData = [...showTranslatedData];
+      await batchUpdateTranslatedSegment({
+        process_id: processId || '',
+        model_used: isWordCountMatch
+          ? TRANSLATION_SERVICE.O1MINI
+          : TRANSLATION_SERVICE.GPT4O,
+        target_translation_iso_code: targetTranslationISOCode || '',
+        segments: latestEdits,
+      }).then((response) => {
+        console.log(response);
 
-        latestEdits.forEach((edit) => {
-          // Find the paragraph containing the segment with matching timestamp_start
-          for (let i = 0; i < updatedTranslatedData.length; i++) {
-            const paragraph = updatedTranslatedData[i];
+        if (response.data && Array.isArray(response.data)) {
+          const updatedTranslatedData = [...showTranslatedData];
 
-            // Find the matching segment
-            const segmentIndex = paragraph.segments.findIndex(
-              (segment) =>
-                segment.timestamp_start === edit.timestamp_start &&
-                segment.timestamp_end === edit.timestamp_end,
-            );
+          response.data.forEach((item) => {
+            const oldSegment = item.old_segment;
+            const newSegment = item.new_segment;
 
-            if (segmentIndex !== -1) {
-              paragraph.segments[segmentIndex].timestamp_text =
-                edit.timestamp_text;
+            for (let i = 0; i < updatedTranslatedData.length; i++) {
+              const transcriptData = updatedTranslatedData[i];
 
-              const startTimeInSec = timestampToSeconds(
-                paragraph.segments[segmentIndex].timestamp_start,
-              );
-              const endTimeInSec = timestampToSeconds(
-                paragraph.segments[segmentIndex].timestamp_end,
+              const segmentIndex = transcriptData.segments.findIndex(
+                (segment) => segment._id === oldSegment.segment_id,
               );
 
-              paragraph.segments[segmentIndex].timestamp_cpl = calculateCpl({
-                text: edit.timestamp_text,
-              });
-              paragraph.segments[segmentIndex].timestamp_cpm = calculateCpm({
-                text: edit.timestamp_text,
-                endTimeInSec,
-                startTimeInSec,
-              });
-              paragraph.segments[segmentIndex].timestamp_cps = calculateCps({
-                text: edit.timestamp_text,
-                endTimeInSec,
-                startTimeInSec,
-              });
+              if (segmentIndex !== -1) {
+                const updatedSegments = [...transcriptData.segments];
+                updatedSegments[segmentIndex] = {
+                  ...updatedSegments[segmentIndex],
+                  timestamp_text: newSegment.timestamp_text,
+                  timestamp_start: newSegment.timestamp_start,
+                  timestamp_end: newSegment.timestamp_end,
+                  words: newSegment.words.map((w: TranslatedWord) => ({
+                    ...w,
+                    __id: w._id,
+                    timestamp_text: w.timestamp_text,
+                  })),
+                };
 
-              paragraph.timestamp_text = paragraph.segments
-                .map((segment) => segment.timestamp_text)
-                .join(' ');
+                updatedTranslatedData[i] = {
+                  ...transcriptData,
+                  segments: updatedSegments.map((segment) => ({
+                    ...segment,
+                    words: segment.words?.map((w: TranslatedWord) => ({
+                      ...w,
+                      __id: w._id,
+                      // timestamp_start: w.timestamp_start,
+                      // timestamp_end: w.timestamp_end,
+                      // speaker: w.speaker,
+                      // version: w.version,
+                      // confidence: w.confidence,
+                      timestamp_text: w.timestamp_text,
+                    })),
+                  })),
+                  timestamp_text: updatedSegments
+                    .map((segment) => segment.timestamp_text)
+                    .join(' '),
+                  timestamp_start: newSegment.timestamp_start,
+                  timestamp_end: newSegment.timestamp_end,
+                };
 
-              break;
+                break;
+              }
             }
-          }
-        });
+          });
 
-        await persistVideoTranslationIDB(
-          processId || '',
-          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-          targetTranslationISOCode || '',
-          updatedTranslatedData,
-        ).then(() => {
-          setShowTranslatedData(updatedTranslatedData);
-          resetReactVirtualized();
+          console.log(updatedTranslatedData);
 
-          setIsSavingEdits(false);
-          setIsTranslationsEditing(false);
-          setIsTyping(false);
-        });
-      }
+          persistVideoTranslationIDB(
+            processId || '',
+            `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            targetTranslationISOCode || '',
+            updatedTranslatedData,
+          ).then(() => {
+            setShowTranslatedData([...updatedTranslatedData]);
+            resetReactVirtualized();
+
+            setIsSavingEdits(false);
+            setIsTranslationsEditing(false);
+            setIsTyping(false);
+          });
+        }
+      });
     } catch (error) {
       console.error('Error updating translated segments:', error);
       setIsSavingEdits(false);

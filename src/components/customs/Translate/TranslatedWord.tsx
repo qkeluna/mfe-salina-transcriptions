@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 import { cn } from '@/lib/utils';
 import { TranslatedWord } from '@/zustand/stores/translateStore';
 
@@ -19,8 +20,7 @@ const TranslatedWordRender = ({ words }: { words: TranslatedWord[] }) => {
               //   key={`text-${textData?.timestamp_start}`}
               //   id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[.5px] text-[15px] leading-[28px]',
-
+                'rounded-[4px] px-[.5px] text-transcript',
                 'cursor-pointer relative hover:bg-accent-main hover:text-white',
                 // isWordConfidenceOn &&
                 //   confidenceColor(

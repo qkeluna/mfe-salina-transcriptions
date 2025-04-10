@@ -1,3 +1,6 @@
+/* eslint-disable react/no-unknown-property */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-underscore-dangle */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { cn } from '@/lib/utils';
@@ -168,14 +171,14 @@ const TranscriptList = ({
     targetMergeIndex.current = 0;
     if (!draggedItem || draggedItem._id === targetId) return;
 
-    const transcriptByParagraphs: TranscriptByParagraphs[] =
+    const transcriptByParagraphsCopy: TranscriptByParagraphs[] =
       transcriptByParagraphsMemo;
 
-    const targetCurrentIndex = transcriptByParagraphs.findIndex(
+    const targetCurrentIndex = transcriptByParagraphsCopy.findIndex(
       (item) => item._id === draggedItem._id,
     );
 
-    const targetNextIndex = transcriptByParagraphs.findIndex(
+    const targetNextIndex = transcriptByParagraphsCopy.findIndex(
       (item) => item._id === targetId,
     );
 
@@ -192,9 +195,9 @@ const TranscriptList = ({
       itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
         .childNodes[0].childNodes[0].childNodes[0];
 
-    const targetHtmlContent = (targetNode as HTMLElement)?.innerHTML;
+    const targetInnerHtmlContent = (targetNode as HTMLElement)?.innerHTML;
 
-    setTargetHtmlContent(targetHtmlContent);
+    setTargetHtmlContent(targetInnerHtmlContent);
   };
 
   // Get indicator class based on drag direction
@@ -238,12 +241,6 @@ const TranscriptList = ({
     const transcriptElement = document.getElementById(
       'transcript-scrollable-outlet-parent', // id of transcriptRef in VideoTranscriptionOutlet
     );
-
-    console.log({
-      translationTargetLanguage: translationTargetLanguage.label,
-      hideTranslatedData,
-      makewithsalinaroute,
-    });
 
     if (transcriptElement) {
       resizeObserver.observe(transcriptElement); // observe width changes of transcriptElement and handle resize
@@ -306,8 +303,6 @@ const TranscriptList = ({
                 onDragStart={(e) => handleDragStart(e, paragraphsData)}
                 onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
                 onDragEnd={() => {
-                  console.log('drag end');
-
                   if (targetMergeIndex.current === -1) {
                     const timestampStartElement = document.getElementById(
                       `${draggedItem?._id}-timestamp-start`,
@@ -374,30 +369,32 @@ const TranscriptList = ({
                 className={cn(
                   'w-[75%] relative',
                   !hideTranslatedData && 'w-full',
-                  // getIndicatorClass(paragraphsData._id),
-                  // 'shadow-[inset_0_-4px_0_blue]',
-                  // 'border-2 border-red-500',
+                  index === 0 &&
+                    isTranscriptEditing &&
+                    `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                  index === transcriptByParagraphsMemo.length - 1 &&
+                    isTranscriptEditing &&
+                    `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                  isTranscriptEditing &&
+                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
                 )}
               >
-                <>
-                  <VideoSingleTranscriptContainer
-                    active={active}
-                    isTyping={isTyping}
-                    setIsTyping={setIsTyping}
-                    paragraphsData={paragraphsData}
-                    isTranscriptEditing={isTranscriptEditing}
-                    index={index}
-                    length={transcriptByParagraphsMemo.length}
-                    virtualizedIndex={index}
-                  />
-                  <div
-                    draggable
-                    className={cn(
-                      'absolute top-0 left-[5%] w-[1px] h-full',
-                      getIndicatorClass(paragraphsData._id),
-                    )}
-                  />
-                </>
+                <VideoSingleTranscriptContainer
+                  active={active}
+                  isTyping={isTyping}
+                  setIsTyping={setIsTyping}
+                  paragraphsData={paragraphsData}
+                  isTranscriptEditing={isTranscriptEditing}
+                  index={index}
+                  virtualizedIndex={index}
+                />
+                <div
+                  draggable
+                  className={cn(
+                    'absolute top-0 left-[5%] w-[1px] h-full',
+                    getIndicatorClass(paragraphsData._id),
+                  )}
+                />
               </div>
             )}
 
@@ -422,6 +419,7 @@ const TranscriptList = ({
                   originalTranscriptData={paragraphsData}
                   setIsTyping={setIsTyping}
                   isTyping={isTyping}
+                  virtualizedIndex={index}
                 />
               )}
           </div>

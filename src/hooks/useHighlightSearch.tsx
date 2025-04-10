@@ -77,7 +77,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     'setCloseCaptionDetails',
   ]);
 
-  const { showTranslatedSentences } = useTranslate();
+  const { handleGetTranslationTranscript } = useTranslate();
 
   const {
     showTranslatedData,
@@ -197,6 +197,28 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                   break;
                 }
                 currentPosition += wordLength + 1;
+              }
+            }
+
+            if (item.segments && Array.isArray(item.segments)) {
+              for (const segment of item.segments) {
+                const testSegment = getRegex(query).test(
+                  segment.sentence || segment.timestamp_text,
+                );
+
+                if (testSegment) {
+                  const matchingWord = segment.words.find(
+                    (word: TranscribeWord) =>
+                      getRegex(query).test(
+                        word.timestamp_text || word.word || '',
+                      ),
+                  );
+
+                  if (matchingWord) {
+                    matchingWordId = matchingWord._id;
+                    break;
+                  }
+                }
               }
             }
 
@@ -1020,7 +1042,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         ? `${TRANSLATION_SERVICE.O1MINI}`
         : `${TRANSLATION_SERVICE.GPT4O}`;
 
-      const response = await findAndReplaceAllTranslated({
+      await findAndReplaceAllTranslated({
         process_id: processId!,
         target_translation_iso_code: langCode,
         model_used: serviceWithModel,
@@ -1029,127 +1051,130 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           word_text: findQuery,
         })),
         replace: replaceQuery,
-      });
+      }).then((response) => {
+        const responseData = response.data;
+        if (responseData.server_response === 'ok' && responseData.data) {
+          const viewType = getViewType();
 
-      if (response.data.success && response.data.data) {
-        const viewType = getViewType();
-
-        // Determine the correct data source based on view type
-        let localTranslatedData: (TranscriptData | ITranslatedCloseCaption)[] =
-          [];
-        if (viewType === 'sentence') {
-          localTranslatedData = [];
-        } else if (showTranslatedData) {
-          localTranslatedData = showTranslatedData;
-        }
-
-        if (!localTranslatedData || !localTranslatedData.length) {
-          return {
-            success: false,
-            message: 'No translated data available for this view',
-          };
-        }
-
-        try {
-          setIsReplacing(true);
-
-          const regex = getRegex(findQuery);
-
-          let currentTranslatedData: (
+          // Determine the correct data source based on view type
+          let localTranslatedData: (
             | TranscriptData
             | ITranslatedCloseCaption
           )[] = [];
           if (viewType === 'sentence') {
-            currentTranslatedData = [];
+            localTranslatedData = [];
           } else if (showTranslatedData) {
-            currentTranslatedData = showTranslatedData;
+            localTranslatedData = showTranslatedData;
           }
-          let hasChanges = false;
-          let replacementCount = 0;
 
-          // Replace text in all translated items
-          currentTranslatedData.forEach((item) => {
-            if (item && item.timestamp_text) {
-              if (regex.test(item.timestamp_text)) {
-                const originalText = item.timestamp_text;
-                item.timestamp_text = item.timestamp_text.replace(
-                  regex,
-                  replaceQuery,
-                );
+          if (!localTranslatedData || !localTranslatedData.length) {
+            return {
+              success: false,
+              message: 'No translated data available for this view',
+            };
+          }
 
-                if (
-                  'segments' in item &&
-                  item.segments &&
-                  Array.isArray(item.segments)
-                ) {
-                  for (const segment of item.segments) {
-                    if (
-                      segment.timestamp_text &&
-                      regex.test(segment.timestamp_text)
-                    ) {
-                      segment.timestamp_text = segment.timestamp_text.replace(
-                        regex,
-                        replaceQuery,
-                      );
-                      break;
-                    }
-                  }
-                }
+          try {
+            setIsReplacing(true);
 
-                if (originalText !== item.timestamp_text) {
-                  replacementCount++;
-                  hasChanges = true;
-                }
-              }
+            const regex = getRegex(findQuery);
+
+            let currentTranslatedData: (
+              | TranscriptData
+              | ITranslatedCloseCaption
+            )[] = [];
+            if (viewType === 'sentence') {
+              currentTranslatedData = [];
+            } else if (showTranslatedData) {
+              currentTranslatedData = showTranslatedData;
             }
-          });
+            let hasChanges = false;
+            let replacementCount = 0;
 
-          if (hasChanges) {
-            if (processId && translationTargetLanguage) {
-              if (showTranslatedData) {
-                await persistVideoTranslationIDB(
-                  processId,
-                  `${serviceId}-${serviceWithModel}`,
-                  langCode,
-                  currentTranslatedData,
-                ).then(() => {
-                  setShowTranslatedData(
-                    currentTranslatedData.map((item) => ({
-                      ...item,
-                    })) as TranscriptData[],
+            // Replace text in all translated items
+            currentTranslatedData.forEach((item) => {
+              if (item && item.timestamp_text) {
+                if (regex.test(item.timestamp_text)) {
+                  const originalText = item.timestamp_text;
+                  item.timestamp_text = item.timestamp_text.replace(
+                    regex,
+                    replaceQuery,
                   );
 
-                  resetHighlight();
-                  scanTextForHighlights(currentTranslatedData, findQuery);
-
-                  if (highlightPositions.length > 0) {
-                    const nextIndex = 0;
-                    setCurrentHighlightIndex(type, nextIndex);
-                    scrollToHighlight(nextIndex);
+                  if (
+                    'segments' in item &&
+                    item.segments &&
+                    Array.isArray(item.segments)
+                  ) {
+                    for (const segment of item.segments) {
+                      if (
+                        segment.timestamp_text &&
+                        regex.test(segment.timestamp_text)
+                      ) {
+                        segment.timestamp_text = segment.timestamp_text.replace(
+                          regex,
+                          replaceQuery,
+                        );
+                        break;
+                      }
+                    }
                   }
-                });
+
+                  if (originalText !== item.timestamp_text) {
+                    replacementCount++;
+                    hasChanges = true;
+                  }
+                }
+              }
+            });
+
+            if (hasChanges) {
+              if (processId && translationTargetLanguage) {
+                if (showTranslatedData) {
+                  persistVideoTranslationIDB(
+                    processId,
+                    `${serviceId}-${serviceWithModel}`,
+                    langCode,
+                    currentTranslatedData,
+                  ).then(() => {
+                    setShowTranslatedData(
+                      currentTranslatedData.map((item) => ({
+                        ...item,
+                      })) as TranscriptData[],
+                    );
+
+                    resetHighlight();
+                    scanTextForHighlights(currentTranslatedData, findQuery);
+
+                    if (highlightPositions.length > 0) {
+                      const nextIndex = 0;
+                      setCurrentHighlightIndex(type, nextIndex);
+                      scrollToHighlight(nextIndex);
+                    }
+                  });
+                }
               }
             }
-          }
 
-          setIsReplacing(false);
-          return {
-            success: true,
-            replacements: replacementCount,
-            message: hasChanges
-              ? `Replaced ${replacementCount} occurrences`
-              : 'No matches found',
-            viewType,
-          };
-        } catch (error) {
-          setIsReplacing(false);
-          displayToastError(`Error replacing translated text: ${error}`);
-          return {
-            success: false,
-            message: 'Failed to replace text',
-          };
+            setIsReplacing(false);
+            return {
+              success: true,
+              replacements: replacementCount,
+              message: hasChanges
+                ? `Replaced ${replacementCount} occurrences`
+                : 'No matches found',
+              viewType,
+            };
+          } catch (error) {
+            setIsReplacing(false);
+            displayToastError(`Error replacing translated text: ${error}`);
+            return {
+              success: false,
+              message: 'Failed to replace text',
+            };
+          }
         }
-      }
+      });
     },
     [
       showTranslatedData,
@@ -1250,7 +1275,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             };
           }
 
-          const serviceId = translationService || 'default';
+          // const serviceId = translationService || 'default';
           const langCode = getLanguageCode(translationTargetLanguage);
           const serviceWithModel = isWordCountMatch
             ? `${TRANSLATION_SERVICE.O1MINI}`
@@ -1258,7 +1283,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
           const selectedWord = highlightPositions[currentHighlightIndex];
 
-          const response = await findAndReplaceAllTranslated({
+          await findAndReplaceAllTranslated({
             process_id: processId!,
             target_translation_iso_code: langCode,
             model_used: serviceWithModel,
@@ -1269,141 +1294,130 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               },
             ],
             replace: replaceQuery,
-          });
-
-          if (response.data.success && response.data.data) {
-            const viewType = getViewType();
-
-            let currentTranslatedData: (
-              | TranscriptData
-              | ITranslatedCloseCaption
-            )[] = [];
-
-            if (viewType === 'sentence') {
-              currentTranslatedData = [];
-            } else if (showTranslatedData) {
-              currentTranslatedData = showTranslatedData;
-            }
-            let hasReplaced = false;
-
-            const highlightToReplace =
-              highlightPositions[currentHighlightIndex];
-            const itemIndex =
-              highlightToReplace.originalItemIndex !== undefined
-                ? highlightToReplace.originalItemIndex
-                : highlightToReplace.segmentIndex;
-
-            const itemToUpdate = currentTranslatedData[itemIndex];
-            if (itemToUpdate && itemToUpdate.timestamp_text) {
-              const regex = getRegex(findQuery);
-
-              let hasReplacedFirstMatch = false;
-              const replacementFunction = (match: string) => {
-                if (hasReplacedFirstMatch) {
-                  return match;
-                }
-                hasReplacedFirstMatch = true;
-                return replaceQuery;
-              };
-
-              const originalText = itemToUpdate.timestamp_text;
-              itemToUpdate.timestamp_text = itemToUpdate.timestamp_text.replace(
-                regex,
-                replacementFunction,
-              );
-
-              if (
-                'segments' in itemToUpdate &&
-                itemToUpdate.segments &&
-                Array.isArray(itemToUpdate.segments)
-              ) {
-                hasReplacedFirstMatch = false;
-                for (const segment of itemToUpdate.segments) {
-                  if (
-                    segment.timestamp_text &&
-                    regex.test(segment.timestamp_text)
-                  ) {
-                    segment.timestamp_text = segment.timestamp_text.replace(
-                      regex,
-                      replacementFunction,
-                    );
-                    break;
-                  }
-                }
-              }
-
-              if (originalText !== itemToUpdate.timestamp_text) {
-                hasReplaced = true;
-              }
-            }
-
-            if (hasReplaced) {
-              if (processId && translationTargetLanguage) {
-                if (viewType === 'sentence') {
-                  if (
-                    showTranslatedSentences &&
-                    typeof showTranslatedSentences === 'function'
-                  ) {
-                    showTranslatedSentences({
-                      target_translation_iso_code: langCode,
-                      isWordCountMatchPayload: isWordCountMatch,
-                      callApi: true,
-                    });
-                  }
-                } else if (showTranslatedData) {
-                  persistVideoTranslationIDB(
-                    processId,
-                    `${serviceId}-${serviceWithModel}`,
-                    langCode,
-                    currentTranslatedData,
-                  ).then(() => {
-                    setShowTranslatedData(
-                      currentTranslatedData.map((item) => ({
-                        ...item,
-                      })) as TranscriptData[],
-                    );
-                  });
-                }
-              }
+          }).then((response) => {
+            const responseData = response.data;
+            if (responseData.server_response === 'ok' && responseData.data) {
+              handleGetTranslationTranscript({
+                language: translationTargetLanguage,
+                isWordCountMatchPayload: isWordCountMatch,
+              });
 
               resetHighlight();
-              scanTextForHighlights(currentTranslatedData, findQuery);
 
-              if (highlightPositions.length > 1) {
-                const nextIndex =
-                  (currentHighlightIndex + 1) % highlightPositions.length;
-                setCurrentHighlightIndex(type, nextIndex);
-                scrollToHighlight(nextIndex);
-              }
+              // commented out for now
+              // const viewType = getViewType();
 
-              return {
-                success: true,
-                message: 'Successfully replaced match',
-                viewType,
-              };
+              // let currentTranslatedData: (
+              //   | TranscriptData
+              //   | ITranslatedCloseCaption
+              // )[] = [];
+
+              // if (viewType === 'sentence') {
+              //   currentTranslatedData = [];
+              // } else if (showTranslatedData) {
+              //   currentTranslatedData = showTranslatedData;
+              // }
+              // let hasReplaced = false;
+
+              // const highlightToReplace =
+              //   highlightPositions[currentHighlightIndex];
+              // const itemIndex =
+              //   highlightToReplace.originalItemIndex !== undefined
+              //     ? highlightToReplace.originalItemIndex
+              //     : highlightToReplace.segmentIndex;
+
+              // const itemToUpdate = currentTranslatedData[itemIndex];
+              // if (itemToUpdate && itemToUpdate.timestamp_text) {
+              //   const regex = getRegex(findQuery);
+
+              //   let hasReplacedFirstMatch = false;
+              //   const replacementFunction = (match: string) => {
+              //     if (hasReplacedFirstMatch) {
+              //       return match;
+              //     }
+              //     hasReplacedFirstMatch = true;
+              //     return replaceQuery;
+              //   };
+
+              //   const originalText = itemToUpdate.timestamp_text;
+              //   itemToUpdate.timestamp_text =
+              //     itemToUpdate.timestamp_text.replace(
+              //       regex,
+              //       replacementFunction,
+              //     );
+
+              //   if (
+              //     'segments' in itemToUpdate &&
+              //     itemToUpdate.segments &&
+              //     Array.isArray(itemToUpdate.segments)
+              //   ) {
+              //     hasReplacedFirstMatch = false;
+              //     for (const segment of itemToUpdate.segments) {
+              //       if (
+              //         segment.timestamp_text &&
+              //         regex.test(segment.timestamp_text)
+              //       ) {
+              //         segment.timestamp_text = segment.timestamp_text.replace(
+              //           regex,
+              //           replacementFunction,
+              //         );
+              //         break;
+              //       }
+              //     }
+              //   }
+
+              //   if (originalText !== itemToUpdate.timestamp_text) {
+              //     hasReplaced = true;
+              //   }
+              // }
+
+              // if (hasReplaced) {
+              //   if (processId && translationTargetLanguage) {
+              //     if (viewType === 'sentence') {
+              //       if (
+              //         showTranslatedSentences &&
+              //         typeof showTranslatedSentences === 'function'
+              //       ) {
+              //         showTranslatedSentences({
+              //           target_translation_iso_code: langCode,
+              //           isWordCountMatchPayload: isWordCountMatch,
+              //           callApi: true,
+              //         });
+              //       }
+              //     } else if (showTranslatedData) {
+              //       persistVideoTranslationIDB(
+              //         processId,
+              //         `${serviceId}-${serviceWithModel}`,
+              //         langCode,
+              //         currentTranslatedData,
+              //       ).then(() => {
+              //         setShowTranslatedData(
+              //           currentTranslatedData.map((item) => ({
+              //             ...item,
+              //           })) as TranscriptData[],
+              //         );
+              //       });
+              //     }
+              //   }
+
+              //   resetHighlight();
+              //   scanTextForHighlights(currentTranslatedData, findQuery);
+
+              //   if (highlightPositions.length > 1) {
+              //     const nextIndex =
+              //       (currentHighlightIndex + 1) % highlightPositions.length;
+              //     setCurrentHighlightIndex(type, nextIndex);
+              //     scrollToHighlight(nextIndex);
+              //   }
+
+              //   return {
+              //     success: true,
+              //     message: 'Successfully replaced match',
+              //     viewType,
+              //   };
+              // }
             }
-
-            // Original text replacement logic
-            const wordId = highlightPositions[currentHighlightIndex]._id;
-            await handleOriginalDataUpdate(
-              wordId,
-              replaceQuery,
-              processId,
-              findQuery,
-            );
-
-            if (highlightPositions.length > 1) {
-              const nextIndex =
-                (currentHighlightIndex + 1) % highlightPositions.length;
-              setCurrentHighlightIndex(type, nextIndex);
-              scrollToHighlight(nextIndex);
-            }
-
-            return {
-              success: true,
-              message: 'Successfully replaced word',
-            };
-          }
+          });
         }
       } catch (error) {
         displayToastError(`Error replacing text: ${error}`);

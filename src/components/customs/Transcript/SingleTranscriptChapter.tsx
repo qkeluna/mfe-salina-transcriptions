@@ -326,7 +326,7 @@ const SingleTranscriptChapter = ({
         <div>
           <p
             className={cn(
-              'font-normal text-[15px] leading-[28px] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
+              'font-normal text-transcript bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
               isInCurrentChapter && !isHighlightedText && 'font-semibold',
             )}
             onBlur={handleSubmit}

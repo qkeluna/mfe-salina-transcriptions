@@ -62,7 +62,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
@@ -175,7 +174,6 @@ const SingleSentence = (props: Props) => {
     ]);
 
   const { jumpTime, videoControls } = useMoveTime();
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const {
     setShowNotes,
@@ -489,8 +487,6 @@ const SingleSentence = (props: Props) => {
 
     setIsTyping(false);
     setIsEditing(false);
-
-    resetReactVirtualized();
   };
 
   const idiomDetection = useMemo(() => {
@@ -908,7 +904,7 @@ const SingleSentence = (props: Props) => {
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center text-[15px] leading-[28px]',
+                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center text-transcript',
                 !isTranscriptEditing &&
                   'hover:bg-accent-main hover:text-white cursor-pointer',
                 isWordConfidenceOn &&
@@ -946,7 +942,7 @@ const SingleSentence = (props: Props) => {
             content={htmlContent}
             onChange={debounceHandler}
             onBlur={handleSave}
-            resetIndex={sentence_idx}
+            resetIndex={mappedIndex}
           />
         </span>
       );
@@ -958,18 +954,21 @@ const SingleSentence = (props: Props) => {
     if (!idiomDetection) {
       if (isTranslated && isEditing) {
         return (
-          <EditableContent
-            id={`editable-sentence-${_id}`}
-            content={latestPendingEdit?.htmlContent || sentence}
-            onChange={debounceHandler}
-            onBlur={handleSave}
-          />
+          <span className="break-words text-text-paragraph w-full">
+            <EditableContent
+              id={`editable-sentence-${_id}`}
+              content={latestPendingEdit?.htmlContent || sentence}
+              onChange={debounceHandler}
+              onBlur={handleSave}
+              resetIndex={mappedIndex}
+            />
+          </span>
         );
       }
 
       return (
         <p
-          className="cursor-pointer text-[15px] leading-[28px]"
+          className="cursor-pointer text-transcript"
           onClick={() => {
             if (isEditing) return;
             if (isTranslationsEditing) {
@@ -1025,7 +1024,7 @@ const SingleSentence = (props: Props) => {
         // For translated content, we might not have words array
         if (isTranslated) {
           return (
-            <span>
+            <span className="text-transcript">
               {renderHighlightedText(
                 sentence || '',
                 mappedIndex !== undefined
@@ -1039,7 +1038,7 @@ const SingleSentence = (props: Props) => {
         // For original content, try to use words array
         if (!words || !Array.isArray(words)) {
           return (
-            <span>
+            <span className="text-transcript">
               {renderHighlightedText(
                 sentence || '',
                 mappedIndex !== undefined
@@ -1055,7 +1054,7 @@ const SingleSentence = (props: Props) => {
           .join(' ');
 
         return (
-          <span>
+          <span className="text-transcript">
             {renderHighlightedText(
               combinedWords,
               mappedIndex !== undefined
@@ -1068,7 +1067,7 @@ const SingleSentence = (props: Props) => {
 
       return renderSentence;
     } catch (error) {
-      console.error('Error in renderSingleSentence:', error);
+      console.error(error);
       return <span>{sentence || ''}</span>;
     }
   };

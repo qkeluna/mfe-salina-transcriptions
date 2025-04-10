@@ -32,6 +32,7 @@ export interface TranscribeWord {
 
 export interface TranscribeSegment {
   _id: string;
+  id?: string;
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
@@ -127,7 +128,20 @@ export interface BatchUpdateTranslatedSegmentPayload {
   process_id: string;
   model_used: string;
   target_translation_iso_code: string;
-  segment_updates: PendingSegmentEdits[];
+  segments: {
+    segment_id: string;
+    timestamp_start: string;
+    timestamp_text: string;
+  }[];
+}
+
+export interface BatchUpdateTranslatedSegmentResponse {
+  success?: boolean;
+  server_response?: string;
+  data?: {
+    old_segment: TranscribeSegment;
+    new_segment: TranscribeSegment;
+  }[];
 }
 
 interface UpdateSegmentResponse {
@@ -246,6 +260,15 @@ export interface VersionHistoryByParagraphResponse {
     limit: number;
     total: number;
     total_pages: number;
+  };
+}
+
+export interface GetSegmentsUpdatedTimestampResponse {
+  data: TranscribeSegment[];
+  metadata: {
+    total: number;
+    skip: number;
+    limit: number;
   };
 }
 
