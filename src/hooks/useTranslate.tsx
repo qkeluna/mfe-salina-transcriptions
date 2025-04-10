@@ -332,7 +332,13 @@ const useTranslate = () => {
           sentence_idx: idx,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
-          // words: item.words,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+            speaker: word.speaker || '',
+          })),
           version: 1,
         };
       });
@@ -345,6 +351,7 @@ const useTranslate = () => {
         await showTranslatedSentences({
           target_translation_iso_code,
           isWordCountMatchPayload,
+          callApi,
           page: currentPage + 1,
         });
 

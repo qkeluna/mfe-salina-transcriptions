@@ -137,7 +137,6 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
     }
   }, [transcription, transcriptionAndSegments]);
 
-
   // translated version
   useEffect(() => {
     resetReactVirtualized();
@@ -198,7 +197,15 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             timestamp_end: segment.timestamp_end,
             timestamp_start: segment.timestamp_start,
             timestamp_text: segment.timestamp_text,
-            words: segment.words,
+            words: segment?.words?.map((word) => ({
+              _id: word._id,
+              timestamp_text: word.timestamp_text,
+              timestamp_start: word.timestamp_start,
+              timestamp_end: word.timestamp_end,
+              process_id: word.process_id || '',
+              target_translation_iso_code: word.target_translation_iso_code || '',
+              model_used: word.model_used || '',
+            })),
           };
         });
       });

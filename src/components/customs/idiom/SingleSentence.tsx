@@ -67,6 +67,7 @@ import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import TranslatedWordRender from '../Translate/TranslatedWord';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -978,7 +979,7 @@ const SingleSentence = (props: Props) => {
             moveCurrentTime(timestamp_start);
           }}
         >
-          {isTranslated ? sentence : renderWords}
+          {isTranslated ? <TranslatedWordRender words={words} /> : renderWords}
         </p>
       );
     }
