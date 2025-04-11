@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/resizable';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -201,7 +200,6 @@ const VideoTranscription = () => {
     setCurrentCloseCaption,
     isNotesClicked,
     setCloseCaptionDetails,
-    setVersionHistory,
     addCloseCaptionDetails,
     setIsSavingEdits,
     setIsTranscriptEditing,
@@ -219,7 +217,6 @@ const VideoTranscription = () => {
     'setCurrentCloseCaption',
     'isNotesClicked',
     'setCloseCaptionDetails',
-    'setVersionHistory',
     'addCloseCaptionDetails',
     'setIsSavingEdits',
     'setIsTranscriptEditing',
@@ -280,7 +277,6 @@ const VideoTranscription = () => {
     'addTranscriptByParagraphs',
   ]);
 
-  const { getVersionHistory } = versionHistory();
   const { getVideoDetailsQuery } = videoServices();
 
   const [callParagraphs, setCallParagraphs] = useState(false);
@@ -949,22 +945,22 @@ const VideoTranscription = () => {
     }
   }, [status]);
 
-  useEffect(() => {
-    const fetchVersionHistory = async () => {
-      if (transcriptByParagraphs) {
-        const transcriptVersion = await getVersionHistory({
-          process_id: id || '',
-        });
+  // useEffect(() => {
+  //   const fetchVersionHistory = async () => {
+  //     if (transcriptByParagraphs) {
+  //       const transcriptVersion = await getVersionHistory({
+  //         process_id: id || '',
+  //       });
 
-        const sortedVersions = [...transcriptVersion.data].sort(
-          (a, b) => b.version - a.version,
-        );
-        setVersionHistory(sortedVersions);
-      }
-    };
+  //       const sortedVersions = [...transcriptVersion.data].sort(
+  //         (a, b) => b.version - a.version,
+  //       );
+  //       setVersionHistory(sortedVersions);
+  //     }
+  //   };
 
-    fetchVersionHistory();
-  }, [transcriptByParagraphs]);
+  //   fetchVersionHistory();
+  // }, [transcriptByParagraphs]);
 
   // useEffect(() => {
   //   const fetchTranslatedVersionHistory = async () => {

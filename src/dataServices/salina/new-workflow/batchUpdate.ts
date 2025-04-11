@@ -8,6 +8,7 @@ import {
   BatchUpdateSentencePayload,
   BatchUpdateSentenceResponse,
   BatchUpdateTranslatedParagraphPayload,
+  BatchUpdateTranslatedParagraphResponse,
   BatchUpdateTranslatedSegmentPayload,
   BatchUpdateTranslatedSegmentResponse,
   BatchUpdateTranslatedSentencePayload,
@@ -70,7 +71,7 @@ const batchUpdate = () => {
   const batchUpdateTranslatedParagraph = async (
     payload: BatchUpdateTranslatedParagraphPayload,
   ) => {
-    const response = await POST<any>({
+    const response = await POST<BatchUpdateTranslatedParagraphResponse>({
       url: SALINA.TRANSCRIBE.TRANSLATE.BATCH_UPDATE_PARAGRAPH_TRANSLATED,
       data: payload,
     });

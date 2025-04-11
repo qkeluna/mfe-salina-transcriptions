@@ -5,7 +5,7 @@ import {
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET } = useAxios();
 
@@ -16,6 +16,58 @@ const versionHistory = () => {
       params: { process_id: payload.process_id },
     });
     return response.data;
+  };
+
+  const getVersionHistoryQuery = ({
+    payload,
+    enabled,
+  }: {
+    payload: { process_id: string };
+    enabled: boolean;
+  }) => {
+    return useQuery({
+      queryKey: ['version-history', payload.process_id],
+      queryFn: async () => {
+        const response = await getVersionHistory({
+          process_id: payload.process_id,
+        });
+        return response.data;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
+  const getVersionHistoryTranslated = async (payload: {
+    process_id: string;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_TRANSLATED,
+      params: payload,
+    });
+    return response;
+  };
+
+  const getVersionHistoryTranslatedQuery = ({
+    payload,
+    enabled,
+  }: {
+    payload: { process_id: string; model_used: string; language: string };
+    enabled: boolean;
+  }) => {
+    return useQuery({
+      queryKey: ['version-history-translated', payload.process_id],
+      queryFn: async () => {
+        const response = await getVersionHistoryTranslated(payload);
+        return response.data;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
   };
 
   const getVersion = async (payload: {
@@ -128,6 +180,8 @@ const versionHistory = () => {
     getInfiniteVersionHistoryParagraphs,
     getVersionHistorySentences,
     getInfiniteVersionHistorySentences,
+    getVersionHistoryQuery,
+    getVersionHistoryTranslatedQuery,
   };
 };
 

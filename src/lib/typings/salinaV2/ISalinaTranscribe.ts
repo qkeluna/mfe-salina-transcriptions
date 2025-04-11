@@ -36,6 +36,7 @@ export interface TranscribeSegment {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
+  timestamps_text?: string; // for now since response returns timestamps_text instead of timestamp_text
   speaker: string;
   version: number;
   words: TranscribeWord[];
@@ -193,6 +194,24 @@ export interface BatchUpdateTranslatedParagraphPayload {
   model_used: string;
   target_translation_iso_code: string;
   paragraph_updates: PendingParagraphEdits[];
+}
+
+export interface BatchUpdateParagraph {
+  paragraph_id: string;
+  paragraph_text: string;
+  paragraph_old_id: string;
+  words: TranscribeWord[];
+  version: number;
+  sentences: TranscribeSentence[];
+  segments: TranscribeSegment[];
+}
+
+export interface BatchUpdateTranslatedParagraphResponse {
+  success: boolean;
+  data: {
+    old_paragraph: BatchUpdateParagraph;
+    new_paragraph: BatchUpdateParagraph;
+  }[];
 }
 
 export interface PendingSentenceEdits {

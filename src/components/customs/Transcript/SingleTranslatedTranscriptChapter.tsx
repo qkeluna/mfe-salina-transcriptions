@@ -187,11 +187,11 @@ const SingleTranslatedTranscriptChapter = ({
       </p>
 
       {chapterSentences && chapterSentences.length > 0 ? (
-        <p className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 text-text-paragraph">
+        <p className="!text-transcript w-full break-words bg-red-500/0 text-text-paragraph">
           {renderTranscription(chapterSentences)}
         </p>
       ) : (
-        <p className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 text-text-paragraph">
+        <p className="!text-transcript w-full break-words bg-red-500/0 text-text-paragraph">
           No words available for this chapter.
         </p>
       )}

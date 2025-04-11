@@ -19,7 +19,6 @@ const SentenceContextProvider: any = createContext(null);
 const SentenceProvider = ({ children }: any) => {
   const { socket } = useWebSocket();
   const [searchParams] = useSearchParams();
-  const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { transcriptAnalyzer, getInfiniteSentences1 } = useIdiomServices();
@@ -130,12 +129,6 @@ const SentenceProvider = ({ children }: any) => {
   );
 
   useEffect(() => {
-    console.log(
-      'processIdFromParams',
-      processIdFromParams,
-      translationLanguageFromParams,
-    );
-
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
 
@@ -148,7 +141,6 @@ const SentenceProvider = ({ children }: any) => {
         parseData.status === 'idiom extraction complete' ||
         parseData.status === 'sentence complete - fixing'
       ) {
-        console.log('refetching sentences');
         refetchSentenceApi();
       }
     });

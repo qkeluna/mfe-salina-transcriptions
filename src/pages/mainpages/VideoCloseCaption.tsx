@@ -63,6 +63,7 @@ import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import VideoCaptionContainer from './VideoCaptionContainer';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import useResetEdits from '@/hooks/useResetEdits';
+import { useQueryClient } from 'react-query';
 
 const ClosedCaptionContext: any = createContext(null);
 
@@ -357,6 +358,7 @@ const ClosedCaptionList = ({
  * handles pagination for transcripts, and provides a context for closed caption details.
  */
 const VideoCloseCaption = () => {
+  const queryClient = useQueryClient();
   const transcriptRef = useRef<HTMLDivElement>(null);
   // const [searchParams] = useSearchParams();
   // const id = searchParams.get('processId');
@@ -605,6 +607,10 @@ const VideoCloseCaption = () => {
             0,
             updatedCloseCaption,
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history'],
+            });
+
             document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
             document.dispatchEvent(new CustomEvent('refetch-sentences'));
             setSentencesDetails([]);
@@ -711,6 +717,10 @@ const VideoCloseCaption = () => {
             targetTranslationISOCode || '',
             updatedTranslatedData,
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history-translated'],
+            });
+
             setShowTranslatedData(updatedTranslatedData);
             resetReactVirtualized();
 
@@ -718,7 +728,7 @@ const VideoCloseCaption = () => {
             setIsTranslationsEditing(false);
             setIsTyping(false);
 
-            resetEdits()
+            resetEdits();
             resetEdits();
           });
         }

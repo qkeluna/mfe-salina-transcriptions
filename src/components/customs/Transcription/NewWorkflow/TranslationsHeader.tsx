@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable consistent-return */
@@ -146,8 +147,6 @@ const TranslationsHeader = () => {
     setIsTranscriptEditing,
     isTranslationsEditing,
     setIsTranslationsEditing,
-    versionHistory,
-    // translatedVersionHistory,
   } = transcribeStore([
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -157,8 +156,6 @@ const TranslationsHeader = () => {
     'setIsTranscriptEditing',
     'isTranslationsEditing',
     'setIsTranslationsEditing',
-    'versionHistory',
-    // 'translatedVersionHistory',
   ]);
 
   const {
@@ -538,7 +535,10 @@ const TranslationsHeader = () => {
   useEffect(() => {
     if (!isTranslatingTranscript) {
       if (translationService) {
-        if (showTranslatedCloseCaption && showTranslatedCloseCaption.length > 0) {
+        if (
+          showTranslatedCloseCaption &&
+          showTranslatedCloseCaption.length > 0
+        ) {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
@@ -641,7 +641,13 @@ const TranslationsHeader = () => {
 
         {!hideTranslatedData && (
           <>
-            <VersionHistoryDropdown data={versionHistory} />
+            <VersionHistoryDropdown
+              processId={processIdFromParams || ''}
+              isTranscribing={
+                status !== 'complete' && !translationTargetLanguage.label
+              }
+              state="original"
+            />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
               <Button
@@ -663,7 +669,6 @@ const TranslationsHeader = () => {
                   processIdFromParams={processIdFromParams}
                   isTranslatingTranscript={isTranslatingTranscript}
                   hideTranslatedData={hideTranslatedData}
-                  isWordCountLoading={isWordCountLoading}
                 />
               </div>
             )}
@@ -713,9 +718,12 @@ const TranslationsHeader = () => {
         )}
 
         <VersionHistoryDropdown
-          data={hideTranslatedData ? versionHistory : []}
+          processId={processIdFromParams || ''}
+          isTranscribing={
+            status !== 'complete' && !translationTargetLanguage.label
+          }
+          state={hideTranslatedData ? 'original' : 'translated'}
         />
-        {/* translatedVersionHistory */}
 
         {status === 'complete' && hideTranslatedData && (
           <div
@@ -742,7 +750,6 @@ const TranslationsHeader = () => {
               processIdFromParams={processIdFromParams}
               isTranslatingTranscript={isTranslatingTranscript}
               hideTranslatedData={hideTranslatedData}
-              isWordCountLoading={isWordCountLoading}
             />
 
             <HoverCard>
@@ -799,7 +806,10 @@ const TranslationsHeader = () => {
                   <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto flex items-center"
+                className={cn(
+                  'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto flex items-center',
+                  isTranslatingTranscript && 'pointer-events-none opacity-50',
+                )}
                 onClick={() => {
                   setIsTranslationsEditing(true);
                 }}

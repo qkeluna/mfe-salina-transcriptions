@@ -17,7 +17,6 @@ import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useLocation } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import WordMatchButton from '../Translate/WordMatchButton';
@@ -29,14 +28,12 @@ interface HeaderProps {
   processIdFromParams: string | null;
   isTranslatingTranscript: boolean;
   hideTranslatedData: boolean;
-  isWordCountLoading: boolean;
 }
 
 const SentencesHeader = ({
   processIdFromParams,
   isTranslatingTranscript,
   hideTranslatedData,
-  isWordCountLoading,
 }: HeaderProps) => {
   const { socket } = useWebSocket();
   const { pathname } = useLocation();
@@ -55,23 +52,16 @@ const SentencesHeader = ({
       'setIsWordConfidenceOn',
     ]);
 
-  const { isReprocessingChunk } = useTranslatedStore(['isReprocessingChunk']);
+  // const { isReprocessingChunk } = useTranslatedStore(['isReprocessingChunk']);
 
   const { hideFOSHeader } = useHighlightSearchStore(['hideFOSHeader']);
-
-  // const { supportedLanguages } = useSupportedLanguageStore();
 
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <TooltipWrapper side="bottom" content="More">
-        <PopoverTrigger
-          className="flex items-center focus-visible:outline-none"
-          disabled={
-            isTranslatingTranscript || isReprocessingChunk || isWordCountLoading
-          }
-        >
+        <PopoverTrigger className="flex items-center focus-visible:outline-none">
           <div className="relative">
             <Button
               id="more-button-videotranslated"
@@ -79,11 +69,6 @@ const SentencesHeader = ({
               variant="ghost"
               icon={<Icon.ThreeVerticalDots className="w-4" />}
               childClass="flex-row-reverse"
-              disabled={
-                isTranslatingTranscript ||
-                isReprocessingChunk ||
-                isWordCountLoading
-              }
             />
           </div>
         </PopoverTrigger>

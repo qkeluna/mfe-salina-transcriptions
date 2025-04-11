@@ -24,6 +24,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { AnimatePresence } from 'framer-motion';
 import { memo } from 'react';
+import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
 /**
@@ -31,6 +32,7 @@ import { useSearchParams } from 'react-router-dom';
  * It provides the necessary context and manages the active sentence state.
  */
 const SentenceContainer = () => {
+  const queryClient = useQueryClient();
   const { batchUpdateSentence, batchUpdateTranslatedSentence } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -139,6 +141,9 @@ const SentenceContainer = () => {
             0,
             updatedSentences,
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history'],
+            });
             document.dispatchEvent(new CustomEvent('refetch-segments'));
             document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
 
@@ -221,6 +226,10 @@ const SentenceContainer = () => {
             updatedTranslatedSentences,
             'sentence',
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history-translated'],
+            });
+
             setTranslatedSentencesDetails(updatedTranslatedSentences);
             resetReactVirtualized();
 

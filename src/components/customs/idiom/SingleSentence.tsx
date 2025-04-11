@@ -1229,6 +1229,13 @@ const SingleSentence = (props: Props) => {
             'font-semibold',
           selectedMenu !== 'figurative language' && 'flex',
         )}
+        onClick={() => {
+          if (isEditing) return;
+
+          if (isTranscriptEditing) {
+            setIsEditing(true);
+          }
+        }}
       >
         {renderSingleSentence()}
       </p>
