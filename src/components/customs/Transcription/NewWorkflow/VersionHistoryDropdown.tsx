@@ -17,9 +17,13 @@ import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface VersionHistoryProps {
   data: VersionHistory[];
+  isTranscribing: boolean;
 }
 
-const VersionHistoryDropdown = ({ data }: VersionHistoryProps) => {
+const VersionHistoryDropdown = ({
+  data,
+  isTranscribing,
+}: VersionHistoryProps) => {
   const queryClient = useQueryClient();
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
@@ -52,7 +56,8 @@ const VersionHistoryDropdown = ({ data }: VersionHistoryProps) => {
           id="version-history-original-button"
           className={cn(
             'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
-            data.length === 0 && 'pointer-events-none opacity-50',
+            (data.length === 0 || isTranscribing) &&
+              'pointer-events-none opacity-50',
           )}
         >
           <Icon.History className="text-icon-main w-5 h-5" />

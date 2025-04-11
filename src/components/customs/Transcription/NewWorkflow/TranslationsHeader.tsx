@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable consistent-return */
@@ -50,13 +51,13 @@ import {
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
+import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import SentencesHeader from '../SentencesHeader';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 
 type Language = {
   label: string;
@@ -324,10 +325,10 @@ const TranslationsHeader = () => {
           // user_id: '66d2ac610adf734f5259e75c',
         });
 
-        handleLanguageSelect({
-          language: translationTargetLanguage,
-          isWordCountMatchPayload: isWordCountMatch,
-        });
+        // handleLanguageSelect({
+        //   language: translationTargetLanguage,
+        //   isWordCountMatchPayload: isWordCountMatch,
+        // });
 
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
@@ -390,8 +391,6 @@ const TranslationsHeader = () => {
       const parseData = JSON.parse(data) as TranslatedTranscriptWebsocketData;
 
       resetReactVirtualized();
-
-      console.log('parseData', parseData);
 
       if (
         parseData.hasOwnProperty('status') &&
@@ -475,8 +474,6 @@ const TranslationsHeader = () => {
       socket.off('Status_translated');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
-
-  console.log('processIdFromParams', processIdFromParams);
 
   // useEffect(() => {
   //   socket.on('Status', (data: string) => {
@@ -609,7 +606,12 @@ const TranslationsHeader = () => {
 
         {!hideTranslatedData && (
           <>
-            <VersionHistoryDropdown data={versionHistory} />
+            <VersionHistoryDropdown
+              data={versionHistory}
+              isTranscribing={
+                status !== 'complete' && !translationTargetLanguage.label
+              }
+            />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
               <Button
@@ -631,7 +633,6 @@ const TranslationsHeader = () => {
                   processIdFromParams={processIdFromParams}
                   isTranslatingTranscript={isTranslatingTranscript}
                   hideTranslatedData={hideTranslatedData}
-                  isWordCountLoading={isWordCountLoading}
                 />
               </div>
             )}
@@ -682,6 +683,9 @@ const TranslationsHeader = () => {
 
         <VersionHistoryDropdown
           data={hideTranslatedData ? versionHistory : []}
+          isTranscribing={
+            status !== 'complete' && !translationTargetLanguage.label
+          }
         />
         {/* translatedVersionHistory */}
 
@@ -710,7 +714,6 @@ const TranslationsHeader = () => {
               processIdFromParams={processIdFromParams}
               isTranslatingTranscript={isTranslatingTranscript}
               hideTranslatedData={hideTranslatedData}
-              isWordCountLoading={isWordCountLoading}
             />
 
             <HoverCard>
@@ -767,7 +770,10 @@ const TranslationsHeader = () => {
                   <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto flex items-center"
+                className={cn(
+                  'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto flex items-center',
+                  isTranslatingTranscript && 'pointer-events-none opacity-50',
+                )}
                 onClick={() => {
                   setIsTranslationsEditing(true);
                 }}

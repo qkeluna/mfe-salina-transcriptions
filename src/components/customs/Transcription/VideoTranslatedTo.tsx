@@ -6,11 +6,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { toast } from '@/components/ui/use-toast';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
@@ -38,11 +33,13 @@ import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from 'react-query';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
+import { useResetTranslation } from '@/hooks/useResetTranslation';
 import { SpeakerAssignmentModal } from '../CloseCaption/SpeakerModal';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import SentencesHeader from './SentencesHeader';
 import VideoLanguage from './VideoLanguage';
 import VideoTranslateButton from './VideoTranslateButton';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 type Language = {
   label: string;
@@ -99,7 +96,6 @@ const VideoTranslatedTo = () => {
     setTranslationTargetLanguage,
     isReprocessingChunk,
     isWordCountLoading,
-    setIsWordCountLoading,
     setIsReprocessingTranslation,
   } = useTranslatedStore([
     'translationTargetLanguage',
@@ -139,6 +135,7 @@ const VideoTranslatedTo = () => {
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
+  const { resetTranslation } = useResetTranslation();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -177,7 +174,7 @@ const VideoTranslatedTo = () => {
       'closecaption-data-complete',
       handleCloseCaptionComplete as EventListener,
     );
-    console.log(isDataLoadingComplete);
+
     return () => {
       document.removeEventListener(
         'closecaption-data-complete',
@@ -325,14 +322,9 @@ const VideoTranslatedTo = () => {
     };
   }, [processIdFromParams]);
 
-  console.log('processIdFromParams', { processIdFromParams });
-
   useEffect(() => {
-    console.log('translate socket');
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data);
-
-      console.log('translate parseData', { parseData });
 
       if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
         socket.emit('join_room', processIdFromParams!);
@@ -344,9 +336,6 @@ const VideoTranslatedTo = () => {
         setIsReprocessingChunk(false);
 
         handleGetTranslationProgress();
-
-        console.log('parseData', { parseData });
-        console.log('Data', { data });
 
         return;
       }
@@ -534,7 +523,6 @@ const VideoTranslatedTo = () => {
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={isTranslatingTranscript}
           hideTranslatedData={hideTranslatedData}
-          isWordCountLoading={isWordCountLoading}
         />
 
         {status === 'complete' && hideTranslatedData && (
@@ -568,58 +556,46 @@ const VideoTranslatedTo = () => {
 
         {!hideTranslatedData && translationTargetLanguage.label && (
           <div className="ml-auto flex items-center w-fit">
-            <HoverCard>
-              <HoverCardTrigger>
-                <Button
-                  className="hover:bg-transparent hover:text-text-paragraph"
-                  size="icon"
-                  variant="ghost"
-                  icon={<Icon.Reload className="w-4" />}
-                  disabled={
-                    isTranslatingTranscript ||
-                    isReprocessingChunk ||
-                    isWordCountLoading
+            <TooltipWrapper side="bottom" content="Reprocess">
+              <Button
+                className="bg-transparent cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph flex items-center"
+                size="icon"
+                variant="ghost"
+                icon={<Icon.Reload className="w-5 h-5" />}
+                disabled={
+                  isTranslatingTranscript ||
+                  isReprocessingChunk ||
+                  isWordCountLoading
+                }
+                onClick={async () => {
+                  await createTranslateForWordMatchCount({
+                    language: translationTargetLanguage,
+                    isWordCountMatchPayload: isWordCountMatch,
+                    reprocess: true,
+                  });
+                }}
+              />
+            </TooltipWrapper>
+
+            <TooltipWrapper side="bottom" content="Close">
+              <Button
+                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 hover:text-text-paragraph flex items-center"
+                id="close-menu-button-videotranslated"
+                icon={<FiX size={24} />}
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  resetReactVirtualized();
+                  handleRemoveTranslationUI();
+                  setIsTranslatingTranscript(false);
+                  setIsReprocessingChunk(false);
+                  resetTranslation();
+                  if (selectedCCToShow === 'translated') {
+                    setSelectedCCToShow('transcript');
                   }
-                  onClick={async () => {
-                    setIsWordCountLoading(true);
-                    await createTranslateForWordMatchCount({
-                      language: translationTargetLanguage,
-                      isWordCountMatchPayload: isWordCountMatch,
-                      reprocess: true,
-                    });
-
-                    setIsWordCountLoading(false);
-                  }}
-                />
-              </HoverCardTrigger>
-              <HoverCardContent className="w-fit">Reprocess</HoverCardContent>
-            </HoverCard>
-
-            <HoverCard>
-              <HoverCardTrigger>
-                <Button
-                  className={cn(
-                    'hover:bg-transparent',
-                    // isInSentenceRoute && 'ml-auto',
-                    // isInChapterRoute && 'hidden',
-                  )}
-                  id="close-menu-button-videotranslated"
-                  icon={<FiX size={24} />}
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => {
-                    resetReactVirtualized();
-                    handleRemoveTranslationUI();
-                    setIsTranslatingTranscript(false);
-                    setIsReprocessingChunk(false);
-                    if (selectedCCToShow === 'translated') {
-                      setSelectedCCToShow('transcript');
-                    }
-                  }}
-                />
-              </HoverCardTrigger>
-              <HoverCardContent className="w-fit">Close</HoverCardContent>
-            </HoverCard>
+                }}
+              />
+            </TooltipWrapper>
           </div>
         )}
       </div>

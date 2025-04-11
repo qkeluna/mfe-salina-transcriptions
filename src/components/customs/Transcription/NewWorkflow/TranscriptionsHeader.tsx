@@ -158,14 +158,16 @@ const TranscriptionsHeader = () => {
     >
       <div className="flex items-center gap-2">
         <div className="pl-3">
-          <Button
-            variant="ghost"
-            icon={<Icon.Back className="w-5 h-5" />}
-            id="transcript-back-button"
-            className="hover:bg-hover-dropdown hover:text-icon-main px-2"
-            size="sm"
-            onClick={handleNavigatePage}
-          />
+          <TooltipWrapper side="bottom" content="Back">
+            <Button
+              variant="ghost"
+              icon={<Icon.Back className="w-5 h-5" />}
+              id="transcript-back-button"
+              className="hover:bg-hover-dropdown hover:text-icon-main px-2"
+              size="sm"
+              onClick={handleNavigatePage}
+            />
+          </TooltipWrapper>
         </div>
         <div className="flex items-center h-full gap-6 bg-red-500/0">
           {transcriptionLang.newVideoLinks.map((link) => {
