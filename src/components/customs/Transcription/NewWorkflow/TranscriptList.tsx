@@ -91,13 +91,13 @@ const TranscriptList = ({
 
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  //   const calculateIndex = (item: string) => {
-  //     const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
-  //       return find.timestamp_start === item;
-  //     });
+  // const calculateIndex = (item: string) => {
+  //   const indexFinder = transcriptByParagraphsMemo.findIndex((find: any) => {
+  //     return find.timestamp_start === item;
+  //   });
 
-  //     return indexFinder;
-  //   };
+  //   return indexFinder;
+  // };
 
   const getDragDirection = (
     // e: React.DragEvent<HTMLDivElement>,
@@ -511,7 +511,7 @@ const TranscriptList = ({
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
             // scrollToIndex={active ? calculateIndex(active) : undefined}
-            // scrollToAlignment="start"
+            scrollToAlignment="center"
           />
         );
       }}
