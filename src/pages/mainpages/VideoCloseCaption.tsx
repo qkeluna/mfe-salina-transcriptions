@@ -239,7 +239,7 @@ const ClosedCaptionList = ({
         {({ measure }) => (
           <div
             className={cn(
-              'grid border-b-[2px] border-stroke-card group min-w-0 w-full',
+              'grid border-b-[2px] border-stroke-card group min-w-0 w-full h-[10rem]',
               (theme !== 'light' || makewithsalinaroute) &&
                 'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
@@ -338,7 +338,7 @@ const ClosedCaptionList = ({
             width={width} // Set the width of the list
             height={
               window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150)
+              (showTimeline && !makewithsalinaroute ? 286 : 150) + 21
             } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
@@ -808,7 +808,7 @@ const VideoCloseCaption = () => {
           (isSharedVideo || makewithsalinaroute || isInChapter) && 'scrollbar',
         )}
       >
-        <div className="flex gap">
+        <div className="flex gap flex-1">
           <div
             ref={transcriptRef}
             className={cn(

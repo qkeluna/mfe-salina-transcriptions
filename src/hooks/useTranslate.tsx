@@ -964,6 +964,10 @@ const useTranslate = () => {
           reprocess,
         });
       }
+
+      return {
+        success: true,
+      };
     } catch (error) {
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
@@ -989,7 +993,9 @@ const useTranslate = () => {
           reprocess,
         });
 
-        return;
+        return {
+          success: false,
+        };
 
         // if (reprocess) {
         //   createTranslateForWordMatchCount({
@@ -1015,6 +1021,10 @@ const useTranslate = () => {
       setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
 
       setIsTranslatingTranscript(false);
+
+      return {
+        success: false,
+      };
     }
   };
 
@@ -1174,20 +1184,22 @@ const useTranslate = () => {
           setShowTranslatedCloseCaption(persistedCloseCaption);
         }
       } else {
-        // showTranslatedSegments({
-        //   process_id: processId!,
-        //   target_translation_iso_code: language.value,
-        //   model_used: modelUsedPayload,
-        // });
         // showTranslatedParagraphs();
+        setHideTranslatedData(false);
 
-        handleGetTranslationTranscript({
+        const response = await handleGetTranslationTranscript({
           language,
           isWordCountMatchPayload,
           reprocess,
         });
 
-        setHideTranslatedData(false);
+        if (response?.success) {
+          showTranslatedSegments({
+            process_id: processId!,
+            target_translation_iso_code: language.value,
+            model_used: modelUsedPayload,
+          });
+        }
 
         // resetReactVirtualized();
       }

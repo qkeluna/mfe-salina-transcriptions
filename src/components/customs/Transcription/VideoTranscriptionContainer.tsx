@@ -175,7 +175,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
           };
         });
 
-      const sortedTranscription = sortByTimestampStart(reformedTranscription);
+      const uniqueTranscription = removeDuplicateObjectBaseOnTimestamp(
+        reformedTranscription,
+      );
+
+      const sortedTranscription = sortByTimestampStart(uniqueTranscription);
 
       setShowTranslatedData(sortedTranscription);
     }

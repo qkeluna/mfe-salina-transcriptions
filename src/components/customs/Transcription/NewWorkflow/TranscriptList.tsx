@@ -505,7 +505,8 @@ const TranscriptList = ({
             width={width} // Set the width of the list
             height={
               window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150)
+              (showTimeline && !makewithsalinaroute ? 286 : 150) +
+              +21
             } // Set the height of the list
             rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)

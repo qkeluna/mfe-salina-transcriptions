@@ -57,6 +57,7 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
+import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 
 type Language = {
   label: string;
@@ -167,6 +168,7 @@ const TranslationsHeader = () => {
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
   const { resetTranslation } = useResetTranslation();
+  const { transcriptAnalyzer } = useIdiomServices();
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -332,6 +334,13 @@ const TranslationsHeader = () => {
           process_id: processIdFromParams!,
           target_translation_iso_code: translationLanguage!,
           model_used: modelUsedPayload,
+        });
+
+        transcriptAnalyzer({
+          process_id: processIdFromParams!,
+          type: 'idiom',
+          language_code: translationLanguage!,
+          model: modelUsedPayload,
         });
 
         handleGetVttLink({
