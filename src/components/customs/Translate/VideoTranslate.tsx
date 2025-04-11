@@ -19,10 +19,10 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import _ from 'lodash';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 
 interface SingleTranscriptProps {
   data: TranslatedCloseCaption;
