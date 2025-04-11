@@ -79,7 +79,8 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     'setCloseCaptionDetails',
   ]);
 
-  const { handleGetTranslationTranscript } = useTranslate();
+  const { handleGetTranslationTranscript, showTranslatedSegments } =
+    useTranslate();
 
   const {
     showTranslatedData,
@@ -1310,6 +1311,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               await handleGetTranslationTranscript({
                 language: translationTargetLanguage,
                 isWordCountMatchPayload: isWordCountMatch,
+              });
+
+              await showTranslatedSegments({
+                process_id: processId!,
+                target_translation_iso_code: langCode,
+                model_used: serviceWithModel,
+                skip: 1,
               });
 
               queryClient.invalidateQueries({

@@ -60,10 +60,10 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import VideoCaptionContainer from './VideoCaptionContainer';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import useResetEdits from '@/hooks/useResetEdits';
 import { useQueryClient } from 'react-query';
+import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
 
@@ -643,8 +643,6 @@ const VideoCloseCaption = () => {
       };
     });
 
-    console.log(latestEdits);
-
     try {
       await batchUpdateTranslatedSegment({
         process_id: processId || '',
@@ -654,8 +652,6 @@ const VideoCloseCaption = () => {
         target_translation_iso_code: targetTranslationISOCode || '',
         segments: latestEdits,
       }).then((response) => {
-        console.log(response);
-
         if (response.data && Array.isArray(response.data)) {
           const updatedTranslatedData = [...showTranslatedData];
 
@@ -728,7 +724,6 @@ const VideoCloseCaption = () => {
             setIsTranslationsEditing(false);
             setIsTyping(false);
 
-            resetEdits();
             resetEdits();
           });
         }
