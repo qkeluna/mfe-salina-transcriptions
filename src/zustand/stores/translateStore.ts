@@ -80,6 +80,9 @@ interface ParsedData {
   _id: string;
 }
 
+
+
+
 interface TranslatedStoreType {
   selectedLanguageLabel: string | null;
   setSelectedLanguageLabel: (label: string | null) => void;

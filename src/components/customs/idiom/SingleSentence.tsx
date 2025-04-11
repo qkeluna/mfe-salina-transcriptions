@@ -1116,9 +1116,9 @@ const SingleSentence = (props: Props) => {
       }
     });
 
-    return () => {
-      socket.off('Status');
-    };
+    // return () => {
+    //   socket.off('Status');
+    // };
   }, [reprocess]);
 
   useEffect(() => {

@@ -2,6 +2,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,6 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import { toast } from '@/components/ui/use-toast';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';

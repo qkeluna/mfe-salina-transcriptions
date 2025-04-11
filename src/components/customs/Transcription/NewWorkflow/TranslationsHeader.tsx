@@ -56,6 +56,7 @@ import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import SentencesHeader from '../SentencesHeader';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
+import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 
 type Language = {
   label: string;
@@ -323,15 +324,10 @@ const TranslationsHeader = () => {
           // user_id: '66d2ac610adf734f5259e75c',
         });
 
-        // handleLanguageSelect({
-        //   language: translationTargetLanguage,
-        //   isWordCountMatchPayload: isWordCountMatch,
-        // });
-
-        // handleGetTranslationTranscript({
-        //   language: translationTargetLanguage,
-        //   isWordCountMatchPayload: isWordCountMatch,
-        // });
+        handleLanguageSelect({
+          language: translationTargetLanguage,
+          isWordCountMatchPayload: isWordCountMatch,
+        });
 
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
@@ -391,11 +387,16 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     socket.on('translate', (data: string) => {
-      const parseData = JSON.parse(data);
+      const parseData = JSON.parse(data) as TranslatedTranscriptWebsocketData;
 
       resetReactVirtualized();
 
-      if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+      console.log('parseData', parseData);
+
+      if (
+        parseData.hasOwnProperty('status') &&
+        parseData.status === 'processing'
+      ) {
         socket.emit('join_room', processIdFromParams!);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
@@ -409,7 +410,30 @@ const TranslationsHeader = () => {
         return;
       }
 
-      addParsedTranslatedParagraphs(parseData.data);
+      const { to_reprocess } = parseData.data;
+
+      const reformedData = {
+        paragraph_id: to_reprocess.paragraph_id,
+        text: to_reprocess.paragraph_text,
+        language: parseData.data.target_translation_iso_code,
+        paragraph_idx: to_reprocess.paragraph_idx,
+        _id: to_reprocess.paragraph_id,
+        segments: to_reprocess.segments.map((item: any) => ({
+          _id: item.segment_id,
+          segment_idx: item.segment_idx,
+          timestamp_text: item.timestamp_text,
+          timestamp_start: item.timestamp_start,
+          timestamp_end: item.timestamp_end,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+          })),
+        })),
+      };
+
+      addParsedTranslatedParagraphs(reformedData);
 
       // parseData.data.segments.forEach((item: any) => {
       //   addParsedCloseCaption(item);
@@ -451,6 +475,33 @@ const TranslationsHeader = () => {
       socket.off('Status_translated');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
+
+  console.log('processIdFromParams', processIdFromParams);
+
+  // useEffect(() => {
+  //   socket.on('Status', (data: string) => {
+  //     const parseData = JSON.parse(data);
+  //     console.log('parseData', parseData);
+
+  //     if (parseData.status === 'sentence complete - fixed') {
+  //       // handlePostTranscriptAnalyzer();
+  //       // refetchSentenceApi();
+  //     }
+
+  //     if (
+  //       parseData.status === 'idiom extraction complete' ||
+  //       parseData.status === 'sentence complete - fixing'
+  //     ) {
+  //       console.log('call sentences');
+  //       setCallSentences(true);
+  //       // refetchSentenceApi();
+  //     }
+  //   });
+
+  //   return () => {
+  //     socket.off('Status'); // Clean up the socket listener
+  //   };
+  // }, [processIdFromParams]);
 
   useEffect(() => {
     if (!isTranslatingTranscript) {

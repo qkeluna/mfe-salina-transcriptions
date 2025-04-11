@@ -29,7 +29,6 @@ const SentenceProvider = ({ children }: any) => {
     setSentenceActiveKey,
     sentencesDetails,
     setSentencesDetails,
-    callSentences,
   } = useIdiomsStore([
     'refetchApi',
     'setHasDataSentence',
@@ -37,7 +36,6 @@ const SentenceProvider = ({ children }: any) => {
     'setSentenceActiveKey',
     'sentencesDetails',
     'setSentencesDetails',
-    'callSentences',
   ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
@@ -70,7 +68,8 @@ const SentenceProvider = ({ children }: any) => {
       process_id: processIdFromParams!,
       page: 1,
     },
-    enabled: sentencesDetails.length === 0 && callSentences,
+    // enabled: sentencesDetails.length === 0 && callSentences,
+    enabled: true,
   });
 
   const handlePostTranscriptAnalyzer = async () => {
@@ -131,6 +130,12 @@ const SentenceProvider = ({ children }: any) => {
   );
 
   useEffect(() => {
+    console.log(
+      'processIdFromParams',
+      processIdFromParams,
+      translationLanguageFromParams,
+    );
+
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
 
@@ -143,6 +148,7 @@ const SentenceProvider = ({ children }: any) => {
         parseData.status === 'idiom extraction complete' ||
         parseData.status === 'sentence complete - fixing'
       ) {
+        console.log('refetching sentences');
         refetchSentenceApi();
       }
     });
@@ -150,7 +156,7 @@ const SentenceProvider = ({ children }: any) => {
     return () => {
       socket.off('Status'); // Clean up the socket listener
     };
-  }, [processIdFromParams, translationLanguageFromParams]);
+  }, []);
 
   useEffect(() => {
     if (sentencesMemo && sentencesMemo.length > 0) {
@@ -173,10 +179,6 @@ const SentenceProvider = ({ children }: any) => {
     setSentenceActiveKey(item?.timestamp_start || '');
   }, [videoCurrentTime]);
 
-  if (sentenceApiError && !isFirstLoad) {
-    return <div className="text-center text-red-500">Fetching error</div>;
-  }
-
   useEffect(() => {
     const handleRefetchSentences = async () => {
       await refetchSentenceApi();
@@ -195,7 +197,9 @@ const SentenceProvider = ({ children }: any) => {
     };
   }, [refetchSentenceApi]);
 
-  // console.log({ sentencesMemo: sentencesMemo[0].idioms === undefined });
+  if (sentenceApiError && !isFirstLoad) {
+    return <div className="text-center text-red-500">Fetching error</div>;
+  }
 
   return (
     <SentenceContextProvider.Provider value={contextValue}>
