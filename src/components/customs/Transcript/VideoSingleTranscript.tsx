@@ -27,7 +27,6 @@ import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -103,7 +102,6 @@ const VideoSingleTranscript = ({
   const { getActiveWordSegment1 } = useActiveKeyWord();
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const getWordsArray = useMemo(() => {
     const wordsArray = paragraphsData.words || [];
@@ -143,7 +141,6 @@ const VideoSingleTranscript = ({
    * @returns {JSX.Element[]} An array of span elements representing the words within the timestamp.
    */
   const getGroupTranscription = useMemo(() => {
-    resetReactVirtualized();
     const start = timestampToSeconds(timestamp_start);
     const end = timestampToSeconds(timestamp_end);
 
