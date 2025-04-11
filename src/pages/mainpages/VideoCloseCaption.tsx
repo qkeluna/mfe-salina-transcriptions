@@ -63,6 +63,7 @@ import {
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import { useQueryClient } from 'react-query';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -390,6 +391,7 @@ const ClosedCaptionList = ({
  * handles pagination for transcripts, and provides a context for closed caption details.
  */
 const VideoCloseCaption = () => {
+  const queryClient = useQueryClient();
   const transcriptRef = useRef<HTMLDivElement>(null);
   // const [searchParams] = useSearchParams();
   // const id = searchParams.get('processId');
@@ -636,6 +638,10 @@ const VideoCloseCaption = () => {
             0,
             updatedCloseCaption,
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history'],
+            });
+
             document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
             document.dispatchEvent(new CustomEvent('refetch-sentences'));
             setSentencesDetails([]);
@@ -742,6 +748,10 @@ const VideoCloseCaption = () => {
             targetTranslationISOCode || '',
             updatedTranslatedData,
           ).then(() => {
+            queryClient.invalidateQueries({
+              queryKey: ['version-history-translated'],
+            });
+
             setShowTranslatedData(updatedTranslatedData);
             resetReactVirtualized();
 

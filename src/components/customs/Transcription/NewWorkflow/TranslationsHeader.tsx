@@ -148,8 +148,6 @@ const TranslationsHeader = () => {
     setIsTranscriptEditing,
     isTranslationsEditing,
     setIsTranslationsEditing,
-    versionHistory,
-    // translatedVersionHistory,
   } = transcribeStore([
     'setSelectedCCToShow',
     'selectedCCToShow',
@@ -159,8 +157,6 @@ const TranslationsHeader = () => {
     'setIsTranscriptEditing',
     'isTranslationsEditing',
     'setIsTranslationsEditing',
-    'versionHistory',
-    // 'translatedVersionHistory',
   ]);
 
   const {
@@ -607,10 +603,11 @@ const TranslationsHeader = () => {
         {!hideTranslatedData && (
           <>
             <VersionHistoryDropdown
-              data={versionHistory}
+              processId={processIdFromParams || ''}
               isTranscribing={
                 status !== 'complete' && !translationTargetLanguage.label
               }
+              state="original"
             />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
@@ -682,12 +679,12 @@ const TranslationsHeader = () => {
         )}
 
         <VersionHistoryDropdown
-          data={hideTranslatedData ? versionHistory : []}
+          processId={processIdFromParams || ''}
           isTranscribing={
             status !== 'complete' && !translationTargetLanguage.label
           }
+          state={hideTranslatedData ? 'original' : 'translated'}
         />
-        {/* translatedVersionHistory */}
 
         {status === 'complete' && hideTranslatedData && (
           <div

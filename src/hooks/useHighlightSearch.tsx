@@ -32,8 +32,10 @@ import {
 } from '@/zustand/stores/translateStore';
 import useTranslate from '@/hooks/useTranslate';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { useQueryClient } from 'react-query';
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
+  const queryClient = useQueryClient();
   const {
     [type]: {
       query: searchQuery,
@@ -1009,6 +1011,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           }
         }
       }
+
+      queryClient.invalidateQueries({
+        queryKey: ['version-history'],
+      });
     } catch (error) {
       displayToastError(`Failed to update transcript via API: ${error}`);
     }
@@ -1157,6 +1163,10 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             }
 
             setIsReplacing(false);
+            queryClient.invalidateQueries({
+              queryKey: ['version-history-translated'],
+            });
+
             return {
               success: true,
               replacements: replacementCount,
@@ -1294,15 +1304,17 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               },
             ],
             replace: replaceQuery,
-          }).then((response) => {
+          }).then(async (response) => {
             const responseData = response.data;
             if (responseData.server_response === 'ok' && responseData.data) {
-              handleGetTranslationTranscript({
+              await handleGetTranslationTranscript({
                 language: translationTargetLanguage,
                 isWordCountMatchPayload: isWordCountMatch,
               });
 
-              resetHighlight();
+              queryClient.invalidateQueries({
+                queryKey: ['version-history-translated'],
+              });
 
               // commented out for now
               // const viewType = getViewType();

@@ -114,9 +114,9 @@ const Sentences = ({ active }: SentencesProps) => {
       translatedSentencesDetails,
     );
 
-    const mappedIndex = removeDuplicateWords.map((item, idx) => {
+    const mappedIndex = removeDuplicateWords.map((everyItem, idx) => {
       return {
-        ...item,
+        ...everyItem,
         sentence_idx: idx,
       };
     });
