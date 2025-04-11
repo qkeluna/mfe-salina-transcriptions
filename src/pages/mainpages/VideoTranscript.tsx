@@ -33,6 +33,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import useTranslate from '@/hooks/useTranslate';
+import useResetEdits from '@/hooks/useResetEdits';
 
 interface Props {
   className?: string;
@@ -48,23 +49,19 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const {
     isTranscriptEditing,
     isTranslationsEditing,
-    setIsTranscriptEditing,
     setIsTranslationsEditing,
     pendingEdits,
     processStatus,
     isSavingEdits,
     setIsSavingEdits,
-    setPendingEdits,
   } = transcribeStore([
     'isTranscriptEditing',
     'isTranslationsEditing',
-    'setIsTranscriptEditing',
     'setIsTranslationsEditing',
     'pendingEdits',
     'processStatus',
     'setIsSavingEdits',
     'isSavingEdits',
-    'setPendingEdits',
   ]);
   const { setSentencesDetails, setCallSentences } = useIdiomsStore([
     'setSentencesDetails',
@@ -72,6 +69,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
   ]);
   const { batchUpdateParagraphMutation, batchUpdateTranslatedParagraph } =
     batchUpdate();
+
+  const { resetEdits } = useResetEdits();
 
   const {
     mutate: batchUpdateParagraphMute,
@@ -261,9 +260,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
               setTranscriptByParagraphs(filteredMergeParagraphs);
 
-              setIsTranscriptEditing(false);
-              setIsSavingEdits(false);
-              setPendingEdits({});
+              resetEdits();
 
               resetReactVirtualized();
             });

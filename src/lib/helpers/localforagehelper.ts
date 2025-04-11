@@ -309,14 +309,24 @@ async function getVideoTranslationsIDB(
   processId: string,
   service: string | 'all',
   language: string | 'all',
-  type?: 'paragraph' | 'sentence',
+  type?: 'paragraph' | 'sentence' | 'close_caption',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
 
-  const typeStore =
-    type === 'sentence' ? 'translation_sentences' : 'translations';
+  // const typeStore =
+  //   type === 'sentence' ? 'translation_sentences' : 'translations';
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
 
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: typeStore });
@@ -364,13 +374,21 @@ async function persistVideoTranslationIDB(
   service: string,
   language: string,
   translation: any[],
-  type?: 'paragraph' | 'sentence',
+  type?: 'paragraph' | 'sentence' | 'close_caption',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
-  const typeStore =
-    type === 'sentence' ? 'translation_sentences' : 'translations';
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
 
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: typeStore });

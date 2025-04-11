@@ -43,13 +43,13 @@ interface Sentence {
 
 export interface TranslatedWords {
   _id: string;
-  process_id: string;
-  confidence: number;
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
-  speaker?: string;
 
+  process_id?: string;
+  confidence?: number;
+  speaker?: string;
   word_segment_idx?: number;
   is_deleted?: boolean;
   created_by?: string;
@@ -59,10 +59,24 @@ export interface TranslatedWords {
 }
 
 export interface TranslatedCloseCaption {
+  id?: string;
   _id: string;
-  process_id: string;
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text?: string;
   words: TranslatedWords[];
+  process_id?: string;
 }
+
+// TRANSLATED SEGMENTS
+
+export interface TranslatedSegmentsResponse {
+  data: TranslatedCloseCaption[];
+  metadata: {
+    total: number;
+    skip: number;
+    limit: number;
+  };
+}
+
+// TRANSLATED SEGMENTS

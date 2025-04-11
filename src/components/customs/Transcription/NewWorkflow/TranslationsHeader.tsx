@@ -7,28 +7,38 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { toast } from '@/components/ui/use-toast';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
+import { useTranslateService } from '@/dataServices/salina/translateService';
+import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useResetTranslation } from '@/hooks/useResetTranslation';
 import useTranslate from '@/hooks/useTranslate';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
+import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
-import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import {
   transcribeStore,
   TranscriptView,
@@ -38,25 +48,14 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from 'react-query';
-import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
-import { transcriptionLang } from '@/lib/lang/transcriptionLang';
-import { useTranslateService } from '@/dataServices/salina/translateService';
-import { useResetTranslation } from '@/hooks/useResetTranslation';
-import { useWebSocket } from '../../Wrappers/WebsocketProvider';
-import VideoTranslateButton from '../VideoTranslateButton';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
-import SentencesHeader from '../SentencesHeader';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
+import { useWebSocket } from '../../Wrappers/WebsocketProvider';
+import SentencesHeader from '../SentencesHeader';
+import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 
 type Language = {
   label: string;
@@ -84,10 +83,10 @@ const TranslationsHeader = () => {
 
   const { createWordTranslation } = useTranslateService();
 
-  const { setStepIndex } = useOnboardingStore();
-  const { user } = useAuthStore();
+  // const { setStepIndex } = useOnboardingStore();
+  // const { user } = useAuthStore();
   // const { getUserTranslateBySegment } = useTranslateQuery();
-  const { isTourOpen, setIsTourOpen } = useJoyride();
+  const { isTourOpen } = useJoyride();
   const { status } = useVideoStore(['status']);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -96,6 +95,8 @@ const TranslationsHeader = () => {
   const processIdFromParams = searchParams.get('processId');
   const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
+
+  const { handleGetVttLink } = getFileLinksService();
 
   const {
     translationTargetLanguage,
@@ -111,21 +112,19 @@ const TranslationsHeader = () => {
     setTranslationTargetLanguage,
     isReprocessingChunk,
     isWordCountLoading,
-    // setIsWordCountLoading,
     setIsReprocessingTranslation,
     addParsedTranslatedParagraphs,
+    setShowTranslatedCloseCaption,
     showTranslatedData,
+    showTranslatedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
-    'showTranslatedCloseCaption',
-    'setShowTranslatedData',
     'hideTranslatedData',
     'setHideTranslatedData',
     'setTranslatedProgress',
     'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
-    'parsedCloseCaption',
     'speakerModalOpen',
     'setSpeakerModalOpen',
     'isWordCountMatch',
@@ -134,9 +133,9 @@ const TranslationsHeader = () => {
     'setTranslationTargetLanguage',
     'isReprocessingChunk',
     'isWordCountLoading',
-    'setIsWordCountLoading',
     'setIsReprocessingTranslation',
     'addParsedTranslatedParagraphs',
+    'showTranslatedCloseCaption',
   ]);
 
   const {
@@ -165,6 +164,7 @@ const TranslationsHeader = () => {
   const {
     showTranslatedSentences,
     handleLanguageSelect,
+    showTranslatedSegments,
     createTranslateForWordMatchCount,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
@@ -299,11 +299,13 @@ const TranslationsHeader = () => {
   };
 
   const handleGetTranslationProgress = async () => {
+    const modelUsedPayload = getTranslationService(isWordCountMatch);
+
     try {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguage!,
-        used_model: getTranslationService(isWordCountMatch),
+        used_model: modelUsedPayload,
       });
 
       const progressPercent = response.data.progress_percent_whole;
@@ -317,16 +319,32 @@ const TranslationsHeader = () => {
 
         await createWordTranslation({
           transcribe_id: processIdFromParams!,
-          translate_by: isWordCountMatch
-            ? TRANSLATION_SERVICE.O1MINI
-            : TRANSLATION_SERVICE.GPT4O,
+          translate_by: modelUsedPayload,
           language: translationLanguage!,
           // user_id: '66d2ac610adf734f5259e75c',
         });
 
-        handleLanguageSelect({
-          language: translationTargetLanguage,
-          isWordCountMatchPayload: isWordCountMatch,
+        // handleLanguageSelect({
+        //   language: translationTargetLanguage,
+        //   isWordCountMatchPayload: isWordCountMatch,
+        // });
+
+        setShowTranslatedCloseCaption([]);
+
+        showTranslatedSegments({
+          process_id: processIdFromParams!,
+          target_translation_iso_code: translationLanguage!,
+          model_used: modelUsedPayload,
+        });
+
+        handleGetVttLink({
+          process_id: processIdFromParams!,
+          ...(translationLanguage && {
+            target_language: translationLanguage,
+          }),
+          ...(modelUsedPayload && {
+            translation_model: modelUsedPayload,
+          }),
         });
 
         queryClient.invalidateQueries({
@@ -391,20 +409,17 @@ const TranslationsHeader = () => {
 
       resetReactVirtualized();
 
-      console.log('parseData', parseData);
-
       if (
         parseData.hasOwnProperty('status') &&
         parseData.status === 'processing'
       ) {
-        socket.emit('join_room', processIdFromParams!);
-        if (!isTourOpen && !user?.salina_walkthrough) {
-          setStepIndex(2);
-          setIsTourOpen(true);
-        }
+        // if (!isTourOpen && !user?.salina_walkthrough) {
+        //   setStepIndex(2);
+        //   setIsTourOpen(true);
+        // }
 
         setIsReprocessingChunk(false);
-
+        console.log('parseData', parseData);
         handleGetTranslationProgress();
 
         return;
@@ -476,8 +491,6 @@ const TranslationsHeader = () => {
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
 
-  console.log('processIdFromParams', processIdFromParams);
-
   // useEffect(() => {
   //   socket.on('Status', (data: string) => {
   //     const parseData = JSON.parse(data);
@@ -511,7 +524,6 @@ const TranslationsHeader = () => {
             persistVideoTranslationIDB(
               processIdFromParams,
               `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-              // translationService,
               filterCurrentSelectedLanguage[0].value,
               showTranslatedData,
             );
@@ -522,6 +534,26 @@ const TranslationsHeader = () => {
       }
     }
   }, [isTranslatingTranscript, showTranslatedData]);
+
+  useEffect(() => {
+    if (!isTranslatingTranscript) {
+      if (translationService) {
+        if (showTranslatedCloseCaption && showTranslatedCloseCaption.length > 0) {
+          if (processIdFromParams) {
+            persistVideoTranslationIDB(
+              processIdFromParams,
+              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+              filterCurrentSelectedLanguage[0].value,
+              showTranslatedCloseCaption,
+              'close_caption',
+            );
+
+            // o1-mini' : 'gpt-4o
+          }
+        }
+      }
+    }
+  }, [isTranslatingTranscript, showTranslatedCloseCaption]);
 
   useEffect(() => {
     setSupportedLanguages({

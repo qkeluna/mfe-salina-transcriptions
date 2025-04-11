@@ -6,6 +6,7 @@ import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/Editi
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import useResetEdits from '@/hooks/useResetEdits';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
   persistVideoTranscriptSentencesIDB,
@@ -54,7 +55,6 @@ const SentenceContainer = () => {
     setPendingEdits,
     setIsTranscriptEditing,
     isTranslationsEditing,
-    setIsTranslationsEditing,
   } = transcribeStore([
     'isTranscriptEditing',
     'isSavingEdits',
@@ -63,12 +63,13 @@ const SentenceContainer = () => {
     'setPendingEdits',
     'setIsTranscriptEditing',
     'isTranslationsEditing',
-    'setIsTranslationsEditing',
   ]);
   const { hideTranslatedData, isWordCountMatch } = useTranslatedStore([
     'hideTranslatedData',
     'isWordCountMatch',
   ]);
+
+  const { resetEdits } = useResetEdits();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -223,9 +224,7 @@ const SentenceContainer = () => {
             setTranslatedSentencesDetails(updatedTranslatedSentences);
             resetReactVirtualized();
 
-            setIsTranslationsEditing(false);
-            setIsSavingEdits(false);
-            setPendingEdits({});
+            resetEdits();
           });
         }
       });

@@ -53,7 +53,7 @@ const useTranslate = () => {
   const {
     getUserTranslate,
     getUserTranslateParagraph,
-    getSegments,
+    getTranslatedSegments,
     getTanslatedParagraph,
   } = useTranslateQuery();
 
@@ -110,6 +110,7 @@ const useTranslate = () => {
     showTranslatedData,
     addParsedTranslatedParagraphs,
     showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
+    addTranslatedCloseCaption,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -135,6 +136,7 @@ const useTranslate = () => {
     'showTranslatedData',
     'showTranslatedCloseCaption',
     'addParsedTranslatedParagraphs',
+    'addTranslatedCloseCaption',
   ]);
 
   const translatePayload = {
@@ -403,17 +405,17 @@ const useTranslate = () => {
           model: modelUsedPayload,
         });
 
-        handleGetVttLink({
-          process_id: processId!,
-          ...(target_translation_iso_code &&
-            showTranslatedCloseCaption.length && {
-              target_language: target_translation_iso_code,
-            }),
-          ...(modelUsedPayload &&
-            showTranslatedCloseCaption.length && {
-              translation_model: modelUsedPayload,
-            }),
-        });
+        // handleGetVttLink({
+        //   process_id: processId!,
+        //   ...(target_translation_iso_code &&
+        //     showTranslatedCloseCaption.length && {
+        //       target_language: target_translation_iso_code,
+        //     }),
+        //   ...(modelUsedPayload &&
+        //     showTranslatedCloseCaption.length && {
+        //       translation_model: modelUsedPayload,
+        //     }),
+        // });
       }
 
       console.error(error);
@@ -1016,18 +1018,56 @@ const useTranslate = () => {
     }
   };
 
-  const showTranslatedSegments = async () => {
+  const showTranslatedSegments = async ({
+    process_id,
+    target_translation_iso_code,
+    model_used,
+    skip = 1,
+  }: {
+    process_id: string;
+    target_translation_iso_code: string;
+    model_used: string;
+    skip?: number;
+  }) => {
     try {
-      const response = await getSegments({
-        process_id: '67caa37aac362ac65fc863f2',
-        target_translation_iso_code: 'en',
+      const response = await getTranslatedSegments({
+        process_id,
+        target_translation_iso_code,
+        model_used,
+        skip,
       });
 
-      console.log({ response });
+      const { data, metadata } = response;
 
-      // const populatedSegment = populateSegmentText(response);
+      const transfromedResponse = data.map((item) => {
+        return {
+          _id: item.id || item._id,
+          timestamp_start: item.timestamp_start,
+          timestamp_end: item.timestamp_end,
+          timestamp_text: item.timestamp_text,
+          words: item.words.map((word) => {
+            return {
+              _id: word._id,
+              timestamp_start: word.timestamp_start,
+              timestamp_end: word.timestamp_end,
+              timestamp_text: word.timestamp_text,
+            };
+          }),
+        };
+      });
 
-      // setShowTranslatedCloseCaption(populatedSegment);
+      transfromedResponse.forEach((item) => {
+        addTranslatedCloseCaption(item);
+      });
+
+      if (metadata.skip < metadata.total) {
+        await showTranslatedSegments({
+          process_id,
+          target_translation_iso_code,
+          model_used,
+          skip: metadata.skip + 1,
+        });
+      }
     } catch (error) {
       console.error(error);
     }
@@ -1122,8 +1162,23 @@ const useTranslate = () => {
               translation_model: modelUsedPayload,
             }),
         });
+
+        const persistedCloseCaption = await getVideoTranslationsIDB(
+          processId || '',
+          `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+          language.value,
+          'close_caption',
+        );
+
+        if (persistedCloseCaption) {
+          setShowTranslatedCloseCaption(persistedCloseCaption);
+        }
       } else {
-        // showTranslatedSegments();
+        // showTranslatedSegments({
+        //   process_id: processId!,
+        //   target_translation_iso_code: language.value,
+        //   model_used: modelUsedPayload,
+        // });
         // showTranslatedParagraphs();
 
         handleGetTranslationTranscript({

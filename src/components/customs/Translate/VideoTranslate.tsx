@@ -18,19 +18,20 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import _ from 'lodash';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 
 interface SingleTranscriptProps {
-  data: ITranslatedCloseCaption;
+  data: TranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
   makewithsalinaroute?: boolean;
   setIsTyping: (isTyping: boolean) => void;
   isTyping: boolean;
+  segment_idx: number;
 }
 
 const VideoSingleTranslate = ({
@@ -40,9 +41,9 @@ const VideoSingleTranslate = ({
   makewithsalinaroute,
   setIsTyping,
   isTyping,
+  segment_idx,
 }: SingleTranscriptProps) => {
   const {
-    segment_idx,
     timestamp_end,
     timestamp_start,
     timestamp_text,

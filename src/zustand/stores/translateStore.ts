@@ -1,6 +1,12 @@
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { TranslatedParagraps } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import {
+  TranslatedCloseCaption,
+  TranslatedParagraps,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ISegments } from './videoStore';
@@ -80,9 +86,6 @@ interface ParsedData {
   _id: string;
 }
 
-
-
-
 interface TranslatedStoreType {
   selectedLanguageLabel: string | null;
   setSelectedLanguageLabel: (label: string | null) => void;
@@ -109,8 +112,9 @@ interface TranslatedStoreType {
   setIsTranslatingTranscript: (data: boolean) => void;
 
   // showTranslatedCloseCaption: ITranslatedCloseCaption[];
-  showTranslatedCloseCaption: ITranslatedCloseCaption[];
-  setShowTranslatedCloseCaption: (data: ITranslatedCloseCaption[]) => void;
+  showTranslatedCloseCaption: TranslatedCloseCaption[];
+  setShowTranslatedCloseCaption: (data: TranslatedCloseCaption[]) => void;
+  addTranslatedCloseCaption: (data: TranslatedCloseCaption) => void;
 
   translatedProgress: number;
   setTranslatedProgress: (value: number) => void;
@@ -260,8 +264,19 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   // store translated data in close caption
   showTranslatedCloseCaption: [],
-  setShowTranslatedCloseCaption: (data: any) =>
+  setShowTranslatedCloseCaption: (data) =>
     set({ showTranslatedCloseCaption: data }),
+  addTranslatedCloseCaption: (data) =>
+    set((state) => {
+      const combinedData = [...state.showTranslatedCloseCaption, data];
+
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      const sortedArray = sortByTimestampStart(uniqueArray);
+
+      return {
+        showTranslatedCloseCaption: sortedArray,
+      };
+    }),
 
   translatedProgress: 0,
   setTranslatedProgress: (value: number) => set({ translatedProgress: value }),

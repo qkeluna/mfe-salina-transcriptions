@@ -83,6 +83,7 @@ const VideoCaption = ({
     timestamp_text,
     words: wordsArray,
   } = captionDetails;
+
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');

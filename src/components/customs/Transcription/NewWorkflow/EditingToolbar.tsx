@@ -33,14 +33,7 @@ const EditingToolbar = ({
   location,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const {
-    setIsTranscriptEditing,
-    setIsTranslationsEditing,
-    setPendingEdits,
-    pendingEdits,
-  } = transcribeStore([
-    'setIsTranscriptEditing',
-    'setIsTranslationsEditing',
+  const { setPendingEdits, pendingEdits } = transcribeStore([
     'setPendingEdits',
     'pendingEdits',
   ]);
@@ -54,9 +47,6 @@ const EditingToolbar = ({
   >(null);
 
   const resetEditing = () => {
-    setIsTranscriptEditing(false);
-    setIsTranslationsEditing(false);
-    setPendingEdits({});
     setEditHistory([]);
     setHistoryPosition(-1);
     setLastEditedParagraphId(null);

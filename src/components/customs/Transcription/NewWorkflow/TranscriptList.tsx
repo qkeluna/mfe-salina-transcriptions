@@ -141,9 +141,18 @@ const TranscriptList = ({
 
     // console.log(target);
 
-    const targetElement = document.getElementById(item.timestamp_start)
-      ?.childNodes[0].childNodes[0].childNodes[0].childNodes[0].childNodes[0]
-      .childNodes[0].childNodes[0] as HTMLElement;
+    const targetElement = document.getElementById(
+      `single-paragraph-container-${item._id}`,
+    ) as HTMLElement;
+
+    // console.log({
+    //   targetElements,
+    //   innerHTML: targetElements?.innerHTML,
+    // });
+
+    // const targetElement = document.getElementById(item.timestamp_start)
+    //   ?.childNodes[0].childNodes[0].childNodes[0].childNodes[0].childNodes[0]
+    //   .childNodes[0].childNodes[0] as HTMLElement;
 
     const element = targetElement?.innerHTML;
     const targetContent = targetElement.innerText;
@@ -223,11 +232,17 @@ const TranscriptList = ({
 
     setTargetItem(listItemParagraph!);
 
-    const targetNode =
-      itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
-        .childNodes[0].childNodes[0].childNodes[0];
+    const targetElement = document.getElementById(
+      `single-paragraph-container-${targetId}`,
+    ) as HTMLElement;
 
-    const targetInnerHtmlContent = (targetNode as HTMLElement)?.innerHTML;
+    // const targetNode =
+    //   itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
+    //     .childNodes[0].childNodes[0].childNodes[0];
+
+    // console.log({ targetElement, targetNode });
+
+    const targetInnerHtmlContent = targetElement?.innerHTML;
 
     setTargetHtmlContent(targetInnerHtmlContent);
   };

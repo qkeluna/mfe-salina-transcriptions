@@ -10,8 +10,8 @@ import {
   IUpdateTranslatedDocsRequest,
 } from '@/lib/typings/IDocumentsTranslate';
 import {
-  TranslatedCloseCaption,
   TranslatedParagraphApiResponse,
+  TranslatedSegmentsResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useQuery } from 'react-query';
@@ -254,11 +254,14 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
-  const getSegments = async (payload: {
+  const getTranslatedSegments = async (payload: {
     process_id: string;
     target_translation_iso_code: string;
+    model_used: string;
+    skip?: number;
+    limit?: number;
   }) => {
-    const response = await GET<TranslatedCloseCaption[]>({
+    const response = await GET<TranslatedSegmentsResponse>({
       url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SEGMENT,
       params: payload,
     });
@@ -279,7 +282,7 @@ export const useTranslateQuery = () => {
   };
 
   return {
-    getSegments,
+    getTranslatedSegments,
     getTanslatedParagraph,
     getUserTranslateParagraph,
     getUserTranslateQuery,

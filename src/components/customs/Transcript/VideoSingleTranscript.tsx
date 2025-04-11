@@ -457,6 +457,7 @@ const VideoSingleTranscript = ({
       <div className="bg-red-500/0 w-full">
         <div>
           <p
+            id={`single-paragraph-container-${paragraphsData._id}`}
             className={cn(
               'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph min-w-0',
               active === timestamp_start &&

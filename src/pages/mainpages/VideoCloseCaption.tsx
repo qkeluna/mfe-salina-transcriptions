@@ -22,14 +22,18 @@ import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate'
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
-  ITranscriptTimestamps,
-  ITranslatedCloseCaption,
-} from '@/lib/typings/ISalina';
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
+import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -56,14 +60,9 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import {
-  persistVideoTranscriptCloseCaptionIDB,
-  persistVideoTranslationIDB,
-} from '@/lib/helpers/localforagehelper';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
-import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import VideoCaptionContainer from './VideoCaptionContainer';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import useResetEdits from '@/hooks/useResetEdits';
 
 const ClosedCaptionContext: any = createContext(null);
 
@@ -123,6 +122,7 @@ const ClosedCaptionList = ({
     'isTranscriptEditing',
     'isTranslationsEditing',
   ]);
+
   const prevWidth = useRef<number>(0);
 
   const dynamicSort = (array: any, sortBy: any) => {
@@ -217,9 +217,12 @@ const ClosedCaptionList = ({
     const idx = index;
     const item = transcript[index];
 
-    const translatedItem = showTranslatedCloseCaption.find(
-      (_: any, translatedIdx: number) => translatedIdx === index,
-    ) as ITranslatedCloseCaption;
+    // const translatedItem = showTranslatedCloseCaption.find(
+    //   (_: any, translatedIdx: number) => translatedIdx === index,
+    // ) as ITranslatedCloseCaption;
+    const translatedItem = showTranslatedCloseCaption[
+      index
+    ] as TranslatedCloseCaption;
 
     const isActive = item.timestamp_start === active;
 
@@ -304,45 +307,9 @@ const ClosedCaptionList = ({
                     </div>
                   )}
 
-                  {/* {translatedItem && (
-                  {/* {translatedItem && (
-                    <VideoSingleTranslate
-                      key={`${translatedItem._id}`}
-                      // parsedCloseCaption={outletContext?.parsedCloseCaption}
-                      // setParsedCloseCaption={
-                      //   outletContext?.setParsedCloseCaption
-                      // }
-                      active={isActive}
-                      // data={{
-                      //   ...translatedItem,
-                      //   segment_idx: translatedItem.segment_idx as number,
-                      //   timestamp_wps: calculateWps({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      //   timestamp_wpm: calculateWpm({
-                      //     text: translatedItem.timestamp_text,
-                      //     endTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_end,
-                      //     ),
-                      //     startTimeInSec: timestampToSeconds(
-                      //       translatedItem.timestamp_start,
-                      //     ),
-                      //   }),
-                      // }}
-                      data={transtedTestItem}
-                      translatedData={showTranslatedCloseCaption}
-                      makewithsalinaroute={makewithsalinaroute}
-                    />
-                  )} */}
-
                   {translatedItem && (
                     <VideoSingleTranslate
+                      segment_idx={index}
                       active={isActive}
                       data={translatedItem}
                       translatedData={showTranslatedCloseCaption}
@@ -428,6 +395,8 @@ const VideoCloseCaption = () => {
     'setSentencesDetails',
     'setCallSentences',
   ]);
+
+  const { resetEdits } = useResetEdits();
 
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -748,6 +717,9 @@ const VideoCloseCaption = () => {
             setIsSavingEdits(false);
             setIsTranslationsEditing(false);
             setIsTyping(false);
+
+            resetEdits()
+            resetEdits();
           });
         }
       });
