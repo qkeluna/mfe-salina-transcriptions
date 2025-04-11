@@ -511,7 +511,7 @@ const TranscriptList = ({
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
             // scrollToIndex={active ? calculateIndex(active) : undefined}
-            scrollToAlignment="center"
+            // scrollToAlignment="center"
           />
         );
       }}
