@@ -33,9 +33,16 @@ const EditingToolbar = ({
   location,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { setPendingEdits, pendingEdits } = transcribeStore([
+  const {
+    setPendingEdits,
+    pendingEdits,
+    setIsTranscriptEditing,
+    setIsTranslationsEditing,
+  } = transcribeStore([
     'setPendingEdits',
     'pendingEdits',
+    'setIsTranscriptEditing',
+    'setIsTranslationsEditing',
   ]);
 
   useKeyboardShortcuts();
@@ -46,7 +53,13 @@ const EditingToolbar = ({
     string | null
   >(null);
 
-  const resetEditing = () => {
+  const resetEditing = (exit?: boolean) => {
+    if (exit) {
+      setIsTranscriptEditing(false);
+      setIsTranslationsEditing(false);
+      setPendingEdits({});
+    }
+
     setEditHistory([]);
     setHistoryPosition(-1);
     setLastEditedParagraphId(null);
@@ -260,10 +273,10 @@ const EditingToolbar = ({
   return (
     <motion.div
       className={cn(
-        'absolute bottom-0 z-[9999] px-4',
+        'absolute bottom-4 z-[9999] px-4',
         positionClass,
         className,
-        location === 'sentence' && 'bottom-20',
+        location === 'sentence' && 'bottom-[8rem]',
       )}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
@@ -290,18 +303,18 @@ const EditingToolbar = ({
         </div>
 
         <div className="flex items-center gap-1">
-          <TooltipWrapper side="bottom" content="Quit editing?">
+          <TooltipWrapper side="top" content="Quit editing?">
             <Button
               variant="ghost"
               size="sm"
               className="bg-transparent hover:bg-[#F7D6D3] text-icon-main hover:text-black p-[6px]"
               icon={<FiX className="cursor-pointer" size={16} />}
               disabled={isSavingEdit}
-              onClick={resetEditing}
+              onClick={() => resetEditing(true)}
             />
           </TooltipWrapper>
 
-          <TooltipWrapper side="bottom" content="Finished editing?">
+          <TooltipWrapper side="top" content="Finished editing?">
             <Button
               variant="ghost"
               size="sm"
