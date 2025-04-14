@@ -20,6 +20,7 @@ import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import _ from 'lodash';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { Skeleton } from '@/components/ui/skeleton';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
@@ -251,7 +252,6 @@ const VideoSingleTranslate = ({
     }
 
     if (searchQuery) {
-      // Always use contentRef for the most up-to-date content
       return renderHighlightedText(
         contentRef.current || editInfo?.text || timestamp_text || '',
         segment_idx || 0,
@@ -268,7 +268,15 @@ const VideoSingleTranslate = ({
       );
     }
 
-    // Always prefer contentRef as the source of truth
+    if (wordsArray.length === 0) {
+      return (
+        <div className="space-y-2 px-2">
+          <Skeleton className="h-[1rem] w-full" />
+          <Skeleton className="h-[1rem] w-full" />
+        </div>
+      );
+    }
+
     return contentRef.current || timestamp_text || '';
   };
 
@@ -393,9 +401,10 @@ const VideoSingleTranslate = ({
                     'font-semibold',
                   (isEditing || isTranslationsEditing) &&
                     'outline-none cursor-text',
+                  wordsArray.length === 0 && 'cursor-default',
                 )}
                 onClick={() => {
-                  if (isEditing) return;
+                  if (isEditing || wordsArray.length === 0) return;
 
                   if (isTranslationsEditing) {
                     setIsEditing(true);
