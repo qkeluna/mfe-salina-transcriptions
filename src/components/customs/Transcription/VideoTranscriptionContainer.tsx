@@ -2,7 +2,6 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import {
   removeDuplicateObjectBaseOnTimestamp,
@@ -19,6 +18,7 @@ import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { getTranslationService } from '@/lib/utils';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
@@ -253,7 +253,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
     ) {
       persistVideoTranslationIDB(
         processId,
-        `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+        `${translationService}-${getTranslationService(isWordCountMatch)}`,
         target_translation_iso_code,
         translatedSentencesDetails,
         'sentence',

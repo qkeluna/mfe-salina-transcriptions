@@ -339,6 +339,7 @@ export const SALINA = {
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VERSION_HISTORY_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/history`,
       VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
+      VERSION_HISTORY_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/view_paragraph`,
       VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
@@ -366,6 +367,9 @@ export const SALINA = {
 
       // New Endpoints for Salina Transcribe V2 for new schema
       CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
+      SAVE_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/save`,
+      SAVE_TRANSLATED_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/save`,
+      UPDATE_SEGMENT_TIMESTAMP: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_timestamp`,
     },
 
     PUT: {

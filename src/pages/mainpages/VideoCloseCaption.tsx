@@ -24,7 +24,6 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
   persistVideoTranscriptCloseCaptionIDB,
@@ -32,7 +31,7 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -338,7 +337,8 @@ const ClosedCaptionList = ({
             width={width} // Set the width of the list
             height={
               window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) + 21
+              (showTimeline && !makewithsalinaroute ? 286 : 150) +
+              21
             } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
@@ -418,6 +418,7 @@ const VideoCloseCaption = () => {
     showTranslatedData,
     isWordCountMatch,
     setShowTranslatedData,
+    setShowTranslatedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -425,6 +426,7 @@ const VideoCloseCaption = () => {
     'showTranslatedData',
     'isWordCountMatch',
     'setShowTranslatedData',
+    'setShowTranslatedCloseCaption',
   ]);
 
   const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
@@ -646,14 +648,13 @@ const VideoCloseCaption = () => {
     try {
       await batchUpdateTranslatedSegment({
         process_id: processId || '',
-        model_used: isWordCountMatch
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
+        model_used: getTranslationService(isWordCountMatch),
         target_translation_iso_code: targetTranslationISOCode || '',
         segments: latestEdits,
       }).then((response) => {
         if (response.data && Array.isArray(response.data)) {
           const updatedTranslatedData = [...showTranslatedData];
+          const updatedTranslatedSegments = [...showTranslatedCloseCaption];
 
           response.data.forEach((item) => {
             const oldSegment = item.old_segment;
@@ -705,19 +706,47 @@ const VideoCloseCaption = () => {
                 break;
               }
             }
+
+            const closeCaptionIndex = updatedTranslatedSegments.findIndex(
+              (caption) => caption._id === oldSegment.segment_id,
+            );
+
+            if (closeCaptionIndex !== -1) {
+              updatedTranslatedSegments[closeCaptionIndex] = {
+                ...updatedTranslatedSegments[closeCaptionIndex],
+                timestamp_text: newSegment.timestamp_text,
+                timestamp_start: newSegment.timestamp_start,
+                timestamp_end: newSegment.timestamp_end,
+                words: newSegment.words.map((w: TranslatedWord) => ({
+                  ...w,
+                  __id: w._id,
+                  timestamp_text: w.timestamp_text,
+                })),
+              };
+            }
           });
 
           persistVideoTranslationIDB(
             processId || '',
-            `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            `${translationService}-${getTranslationService(isWordCountMatch)}`,
             targetTranslationISOCode || '',
-            updatedTranslatedData,
+            updatedTranslatedSegments,
+            'close_caption',
           ).then(() => {
+            persistVideoTranslationIDB(
+              processId || '',
+              `${translationService}-${getTranslationService(isWordCountMatch)}`,
+              targetTranslationISOCode || '',
+              updatedTranslatedData,
+            );
+
             queryClient.invalidateQueries({
               queryKey: ['version-history-translated'],
             });
 
+            setShowTranslatedCloseCaption(updatedTranslatedSegments);
             setShowTranslatedData(updatedTranslatedData);
+
             resetReactVirtualized();
 
             setIsSavingEdits(false);

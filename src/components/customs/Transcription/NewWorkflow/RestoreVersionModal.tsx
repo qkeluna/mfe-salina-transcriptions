@@ -5,19 +5,32 @@ import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
   persistVideoTranscriptSentencesIDB,
+  persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
+import { useTranslatedStore } from '@/zustand/stores';
+import {
+  formatDataForParagraphAndSegments,
+  formatDataForSentences,
+  formatDataForTranslated,
+} from '@/lib/helpers/stringHelpers';
+import { getTranslationService } from '@/lib/utils';
 import Heading from '../../Typography/Heading';
 
-const RestoreVersionModal = ({ version }: { version: number }) => {
+const RestoreVersionModal = ({
+  version,
+  state,
+}: {
+  version: number;
+  state: string;
+}) => {
   const { modalConfig, closeModal } = useMainStore([
     'modalConfig',
     'closeModal',
@@ -25,6 +38,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
   const {
     getInfiniteVersionHistoryParagraphs,
     getInfiniteVersionHistorySentences,
+    getInfiniteVersionHistoryTranslatedParagraphs,
   } = versionHistory();
   const { setTranscriptByParagraphs } = transcriptionStore([
     'setTranscriptByParagraphs',
@@ -33,16 +47,31 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
     'setCloseCaptionDetails',
   ]);
   const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+  const {
+    isWordCountMatch,
+    setShowTranslatedData,
+    setShowTranslatedCloseCaption,
+  } = useTranslatedStore([
+    'isWordCountMatch',
+    'setShowTranslatedData',
+    'setShowTranslatedCloseCaption',
+  ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const queryClient = useQueryClient();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationLanguage = searchParams.get('translationLanguage');
+  const translationService = searchParams.get('translationService');
 
   const [shouldFetch, setShouldFetch] = useState(false);
   const [fetchParagraphsComplete, setFetchParagraphsComplete] = useState(false);
   const [fetchSentencesComplete, setFetchSentencesComplete] = useState(false);
+  const [
+    fetchTranslatedParagraphsComplete,
+    setFetchTranslatedParagraphsComplete,
+  ] = useState(false);
 
   const {
     data: versionHistoryParagraphs,
@@ -57,8 +86,26 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
       limit: 10,
       page: 1,
     },
-    enabled: !!processId && shouldFetch,
+    enabled: !!processId && shouldFetch && state === 'original',
     queryKeyVersion: version,
+  });
+
+  const {
+    data: versionHistoryTranslatedParagraphs,
+    fetchNextPage: fetchNextPageTranslatedParagraphs,
+    hasNextPage: hasNextPageTranslatedParagraphs,
+    isFetching: isFetchingTranslatedParagraphs,
+    isLoading: isLoadingTranslatedParagraphs,
+  } = getInfiniteVersionHistoryTranslatedParagraphs({
+    payload: {
+      process_id: processId || '',
+      version,
+      limit: 10,
+      page: 1,
+      language: translationLanguage || '',
+      model_used: getTranslationService(isWordCountMatch),
+    },
+    enabled: !!processId && shouldFetch && state === 'translated',
   });
 
   const {
@@ -69,10 +116,11 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
     isLoading: isLoadingSentences,
   } = getInfiniteVersionHistorySentences({
     payload: { process_id: processId || '', version, limit: 10, page: 1 },
-    enabled: !!processId && shouldFetch,
+    enabled: !!processId && shouldFetch && state === 'original',
     queryKeyVersion: version,
   });
 
+  // handles fetching and formatting of data for original paragraphs and close captions
   useEffect(() => {
     if (!shouldFetch || !versionHistoryParagraphs) return;
 
@@ -83,59 +131,10 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
 
       if (!rawData || rawData.length === 0) return;
 
-      const formattedData = rawData.map((item) => {
-        const words: TranscribeWord[] = (item.segments || []).flatMap(
-          (segment) =>
-            (segment.words || []).filter(Boolean).map((word) => ({
-              _id: word._id,
-              timestamp_text: word.timestamp_text || word.word || '',
-              timestamp_start: word.timestamp_start,
-              timestamp_end: word.timestamp_end,
-              speaker: word.speaker,
-              version: word.version,
-              confidence: word.confidence,
-              word: word.word,
-              word_segment_idx: word.word_segment_idx,
-            })),
-        );
-
-        return {
-          _id: item._id,
-          timestamp_start: item.timestamp_start,
-          timestamp_end: item.timestamp_end,
-          version,
-          timestamp_text: item.text || '',
-          words,
-        };
-      });
-
-      const closeCaptionData = rawData.flatMap((item) =>
-        item.segments && item.segments.length > 0
-          ? item.segments.map((segment) => ({
-              _id: segment._id,
-              timestamp_start: segment.timestamp_start,
-              timestamp_end: segment.timestamp_end,
-              timestamp_text: segment.timestamp_text,
-              speaker: segment.speaker,
-              version,
-              words: segment.words.map((word) => ({
-                _id: word._id,
-                timestamp_text: word.timestamp_text || word.word || '',
-                timestamp_start: word.timestamp_start,
-                timestamp_end: word.timestamp_end,
-                speaker: word.speaker,
-                version: word.version,
-                confidence: word.confidence,
-                word: word.word,
-                word_segment_idx: word.word_segment_idx,
-              })),
-            }))
-          : [],
-      );
-
-      setTranscriptByParagraphs(formattedData);
-      setCloseCaptionDetails(closeCaptionData);
-      // add sentence here
+      const { paragraphs, segments } =
+        formatDataForParagraphAndSegments(rawData);
+      setTranscriptByParagraphs(paragraphs);
+      setCloseCaptionDetails(segments);
 
       const currentPage = versionHistoryParagraphs.pages
         .map((page) => page.pagination?.page)
@@ -145,13 +144,8 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
         versionHistoryParagraphs.pages[0].pagination?.total_pages;
 
       if (currentPage && Number(currentPage!) === totalPage) {
-        persistVideoTranscriptParagraphsIDB(processId!, true, 0, formattedData);
-        persistVideoTranscriptCloseCaptionIDB(
-          processId!,
-          true,
-          0,
-          closeCaptionData,
-        );
+        persistVideoTranscriptParagraphsIDB(processId!, true, 0, paragraphs);
+        persistVideoTranscriptCloseCaptionIDB(processId!, true, 0, segments);
         setFetchParagraphsComplete(true);
         return;
       }
@@ -166,6 +160,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
     }
   }, [versionHistoryParagraphs, shouldFetch]);
 
+  // handles fetching and formatting of data for original sentences
   useEffect(() => {
     if (!shouldFetch || !versionHistorySentences) return;
 
@@ -180,33 +175,7 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
 
       if (!rawData || rawData.length === 0) return;
 
-      const formattedData = rawData.map((item, index) => {
-        const words: TranscribeWord[] = (item.words || [])
-          .filter(Boolean)
-          .map((word) => ({
-            _id: word._id,
-            timestamp_text: word.timestamp_text || word.word || '',
-            timestamp_start: word.timestamp_start,
-            timestamp_end: word.timestamp_end,
-            speaker: word.speaker,
-            version: word.version,
-            confidence: word.confidence,
-            word: word.word,
-            word_segment_idx: word.word_segment_idx,
-          }));
-
-        return {
-          _id: item._id,
-          sentence_idx: index,
-          idioms_available: item.idioms_available,
-          timestamp_start: item.timestamp_start,
-          timestamp_end: item.timestamp_end,
-          version,
-          sentence: item.text || '',
-          words,
-        };
-      });
-      // add sentence here
+      const formattedData = formatDataForSentences(rawData);
       setSentencesDetails(formattedData);
 
       const currentPage = versionHistorySentences.pages
@@ -233,14 +202,77 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
     }
   }, [versionHistorySentences, shouldFetch]);
 
+  // handles fetching and formatting of data for translated paragraphs and close captions
   useEffect(() => {
-    if (fetchParagraphsComplete && fetchSentencesComplete) {
+    if (!shouldFetch || !versionHistoryTranslatedParagraphs) return;
+
+    try {
+      const rawData = versionHistoryTranslatedParagraphs.pages.flatMap(
+        (queryPage) => queryPage.data,
+      );
+
+      if (!rawData || rawData.length === 0) return;
+
+      const { paragraphs, segments } = formatDataForTranslated(rawData);
+      setShowTranslatedData(paragraphs);
+      setShowTranslatedCloseCaption(segments);
+
+      const currentPage = versionHistoryTranslatedParagraphs.pages
+        .map((page) => page.pagination?.page)
+        .at(-1);
+
+      const totalPage =
+        versionHistoryTranslatedParagraphs.pages[0].pagination?.total_pages;
+
+      if (currentPage && Number(currentPage!) === totalPage) {
+        persistVideoTranslationIDB(
+          processId!,
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage || '',
+          paragraphs,
+        );
+        persistVideoTranslationIDB(
+          processId!,
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage || '',
+          segments,
+          'close_caption',
+        );
+        setFetchTranslatedParagraphsComplete(true);
+        return;
+      }
+
+      if (hasNextPageTranslatedParagraphs) {
+        fetchNextPageTranslatedParagraphs();
+      }
+    } catch (error) {
+      console.error(error);
+      setFetchTranslatedParagraphsComplete(true);
+      closeModal(modalConfig);
+    }
+  }, [versionHistoryTranslatedParagraphs, shouldFetch]);
+
+  useEffect(() => {
+    if (
+      state === 'original' &&
+      fetchParagraphsComplete &&
+      fetchSentencesComplete
+    ) {
       setShouldFetch(false);
       setFetchParagraphsComplete(false);
       setFetchSentencesComplete(false);
       closeModal(modalConfig);
+    } else if (state === 'translated' && fetchTranslatedParagraphsComplete) {
+      setShouldFetch(false);
+      setFetchTranslatedParagraphsComplete(false);
+      closeModal(modalConfig);
     }
-  }, [fetchParagraphsComplete, fetchSentencesComplete]);
+  }, [
+    fetchParagraphsComplete,
+    fetchSentencesComplete,
+    fetchTranslatedParagraphsComplete,
+    state,
+  ]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -267,10 +299,20 @@ const RestoreVersionModal = ({ version }: { version: number }) => {
           id="proceed-button-alert"
           variant="default"
           loading={
-            isFetching || isLoading || isFetchingSentences || isLoadingSentences
+            isFetching ||
+            isLoading ||
+            isFetchingSentences ||
+            isLoadingSentences ||
+            isFetchingTranslatedParagraphs ||
+            isLoadingTranslatedParagraphs
           }
           disabled={
-            isFetching || isLoading || isFetchingSentences || isLoadingSentences
+            isFetching ||
+            isLoading ||
+            isFetchingSentences ||
+            isLoadingSentences ||
+            isFetchingTranslatedParagraphs ||
+            isLoadingTranslatedParagraphs
           }
           onClick={() => {
             setShouldFetch(true);

@@ -4,6 +4,7 @@ import {
   VersionHistoryByParagraphResponse,
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { VersionHistoryByParagraphTranslatedPayload } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
@@ -42,6 +43,8 @@ const versionHistory = () => {
 
   const getVersionHistoryTranslated = async (payload: {
     process_id: string;
+    model_used: string;
+    language: string;
   }) => {
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_TRANSLATED,
@@ -58,7 +61,7 @@ const versionHistory = () => {
     enabled: boolean;
   }) => {
     return useQuery({
-      queryKey: ['version-history-translated', payload.process_id],
+      queryKey: ['version-history-translated'],
       queryFn: async () => {
         const response = await getVersionHistoryTranslated(payload);
         return response.data;
@@ -128,6 +131,53 @@ const versionHistory = () => {
     });
   };
 
+  const getVersionHistoryTranslatedParagraphs = async (
+    payload: VersionHistoryByParagraphTranslatedPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_TRANSLATED_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteVersionHistoryTranslatedParagraphs = ({
+    payload,
+    enabled,
+    queryKeyVersion,
+  }: {
+    payload: VersionHistoryByParagraphTranslatedPayload;
+    enabled: boolean;
+    queryKeyVersion?: number;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: [
+        'version-history-translated-paragraphs',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphTranslatedPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response =
+          await getVersionHistoryTranslatedParagraphs(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
   const getVersionHistorySentences = async (
     payload: VersionHistoryByParagraphPayload,
   ) => {
@@ -175,6 +225,7 @@ const versionHistory = () => {
 
   return {
     getVersionHistory,
+    getVersionHistoryTranslated,
     getVersion,
     getVersionHistoryParagraphs,
     getInfiniteVersionHistoryParagraphs,
@@ -182,6 +233,8 @@ const versionHistory = () => {
     getInfiniteVersionHistorySentences,
     getVersionHistoryQuery,
     getVersionHistoryTranslatedQuery,
+    getVersionHistoryTranslatedParagraphs,
+    getInfiniteVersionHistoryTranslatedParagraphs,
   };
 };
 

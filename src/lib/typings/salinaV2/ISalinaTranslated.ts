@@ -1,3 +1,12 @@
+import {
+  BatchUpdateParagraph,
+  PendingParagraphEdits,
+  PendingSentenceEdits,
+  TranscribeSegment,
+  TranscribeSentence,
+  VersionHistoryByParagraphPayload,
+} from './ISalinaTranscribe';
+
 export interface TranslatedParagraphApiResponse {
   success: boolean;
   server_response: string;
@@ -82,3 +91,62 @@ export interface TranslatedSegmentsResponse {
 }
 
 // TRANSLATED SEGMENTS
+
+// Batch Update Translated Segment
+
+export interface BatchUpdateTranslatedSegmentPayload {
+  process_id: string;
+  model_used: string;
+  target_translation_iso_code: string;
+  segments: {
+    segment_id: string;
+    timestamp_start: string;
+    timestamp_text: string;
+  }[];
+}
+
+export interface BatchUpdateTranslatedSegmentResponse {
+  success?: boolean;
+  server_response?: string;
+  data?: {
+    old_segment: TranscribeSegment;
+    new_segment: TranscribeSegment;
+  }[];
+}
+
+export interface BatchUpdateTranslatedParagraphPayload {
+  process_id: string;
+  model_used: string;
+  target_translation_iso_code: string;
+  paragraph_updates: PendingParagraphEdits[];
+}
+
+export interface BatchUpdateTranslatedParagraphResponse {
+  success: boolean;
+  data: {
+    old_paragraph: BatchUpdateParagraph;
+    new_paragraph: BatchUpdateParagraph;
+  }[];
+}
+
+export interface BatchUpdateTranslatedSentencePayload {
+  process_id: string;
+  model_used: string;
+  target_translation_iso_code: string;
+  sentences: PendingSentenceEdits[];
+}
+
+export interface BatchUpdateTranslatedSentenceResponse {
+  data: {
+    old_sentence: TranscribeSentence;
+    new_sentence: TranscribeSentence;
+  }[];
+}
+
+// Version History
+
+export interface VersionHistoryByParagraphTranslatedPayload
+  extends VersionHistoryByParagraphPayload {
+  language: string;
+  model_used: string;
+}

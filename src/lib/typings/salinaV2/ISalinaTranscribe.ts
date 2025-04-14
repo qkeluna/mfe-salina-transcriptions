@@ -125,26 +125,6 @@ export interface BatchUpdateSegmentPayload {
   segment_updates: PendingSegmentEdits[];
 }
 
-export interface BatchUpdateTranslatedSegmentPayload {
-  process_id: string;
-  model_used: string;
-  target_translation_iso_code: string;
-  segments: {
-    segment_id: string;
-    timestamp_start: string;
-    timestamp_text: string;
-  }[];
-}
-
-export interface BatchUpdateTranslatedSegmentResponse {
-  success?: boolean;
-  server_response?: string;
-  data?: {
-    old_segment: TranscribeSegment;
-    new_segment: TranscribeSegment;
-  }[];
-}
-
 interface UpdateSegmentResponse {
   segment_id: string;
   timestamp_text: string;
@@ -189,13 +169,6 @@ export interface BatchUpdateParagraphResponse {
   };
 }
 
-export interface BatchUpdateTranslatedParagraphPayload {
-  process_id: string;
-  model_used: string;
-  target_translation_iso_code: string;
-  paragraph_updates: PendingParagraphEdits[];
-}
-
 export interface BatchUpdateParagraph {
   paragraph_id: string;
   paragraph_text: string;
@@ -204,14 +177,6 @@ export interface BatchUpdateParagraph {
   version: number;
   sentences: TranscribeSentence[];
   segments: TranscribeSegment[];
-}
-
-export interface BatchUpdateTranslatedParagraphResponse {
-  success: boolean;
-  data: {
-    old_paragraph: BatchUpdateParagraph;
-    new_paragraph: BatchUpdateParagraph;
-  }[];
 }
 
 export interface PendingSentenceEdits {
@@ -224,20 +189,6 @@ export interface PendingSentenceEdits {
 export interface BatchUpdateSentencePayload {
   process_id: string;
   sentences: PendingSentenceEdits[];
-}
-
-export interface BatchUpdateTranslatedSentencePayload {
-  process_id: string;
-  model_used: string;
-  target_translation_iso_code: string;
-  sentences: PendingSentenceEdits[];
-}
-
-export interface BatchUpdateTranslatedSentenceResponse {
-  data: {
-    old_sentence: TranscribeSentence;
-    new_sentence: TranscribeSentence;
-  }[];
 }
 
 interface UpdateSentenceResponse {

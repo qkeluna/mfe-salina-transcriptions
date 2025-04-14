@@ -3,9 +3,12 @@
 import { Button } from '@/components/ui';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { VersionHistory } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { cn, formatDateAndTimeWithDateFns } from '@/lib/utils';
+import {
+  cn,
+  formatDateAndTimeWithDateFns,
+  getTranslationService,
+} from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useQueryClient } from 'react-query';
@@ -39,9 +42,7 @@ const VersionHistoryContent = ({
     getVersionHistoryTranslatedQuery({
       payload: {
         process_id: processId,
-        model_used: isWordCountMatch
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
+        model_used: getTranslationService(isWordCountMatch),
         language: translationLanguage || '',
       },
       enabled: state === 'translated',
@@ -62,6 +63,7 @@ const VersionHistoryContent = ({
           <RestoreVersionModal
             key={`restore-version-${item.version}-${Date.now()}`}
             version={item.version}
+            state={state}
           />
         ),
         modalClass: 'w-[30rem] pt-4 px-6 pb-8',

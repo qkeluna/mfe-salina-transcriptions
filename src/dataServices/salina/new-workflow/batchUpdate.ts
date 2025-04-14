@@ -7,13 +7,15 @@ import {
   BatchUpdateSegmentResponse,
   BatchUpdateSentencePayload,
   BatchUpdateSentenceResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
   BatchUpdateTranslatedParagraphPayload,
   BatchUpdateTranslatedParagraphResponse,
   BatchUpdateTranslatedSegmentPayload,
   BatchUpdateTranslatedSegmentResponse,
   BatchUpdateTranslatedSentencePayload,
   BatchUpdateTranslatedSentenceResponse,
-} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useMutation } from 'react-query';
 
@@ -101,6 +103,19 @@ const batchUpdate = () => {
     return response;
   };
 
+  const updateSegmentTimestamp = async (payload: {
+    process_id: string;
+    segment_id: string;
+    timestamp_start: string;
+    timestamp_end: string;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSCRIBE.POST.UPDATE_SEGMENT_TIMESTAMP,
+      data: payload,
+    });
+    return response.data;
+  };
+
   return {
     batchUpdateSegment,
     batchUpdateParagraphMutation,
@@ -108,6 +123,7 @@ const batchUpdate = () => {
     batchUpdateTranslatedParagraph,
     batchUpdateTranslatedSegment,
     batchUpdateTranslatedSentence,
+    updateSegmentTimestamp,
   };
 };
 
