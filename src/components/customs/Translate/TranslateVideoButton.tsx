@@ -3,6 +3,7 @@ import { Button, Checkbox } from '@/components/ui';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 const TranslateVideoButton = ({
@@ -25,6 +26,12 @@ const TranslateVideoButton = ({
     'selectedPlatform',
     'setLastTranslationOrigin',
   ]);
+
+  const [wordMatch, setWordMatch] = useState(isWordCountMatch);
+
+  const handleWordMatch = (checked: boolean) => {
+    setWordMatch(checked);
+  };
 
   const clickTranslate = () => {
     if (!language) return;
@@ -53,14 +60,16 @@ const TranslateVideoButton = ({
       },
       { replace: true },
     );
+
+    setIsWordCountMatch(wordMatch);
   };
 
   return (
     <div className="flex justify-end items-center gap-[2rem]">
       <div className="flex items-center gap-2 m-0 p-0">
         <Checkbox
-          checked={isWordCountMatch}
-          onCheckedChange={setIsWordCountMatch}
+          checked={wordMatch}
+          onCheckedChange={handleWordMatch}
           id="match-word-count-checkbox"
         />
         <label

@@ -22,8 +22,8 @@ import { toast } from '@/components/ui/use-toast';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
+import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
-import { useTranslateService } from '@/dataServices/salina/translateService';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
@@ -57,7 +57,6 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 
 type Language = {
   label: string;
@@ -82,8 +81,6 @@ const TranslationsHeader = () => {
   const { setProgressiveSentence } = useIdiomsStore(['setProgressiveSentence']);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
-
-  const { createWordTranslation } = useTranslateService();
 
   // const { setStepIndex } = useOnboardingStore();
   // const { user } = useAuthStore();
@@ -316,12 +313,12 @@ const TranslationsHeader = () => {
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
 
-        await createWordTranslation({
-          transcribe_id: processIdFromParams!,
-          translate_by: modelUsedPayload,
-          language: translationLanguage!,
-          // user_id: '66d2ac610adf734f5259e75c',
-        });
+        // await createWordTranslation({
+        //   transcribe_id: processIdFromParams!,
+        //   translate_by: modelUsedPayload,
+        //   language: translationLanguage!,
+        //   // user_id: '66d2ac610adf734f5259e75c',
+        // });
 
         // handleLanguageSelect({
         //   language: translationTargetLanguage,
@@ -425,7 +422,6 @@ const TranslationsHeader = () => {
         // }
 
         setIsReprocessingChunk(false);
-        console.log('parseData', parseData);
         handleGetTranslationProgress();
 
         return;
@@ -439,19 +435,20 @@ const TranslationsHeader = () => {
         language: parseData.data.target_translation_iso_code,
         paragraph_idx: to_reprocess.paragraph_idx,
         _id: to_reprocess.paragraph_id,
-        segments: to_reprocess.segments.map((item: any) => ({
-          _id: item.segment_id,
-          segment_idx: item.segment_idx,
-          timestamp_text: item.timestamp_text,
-          timestamp_start: item.timestamp_start,
-          timestamp_end: item.timestamp_end,
-          words: item.words.map((word: any) => ({
-            _id: word._id,
-            timestamp_text: word.timestamp_text,
-            timestamp_start: word.timestamp_start,
-            timestamp_end: word.timestamp_end,
-          })),
-        })),
+        segments:
+          to_reprocess?.sentences?.map((item: any) => ({
+            _id: item.segment_id,
+            segment_idx: item.segment_idx,
+            timestamp_text: item.timestamp_text,
+            timestamp_start: item.timestamp_start,
+            timestamp_end: item.timestamp_end,
+            words: item.words.map((word: any) => ({
+              _id: word._id,
+              timestamp_text: word.timestamp_text,
+              timestamp_start: word.timestamp_start,
+              timestamp_end: word.timestamp_end,
+            })),
+          })) || [],
       };
 
       addParsedTranslatedParagraphs(reformedData);

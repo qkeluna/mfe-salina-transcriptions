@@ -24,7 +24,8 @@ export interface ToReprocess {
   paragraph_id: string;
   paragraph_idx: number;
   paragraph_text: string;
-  segments: Segment[];
+  segments?: Segment[];
+  sentences?: Segment[];
 }
 
 export interface Segment {

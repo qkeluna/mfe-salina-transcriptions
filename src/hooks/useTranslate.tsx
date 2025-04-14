@@ -1070,7 +1070,7 @@ const useTranslate = () => {
         addTranslatedCloseCaption(item);
       });
 
-      if (metadata.skip < metadata.total) {
+      if (metadata.skip < metadata.total_pages) {
         await showTranslatedSegments({
           process_id,
           target_translation_iso_code,
