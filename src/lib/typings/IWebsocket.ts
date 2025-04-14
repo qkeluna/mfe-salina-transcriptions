@@ -24,7 +24,16 @@ export interface ToReprocess {
   paragraph_id: string;
   paragraph_idx: number;
   paragraph_text: string;
-  segments: Segment[];
+  sentences: Sentences[];
+}
+
+export interface Sentences {
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  sentence_id: string;
+  sentence_idx: number;
+  words: Word[];
 }
 
 export interface Segment {

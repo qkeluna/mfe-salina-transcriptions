@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -12,6 +13,7 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
@@ -56,7 +58,9 @@ const VideoHighlightedTranscript = ({
     'selectedHighlightOption',
     'isWordConfidenceOn',
   ]);
-
+  const {
+    original: { positions: originalHighlightPositions, currentIndex },
+  } = useHighlightSearchStore(['original']);
   const wordsParentRef = useRef<HTMLDivElement>(null);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -90,6 +94,10 @@ const VideoHighlightedTranscript = ({
 
     if (wordsWithinTimestamp) {
       return wordsWithinTimestamp.map((textData, i: number) => {
+        const isActiveHighlight =
+          currentIndex !== -1 &&
+          originalHighlightPositions[currentIndex]?._id === textData._id;
+
         const activeTimestampStart = timestampToSeconds(
           activeWordKey?.timestamp_start!,
         );
@@ -142,6 +150,9 @@ const VideoHighlightedTranscript = ({
                   timestampToSeconds(textData.timestamp_end) <= end &&
                   'text-white bg-[#E05044]',
                 isSaving && 'opacity-[0.5]',
+                originalHighlightPositions.some(
+                  (position) => position._id === textData._id,
+                ) && `highlight ${isActiveHighlight ? 'active' : ''}`,
               )}
             >
               {textData?.timestamp_text?.trim() || textData?.word}

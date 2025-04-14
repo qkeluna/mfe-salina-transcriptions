@@ -85,6 +85,8 @@ export interface TranslatedSegmentsResponse {
     total: number;
     skip: number;
     limit: number;
+    page: number;
+    total_pages: number;
   };
 }
 

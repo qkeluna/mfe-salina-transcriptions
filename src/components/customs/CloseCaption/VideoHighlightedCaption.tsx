@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -11,6 +12,7 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { ITranscribeWordTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
@@ -42,6 +44,9 @@ const VideoHighlightedCaption = ({
   const { getActiveWordSegment } = useActiveKeyWord();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+  const {
+    original: { positions: originalHighlightPositions, currentIndex, query },
+  } = useHighlightSearchStore(['original']);
 
   const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
@@ -82,6 +87,10 @@ const VideoHighlightedCaption = ({
   const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData: any) => {
+        const isActiveHighlight =
+          currentIndex !== -1 &&
+          originalHighlightPositions[currentIndex]?._id === textData?._id;
+
         const isHighlightedForOption3 =
           selectedHighlightOption === 'option3' &&
           timestampToSeconds(activeWordKey?.timestamp_start || '') >=
@@ -125,6 +134,9 @@ const VideoHighlightedCaption = ({
                     theme,
                     isHighlightedForOption3 || isHighlightedForOption1,
                   ),
+                originalHighlightPositions.some(
+                  (position) => position._id === textData._id,
+                ) && `highlight ${isActiveHighlight ? 'active' : ''}`,
               )}
             >
               {textData.timestamp_text}
@@ -135,7 +147,7 @@ const VideoHighlightedCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [activeWordKey, isWordConfidenceOn, theme]);
+  }, [activeWordKey, isWordConfidenceOn, theme, currentIndex, query]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(

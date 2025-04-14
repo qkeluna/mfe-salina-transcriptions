@@ -319,6 +319,10 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       });
 
       player.on('pause', () => {
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+
         player.bigPlayButton.show();
         // controlbarChildren[1].show();
         // controlbarChildren[2].hide();

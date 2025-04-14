@@ -369,6 +369,7 @@ export const SALINA = {
       CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
       SAVE_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/save`,
       SAVE_TRANSLATED_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/save`,
+      UPDATE_SEGMENT_TIMESTAMP: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_timestamp`,
     },
 
     PUT: {

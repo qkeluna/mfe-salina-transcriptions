@@ -265,7 +265,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'grid grid-cols-2',
-          isInChapter && 'hidden',
+          (isInChapter || isInMakeWithSalina) && 'hidden',
         )}
       >
         <div />
