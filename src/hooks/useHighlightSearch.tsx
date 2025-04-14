@@ -9,7 +9,6 @@
 /* eslint-disable no-plusplus */
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
@@ -18,7 +17,7 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { toastLang } from '@/lib/lang/toastLang';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
@@ -1045,9 +1044,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     ) => {
       const serviceId = translationService || 'default';
       const langCode = getLanguageCode(translationTargetLanguage);
-      const serviceWithModel = isWordCountMatch
-        ? `${TRANSLATION_SERVICE.O1MINI}`
-        : `${TRANSLATION_SERVICE.GPT4O}`;
+      const serviceWithModel = getTranslationService(isWordCountMatch);
 
       await findAndReplaceAllTranslated({
         process_id: processId!,
@@ -1288,9 +1285,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
           // const serviceId = translationService || 'default';
           const langCode = getLanguageCode(translationTargetLanguage);
-          const serviceWithModel = isWordCountMatch
-            ? `${TRANSLATION_SERVICE.O1MINI}`
-            : `${TRANSLATION_SERVICE.GPT4O}`;
+          const serviceWithModel = getTranslationService(isWordCountMatch);
 
           const selectedWord = highlightPositions[currentHighlightIndex];
 

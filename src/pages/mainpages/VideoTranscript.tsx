@@ -13,7 +13,7 @@
 /* eslint-disable no-underscore-dangle */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   TranslatedWord,
@@ -28,7 +28,6 @@ import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
   persistVideoTranscriptParagraphsIDB,
   persistVideoTranslationIDB,
@@ -445,9 +444,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     });
 
     try {
-      const modelUsed = isWordCountMatch
-        ? TRANSLATION_SERVICE.O1MINI
-        : TRANSLATION_SERVICE.GPT4O;
+      const modelUsed = getTranslationService(isWordCountMatch);
 
       await batchUpdateTranslatedParagraph({
         process_id: processId || '',

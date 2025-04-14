@@ -15,13 +15,13 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { useTranslatedStore } from '@/zustand/stores';
 import {
   formatDataForParagraphAndSegments,
   formatDataForSentences,
   formatDataForTranslated,
 } from '@/lib/helpers/stringHelpers';
+import { getTranslationService } from '@/lib/utils';
 import Heading from '../../Typography/Heading';
 
 const RestoreVersionModal = ({
@@ -103,7 +103,7 @@ const RestoreVersionModal = ({
       limit: 10,
       page: 1,
       language: translationLanguage || '',
-      model_used: `${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+      model_used: getTranslationService(isWordCountMatch),
     },
     enabled: !!processId && shouldFetch && state === 'translated',
   });
@@ -227,13 +227,13 @@ const RestoreVersionModal = ({
       if (currentPage && Number(currentPage!) === totalPage) {
         persistVideoTranslationIDB(
           processId!,
-          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
           translationLanguage || '',
           paragraphs,
         );
         persistVideoTranslationIDB(
           processId!,
-          `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
           translationLanguage || '',
           segments,
           'close_caption',

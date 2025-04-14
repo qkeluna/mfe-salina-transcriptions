@@ -2,9 +2,9 @@ import { useAxios } from '@/hooks/useAxios';
 import {
   VersionHistoryByParagraphPayload,
   VersionHistoryByParagraphResponse,
-  VersionHistoryByParagraphTranslatedPayload,
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { VersionHistoryByParagraphTranslatedPayload } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
@@ -43,6 +43,8 @@ const versionHistory = () => {
 
   const getVersionHistoryTranslated = async (payload: {
     process_id: string;
+    model_used: string;
+    language: string;
   }) => {
     const response = await GET<any>({
       url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_TRANSLATED,
@@ -59,7 +61,7 @@ const versionHistory = () => {
     enabled: boolean;
   }) => {
     return useQuery({
-      queryKey: ['version-history-translated', payload.process_id],
+      queryKey: ['version-history-translated'],
       queryFn: async () => {
         const response = await getVersionHistoryTranslated(payload);
         return response.data;
@@ -223,6 +225,7 @@ const versionHistory = () => {
 
   return {
     getVersionHistory,
+    getVersionHistoryTranslated,
     getVersion,
     getVersionHistoryParagraphs,
     getInfiniteVersionHistoryParagraphs,

@@ -7,7 +7,6 @@ import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
   persistVideoTranscriptSentencesIDB,
   persistVideoTranslationIDB,
@@ -16,6 +15,7 @@ import {
   PendingSentenceEdits,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { getTranslationService } from '@/lib/utils';
 
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
@@ -180,9 +180,7 @@ const SentenceContainer = () => {
       await batchUpdateTranslatedSentence({
         process_id: processId || '',
         sentences: latestEdits as PendingSentenceEdits[],
-        model_used: isWordCountMatch
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
+        model_used: getTranslationService(isWordCountMatch),
         target_translation_iso_code: targetTranslationISOCode || '',
       }).then((response) => {
         if (response.data && Array.isArray(response.data)) {
@@ -221,7 +219,7 @@ const SentenceContainer = () => {
 
           persistVideoTranslationIDB(
             processId || '',
-            `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+            `${translationService}-${getTranslationService(isWordCountMatch)}`,
             targetTranslationISOCode || '',
             updatedTranslatedSentences,
             'sentence',

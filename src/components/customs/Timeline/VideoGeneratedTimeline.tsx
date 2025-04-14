@@ -18,11 +18,11 @@ import { useLocation } from 'react-router-dom';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { filterTimestamps } from '@/lib/helpers/chunkTimestamps';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 import { VideoTimelineAddCard } from './VideoTimelineAddCard';
 import { VideoTimelineCard } from './VideoTimelineCard';
 import { TimelineCardChapter } from './TimelineCardChapter';
-import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 interface Props {
   endTime: string;

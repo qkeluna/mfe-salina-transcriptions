@@ -2,17 +2,18 @@
 /* eslint-disable no-nested-ternary */
 import { FiCheck, FiX } from 'react-icons/fi';
 import { Redo2, Undo2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useState } from 'react';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
-import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useQueryClient } from 'react-query';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslatedStore } from '@/zustand/stores';
+import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -37,10 +38,12 @@ const EditingToolbar = ({
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const queryClient = useQueryClient();
-  const { getVersionHistory } = versionHistory();
+  const { getVersionHistory, getVersionHistoryTranslated } = versionHistory();
+  const { isWordCountMatch } = useTranslatedStore(['isWordCountMatch']);
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const {
     setPendingEdits,
@@ -351,7 +354,20 @@ const EditingToolbar = ({
                   }
 
                   if (isTranslationsEditing) {
-                    // translate queyr
+                    await queryClient.invalidateQueries({
+                      queryKey: ['version-history-translated'],
+                    });
+                    await queryClient.prefetchQuery(
+                      ['version-history'],
+                      async () => {
+                        const response = await getVersionHistoryTranslated({
+                          process_id: processId || '',
+                          model_used: getTranslationService(isWordCountMatch),
+                          language: translationLanguage || '',
+                        });
+                        return response.data;
+                      },
+                    );
                   }
                 }
 

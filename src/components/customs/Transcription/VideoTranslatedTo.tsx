@@ -12,7 +12,6 @@ import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useTranslate from '@/hooks/useTranslate';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { allLanguage } from '@/lib/static/languages/Languages';
@@ -445,8 +444,7 @@ const VideoTranslatedTo = () => {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
-              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
-              // translationService,
+              `${translationService}-${getTranslationService(isWordCountMatch)}`,
               filterCurrentSelectedLanguage[0].value,
               parsedCloseCaption,
             );

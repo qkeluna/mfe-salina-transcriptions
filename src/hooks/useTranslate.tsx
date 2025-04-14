@@ -8,7 +8,6 @@ import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { getVideoTranslationsIDB } from '@/lib/helpers/localforagehelper';
 import {
   extractServerErrorMessage,
@@ -25,6 +24,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
+import { getTranslationService } from '@/lib/utils';
 import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
@@ -305,7 +305,7 @@ const useTranslate = () => {
 
     const persistedTranslation = await getVideoTranslationsIDB(
       processId || '',
-      `${selectedPlatformZustandVal}-${isWordCountMatchPayload ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+      `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
       target_translation_iso_code,
       'sentence',
     );
@@ -321,7 +321,7 @@ const useTranslate = () => {
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: 'gpt',
-        model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+        model: getTranslationService(isWordCountMatch),
         page,
       });
 
@@ -837,9 +837,7 @@ const useTranslate = () => {
           target_translation_iso_code || language?.value!,
         // translated_by: selectedPlatformZustandVal,
         translated_by: 'gpt',
-        model_used: isWordCountMatchPayload
-          ? TRANSLATION_SERVICE.O1MINI
-          : TRANSLATION_SERVICE.GPT4O,
+        model_used: getTranslationService(isWordCountMatchPayload || false),
       });
 
       const data = response.data[0];
@@ -1134,9 +1132,7 @@ const useTranslate = () => {
     // }
 
     try {
-      const modelUsedPayload = isWordCountMatchPayload
-        ? TRANSLATION_SERVICE.O1MINI
-        : TRANSLATION_SERVICE.GPT4O;
+      const modelUsedPayload = getTranslationService(isWordCountMatchPayload);
 
       const persistedTranslation = await getVideoTranslationsIDB(
         processId || '',

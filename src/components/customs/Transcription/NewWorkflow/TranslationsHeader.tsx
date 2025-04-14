@@ -28,7 +28,6 @@ import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
 import useTranslate from '@/hooks/useTranslate';
-import { TRANSLATION_SERVICE } from '@/lib/constants';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
@@ -51,13 +50,13 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 
 type Language = {
   label: string;
@@ -529,7 +528,7 @@ const TranslationsHeader = () => {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
-              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+              `${translationService}-${getTranslationService(isWordCountMatch)}`,
               filterCurrentSelectedLanguage[0].value,
               showTranslatedData,
             );
@@ -551,7 +550,7 @@ const TranslationsHeader = () => {
           if (processIdFromParams) {
             persistVideoTranslationIDB(
               processIdFromParams,
-              `${translationService}-${isWordCountMatch ? TRANSLATION_SERVICE.O1MINI : TRANSLATION_SERVICE.GPT4O}`,
+              `${translationService}-${getTranslationService(isWordCountMatch)}`,
               filterCurrentSelectedLanguage[0].value,
               showTranslatedCloseCaption,
               'close_caption',

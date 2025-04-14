@@ -7,13 +7,15 @@ import {
   BatchUpdateSegmentResponse,
   BatchUpdateSentencePayload,
   BatchUpdateSentenceResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
   BatchUpdateTranslatedParagraphPayload,
   BatchUpdateTranslatedParagraphResponse,
   BatchUpdateTranslatedSegmentPayload,
   BatchUpdateTranslatedSegmentResponse,
   BatchUpdateTranslatedSentencePayload,
   BatchUpdateTranslatedSentenceResponse,
-} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useMutation } from 'react-query';
 
