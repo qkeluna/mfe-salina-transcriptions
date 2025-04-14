@@ -62,6 +62,7 @@ const VersionHistoryContent = ({
           <RestoreVersionModal
             key={`restore-version-${item.version}-${Date.now()}`}
             version={item.version}
+            state={state}
           />
         ),
         modalClass: 'w-[30rem] pt-4 px-6 pb-8',

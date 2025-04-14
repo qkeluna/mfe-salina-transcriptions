@@ -2,6 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import {
   VersionHistoryByParagraphPayload,
   VersionHistoryByParagraphResponse,
+  VersionHistoryByParagraphTranslatedPayload,
   VersionHistoryResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -128,6 +129,53 @@ const versionHistory = () => {
     });
   };
 
+  const getVersionHistoryTranslatedParagraphs = async (
+    payload: VersionHistoryByParagraphTranslatedPayload,
+  ) => {
+    const response = await GET<VersionHistoryByParagraphResponse>({
+      url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY_TRANSLATED_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteVersionHistoryTranslatedParagraphs = ({
+    payload,
+    enabled,
+    queryKeyVersion,
+  }: {
+    payload: VersionHistoryByParagraphTranslatedPayload;
+    enabled: boolean;
+    queryKeyVersion?: number;
+  }) => {
+    return useInfiniteQuery({
+      queryKey: [
+        'version-history-translated-paragraphs',
+        payload.page,
+        payload.version,
+        queryKeyVersion || payload.version,
+      ],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: VersionHistoryByParagraphTranslatedPayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+        const response =
+          await getVersionHistoryTranslatedParagraphs(pagePayload);
+        return response;
+      },
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.pagination.page || 0) + 1;
+        return nextPage <= lastPage.pagination.total_pages ? nextPage : null;
+      },
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+  };
+
   const getVersionHistorySentences = async (
     payload: VersionHistoryByParagraphPayload,
   ) => {
@@ -182,6 +230,8 @@ const versionHistory = () => {
     getInfiniteVersionHistorySentences,
     getVersionHistoryQuery,
     getVersionHistoryTranslatedQuery,
+    getVersionHistoryTranslatedParagraphs,
+    getInfiniteVersionHistoryTranslatedParagraphs,
   };
 };
 

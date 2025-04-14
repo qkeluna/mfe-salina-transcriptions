@@ -272,6 +272,12 @@ export interface VersionHistoryByParagraphPayload {
   page?: number;
 }
 
+export interface VersionHistoryByParagraphTranslatedPayload
+  extends VersionHistoryByParagraphPayload {
+  language: string;
+  model_used: string;
+}
+
 export interface VersionHistoryByParagraphResponse {
   data: TranscriptByParagraphsWithoutSentences[];
   pagination: {

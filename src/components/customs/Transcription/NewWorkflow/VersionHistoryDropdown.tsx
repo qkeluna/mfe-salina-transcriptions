@@ -26,8 +26,8 @@ const VersionHistoryDropdown = ({
           id="version-history-original-button"
           className={cn(
             'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
-            (isTranscribing || state === 'translated') &&
-              'pointer-events-none opacity-50',
+            // (isTranscribing || state === 'translated') &&
+            isTranscribing && 'pointer-events-none opacity-50',
           )}
         >
           <Icon.History className="text-icon-main w-5 h-5" />

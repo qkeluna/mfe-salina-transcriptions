@@ -339,6 +339,7 @@ export const SALINA = {
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VERSION_HISTORY_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/history`,
       VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
+      VERSION_HISTORY_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/view_paragraph`,
       VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
