@@ -1,16 +1,16 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 

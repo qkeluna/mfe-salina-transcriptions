@@ -25,7 +25,9 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import TranscriptList from '@/components/customs/Transcription/NewWorkflow/TranscriptList';
 import { toast } from '@/components/ui/use-toast';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import useResetEdits from '@/hooks/useResetEdits';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
 import {
   persistVideoTranscriptParagraphsIDB,
@@ -40,11 +42,9 @@ import {
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
+import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
-import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
-import useResetEdits from '@/hooks/useResetEdits';
-import { useQueryClient } from 'react-query';
 
 interface Props {
   className?: string;
@@ -170,130 +170,257 @@ const VideoTranscript = ({ className = '' }: Props) => {
       (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
 
-    // replace by mutation since it has loading state built in
-    batchUpdateParagraphMute(
-      {
-        process_id: processId || '',
-        paragraph_updates: filteredPayload as PendingParagraphEdits[],
-      },
-      {
-        onSuccess: async (response) => {
-          const responseData = response.data;
+    // // replace by mutation since it has loading state built in
+    // batchUpdateParagraphMute(
+    //   {
+    //     process_id: processId || '',
+    //     paragraph_updates: filteredPayload as PendingParagraphEdits[],
+    //   },
+    //   {
+    //     onSuccess: async (response) => {
+    //       const responseData = response.data;
 
-          if (responseData && responseData.paragraph_timestamps) {
-            const clonedTranscript = transcriptByParagraphs;
+    //       if (responseData && responseData.paragraph_timestamps) {
+    //         const clonedTranscript = transcriptByParagraphs;
 
-            const transformedResponse = responseData.paragraph_timestamps.map(
-              (item) => {
-                return {
-                  ...item,
-                  timestamp_text: item.paragraph_text,
-                  words: item.words.map((word) => {
-                    return {
+    //         const transformedResponse = responseData.paragraph_timestamps.map(
+    //           (item) => {
+    //             return {
+    //               ...item,
+    //               timestamp_text: item.paragraph_text,
+    //               words: item.words.map((word) => {
+    //                 return {
+    //                   ...word,
+    //                   timestamp_text: word.word || word.timestamp_text,
+    //                 };
+    //               }),
+    //             };
+    //           },
+    //         );
+
+    //         const updatedTranscript = clonedTranscript.map(
+    //           (clonedParagraph) => {
+    //             const matchedParagraph = transformedResponse.find(
+    //               (apiParagraph) =>
+    //                 apiParagraph.paragraph_id === clonedParagraph._id,
+    //             );
+
+    //             const matchOldParagraph = transformedResponse.find(
+    //               (apiParagraph) =>
+    //                 apiParagraph.paragraph_old_id === clonedParagraph._id,
+    //             );
+
+    //             // add condition if merge since merge will be diffrent or new id, the old id should be in response, to check where to replace the new merged paragraph
+
+    //             // (if apiParagraph.old_id === clonedParagraph._id) replace the old object with the new object
+
+    //             if (matchOldParagraph) {
+    //               return {
+    //                 ...clonedParagraph,
+    //                 _id: matchOldParagraph.paragraph_id,
+    //                 // timestamp_start: matchOldParagraph.words[0].timestamp_start,
+    //                 // timestamp_end:
+    //                 //   matchOldParagraph.words.at(-1)?.timestamp_end || '',
+    //                 timestamp_text: matchOldParagraph.paragraph_text,
+    //                 words: matchOldParagraph.words,
+    //               };
+    //             }
+
+    //             if (matchedParagraph) {
+    //               return {
+    //                 ...clonedParagraph,
+    //                 timestamp_text: matchedParagraph.paragraph_text,
+    //                 words: matchedParagraph.words.map((word) => {
+    //                   return {
+    //                     //* make sure to transform the word key with timestamp_text
+    //                     ...word,
+    //                     timestamp_text: word.word || word.timestamp_text,
+    //                   };
+    //                 }),
+    //               };
+    //             }
+
+    //             return clonedParagraph;
+    //           },
+    //         );
+
+    //         latestEdits.forEach((edit) => {
+    //           if (edit.type === 'merge' && edit.paragraph_text === '') {
+    //             const paragraphIndex = updatedTranscript.findIndex(
+    //               (p) => p._id === edit.paragraph_id,
+    //             );
+
+    //             if (paragraphIndex !== -1) {
+    //               updatedTranscript[paragraphIndex] = {
+    //                 ...updatedTranscript[paragraphIndex],
+    //                 timestamp_text: '',
+    //                 words: [],
+    //               };
+    //             }
+    //           }
+    //         });
+
+    //         const filteredMergeParagraphs = updatedTranscript.filter(
+    //           (paragraph) => paragraph.timestamp_text !== '',
+    //         );
+
+    //         persistVideoTranscriptParagraphsIDB(
+    //           processId || '',
+    //           true,
+    //           0,
+    //           filteredMergeParagraphs,
+    //         ).then(async () => {
+    //           await queryClient.invalidateQueries({
+    //             queryKey: ['version-history'],
+    //           });
+
+    //           await queryClient.prefetchQuery(['version-history'], async () => {
+    //             const response = await getVersionHistory({
+    //               process_id: processId || '',
+    //             });
+    //             return response.data;
+    //           });
+
+    //           document.dispatchEvent(new CustomEvent('refetch-segments'));
+    //           document.dispatchEvent(new CustomEvent('refetch-sentences'));
+    //           setSentencesDetails([]);
+    //           setCallSentences(true);
+
+    //           setTranscriptByParagraphs(filteredMergeParagraphs);
+
+    //           resetEdits();
+
+    //           resetReactVirtualized();
+    //         });
+    //       }
+    //     },
+
+    //     onError: (error) => {
+    //       console.log('error', error);
+    //       setIsSavingEdits(false);
+    //     },
+    //   },
+    // );
+
+    // make the function async promise
+    try {
+      await new Promise<void>((resolve, reject) => {
+        batchUpdateParagraphMute(
+          {
+            process_id: processId || '',
+            paragraph_updates: filteredPayload as PendingParagraphEdits[],
+          },
+          {
+            onSuccess: async (response) => {
+              const responseData = response.data;
+
+              if (responseData && responseData.paragraph_timestamps) {
+                const clonedTranscript = transcriptByParagraphs;
+
+                const transformedResponse =
+                  responseData.paragraph_timestamps.map((item) => ({
+                    ...item,
+                    timestamp_text: item.paragraph_text,
+                    words: item.words.map((word) => ({
                       ...word,
                       timestamp_text: word.word || word.timestamp_text,
-                    };
-                  }),
-                };
-              },
-            );
+                    })),
+                  }));
 
-            const updatedTranscript = clonedTranscript.map(
-              (clonedParagraph) => {
-                const matchedParagraph = transformedResponse.find(
-                  (apiParagraph) =>
-                    apiParagraph.paragraph_id === clonedParagraph._id,
-                );
+                const updatedTranscript = clonedTranscript.map(
+                  (clonedParagraph) => {
+                    const matchedParagraph = transformedResponse.find(
+                      (apiParagraph) =>
+                        apiParagraph.paragraph_id === clonedParagraph._id,
+                    );
 
-                const matchOldParagraph = transformedResponse.find(
-                  (apiParagraph) =>
-                    apiParagraph.paragraph_old_id === clonedParagraph._id,
-                );
+                    const matchOldParagraph = transformedResponse.find(
+                      (apiParagraph) =>
+                        apiParagraph.paragraph_old_id === clonedParagraph._id,
+                    );
 
-                // add condition if merge since merge will be diffrent or new id, the old id should be in response, to check where to replace the new merged paragraph
-
-                // (if apiParagraph.old_id === clonedParagraph._id) replace the old object with the new object
-
-                if (matchOldParagraph) {
-                  return {
-                    ...clonedParagraph,
-                    _id: matchOldParagraph.paragraph_id,
-                    // timestamp_start: matchOldParagraph.words[0].timestamp_start,
-                    // timestamp_end:
-                    //   matchOldParagraph.words.at(-1)?.timestamp_end || '',
-                    timestamp_text: matchOldParagraph.paragraph_text,
-                    words: matchOldParagraph.words,
-                  };
-                }
-
-                if (matchedParagraph) {
-                  return {
-                    ...clonedParagraph,
-                    timestamp_text: matchedParagraph.paragraph_text,
-                    words: matchedParagraph.words.map((word) => {
+                    if (matchOldParagraph) {
                       return {
-                        //* make sure to transform the word key with timestamp_text
-                        ...word,
-                        timestamp_text: word.word || word.timestamp_text,
+                        ...clonedParagraph,
+                        _id: matchOldParagraph.paragraph_id,
+                        timestamp_text: matchOldParagraph.paragraph_text,
+                        words: matchOldParagraph.words,
                       };
-                    }),
-                  };
-                }
+                    }
 
-                return clonedParagraph;
-              },
-            );
+                    if (matchedParagraph) {
+                      return {
+                        ...clonedParagraph,
+                        timestamp_text: matchedParagraph.paragraph_text,
+                        words: matchedParagraph.words.map((word) => ({
+                          ...word,
+                          timestamp_text: word.word || word.timestamp_text,
+                        })),
+                      };
+                    }
 
-            latestEdits.forEach((edit) => {
-              if (edit.type === 'merge' && edit.paragraph_text === '') {
-                const paragraphIndex = updatedTranscript.findIndex(
-                  (p) => p._id === edit.paragraph_id,
+                    return clonedParagraph;
+                  },
                 );
 
-                if (paragraphIndex !== -1) {
-                  updatedTranscript[paragraphIndex] = {
-                    ...updatedTranscript[paragraphIndex],
-                    timestamp_text: '',
-                    words: [],
-                  };
-                }
+                latestEdits.forEach((edit) => {
+                  if (edit.type === 'merge' && edit.paragraph_text === '') {
+                    const paragraphIndex = updatedTranscript.findIndex(
+                      (p) => p._id === edit.paragraph_id,
+                    );
+
+                    if (paragraphIndex !== -1) {
+                      updatedTranscript[paragraphIndex] = {
+                        ...updatedTranscript[paragraphIndex],
+                        timestamp_text: '',
+                        words: [],
+                      };
+                    }
+                  }
+                });
+
+                const filteredMergeParagraphs = updatedTranscript.filter(
+                  (paragraph) => paragraph.timestamp_text !== '',
+                );
+
+                await persistVideoTranscriptParagraphsIDB(
+                  processId || '',
+                  true,
+                  0,
+                  filteredMergeParagraphs,
+                );
+
+                queryClient.invalidateQueries({
+                  queryKey: ['version-history'],
+                });
+                document.dispatchEvent(new CustomEvent('refetch-segments'));
+                document.dispatchEvent(new CustomEvent('refetch-sentences'));
+                setSentencesDetails([]);
+                setCallSentences(true);
+                setTranscriptByParagraphs(filteredMergeParagraphs);
+                resetEdits();
+                resetReactVirtualized();
+                resolve();
+              } else {
+                reject(new Error('No paragraph timestamps in response'));
               }
-            });
+            },
+            onError: (error) => {
+              console.error('mutation error', error);
+              setIsSavingEdits(false);
+              reject(error);
+            },
+          },
+        );
+      });
 
-            const filteredMergeParagraphs = updatedTranscript.filter(
-              (paragraph) => paragraph.timestamp_text !== '',
-            );
-
-            persistVideoTranscriptParagraphsIDB(
-              processId || '',
-              true,
-              0,
-              filteredMergeParagraphs,
-            ).then(() => {
-              queryClient.invalidateQueries({
-                queryKey: ['version-history'],
-              });
-
-              document.dispatchEvent(new CustomEvent('refetch-segments'));
-              document.dispatchEvent(new CustomEvent('refetch-sentences'));
-              setSentencesDetails([]);
-              setCallSentences(true);
-
-              setTranscriptByParagraphs(filteredMergeParagraphs);
-
-              resetEdits();
-
-              resetReactVirtualized();
-            });
-          }
-        },
-
-        onError: (error) => {
-          console.log('error', error);
-          setIsSavingEdits(false);
-        },
-      },
-    );
+      // ✅ Execution continues here after mutation success
+      setIsSavingEdits(false);
+      // return true;
+    } catch (err) {
+      console.error('Failed to update paragraph:', err);
+      // return false;
+    }
   };
 
   const handleUpdateTranslatedParagraph = async () => {
