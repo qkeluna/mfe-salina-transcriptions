@@ -1168,7 +1168,7 @@ const MessageBar = ({
 
                 <div className="flex items-center h-full gap-2">
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="flex items-center" asChild>
+                    <DropdownMenuTrigger className="flex items-center h-full">
                       <TooltipWrapper side="top" content="Select Menu">
                         <Button
                           id="open-menu-button-chatroom"

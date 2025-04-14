@@ -9,14 +9,17 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import {
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import {
   TranscribeSegment,
   TranscribeWord,
@@ -48,13 +51,15 @@ export const VideoTimelineAddCard = ({
   // const queryClient = useQueryClient();
 
   const { timestamp_end, timestamp_start } = transcript;
-  const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { jumpTime, videoControls } = useMoveTime();
+
+  const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const translationLanguage = searchParams.get('translationLanguage');
+  const translationService = searchParams.get('translationService');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -74,11 +79,15 @@ export const VideoTimelineAddCard = ({
     'setCloseCaptionDetails',
   ]);
 
-  const { showTranslatedCloseCaption, setShowTranslatedCloseCaption } =
-    useTranslatedStore([
-      'showTranslatedCloseCaption',
-      'setShowTranslatedCloseCaption',
-    ]);
+  const {
+    showTranslatedCloseCaption,
+    setShowTranslatedCloseCaption,
+    isWordCountMatch,
+  } = useTranslatedStore([
+    'showTranslatedCloseCaption',
+    'setShowTranslatedCloseCaption',
+    'isWordCountMatch',
+  ]);
 
   const isInShareVideo = pathname === '/transcriptions/shared';
 
@@ -158,6 +167,13 @@ export const VideoTimelineAddCard = ({
       }
 
       if (updatedParsedCloseCaption.length !== 0) {
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage || '',
+          updatedParsedCloseCaption,
+          'close_caption',
+        );
         setShowTranslatedCloseCaption(updatedParsedCloseCaption);
       }
     } catch (error) {
@@ -230,7 +246,6 @@ export const VideoTimelineAddCard = ({
     }
 
     setCloseCaptionDetails([...clonedCloseCaptionDetails]);
-    // console.log(clonedCloseCaptionDetails);
 
     if (!ApiResponseData.isTemp) {
       if (translationLanguage) {

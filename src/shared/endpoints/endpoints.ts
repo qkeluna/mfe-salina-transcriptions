@@ -367,6 +367,8 @@ export const SALINA = {
 
       // New Endpoints for Salina Transcribe V2 for new schema
       CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
+      SAVE_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/save`,
+      SAVE_TRANSLATED_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/save`,
     },
 
     PUT: {

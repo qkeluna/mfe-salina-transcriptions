@@ -548,7 +548,7 @@ const useTranslate = () => {
       target_translation_iso_code: language.value || 'en',
       is_reprocess: reprocess,
       is_match_word_count: isWordCountMatchPayload,
-      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+      model: getTranslationService(isWordCountMatchPayload),
     };
 
     console.log({ transcriptSegemtIdx });
@@ -643,7 +643,7 @@ const useTranslate = () => {
       translated_by: 'gpt',
       is_reprocess: reprocess,
       is_match_word_count: isWordCountMatchPayload,
-      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+      model: getTranslationService(isWordCountMatchPayload),
       // to_reprocess: toReprocessData || [],
       to_reprocess: {
         ...(typeof transcriptSegemtIdx !== 'undefined' && {
@@ -762,7 +762,7 @@ const useTranslate = () => {
         videoDetails?.transcript_detected_iso_code || 'en',
       target_translation_iso_code: language.value || 'en',
       translated_by: 'gpt',
-      model: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+      model: getTranslationService(isWordCountMatchPayload),
     };
 
     try {
@@ -882,7 +882,7 @@ const useTranslate = () => {
       const response = await getUserTranslateParagraph({
         process_id: processId!,
         language_code: language.value,
-        model_used: isWordCountMatchPayload ? 'o1-mini' : 'gpt-4o',
+        model_used: getTranslationService(isWordCountMatchPayload),
         skip: page,
       });
 

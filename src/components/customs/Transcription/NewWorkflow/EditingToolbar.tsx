@@ -358,7 +358,7 @@ const EditingToolbar = ({
                       queryKey: ['version-history-translated'],
                     });
                     await queryClient.prefetchQuery(
-                      ['version-history'],
+                      ['version-history-translated'],
                       async () => {
                         const response = await getVersionHistoryTranslated({
                           process_id: processId || '',
@@ -371,7 +371,6 @@ const EditingToolbar = ({
                   }
                 }
 
-                console.log('done');
                 resetEditing();
               }}
             >
