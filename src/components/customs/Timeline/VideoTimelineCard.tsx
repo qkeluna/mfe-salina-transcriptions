@@ -5,6 +5,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
@@ -15,6 +16,7 @@ import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 interface Props {
   // index: number;
@@ -45,6 +47,8 @@ export const VideoTimelineCard = memo(
     const { videoDuration } = videoPlayerStore(['videoDuration']);
 
     const draggingState = useRef(false);
+    const [searchParams] = useSearchParams();
+    const processId = searchParams.get('processId');
 
     const { jumpTime } = useMoveTime();
 
@@ -57,6 +61,7 @@ export const VideoTimelineCard = memo(
       'closeCaptionDetails',
       'setCloseCaptionDetails',
     ]);
+    const { updateSegmentTimestamp } = batchUpdate();
 
     const [cardAlignmentStart, setCardAlignmentStart] = useState<number>(
       timestampToWidth(
@@ -144,7 +149,7 @@ export const VideoTimelineCard = memo(
     //   index,
     // );
 
-    const handleUpdateTimelineCard = (payload: TranscribeSegment) => {
+    const handleUpdateTimelineCard = async (payload: TranscribeSegment) => {
       const clonedClosecaptionDetailes = closeCaptionDetails;
 
       const updatedCloseCaptionDetails = clonedClosecaptionDetailes?.map(
@@ -160,23 +165,20 @@ export const VideoTimelineCard = memo(
         (item) => !(item.isTemp && item.timestamp_text === ''),
       );
 
-      if (filteredTranslatedCloseCaption) {
-        setCloseCaptionDetails(filteredTranslatedCloseCaption);
+      try {
+        await updateSegmentTimestamp({
+          process_id: processId!,
+          segment_id: payload._id,
+          timestamp_start: payload.timestamp_start,
+          timestamp_end: payload.timestamp_end,
+        });
+
+        if (filteredTranslatedCloseCaption) {
+          setCloseCaptionDetails(filteredTranslatedCloseCaption);
+        }
+      } catch (error) {
+        console.log(error);
       }
-
-      // if (captionDetails.isTemp && captionDetails.timestamp_text === '') {
-      //   const filteredTranslatedCloseCaption = closeCaptionDetails.filter(
-      //     (item) => !(item._id === captionDetails._id),
-      //   );
-
-      //   if (filteredTranslatedCloseCaption) {
-      //     setIsEditing(false);
-      //     console.log(
-      //       'filteredTranslatedCloseCaption',
-      //       filteredTranslatedCloseCaption,
-      //     );
-      //     setCloseCaptionDetails(filteredTranslatedCloseCaption);
-      //   }
     };
 
     const handleWidthRight = ({
