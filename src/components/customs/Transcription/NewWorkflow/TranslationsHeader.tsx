@@ -436,8 +436,8 @@ const TranslationsHeader = () => {
         _id: to_reprocess.paragraph_id,
         segments:
           to_reprocess?.sentences?.map((item: any) => ({
-            _id: item.segment_id,
-            segment_idx: item.segment_idx,
+            _id: item.sentence_id,
+            segment_idx: item.sentence_idx,
             timestamp_text: item.timestamp_text,
             timestamp_start: item.timestamp_start,
             timestamp_end: item.timestamp_end,
