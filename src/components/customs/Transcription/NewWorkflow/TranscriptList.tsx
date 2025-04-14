@@ -126,7 +126,32 @@ const TranscriptList = ({
     return 'left';
   };
 
+  const dragImageRef = useRef<HTMLDivElement>(null);
+
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, item: any) => {
+    if (e.dataTransfer && e.currentTarget) {
+      // Create a clone of the element for the drag image
+      const clone = e.currentTarget.cloneNode(true) as HTMLDivElement;
+      clone.style.position = 'absolute';
+      clone.style.top = '-1000px';
+      clone.style.opacity = '1';
+      // clone.style.backgroundColor = 'red';
+      clone.style.pointerEvents = 'none';
+      clone.style.transform = 'none';
+      clone.style.filter = 'none';
+      clone.style.boxShadow = 'none';
+
+      document.body.appendChild(clone);
+
+      // Set the drag image to the clone
+      e.dataTransfer.setDragImage(clone, 10, 10);
+
+      // Remove the clone after a short delay
+      setTimeout(() => {
+        document.body.removeChild(clone);
+      }, 0);
+    }
+
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = 'move';
 
@@ -346,118 +371,141 @@ const TranscriptList = ({
           >
             {(makewithsalinaroute || isInChapter) &&
             !hideTranslatedData ? null : (
-              <div
-                ref={(el) => {
-                  if (el) itemRefs.current.set(paragraphsData._id, el);
-                  else itemRefs.current.delete(paragraphsData._id);
-                }}
-                onDragStart={(e) => handleDragStart(e, paragraphsData)}
-                onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
-                onDragEnd={() => {
-                  if (targetMergeIndex.current === -1) {
-                    const timestampStartElement = document.getElementById(
-                      `${draggedItem?._id}-timestamp-start`,
-                    )?.innerText;
-
-                    const timestampEndElement = document.getElementById(
-                      `${targetItem?._id}-timestamp-end`,
-                    )?.innerText;
-
-                    addPendingEdit(draggedItem?._id || '', {
-                      type: 'merge',
-                      paragraph_id: draggedItem?._id || '',
-                      paragraph_text: ``,
-                      paragraph_start: draggedItem?.timestamp_start || '',
-                      paragraph_end: draggedItem?.timestamp_end || '',
-                      htmlContent: ``,
-                    });
-
-                    addPendingEdit(targetItem?._id || '', {
-                      type: 'merge',
-                      paragraph_id: targetItem?._id || '',
-                      paragraph_text: targetStringContent || '',
-                      paragraph_start: timestampStartElement || '', // draggedItem?.timestamp_start
-                      paragraph_end: timestampEndElement || '',
-                      htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
-                    });
-                  }
-
-                  if (targetMergeIndex.current === 1) {
-                    const timestampEndElement = document.getElementById(
-                      `${draggedItem?._id}-timestamp-end`,
-                    )?.innerText;
-
-                    const timestampStartElement = document.getElementById(
-                      `${targetItem?._id}-timestamp-start`,
-                    )?.innerText;
-
-                    addPendingEdit(draggedItem?._id || '', {
-                      type: 'merge',
-                      paragraph_id: draggedItem?._id || '',
-                      paragraph_text: '',
-                      paragraph_start: draggedItem?.timestamp_start || '',
-                      paragraph_end: draggedItem?.timestamp_end || '',
-                      htmlContent: ``,
-                    });
-
-                    addPendingEdit(targetItem?._id || '', {
-                      type: 'merge',
-                      paragraph_id: targetItem?._id || '',
-                      paragraph_text: targetItem?.timestamp_text || '',
-                      paragraph_start: timestampStartElement || '',
-                      paragraph_end: timestampEndElement || '', // draggedItem?.timestamp_end
-                      htmlContent: `${targetHtmlContent} ${draggedHtmlContent}`,
-                    });
-                  }
-
-                  // const updatedTranscript = transcriptByParagraphsMemo.filter(
-                  //   (item) => {
-                  //     return item._id !== draggedItem?._id;
-                  //   },
-                  // );
-
-                  // console.log({ updatedTranscript });
-
-                  // setTranscriptByParagraphs(updatedTranscript);
-
-                  setDragDirection(null);
-
-                  resetReactVirtualized();
-                }}
-                draggable={isTranscriptEditing}
-                // className={`w-[75%] ${paragraphsData.timestamp_end}`}
-                // className={`w-[75%] ${paragraphsData.timestamp_end}`}
-                className={cn(
-                  'w-[75%] relative',
-                  !hideTranslatedData && 'w-full',
-                  index === 0 &&
-                    isTranscriptEditing &&
-                    `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
-                  index === transcriptByParagraphsMemo.length - 1 &&
-                    isTranscriptEditing &&
-                    `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
-                  isTranscriptEditing &&
-                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
-                  getIndicatorClass(paragraphsData._id),
-                )}
-              >
-                <VideoSingleTranscriptContainer
-                  active={active}
-                  isTyping={isTyping}
-                  setIsTyping={setIsTyping}
-                  paragraphsData={paragraphsData}
-                  isTranscriptEditing={isTranscriptEditing}
-                  index={index}
-                  virtualizedIndex={index}
-                />
+              <>
                 <div
-                  draggable
+                  ref={(el) => {
+                    if (el) itemRefs.current.set(paragraphsData._id, el);
+                    else itemRefs.current.delete(paragraphsData._id);
+                  }}
+                  onDragStart={(e) => handleDragStart(e, paragraphsData)}
+                  onDragOver={(e) => handleDragOver(e, paragraphsData._id)}
+                  onDragEnd={() => {
+                    if (targetMergeIndex.current === -1) {
+                      const timestampStartElement = document.getElementById(
+                        `${draggedItem?._id}-timestamp-start`,
+                      )?.innerText;
+
+                      const timestampEndElement = document.getElementById(
+                        `${targetItem?._id}-timestamp-end`,
+                      )?.innerText;
+
+                      addPendingEdit(draggedItem?._id || '', {
+                        type: 'merge',
+                        paragraph_id: draggedItem?._id || '',
+                        paragraph_text: ``,
+                        paragraph_start: draggedItem?.timestamp_start || '',
+                        paragraph_end: draggedItem?.timestamp_end || '',
+                        htmlContent: ``,
+                      });
+
+                      addPendingEdit(targetItem?._id || '', {
+                        type: 'merge',
+                        paragraph_id: targetItem?._id || '',
+                        paragraph_text: targetStringContent || '',
+                        paragraph_start: timestampStartElement || '', // draggedItem?.timestamp_start
+                        paragraph_end: timestampEndElement || '',
+                        htmlContent: `${draggedHtmlContent} ${targetHtmlContent}`,
+                      });
+                    }
+
+                    if (targetMergeIndex.current === 1) {
+                      const timestampEndElement = document.getElementById(
+                        `${draggedItem?._id}-timestamp-end`,
+                      )?.innerText;
+
+                      const timestampStartElement = document.getElementById(
+                        `${targetItem?._id}-timestamp-start`,
+                      )?.innerText;
+
+                      addPendingEdit(draggedItem?._id || '', {
+                        type: 'merge',
+                        paragraph_id: draggedItem?._id || '',
+                        paragraph_text: '',
+                        paragraph_start: draggedItem?.timestamp_start || '',
+                        paragraph_end: draggedItem?.timestamp_end || '',
+                        htmlContent: ``,
+                      });
+
+                      addPendingEdit(targetItem?._id || '', {
+                        type: 'merge',
+                        paragraph_id: targetItem?._id || '',
+                        paragraph_text: targetItem?.timestamp_text || '',
+                        paragraph_start: timestampStartElement || '',
+                        paragraph_end: timestampEndElement || '', // draggedItem?.timestamp_end
+                        htmlContent: `${targetHtmlContent} ${draggedHtmlContent}`,
+                      });
+                    }
+
+                    // const updatedTranscript = transcriptByParagraphsMemo.filter(
+                    //   (item) => {
+                    //     return item._id !== draggedItem?._id;
+                    //   },
+                    // );
+
+                    // console.log({ updatedTranscript });
+
+                    // setTranscriptByParagraphs(updatedTranscript);
+
+                    setDragDirection(null);
+
+                    resetReactVirtualized();
+                  }}
+                  draggable={isTranscriptEditing}
+                  // className={`w-[75%] ${paragraphsData.timestamp_end}`}
+                  // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   className={cn(
-                    'absolute top-0 left-[5%] w-[1px] h-full',
+                    'w-[75%] relative',
+                    !hideTranslatedData && 'w-full',
+                    index === 0 &&
+                      isTranscriptEditing &&
+                      `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                    index === transcriptByParagraphsMemo.length - 1 &&
+                      isTranscriptEditing &&
+                      `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                    isTranscriptEditing &&
+                      `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
                     getIndicatorClass(paragraphsData._id),
                   )}
-                />
-              </div>
+                >
+                  <VideoSingleTranscriptContainer
+                    active={active}
+                    isTyping={isTyping}
+                    setIsTyping={setIsTyping}
+                    paragraphsData={paragraphsData}
+                    isTranscriptEditing={isTranscriptEditing}
+                    index={index}
+                    virtualizedIndex={index}
+                  />
+                  <div
+                    draggable
+                    className={cn(
+                      'absolute top-0 left-[5%] w-[1px] h-full',
+                      getIndicatorClass(paragraphsData._id),
+                    )}
+                  />
+                </div>
+                <div
+                  ref={dragImageRef}
+                  className="p-4 bg-purple-800 text-white rounded-lg font-bold shadow-lg"
+                  style={{
+                    position: 'absolute',
+                    top: '-1000px',
+                    left: '-1000px',
+                    opacity: 1,
+                    pointerEvents: 'none',
+                    zIndex: 9999,
+                    display: 'block',
+                    padding: '1rem',
+                    backgroundColor: '#6b46c1',
+                    color: 'white',
+                    borderRadius: '0.5rem',
+                    fontWeight: 'bold',
+                    boxShadow: '0 0 10px rgba(0,0,0,0.5)',
+                  }}
+                >
+                  🎯 Custom Drag Preview!
+                </div>
+              </>
             )}
 
             {((!translatedItem && !hideTranslatedData) ||

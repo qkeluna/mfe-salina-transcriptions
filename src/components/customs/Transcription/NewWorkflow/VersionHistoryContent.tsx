@@ -1,17 +1,17 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
-import { cn, formatDateAndTimeWithDateFns } from '@/lib/utils';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui';
-import { useQueryClient } from 'react-query';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { VersionHistory } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { useSearchParams } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import { TRANSLATION_SERVICE } from '@/lib/constants';
-import RestoreVersionModal from './RestoreVersionModal';
+import { VersionHistory } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn, formatDateAndTimeWithDateFns } from '@/lib/utils';
+import { useTranslatedStore } from '@/zustand/stores';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useQueryClient } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../../AnimatedLoader/AnimatedLoader';
+import RestoreVersionModal from './RestoreVersionModal';
 
 const VersionHistoryContent = ({
   processId,
@@ -81,10 +81,10 @@ const VersionHistoryContent = ({
     );
   }
 
-  if (!data) {
+  if (!data || data.length <= 1) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-text-paragraph">No version history found</p>
+      <div className="flex items-center justify-center h-full p-2">
+        <p className="text-text-paragraph text-sm">No version history found</p>
       </div>
     );
   }

@@ -362,9 +362,13 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set({ parsedTranslatedParagraphs: value }),
 
   addParsedTranslatedParagraphs: (value) =>
-    set((state) => ({
-      parsedTranslatedParagraphs: [...state.parsedTranslatedParagraphs, value],
-    })),
+    set((state) => {
+      const combinedData = [...state.parsedTranslatedParagraphs, value];
+
+      return {
+        parsedTranslatedParagraphs: combinedData,
+      };
+    }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

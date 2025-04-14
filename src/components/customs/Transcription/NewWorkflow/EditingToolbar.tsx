@@ -10,12 +10,15 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useState } from 'react';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
+import { useQueryClient } from 'react-query';
+import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
+import { useSearchParams } from 'react-router-dom';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
   isTranslationsEditing: boolean;
-  onTranscriptEditingClose?: () => void;
-  onTranslationsEditingClose?: () => void;
+  onTranscriptEditingClose?: () => Promise<void>;
+  onTranslationsEditingClose?: () => Promise<void>;
   position?: 'left' | 'right' | 'full';
   className?: string;
   isSavingEdit: boolean;
@@ -33,6 +36,12 @@ const EditingToolbar = ({
   location,
 }: EditingToolbarProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  const queryClient = useQueryClient();
+  const { getVersionHistory } = versionHistory();
+
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
+
   const {
     setPendingEdits,
     pendingEdits,
@@ -322,8 +331,31 @@ const EditingToolbar = ({
               icon={<FiCheck size={16} />}
               loading={isSavingEdit}
               disabled={isSavingEdit || Object.keys(pendingEdits).length === 0}
-              onClick={() => {
-                handleClose?.();
+              onClick={async () => {
+                if (handleClose) {
+                  await handleClose();
+
+                  if (isTranscriptEditing) {
+                    await queryClient.invalidateQueries({
+                      queryKey: ['version-history'],
+                    });
+                    await queryClient.prefetchQuery(
+                      ['version-history'],
+                      async () => {
+                        const response = await getVersionHistory({
+                          process_id: processId || '',
+                        });
+                        return response.data;
+                      },
+                    );
+                  }
+
+                  if (isTranslationsEditing) {
+                    // translate queyr
+                  }
+                }
+
+                console.log('done');
                 resetEditing();
               }}
             >

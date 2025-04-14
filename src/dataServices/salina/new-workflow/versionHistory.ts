@@ -26,7 +26,7 @@ const versionHistory = () => {
     enabled: boolean;
   }) => {
     return useQuery({
-      queryKey: ['version-history', payload.process_id],
+      queryKey: ['version-history'],
       queryFn: async () => {
         const response = await getVersionHistory({
           process_id: payload.process_id,
