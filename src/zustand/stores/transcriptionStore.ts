@@ -6,6 +6,10 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 
 interface TranscribeState {
   // transcript by paragraphs
@@ -58,12 +62,19 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
     transcriptByParagraphs: TranscriptByParagraphs[],
   ) => set({ transcriptByParagraphs }),
   addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
-    set((state) => ({
-      transcriptByParagraphs: [
+    set((state) => {
+      const combinedData = [
         ...state.transcriptByParagraphs,
         transcriptByParagraphs,
-      ],
-    })),
+      ];
+
+      const uniqueData = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      const sortedData = sortByTimestampStart(uniqueData);
+
+      return {
+        transcriptByParagraphs: sortedData,
+      };
+    }),
 
   // transcript by sentences
   transcriptBySentences: [],
@@ -101,8 +112,6 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         transcriptionAndSegments,
       ],
     })),
-
-    
 });
 
 export const useTranscriptionStore = create<TranscribeState>()(

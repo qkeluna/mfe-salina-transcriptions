@@ -35,8 +35,9 @@ export interface TranscribeSegment {
   id?: string;
   timestamp_start: string;
   timestamp_end: string;
-  timestamp_text: string;
+  timestamp_text: string; // this is where should be the text
   timestamps_text?: string; // for now since response returns timestamps_text instead of timestamp_text
+  text?: string; // for now since response returns text instead of timestamp_text
   speaker: string;
   version: number;
   words: TranscribeWord[];
