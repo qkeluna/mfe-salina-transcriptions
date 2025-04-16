@@ -73,6 +73,8 @@ export interface Word {
   target_translation_iso_code: string;
   timestamp_text: string;
   model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
 }
 
 type TranslateParagrapResponse = {

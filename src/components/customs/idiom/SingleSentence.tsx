@@ -78,7 +78,7 @@ type Props = TranscribeSentence & {
   // >;
   // transcription?: TranscriptionType[];
   sortedSentences?: any[];
-  translatedSentencesDetails?: ITranscribedSentence[];
+  translatedSentencesDetails?: TranscribeSentence[];
   mappedIndex?: number;
   setIsTyping: (isTyping: boolean) => void;
 };

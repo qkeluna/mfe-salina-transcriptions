@@ -14,9 +14,9 @@ type IdiomsStoreType = {
   sentencesDetails: TranscribeSentence[];
   setSentencesDetails: (value: TranscribeSentence[]) => void;
 
-  translatedSentencesDetails: any[];
-  setTranslatedSentencesDetails: (value: any[]) => void;
-  addTranslatedSentencesDetails: (value: any[]) => void;
+  translatedSentencesDetails: TranscribeSentence[];
+  setTranslatedSentencesDetails: (value: TranscribeSentence[]) => void;
+  addTranslatedSentencesDetails: (value: TranscribeSentence[]) => void;
 
   sentenceActiveKey: string;
   setSentenceActiveKey: (value: string) => void;

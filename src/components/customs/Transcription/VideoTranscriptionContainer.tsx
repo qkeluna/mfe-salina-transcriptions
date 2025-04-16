@@ -65,9 +65,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       'transcriptionAndSegments',
     ]);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
-    'translatedSentencesDetails',
-  ]);
+  const { translatedSentencesDetails, setTranslatedSentencesDetails } =
+    useIdiomsStore([
+      'translatedSentencesDetails',
+      'setTranslatedSentencesDetails',
+    ]);
 
   // const { getInfiniteSegmentsUpdatedTimestamp } = syncTranscript();
 
@@ -180,6 +182,39 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const sortedTranscription = sortByTimestampStart(uniqueTranscription);
 
       setShowTranslatedData(sortedTranscription);
+
+      //     _id: string;
+      // sentence_id?: string;
+      // idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
+      // timestamp_start: string;
+      // timestamp_end: string;
+      // version: number;
+      // // segments: TranscribeSegment[];
+      // timestamp_text?: string;
+      // sentence: string;
+      // sentence_idx: number;
+      // words: TranscribeWord[];
+
+      const sentences = parsedTranslatedParagraphs.flatMap((item) => {
+        return (
+          item.sentences?.map((sentence) => {
+            return {
+              _id: sentence._id,
+              timestamp_start: sentence.timestamp_start,
+              timestamp_end: sentence.timestamp_end,
+              sentence: sentence.timestamp_text,
+              sentence_idx: sentence.segment_idx,
+              words: sentence.words || [],
+            };
+          }) || []
+        );
+      });
+
+      const uniqueSentences = removeDuplicateObjectBaseOnTimestamp(sentences);
+
+      const sortedSentences = sortByTimestampStart(uniqueSentences);
+
+      setTranslatedSentencesDetails(sortedSentences);
     }
   }, [parsedTranslatedParagraphs]);
 

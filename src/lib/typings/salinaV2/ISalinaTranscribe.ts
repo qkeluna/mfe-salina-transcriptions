@@ -22,8 +22,9 @@ export interface TranscribeWord {
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
-  speaker: string;
-  version: number;
+
+  speaker?: string;
+  version?: number;
   confidence?: number;
   word?: string;
   word_segment_idx?: number | undefined;
@@ -59,7 +60,7 @@ export interface TranscribeSentence {
   idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
   timestamp_start: string;
   timestamp_end: string;
-  version: number;
+  version?: number;
   // segments: TranscribeSegment[];
   timestamp_text?: string;
   sentence: string;

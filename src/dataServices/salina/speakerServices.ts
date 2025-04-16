@@ -4,15 +4,16 @@
 /* eslint-disable no-await-in-loop */
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAxios } from '@/hooks/useAxios';
-import { TranscriptBySegmentsResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranscribeWord, TranscriptBySegmentsResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 interface WordSegment {
   _id: string;
   timestamp_text: string;
   timestamp_start: string;
   timestamp_end: string;
-  speaker: string;
-  version: number;
+
+  speaker?: string;
+  version?: number;
   confidence?: number;
   word?: string;
   word_segment_idx?: number | undefined;
@@ -26,7 +27,7 @@ export interface Speaker {
   segment_idx: number;
   timestamp_text?: string;
   _id: string | undefined;
-  words?: WordSegment[];
+  words?: TranscribeWord[];
   currentPage: number;
   lastPage: number;
   version: string | number;

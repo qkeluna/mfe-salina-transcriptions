@@ -77,7 +77,8 @@ const TranslationsHeader = () => {
   const isMakeWithAi = location.pathname.includes('makewithsalina');
   const isInChapterRoute = location.pathname.includes('chapter');
 
-  const { setProgressiveSentence } = useIdiomsStore(['setProgressiveSentence']);
+  const { setProgressiveSentence, setTranslatedSentencesDetails } =
+    useIdiomsStore(['setProgressiveSentence', 'setTranslatedSentencesDetails']);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
 
@@ -353,13 +354,13 @@ const TranslationsHeader = () => {
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
 
-        if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-            callApi: true,
-          });
-        }
+        // if (translationLanguage) {
+        //   showTranslatedSentences({
+        //     target_translation_iso_code: translationLanguage!,
+        //     isWordCountMatchPayload: isWordCountMatch,
+        //     callApi: true,
+        //   });
+        // }
       }
     } catch (error) {
       console.error({ error });
@@ -435,20 +436,33 @@ const TranslationsHeader = () => {
         language: parseData.data.target_translation_iso_code,
         paragraph_idx: to_reprocess.paragraph_idx,
         _id: to_reprocess.paragraph_id,
-        segments:
-          to_reprocess?.sentences?.map((item: any) => ({
-            _id: item.sentence_id,
-            segment_idx: item.sentence_idx,
-            timestamp_text: item.timestamp_text,
-            timestamp_start: item.timestamp_start,
-            timestamp_end: item.timestamp_end,
-            words: item.words.map((word: any) => ({
-              _id: word._id,
-              timestamp_text: word.timestamp_text,
-              timestamp_start: word.timestamp_start,
-              timestamp_end: word.timestamp_end,
-            })),
-          })) || [],
+        segments: to_reprocess?.sentences?.map((item: any) => ({
+          _id: item.sentence_id,
+          segment_idx: item.sentence_idx,
+          timestamp_text: item.timestamp_text,
+          timestamp_start: item.timestamp_start,
+          timestamp_end: item.timestamp_end,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+          })),
+        })),
+
+        sentences: to_reprocess?.sentences?.map((item: any) => ({
+          _id: item.sentence_id,
+          segment_idx: item.sentence_idx,
+          timestamp_text: item.timestamp_text,
+          timestamp_start: item.timestamp_start,
+          timestamp_end: item.timestamp_end,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+          })),
+        })),
       };
 
       addParsedTranslatedParagraphs(reformedData);
@@ -473,6 +487,7 @@ const TranslationsHeader = () => {
             [],
             'sentence',
           ).then(() => {
+            setTranslatedSentencesDetails([]);
             showTranslatedSentences({
               target_translation_iso_code: translationLanguage!,
               isWordCountMatchPayload: isWordCountMatch,

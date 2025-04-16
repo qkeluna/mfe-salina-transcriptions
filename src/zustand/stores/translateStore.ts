@@ -61,8 +61,8 @@ export interface TranslatedWord {
   target_translation_iso_code?: string;
   timestamp_text: string;
   model_used?: string;
-  timestamp_end?: string;
-  timestamp_start?: string;
+  timestamp_end: string;
+  timestamp_start: string;
 }
 
 export interface Segment {
@@ -84,6 +84,7 @@ interface ParsedData {
   language: string;
   paragraph_idx: number;
   segments: Segment[];
+  sentences?: Segment[];
   _id: string;
 }
 
@@ -364,21 +365,10 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   addParsedTranslatedParagraphs: (value) =>
     set((state) => {
-      // const combinedData = [...state.parsedTranslatedParagraphs, value];
-      const oldData = [...state.parsedTranslatedParagraphs];
-
-      const index = oldData.findIndex(
-        (item) => item.paragraph_idx === value.paragraph_idx,
-      );
-
-      if (index !== -1) {
-        oldData[index] = value;
-      } else {
-        oldData.push(value);
-      }
+      const combinedData = [...state.parsedTranslatedParagraphs, value];
 
       return {
-        parsedTranslatedParagraphs: oldData,
+        parsedTranslatedParagraphs: combinedData,
       };
     }),
 });
