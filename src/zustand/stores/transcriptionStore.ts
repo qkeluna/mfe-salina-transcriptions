@@ -70,8 +70,6 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         };
       });
 
-      console.log({ reformattedData });
-
       return {
         transcriptByParagraphs: reformattedData,
       };
