@@ -345,17 +345,14 @@ const useTranslate = () => {
         };
       });
 
-      console.log({ response });
-
       addTranslatedSentencesDetails(transformData);
-      // resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
       if (currentPage < totalPages) {
         await showTranslatedSentences({
           target_translation_iso_code,
           isWordCountMatchPayload,
-          callApi,
+          callApi: true,
           page: currentPage + 1,
         });
 

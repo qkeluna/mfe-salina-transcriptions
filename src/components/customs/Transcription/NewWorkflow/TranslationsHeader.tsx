@@ -428,8 +428,6 @@ const TranslationsHeader = () => {
 
       const { to_reprocess } = parseData.data;
 
-      console.log({ to_reprocess });
-
       const reformedData = {
         paragraph_id: to_reprocess.paragraph_id,
         text: to_reprocess.paragraph_text,
