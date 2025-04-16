@@ -353,12 +353,13 @@ const TranslationsHeader = () => {
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
 
-        // if (translationLanguage) {
-        //   showTranslatedSentences({
-        //     target_translation_iso_code: translationLanguage!,
-        //     isWordCountMatchPayload: isWordCountMatch,
-        //   });
-        // }
+        if (translationLanguage) {
+          showTranslatedSentences({
+            target_translation_iso_code: translationLanguage!,
+            isWordCountMatchPayload: isWordCountMatch,
+            callApi: true,
+          });
+        }
       }
     } catch (error) {
       console.error({ error });
@@ -465,10 +466,18 @@ const TranslationsHeader = () => {
         parseData.status === 'translated sentences complete'
       ) {
         if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-            callApi: true,
+          persistVideoTranslationIDB(
+            processIdFromParams!,
+            `${translationService}-${getTranslationService(isWordCountMatch)}`,
+            translationLanguage!,
+            [],
+            'sentence',
+          ).then(() => {
+            showTranslatedSentences({
+              target_translation_iso_code: translationLanguage!,
+              isWordCountMatchPayload: isWordCountMatch,
+              callApi: true,
+            });
           });
         }
       }
