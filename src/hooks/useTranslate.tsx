@@ -935,11 +935,11 @@ const useTranslate = () => {
         return;
       }
 
-      showTranslatedSentences({
-        target_translation_iso_code: language.value,
-        isWordCountMatchPayload,
-        callApi: true,
-      });
+      // showTranslatedSentences({
+      //   target_translation_iso_code: language.value,
+      //   isWordCountMatchPayload,
+      //   callApi: true,
+      // });
 
       setIsTranslatingTranscript(false);
       setTranslatedProgress(0);

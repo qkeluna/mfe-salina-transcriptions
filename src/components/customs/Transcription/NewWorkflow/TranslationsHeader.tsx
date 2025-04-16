@@ -353,12 +353,12 @@ const TranslationsHeader = () => {
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
 
-        if (translationLanguage) {
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-          });
-        }
+        // if (translationLanguage) {
+        //   showTranslatedSentences({
+        //     target_translation_iso_code: translationLanguage!,
+        //     isWordCountMatchPayload: isWordCountMatch,
+        //   });
+        // }
       }
     } catch (error) {
       console.error({ error });
@@ -468,6 +468,7 @@ const TranslationsHeader = () => {
           showTranslatedSentences({
             target_translation_iso_code: translationLanguage!,
             isWordCountMatchPayload: isWordCountMatch,
+            callApi: true,
           });
         }
       }
