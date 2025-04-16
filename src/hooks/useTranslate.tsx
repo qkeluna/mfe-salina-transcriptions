@@ -345,6 +345,8 @@ const useTranslate = () => {
         };
       });
 
+      console.log({ response });
+
       addTranslatedSentencesDetails(transformData);
       // resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
@@ -1152,7 +1154,7 @@ const useTranslate = () => {
         showTranslatedSentences({
           target_translation_iso_code: language.value,
           isWordCountMatchPayload,
-          callApi: true,
+          callApi: false,
         });
 
         resetReactVirtualized();

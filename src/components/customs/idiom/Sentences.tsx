@@ -55,6 +55,8 @@ const Sentences = ({ active }: SentencesProps) => {
     'translatedSentencesDetails',
   ]);
 
+  console.log({ translatedSentencesDetails });
+
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();

@@ -51,13 +51,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   const {
     setShowTranslatedData,
     parsedTranslatedParagraphs,
-    showTranslatedData,
     isWordCountMatch,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedData',
     'parsedTranslatedParagraphs',
-    'showTranslatedData',
     'isWordCountMatch',
   ]);
 
@@ -259,7 +257,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
         'sentence',
       );
     }
-  }, [showTranslatedData]);
+  }, [translatedSentencesDetails]);
 
   return (
     <div>

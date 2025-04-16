@@ -364,10 +364,21 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   addParsedTranslatedParagraphs: (value) =>
     set((state) => {
-      const combinedData = [...state.parsedTranslatedParagraphs, value];
+      // const combinedData = [...state.parsedTranslatedParagraphs, value];
+      const oldData = [...state.parsedTranslatedParagraphs];
+
+      const index = oldData.findIndex(
+        (item) => item.paragraph_idx === value.paragraph_idx,
+      );
+
+      if (index !== -1) {
+        oldData[index] = value;
+      } else {
+        oldData.push(value);
+      }
 
       return {
-        parsedTranslatedParagraphs: combinedData,
+        parsedTranslatedParagraphs: oldData,
       };
     }),
 });

@@ -428,6 +428,8 @@ const TranslationsHeader = () => {
 
       const { to_reprocess } = parseData.data;
 
+      console.log({ to_reprocess });
+
       const reformedData = {
         paragraph_id: to_reprocess.paragraph_id,
         text: to_reprocess.paragraph_text,
@@ -492,31 +494,6 @@ const TranslationsHeader = () => {
       socket.off('Status_translated');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
-
-  // useEffect(() => {
-  //   socket.on('Status', (data: string) => {
-  //     const parseData = JSON.parse(data);
-  //     console.log('parseData', parseData);
-
-  //     if (parseData.status === 'sentence complete - fixed') {
-  //       // handlePostTranscriptAnalyzer();
-  //       // refetchSentenceApi();
-  //     }
-
-  //     if (
-  //       parseData.status === 'idiom extraction complete' ||
-  //       parseData.status === 'sentence complete - fixing'
-  //     ) {
-  //       console.log('call sentences');
-  //       setCallSentences(true);
-  //       // refetchSentenceApi();
-  //     }
-  //   });
-
-  //   return () => {
-  //     socket.off('Status'); // Clean up the socket listener
-  //   };
-  // }, [processIdFromParams]);
 
   useEffect(() => {
     if (!isTranslatingTranscript) {

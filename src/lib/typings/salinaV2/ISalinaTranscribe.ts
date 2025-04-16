@@ -28,6 +28,7 @@ export interface TranscribeWord {
   word?: string;
   word_segment_idx?: number | undefined;
   word_id?: string;
+  is_deleted?: boolean;
 }
 
 export interface TranscribeSegment {

@@ -58,9 +58,25 @@ interface TranscribeState {
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   // transcript by sentences
   transcriptByParagraphs: [],
+
   setTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs[],
-  ) => set({ transcriptByParagraphs }),
+  ) =>
+    set(() => {
+      const reformattedData = transcriptByParagraphs.map((item) => {
+        return {
+          ...item,
+          words: item.words.filter((word) => !word.is_deleted),
+        };
+      });
+
+      console.log({ reformattedData });
+
+      return {
+        transcriptByParagraphs: reformattedData,
+      };
+    }),
+
   addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
     set((state) => {
       const combinedData = [
@@ -68,7 +84,14 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         transcriptByParagraphs,
       ];
 
-      const uniqueData = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      const reformattedData = combinedData.map((item) => {
+        return {
+          ...item,
+          words: item.words.filter((word) => !word.is_deleted),
+        };
+      });
+
+      const uniqueData = removeDuplicateObjectBaseOnTimestamp(reformattedData);
       const sortedData = sortByTimestampStart(uniqueData);
 
       return {
