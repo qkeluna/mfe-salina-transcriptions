@@ -427,7 +427,7 @@ export const TranscribeTimestampSegment = z.object({
 export const TranscribeTimestampIdiom = z.object({
   sentence: z.string(),
   fos: z.string(),
-  figures_of_speech_meaning: z.string(),
+  figure_of_speech_meaning: z.string(),
   translated_idiom: z.string(),
   suggested_correction: z.string().nullable(),
   chunk_number: z.number(),
