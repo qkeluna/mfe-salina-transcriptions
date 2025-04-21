@@ -20,6 +20,8 @@ import { useSearchParams } from 'react-router-dom';
 // import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { getTranslationService } from '@/lib/utils';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
+import { toast } from '@/components/ui/use-toast';
 
 interface Props {
   transcription?: TranscriptionType[];
@@ -38,6 +40,8 @@ state.
 
 const VideoTranscriptionContainer = ({ transcription }: Props) => {
   const [searchParams] = useSearchParams();
+
+  const { socket } = useWebSocket();
 
   const processId = searchParams.get('processId');
   const translationService = searchParams.get('translationService');
@@ -293,6 +297,27 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       );
     }
   }, [translatedSentencesDetails]);
+
+  useEffect(() => {
+    socket.on('Status', (data: any) => {
+      const parseData = JSON.parse(data);
+      if (
+        parseData.hasOwnProperty('status') &&
+        parseData.status ===
+          'invalid request, please process raw document first'
+      ) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: parseData.status || 'Something went wrong in translation',
+        });
+      }
+    });
+
+    return () => {
+      socket.off('Status');
+    };
+  }, []);
 
   return (
     <div>
