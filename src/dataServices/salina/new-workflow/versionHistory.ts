@@ -8,9 +8,33 @@ import { VersionHistoryByParagraphTranslatedPayload } from '@/lib/typings/salina
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
-const { GET } = useAxios();
+const { POST, GET } = useAxios();
 
 const versionHistory = () => {
+  const saveVersion = async (payload: {
+    process_id: string;
+    version: number;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSCRIBE.POST.SAVE_VERSION,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const saveTranslatedVersion = async (payload: {
+    process_id: string;
+    model_used: string;
+    language: string;
+    version: number;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSCRIBE.POST.SAVE_TRANSLATED_VERSION,
+      params: payload,
+    });
+    return response.data;
+  };
+
   const getVersionHistory = async (payload: { process_id: string }) => {
     const response = await GET<VersionHistoryResponse>({
       url: SALINA.TRANSCRIBE.GET.VERSION_HISTORY,
@@ -224,6 +248,8 @@ const versionHistory = () => {
   };
 
   return {
+    saveVersion,
+    saveTranslatedVersion,
     getVersionHistory,
     getVersionHistoryTranslated,
     getVersion,

@@ -7,7 +7,10 @@
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  convertSecondsToTimestamp,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -26,6 +29,7 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 
 interface SegmentType {
   _id: string;
@@ -79,6 +83,11 @@ export const VideoTimelineAddCard = ({
     'setCloseCaptionDetails',
   ]);
 
+  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
+    'setSentencesDetails',
+    'setCallSentences',
+  ]);
+
   const {
     showTranslatedCloseCaption,
     setShowTranslatedCloseCaption,
@@ -109,6 +118,15 @@ export const VideoTimelineAddCard = ({
     endTime as string,
     zoomSize,
   );
+
+  // adjust timestamp by 0.001 seconds to avoid overlap of segments
+  const adjustTimestamp = (timestamp: string, method: 'add' | 'subtract') => {
+    const seconds = timestampToSeconds(timestamp);
+    const adjustedSeconds =
+      method === 'add' ? seconds + 0.001 : seconds - 0.001;
+
+    return convertSecondsToTimestamp(adjustedSeconds);
+  };
 
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
@@ -236,7 +254,9 @@ export const VideoTimelineAddCard = ({
     }
 
     const index = clonedCloseCaptionDetails.findIndex(
-      (seg) => seg.timestamp_start === segmentToBeAdded.timestamp_end,
+      (seg) =>
+        seg.timestamp_start ===
+        adjustTimestamp(segmentToBeAdded.timestamp_end, 'add'),
     );
 
     if (index !== -1) {
@@ -258,6 +278,11 @@ export const VideoTimelineAddCard = ({
         0,
         clonedCloseCaptionDetails.filter((seg) => !seg.isTemp),
       );
+
+      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+      document.dispatchEvent(new CustomEvent('refetch-sentences'));
+      setSentencesDetails([]);
+      setCallSentences(true);
     }
 
     return {
@@ -335,17 +360,16 @@ export const VideoTimelineAddCard = ({
     setIsLoading(true);
 
     if (newTimestamp && closeCaptionDetails) {
-      // if (translationLanguage) {
-      //   handleAddTranslationSegment(newTimestamp);
-      // }
+      const adjustedTimestampStart = adjustTimestamp(timestamp_start, 'add');
+      const adjustedTimestampEnd = adjustTimestamp(timestamp_end, 'subtract');
 
       const tempId = ObjectID(new Date().getSeconds()).toHexString();
 
       const tempSegment = {
         _id: tempId,
         timestamp_text: '',
-        timestamp_start: newTimestamp.timestamp_start,
-        timestamp_end: newTimestamp.timestamp_end,
+        timestamp_start: adjustedTimestampStart,
+        timestamp_end: adjustedTimestampEnd,
         speaker: newTimestamp.speaker,
         version: newTimestamp.version,
         words: newTimestamp.words,
