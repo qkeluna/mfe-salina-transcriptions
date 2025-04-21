@@ -12,6 +12,8 @@ import {
 import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import useTranslate from '@/hooks/useTranslate';
+import { getTranslationService } from '@/lib/utils';
+import { useTranslatedStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
@@ -39,6 +41,8 @@ const ApplyAllButton = () => {
       'isApplyModalOpen',
       'setIsApplyModalOpen',
     ]);
+
+  const { isWordCountMatch } = useTranslatedStore(['isWordCountMatch']);
 
   const applied = translatedSentencesDetails.every((sentence) => {
     if (sentence.idioms) {
@@ -107,7 +111,7 @@ const ApplyAllButton = () => {
                       process_id: processIdFromParams!,
                       target_translation_iso_code:
                         translationLanguageFromParams!,
-                      translated_by: translationServiceFromParams!,
+                      translated_by: getTranslationService(isWordCountMatch),
                     },
                     {
                       onSuccess: async () => {
@@ -115,7 +119,7 @@ const ApplyAllButton = () => {
                           await showTranslatedSentences({
                             target_translation_iso_code:
                               translationLanguageFromParams!,
-                            callApi: true,
+                            refetchApi: true,
                           });
                           setIsApplyModalOpen(false);
 

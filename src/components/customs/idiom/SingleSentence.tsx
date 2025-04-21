@@ -66,6 +66,7 @@ import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -200,9 +201,10 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const { reprocessSuggestedCorrection } = useIdiomServices();
-  // const { updateTranslatedSegment } = useTranslateService();
+  const { applyFosSuggestion } = useTranslateService();
   // const { updateSentenceTranslation } = syncTranscript();
-  const { handleGetTranslationTranscript } = useTranslate();
+  const { handleGetTranslationTranscript, showTranslatedSentences } =
+    useTranslate();
 
   // const { updateTranscript } = syncTranscript();
 
@@ -275,6 +277,7 @@ const SingleSentence = (props: Props) => {
     sentence: wholeSentence,
     translated_source: phraseToBeReplaced,
     reference,
+    sentence_id,
   }: {
     sentence: string;
     suggested_correction: string;
@@ -282,6 +285,7 @@ const SingleSentence = (props: Props) => {
     translated_replace_phrase_end_index: number;
     translated_source: string;
     reference: number;
+    sentence_id: string;
   }) => {
     // setInProgress(true);
     console.log({
@@ -291,7 +295,31 @@ const SingleSentence = (props: Props) => {
       sentence: wholeSentence,
       translated_source: phraseToBeReplaced,
       reference,
+      sentence_id,
     });
+
+    try {
+      await applyFosSuggestion({
+        process_id: processIdFromParams!,
+        target_translation_iso_code: translationLanguageFromParams!,
+        translated_by: translationServiceFromParams!,
+        sentence_id,
+        idiom_indices: [
+          translated_replace_phrase_start_index,
+          translated_replace_phrase_start_index,
+        ],
+      });
+
+      showTranslatedSentences({
+        target_translation_iso_code: translationLanguageFromParams!,
+        isWordCountMatchPayload: isWordCountMatch,
+        refetchApi: true,
+      });
+    } catch (error) {
+      document.body.click();
+      console.error(error);
+    }
+
     // const translatedReplacePhraseStartIndex =
     //   translated_replace_phrase_start_index;
     // const translatedReplacePhraseEndIndex = translated_replace_phrase_end_index;
@@ -821,7 +849,10 @@ const SingleSentence = (props: Props) => {
                               <DropdownMenuItem
                                 id="apply-button-sentence"
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
-                                onClick={() =>
+                                onSelect={() => {
+                                  // console.log('onSelect');
+                                  // e.preventDefault();
+
                                   handleUpdateSentence({
                                     sentence,
                                     suggested_correction: suggested_correction!,
@@ -829,8 +860,12 @@ const SingleSentence = (props: Props) => {
                                     translated_replace_phrase_start_index,
                                     translated_source: translated_source!,
                                     reference: reference!,
-                                  })
-                                }
+                                    sentence_id: _id,
+                                  });
+                                }}
+                                // onClick={() => {
+
+                                // }}
                               >
                                 Apply
                               </DropdownMenuItem>

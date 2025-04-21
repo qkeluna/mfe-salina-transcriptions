@@ -223,7 +223,8 @@ export const SALINA = {
       ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/translation/sentence/update`,
-      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.API_URL}/transcript/sentence/apply_all`,
+      APPLY_FOS_SUGGESTION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/v2/apply_idiom`,
+      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/v2/apply_all_idioms`,
     },
 
     DELETE: {
@@ -362,7 +363,8 @@ export const SALINA = {
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
-      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
+     
+      // APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
 
       // New Endpoints for Salina Transcribe V2 for new schema

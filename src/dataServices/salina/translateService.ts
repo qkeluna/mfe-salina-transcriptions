@@ -112,7 +112,32 @@ export const useTranslateService = () => {
     payload: ApplyAllSuggestedChangePayload,
   ) => {
     const response = await POST({
-      url: SALINA.TRANSCRIBE.POST.APPLY_ALL_SUGGESTED_CHANGE,
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_ALL_SUGGESTED_CHANGE,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  // {
+  //   "process_id": "string",
+  //   "target_translation_iso_code": "string",
+  //   "translated_by": "gpt-4o",
+  //   "idiom_indices": [
+  //     0
+  //   ],
+  //   "sentence_id": "string"
+  // }
+
+  const applyFosSuggestion = async (payload: {
+    process_id: string;
+    sentence_id: string;
+    idiom_indices: number[];
+    translated_by: string;
+    target_translation_iso_code: string;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_FOS_SUGGESTION,
       data: payload,
     });
 
@@ -163,5 +188,6 @@ export const useTranslateService = () => {
     deleteTranslatedSegment,
     addTranslatedSegment,
     updateTranslatedSegment,
+    applyFosSuggestion,
   };
 };

@@ -2,7 +2,6 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import {
   removeDuplicateObjectBaseOnTimestamp,
   sortByTimestampStart,
@@ -16,12 +15,10 @@ import {
 } from '@/zustand/stores/translateStore';
 import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
 // import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { getTranslationService } from '@/lib/utils';
-import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
-import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import { toast } from '@/components/ui/use-toast';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
+import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
   transcription?: TranscriptionType[];
@@ -39,29 +36,21 @@ state.
  */
 
 const VideoTranscriptionContainer = ({ transcription }: Props) => {
-  const [searchParams] = useSearchParams();
+  // const [searchParams] = useSearchParams();
 
   const { socket } = useWebSocket();
 
-  const processId = searchParams.get('processId');
-  const translationService = searchParams.get('translationService');
-  const target_translation_iso_code = searchParams.get('translationLanguage');
+  // const processId = searchParams.get('processId');
+  // const translationService = searchParams.get('translationService');
+  // const target_translation_iso_code = searchParams.get('translationLanguage');
   // const [callSegments, setCallSegments] = useState(false);
 
   const { setCloseCaptionDetails } = transcribeStore([
     'setCloseCaptionDetails',
   ]);
 
-  const {
-    setShowTranslatedData,
-    parsedTranslatedParagraphs,
-    isWordCountMatch,
-  } = useTranslatedStore([
-    'showTranslatedCloseCaption',
-    'setShowTranslatedData',
-    'parsedTranslatedParagraphs',
-    'isWordCountMatch',
-  ]);
+  const { setShowTranslatedData, parsedTranslatedParagraphs } =
+    useTranslatedStore(['setShowTranslatedData', 'parsedTranslatedParagraphs']);
 
   const { setTranscriptByParagraphs, transcriptionAndSegments } =
     transcriptionStore([
@@ -69,11 +58,9 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       'transcriptionAndSegments',
     ]);
 
-  const { translatedSentencesDetails, setTranslatedSentencesDetails } =
-    useIdiomsStore([
-      'translatedSentencesDetails',
-      'setTranslatedSentencesDetails',
-    ]);
+  const { setTranslatedSentencesDetails } = useIdiomsStore([
+    'setTranslatedSentencesDetails',
+  ]);
 
   // const { getInfiniteSegmentsUpdatedTimestamp } = syncTranscript();
 
@@ -281,22 +268,22 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   //   }
   // }, [showTranslatedData]);
 
-  useEffect(() => {
-    if (
-      processId &&
-      translatedSentencesDetails &&
-      translatedSentencesDetails.length > 0 &&
-      target_translation_iso_code
-    ) {
-      persistVideoTranslationIDB(
-        processId,
-        `${translationService}-${getTranslationService(isWordCountMatch)}`,
-        target_translation_iso_code,
-        translatedSentencesDetails,
-        'sentence',
-      );
-    }
-  }, [translatedSentencesDetails]);
+  // useEffect(() => {
+  //   if (
+  //     processId &&
+  //     translatedSentencesDetails &&
+  //     translatedSentencesDetails.length > 0 &&
+  //     target_translation_iso_code
+  //   ) {
+  //     persistVideoTranslationIDB(
+  //       processId,
+  //       `${translationService}-${getTranslationService(isWordCountMatch)}`,
+  //       target_translation_iso_code,
+  //       translatedSentencesDetails,
+  //       'sentence',
+  //     );
+  //   }
+  // }, [translatedSentencesDetails]);
 
   useEffect(() => {
     socket.on('Status', (data: any) => {
@@ -309,7 +296,8 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: parseData.status || 'Something went wrong in translation',
+          description:
+            parseData.status || 'Something went wrong in translation',
         });
       }
     });

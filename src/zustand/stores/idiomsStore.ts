@@ -1,6 +1,10 @@
 import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 
 export type MenuType = 'off' | 'entities' | 'figurative language';
 
@@ -51,16 +55,24 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
   setSentencesDetails: (value) => set({ sentencesDetails: value }),
 
   translatedSentencesDetails: [],
-  setTranslatedSentencesDetails: (value) =>
-    set({ translatedSentencesDetails: value }),
+  setTranslatedSentencesDetails: (value) => {
+    const uniqueArray = removeDuplicateObjectBaseOnTimestamp(value);
+    const sortedArray = sortByTimestampStart(uniqueArray);
+
+    set({ translatedSentencesDetails: sortedArray });
+  },
 
   addTranslatedSentencesDetails: (value) =>
-    set((state) => ({
-      translatedSentencesDetails: [
-        ...state.translatedSentencesDetails,
-        ...value,
-      ],
-    })),
+    set((state) => {
+      const combined = [...state.translatedSentencesDetails, ...value];
+
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combined);
+      const sortedArray = sortByTimestampStart(uniqueArray);
+
+      return {
+        translatedSentencesDetails: sortedArray,
+      };
+    }),
 
   sentenceActiveKey: '',
   setSentenceActiveKey: (value) => set({ sentenceActiveKey: value }),

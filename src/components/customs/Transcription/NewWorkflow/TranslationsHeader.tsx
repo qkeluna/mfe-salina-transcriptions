@@ -114,8 +114,6 @@ const TranslationsHeader = () => {
     setIsReprocessingTranslation,
     addParsedTranslatedParagraphs,
     setShowTranslatedCloseCaption,
-    showTranslatedData,
-    showTranslatedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -128,13 +126,11 @@ const TranslationsHeader = () => {
     'setSpeakerModalOpen',
     'isWordCountMatch',
     'setIsReprocessingChunk',
-    'showTranslatedData',
     'setTranslationTargetLanguage',
     'isReprocessingChunk',
     'isWordCountLoading',
     'setIsReprocessingTranslation',
     'addParsedTranslatedParagraphs',
-    'showTranslatedCloseCaption',
   ]);
 
   const {
@@ -273,11 +269,11 @@ const TranslationsHeader = () => {
   //   (lang) => lang.value.toLowerCase() === translationLanguage,
   // );
 
-  const filterCurrentSelectedLanguage = useMemo(() => {
-    return combinedSupportedLanguage.filter(
-      (lang) => lang.value.toLowerCase() === translationLanguage,
-    );
-  }, [combinedSupportedLanguage, translationLanguage]);
+  // const filterCurrentSelectedLanguage = useMemo(() => {
+  //   return combinedSupportedLanguage.filter(
+  //     (lang) => lang.value.toLowerCase() === translationLanguage,
+  //   );
+  // }, [combinedSupportedLanguage, translationLanguage]);
 
   const handleRemoveTranslationUI = () => {
     setHideTranslatedData(true);
@@ -491,7 +487,7 @@ const TranslationsHeader = () => {
             showTranslatedSentences({
               target_translation_iso_code: translationLanguage!,
               isWordCountMatchPayload: isWordCountMatch,
-              callApi: true,
+              refetchApi: true,
             });
           });
         }
@@ -517,48 +513,6 @@ const TranslationsHeader = () => {
       socket.off('Status_translated');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
-
-  useEffect(() => {
-    if (!isTranslatingTranscript) {
-      if (translationService) {
-        if (showTranslatedData && showTranslatedData.length > 0) {
-          if (processIdFromParams) {
-            persistVideoTranslationIDB(
-              processIdFromParams,
-              `${translationService}-${getTranslationService(isWordCountMatch)}`,
-              filterCurrentSelectedLanguage[0].value,
-              showTranslatedData,
-            );
-
-            // o1-mini' : 'gpt-4o
-          }
-        }
-      }
-    }
-  }, [isTranslatingTranscript, showTranslatedData]);
-
-  useEffect(() => {
-    if (!isTranslatingTranscript) {
-      if (translationService) {
-        if (
-          showTranslatedCloseCaption &&
-          showTranslatedCloseCaption.length > 0
-        ) {
-          if (processIdFromParams) {
-            persistVideoTranslationIDB(
-              processIdFromParams,
-              `${translationService}-${getTranslationService(isWordCountMatch)}`,
-              filterCurrentSelectedLanguage[0].value,
-              showTranslatedCloseCaption,
-              'close_caption',
-            );
-
-            // o1-mini' : 'gpt-4o
-          }
-        }
-      }
-    }
-  }, [isTranslatingTranscript, showTranslatedCloseCaption]);
 
   useEffect(() => {
     setSupportedLanguages({
