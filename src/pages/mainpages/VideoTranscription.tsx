@@ -333,7 +333,7 @@ const VideoTranscription = () => {
       page: 1,
       per_page: 10,
     },
-    enabled: !!transcriptionApiData && callSegments,
+    enabled: !!transcriptionApiData && callSegments && status === 'complete',
   });
 
   const wasPlayingBeforeSeekRef = useRef(false);
@@ -1082,7 +1082,15 @@ const VideoTranscription = () => {
     const currentPage = segmentData.pages.map((page) => page.meta.page).at(-1);
     const totalPage = segmentData.pages[0].meta.total_pages;
 
-    setCloseCaptionDetails(data);
+    const reformedData = data.map((item) => {
+      return {
+        ...item,
+        timestamp_text:
+          item.text || item.timestamps_text || item.timestamp_text,
+      };
+    });
+
+    setCloseCaptionDetails(reformedData);
 
     if (currentPage && Number(currentPage!) === totalPage) {
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, data);

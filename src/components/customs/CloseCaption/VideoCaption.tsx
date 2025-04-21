@@ -432,6 +432,7 @@ const VideoCaption = ({
       );
 
       if (filteredTranslatedCloseCaption) {
+        resetReactVirtualized();
         setIsEditing(false);
         setCloseCaptionDetails(filteredTranslatedCloseCaption);
       }

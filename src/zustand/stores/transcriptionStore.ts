@@ -6,6 +6,10 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 
 interface TranscribeState {
   // transcript by paragraphs
@@ -54,16 +58,44 @@ interface TranscribeState {
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   // transcript by sentences
   transcriptByParagraphs: [],
+
   setTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs[],
-  ) => set({ transcriptByParagraphs }),
+  ) =>
+    set(() => {
+      const reformattedData = transcriptByParagraphs.map((item) => {
+        return {
+          ...item,
+          words: item.words.filter((word) => !word.is_deleted),
+        };
+      });
+
+      return {
+        transcriptByParagraphs: reformattedData,
+      };
+    }),
+
   addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
-    set((state) => ({
-      transcriptByParagraphs: [
+    set((state) => {
+      const combinedData = [
         ...state.transcriptByParagraphs,
         transcriptByParagraphs,
-      ],
-    })),
+      ];
+
+      const reformattedData = combinedData.map((item) => {
+        return {
+          ...item,
+          words: item.words.filter((word) => !word.is_deleted),
+        };
+      });
+
+      const uniqueData = removeDuplicateObjectBaseOnTimestamp(reformattedData);
+      const sortedData = sortByTimestampStart(uniqueData);
+
+      return {
+        transcriptByParagraphs: sortedData,
+      };
+    }),
 
   // transcript by sentences
   transcriptBySentences: [],
@@ -101,8 +133,6 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         transcriptionAndSegments,
       ],
     })),
-
-    
 });
 
 export const useTranscriptionStore = create<TranscribeState>()(

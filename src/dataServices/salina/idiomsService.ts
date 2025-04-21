@@ -48,12 +48,13 @@ type SentenceWord = {
   timestamp_end: string;
   timestamp_start: string;
   timestamp_text: string;
+  speaker?: string;
 };
 
 type TranslatedSentence = {
   _id: string;
   process_id: string;
-  sentence: string;
+  timestamp_text: string;
   timestamp_end: string;
   timestamp_start: string;
   version: number;

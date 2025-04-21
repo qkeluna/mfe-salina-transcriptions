@@ -69,9 +69,9 @@ const EditingToolbar = ({
     if (exit) {
       setIsTranscriptEditing(false);
       setIsTranslationsEditing(false);
-      setPendingEdits({});
     }
 
+    setPendingEdits({});
     setEditHistory([]);
     setHistoryPosition(-1);
     setLastEditedParagraphId(null);

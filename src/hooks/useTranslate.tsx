@@ -310,7 +310,7 @@ const useTranslate = () => {
       'sentence',
     );
 
-    if (persistedTranslation && !callApi) {
+    if (persistedTranslation && persistedTranslation.length > 0 && !callApi) {
       setTranslatedSentencesDetails(persistedTranslation);
       resetReactVirtualized();
       return;
@@ -327,14 +327,15 @@ const useTranslate = () => {
 
       const { data } = response;
 
-      const transformData = data.map((item: any, idx) => {
+      const transformData = data.map((item, idx) => {
         return {
           _id: item._id,
           sentence: item.timestamp_text,
           sentence_idx: idx,
           timestamp_end: item.timestamp_end,
           timestamp_start: item.timestamp_start,
-          words: item.words.map((word: any) => ({
+          idioms: item.idioms || [],
+          words: item.words.map((word) => ({
             _id: word._id,
             timestamp_text: word.timestamp_text,
             timestamp_start: word.timestamp_start,
@@ -346,14 +347,13 @@ const useTranslate = () => {
       });
 
       addTranslatedSentencesDetails(transformData);
-      // resetReactVirtualized();
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
       if (currentPage < totalPages) {
         await showTranslatedSentences({
           target_translation_iso_code,
           isWordCountMatchPayload,
-          callApi,
+          callApi: true,
           page: currentPage + 1,
         });
 
@@ -1152,7 +1152,7 @@ const useTranslate = () => {
         showTranslatedSentences({
           target_translation_iso_code: language.value,
           isWordCountMatchPayload,
-          callApi: true,
+          callApi: false,
         });
 
         resetReactVirtualized();

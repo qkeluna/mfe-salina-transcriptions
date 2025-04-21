@@ -20,6 +20,8 @@ import { useSearchParams } from 'react-router-dom';
 // import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { getTranslationService } from '@/lib/utils';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
+import { toast } from '@/components/ui/use-toast';
 
 interface Props {
   transcription?: TranscriptionType[];
@@ -39,6 +41,8 @@ state.
 const VideoTranscriptionContainer = ({ transcription }: Props) => {
   const [searchParams] = useSearchParams();
 
+  const { socket } = useWebSocket();
+
   const processId = searchParams.get('processId');
   const translationService = searchParams.get('translationService');
   const target_translation_iso_code = searchParams.get('translationLanguage');
@@ -51,13 +55,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   const {
     setShowTranslatedData,
     parsedTranslatedParagraphs,
-    showTranslatedData,
     isWordCountMatch,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedData',
     'parsedTranslatedParagraphs',
-    'showTranslatedData',
     'isWordCountMatch',
   ]);
 
@@ -67,9 +69,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       'transcriptionAndSegments',
     ]);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
-    'translatedSentencesDetails',
-  ]);
+  const { translatedSentencesDetails, setTranslatedSentencesDetails } =
+    useIdiomsStore([
+      'translatedSentencesDetails',
+      'setTranslatedSentencesDetails',
+    ]);
 
   // const { getInfiniteSegmentsUpdatedTimestamp } = syncTranscript();
 
@@ -182,6 +186,39 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const sortedTranscription = sortByTimestampStart(uniqueTranscription);
 
       setShowTranslatedData(sortedTranscription);
+
+      //     _id: string;
+      // sentence_id?: string;
+      // idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
+      // timestamp_start: string;
+      // timestamp_end: string;
+      // version: number;
+      // // segments: TranscribeSegment[];
+      // timestamp_text?: string;
+      // sentence: string;
+      // sentence_idx: number;
+      // words: TranscribeWord[];
+
+      const sentences = parsedTranslatedParagraphs.flatMap((item) => {
+        return (
+          item.sentences?.map((sentence) => {
+            return {
+              _id: sentence._id,
+              timestamp_start: sentence.timestamp_start,
+              timestamp_end: sentence.timestamp_end,
+              sentence: sentence.timestamp_text,
+              sentence_idx: sentence.segment_idx,
+              words: sentence.words || [],
+            };
+          }) || []
+        );
+      });
+
+      const uniqueSentences = removeDuplicateObjectBaseOnTimestamp(sentences);
+
+      const sortedSentences = sortByTimestampStart(uniqueSentences);
+
+      setTranslatedSentencesDetails(sortedSentences);
     }
   }, [parsedTranslatedParagraphs]);
 
@@ -259,7 +296,28 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
         'sentence',
       );
     }
-  }, [showTranslatedData]);
+  }, [translatedSentencesDetails]);
+
+  useEffect(() => {
+    socket.on('Status', (data: any) => {
+      const parseData = JSON.parse(data);
+      if (
+        parseData.hasOwnProperty('status') &&
+        parseData.status ===
+          'invalid request, please process raw document first'
+      ) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: parseData.status || 'Something went wrong in translation',
+        });
+      }
+    });
+
+    return () => {
+      socket.off('Status');
+    };
+  }, []);
 
   return (
     <div>

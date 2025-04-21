@@ -121,6 +121,35 @@ const Sentences = ({ active }: SentencesProps) => {
       };
     });
 
+    // const translatedItem = {
+    //   sentence_idx: 31,
+    //   timestamp_start: '00:03:04.363',
+    //   timestamp_end: '00:03:07.083',
+    //   chapter: 5,
+    //   sentence: "ang sinasabi ng iba, umuulan ng pusa't aso?",
+    //   segments: [
+    //     {
+    //       _id: '67e4ae2717936248e1566ab2',
+    //       timestamp_text: "ang sinasabi ng iba, umuulan ng pusa't aso? ",
+    //       timestamp_start: '00:03:04.363',
+    //       timestamp_end: '00:03:07.083',
+    //     },
+    //   ],
+    //   idioms: [
+    //     {
+    //       translated_sentence: "it's raining cats and dogs",
+    //       translated_fos: "umuulan ng pusa't aso",
+    //       suggested_correction: 'Ang sinasabi ng iba, umuulan nang malakas?',
+    //       translated_source: "ang sinasabi ng iba, umuulan ng pusa't aso?",
+    //       reference: 0,
+    //       translated_start_index: 21,
+    //       translated_end_index: 41,
+    //       replace_start: 0,
+    //       replace_end: 42,
+    //     },
+    //   ],
+    // };
+
     const translatedItem = mappedIndex.find(
       (everyItem) => index === everyItem.sentence_idx,
     );
@@ -174,6 +203,7 @@ const Sentences = ({ active }: SentencesProps) => {
                 transcription={transcription}
                 sortedSentences={sortedSentences}
                 setIsTyping={setIsTyping}
+                sentenceAdded={translatedItem}
               />
             </div>
 
@@ -199,6 +229,7 @@ const Sentences = ({ active }: SentencesProps) => {
                     translatedSentencesDetails={translatedSentencesDetails}
                     setIsTyping={setIsTyping}
                     mappedIndex={index}
+                    sentenceAdded={item}
                   />
                 ) : (
                   <div

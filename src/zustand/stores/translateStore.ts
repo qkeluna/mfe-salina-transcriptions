@@ -61,8 +61,8 @@ export interface TranslatedWord {
   target_translation_iso_code?: string;
   timestamp_text: string;
   model_used?: string;
-  timestamp_end?: string;
-  timestamp_start?: string;
+  timestamp_end: string;
+  timestamp_start: string;
 }
 
 export interface Segment {
@@ -84,6 +84,7 @@ interface ParsedData {
   language: string;
   paragraph_idx: number;
   segments: Segment[];
+  sentences?: Segment[];
   _id: string;
 }
 

@@ -10,7 +10,6 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
 
 import {
   DropdownMenu,
@@ -58,27 +57,27 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { TranscriptionType } from '@/zustand/stores/videoStore';
+import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
-import _ from 'lodash';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
-import { useWebSocket } from '../Wrappers/WebsocketProvider';
-import WordsSentence from './WordsSentence';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
+import WordsSentence from './WordsSentence';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
   isTranslated?: boolean;
-  sentenceAdded?: ITranscribedSentence;
+  sentenceAdded?: TranscribeSentence;
   sentenceLanguage: string;
   // setTranscription?: React.Dispatch<
   //   React.SetStateAction<TranscriptionType[] | undefined>
   // >;
   // transcription?: TranscriptionType[];
   sortedSentences?: any[];
-  translatedSentencesDetails?: ITranscribedSentence[];
+  translatedSentencesDetails?: TranscribeSentence[];
   mappedIndex?: number;
   setIsTyping: (isTyping: boolean) => void;
 };
@@ -141,16 +140,6 @@ const SingleSentence = (props: Props) => {
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
   }, [sentenceAdded]);
-
-  // const activeWordKey = useMemo(() => {
-  //   if (getWordsArray && getWordsArray.length > 0) {
-  //     return getActiveWordSegment1({
-  //       time: videoCurrentTime,
-  //       wordSegments: getWordsArray.filter((item) => item != null),
-  //       isPrev: true,
-  //     });
-  //   }
-  // }, [videoCurrentTime, getWordsArray]);
 
   const combinedIdioms = useMemo(
     () =>
@@ -423,9 +412,9 @@ const SingleSentence = (props: Props) => {
   };
 
   const latestPendingEdit = useMemo(() => {
-    const sentencePendingEdits = pendingEdits[sentence_idx.toString()];
+    const sentencePendingEdits = pendingEdits[_id];
     return sentencePendingEdits?.at(-1);
-  }, [pendingEdits, sentence_idx]);
+  }, [pendingEdits, _id]);
 
   const generateHighlightedHtml = () => {
     if (!words || words.length === 0) return sentence;
@@ -464,7 +453,7 @@ const SingleSentence = (props: Props) => {
       timestamp_start,
     };
 
-    addPendingEdit(sentence_idx.toString(), sentenceUpdate);
+    addPendingEdit(_id, sentenceUpdate);
   };
 
   const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
@@ -482,7 +471,7 @@ const SingleSentence = (props: Props) => {
 
     // Ensure we're not duplicating an identical edit
     if (latestPendingEdit?.timestamp_text === plainText) {
-      addPendingEdit(sentence_idx.toString(), sentenceUpdate);
+      addPendingEdit(_id, sentenceUpdate);
       return;
     }
 
@@ -502,7 +491,7 @@ const SingleSentence = (props: Props) => {
       (
         {
           fos,
-          figures_of_speech_meaning,
+          figure_of_speech_meaning,
           start_index,
           figure_of_speech_type,
           translated_fos,
@@ -729,16 +718,16 @@ const SingleSentence = (props: Props) => {
                       {fos && (
                         <div
                           className={cn(
-                            'pt-2 pb-2 bg-home-card border-stroke-card border-t',
+                            'pt-2 pb-2 bg-home-card border-stroke-card border-t ',
                             translationTargetLanguage.label &&
                               !hideTranslatedData &&
                               translated_fos &&
-                              'bg-gray-100 border-t border-stroke-card',
-                            theme === 'light' && 'bg-gray-100',
+                              'border-t border-stroke-card',
+                            // theme === 'light' && 'bg-gray-100',
                           )}
                           style={{ paddingInline: paddingXandY }}
                         >
-                          <p className="">{figures_of_speech_meaning}</p>
+                          <p className="">{figure_of_speech_meaning} </p>
                         </div>
                       )}
 
