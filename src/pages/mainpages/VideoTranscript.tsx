@@ -472,7 +472,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 segments: newParagraph.segments.map(
                   (segment: TranscribeSegment) => {
                     return {
-                      ...segment,
+                      // ...segment,
                       timestamp_text:
                         segment.timestamp_text || segment.timestamps_text,
                       timestamp_start: segment.timestamp_start,
@@ -527,7 +527,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
               });
             }
           });
-          setShowTranslatedData([...updatedTranslatedData]);
 
           persistVideoTranslationIDB(
             processId || '',
@@ -538,7 +537,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             queryClient.invalidateQueries({
               queryKey: ['version-history-translated'],
             });
-            setShowTranslatedData([...updatedTranslatedData]);
+            setShowTranslatedData(updatedTranslatedData);
 
             if (translatedSentencesDetails.length > 0) {
               persistVideoTranslationIDB(
