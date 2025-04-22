@@ -30,6 +30,7 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useQueryClient } from 'react-query';
 
 interface SegmentType {
   _id: string;
@@ -52,7 +53,7 @@ export const VideoTimelineAddCard = ({
   zoomSize,
   endTime,
 }: Props) => {
-  // const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
   const { timestamp_end, timestamp_start } = transcript;
   const [isLoading, setIsLoading] = useState(false);
@@ -83,10 +84,7 @@ export const VideoTimelineAddCard = ({
     'setCloseCaptionDetails',
   ]);
 
-  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
-    'setSentencesDetails',
-    'setCallSentences',
-  ]);
+  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
 
   const {
     showTranslatedCloseCaption,
@@ -280,9 +278,11 @@ export const VideoTimelineAddCard = ({
       );
 
       document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-      document.dispatchEvent(new CustomEvent('refetch-sentences'));
+
       setSentencesDetails([]);
-      setCallSentences(true);
+      queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
     }
 
     return {

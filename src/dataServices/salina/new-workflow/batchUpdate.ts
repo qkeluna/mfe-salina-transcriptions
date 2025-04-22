@@ -10,7 +10,6 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   BatchUpdateTranslatedParagraphPayload,
-  BatchUpdateTranslatedParagraphResponse,
   BatchUpdateTranslatedSegmentPayload,
   BatchUpdateTranslatedSegmentResponse,
   BatchUpdateTranslatedSentencePayload,
@@ -73,7 +72,7 @@ const batchUpdate = () => {
   const batchUpdateTranslatedParagraph = async (
     payload: BatchUpdateTranslatedParagraphPayload,
   ) => {
-    const response = await POST<BatchUpdateTranslatedParagraphResponse>({
+    const response = await POST<any>({
       url: SALINA.TRANSCRIBE.TRANSLATE.BATCH_UPDATE_PARAGRAPH_TRANSLATED,
       data: payload,
     });
