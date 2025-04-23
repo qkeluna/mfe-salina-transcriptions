@@ -129,6 +129,7 @@ const TranscriptList = ({
   const dragImageRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, item: any) => {
+    const originalRect = e.currentTarget.getBoundingClientRect();
     if (e.dataTransfer && e.currentTarget) {
       // Create a clone of the element for the drag image
       const clone = e.currentTarget.cloneNode(true) as HTMLDivElement;
@@ -140,6 +141,8 @@ const TranscriptList = ({
       clone.style.transform = 'none';
       clone.style.filter = 'none';
       clone.style.boxShadow = 'none';
+
+      clone.style.width = `${originalRect.width}px`;
 
       document.body.appendChild(clone);
 

@@ -56,10 +56,11 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { TranscriptionType } from '@/zustand/stores/videoStore';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
-import { useTranslateService } from '@/dataServices/salina/translateService';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
@@ -314,7 +315,16 @@ const SingleSentence = (props: Props) => {
         refetchApi: true,
       });
     } catch (error) {
-      document.body.click();
+      const escapeEvent = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        keyCode: 27, // Escape key code
+        bubbles: true,
+        cancelable: true,
+      });
+
+      // Dispatch the Escape key event on the document to close the dropdown
+      document.dispatchEvent(escapeEvent);
       console.error(error);
     }
 
@@ -837,9 +847,9 @@ const SingleSentence = (props: Props) => {
                               <DropdownMenuItem
                                 id="apply-button-sentence"
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
-                                onSelect={() => {
+                                onSelect={(e) => {
                                   // console.log('onSelect');
-                                  // e.preventDefault();
+                                  e.preventDefault();
 
                                   handleUpdateSentence({
                                     sentence,

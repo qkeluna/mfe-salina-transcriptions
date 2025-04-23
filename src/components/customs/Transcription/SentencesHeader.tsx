@@ -81,7 +81,13 @@ const SentencesHeader = ({
       >
         {isInSentenceRoute && (
           <DropdownMenu modal={false}>
-            <DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              disabled={
+                isTranslatingTranscript ||
+                processStatus?.statusInPercentage !== '' ||
+                !hasDataSentence
+              }
+            >
               <Button
                 id="selected-menu-button-videotranslated"
                 className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph min-w-[12rem]"

@@ -9,7 +9,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { createContext, memo, useContext, useEffect, useMemo } from 'react';
-import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
@@ -21,7 +20,7 @@ const SentenceProvider = ({ children }: any) => {
   const [searchParams] = useSearchParams();
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { transcriptAnalyzer, getInfiniteSentences1 } = useIdiomServices();
+  const { getInfiniteSentences1 } = useIdiomServices();
   const {
     setHasDataSentence,
     progressiveSentence,
@@ -51,8 +50,8 @@ const SentenceProvider = ({ children }: any) => {
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const { mutateAsync: postTranscriptAnalyzer } =
-    useMutation(transcriptAnalyzer);
+  // const { mutateAsync: postTranscriptAnalyzer } =
+  //   useMutation(transcriptAnalyzer);
 
   const {
     data: infiniteSentencesData,
@@ -71,16 +70,16 @@ const SentenceProvider = ({ children }: any) => {
     enabled: true,
   });
 
-  const handlePostTranscriptAnalyzer = async () => {
-    try {
-      await postTranscriptAnalyzer({
-        process_id: processIdFromParams!,
-        type: 'idiom',
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // const handlePostTranscriptAnalyzer = async () => {
+  //   try {
+  //     await postTranscriptAnalyzer({
+  //       process_id: processIdFromParams!,
+  //       type: 'idiom',
+  //     });
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
 
   const sentencesMemo = useMemo(() => {
     if (
@@ -129,24 +128,16 @@ const SentenceProvider = ({ children }: any) => {
   );
 
   useEffect(() => {
-    socket.on('Status', (data: string) => {
+    socket.on('fos_status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (parseData.status === 'sentence complete - fixed') {
-        handlePostTranscriptAnalyzer();
-        refetchSentenceApi();
-      }
-
-      if (
-        parseData.status === 'idiom extraction complete' ||
-        parseData.status === 'sentence complete - fixing'
-      ) {
+      if (parseData.status === 'done') {
         refetchSentenceApi();
       }
     });
 
     return () => {
-      socket.off('Status'); // Clean up the socket listener
+      socket.off('fos_status'); // Clean up the socket listener
     };
   }, []);
 
