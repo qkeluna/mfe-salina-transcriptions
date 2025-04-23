@@ -4,7 +4,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
 import Pako from 'pako';
-import { TranscriptData } from '@/zustand/stores/translateStore';
+import { TranslatedData } from '@/zustand/stores/translateStore';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -1287,7 +1287,7 @@ export const formatDataForSentences = (
 export const formatDataForTranslated = (
   data: TranscriptByParagraphsWithoutSentences[],
 ): {
-  paragraphs: TranscriptData[];
+  paragraphs: TranslatedData[];
   segments: TranslatedCloseCaption[];
 } => {
   const paragraphs = data.map((item, index) => {
@@ -1305,7 +1305,7 @@ export const formatDataForTranslated = (
       timestamp_wps: 0,
       transcription_segment: index,
       is_reprocess: false,
-    } as TranscriptData;
+    } as TranslatedData;
   });
 
   const segments = data.flatMap((item) =>

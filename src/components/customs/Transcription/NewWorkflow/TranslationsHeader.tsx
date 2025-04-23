@@ -424,10 +424,12 @@ const TranslationsHeader = () => {
         return;
       }
 
+      console.log({ parseData });
+
       const { to_reprocess } = parseData.data;
 
       const reformedData = {
-        paragraph_id: to_reprocess.paragraph_id,
+        paragraph_id: to_reprocess.original_paragraph_id,
         text: to_reprocess.paragraph_text,
         language: parseData.data.target_translation_iso_code,
         paragraph_idx: to_reprocess.paragraph_idx,
@@ -461,6 +463,8 @@ const TranslationsHeader = () => {
         })),
       };
 
+      console.log({ reformedData });
+
       addParsedTranslatedParagraphs(reformedData);
 
       // parseData.data.segments.forEach((item: any) => {
@@ -472,11 +476,6 @@ const TranslationsHeader = () => {
       const parseData = JSON.parse(data);
 
       if (!translationLanguage) return;
-
-      const successDetails = [
-        'translated idiom extraction complete',
-        'translated sentences complete',
-      ];
 
       const errorDetails = [
         'no translations of specified model found - invalid request',
@@ -497,28 +496,26 @@ const TranslationsHeader = () => {
       }
 
       if (parseData.status === 'done') {
-        if (successDetails.includes(parseData.details)) {
-          persistVideoTranslationIDB(
-            processIdFromParams!,
-            `${translationService}-${getTranslationService(isWordCountMatch)}`,
-            translationLanguage!,
-            [],
-            'sentence',
-          ).then(() => {
-            toast({
-              variant: 'default',
-              title: 'Figure of speech (Done)',
-              duration: 500,
-              // description: parseData.status,
-            });
-            setTranslatedSentencesDetails([]);
-            showTranslatedSentences({
-              target_translation_iso_code: translationLanguage!,
-              isWordCountMatchPayload: isWordCountMatch,
-              refetchApi: true,
-            });
+        persistVideoTranslationIDB(
+          processIdFromParams!,
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage!,
+          [],
+          'sentence',
+        ).then(() => {
+          toast({
+            variant: 'default',
+            title: 'Figure of speech (Done)',
+            duration: 5000,
+            description: parseData.details,
           });
-        }
+          setTranslatedSentencesDetails([]);
+          showTranslatedSentences({
+            target_translation_iso_code: translationLanguage!,
+            isWordCountMatchPayload: isWordCountMatch,
+            refetchApi: true,
+          });
+        });
       }
 
       if (parseData.status === 'error') {

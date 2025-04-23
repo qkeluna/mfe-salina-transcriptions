@@ -135,10 +135,6 @@ const SentenceProvider = ({ children }: any) => {
         refetchSentenceApi();
       }
     });
-
-    return () => {
-      socket.off('fos_status'); // Clean up the socket listener
-    };
   }, []);
 
   useEffect(() => {

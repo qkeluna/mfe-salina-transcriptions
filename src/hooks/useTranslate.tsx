@@ -22,12 +22,15 @@ import {
 } from '@/lib/typings/IDocumentsTranslate';
 import { IUpdateSegment } from '@/lib/typings/ISalina';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { getTranslationService } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import {
+  TranslatedData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { getTranslationService } from '@/lib/utils';
 import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
@@ -110,9 +113,9 @@ const useTranslate = () => {
     setTranslatedParagraphs,
     setParsedTranslatedParagraphs,
     showTranslatedData,
-    addParsedTranslatedParagraphs,
     showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
     addTranslatedCloseCaption,
+    addTranslatedData,
   } = useTranslatedStore([
     'setTranslatedBy',
     'selectedPlatform',
@@ -137,8 +140,8 @@ const useTranslate = () => {
     'setParsedTranslatedParagraphs',
     'showTranslatedData',
     'showTranslatedCloseCaption',
-    'addParsedTranslatedParagraphs',
     'addTranslatedCloseCaption',
+    'addTranslatedData',
   ]);
 
   const translatePayload = {
@@ -924,41 +927,45 @@ const useTranslate = () => {
 
       const translatedData = response.data;
 
-      translatedData.forEach((item, idx) => {
-        addParsedTranslatedParagraphs({
-          paragraph_id: item._id,
-          _id: item._id,
-          text: item.timestamp_text,
-          language: item.target_translation_iso_code,
-          paragraph_idx: idx,
-          segments: item.segments.map((segment, segmentIdx) => {
-            return {
-              segment_idx: segmentIdx,
-              timestamp_text: segment.timestamp_text,
-              timestamp_start: segment.timestamp_start,
-              timestamp_end: segment.timestamp_end,
-              speaker: '',
-              _id: segment._id,
-              timestamp_cps: 0,
-              timestamp_cpm: 0,
-              timestamp_cpl: 0,
-              words: segment.words,
-            };
-          }),
-        });
+      const parsedParagraphs: TranslatedData[] = translatedData.map(
+        (item, idx) => {
+          return {
+            _id: item._id || '',
+            version: 0,
+            timestamp_end: item.timestamp_end || '',
+            timestamp_start: item.timestamp_start || '',
+            paragrap_id: item.original_paragraph_id,
+            transcription_segment: idx,
+            index_item: idx,
+            timestamp_text: item.timestamp_text,
+            segments: item.segments.map((segment, idx) => {
+              return {
+                _id: segment._id,
+                segment_idx: idx,
+                timestamp_text: segment.timestamp_text,
+                timestamp_start: segment.timestamp_start,
+                timestamp_end: segment.timestamp_end,
+                words: segment.words.map((word) => {
+                  return {
+                    _id: word._id,
+                    timestamp_text: word.timestamp_text,
+                    timestamp_end: word.timestamp_end,
+                    timestamp_start: word.timestamp_start,
+                  };
+                }),
+              };
+            }),
+          };
+        },
+      );
+
+      parsedParagraphs.forEach((item) => {
+        addTranslatedData(item);
       });
-
-      // const allSegments = translatedData.flatMap((item) => item.segments);
-
-      // allSegments.forEach((segment) => {
-      //   addParsedCloseCaption(segment);
-      // });
-
-      // addParsedTranslatedParagraphs(translatedData);
 
       const { page: currentPage, total_pages: totalPages } = response.metadata;
 
-      const updatedAccumulatedData = [...accumulatedData, ...translatedData];
+      const updatedAccumulatedData = [...accumulatedData, ...parsedParagraphs];
 
       if (currentPage === totalPages) {
         persistVideoTranslationIDB(
@@ -1189,19 +1196,6 @@ const useTranslate = () => {
     reprocess?: boolean;
   }) => {
     setTranslationTargetLanguage(language);
-
-    // if (!fetchFromIDB) {
-    //   handleGetTranslationTranscript({
-    //     language,
-    //     setParsedCloseCaption,
-    //     isWordCountMatchPayload,
-    //   });
-
-    //   setHideTranslatedData(false);
-
-    //   resetReactVirtualized();
-    //   return;
-    // }
 
     try {
       const modelUsedPayload = getTranslationService(isWordCountMatchPayload);

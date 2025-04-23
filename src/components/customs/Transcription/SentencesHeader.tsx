@@ -23,6 +23,7 @@ import WordMatchButton from '../Translate/WordMatchButton';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ApplyAllButton from '../Translate/ApplyAllButton';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 interface HeaderProps {
   processIdFromParams: string | null;
@@ -38,6 +39,8 @@ const SentencesHeader = ({
   const { socket } = useWebSocket();
   const { pathname } = useLocation();
   const isInSentenceRoute = pathname.includes('sentence');
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { selectedMenu, setSelectedMenu, hasDataSentence } = useIdiomsStore([
     'selectedMenu',
@@ -118,6 +121,7 @@ const SentencesHeader = ({
                     )}
                     onClick={() => {
                       setSelectedMenu(itemMenu.label as MenuType);
+                      resetReactVirtualized();
 
                       if (itemMenu.label === 'figurative language') {
                         socket.emit('join_room', processIdFromParams!);

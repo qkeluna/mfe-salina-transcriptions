@@ -50,7 +50,7 @@ import {
   TranscribeSentence,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -278,6 +278,7 @@ const SingleSentence = (props: Props) => {
     translated_source: phraseToBeReplaced,
     reference,
     sentence_id,
+    idiomIndex,
   }: {
     sentence: string;
     suggested_correction: string;
@@ -286,8 +287,14 @@ const SingleSentence = (props: Props) => {
     translated_source: string;
     reference: number;
     sentence_id: string;
+    idiomIndex: number;
   }) => {
     // setInProgress(true);
+
+    console.log({
+      translated_replace_phrase_start_index,
+    });
+
     console.log({
       suggested_correction,
       translated_replace_phrase_start_index,
@@ -302,12 +309,9 @@ const SingleSentence = (props: Props) => {
       await applyFosSuggestion({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguageFromParams!,
-        translated_by: translationServiceFromParams!,
+        translated_by: getTranslationService(isWordCountMatch),
         sentence_id,
-        idiom_indices: [
-          translated_replace_phrase_start_index,
-          translated_replace_phrase_start_index,
-        ],
+        idiom_indices: [idiomIndex],
       });
 
       showTranslatedSentences({
@@ -533,9 +537,11 @@ const SingleSentence = (props: Props) => {
           figure_of_speech_type,
           translated_fos,
           translated_start_index,
+          translated_end_index,
+          end_index,
           suggested_correction,
-          replace_start: translated_replace_phrase_start_index,
-          replace_end: translated_replace_phrase_end_index,
+          // replace_start: translated_replace_phrase_start_index,
+          // replace_end: translated_replace_phrase_end_index,
           translated_source,
           reference,
           status,
@@ -543,9 +549,17 @@ const SingleSentence = (props: Props) => {
         idiomIndex,
       ) => {
         // for multiple idiom use start_index
+
+        const missingIndexes =
+          (isTranslated && translated_start_index == null) ||
+          (isTranslated && translated_end_index == null) ||
+          start_index == null ||
+          end_index == null;
+
         if (
           (status === 'applied' && isTranslated) ||
-          (reference == null && isTranslated)
+          (reference == null && isTranslated) ||
+          missingIndexes
         ) {
           return [sentence];
         }
@@ -862,14 +876,20 @@ const SingleSentence = (props: Props) => {
                                   // console.log('onSelect');
                                   e.preventDefault();
 
+                                  //                         translated_start_index,
+                                  // translated_end_index,
+
                                   handleUpdateSentence({
                                     sentence,
                                     suggested_correction: suggested_correction!,
-                                    translated_replace_phrase_end_index,
-                                    translated_replace_phrase_start_index,
+                                    translated_replace_phrase_end_index:
+                                      endIndex,
+                                    translated_replace_phrase_start_index:
+                                      translated_start_index,
                                     translated_source: translated_source!,
                                     reference: reference!,
                                     sentence_id: _id,
+                                    idiomIndex,
                                   });
                                 }}
                                 // onClick={() => {

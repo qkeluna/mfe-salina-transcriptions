@@ -10,7 +10,7 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import {
-  TranscriptData,
+  TranslatedData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import { TranscriptionType } from '@/zustand/stores/videoStore';
@@ -87,8 +87,6 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
           version: 0,
           timestamp_end: item.timestamp_end || '',
           timestamp_start: item.timestamp_start || '',
-          // timestamp_end: item.segments.at(-1)?.timestamp_end || '',
-          // timestamp_start: item.segments[0].timestamp_start,
           segments: item.segments.map((segment) => {
             return {
               _id: segment._id || '',
@@ -142,10 +140,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   useEffect(() => {
     resetReactVirtualized();
     if (parsedTranslatedParagraphs && parsedTranslatedParagraphs.length > 0) {
-      const reformedTranscription: TranscriptData[] =
+      const reformedTranscription: TranslatedData[] =
         parsedTranslatedParagraphs.map((item) => {
           return {
-            _id: item.paragraph_id,
+            _id: item._id,
+            paragrap_id: item.paragraph_id,
             index_item: item.paragraph_idx,
             segments: item.segments,
             timestamp_cpl: 0,

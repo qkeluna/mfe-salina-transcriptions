@@ -116,7 +116,7 @@ const ApplyAllButton = () => {
                     {
                       onSuccess: async () => {
                         if (translationServiceFromParams) {
-                          await showTranslatedSentences({
+                          showTranslatedSentences({
                             target_translation_iso_code:
                               translationLanguageFromParams!,
                             refetchApi: true,

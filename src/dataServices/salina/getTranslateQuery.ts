@@ -47,6 +47,7 @@ type TranslateQueryPayload = {
 
 export interface TranslatedData {
   _id: string;
+  original_paragraph_id: string;
   process_id: string;
   target_translation_iso_code: string;
   model_used: string;
