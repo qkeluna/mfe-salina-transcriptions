@@ -31,6 +31,11 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
+import {
+  AddNewTranslatedSegmentPayload,
+  TranslatedCloseCaption,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 
 interface SegmentType {
   _id: string;
@@ -78,6 +83,7 @@ export const VideoTimelineAddCard = ({
   const { addSegmentMutation } = useUpdateTimestamp();
   const { mutate: addSegment, isLoading: isAddingSegment } =
     addSegmentMutation();
+  const { addTranslatedSegmentV2 } = useTranslateService();
 
   const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
     'closeCaptionDetails',
@@ -129,21 +135,84 @@ export const VideoTimelineAddCard = ({
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
 
+  // Handle call to add translated segment to create a new permanent translated segment and update the ID with the response
+  const handlePostTranslationSegment = async (
+    startTimestamp: string,
+    endTimestamp: string,
+    targetIndex: number,
+    translatedCaptionSegments: TranslatedCloseCaption[],
+    version: number,
+  ) => {
+    try {
+      const translationPayload: AddNewTranslatedSegmentPayload = {
+        process_id: processId!,
+        target_translation_iso_code: translationLanguage!,
+        model_used: getTranslationService(isWordCountMatch),
+        timestamp_start: startTimestamp,
+        timestamp_end: endTimestamp,
+      };
+
+      const translationResponse =
+        await addTranslatedSegmentV2(translationPayload);
+
+      const updatedSegments = [...translatedCaptionSegments];
+
+      if (translationResponse && translationResponse.data) {
+        const newSegmentIndex = targetIndex;
+
+        if (newSegmentIndex >= 0 && newSegmentIndex < updatedSegments.length) {
+          updatedSegments[newSegmentIndex] = {
+            _id: translationResponse.data.translated_segment,
+            timestamp_start: startTimestamp,
+            timestamp_end: endTimestamp,
+            timestamp_text: '',
+            words: [],
+          };
+        }
+      }
+
+      const finalSegments = updatedSegments.map((item, index) => ({
+        ...item,
+        segment_idx: index,
+        speaker: 'etc',
+        version,
+        timestamp_text: item.timestamp_text || '',
+        words: Array.isArray(item.words)
+          ? item.words.map((word) => ({
+              ...word,
+              _id: word._id,
+              timestamp_text: word.timestamp_text || '',
+              timestamp_start: word.timestamp_start || '',
+              timestamp_end: word.timestamp_end || '',
+              speaker: word.speaker || 'etc',
+              version: 0,
+            }))
+          : [],
+      }));
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService}-${getTranslationService(isWordCountMatch)}`,
+        translationLanguage || '',
+        finalSegments,
+        'close_caption',
+      ).then(() => {
+        setShowTranslatedCloseCaption(finalSegments);
+      });
+
+      return finalSegments;
+    } catch (error) {
+      console.error(error);
+      return translatedCaptionSegments;
+    }
+  };
+
+  // Handle adding a new temporary translation segment
   const handleAddTranslationSegment = async (
     newTimestamp: TranscribeSegment,
     insertIndex: number,
   ) => {
     try {
-      // await addTranslatedSegment({
-      //   language_code: translationLanguage!,
-      //   process_id: processId!,
-      //   translated_by: 'gpt',
-      //   timestamp_start: newTimestamp.timestamp_start,
-      //   timestamp_end: newTimestamp.timestamp_end,
-      //   segment_idx: newTimestamp.segment_idx!,
-      //   timestamp_text: '',
-      // });
-
       let updatedParsedCloseCaption: TranscribeSegment[] = [];
 
       if (showTranslatedCloseCaption.length !== 0) {
@@ -152,15 +221,37 @@ export const VideoTimelineAddCard = ({
         const targetIndex =
           insertIndex === -1 ? translatedCaptionSegments.length : insertIndex;
 
+        let startTimestamp = '';
+        let endTimestamp = '';
+
+        if (targetIndex > 0) {
+          startTimestamp = adjustTimestamp(
+            translatedCaptionSegments[targetIndex - 1].timestamp_end,
+            'add',
+          );
+        } else {
+          startTimestamp = newTimestamp.timestamp_start;
+        }
+
+        if (targetIndex < translatedCaptionSegments.length) {
+          endTimestamp = adjustTimestamp(
+            translatedCaptionSegments[targetIndex].timestamp_start,
+            'subtract',
+          );
+        } else {
+          endTimestamp = newTimestamp.timestamp_end;
+        }
+
         translatedCaptionSegments.splice(targetIndex, 0, {
           _id: `${Math.random()}-${new Date().getTime()}`,
-          timestamp_start: newTimestamp.timestamp_start,
-          timestamp_end: newTimestamp.timestamp_end,
+          timestamp_start: startTimestamp,
+          timestamp_end: endTimestamp,
           timestamp_text: '',
           words: [],
+          isTemp: true,
         });
 
-        const updateSegementIndex = translatedCaptionSegments.map(
+        const tempSegmentIndex = translatedCaptionSegments.map(
           (item, index) => ({
             ...item,
             segment_idx: index,
@@ -179,24 +270,38 @@ export const VideoTimelineAddCard = ({
           }),
         );
 
-        updatedParsedCloseCaption = updateSegementIndex;
-      }
-
-      if (updatedParsedCloseCaption.length !== 0) {
-        persistVideoTranslationIDB(
-          processId || '',
-          `${translationService}-${getTranslationService(isWordCountMatch)}`,
-          translationLanguage || '',
-          updatedParsedCloseCaption,
-          'close_caption',
-        );
+        updatedParsedCloseCaption = tempSegmentIndex;
         setShowTranslatedCloseCaption(updatedParsedCloseCaption);
+
+        if (updatedParsedCloseCaption.length !== 0) {
+          persistVideoTranslationIDB(
+            processId || '',
+            `${translationService}-${getTranslationService(isWordCountMatch)}`,
+            translationLanguage || '',
+            updatedParsedCloseCaption,
+            'close_caption',
+          );
+        }
+
+        // add permanent translation segment if the new timestamp is not temporary
+        if (!newTimestamp.isTemp) {
+          setTimeout(async () => {
+            await handlePostTranslationSegment(
+              startTimestamp,
+              endTimestamp,
+              targetIndex,
+              showTranslatedCloseCaption,
+              newTimestamp.version,
+            );
+          }, 10);
+        }
       }
     } catch (error) {
-      console.log({ error });
+      console.error({ error });
     }
   };
 
+  // Handle updating the UI for the new segment
   const updateTranscription = (ApiResponseData: {
     _id: string;
     segment_idx?: number;
@@ -209,7 +314,6 @@ export const VideoTimelineAddCard = ({
     isTemp?: boolean;
   }): {
     success: boolean;
-    // updatedCloseCaptionDetails: typeof clonedCloseCaptionDetails;
   } => {
     const segmentToBeAdded: SegmentType = {
       _id: ApiResponseData._id,
@@ -265,11 +369,11 @@ export const VideoTimelineAddCard = ({
 
     setCloseCaptionDetails([...clonedCloseCaptionDetails]);
 
-    if (!ApiResponseData.isTemp) {
-      if (translationLanguage) {
-        handleAddTranslationSegment(segmentToBeAdded, index);
-      }
+    if (translationLanguage) {
+      handleAddTranslationSegment(segmentToBeAdded, index);
+    }
 
+    if (!ApiResponseData.isTemp) {
       persistVideoTranscriptCloseCaptionIDB(
         processId || '',
         true,
@@ -301,9 +405,16 @@ export const VideoTimelineAddCard = ({
       (seg) => seg._id !== tempId,
     );
     setCloseCaptionDetails(filteredSegments);
+
+    if (showTranslatedCloseCaption.length !== 0) {
+      const filteredTranslatedSegments = showTranslatedCloseCaption.filter(
+        (seg) => seg._id !== tempId,
+      );
+      setShowTranslatedCloseCaption(filteredTranslatedSegments);
+    }
   };
 
-  // add segment with text using the addSegment endpoint
+  // Add segment with text using the addSegment endpoint
   const handleAddSegmentWithText = (tempId: string, text: string) => {
     setIsLoading(true);
 
@@ -321,7 +432,6 @@ export const VideoTimelineAddCard = ({
       {
         onSuccess: async (response: any) => {
           const newSegment = response.data;
-          // console.log({ newSegment });
 
           const formattedWords =
             newSegment.words?.map((word: any) => ({
@@ -357,6 +467,7 @@ export const VideoTimelineAddCard = ({
     );
   };
 
+  // Main function to handle adding a new timestamp in UI and listen for the submit event to add the text to the segment
   const handleAddTimestamp = async (newTimestamp: TranscribeSegment) => {
     if (isVideoPlaying) {
       setIsVideoPlaying(false);

@@ -57,6 +57,7 @@ export interface TranscriptData {
 
 export interface TranslatedWord {
   _id: string;
+  word_id?: string;
   process_id?: string;
   target_translation_iso_code?: string;
   timestamp_text: string;

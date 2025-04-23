@@ -278,37 +278,6 @@ const VideoSingleTranslatedTranscript = ({
   };
 
   useEffect(() => {
-    if (isEditing && editInfo.isInProgress) {
-      const currentText = editInfo.text;
-      const currentHtmlContent = editInfo.htmlContent;
-
-      const timeoutId = setTimeout(() => {
-        const currentPendingEdits = pendingEdits[data._id];
-        const latestEdit = currentPendingEdits?.at(-1);
-
-        if (
-          !latestEdit ||
-          latestEdit.paragraph_text !== currentText ||
-          latestEdit.htmlContent !== currentHtmlContent
-        ) {
-          const paragraphUpdate = {
-            paragraph_id: data._id,
-            paragraph_start: timestamp_start,
-            paragraph_end: timestamp_end,
-            paragraph_text: currentText,
-            isInProgress: true,
-            htmlContent: currentHtmlContent,
-          };
-
-          addPendingEdit(data._id, paragraphUpdate);
-        }
-      }, 5000);
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [editInfo, isEditing, data._id, pendingEdits]);
-
-  useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.paragraph_text;
 

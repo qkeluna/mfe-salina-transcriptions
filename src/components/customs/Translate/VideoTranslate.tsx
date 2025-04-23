@@ -19,7 +19,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
@@ -32,6 +32,7 @@ interface SingleTranscriptProps {
   setIsTyping: (isTyping: boolean) => void;
   isTyping: boolean;
   segment_idx: number;
+  mapedIdx: number;
 }
 
 const VideoSingleTranslate = ({
@@ -42,14 +43,13 @@ const VideoSingleTranslate = ({
   setIsTyping,
   isTyping,
   segment_idx,
+  mapedIdx,
 }: SingleTranscriptProps) => {
   const {
     timestamp_end,
     timestamp_start,
     timestamp_text,
     words: wordsArray,
-
-    // _id,
   } = data;
 
   const contentRef = useRef<string>(timestamp_text || '');
@@ -73,6 +73,8 @@ const VideoSingleTranslate = ({
     searchQuery,
     isMatchCase,
   } = useHighlightSearch('translated');
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -185,7 +187,7 @@ const VideoSingleTranslate = ({
   // }, [wordsArray, _id]);
 
   const renderContent = () => {
-    if (isEditing && isTranslationsEditing) {
+    if (isEditing) {
       const textContent =
         latestPendingEdit?.timestamp_text ||
         editInfo.text ||
@@ -198,6 +200,7 @@ const VideoSingleTranslate = ({
           content={textContent}
           onChange={handleOnInputChange}
           onBlur={handleSave}
+          resetIndex={mapedIdx}
         />
       );
     }
@@ -223,12 +226,11 @@ const VideoSingleTranslate = ({
       );
     }
 
-    if (wordsArray.length === 0) {
+    if (data.isTemp || data.timestamp_text === '') {
       return (
-        <div className="space-y-2 px-2">
-          <Skeleton className="h-[1rem] w-full" />
-          <Skeleton className="h-[1rem] w-full" />
-        </div>
+        <span className="text-xs opacity-40">
+          [add translated caption here]
+        </span>
       );
     }
 
@@ -261,38 +263,6 @@ const VideoSingleTranslate = ({
       });
     }
   }, [timestamp_text, timestamp_start, timestamp_end]);
-
-  // Handles the saving of the edited close caption when the user is idle for 5 seconds
-  useEffect(() => {
-    if (isEditing && editInfo.isInProgress) {
-      const currentText = editInfo.text;
-      const currentHtmlContent = editInfo.htmlContent;
-
-      const timeoutId = setTimeout(() => {
-        const currentPendingEdits = pendingEdits[data._id];
-        const latestEdit = currentPendingEdits?.at(-1);
-
-        if (
-          !latestEdit ||
-          latestEdit.timestamp_text !== currentText ||
-          latestEdit.htmlContent !== currentHtmlContent
-        ) {
-          const segmentUpdate = {
-            segment_id: data._id!,
-            timestamp_text: currentText,
-            timestamp_start,
-            timestamp_end,
-            isInProgress: true,
-            htmlContent: currentHtmlContent,
-          };
-
-          addPendingEdit(data._id!.toString(), segmentUpdate);
-        }
-      }, 5000);
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [editInfo, isEditing, data._id, pendingEdits]);
 
   // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
@@ -333,6 +303,16 @@ const VideoSingleTranslate = ({
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
   }, [translatedData, searchQuery, isMatchCase]);
+
+  useEffect(() => {
+    if (data.isTemp && data.timestamp_text === '') {
+      setEditInfo((prev) => ({
+        ...prev,
+        text: '',
+        htmlContent: '',
+      }));
+    }
+  }, [data._id]);
 
   // Add this effect to listen for update events
   useEffect(() => {
@@ -395,7 +375,7 @@ const VideoSingleTranslate = ({
 
   // Handles the focus and cursor placement when editing a translated close caption
   useEffect(() => {
-    if (isEditing) {
+    if (isEditing && !data._id.includes('.')) {
       const editableElement = document.querySelector(
         `#editable-closeCaption-translated-${data._id}`,
       )?.childNodes[0] as HTMLElement;
@@ -443,9 +423,16 @@ const VideoSingleTranslate = ({
                   (isEditing || isTranslationsEditing) &&
                     'outline-none cursor-text',
                   wordsArray.length === 0 && 'cursor-default',
+                  (data.isTemp || data.timestamp_text === '') &&
+                    !isTranslationsEditing &&
+                    'border outline-1 outline-black rounded-sm py-0',
                 )}
                 onClick={() => {
-                  if (isEditing || wordsArray.length === 0) return;
+                  resetReactVirtualized({
+                    rowIndex: mapedIdx,
+                  });
+
+                  if (isEditing) return;
 
                   if (isTranslationsEditing) {
                     setIsEditing(true);

@@ -30,7 +30,10 @@ import {
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
-import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  PendingSegmentEdits,
+  TranscribeSegment,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
@@ -316,6 +319,7 @@ const ClosedCaptionList = ({
                       makewithsalinaroute={makewithsalinaroute}
                       setIsTyping={setIsTyping}
                       isTyping={isTyping}
+                      mapedIdx={idx}
                     />
                   )}
                 </div>
@@ -642,6 +646,7 @@ const VideoCloseCaption = () => {
         segment_id: latestEdit.segment_id,
         timestamp_text: latestEdit.timestamp_text,
         timestamp_start: latestEdit.timestamp_start,
+        timestamp_end: latestEdit.timestamp_end,
       };
     });
 
@@ -652,79 +657,80 @@ const VideoCloseCaption = () => {
         target_translation_iso_code: targetTranslationISOCode || '',
         segments: latestEdits,
       }).then((response) => {
-        if (response.data && Array.isArray(response.data)) {
+        if (response?.data && response.data.data) {
           const updatedTranslatedData = [...showTranslatedData];
           const updatedTranslatedSegments = [...showTranslatedCloseCaption];
 
-          response.data.forEach((item) => {
-            const oldSegment = item.old_segment;
-            const newSegment = item.new_segment;
+          response.data.data.old_segments.forEach(
+            (oldSegment: TranscribeSegment, index: number) => {
+              const newSegment = response.data.data.new_segments[index];
 
-            for (let i = 0; i < updatedTranslatedData.length; i++) {
-              const transcriptData = updatedTranslatedData[i];
+              for (let i = 0; i < updatedTranslatedData.length; i++) {
+                const transcriptData = updatedTranslatedData[i];
 
-              const segmentIndex = transcriptData.segments.findIndex(
-                (segment) => segment._id === oldSegment.segment_id,
+                const segmentIndex = transcriptData.segments.findIndex(
+                  (segment) => segment._id === oldSegment.segment_id,
+                );
+
+                if (segmentIndex !== -1) {
+                  const updatedSegments = [...transcriptData.segments];
+                  updatedSegments[segmentIndex] = {
+                    ...updatedSegments[segmentIndex],
+                    timestamp_text: newSegment.timestamp_text,
+                    timestamp_start: newSegment.timestamp_start,
+                    timestamp_end: newSegment.timestamp_end,
+                    words: newSegment.words.map((w: TranslatedWord) => ({
+                      ...w,
+                      __id: w.word_id,
+                      timestamp_text: w.timestamp_text,
+                    })),
+                  };
+
+                  updatedTranslatedData[i] = {
+                    ...transcriptData,
+                    segments: updatedSegments.map((segment) => ({
+                      ...segment,
+                      words: segment.words?.map((w: TranslatedWord) => ({
+                        ...w,
+                        __id: w._id,
+                        // timestamp_start: w.timestamp_start,
+                        // timestamp_end: w.timestamp_end,
+                        // speaker: w.speaker,
+                        // version: w.version,
+                        // confidence: w.confidence,
+                        timestamp_text: w.timestamp_text,
+                      })),
+                    })),
+                    timestamp_text: updatedSegments
+                      .map((segment) => segment.timestamp_text)
+                      .join(' '),
+                    timestamp_start: newSegment.timestamp_start,
+                    timestamp_end: newSegment.timestamp_end,
+                  };
+
+                  break;
+                }
+              }
+
+              const closeCaptionIndex = updatedTranslatedSegments.findIndex(
+                (caption) => caption._id === oldSegment.segment_id,
               );
 
-              if (segmentIndex !== -1) {
-                const updatedSegments = [...transcriptData.segments];
-                updatedSegments[segmentIndex] = {
-                  ...updatedSegments[segmentIndex],
+              if (closeCaptionIndex !== -1) {
+                updatedTranslatedSegments[closeCaptionIndex] = {
+                  ...updatedTranslatedSegments[closeCaptionIndex],
                   timestamp_text: newSegment.timestamp_text,
                   timestamp_start: newSegment.timestamp_start,
                   timestamp_end: newSegment.timestamp_end,
                   words: newSegment.words.map((w: TranslatedWord) => ({
                     ...w,
-                    __id: w._id,
+                    __id: w.word_id,
                     timestamp_text: w.timestamp_text,
                   })),
                 };
-
-                updatedTranslatedData[i] = {
-                  ...transcriptData,
-                  segments: updatedSegments.map((segment) => ({
-                    ...segment,
-                    words: segment.words?.map((w: TranslatedWord) => ({
-                      ...w,
-                      __id: w._id,
-                      // timestamp_start: w.timestamp_start,
-                      // timestamp_end: w.timestamp_end,
-                      // speaker: w.speaker,
-                      // version: w.version,
-                      // confidence: w.confidence,
-                      timestamp_text: w.timestamp_text,
-                    })),
-                  })),
-                  timestamp_text: updatedSegments
-                    .map((segment) => segment.timestamp_text)
-                    .join(' '),
-                  timestamp_start: newSegment.timestamp_start,
-                  timestamp_end: newSegment.timestamp_end,
-                };
-
-                break;
               }
-            }
-
-            const closeCaptionIndex = updatedTranslatedSegments.findIndex(
-              (caption) => caption._id === oldSegment.segment_id,
-            );
-
-            if (closeCaptionIndex !== -1) {
-              updatedTranslatedSegments[closeCaptionIndex] = {
-                ...updatedTranslatedSegments[closeCaptionIndex],
-                timestamp_text: newSegment.timestamp_text,
-                timestamp_start: newSegment.timestamp_start,
-                timestamp_end: newSegment.timestamp_end,
-                words: newSegment.words.map((w: TranslatedWord) => ({
-                  ...w,
-                  __id: w._id,
-                  timestamp_text: w.timestamp_text,
-                })),
-              };
-            }
-          });
+            },
+          );
 
           persistVideoTranslationIDB(
             processId || '',

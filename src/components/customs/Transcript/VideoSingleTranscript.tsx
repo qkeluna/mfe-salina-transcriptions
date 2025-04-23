@@ -345,36 +345,36 @@ const VideoSingleTranscript = ({
   }, [isEditing, getWordsArray]);
 
   // Handles the saving of the edited transcript when the user is idle for 5 seconds
-  useEffect(() => {
-    if (isEditing && editInfo.isInProgress) {
-      const currentText = editInfo.text;
-      const currentHtmlContent = editInfo.htmlContent;
+  // useEffect(() => {
+  //   if (isEditing && editInfo.isInProgress) {
+  //     const currentText = editInfo.text;
+  //     const currentHtmlContent = editInfo.htmlContent;
 
-      const timeoutId = setTimeout(() => {
-        const currentPendingEdits = pendingEdits[paragraphsData._id];
-        const latestEdit = currentPendingEdits?.at(-1);
+  //     const timeoutId = setTimeout(() => {
+  //       const currentPendingEdits = pendingEdits[paragraphsData._id];
+  //       const latestEdit = currentPendingEdits?.at(-1);
 
-        if (
-          !latestEdit ||
-          latestEdit.paragraph_text !== currentText ||
-          latestEdit.htmlContent !== currentHtmlContent
-        ) {
-          const paragraphUpdate = {
-            paragraph_id: paragraphsData._id,
-            paragraph_start: timestamp_start,
-            paragraph_end: timestamp_end,
-            paragraph_text: currentText,
-            isInProgress: true,
-            htmlContent: currentHtmlContent,
-          };
+  //       if (
+  //         !latestEdit ||
+  //         latestEdit.paragraph_text !== currentText ||
+  //         latestEdit.htmlContent !== currentHtmlContent
+  //       ) {
+  //         const paragraphUpdate = {
+  //           paragraph_id: paragraphsData._id,
+  //           paragraph_start: timestamp_start,
+  //           paragraph_end: timestamp_end,
+  //           paragraph_text: currentText,
+  //           isInProgress: true,
+  //           htmlContent: currentHtmlContent,
+  //         };
 
-          addPendingEdit(paragraphsData._id, paragraphUpdate);
-        }
-      }, 5000);
+  //         addPendingEdit(paragraphsData._id, paragraphUpdate);
+  //       }
+  //     }, 5000);
 
-      return () => clearTimeout(timeoutId);
-    }
-  }, [editInfo, isEditing, paragraphsData._id, pendingEdits]);
+  //     return () => clearTimeout(timeoutId);
+  //   }
+  // }, [editInfo, isEditing, paragraphsData._id, pendingEdits]);
 
   // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {

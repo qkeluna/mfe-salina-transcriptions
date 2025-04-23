@@ -52,6 +52,7 @@ export interface TranscribeSegment {
   segment_idx?: number;
   segment_id?: string;
   isTemp?: boolean;
+  original_segment_id?: string;
 }
 
 export interface TranscribeSentence {

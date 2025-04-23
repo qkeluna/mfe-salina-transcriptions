@@ -74,6 +74,7 @@ export interface TranslatedCloseCaption {
   timestamp_text?: string;
   words: TranslatedWords[];
   process_id?: string;
+  isTemp?: boolean;
 }
 
 // TRANSLATED SEGMENTS
@@ -89,6 +90,27 @@ export interface TranslatedSegmentsResponse {
   };
 }
 
+export interface AddNewTranslatedSegmentPayload {
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text?: string;
+}
+
+export interface AddTranslatedSegmentResponse {
+  success: boolean;
+  server_response: string;
+  message: string;
+  data: {
+    translated_segment: string;
+    translated_paragraph: string;
+    translated_sentence: string;
+    translated_words: TranslatedWords[];
+  };
+}
+
 // TRANSLATED SEGMENTS
 
 // Batch Update Translated Segment
@@ -100,17 +122,19 @@ export interface BatchUpdateTranslatedSegmentPayload {
   segments: {
     segment_id: string;
     timestamp_start: string;
+    timestamp_end: string;
     timestamp_text: string;
   }[];
 }
 
 export interface BatchUpdateTranslatedSegmentResponse {
-  success?: boolean;
+  success: boolean;
   server_response?: string;
-  data?: {
-    old_segment: TranscribeSegment;
-    new_segment: TranscribeSegment;
-  }[];
+  message?: string;
+  data: {
+    old_segments: TranscribeSegment[];
+    new_segments: TranscribeSegment[];
+  };
 }
 
 export interface BatchUpdateTranslatedParagraphPayload {

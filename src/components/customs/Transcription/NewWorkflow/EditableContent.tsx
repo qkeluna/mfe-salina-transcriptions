@@ -16,6 +16,7 @@ interface EditableContentProps {
   id: string;
   resetIndex?: number;
   onKeyDown?: (e: React.KeyboardEvent) => void;
+  isTemp?: boolean;
 }
 
 const EditableContent = ({
@@ -25,6 +26,7 @@ const EditableContent = ({
   id,
   resetIndex,
   onKeyDown,
+  isTemp,
 }: EditableContentProps) => {
   const { theme } = useTheme();
 
@@ -50,10 +52,11 @@ const EditableContent = ({
       handleDOMEvents: {
         keydown: (_, event) => {
           if (
-            (event.ctrlKey || event.metaKey) &&
-            (event.key === 'z' ||
-              event.key === 'y' ||
-              (event.shiftKey && event.key === 'z'))
+            (isTemp && (event.key === 'Enter' || event.key === 'Escape')) ||
+            ((event.ctrlKey || event.metaKey) &&
+              (event.key === 'z' ||
+                event.key === 'y' ||
+                (event.shiftKey && event.key === 'z')))
           ) {
             event.preventDefault();
           }
@@ -96,7 +99,7 @@ const EditableContent = ({
       let timeoutId: NodeJS.Timeout;
 
       const handleResetHeight = () => {
-        if (resetIndex != null) {
+        if (resetIndex != null && !isTemp) {
           resetReactVirtualized({ rowIndex: resetIndex });
         }
       };
@@ -152,7 +155,11 @@ const EditableContent = ({
       editor={editor}
       onBlur={handleBlur}
       onKeyDown={onKeyDown}
-      onMouseLeave={handleBlur}
+      onMouseLeave={() => {
+        if (!isTemp) {
+          handleBlur();
+        }
+      }}
     />
   );
 };
