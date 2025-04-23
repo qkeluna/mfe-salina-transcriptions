@@ -29,6 +29,7 @@ import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
 import {
@@ -678,16 +679,18 @@ const VideoTranscription = () => {
   useEffect(() => {
     if (websocketIsConnected && id) {
       socket.emit('join_room', id || processId || '');
-
-      if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId) {
-        pushToSieve({
-          url: audioVideoLinks.data.presigned_urls.converted,
-          tmpfileId: tmpFileId,
-          processid: id,
-        });
-      }
     }
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
+
+  useOnTabActive(() => {
+    if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId && id) {
+      pushToSieve({
+        url: audioVideoLinks.data.presigned_urls.converted,
+        tmpfileId: tmpFileId,
+        processid: id,
+      });
+    }
+  });
 
   useEffect(() => {
     if (id) {
