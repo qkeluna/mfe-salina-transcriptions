@@ -2,18 +2,18 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-underscore-dangle */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
-import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
-import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { TranscriptData } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
+import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 
@@ -32,7 +32,7 @@ import 'react-virtualized/styles.css';
  * @param {boolean} props.active - Indicates if the transcript is currently active.
  */
 const TranscriptList = ({
-  showTranslatedData,
+  // showTranslatedData,
   translationTargetLanguage,
   hideTranslatedData,
   makewithsalinaroute,
@@ -40,7 +40,7 @@ const TranscriptList = ({
   active,
   isTranscriptEditing,
 }: {
-  showTranslatedData: TranscriptData[];
+  // showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
   hideTranslatedData: boolean;
   makewithsalinaroute: boolean;
@@ -58,6 +58,8 @@ const TranscriptList = ({
   const transcriptByParagraphsMemo = useMemo(() => {
     return transcriptByParagraphs;
   }, [transcriptByParagraphs]);
+
+  const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -345,6 +347,9 @@ const TranscriptList = ({
       index
     ] as TranscriptByParagraphs;
 
+    // const translatedItem = showTranslatedData
+    //   .filter((item) => item.segments.length > 0)
+    //   .find((item, idx) => item.paragrap_id === paragraphsData._id);
     const translatedItem = showTranslatedData
       .filter((item) => item.segments.length > 0)
       .find((_, idx) => index === idx);

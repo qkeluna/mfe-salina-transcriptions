@@ -39,19 +39,20 @@ interface TranslatedDocsMarkdown {
   original_document_id: string;
 }
 
-export interface TranscriptData {
+export interface TranslatedData {
   _id: string;
+  timestamp_start: string;
   index_item: number;
   segments: Segment[];
-  timestamp_cpl: number;
-  timestamp_cpm: number;
-  timestamp_cps: number;
-  timestamp_start: string;
-  timestamp_end: string;
   timestamp_text: string;
-  timestamp_wpm: number;
-  timestamp_wps: number;
   transcription_segment: number;
+  paragrap_id?: string; // foreigh key for original paragraph
+  timestamp_cpl?: number;
+  timestamp_cpm?: number;
+  timestamp_cps?: number;
+  timestamp_end: string;
+  timestamp_wpm?: number;
+  timestamp_wps?: number;
   is_reprocess?: boolean;
 }
 
@@ -105,8 +106,10 @@ interface TranslatedStoreType {
   isLoadingTranslation: boolean;
   setIsLoadingTranslation: (isLoading: boolean) => void;
 
-  showTranslatedData: TranscriptData[];
-  setShowTranslatedData: (data: TranscriptData[]) => void;
+  showTranslatedData: TranslatedData[];
+  setShowTranslatedData: (data: TranslatedData[]) => void;
+  addTranslatedData: (data: TranslatedData) => void;
+  // addParsedTranslatedParagraphs: (value: ParsedData) => void;
 
   translatedMarkdownData: TranslatedDocsMarkdown;
   setTranslatedMarkdownData: (value: Partial<TranslatedDocsMarkdown>) => void;
@@ -251,7 +254,18 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   // store translated data in transcript
   showTranslatedData: [],
-  setShowTranslatedData: (data: any) => set({ showTranslatedData: data }),
+  setShowTranslatedData: (data) => set({ showTranslatedData: data }),
+  addTranslatedData: (value) =>
+    set((state) => {
+      const combinedData = [...state.showTranslatedData, value];
+
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData)
+      const sortedArray = sortByTimestampStart(uniqueArray)
+
+      return {
+        showTranslatedData: sortedArray,
+      };
+    }),
 
   // store translated markdown data
   translatedMarkdownData: {

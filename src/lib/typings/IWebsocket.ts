@@ -21,6 +21,7 @@ export interface Data {
 }
 
 export interface ToReprocess {
+  original_paragraph_id: string;
   paragraph_id: string;
   paragraph_idx: number;
   paragraph_text: string;

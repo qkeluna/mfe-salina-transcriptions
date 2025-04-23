@@ -19,7 +19,7 @@ import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
 import {
-  TranscriptData,
+  TranslatedData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import _ from 'lodash';
@@ -29,8 +29,8 @@ import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 
 interface SingleTranscriptTranslatedProps {
-  data: TranscriptData;
-  translatedData: TranscriptData[];
+  data: TranslatedData;
+  translatedData: TranslatedData[];
   originalTranscriptData: TranscriptByParagraphs;
   setIsTyping: (isTyping: boolean) => void;
   isTyping: boolean;

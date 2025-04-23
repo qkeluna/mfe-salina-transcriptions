@@ -26,7 +26,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import {
-  TranscriptData,
+  TranslatedData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import useTranslate from '@/hooks/useTranslate';
@@ -1062,7 +1062,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
           // Determine the correct data source based on view type
           let localTranslatedData: (
-            | TranscriptData
+            | TranslatedData
             | ITranslatedCloseCaption
           )[] = [];
           if (viewType === 'sentence') {
@@ -1084,7 +1084,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             const regex = getRegex(findQuery);
 
             let currentTranslatedData: (
-              | TranscriptData
+              | TranslatedData
               | ITranslatedCloseCaption
             )[] = [];
             if (viewType === 'sentence') {
@@ -1144,7 +1144,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                     setShowTranslatedData(
                       currentTranslatedData.map((item) => ({
                         ...item,
-                      })) as TranscriptData[],
+                      })) as TranslatedData[],
                     );
 
                     resetHighlight();

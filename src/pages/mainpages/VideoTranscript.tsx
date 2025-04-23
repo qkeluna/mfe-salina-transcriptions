@@ -78,18 +78,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
 
-  const {
-    translationTargetLanguage,
-    hideTranslatedData,
-    showTranslatedData,
-    isWordCountMatch,
-  } = useTranslatedStore([
-    'translationTargetLanguage',
-    'hideTranslatedData',
-    'showTranslatedData',
-    'isWordCountMatch',
-    'setShowTranslatedData',
-  ]);
+  const { translationTargetLanguage, hideTranslatedData, isWordCountMatch } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'hideTranslatedData',
+      'isWordCountMatch',
+      'setShowTranslatedData',
+    ]);
 
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
@@ -148,138 +143,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     const filteredPayload = latestEdits.filter(
       (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
-
-    // // replace by mutation since it has loading state built in
-    // batchUpdateParagraphMute(
-    //   {
-    //     process_id: processId || '',
-    //     paragraph_updates: filteredPayload as PendingParagraphEdits[],
-    //   },
-    //   {
-    //     onSuccess: async (response) => {
-    //       const responseData = response.data;
-
-    //       if (responseData && responseData.paragraph_timestamps) {
-    //         const clonedTranscript = transcriptByParagraphs;
-
-    //         const transformedResponse = responseData.paragraph_timestamps.map(
-    //           (item) => {
-    //             return {
-    //               ...item,
-    //               timestamp_text: item.paragraph_text,
-    //               words: item.words.map((word) => {
-    //                 return {
-    //                   ...word,
-    //                   timestamp_text: word.word || word.timestamp_text,
-    //                 };
-    //               }),
-    //             };
-    //           },
-    //         );
-
-    //         const updatedTranscript = clonedTranscript.map(
-    //           (clonedParagraph) => {
-    //             const matchedParagraph = transformedResponse.find(
-    //               (apiParagraph) =>
-    //                 apiParagraph.paragraph_id === clonedParagraph._id,
-    //             );
-
-    //             const matchOldParagraph = transformedResponse.find(
-    //               (apiParagraph) =>
-    //                 apiParagraph.paragraph_old_id === clonedParagraph._id,
-    //             );
-
-    //             // add condition if merge since merge will be diffrent or new id, the old id should be in response, to check where to replace the new merged paragraph
-
-    //             // (if apiParagraph.old_id === clonedParagraph._id) replace the old object with the new object
-
-    //             if (matchOldParagraph) {
-    //               return {
-    //                 ...clonedParagraph,
-    //                 _id: matchOldParagraph.paragraph_id,
-    //                 // timestamp_start: matchOldParagraph.words[0].timestamp_start,
-    //                 // timestamp_end:
-    //                 //   matchOldParagraph.words.at(-1)?.timestamp_end || '',
-    //                 timestamp_text: matchOldParagraph.paragraph_text,
-    //                 words: matchOldParagraph.words,
-    //               };
-    //             }
-
-    //             if (matchedParagraph) {
-    //               return {
-    //                 ...clonedParagraph,
-    //                 timestamp_text: matchedParagraph.paragraph_text,
-    //                 words: matchedParagraph.words.map((word) => {
-    //                   return {
-    //                     //* make sure to transform the word key with timestamp_text
-    //                     ...word,
-    //                     timestamp_text: word.word || word.timestamp_text,
-    //                   };
-    //                 }),
-    //               };
-    //             }
-
-    //             return clonedParagraph;
-    //           },
-    //         );
-
-    //         latestEdits.forEach((edit) => {
-    //           if (edit.type === 'merge' && edit.paragraph_text === '') {
-    //             const paragraphIndex = updatedTranscript.findIndex(
-    //               (p) => p._id === edit.paragraph_id,
-    //             );
-
-    //             if (paragraphIndex !== -1) {
-    //               updatedTranscript[paragraphIndex] = {
-    //                 ...updatedTranscript[paragraphIndex],
-    //                 timestamp_text: '',
-    //                 words: [],
-    //               };
-    //             }
-    //           }
-    //         });
-
-    //         const filteredMergeParagraphs = updatedTranscript.filter(
-    //           (paragraph) => paragraph.timestamp_text !== '',
-    //         );
-
-    //         persistVideoTranscriptParagraphsIDB(
-    //           processId || '',
-    //           true,
-    //           0,
-    //           filteredMergeParagraphs,
-    //         ).then(async () => {
-    //           await queryClient.invalidateQueries({
-    //             queryKey: ['version-history'],
-    //           });
-
-    //           await queryClient.prefetchQuery(['version-history'], async () => {
-    //             const response = await getVersionHistory({
-    //               process_id: processId || '',
-    //             });
-    //             return response.data;
-    //           });
-
-    //           document.dispatchEvent(new CustomEvent('refetch-segments'));
-    //           document.dispatchEvent(new CustomEvent('refetch-sentences'));
-    //           setSentencesDetails([]);
-    //           setCallSentences(true);
-
-    //           setTranscriptByParagraphs(filteredMergeParagraphs);
-
-    //           resetEdits();
-
-    //           resetReactVirtualized();
-    //         });
-    //       }
-    //     },
-
-    //     onError: (error) => {
-    //       console.log('error', error);
-    //       setIsSavingEdits(false);
-    //     },
-    //   },
-    // );
 
     // make the function async promise
     try {
@@ -664,7 +527,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
           )}
         >
           <TranscriptList
-            showTranslatedData={showTranslatedData}
+            // showTranslatedData={showTranslatedData}
             translationTargetLanguage={translationTargetLanguage}
             hideTranslatedData={hideTranslatedData}
             makewithsalinaroute={makewithsalinaroute}
