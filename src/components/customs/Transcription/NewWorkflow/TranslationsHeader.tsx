@@ -682,6 +682,7 @@ const TranslationsHeader = () => {
             status !== 'complete' && !translationTargetLanguage.label
           }
           state={hideTranslatedData ? 'original' : 'translated'}
+          isTranslatingTranscript={isTranslatingTranscript}
         />
 
         {status === 'complete' && hideTranslatedData && (

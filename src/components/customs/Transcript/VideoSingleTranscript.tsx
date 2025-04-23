@@ -23,8 +23,7 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import _ from 'lodash';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
@@ -229,6 +228,7 @@ const VideoSingleTranscript = ({
       .join('');
   };
 
+  // Handles the input change event for the editable content
   const handleOnInputChange = (text: string, htmlContent: string) => {
     if (!isTyping) {
       setIsTyping(true);
@@ -242,25 +242,7 @@ const VideoSingleTranscript = ({
       htmlContent,
       isInProgress: true,
     });
-
-    const paragraphUpdate = {
-      paragraph_id: paragraphsData._id,
-      paragraph_start: timestamp_start,
-      paragraph_end: timestamp_end,
-      paragraph_text: plainText,
-      isInProgress: true,
-      htmlContent,
-    };
-
-    addPendingEdit(paragraphsData._id, paragraphUpdate);
   };
-
-  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
-    handleOnInputChange,
-    paragraphsData._id,
-    timestamp_start,
-    timestamp_end,
-  ]);
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
   const handleSave = async (plainText: string, htmlContent: string) => {
@@ -273,14 +255,15 @@ const VideoSingleTranscript = ({
       htmlContent,
     };
 
-    setIsTyping(false);
-    setIsEditing(false);
-
-    if (latestPendingEdit?.paragraph_text === plainText) {
+    if (latestPendingEdit?.paragraph_text !== plainText) {
       addPendingEdit(paragraphsData._id, paragraphUpdate);
     }
+
+    setIsTyping(false);
+    setIsEditing(false);
   };
 
+  // Renders the transcript in different states
   const renderTranscript = () => {
     if (isEditing && isTranscriptEditing) {
       const htmlContent =
@@ -293,7 +276,7 @@ const VideoSingleTranscript = ({
         <EditableContent
           id={`editable-transcript-${paragraphsData._id}`}
           content={htmlContent}
-          onChange={debounceHandler}
+          onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={virtualizedIndex}
         />
@@ -359,6 +342,39 @@ const VideoSingleTranscript = ({
     }
   }, [isEditing, getWordsArray]);
 
+  // Handles the saving of the edited transcript when the user is idle for 5 seconds
+  useEffect(() => {
+    if (isEditing && editInfo.isInProgress) {
+      const currentText = editInfo.text;
+      const currentHtmlContent = editInfo.htmlContent;
+
+      const timeoutId = setTimeout(() => {
+        const currentPendingEdits = pendingEdits[paragraphsData._id];
+        const latestEdit = currentPendingEdits?.at(-1);
+
+        if (
+          !latestEdit ||
+          latestEdit.paragraph_text !== currentText ||
+          latestEdit.htmlContent !== currentHtmlContent
+        ) {
+          const paragraphUpdate = {
+            paragraph_id: paragraphsData._id,
+            paragraph_start: timestamp_start,
+            paragraph_end: timestamp_end,
+            paragraph_text: currentText,
+            isInProgress: true,
+            htmlContent: currentHtmlContent,
+          };
+
+          addPendingEdit(paragraphsData._id, paragraphUpdate);
+        }
+      }, 5000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [editInfo, isEditing, paragraphsData._id, pendingEdits]);
+
+  // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.paragraph_text;
@@ -387,59 +403,27 @@ const VideoSingleTranscript = ({
     }
   }, [paragraphsData._id, latestPendingEdit]);
 
-  // // This useEffect handles the focus and cursor placement when editing a transcript paragraph
-  // useEffect(() => {
-  //   // Only execute when in editing mode
-  //   if (isEditing) {
-  //     // Find the editable element using its unique ID based on paragraph ID
-  //     const editableElement = document.querySelector(
-  //       `#editable-transcript-${paragraphsData._id}`,
-  //     )?.childNodes[0] as HTMLElement;
-
-  //     // If the editable element exists
-  //     if (editableElement) {
-  //       // Focus the element to make it ready for input
-  //       editableElement.focus();
-
-  //       // Create a new text range to control cursor position
-  //       const range = document.createRange();
-
-  //       // Select all contents of the editable element
-  //       range.selectNodeContents(editableElement);
-  //       // Move the cursor to the end of the content
-  //       range.collapse(false);
-
-  //       // Get the current text selection
-  //       const selection = window.getSelection();
-  //       // Clear any existing selections
-  //       selection?.removeAllRanges();
-  //       // Apply our new range with cursor at the end
-  //       selection?.addRange(range);
-  //     }
-  //   }
-  // }, [isEditing]);
-
   // This useEffect handles the focus and cursor placement when editing a transcript paragraph
-  // useEffect(() => {
-  //   if (isEditing) {
-  //     const editableElement = document.querySelector(
-  //       `#editable-transcript-${paragraphsData._id}`,
-  //     )?.childNodes[0] as HTMLElement;
+  useEffect(() => {
+    if (isEditing) {
+      const editableElement = document.querySelector(
+        `#editable-transcript-${paragraphsData._id}`,
+      )?.childNodes[0] as HTMLElement;
 
-  //     // If the editable element exists
-  //     if (editableElement) {
-  //       editableElement.focus();
+      // If the editable element exists
+      if (editableElement) {
+        editableElement.focus();
 
-  //       const range = document.createRange();
-  //       range.selectNodeContents(editableElement);
-  //       range.collapse(false);
+        const range = document.createRange();
+        range.selectNodeContents(editableElement);
+        range.collapse(false);
 
-  //       const selection = window.getSelection();
-  //       selection?.removeAllRanges();
-  //       selection?.addRange(range);
-  //     }
-  //   }
-  // }, [isEditing]);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
 
   return (
     <div

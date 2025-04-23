@@ -81,7 +81,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                '!text-transcript inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 confidenceColor(
                   textData?.confidence || 100,
                   theme,

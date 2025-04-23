@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -102,6 +103,8 @@ const VideoSingleTranslatedTranscript = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
     text: timestamp_text,
+    htmlContent: '',
+    isInProgress: false,
   });
 
   const latestPendingEdit = useMemo(() => {
@@ -166,26 +169,10 @@ const VideoSingleTranslatedTranscript = ({
 
     setEditInfo({
       text: value,
-    });
-
-    const paragraphUpdate = {
-      paragraph_id: data._id,
-      paragraph_start: timestamp_start,
-      paragraph_end: timestamp_end,
-      paragraph_text: plainText,
-      isInProgress: true,
       htmlContent,
-    };
-
-    addPendingEdit(data._id, paragraphUpdate);
+      isInProgress: true,
+    });
   };
-
-  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
-    handleOnInputChange,
-    data._id,
-    timestamp_start,
-    timestamp_end,
-  ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
     const paragraphUpdate = {
@@ -197,13 +184,12 @@ const VideoSingleTranslatedTranscript = ({
       htmlContent,
     };
 
-    if (latestPendingEdit?.paragraph_text === plainText) {
-      addPendingEdit(data._id, paragraphUpdate);
-      return;
-    }
-
     setIsTyping(false);
     setIsEditing(false);
+
+    if (latestPendingEdit?.paragraph_text !== plainText) {
+      addPendingEdit(data._id, paragraphUpdate);
+    }
   };
 
   const renderTranscript = useCallback(() => {
@@ -215,7 +201,7 @@ const VideoSingleTranslatedTranscript = ({
         <EditableContent
           id={`editable-translated-transcript-${data._id}`}
           content={textContent}
-          onChange={debounceHandler}
+          onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={virtualizedIndex}
         />
@@ -292,15 +278,55 @@ const VideoSingleTranslatedTranscript = ({
   };
 
   useEffect(() => {
+    if (isEditing && editInfo.isInProgress) {
+      const currentText = editInfo.text;
+      const currentHtmlContent = editInfo.htmlContent;
+
+      const timeoutId = setTimeout(() => {
+        const currentPendingEdits = pendingEdits[data._id];
+        const latestEdit = currentPendingEdits?.at(-1);
+
+        if (
+          !latestEdit ||
+          latestEdit.paragraph_text !== currentText ||
+          latestEdit.htmlContent !== currentHtmlContent
+        ) {
+          const paragraphUpdate = {
+            paragraph_id: data._id,
+            paragraph_start: timestamp_start,
+            paragraph_end: timestamp_end,
+            paragraph_text: currentText,
+            isInProgress: true,
+            htmlContent: currentHtmlContent,
+          };
+
+          addPendingEdit(data._id, paragraphUpdate);
+        }
+      }, 5000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [editInfo, isEditing, data._id, pendingEdits]);
+
+  useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.paragraph_text;
 
       setEditInfo({
         text,
+        htmlContent: latestPendingEdit.htmlContent,
+        isInProgress: latestPendingEdit.isInProgress,
       });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsEditing(true);
+        setIsTyping(true);
+      }
     } else {
       setEditInfo({
         text: timestamp_text,
+        htmlContent: '',
+        isInProgress: false,
       });
     }
   }, [data._id, latestPendingEdit]);
@@ -310,6 +336,28 @@ const VideoSingleTranslatedTranscript = ({
       scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
     }
   }, [translatedData, searchQuery, isMatchCase]);
+
+  // Handles the focus and cursor placement when editing a translated transcript paragraph
+  useEffect(() => {
+    if (isEditing) {
+      const editableElement = document.querySelector(
+        `#editable-translated-transcript-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
+      if (editableElement) {
+        editableElement.focus();
+
+        const range = document.createRange();
+        range.selectNodeContents(editableElement);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
 
   return (
     <div

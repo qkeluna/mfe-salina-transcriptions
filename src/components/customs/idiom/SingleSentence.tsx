@@ -56,17 +56,15 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-// import { TranscriptionType } from '@/zustand/stores/videoStore';
-import _ from 'lodash';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
-import { useTranslateService } from '@/dataServices/salina/translateService';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -474,22 +472,14 @@ const SingleSentence = (props: Props) => {
     const plainText = addWhiteSpaces(text);
     const value = plainText.replace(/\n/g, '');
 
-    const sentenceUpdate = {
-      timestamp_text: value,
+    setEditInfo({
+      text: value,
       htmlContent,
       isInProgress: true,
-      timestamp_start,
-    };
-
-    addPendingEdit(_id, sentenceUpdate);
+    });
   };
 
-  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
-    handleOnInputChange,
-  ]);
-
   const handleSave = async (plainText: string, htmlContent: string) => {
-    // Create the update object for the sentence
     const sentenceUpdate = {
       timestamp_text: plainText,
       htmlContent,
@@ -497,14 +487,12 @@ const SingleSentence = (props: Props) => {
       timestamp_start,
     };
 
-    // Ensure we're not duplicating an identical edit
-    if (latestPendingEdit?.timestamp_text === plainText) {
-      addPendingEdit(_id, sentenceUpdate);
-      return;
-    }
-
     setIsTyping(false);
     setIsEditing(false);
+
+    if (latestPendingEdit?.timestamp_text !== plainText) {
+      addPendingEdit(_id, sentenceUpdate);
+    }
   };
 
   const idiomDetection = useMemo(() => {
@@ -919,12 +907,14 @@ const SingleSentence = (props: Props) => {
               //   'text-white bg-[#E05044]',
             )}
             onClick={() => {
-              jumpTime({
-                time: timestampToSeconds(textData?.timestamp_start),
-              });
-              videoControls({
-                play: false,
-              });
+              if (!isTranslationsEditing && !isTranscriptEditing) {
+                jumpTime({
+                  time: timestampToSeconds(textData?.timestamp_start),
+                });
+                videoControls({
+                  play: false,
+                });
+              }
             }}
           >
             <p
@@ -965,7 +955,7 @@ const SingleSentence = (props: Props) => {
           <EditableContent
             id={`editable-sentence-${_id}`}
             content={htmlContent}
-            onChange={debounceHandler}
+            onChange={handleOnInputChange}
             onBlur={handleSave}
             resetIndex={mappedIndex}
           />
@@ -973,8 +963,19 @@ const SingleSentence = (props: Props) => {
       );
     }
 
-    if (isActive)
+    if (latestPendingEdit) {
+      return (
+        <div
+          className="w-full !text-transcript"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
+        />
+      );
+    }
+
+    if (isActive && !isTranslationsEditing && !isTranscriptEditing) {
       return <WordsSentence wordsArray={words as TranscribeWord[]} />;
+    }
 
     if (!idiomDetection) {
       if (isTranslated && isEditing) {
@@ -983,7 +984,7 @@ const SingleSentence = (props: Props) => {
             <EditableContent
               id={`editable-sentence-${_id}`}
               content={latestPendingEdit?.htmlContent || sentence}
-              onChange={debounceHandler}
+              onChange={handleOnInputChange}
               onBlur={handleSave}
               resetIndex={mappedIndex}
             />
@@ -999,7 +1000,9 @@ const SingleSentence = (props: Props) => {
             if (isTranslationsEditing) {
               setIsEditing(true);
             }
-            moveCurrentTime(timestamp_start);
+            if (!isTranslationsEditing && !isTranscriptEditing) {
+              moveCurrentTime(timestamp_start);
+            }
           }}
         >
           {isTranslated ? (
@@ -1012,16 +1015,6 @@ const SingleSentence = (props: Props) => {
             renderWords
           )}
         </p>
-      );
-    }
-
-    if (latestPendingEdit) {
-      return (
-        <div
-          className="w-full"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
-        />
       );
     }
 
@@ -1049,6 +1042,7 @@ const SingleSentence = (props: Props) => {
     theme,
     isTranscriptEditing,
     isTranslationsEditing,
+    latestPendingEdit,
   ]);
 
   const renderSingleSentence = () => {
@@ -1127,10 +1121,6 @@ const SingleSentence = (props: Props) => {
     mappedIndex,
   ]);
 
-  // useEffect(() => {
-  //   setEditInfo(sentence);
-  // }, [sentence]);
-
   useEffect(() => {
     socket.on('Status', (data: string) => {
       const parseData = JSON.parse(data);
@@ -1155,6 +1145,37 @@ const SingleSentence = (props: Props) => {
     }
   }, [isEditing, words]);
 
+  // Handles the saving of the edited sentence when the user is idle for 5 seconds
+  useEffect(() => {
+    if (isEditing && editInfo.isInProgress) {
+      const currentText = editInfo.text;
+      const currentHtmlContent = editInfo.htmlContent;
+
+      const timeoutId = setTimeout(() => {
+        const currentPendingEdits = pendingEdits[_id];
+        const latestEdit = currentPendingEdits?.at(-1);
+
+        if (
+          !latestEdit ||
+          latestEdit.timestamp_text !== currentText ||
+          latestEdit.htmlContent !== currentHtmlContent
+        ) {
+          const sentenceUpdate = {
+            timestamp_text: currentText,
+            htmlContent: currentHtmlContent,
+            isInProgress: true,
+            timestamp_start,
+          };
+
+          addPendingEdit(_id, sentenceUpdate);
+        }
+      }, 5000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [editInfo, isEditing, _id, pendingEdits]);
+
+  // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.timestamp_text;
@@ -1179,32 +1200,23 @@ const SingleSentence = (props: Props) => {
     }
   }, [sentence_idx, latestPendingEdit]);
 
+  // Handles the focus and cursor placement when editing a sentence
   useEffect(() => {
-    // Only execute when in editing mode
     if (isEditing) {
-      // Find the editable element using its unique ID based on paragraph ID
       const editableElement = document.querySelector(
         `#editable-sentence-${_id}`,
       )?.childNodes[0] as HTMLElement;
 
       // If the editable element exists
       if (editableElement) {
-        // Focus the element to make it ready for input
         editableElement.focus();
 
-        // Create a new text range to control cursor position
         const range = document.createRange();
-
-        // Select all contents of the editable element
         range.selectNodeContents(editableElement);
-        // Move the cursor to the end of the content
         range.collapse(false);
 
-        // Get the current text selection
         const selection = window.getSelection();
-        // Clear any existing selections
         selection?.removeAllRanges();
-        // Apply our new range with cursor at the end
         selection?.addRange(range);
       }
     }
