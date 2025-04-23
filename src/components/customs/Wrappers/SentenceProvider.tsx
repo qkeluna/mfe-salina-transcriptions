@@ -164,6 +164,8 @@ const SentenceProvider = ({ children }: any) => {
 
   useEffect(() => {
     const handleRefetchSentences = async () => {
+      console.log('refetching sentences');
+
       await refetchSentenceApi();
 
       if (!isRefetchingSentences) {

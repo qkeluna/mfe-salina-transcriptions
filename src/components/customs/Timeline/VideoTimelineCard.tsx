@@ -166,15 +166,18 @@ export const VideoTimelineCard = memo(
       );
 
       try {
-        await updateSegmentTimestamp({
-          process_id: processId!,
-          segment_id: payload._id,
-          timestamp_start: payload.timestamp_start,
-          timestamp_end: payload.timestamp_end,
-        });
+        // only call updateSegmentTimestamp if the card is dragged left or right
+        if (draggingState.current) {
+          await updateSegmentTimestamp({
+            process_id: processId!,
+            segment_id: payload._id,
+            timestamp_start: payload.timestamp_start,
+            timestamp_end: payload.timestamp_end,
+          });
 
-        if (filteredTranslatedCloseCaption) {
-          setCloseCaptionDetails(filteredTranslatedCloseCaption);
+          if (filteredTranslatedCloseCaption) {
+            setCloseCaptionDetails(filteredTranslatedCloseCaption);
+          }
         }
       } catch (error) {
         console.log(error);

@@ -1,5 +1,4 @@
 import {
-  BatchUpdateParagraph,
   PendingParagraphEdits,
   PendingSentenceEdits,
   TranscribeSegment,
@@ -123,10 +122,11 @@ export interface BatchUpdateTranslatedParagraphPayload {
 
 export interface BatchUpdateTranslatedParagraphResponse {
   success: boolean;
-  data: {
-    old_paragraph: BatchUpdateParagraph;
-    new_paragraph: BatchUpdateParagraph;
-  }[];
+  // data: {
+  //   old_paragraph: BatchUpdateParagraph;
+  //   new_paragraph: BatchUpdateParagraph;
+  // }[];
+  data: any; // any for now to handle inconsistent response
 }
 
 export interface BatchUpdateTranslatedSentencePayload {
