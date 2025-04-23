@@ -468,14 +468,36 @@ const TranslationsHeader = () => {
       // });
     });
 
-    socket.on('Status_translated', (data: string) => {
+    socket.on('fos_status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (
-        parseData.status === 'translated idiom extraction complete' ||
-        parseData.status === 'translated sentences complete'
-      ) {
-        if (translationLanguage) {
+      if (!translationLanguage) return;
+
+      const successDetails = [
+        'translated idiom extraction complete',
+        'translated sentences complete',
+      ];
+
+      const errorDetails = [
+        'no translations of specified model found - invalid request',
+        'Something went wrong with the translation process please try again later.',
+      ];
+
+      const processingDetails = ['querying translate information document'];
+
+      if (parseData.status === 'processing') {
+        if (processingDetails.includes(parseData.details)) {
+          toast({
+            variant: 'default',
+            title: 'Figure of speech in process',
+            duration: Infinity,
+            // description: parseData.status,
+          });
+        }
+      }
+
+      if (parseData.status === 'done') {
+        if (successDetails.includes(parseData.details)) {
           persistVideoTranslationIDB(
             processIdFromParams!,
             `${translationService}-${getTranslationService(isWordCountMatch)}`,
@@ -483,6 +505,12 @@ const TranslationsHeader = () => {
             [],
             'sentence',
           ).then(() => {
+            toast({
+              variant: 'default',
+              title: 'Figure of speech (Done)',
+              duration: 500,
+              // description: parseData.status,
+            });
             setTranslatedSentencesDetails([]);
             showTranslatedSentences({
               target_translation_iso_code: translationLanguage!,
@@ -493,24 +521,21 @@ const TranslationsHeader = () => {
         }
       }
 
-      if (
-        parseData.status ===
-          'no translations of specified model found - invalid request' ||
-        parseData.status ===
-          'Something went wrong with the translation process please try again later.'
-      ) {
-        handleRemoveTranslationUI();
-        toast({
-          variant: 'destructive',
-          title: parseData.status || 'Something went wrong!',
-          description: parseData.status,
-        });
+      if (parseData.status === 'error') {
+        if (errorDetails.includes(parseData.details)) {
+          handleRemoveTranslationUI();
+          toast({
+            variant: 'destructive',
+            title: parseData.status || 'Something went wrong!',
+            description: parseData.status,
+          });
+        }
       }
     });
 
     return () => {
       socket.off('translate');
-      socket.off('Status_translated');
+      socket.off('fos_status');
     };
   }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
 

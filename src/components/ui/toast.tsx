@@ -37,7 +37,7 @@ const toastVariants = cva(
         success:
           'border-green-500 bg-green-500 text-slate-50 dark:bg-green-950 dark:text-slate-50',
         default:
-          'border bg-white text-slate-950 dark:bg-slate-950 dark:text-slate-50',
+          'border border-stroke-card bg-background-main text-text-paragraph',
         destructive:
           'destructive group border-red-500 bg-red-500 text-slate-50 dark:border-red-900 dark:bg-red-900 dark:text-slate-50',
       },
