@@ -16,6 +16,7 @@ import '@/styles/TimelineCardStyles.css';
 import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
 interface Props {
@@ -44,6 +45,7 @@ export const VideoTimelineCard = memo(
     // timelineWholeWidth,
     transcription,
   }: Props) => {
+    const queryClient = useQueryClient();
     const { videoDuration } = videoPlayerStore(['videoDuration']);
 
     const draggingState = useRef(false);
@@ -173,6 +175,10 @@ export const VideoTimelineCard = memo(
             segment_id: payload._id,
             timestamp_start: payload.timestamp_start,
             timestamp_end: payload.timestamp_end,
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ['version-history'],
           });
 
           if (filteredTranslatedCloseCaption) {

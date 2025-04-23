@@ -96,11 +96,15 @@ const EditingToolbar = ({
 
   const getEditableElement = (paragraphId: string) => {
     if (location === 'transcript') {
-      return document.getElementById(`editable-transcript-${paragraphId}`);
+      return document.getElementById(
+        `editable-transcript${isTranslationsEditing ? '-translated' : ''}-${paragraphId}`,
+      );
     }
 
     if (location === 'closeCaption') {
-      return document.getElementById(`editable-closeCaption-${paragraphId}`);
+      return document.getElementById(
+        `editable-closeCaption${isTranslationsEditing ? '-translated' : ''}-${paragraphId}`,
+      );
     }
 
     if (location === 'sentence') {
@@ -127,6 +131,8 @@ const EditingToolbar = ({
   // Go back one step in history to apply undo
   const handleUndo = () => {
     if (!canUndo()) return;
+
+    document.dispatchEvent(new CustomEvent('undoEdit'));
 
     const newPosition = historyPosition - 1;
     const previousState = editHistory[newPosition];
@@ -164,12 +170,15 @@ const EditingToolbar = ({
   const handleRedo = () => {
     if (!canRedo()) return;
 
+    document.dispatchEvent(new CustomEvent('redoEdit'));
+
     const newPosition = historyPosition + 1;
     const nextState = editHistory[newPosition];
 
     setPendingEdits(nextState);
     setHistoryPosition(newPosition);
     resetReactVirtualized();
+
     const paragraphIds = Object.keys(nextState);
     if (paragraphIds.length > 0) {
       const lastEdited = paragraphIds.reduce((a, b) =>

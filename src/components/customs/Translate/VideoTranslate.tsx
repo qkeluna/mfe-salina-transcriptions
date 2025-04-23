@@ -16,9 +16,8 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import _ from 'lodash';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { Skeleton } from '@/components/ui/skeleton';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
@@ -84,35 +83,9 @@ const VideoSingleTranslate = ({
     cps: 0,
     cpm: 0,
     cpl: 0,
+    htmlContent: '',
+    isInProgress: false,
   });
-
-  // Update the ref when timestamp_text changes
-  useEffect(() => {
-    if (timestamp_text !== prevTimestampTextRef.current) {
-      contentRef.current = timestamp_text || '';
-      prevTimestampTextRef.current = timestamp_text || '';
-
-      // Update the visible state when text changes externally
-      setEditInfo((prev) => {
-        // Only update if content actually changed
-        if (prev.text !== timestamp_text) {
-          const startTimeInSec = timestampToSeconds(timestamp_start);
-          const endTimeInSec = timestampToSeconds(timestamp_end);
-          const text = timestamp_text || '';
-
-          return {
-            text,
-            wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
-            wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
-            cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
-            cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
-            cpl: calculateCpl({ text }),
-          };
-        }
-        return prev;
-      });
-    }
-  }, [timestamp_text, timestamp_start, timestamp_end]);
 
   const latestPendingEdit = useMemo(() => {
     if (isTranslationsEditing) {
@@ -158,37 +131,20 @@ const VideoSingleTranslate = ({
       startTimeInSec,
     });
 
-    setEditInfo((prev) => ({
-      ...prev,
+    setEditInfo({
       wps: wordsPerSec,
       wpm: wordsPerMin,
       cps: charactersPerSec,
       cpm: charactersPerMin,
       cpl: charactersPerLine,
       text: value,
-    }));
+      htmlContent,
+      isInProgress: true,
+    });
 
     // Update our content ref to track the latest value
     contentRef.current = value;
-
-    const segmentUpdate = {
-      segment_id: data._id!,
-      timestamp_text: value,
-      timestamp_start,
-      timestamp_end,
-      isInProgress: true,
-      htmlContent,
-    };
-
-    addPendingEdit(data._id!.toString(), segmentUpdate);
   };
-
-  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
-    handleOnInputChange,
-    data._id,
-    timestamp_start,
-    timestamp_end,
-  ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
     const segmentUpdate = {
@@ -200,14 +156,13 @@ const VideoSingleTranslate = ({
       isInProgress: false,
     };
 
-    if (latestPendingEdit?.timestamp_text === plainText) {
-      addPendingEdit(data._id!.toString(), segmentUpdate);
-      return;
-    }
-
     setIsTyping(false);
     setIsEditing(false);
     contentRef.current = plainText;
+
+    if (latestPendingEdit?.timestamp_text !== plainText) {
+      addPendingEdit(data._id!.toString(), segmentUpdate);
+    }
   };
 
   // const renderWords = useMemo(() => {
@@ -241,7 +196,7 @@ const VideoSingleTranslate = ({
         <EditableContent
           id={`editable-closeCaption-translated-${data._id}`}
           content={textContent}
-          onChange={debounceHandler}
+          onChange={handleOnInputChange}
           onBlur={handleSave}
         />
       );
@@ -281,6 +236,66 @@ const VideoSingleTranslate = ({
   };
 
   useEffect(() => {
+    if (timestamp_text !== prevTimestampTextRef.current) {
+      contentRef.current = timestamp_text || '';
+      prevTimestampTextRef.current = timestamp_text || '';
+
+      setEditInfo((prev) => {
+        if (prev.text !== timestamp_text) {
+          const startTimeInSec = timestampToSeconds(timestamp_start);
+          const endTimeInSec = timestampToSeconds(timestamp_end);
+          const text = timestamp_text || '';
+
+          return {
+            text,
+            wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
+            wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
+            cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
+            cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
+            cpl: calculateCpl({ text }),
+            htmlContent: '',
+            isInProgress: false,
+          };
+        }
+        return prev;
+      });
+    }
+  }, [timestamp_text, timestamp_start, timestamp_end]);
+
+  // Handles the saving of the edited close caption when the user is idle for 5 seconds
+  useEffect(() => {
+    if (isEditing && editInfo.isInProgress) {
+      const currentText = editInfo.text;
+      const currentHtmlContent = editInfo.htmlContent;
+
+      const timeoutId = setTimeout(() => {
+        const currentPendingEdits = pendingEdits[data._id];
+        const latestEdit = currentPendingEdits?.at(-1);
+
+        if (
+          !latestEdit ||
+          latestEdit.timestamp_text !== currentText ||
+          latestEdit.htmlContent !== currentHtmlContent
+        ) {
+          const segmentUpdate = {
+            segment_id: data._id!,
+            timestamp_text: currentText,
+            timestamp_start,
+            timestamp_end,
+            isInProgress: true,
+            htmlContent: currentHtmlContent,
+          };
+
+          addPendingEdit(data._id!.toString(), segmentUpdate);
+        }
+      }, 5000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [editInfo, isEditing, data._id, pendingEdits]);
+
+  // Handles the setting of the edit info when the latest pending edit changes
+  useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.timestamp_text;
       contentRef.current = text;
@@ -297,17 +312,19 @@ const VideoSingleTranslate = ({
         cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
         cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
         cpl: calculateCpl({ text }),
+        htmlContent: '',
+        isInProgress: false,
       });
 
       if (latestPendingEdit.isInProgress) {
         setIsTyping(true);
         setIsEditing(true);
-      } else {
-        setEditInfo((prev) => ({
-          ...prev,
-          text: timestamp_text || contentRef.current,
-        }));
       }
+    } else {
+      setEditInfo((prev) => ({
+        ...prev,
+        text: timestamp_text || contentRef.current,
+      }));
     }
   }, [data._id, latestPendingEdit]);
 
@@ -351,6 +368,8 @@ const VideoSingleTranslate = ({
                   startTimeInSec,
                 }),
                 cpl: calculateCpl({ text: timestamp_text }),
+                htmlContent: '',
+                isInProgress: false,
               };
             }
             return prev;
@@ -373,6 +392,28 @@ const VideoSingleTranslate = ({
       );
     };
   }, [timestamp_text, timestamp_start, timestamp_end, segment_idx]);
+
+  // Handles the focus and cursor placement when editing a translated close caption
+  useEffect(() => {
+    if (isEditing) {
+      const editableElement = document.querySelector(
+        `#editable-closeCaption-translated-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
+      if (editableElement) {
+        editableElement.focus();
+
+        const range = document.createRange();
+        range.selectNodeContents(editableElement);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
 
   // Add key forcing component re-render when text changes
   const contentKey = useMemo(
@@ -409,11 +450,6 @@ const VideoSingleTranslate = ({
                   if (isTranslationsEditing) {
                     setIsEditing(true);
                   }
-
-                  setEditInfo((prev) => ({
-                    ...prev,
-                    text: contentRef.current || timestamp_text || ' ',
-                  }));
                 }}
               >
                 {renderContent()}

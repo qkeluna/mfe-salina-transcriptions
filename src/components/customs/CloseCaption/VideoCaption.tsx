@@ -36,8 +36,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
-import _ from 'lodash';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
@@ -410,20 +409,7 @@ const VideoCaption = ({
       htmlContent,
       isInProgress: true,
     });
-
-    const segmentUpdate = {
-      segment_id: captionDetails._id!,
-      timestamp_text: value,
-      isInProgress: true,
-      htmlContent,
-    };
-
-    addPendingEdit(captionDetails._id!, segmentUpdate);
   };
-
-  const debounceHandler = useCallback(_.debounce(handleOnInputChange, 400), [
-    handleOnInputChange,
-  ]);
 
   const handleSave = async (plainText: string, htmlContent: string) => {
     if (captionDetails.isTemp && plainText === '') {
@@ -462,13 +448,12 @@ const VideoCaption = ({
       isInProgress: false,
     };
 
-    if (latestPendingEdit?.timestamp_text === plainText) {
-      addPendingEdit(captionDetails._id!, segmentUpdate);
-      return;
-    }
-
     setIsTyping(false);
     setIsEditing(false);
+
+    if (latestPendingEdit?.timestamp_text !== plainText) {
+      addPendingEdit(captionDetails._id!, segmentUpdate);
+    }
   };
 
   const getGroupTranscription = useMemo(() => {
@@ -496,13 +481,15 @@ const VideoCaption = ({
                   confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
-                jumpTime({
-                  time: timestampToSeconds(textData?.timestamp_start),
-                });
+                if (!isTranscriptEditing) {
+                  jumpTime({
+                    time: timestampToSeconds(textData?.timestamp_start),
+                  });
 
-                videoControls({
-                  play: false,
-                });
+                  videoControls({
+                    play: false,
+                  });
+                }
               }}
             >
               {textData.timestamp_text.trim()}
@@ -558,7 +545,7 @@ const VideoCaption = ({
         <EditableContent
           id={`editable-caption-${_id}`}
           content={htmlContent}
-          onChange={debounceHandler}
+          onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={mapedIdx}
           onKeyDown={handleKeyDown}
@@ -569,7 +556,7 @@ const VideoCaption = ({
     if (latestPendingEdit) {
       return (
         <div
-          className="w-full"
+          className="w-full !text-transcript"
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
         />
@@ -616,6 +603,36 @@ const VideoCaption = ({
     }
   }, [captionDetails._id]);
 
+  // Handles the saving of the edited close caption when the user is idle for 5 seconds
+  useEffect(() => {
+    if (isEditing && editInfo.isInProgress) {
+      const currentText = editInfo.text;
+      const currentHtmlContent = editInfo.htmlContent;
+
+      const timeoutId = setTimeout(() => {
+        const currentPendingEdits = pendingEdits[captionDetails._id!];
+        const latestEdit = currentPendingEdits?.at(-1);
+
+        if (
+          !latestEdit ||
+          latestEdit.timestamp_text !== currentText ||
+          latestEdit.htmlContent !== currentHtmlContent
+        ) {
+          const segmentUpdate = {
+            segment_id: captionDetails._id!,
+            timestamp_text: currentText,
+            isInProgress: true,
+            htmlContent: currentHtmlContent,
+          };
+
+          addPendingEdit(captionDetails._id!, segmentUpdate);
+        }
+      }, 5000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [editInfo, isEditing, captionDetails._id, pendingEdits]);
+
   useEffect(() => {
     if (isEditing) {
       setEditInfo((prev) => ({
@@ -626,6 +643,7 @@ const VideoCaption = ({
     }
   }, [isEditing, wordsArray]);
 
+  // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
     if (latestPendingEdit) {
       const text = latestPendingEdit.timestamp_text;
@@ -675,6 +693,7 @@ const VideoCaption = ({
     }
   }, [captionDetails._id, latestPendingEdit]);
 
+  // Handles the focus and cursor placement when editing a close caption
   useEffect(() => {
     if (isEditing) {
       const editableElement = document.querySelector(

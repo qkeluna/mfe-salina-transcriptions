@@ -280,8 +280,13 @@ export const VideoTimelineAddCard = ({
       document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
 
       setSentencesDetails([]);
+
       queryClient.invalidateQueries({
         queryKey: ['transcript-sentences-v1'],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ['version-history'],
       });
     }
 

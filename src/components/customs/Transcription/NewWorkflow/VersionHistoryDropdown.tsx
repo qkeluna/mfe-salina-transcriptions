@@ -12,12 +12,14 @@ interface VersionHistoryProps {
   processId: string;
   isTranscribing: boolean;
   state: 'original' | 'translated';
+  isTranslatingTranscript?: boolean;
 }
 
 const VersionHistoryDropdown = ({
   isTranscribing,
   processId,
   state,
+  isTranslatingTranscript,
 }: VersionHistoryProps) => {
   return (
     <DropdownMenu>
@@ -27,7 +29,9 @@ const VersionHistoryDropdown = ({
           className={cn(
             'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
             // (isTranscribing || state === 'translated') &&
-            isTranscribing && 'pointer-events-none opacity-50',
+            (isTranscribing ||
+              (isTranslatingTranscript && state === 'translated')) &&
+              'pointer-events-none opacity-50',
           )}
         >
           <Icon.History className="text-icon-main w-5 h-5" />
