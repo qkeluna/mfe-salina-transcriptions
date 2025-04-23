@@ -481,13 +481,15 @@ const VideoCaption = ({
                   confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
-                jumpTime({
-                  time: timestampToSeconds(textData?.timestamp_start),
-                });
+                if (!isTranscriptEditing) {
+                  jumpTime({
+                    time: timestampToSeconds(textData?.timestamp_start),
+                  });
 
-                videoControls({
-                  play: false,
-                });
+                  videoControls({
+                    play: false,
+                  });
+                }
               }}
             >
               {textData.timestamp_text.trim()}

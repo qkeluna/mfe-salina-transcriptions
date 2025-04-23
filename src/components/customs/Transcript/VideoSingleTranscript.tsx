@@ -176,12 +176,14 @@ const VideoSingleTranscript = ({
                   ),
               )}
               onClick={() => {
-                jumpTime({
-                  time: timestampToSeconds(textData?.timestamp_start),
-                });
-                videoControls({
-                  play: false,
-                });
+                if (!isTranscriptEditing) {
+                  jumpTime({
+                    time: timestampToSeconds(textData?.timestamp_start),
+                  });
+                  videoControls({
+                    play: false,
+                  });
+                }
               }}
             >
               {textData?.word || textData?.timestamp_text?.trim()}
@@ -255,12 +257,12 @@ const VideoSingleTranscript = ({
       htmlContent,
     };
 
+    setIsTyping(false);
+    setIsEditing(false);
+
     if (latestPendingEdit?.paragraph_text !== plainText) {
       addPendingEdit(paragraphsData._id, paragraphUpdate);
     }
-
-    setIsTyping(false);
-    setIsEditing(false);
   };
 
   // Renders the transcript in different states
