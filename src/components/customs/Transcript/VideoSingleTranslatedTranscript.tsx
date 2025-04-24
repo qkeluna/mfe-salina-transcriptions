@@ -188,7 +188,10 @@ const VideoSingleTranslatedTranscript = ({
     setIsTyping(false);
     setIsEditing(false);
 
-    if (latestPendingEdit?.paragraph_text !== plainText) {
+    if (
+      latestPendingEdit?.paragraph_text !== plainText &&
+      paragraphUpdate.paragraph_text.trim() !== ''
+    ) {
       addPendingEdit(data._id, paragraphUpdate);
     }
   };
@@ -302,7 +305,7 @@ const VideoSingleTranslatedTranscript = ({
       }
     } else {
       setEditInfo({
-        text: timestamp_text,
+        text: timestamp_text || ' ',
         htmlContent: '',
         isInProgress: false,
       });

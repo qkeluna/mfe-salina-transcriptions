@@ -16,7 +16,7 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { memo, useEffect, useMemo, useState, useRef } from 'react';
+import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -53,7 +53,6 @@ const VideoSingleTranslate = ({
   } = data;
 
   const contentRef = useRef<string>(timestamp_text || '');
-  const prevTimestampTextRef = useRef<string>(timestamp_text || '');
 
   const {
     selectedCCToShow,
@@ -162,7 +161,10 @@ const VideoSingleTranslate = ({
     setIsEditing(false);
     contentRef.current = plainText;
 
-    if (latestPendingEdit?.timestamp_text !== plainText) {
+    if (
+      latestPendingEdit?.timestamp_text !== plainText &&
+      segmentUpdate.timestamp_text.trim() !== ''
+    ) {
       addPendingEdit(data._id!.toString(), segmentUpdate);
     }
   };
@@ -186,7 +188,7 @@ const VideoSingleTranslate = ({
   //   return <span className="text-xs opacity-40">[add caption here]</span>;
   // }, [wordsArray, _id]);
 
-  const renderContent = () => {
+  const renderContent = useCallback(() => {
     if (isEditing) {
       const textContent =
         latestPendingEdit?.timestamp_text ||
@@ -206,6 +208,13 @@ const VideoSingleTranslate = ({
     }
 
     if (latestPendingEdit && !isEditing) {
+      if (latestPendingEdit.timestamp_text.trim() === '') {
+        return (
+          <span className="text-xs opacity-40">
+            [add translated caption here]
+          </span>
+        );
+      }
       return latestPendingEdit.timestamp_text;
     }
 
@@ -235,34 +244,14 @@ const VideoSingleTranslate = ({
     }
 
     return contentRef.current || timestamp_text || '';
-  };
-
-  useEffect(() => {
-    if (timestamp_text !== prevTimestampTextRef.current) {
-      contentRef.current = timestamp_text || '';
-      prevTimestampTextRef.current = timestamp_text || '';
-
-      setEditInfo((prev) => {
-        if (prev.text !== timestamp_text) {
-          const startTimeInSec = timestampToSeconds(timestamp_start);
-          const endTimeInSec = timestampToSeconds(timestamp_end);
-          const text = timestamp_text || '';
-
-          return {
-            text,
-            wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
-            wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
-            cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
-            cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
-            cpl: calculateCpl({ text }),
-            htmlContent: '',
-            isInProgress: false,
-          };
-        }
-        return prev;
-      });
-    }
-  }, [timestamp_text, timestamp_start, timestamp_end]);
+  }, [
+    isEditing,
+    latestPendingEdit,
+    editInfo,
+    timestamp_text,
+    wordsArray,
+    searchQuery,
+  ]);
 
   // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
@@ -293,7 +282,7 @@ const VideoSingleTranslate = ({
     } else {
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text || contentRef.current,
+        text: timestamp_text || ' ',
       }));
     }
   }, [data._id, latestPendingEdit]);
@@ -308,7 +297,7 @@ const VideoSingleTranslate = ({
     if (data.isTemp && data.timestamp_text === '') {
       setEditInfo((prev) => ({
         ...prev,
-        text: '',
+        text: ' ',
         htmlContent: '',
       }));
     }

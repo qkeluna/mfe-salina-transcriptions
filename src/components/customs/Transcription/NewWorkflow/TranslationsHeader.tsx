@@ -414,8 +414,6 @@ const TranslationsHeader = () => {
         return;
       }
 
-      console.log({ parseData });
-
       const { to_reprocess } = parseData.data;
 
       const reformedData = {
@@ -461,8 +459,6 @@ const TranslationsHeader = () => {
           })),
         })),
       };
-
-      console.log({ reformedData });
 
       addParsedTranslatedParagraphs(reformedData);
 

@@ -7,6 +7,7 @@ import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
+import useTranslate from '@/hooks/useTranslate';
 import {
   persistVideoTranscriptSentencesIDB,
   persistVideoTranslationIDB,
@@ -66,10 +67,14 @@ const SentenceContainer = () => {
     'setIsTranscriptEditing',
     'isTranslationsEditing',
   ]);
-  const { hideTranslatedData, isWordCountMatch } = useTranslatedStore([
-    'hideTranslatedData',
-    'isWordCountMatch',
-  ]);
+  const { hideTranslatedData, isWordCountMatch, translationTargetLanguage } =
+    useTranslatedStore([
+      'hideTranslatedData',
+      'isWordCountMatch',
+      'translationTargetLanguage',
+    ]);
+  const { handleGetTranslationTranscript, showTranslatedSegments } =
+    useTranslate();
 
   const { resetEdits } = useResetEdits();
 
@@ -231,6 +236,18 @@ const SentenceContainer = () => {
             setTranslatedSentencesDetails(updatedTranslatedSentences);
             resetReactVirtualized();
 
+            handleGetTranslationTranscript({
+              language: translationTargetLanguage,
+              isWordCountMatchPayload: isWordCountMatch,
+            });
+
+            showTranslatedSegments({
+              process_id: processId!,
+              target_translation_iso_code: targetTranslationISOCode || '',
+              model_used: getTranslationService(isWordCountMatch),
+              skip: 1,
+            });
+
             resetEdits();
           });
         }
@@ -238,6 +255,7 @@ const SentenceContainer = () => {
     } catch (error) {
       console.log('error', error);
       setIsSavingEdits(false);
+      resetEdits();
     }
   };
 
