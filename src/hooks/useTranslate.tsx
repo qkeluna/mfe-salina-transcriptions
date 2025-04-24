@@ -956,8 +956,6 @@ const useTranslate = () => {
 
       const updatedAccumulatedData = [...accumulatedData, ...parsedParagraphs];
 
-      console.log({ updatedAccumulatedData });
-
       if (currentPage === totalPages) {
         persistVideoTranslationIDB(
           processId || '',

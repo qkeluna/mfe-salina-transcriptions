@@ -147,6 +147,18 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             paragraph_id: item.paragraph_id,
             index_item: item.paragraph_idx,
             segments: item.segments,
+            words: item.segments?.flatMap(
+              (segment) =>
+                segment.words?.flatMap((word) => {
+                  return {
+                    _id: word._id,
+                    timestamp_text: word.timestamp_text,
+                    timestamp_start: word.timestamp_start,
+                    timestamp_end: word.timestamp_end,
+                    // speaker: word.speaker,
+                  };
+                }) || [],
+            ),
             timestamp_cpl: 0,
             timestamp_cpm: 0,
             timestamp_cps: 0,

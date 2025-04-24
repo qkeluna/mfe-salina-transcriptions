@@ -33,6 +33,8 @@ import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
+import { useTranslateService } from '@/dataServices/salina/translateService';
+import { sortByTimestampStart } from '@/lib/helpers/stringHelpers';
 
 interface Props {
   className?: string;
@@ -78,13 +80,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
 
-  // const { mergeTranslatedParagraphs } = useTranslateService();
+  const { mergeTranslatedParagraphs } = useTranslateService();
 
   const {
     translationTargetLanguage,
     hideTranslatedData,
     isWordCountMatch,
-    // showTranslatedData,
+    showTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -120,58 +122,107 @@ const VideoTranscript = ({ className = '' }: Props) => {
     return item?.timestamp_start;
   }, [videoCurrentTime]);
 
-  // const mergeCorrespondingTranslations = async () => {
-  //   const mergeParagraphIds = Object.entries(pendingEdits)
-  //     .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
-  //     .map((item) => item[1])
-  //     .flat(1);
+  const mergeCorrespondingTranslations = async () => {
+    if (!translationTargetLanguage) return;
 
-  //   console.log({ mergeParagraphIds, pendingEdits });
+    const mergeParagraphIds = Object.entries(pendingEdits)
+      .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
+      .map((item) => item[1])
+      .flat(1);
 
-  //   console.log({ showTranslatedData });
+    const filteredMergeParagraphId = Object.entries(pendingEdits)
+      .filter(([_, edits]) =>
+        edits.some(
+          (edit) => edit.type === 'merge' && edit.paragraph_text !== '',
+        ),
+      )
+      .map((item) => item[0])
+      .flat(1);
 
-  //   const paragraphIds = new Set(
-  //     mergeParagraphIds.map((obj) => obj.paragraph_id),
-  //   );
+    console.log({ filteredMergeParagraphId });
 
-  //   console.log({ paragraphIds });
+    const filteredMergeOriginalParagraphId = showTranslatedData.filter(
+      (item) => filteredMergeParagraphId[0] === item.paragraph_id,
+    );
 
-  //   const filteredShowTranslatedData = showTranslatedData.filter((item) =>
-  //     paragraphIds.has(item.paragrap_id),
-  //   );
+    console.log({ filteredMergeOriginalParagraphId });
 
-  //   console.log({ filteredShowTranslatedData });
+    console.log({ mergeParagraphIds, pendingEdits });
 
-  //   const sortedFilteredShowTranslatedData = sortByTimestampStart(
-  //     filteredShowTranslatedData,
-  //   );
+    console.log({ showTranslatedData });
 
-  //   console.log({ sortedFilteredShowTranslatedData });
+    const paragraphIds = new Set(
+      mergeParagraphIds.map((obj) => obj.paragraph_id),
+    );
 
-  //   const payload = {
-  //     process_id: processId || '',
-  //     target_translation_iso_code: targetTranslationISOCode || '',
-  //     model_used: getTranslationService(isWordCountMatch),
-  //     paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
-  //     new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
-  //     new_paragraph_end:
-  //       sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
-  //   };
+    console.log({ paragraphIds });
 
-  //   console.log({ payload });
+    const filteredShowTranslatedData = showTranslatedData.filter((item) =>
+      paragraphIds.has(item.paragraph_id),
+    );
 
-  //   try {
-  //     const response = await mergeTranslatedParagraphs(payload);
+    console.log({ filteredShowTranslatedData });
 
-  //     console.log({ response });
+    const sortedFilteredShowTranslatedData = sortByTimestampStart(
+      filteredShowTranslatedData,
+    );
 
-  //     resetEdits();
-  //   } catch (error) {
-  //     console.error('Failed to merge translated paragraphs:', error);
-  //   } finally {
-  //     resetEdits();
-  //   }
-  // };
+    console.log({ sortedFilteredShowTranslatedData });
+
+    const mergeData = {
+      type: 'merge',
+      paragraph_id: filteredMergeParagraphId[0],
+      words: sortedFilteredShowTranslatedData.flatMap((item) => item.words),
+      paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
+      paragraph_end:
+        sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
+    };
+
+    const payload = {
+      process_id: processId || '',
+      target_translation_iso_code: targetTranslationISOCode || '',
+      model_used: getTranslationService(isWordCountMatch),
+      paragraph_updates: [
+        {
+          type: mergeData.type,
+          paragraph_id: mergeData.paragraph_id,
+          paragraph_text: mergeData.words
+            .map((word) => word?.timestamp_text)
+            .join(' '),
+          paragraph_start: mergeData.paragraph_start,
+          paragraph_end: mergeData.paragraph_end,
+        },
+      ],
+    };
+
+    // const payload = {
+    //   process_id: processId || '',
+    //   target_translation_iso_code: targetTranslationISOCode || '',
+    //   model_used: getTranslationService(isWordCountMatch),
+    //   paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
+    //   new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
+    //   new_paragraph_end:
+    //     sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
+    // };
+
+    console.log({ payload });
+
+    try {
+      // await mergeTranslatedParagraphs(payload);
+      await batchUpdateTranslatedParagraph(payload);
+
+      await handleGetTranslationTranscript({
+        language: translationTargetLanguage,
+        isWordCountMatchPayload: isWordCountMatch,
+        fetchApi: true,
+      });
+    } catch (error) {
+      console.error('Failed to merge translated paragraphs:', error);
+    } finally {
+      resetEdits();
+      resetReactVirtualized();
+    }
+  };
 
   const handleUpdateParagraph = async () => {
     setIsSavingEdits(true);
@@ -300,10 +351,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 queryClient.invalidateQueries({
                   queryKey: ['transcript-sentences-v1'],
                 });
+                mergeCorrespondingTranslations();
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
-                resetEdits();
-                resetReactVirtualized();
+
                 resolve();
               } else {
                 reject(new Error('No paragraph timestamps in response'));

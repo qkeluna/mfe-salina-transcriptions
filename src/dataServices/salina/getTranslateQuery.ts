@@ -85,7 +85,7 @@ type TranslateParagrapResponse = {
     limit: number;
     page: number;
     total: number;
-    total_pages: number;
+    total_pages: number;nd
   };
 };
 
