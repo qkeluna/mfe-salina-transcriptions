@@ -27,14 +27,13 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
 import useTranslate from '@/hooks/useTranslate';
 import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
+import { sortByTimestampStart } from '@/lib/helpers/stringHelpers';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
-import { useTranslateService } from '@/dataServices/salina/translateService';
-import { sortByTimestampStart } from '@/lib/helpers/stringHelpers';
 
 interface Props {
   className?: string;
@@ -78,7 +77,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
 
-  const { mergeTranslatedParagraphs } = useTranslateService();
+  // const { mergeTranslatedParagraphs } = useTranslateService();
 
   const {
     translationTargetLanguage,
