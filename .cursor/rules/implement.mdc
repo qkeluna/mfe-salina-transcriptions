@@ -1,0 +1,374 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Implementation Guidelines
+
+This file provides structured guidelines for implementing features and changes in the MFE Transcriptions UI project.
+
+## Development Principles
+
+### React/TypeScript Principles
+
+1. **Component Structure**
+   - Use functional components with hooks
+   - Keep components focused on a single responsibility
+   - Extract reusable logic into custom hooks
+   - Use TypeScript interfaces for props and state
+
+2. **State Management**
+   - Use Zustand for global state
+   - Use React Query for server state
+   - Prefer local state for UI-only concerns
+   - Keep state normalized and avoid duplication
+
+3. **TypeScript Usage**
+   - Define interfaces for all props and data structures
+   - Use type inference where appropriate
+   - Avoid `any` and `unknown` types when possible
+   - Use union types for different states
+   - Follow existing typings in the codebase
+
+4. **Performance Considerations**
+   - Memoize expensive calculations with useMemo
+   - Memoize callback functions with useCallback when needed
+   - Use virtualization for long lists
+   - Avoid unnecessary re-renders with memo and careful prop usage
+
+### Project-Specific Patterns
+
+1. **Component Development**
+   - Use Shadcn/UI primitives where available
+   - Extend with Radix UI for complex interactions
+   - Follow existing styling patterns with TailwindCSS
+   - Reuse utility functions from `src/lib`
+
+2. **Styling Approach**
+   - Use TailwindCSS for styling
+   - Follow responsive design patterns
+   - Use the theme's color system consistently
+   - Prefer utility classes over custom CSS
+   - Use `cn()` utility for conditional classes
+
+3. **Data Fetching**
+   - Use React Query for data fetching and caching
+   - Create service functions in `src/dataServices`
+   - Handle loading and error states consistently
+   - Implement proper data transformation
+
+4. **Routing**
+   - Use React Router for navigation
+   - Keep route definitions in `src/routes`
+   - Implement proper access control
+   - Handle route parameters consistently
+
+## Code Organization Strategy
+
+1. **Component File Structure**
+   ```
+   ComponentName/
+   ├── index.tsx           # Main component code
+   ├── ComponentName.types.ts  # TypeScript interfaces
+   ├── ComponentName.utils.ts  # Component-specific utilities
+   ├── ComponentName.test.tsx  # Component tests
+   └── subcomponents/      # Nested components
+   ```
+
+2. **Feature Implementation Structure**
+   ```
+   1. Data layer:
+      - Define interfaces
+      - Create API service functions
+      - Set up state management
+   
+   2. Component layer:
+      - Create/update UI components
+      - Implement interactions
+      - Connect to data layer
+   
+   3. Integration:
+      - Integrate with routing
+      - Connect with other features
+   ```
+
+## Testing Approach
+
+1. **Component Testing**
+   - Write tests using Vitest and React Testing Library
+   - Test component rendering and interactions
+   - Mock external dependencies
+   - Focus on user behavior over implementation details
+
+2. **Hook Testing**
+   - Test custom hooks with `@testing-library/react-hooks`
+   - Verify state changes and side effects
+   - Test with different inputs and scenarios
+
+3. **Integration Testing**
+   - Test feature workflows
+   - Verify component interactions
+   - Mock API responses
+
+4. **Test Organization**
+   - Place tests in `src/__tests__` directory
+   - Follow consistent naming conventions
+   - Group tests by feature or component
+
+## Documentation Updating
+
+When implementing features or changes:
+
+1. **Code Documentation**
+   - Add JSDoc comments for functions and components
+   - Document complex logic with inline comments
+   - Update TypeScript interfaces with descriptions
+
+2. **README Updates**
+   - Update feature list if adding new functionality
+   - Update setup instructions if dependencies change
+   - Document new environment variables
+
+3. **Project Documentation**
+   - Update architectural diagrams if needed
+   - Document new data flows or integration points
+   - Update API documentation if endpoints change
+
+## Systematic Implementation Workflow
+
+### 1. Requirements Analysis
+- Understand the feature requirements
+- Identify UI/UX needs
+- Determine data requirements
+- Define acceptance criteria
+
+### 2. Design and Planning
+- Plan component structure
+- Design data flow
+- Identify reusable components
+- Create TypeScript interfaces
+
+### 3. Implementation
+- Set up data services
+- Implement state management
+- Create/update components
+- Connect components to state
+- Implement business logic
+
+### 4. Testing
+- Write component tests
+- Test integration with other features
+- Verify against acceptance criteria
+- Check for accessibility issues
+
+### 5. Refinement
+- Optimize performance
+- Improve error handling
+- Enhance accessibility
+- Refactor for code quality
+
+### 6. Documentation
+- Document new components and hooks
+- Update TypeScript interfaces
+- Add comments for complex logic
+- Update project documentation
+
+## Accessibility Standards
+
+When implementing components:
+
+1. Use semantic HTML elements
+2. Include proper ARIA attributes
+3. Ensure keyboard navigation works
+4. Maintain sufficient color contrast
+5. Implement focus management
+6. Test with screen readers
+
+## Implementation Checklist
+
+```
+[ ] Requirements fully understood
+[ ] TypeScript interfaces defined
+[ ] Component structure planned
+[ ] Data services implemented
+[ ] State management set up
+[ ] UI components implemented
+[ ] Business logic implemented
+[ ] Integration completed
+[ ] Tests written
+[ ] Accessibility verified
+[ ] Documentation updated
+[ ] Performance optimized
+[ ] Code reviewed
+```
+
+## Example Implementation
+
+### Feature: Add a new transcription editor component
+
+1. **Define interfaces**
+   ```tsx
+   // src/lib/typings/ITranscriptionEditor.ts
+   export interface ITranscriptionSegment {
+     id: string;
+     startTime: number;
+     endTime: number;
+     text: string;
+   }
+   
+   export interface ITranscriptionEditorProps {
+     segments: ITranscriptionSegment[];
+     onSegmentUpdate: (segment: ITranscriptionSegment) => void;
+     isLoading?: boolean;
+     errorMessage?: string;
+   }
+   ```
+
+2. **Create state management**
+   ```tsx
+   // src/zustand/stores/transcriptionEditorStore.ts
+   import { create } from 'zustand';
+   import { ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
+   
+   interface TranscriptionEditorState {
+     segments: ITranscriptionSegment[];
+     currentSegmentId: string | null;
+     setSegments: (segments: ITranscriptionSegment[]) => void;
+     updateSegment: (segment: ITranscriptionSegment) => void;
+     setCurrentSegmentId: (id: string | null) => void;
+   }
+   
+   export const useTranscriptionEditorStore = create<TranscriptionEditorState>((set) => ({
+     segments: [],
+     currentSegmentId: null,
+     setSegments: (segments) => set({ segments }),
+     updateSegment: (updatedSegment) => 
+       set((state) => ({
+         segments: state.segments.map((segment) => 
+           segment.id === updatedSegment.id ? updatedSegment : segment
+         ),
+       })),
+     setCurrentSegmentId: (id) => set({ currentSegmentId: id }),
+   }));
+   ```
+
+3. **Implement component**
+   ```tsx
+   // src/components/customs/TranscriptionEditor/index.tsx
+   import { useState, useEffect } from 'react';
+   import { cn } from '@/lib/utils';
+   import { ITranscriptionEditorProps, ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
+   import { useTranscriptionEditorStore } from '@/zustand/stores/transcriptionEditorStore';
+   
+   export const TranscriptionEditor = ({ 
+     segments: initialSegments,
+     onSegmentUpdate,
+     isLoading = false,
+     errorMessage
+   }: ITranscriptionEditorProps) => {
+     const { segments, setSegments, updateSegment, currentSegmentId, setCurrentSegmentId } = 
+       useTranscriptionEditorStore();
+     
+     useEffect(() => {
+       setSegments(initialSegments);
+     }, [initialSegments, setSegments]);
+     
+     const handleSegmentEdit = (segment: ITranscriptionSegment) => {
+       updateSegment(segment);
+       onSegmentUpdate(segment);
+     };
+     
+     if (isLoading) {
+       return <div className="flex items-center justify-center p-4">Loading transcription...</div>;
+     }
+     
+     if (errorMessage) {
+       return <div className="text-red-500 p-4">{errorMessage}</div>;
+     }
+     
+     return (
+       <div className="space-y-2 p-4">
+         {segments.map((segment) => (
+           <div 
+             key={segment.id}
+             className={cn(
+               "p-2 border rounded",
+               currentSegmentId === segment.id && "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+             )}
+             onClick={() => setCurrentSegmentId(segment.id)}
+           >
+             <div className="text-sm text-gray-500">
+               {formatTime(segment.startTime)} - {formatTime(segment.endTime)}
+             </div>
+             <div className="mt-1">
+               <textarea
+                 className="w-full p-2 border rounded"
+                 value={segment.text}
+                 onChange={(e) => handleSegmentEdit({
+                   ...segment,
+                   text: e.target.value
+                 })}
+               />
+             </div>
+           </div>
+         ))}
+       </div>
+     );
+   };
+   
+   // Helper function for time formatting
+   const formatTime = (timeInSeconds: number): string => {
+     const minutes = Math.floor(timeInSeconds / 60);
+     const seconds = Math.floor(timeInSeconds % 60);
+     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+   };
+   ```
+
+4. **Write tests**
+   ```tsx
+   // src/__tests__/components/TranscriptionEditor.test.tsx
+   import { render, screen, fireEvent } from '@testing-library/react';
+   import { TranscriptionEditor } from '@/components/customs/TranscriptionEditor';
+   import { ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
+   
+   const mockSegments: ITranscriptionSegment[] = [
+     { id: '1', startTime: 0, endTime: 10, text: 'First segment' },
+     { id: '2', startTime: 10, endTime: 20, text: 'Second segment' },
+   ];
+   
+   describe('TranscriptionEditor', () => {
+     it('renders segments correctly', () => {
+       render(
+         <TranscriptionEditor 
+           segments={mockSegments} 
+           onSegmentUpdate={jest.fn()} 
+         />
+       );
+       
+       expect(screen.getByText('00:00 - 00:10')).toBeInTheDocument();
+       expect(screen.getByText('00:10 - 00:20')).toBeInTheDocument();
+       expect(screen.getByDisplayValue('First segment')).toBeInTheDocument();
+       expect(screen.getByDisplayValue('Second segment')).toBeInTheDocument();
+     });
+     
+     it('calls onSegmentUpdate when segment text changes', () => {
+       const onSegmentUpdate = jest.fn();
+       render(
+         <TranscriptionEditor 
+           segments={mockSegments} 
+           onSegmentUpdate={onSegmentUpdate} 
+         />
+       );
+       
+       const firstSegmentTextarea = screen.getByDisplayValue('First segment');
+       fireEvent.change(firstSegmentTextarea, { target: { value: 'Updated first segment' } });
+       
+       expect(onSegmentUpdate).toHaveBeenCalledWith({
+         id: '1',
+         startTime: 0,
+         endTime: 10,
+         text: 'Updated first segment'
+       });
+     });
+   });
+   

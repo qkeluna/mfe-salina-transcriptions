@@ -1,0 +1,291 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Lessons Learned
+
+This file captures project-specific knowledge, design patterns, technical decisions, and workflow optimizations for the MFE Transcriptions UI project.
+
+## Design Patterns Discovered
+
+### Pattern: Component Composition with Shadcn/UI
+
+```markdown
+#### Description
+Shadcn/UI components are used as primitives to build more complex components through composition rather than inheritance. This approach maximizes flexibility and reusability.
+
+#### Implementation Example
+```tsx
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+
+const TranscriptionCard = ({ title, content, onEdit }) => {
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>{content}</CardContent>
+      <CardFooter>
+        <Button onClick={onEdit}>Edit</Button>
+      </CardFooter>
+    </Card>
+  );
+};
+```
+
+#### Benefits
+- Maintain consistent styling across the application
+- Reduce duplication of styling code
+- Simplify refactoring and updates
+- Improve component readability
+```
+
+### Pattern: Zustand Store Slices
+
+```markdown
+#### Description
+Zustand stores are organized into focused slices that each handle a specific domain of state. This approach improves maintainability and performance.
+
+#### Implementation Example
+```tsx
+// src/zustand/stores/authStore.ts
+export const useAuthStore = create<AuthState>((set) => ({
+  user: null,
+  token: null,
+  setUser: (user) => set({ user }),
+  setToken: (token) => set({ token }),
+  logout: () => set({ user: null, token: null }),
+}));
+
+// In component, select only needed properties
+const { user, logout } = useAuthStore(
+  (state) => ({ user: state.user, logout: state.logout })
+);
+```
+
+#### Benefits
+- Reduced re-renders by only subscribing to needed state
+- Better code organization by domain
+- Easier testing of state logic
+- Improved performance through selective updates
+```
+
+## User Preferences Noted
+
+### Theme Preferences
+
+```markdown
+#### Preference: Dark Mode Default
+Users often prefer dark mode as the default for the transcription editor to reduce eye strain during long editing sessions.
+
+#### Implementation
+```tsx
+// Set dark mode as default in theme configuration
+const { setTheme } = useTheme();
+useEffect(() => {
+  setTheme('dark');
+}, []);
+```
+
+#### Rationale
+- Reduces eye strain during long transcription sessions
+- Better for low-light working environments
+- Users reported preference in feedback
+```
+
+### UI Layout Preferences
+
+```markdown
+#### Preference: Split View for Transcription
+Users prefer a split view with video on one side and transcription editor on the other, with the ability to resize panes.
+
+#### Implementation
+```tsx
+// Using react-resizable-panels for the split view
+<ResizablePanelGroup direction="horizontal">
+  <ResizablePanel defaultSize={50}>
+    <VideoPlayer />
+  </ResizablePanel>
+  <ResizableHandle />
+  <ResizablePanel defaultSize={50}>
+    <TranscriptionEditor />
+  </ResizablePanel>
+</ResizablePanelGroup>
+```
+
+#### Rationale
+- Allows simultaneous video watching and transcription editing
+- Gives users control over space allocation based on their needs
+- Improves workflow efficiency
+```
+
+## Technical Decisions and Rationales
+
+### Decision: Zustand Over Redux
+
+```markdown
+#### Decision
+Use Zustand for state management instead of Redux.
+
+#### Context
+Project needed a state management solution that was lightweight, easy to use, and didn't require significant boilerplate.
+
+#### Alternatives Considered
+- Redux
+- Context API
+- MobX
+- Recoil
+
+#### Decision Criteria
+- Developer experience
+- Performance
+- Bundle size
+- Learning curve
+- TypeScript support
+
+#### Rationale
+Zustand provides a simpler API with less boilerplate than Redux, while still offering powerful features like middleware and selectors. It has excellent TypeScript support and a minimal bundle size impact.
+
+#### Consequences
+- Positive: Faster development velocity
+- Positive: Smaller bundle size
+- Positive: Easier onboarding for new developers
+- Negative: Less ecosystem tooling compared to Redux
+```
+
+### Decision: React Query for API Data
+
+```markdown
+#### Decision
+Use React Query for managing server state and API requests.
+
+#### Context
+Application needed a solution to fetch, cache, and update data from the API with support for loading states, error handling, and cache invalidation.
+
+#### Alternatives Considered
+- Custom hooks with fetch/axios
+- SWR
+- Apollo Client
+- RTK Query
+
+#### Decision Criteria
+- Cache management
+- Stale-while-revalidate support
+- Prefetching capabilities
+- DevTools
+- TypeScript support
+
+#### Rationale
+React Query provides robust caching strategies, automatic re-fetching, and mutation synchronization out of the box. It has excellent DevTools for debugging and works well with TypeScript.
+
+#### Consequences
+- Positive: Reduced API calls with smart caching
+- Positive: Consistent loading/error state handling
+- Positive: Improved user experience with background updates
+- Negative: Additional library dependency
+```
+
+## Development Workflow Optimizations
+
+### Workflow: Component Development with Shadcn/UI
+
+```markdown
+#### Optimization
+Use Shadcn/UI CLI to generate component bases and then customize them.
+
+#### Original Process
+Manually create component files, import styles, and set up structure.
+
+#### Optimized Process
+1. Run `npx shadcn-ui@latest add [component-name]`
+2. Customize the generated component
+3. Extend with additional functionality
+
+#### Benefits
+- Consistent component structure
+- Reduced boilerplate code
+- Ensured adherence to design system
+- Faster component development
+
+#### Implementation
+```bash
+# Example: Adding a dialog component
+npx shadcn-ui@latest add dialog
+```
+```
+
+### Workflow: Type-Safe API Requests
+
+```markdown
+#### Optimization
+Create typed API service functions using TypeScript interfaces for both request and response.
+
+#### Original Process
+Generic API calls with type casting after the fact.
+
+#### Optimized Process
+1. Define request and response interfaces
+2. Create typed service functions
+3. Use with React Query for data fetching
+
+#### Benefits
+- Type safety throughout the request/response cycle
+- Better IDE auto-completion
+- Fewer runtime type errors
+- Improved code readability
+
+#### Implementation
+```tsx
+// Define interfaces
+interface GetTranscriptionRequest {
+  fileId: string;
+}
+
+interface GetTranscriptionResponse {
+  segments: TranscriptionSegment[];
+  metadata: {
+    duration: number;
+    title: string;
+  };
+}
+
+// Create typed service function
+const getTranscription = async ({ fileId }: GetTranscriptionRequest): Promise<GetTranscriptionResponse> => {
+  const response = await axios.get<GetTranscriptionResponse>(`/api/transcriptions/${fileId}`);
+  return response.data;
+};
+
+// Use with React Query
+const { data, isLoading } = useQuery<GetTranscriptionResponse, Error, GetTranscriptionResponse, [string, string]>(
+  ['transcription', fileId],
+  () => getTranscription({ fileId }),
+);
+```
+```
+
+## Template Instructions
+
+To add new lessons learned to this document:
+
+1. Identify the appropriate section (Design Patterns, User Preferences, Technical Decisions, or Workflow Optimizations)
+2. Follow the existing format for that section
+3. Include:
+   - Clear title and description
+   - Context and rationale
+   - Code examples where applicable
+   - Benefits or consequences
+4. Update the table of contents if adding a new major section
+5. Add labels or tags if the lesson is particularly important or relates to a specific feature
+
+## Lessons To Capture
+
+Use this section to list topics that should be documented in the future:
+
+- [ ] Transcription editor performance optimizations
+- [ ] Video player integration patterns
+- [ ] Authentication flow and error handling
+- [ ] Responsive design approaches for complex interfaces
+- [ ] Internationalization implementation
+- [ ] Offline mode capabilities

@@ -1,0 +1,135 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Debugging Workflows
+
+This file guides the debugging process in the MFE Transcriptions UI project, using React, TypeScript, and related technologies.
+
+## Diagnostic Information Gathering
+
+1. **Error Message Analysis**:
+   - Capture full error stack traces
+   - Identify component and line where error occurs
+   - Note any error codes or specific messages
+
+2. **State Inspection**:
+   - Check Zustand store state using store selectors
+   - Examine component local state values
+   - Verify props being passed to components
+
+3. **Network Analysis**:
+   - Review network requests in browser dev tools
+   - Check request/response payloads for data issues
+   - Verify correct API endpoints are being called
+
+4. **Console Output**:
+   - Review console.log/error/warn statements
+   - Look for patterns in logged data
+   - Check for component lifecycle issues
+
+5. **UI Inspection**:
+   - Use React DevTools to inspect component tree
+   - Check rendering cycles and performance
+   - Verify DOM structure matches expected output
+
+## Error Pattern Recognition
+
+### React Component Errors
+
+- **Missing dependencies in useEffect**: Add missing dependencies or use appropriate ESLint rules
+- **State updates on unmounted components**: Use cleanup functions in useEffect
+- **Prop type mismatches**: Verify TypeScript interfaces and prop types
+- **Infinite rendering loops**: Check dependency arrays in hooks and state updates
+
+### TypeScript Errors
+
+- **Type mismatches**: Ensure proper typing for variables and function returns
+- **Missing properties**: Check interface definitions
+- **Nullable values**: Handle null/undefined cases with optional chaining
+
+### API & Data Errors
+
+- **Network failures**: Implement proper error handling and retry mechanisms
+- **Data format issues**: Validate response data against expected types
+- **Authentication errors**: Check token validity and refresh flow
+
+## Systematic Debugging Workflow
+
+1. **Reproduce the Issue**:
+   - Create minimal reproducible case
+   - Document exact steps to trigger the bug
+   - Identify patterns in occurrence
+
+2. **Isolate the Problem**:
+   - Comment out sections of code to narrow down
+   - Add logging at key points in data flow
+   - Use conditional breakpoints in browser DevTools
+
+3. **Test Hypotheses**:
+   - Make targeted changes to test assumptions
+   - Implement temporary fixes to validate theories
+   - Review similar code sections for patterns
+
+4. **Implement and Verify Fix**:
+   - Apply the solution in minimal way
+   - Test edge cases and regression tests
+   - Document the fix for future reference
+
+## Web Search Strategies
+
+For React/TypeScript debugging, use these search queries:
+
+- "[error message] react typescript"
+- "zustand [specific issue]"
+- "react hooks [behavior problem]"
+- "shadcn/radix ui [component] issue"
+- "vite build error [specific message]"
+
+## Testing and Validating Fixes
+
+1. **Local Testing**:
+   - Run application with `yarn dev`
+   - Test specific feature with fix applied
+   - Verify no regression in related features
+
+2. **Unit Testing**:
+   - Add or update tests with `vitest`
+   - Cover edge cases that caused the bug
+   - Test component in isolation
+
+3. **Integration Testing**:
+   - Test the component within its parent context
+   - Verify interactions between related components
+   - Test data flow through the system
+
+## Common Debugging Tools
+
+- **Browser DevTools**: Element inspector, network tab, console
+- **React DevTools**: Component inspector, props/state viewer
+- **Redux DevTools**: For monitoring Zustand state (with middleware)
+- **VSCode Debugger**: For setting breakpoints and stepping through code
+- **ESLint**: To catch potential issues before runtime
+
+## Project-Specific Debug Commands
+
+```bash
+# Run development server
+yarn dev
+
+# Run tests
+yarn test
+
+# Run specific test
+yarn test path/to/test
+
+# Check for TypeScript errors
+yarn tsc --noEmit
+
+# Lint code
+yarn lint
+
+# Build for production (to catch build-time errors)
+yarn build
+```
