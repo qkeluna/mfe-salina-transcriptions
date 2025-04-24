@@ -25,6 +25,7 @@ import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
+import useTranslate from '@/hooks/useTranslate';
 import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -32,7 +33,6 @@ import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
-import useTranslate from '@/hooks/useTranslate';
 
 interface Props {
   className?: string;
@@ -78,13 +78,20 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
 
-  const { translationTargetLanguage, hideTranslatedData, isWordCountMatch } =
-    useTranslatedStore([
-      'translationTargetLanguage',
-      'hideTranslatedData',
-      'isWordCountMatch',
-      'setShowTranslatedData',
-    ]);
+  // const { mergeTranslatedParagraphs } = useTranslateService();
+
+  const {
+    translationTargetLanguage,
+    hideTranslatedData,
+    isWordCountMatch,
+    // showTranslatedData,
+  } = useTranslatedStore([
+    'translationTargetLanguage',
+    'hideTranslatedData',
+    'isWordCountMatch',
+    'setShowTranslatedData',
+    'showTranslatedData',
+  ]);
 
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
@@ -112,6 +119,59 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
     return item?.timestamp_start;
   }, [videoCurrentTime]);
+
+  // const mergeCorrespondingTranslations = async () => {
+  //   const mergeParagraphIds = Object.entries(pendingEdits)
+  //     .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
+  //     .map((item) => item[1])
+  //     .flat(1);
+
+  //   console.log({ mergeParagraphIds, pendingEdits });
+
+  //   console.log({ showTranslatedData });
+
+  //   const paragraphIds = new Set(
+  //     mergeParagraphIds.map((obj) => obj.paragraph_id),
+  //   );
+
+  //   console.log({ paragraphIds });
+
+  //   const filteredShowTranslatedData = showTranslatedData.filter((item) =>
+  //     paragraphIds.has(item.paragrap_id),
+  //   );
+
+  //   console.log({ filteredShowTranslatedData });
+
+  //   const sortedFilteredShowTranslatedData = sortByTimestampStart(
+  //     filteredShowTranslatedData,
+  //   );
+
+  //   console.log({ sortedFilteredShowTranslatedData });
+
+  //   const payload = {
+  //     process_id: processId || '',
+  //     target_translation_iso_code: targetTranslationISOCode || '',
+  //     model_used: getTranslationService(isWordCountMatch),
+  //     paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
+  //     new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
+  //     new_paragraph_end:
+  //       sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
+  //   };
+
+  //   console.log({ payload });
+
+  //   try {
+  //     const response = await mergeTranslatedParagraphs(payload);
+
+  //     console.log({ response });
+
+  //     resetEdits();
+  //   } catch (error) {
+  //     console.error('Failed to merge translated paragraphs:', error);
+  //   } finally {
+  //     resetEdits();
+  //   }
+  // };
 
   const handleUpdateParagraph = async () => {
     setIsSavingEdits(true);

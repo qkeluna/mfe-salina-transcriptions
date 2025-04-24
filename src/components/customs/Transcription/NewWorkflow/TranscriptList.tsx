@@ -55,16 +55,26 @@ const TranscriptList = ({
     'transcriptByParagraphs',
   ]);
 
-  const transcriptByParagraphsMemo = useMemo(() => {
-    return transcriptByParagraphs;
-  }, [transcriptByParagraphs]);
-
   const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { addPendingEdit } = transcribeStore(['addPendingEdit']);
+
+  const transcriptByParagraphsMemo = useMemo(() => {
+    // filter the merge array
+
+    // const emptyTextIds = Object.entries(pendingEdits)
+    //   .filter(([_, edits]) => edits.some((edit) => edit.paragraph_text === ''))
+    //   .map(([id]) => id);
+
+    // const filteredParagraphs = transcriptByParagraphs.filter(
+    //   (p) => !emptyTextIds.includes(p._id),
+    // );
+
+    return transcriptByParagraphs;
+  }, [transcriptByParagraphs]);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
@@ -350,9 +360,9 @@ const TranscriptList = ({
     // const translatedItem = showTranslatedData
     //   .filter((item) => item.segments.length > 0)
     //   .find((item, idx) => item.paragrap_id === paragraphsData._id);
-    const translatedItem = showTranslatedData
-      .filter((item) => item.segments.length > 0)
-      .find((_, idx) => index === idx);
+    const translatedItem = showTranslatedData.find((_, idx) => index === idx);
+
+    console.log({ translatedItem });
 
     return (
       <CellMeasurer

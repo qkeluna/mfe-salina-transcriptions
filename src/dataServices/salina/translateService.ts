@@ -119,16 +119,6 @@ export const useTranslateService = () => {
     return response.data;
   };
 
-  // {
-  //   "process_id": "string",
-  //   "target_translation_iso_code": "string",
-  //   "translated_by": "gpt-4o",
-  //   "idiom_indices": [
-  //     0
-  //   ],
-  //   "sentence_id": "string"
-  // }
-
   const applyFosSuggestion = async (payload: {
     process_id: string;
     sentence_id: string;
@@ -138,6 +128,22 @@ export const useTranslateService = () => {
   }) => {
     const response = await POST({
       url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_FOS_SUGGESTION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const mergeTranslatedParagraphs = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    model_used: string;
+    paragraph_ids: string[];
+    new_paragraph_start: string;
+    new_paragraph_end: string;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.MERGE_PARAGRAPHS,
       data: payload,
     });
 
@@ -189,5 +195,6 @@ export const useTranslateService = () => {
     addTranslatedSegment,
     updateTranslatedSegment,
     applyFosSuggestion,
+    mergeTranslatedParagraphs,
   };
 };

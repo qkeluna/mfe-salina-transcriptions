@@ -309,18 +309,6 @@ const TranslationsHeader = () => {
         setIsReprocessingTranslation(false);
         setTranslatedProgress(0);
 
-        // await createWordTranslation({
-        //   transcribe_id: processIdFromParams!,
-        //   translate_by: modelUsedPayload,
-        //   language: translationLanguage!,
-        //   // user_id: '66d2ac610adf734f5259e75c',
-        // });
-
-        // handleLanguageSelect({
-        //   language: translationTargetLanguage,
-        //   isWordCountMatchPayload: isWordCountMatch,
-        // });
-
         setShowTranslatedCloseCaption([]);
 
         showTranslatedSegments({
@@ -362,6 +350,8 @@ const TranslationsHeader = () => {
       console.error({ error });
     }
   };
+
+  console.log({ isReprocessingChunk });
 
   const getLabelFromPath = (pathname: string): string => {
     const pathSegment = pathname.split('/').pop() || '';
@@ -434,6 +424,15 @@ const TranslationsHeader = () => {
         language: parseData.data.target_translation_iso_code,
         paragraph_idx: to_reprocess.paragraph_idx,
         _id: to_reprocess.paragraph_id,
+        words: to_reprocess.sentences.flatMap((item: any) =>
+          item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+          })),
+        ),
+
         segments: to_reprocess?.sentences?.map((item: any) => ({
           _id: item.sentence_id,
           segment_idx: item.sentence_idx,

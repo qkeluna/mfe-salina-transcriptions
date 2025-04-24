@@ -293,8 +293,6 @@ const RenderColumn: React.FC<{
               key={language.value}
               className={cn(
                 'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main',
-                selectedLanguage?.value === language.value &&
-                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
 
                 videoDetails?.transcribe_language === language.label &&
                   !makewithsalina &&
@@ -303,12 +301,15 @@ const RenderColumn: React.FC<{
                 renderTranslatedLanguage({ language }) &&
                   'bg-[#F0FFF2] focus:bg-[#F0FFF2] text-black focus:text-black',
 
-                selectedTranslatedOption({ language }) &&
-                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
-
                 videoDetails?.transcribe_language === language.label &&
                   makewithsalina &&
                   'bg-[#F5F5F5] focus:bg-[#F5F5F5] text-black focus:text-black',
+
+                selectedTranslatedOption({ language }) &&
+                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
+
+                selectedLanguage?.value === language.value &&
+                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
               )}
               onSelect={(e) => {
                 e.preventDefault();

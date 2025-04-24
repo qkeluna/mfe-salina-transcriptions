@@ -54,7 +54,8 @@ export interface TranslatedData {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
-  segments: Segment[];
+  segments?: Segment[];
+  words?: Word[];
 }
 
 export interface Segment {
@@ -79,18 +80,10 @@ export interface Word {
 }
 
 type TranslateParagrapResponse = {
-  // success: boolean;
-  // message: string;
-  // server_response: string;
-  // data: {
-  //   translated_timestamps: any[];
-  // };
   data: TranslatedData[];
-  metadata: {
-    from_: null;
+  pagination: {
     limit: number;
     page: number;
-    to: null;
     total: number;
     total_pages: number;
   };

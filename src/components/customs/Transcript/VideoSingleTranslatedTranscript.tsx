@@ -64,7 +64,8 @@ const VideoSingleTranslatedTranscript = ({
   const isInChapter = pathname.includes('chapter');
   // const { theme } = useTheme();
   const words = useMemo(() => {
-    return segments.flatMap((segment) => segment.words ?? []) || [];
+    // return segments.flatMap((segment) => segment.words ?? []) || [];
+    return data.words ?? [];
   }, [segments]);
 
   const {
