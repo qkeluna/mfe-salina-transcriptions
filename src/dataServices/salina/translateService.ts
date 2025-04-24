@@ -1,6 +1,10 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateSegment } from '@/lib/typings/ISalina';
+import {
+  AddNewTranslatedSegmentPayload,
+  AddTranslatedSegmentResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useMutation } from 'react-query';
 
@@ -13,7 +17,7 @@ type AddTranslatedSegmentPayload = {
   timestamp_start: string;
   timestamp_end: string;
   segment_idx: number;
-  timestamp_text: string;
+  timestamp_text?: string;
 };
 
 type DeleteTranslatedSegmentPayload = {
@@ -55,6 +59,17 @@ export const useTranslateService = () => {
     const response = await POST({
       // url: SALINA.TRANSLATED_TRANSCRIPT.POST.ADD_SEGMENT,
       url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const addTranslatedSegmentV2 = async (
+    payload: AddNewTranslatedSegmentPayload,
+  ) => {
+    const response = await POST<AddTranslatedSegmentResponse>({
+      url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT_TRANSLATION_V2,
       data: payload,
     });
 
@@ -196,5 +211,6 @@ export const useTranslateService = () => {
     updateTranslatedSegment,
     applyFosSuggestion,
     mergeTranslatedParagraphs,
+    addTranslatedSegmentV2,
   };
 };

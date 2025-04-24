@@ -1175,36 +1175,6 @@ const SingleSentence = (props: Props) => {
     }
   }, [isEditing, words]);
 
-  // Handles the saving of the edited sentence when the user is idle for 5 seconds
-  useEffect(() => {
-    if (isEditing && editInfo.isInProgress) {
-      const currentText = editInfo.text;
-      const currentHtmlContent = editInfo.htmlContent;
-
-      const timeoutId = setTimeout(() => {
-        const currentPendingEdits = pendingEdits[_id];
-        const latestEdit = currentPendingEdits?.at(-1);
-
-        if (
-          !latestEdit ||
-          latestEdit.timestamp_text !== currentText ||
-          latestEdit.htmlContent !== currentHtmlContent
-        ) {
-          const sentenceUpdate = {
-            timestamp_text: currentText,
-            htmlContent: currentHtmlContent,
-            isInProgress: true,
-            timestamp_start,
-          };
-
-          addPendingEdit(_id, sentenceUpdate);
-        }
-      }, 5000);
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [editInfo, isEditing, _id, pendingEdits]);
-
   // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
     if (latestPendingEdit) {

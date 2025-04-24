@@ -367,6 +367,7 @@ export const SALINA = {
 
       // APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
+      ADD_SEGMENT_TRANSLATION_V2: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
 
       // New Endpoints for Salina Transcribe V2 for new schema
       CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,

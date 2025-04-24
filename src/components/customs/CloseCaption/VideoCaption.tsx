@@ -174,7 +174,15 @@ const VideoCaption = ({
   const { getActiveWordSegment } = useActiveKeyWord();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
+  const {
+    hideTranslatedData,
+    showTranslatedCloseCaption,
+    setShowTranslatedCloseCaption,
+  } = useTranslatedStore([
+    'hideTranslatedData',
+    'showTranslatedCloseCaption',
+    'setShowTranslatedCloseCaption',
+  ]);
 
   const initialPayload = {
     ...captionDetails,
@@ -413,14 +421,19 @@ const VideoCaption = ({
 
   const handleSave = async (plainText: string, htmlContent: string) => {
     if (captionDetails.isTemp && plainText === '') {
-      const filteredTranslatedCloseCaption = closeCaptionDetails.filter(
+      const filteredCloseCaptionDetails = closeCaptionDetails.filter(
         (item) => !(item._id === captionDetails._id),
+      );
+
+      const filteredTranslatedCloseCaption = showTranslatedCloseCaption.filter(
+        (item) => !item._id.includes('.'),
       );
 
       if (filteredTranslatedCloseCaption) {
         resetReactVirtualized();
         setIsEditing(false);
-        setCloseCaptionDetails(filteredTranslatedCloseCaption);
+        setCloseCaptionDetails(filteredCloseCaptionDetails);
+        setShowTranslatedCloseCaption(filteredTranslatedCloseCaption);
       }
 
       return;
@@ -446,6 +459,8 @@ const VideoCaption = ({
       timestamp_text: plainText,
       htmlContent,
       isInProgress: false,
+      timestamp_start,
+      timestamp_end,
     };
 
     setIsTyping(false);
@@ -549,6 +564,7 @@ const VideoCaption = ({
           onBlur={handleSave}
           resetIndex={mapedIdx}
           onKeyDown={handleKeyDown}
+          isTemp={captionDetails.isTemp}
         />
       );
     }
@@ -602,36 +618,6 @@ const VideoCaption = ({
       }));
     }
   }, [captionDetails._id]);
-
-  // Handles the saving of the edited close caption when the user is idle for 5 seconds
-  useEffect(() => {
-    if (isEditing && editInfo.isInProgress) {
-      const currentText = editInfo.text;
-      const currentHtmlContent = editInfo.htmlContent;
-
-      const timeoutId = setTimeout(() => {
-        const currentPendingEdits = pendingEdits[captionDetails._id!];
-        const latestEdit = currentPendingEdits?.at(-1);
-
-        if (
-          !latestEdit ||
-          latestEdit.timestamp_text !== currentText ||
-          latestEdit.htmlContent !== currentHtmlContent
-        ) {
-          const segmentUpdate = {
-            segment_id: captionDetails._id!,
-            timestamp_text: currentText,
-            isInProgress: true,
-            htmlContent: currentHtmlContent,
-          };
-
-          addPendingEdit(captionDetails._id!, segmentUpdate);
-        }
-      }, 5000);
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [editInfo, isEditing, captionDetails._id, pendingEdits]);
 
   useEffect(() => {
     if (isEditing) {
@@ -812,7 +798,12 @@ const VideoCaption = ({
             </div>
           </div>
 
-          <div className={cn('hidden self-center group-hover:block')}>
+          <div
+            className={cn(
+              'hidden self-center group-hover:block',
+              isEditing && 'group-hover:hidden',
+            )}
+          >
             <VideoAction
               mapedIdx={mapedIdx!}
               captionDetails={{ ...captionDetails, segment_idx: segment_index }}

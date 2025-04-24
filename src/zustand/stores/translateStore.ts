@@ -46,7 +46,7 @@ export interface TranslatedData {
   segments?: Segment[];
   timestamp_text: string;
   transcription_segment: number;
-  paragrap_id?: string; // foreigh key for original paragraph
+  paragraph_id?: string; // foreigh key for original paragraph
   timestamp_cpl?: number;
   timestamp_cpm?: number;
   timestamp_cps?: number;
@@ -59,6 +59,7 @@ export interface TranslatedData {
 
 export interface TranslatedWord {
   _id: string;
+  word_id?: string;
   process_id?: string;
   target_translation_iso_code?: string;
   timestamp_text: string;

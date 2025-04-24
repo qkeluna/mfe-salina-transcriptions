@@ -16,6 +16,15 @@ export const useKeyboardShortcuts = () => {
     (event: KeyboardEvent) => {
       if (!isTranscriptEditing && !isTranslationsEditing) return;
 
+      const { activeElement } = document;
+      if (
+        activeElement instanceof HTMLInputElement ||
+        activeElement instanceof HTMLTextAreaElement ||
+        activeElement?.getAttribute('contenteditable') === 'true'
+      ) {
+        return;
+      }
+
       if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
         event.preventDefault();
         document.dispatchEvent(new CustomEvent('app:undo'));

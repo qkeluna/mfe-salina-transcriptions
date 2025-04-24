@@ -911,7 +911,7 @@ const useTranslate = () => {
             version: 0,
             timestamp_end: item.timestamp_end || '',
             timestamp_start: item.timestamp_start || '',
-            paragrap_id: item.original_paragraph_id,
+            paragraph_id: item.original_paragraph_id,
             transcription_segment: idx,
             index_item: idx,
             timestamp_text: item.timestamp_text,
