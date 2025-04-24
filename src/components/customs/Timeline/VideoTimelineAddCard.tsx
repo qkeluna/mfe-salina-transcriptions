@@ -27,16 +27,16 @@ import {
   TranscribeSegment,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { Segment, useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import {
   AddNewTranslatedSegmentPayload,
-  AddTranslatedSegmentResponse,
   TranslatedCloseCaption,
 } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useTranslateService } from '@/dataServices/salina/translateService';
+import useTranslate from '@/hooks/useTranslate';
 
 interface SegmentType {
   _id: string;
@@ -85,26 +85,32 @@ export const VideoTimelineAddCard = ({
   const { mutate: addSegment, isLoading: isAddingSegment } =
     addSegmentMutation();
   const { addTranslatedSegmentV2 } = useTranslateService();
+  const { showTranslatedSentences, handleGetTranslationTranscript } =
+    useTranslate();
 
   const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
     'closeCaptionDetails',
     'setCloseCaptionDetails',
   ]);
 
-  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+  const { setSentencesDetails, setTranslatedSentencesDetails } = useIdiomsStore(
+    [
+      'setSentencesDetails',
+      'translatedSentencesDetails',
+      'setTranslatedSentencesDetails',
+    ],
+  );
 
   const {
     showTranslatedCloseCaption,
     setShowTranslatedCloseCaption,
     isWordCountMatch,
-    showTranslatedData,
-    setShowTranslatedData,
+    translationTargetLanguage,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedCloseCaption',
     'isWordCountMatch',
-    'showTranslatedData',
-    'setShowTranslatedData',
+    'translationTargetLanguage',
   ]);
 
   const isInShareVideo = pathname === '/transcriptions/shared';
@@ -140,109 +146,168 @@ export const VideoTimelineAddCard = ({
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
 
+  // // Update translatedSentencesDetails with the new translated sentence
+  // const updateTranslatedSentences = (
+  //   translationResponse: AddTranslatedSegmentResponse,
+  //   startTimestamp: string,
+  //   endTimestamp: string,
+  // ) => {
+  //   let updatedTranslatedSentences = [...translatedSentencesDetails];
+
+  //   try {
+  //     if (translationResponse && translationResponse.data.translated_sentence) {
+  //       const newTranslatedSentence: TranscribeSentence = {
+  //         _id: translationResponse.data.translated_sentence,
+  //         timestamp_start: startTimestamp,
+  //         timestamp_end: endTimestamp,
+  //         timestamp_text: '',
+  //         sentence: '',
+  //         sentence_idx: updatedTranslatedSentences.length,
+  //         words: translationResponse.data.translated_words.map((word) => ({
+  //           ...word,
+  //           _id: word._id || `word-${Math.random()}`,
+  //           timestamp_text: word.timestamp_text || '',
+  //           timestamp_start: word.timestamp_start || '',
+  //           timestamp_end: word.timestamp_end || '',
+  //           speaker: word.speaker || 'etc',
+  //           version: 0,
+  //         })),
+  //       };
+
+  //       const insertIndex = updatedTranslatedSentences.findIndex(
+  //         (sentence) =>
+  //           timestampToSeconds(sentence.timestamp_start) >
+  //           timestampToSeconds(startTimestamp),
+  //       );
+
+  //       if (insertIndex !== -1) {
+  //         updatedTranslatedSentences.splice(
+  //           insertIndex,
+  //           0,
+  //           newTranslatedSentence,
+  //         );
+  //       } else {
+  //         updatedTranslatedSentences.push(newTranslatedSentence);
+  //       }
+
+  //       updatedTranslatedSentences = updatedTranslatedSentences.map(
+  //         (sentence, idx) => ({
+  //           ...sentence,
+  //           sentence_idx: idx,
+  //         }),
+  //       );
+  //     }
+
+  //     return updatedTranslatedSentences;
+  //   } catch (error) {
+  //     console.error(error);
+  //     return updatedTranslatedSentences;
+  //   }
+  // };
+
   // Update showTranslatedData with the new translated segment
-  const updateTranslatedData = (
-    translationResponse: AddTranslatedSegmentResponse,
-    startTimestamp: string,
-    endTimestamp: string,
-  ) => {
-    let updatedTranslatedData = [...showTranslatedData];
+  // const updateTranslatedData = (
+  //   translationResponse: AddTranslatedSegmentResponse,
+  //   startTimestamp: string,
+  //   endTimestamp: string,
+  // ) => {
+  //   let updatedTranslatedData = [...showTranslatedData];
 
-    try {
-      if (!translationResponse.data.translated_paragraph) {
-        const newSegment: Segment = {
-          _id: translationResponse.data.translated_segment,
-          segment_idx: 0,
-          timestamp_text: '',
-          timestamp_start: startTimestamp,
-          timestamp_end: endTimestamp,
-          speaker: 'etc',
-          words: [],
-        };
+  //   try {
+  //     if (!translationResponse.data.translated_paragraph) {
+  //       const newSegment: Segment = {
+  //         _id: translationResponse.data.translated_segment,
+  //         segment_idx: 0,
+  //         timestamp_text: '',
+  //         timestamp_start: startTimestamp,
+  //         timestamp_end: endTimestamp,
+  //         speaker: 'etc',
+  //         words: translationResponse.data.translated_words,
+  //       };
 
-        const newParagraph = {
-          _id: `${Math.random()}-${new Date().getTime()}`, // temp only need id from BE
-          timestamp_start: startTimestamp,
-          timestamp_end: endTimestamp,
-          timestamp_text: '',
-          segments: [newSegment],
-          index_item: 0,
-          transcription_segment: 0,
-        };
+  //       const newParagraph = {
+  //         _id: `${Math.random()}-${new Date().getTime()}`, // temp only need id from BE
+  //         timestamp_start: startTimestamp,
+  //         timestamp_end: endTimestamp,
+  //         timestamp_text: '',
+  //         segments: [newSegment],
+  //         index_item: 0,
+  //         transcription_segment: 0,
+  //       };
 
-        const insertIndex = updatedTranslatedData.findIndex(
-          (paragraph) =>
-            timestampToSeconds(paragraph.timestamp_start) >
-            timestampToSeconds(startTimestamp),
-        );
+  //       const insertIndex = updatedTranslatedData.findIndex(
+  //         (paragraph) =>
+  //           timestampToSeconds(paragraph.timestamp_start) >
+  //           timestampToSeconds(startTimestamp),
+  //       );
 
-        if (insertIndex !== -1) {
-          updatedTranslatedData.splice(insertIndex, 0, newParagraph);
-        } else {
-          updatedTranslatedData.push(newParagraph);
-        }
+  //       if (insertIndex !== -1) {
+  //         updatedTranslatedData.splice(insertIndex, 0, newParagraph);
+  //       } else {
+  //         updatedTranslatedData.push(newParagraph);
+  //       }
 
-        updatedTranslatedData = updatedTranslatedData.map((paragraph, idx) => ({
-          ...paragraph,
-          index_item: idx,
-          transcription_segment: idx,
-        }));
-      } else {
-        for (let i = 0; i < updatedTranslatedData.length; i++) {
-          const transcriptData = updatedTranslatedData[i];
+  //       updatedTranslatedData = updatedTranslatedData.map((paragraph, idx) => ({
+  //         ...paragraph,
+  //         index_item: idx,
+  //         transcription_segment: idx,
+  //       }));
+  //     } else {
+  //       for (let i = 0; i < updatedTranslatedData.length; i++) {
+  //         const transcriptData = updatedTranslatedData[i];
 
-          const insertIndex = transcriptData.segments.findIndex(
-            (segment) =>
-              timestampToSeconds(segment.timestamp_start) >
-              timestampToSeconds(startTimestamp),
-          );
+  //         const insertIndex = transcriptData.segments.findIndex(
+  //           (segment) =>
+  //             timestampToSeconds(segment.timestamp_start) >
+  //             timestampToSeconds(startTimestamp),
+  //         );
 
-          if (insertIndex !== -1) {
-            const newSegment: Segment = {
-              _id: translationResponse.data.translated_segment,
-              segment_idx: insertIndex,
-              timestamp_text: '',
-              timestamp_start: startTimestamp,
-              timestamp_end: endTimestamp,
-              speaker: 'etc',
-              words: [],
-            };
+  //         if (insertIndex !== -1) {
+  //           const newSegment: Segment = {
+  //             _id: translationResponse.data.translated_segment,
+  //             segment_idx: insertIndex,
+  //             timestamp_text: '',
+  //             timestamp_start: startTimestamp,
+  //             timestamp_end: endTimestamp,
+  //             speaker: 'etc',
+  //             words: translationResponse.data.translated_words,
+  //           };
 
-            transcriptData.segments.splice(insertIndex, 0, newSegment);
+  //           transcriptData.segments.splice(insertIndex, 0, newSegment);
 
-            transcriptData.segments = transcriptData.segments.map(
-              (segment, idx) => ({
-                ...segment,
-                segment_idx: idx,
-              }),
-            );
+  //           transcriptData.segments = transcriptData.segments.map(
+  //             (segment, idx) => ({
+  //               ...segment,
+  //               segment_idx: idx,
+  //             }),
+  //           );
 
-            updatedTranslatedData[i] = {
-              ...transcriptData,
-              timestamp_text: transcriptData.segments
-                .map((s) => s.timestamp_text)
-                .join(' '),
-              timestamp_start:
-                transcriptData.segments[0]?.timestamp_start || '',
-              timestamp_end:
-                transcriptData.segments[transcriptData.segments.length - 1]
-                  ?.timestamp_end || '',
-              paragraph_id: translationResponse.data.translated_paragraph,
-              index_item: i,
-              transcription_segment: i,
-            };
+  //           updatedTranslatedData[i] = {
+  //             ...transcriptData,
+  //             timestamp_text: transcriptData.segments
+  //               .map((s) => s.timestamp_text)
+  //               .join(' '),
+  //             timestamp_start:
+  //               transcriptData.segments[0]?.timestamp_start || '',
+  //             timestamp_end:
+  //               transcriptData.segments[transcriptData.segments.length - 1]
+  //                 ?.timestamp_end || '',
+  //             paragraph_id: translationResponse.data.translated_paragraph,
+  //             index_item: i,
+  //             transcription_segment: i,
+  //           };
 
-            break;
-          }
-        }
-      }
+  //           break;
+  //         }
+  //       }
+  //     }
 
-      return updatedTranslatedData;
-    } catch (error) {
-      console.error(error);
-      return updatedTranslatedData;
-    }
-  };
+  //     return updatedTranslatedData;
+  //   } catch (error) {
+  //     console.error(error);
+  //     return updatedTranslatedData;
+  //   }
+  // };
 
   // Handle call to add translated segment to create a new permanent translated segment and update the ID with the response
   const handlePostTranslationSegment = async (
@@ -281,11 +346,18 @@ export const VideoTimelineAddCard = ({
       }
 
       // update transcript translated data
-      const updatedTranslatedData = updateTranslatedData(
-        translationResponse,
-        startTimestamp,
-        endTimestamp,
-      );
+      // const updatedTranslatedData = updateTranslatedData(
+      //   translationResponse,
+      //   startTimestamp,
+      //   endTimestamp,
+      // );
+
+      // update translated sentences
+      // const updatedTranslatedSentences = updateTranslatedSentences(
+      //   translationResponse,
+      //   startTimestamp,
+      //   endTimestamp,
+      // );
 
       const finalSegments = updatedSegments.map((item, index) => ({
         ...item,
@@ -314,15 +386,32 @@ export const VideoTimelineAddCard = ({
           finalSegments,
           'close_caption',
         ),
-        persistVideoTranslationIDB(
-          processId || '',
-          `${translationService}-${getTranslationService(isWordCountMatch)}`,
-          translationLanguage || '',
-          updatedTranslatedData,
-        ),
+        // persistVideoTranslationIDB(
+        //   processId || '',
+        //   `${translationService}-${getTranslationService(isWordCountMatch)}`,
+        //   translationLanguage || '',
+        //   updatedTranslatedData,
+        // ),
       ]).then(() => {
         setShowTranslatedCloseCaption(finalSegments);
-        setShowTranslatedData(updatedTranslatedData);
+        // setShowTranslatedData(updatedTranslatedData);
+
+        // refetch paragraphs and sentences for now
+        handleGetTranslationTranscript({
+          language: translationTargetLanguage,
+          isWordCountMatchPayload: isWordCountMatch,
+        });
+
+        setTranslatedSentencesDetails([]);
+        showTranslatedSentences({
+          target_translation_iso_code: translationLanguage!,
+          isWordCountMatchPayload: isWordCountMatch,
+          refetchApi: true,
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ['version-history-translated'],
+        });
       });
 
       return finalSegments;

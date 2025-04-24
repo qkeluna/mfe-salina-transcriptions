@@ -49,7 +49,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
   const {
     isTranscriptEditing,
     isTranslationsEditing,
-    setIsTranslationsEditing,
     pendingEdits,
     processStatus,
     isSavingEdits,
@@ -57,7 +56,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
   } = transcribeStore([
     'isTranscriptEditing',
     'isTranslationsEditing',
-    'setIsTranslationsEditing',
     'pendingEdits',
     'processStatus',
     'setIsSavingEdits',
@@ -374,10 +372,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
             queryKey: ['version-history-translated'],
           });
 
-          setIsSavingEdits(false);
-          setIsTranslationsEditing(false);
+          resetEdits();
 
-          // commented out for now
+          // TODO: Uncomment this when the backend response is stable
           // const updatedTranslatedData = [...showTranslatedData];
           // const updatedTranslatedSentencesDetails = [
           //   ...translatedSentencesDetails,
@@ -479,8 +476,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       });
     } catch (error) {
       console.error('Error updating translated paragraphs:', error);
-      setIsSavingEdits(false);
-      setIsTranslationsEditing(false);
+      resetEdits();
     }
   };
 

@@ -1,10 +1,10 @@
 import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { create } from 'zustand';
-import { createStoreWithSelectors } from './createStoreWithSelectors';
 import {
   removeDuplicateObjectBaseOnTimestamp,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 export type MenuType = 'off' | 'entities' | 'figurative language';
 

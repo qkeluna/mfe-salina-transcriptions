@@ -24,7 +24,7 @@ type Props = {
   timestamp_start: string;
   timestamp_end: string;
   getWordsArray: TranscribeWord[];
-  isSaving: boolean;
+  // isSaving: boolean;
 };
 
 /**
@@ -38,7 +38,7 @@ const VideoHighlightedTranscript = ({
   getWordsArray,
   timestamp_end,
   timestamp_start,
-  isSaving,
+  // isSaving,
 }: Props) => {
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
@@ -124,7 +124,7 @@ const VideoHighlightedTranscript = ({
             className={cn(
               'inline-flex items-center justify-center break-words min-w-0',
               isHighlightedForOption3 && 'text-white bg-[#E05044]',
-              isSaving && 'opacity-[0.5]',
+              // isSaving && 'opacity-[0.5]',
             )}
             onClick={() => {
               jumpTime({
@@ -149,7 +149,7 @@ const VideoHighlightedTranscript = ({
                   timestampToSeconds(textData.timestamp_start) >= start &&
                   timestampToSeconds(textData.timestamp_end) <= end &&
                   'text-white bg-[#E05044]',
-                isSaving && 'opacity-[0.5]',
+                // isSaving && 'opacity-[0.5]',
                 originalHighlightPositions.some(
                   (position) => position._id === textData._id,
                 ) && `highlight ${isActiveHighlight ? 'active' : ''}`,
@@ -166,7 +166,6 @@ const VideoHighlightedTranscript = ({
     timestamp_end,
     filteredWordsArray,
     activeWordKey,
-    isSaving,
     selectedHighlightOption,
     isWordConfidenceOn,
     theme,

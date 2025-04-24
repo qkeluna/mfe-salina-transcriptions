@@ -291,7 +291,6 @@ const VideoSingleTranscript = ({
           getWordsArray={getWordsArray}
           timestamp_end={timestamp_end}
           timestamp_start={timestamp_start}
-          isSaving={isSavingEdits}
         />
       );
     }
