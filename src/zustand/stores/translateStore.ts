@@ -46,7 +46,7 @@ export interface TranslatedData {
   segments: Segment[];
   timestamp_text: string;
   transcription_segment: number;
-  paragrap_id?: string; // foreigh key for original paragraph
+  paragraph_id?: string; // foreigh key for original paragraph
   timestamp_cpl?: number;
   timestamp_cpm?: number;
   timestamp_cps?: number;
@@ -259,8 +259,8 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set((state) => {
       const combinedData = [...state.showTranslatedData, value];
 
-      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData)
-      const sortedArray = sortByTimestampStart(uniqueArray)
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      const sortedArray = sortByTimestampStart(uniqueArray);
 
       return {
         showTranslatedData: sortedArray,

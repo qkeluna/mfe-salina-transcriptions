@@ -27,12 +27,13 @@ import {
   TranscribeSegment,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { Segment, useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import {
   AddNewTranslatedSegmentPayload,
+  AddTranslatedSegmentResponse,
   TranslatedCloseCaption,
 } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useTranslateService } from '@/dataServices/salina/translateService';
@@ -96,10 +97,14 @@ export const VideoTimelineAddCard = ({
     showTranslatedCloseCaption,
     setShowTranslatedCloseCaption,
     isWordCountMatch,
+    showTranslatedData,
+    setShowTranslatedData,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedCloseCaption',
     'isWordCountMatch',
+    'showTranslatedData',
+    'setShowTranslatedData',
   ]);
 
   const isInShareVideo = pathname === '/transcriptions/shared';
@@ -135,6 +140,110 @@ export const VideoTimelineAddCard = ({
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
 
+  // Update showTranslatedData with the new translated segment
+  const updateTranslatedData = (
+    translationResponse: AddTranslatedSegmentResponse,
+    startTimestamp: string,
+    endTimestamp: string,
+  ) => {
+    let updatedTranslatedData = [...showTranslatedData];
+
+    try {
+      if (!translationResponse.data.translated_paragraph) {
+        const newSegment: Segment = {
+          _id: translationResponse.data.translated_segment,
+          segment_idx: 0,
+          timestamp_text: '',
+          timestamp_start: startTimestamp,
+          timestamp_end: endTimestamp,
+          speaker: 'etc',
+          words: [],
+        };
+
+        const newParagraph = {
+          _id: `${Math.random()}-${new Date().getTime()}`, // temp only need id from BE
+          timestamp_start: startTimestamp,
+          timestamp_end: endTimestamp,
+          timestamp_text: '',
+          segments: [newSegment],
+          index_item: 0,
+          transcription_segment: 0,
+        };
+
+        const insertIndex = updatedTranslatedData.findIndex(
+          (paragraph) =>
+            timestampToSeconds(paragraph.timestamp_start) >
+            timestampToSeconds(startTimestamp),
+        );
+
+        if (insertIndex !== -1) {
+          updatedTranslatedData.splice(insertIndex, 0, newParagraph);
+        } else {
+          updatedTranslatedData.push(newParagraph);
+        }
+
+        updatedTranslatedData = updatedTranslatedData.map((paragraph, idx) => ({
+          ...paragraph,
+          index_item: idx,
+          transcription_segment: idx,
+        }));
+      } else {
+        for (let i = 0; i < updatedTranslatedData.length; i++) {
+          const transcriptData = updatedTranslatedData[i];
+
+          const insertIndex = transcriptData.segments.findIndex(
+            (segment) =>
+              timestampToSeconds(segment.timestamp_start) >
+              timestampToSeconds(startTimestamp),
+          );
+
+          if (insertIndex !== -1) {
+            const newSegment: Segment = {
+              _id: translationResponse.data.translated_segment,
+              segment_idx: insertIndex,
+              timestamp_text: '',
+              timestamp_start: startTimestamp,
+              timestamp_end: endTimestamp,
+              speaker: 'etc',
+              words: [],
+            };
+
+            transcriptData.segments.splice(insertIndex, 0, newSegment);
+
+            transcriptData.segments = transcriptData.segments.map(
+              (segment, idx) => ({
+                ...segment,
+                segment_idx: idx,
+              }),
+            );
+
+            updatedTranslatedData[i] = {
+              ...transcriptData,
+              timestamp_text: transcriptData.segments
+                .map((s) => s.timestamp_text)
+                .join(' '),
+              timestamp_start:
+                transcriptData.segments[0]?.timestamp_start || '',
+              timestamp_end:
+                transcriptData.segments[transcriptData.segments.length - 1]
+                  ?.timestamp_end || '',
+              paragraph_id: translationResponse.data.translated_paragraph,
+              index_item: i,
+              transcription_segment: i,
+            };
+
+            break;
+          }
+        }
+      }
+
+      return updatedTranslatedData;
+    } catch (error) {
+      console.error(error);
+      return updatedTranslatedData;
+    }
+  };
+
   // Handle call to add translated segment to create a new permanent translated segment and update the ID with the response
   const handlePostTranslationSegment = async (
     startTimestamp: string,
@@ -161,15 +270,22 @@ export const VideoTimelineAddCard = ({
         const newSegmentIndex = targetIndex;
 
         if (newSegmentIndex >= 0 && newSegmentIndex < updatedSegments.length) {
-          updatedSegments[newSegmentIndex] = {
+          updatedSegments.splice(newSegmentIndex, 0, {
             _id: translationResponse.data.translated_segment,
             timestamp_start: startTimestamp,
             timestamp_end: endTimestamp,
             timestamp_text: '',
             words: [],
-          };
+          });
         }
       }
+
+      // update transcript translated data
+      const updatedTranslatedData = updateTranslatedData(
+        translationResponse,
+        startTimestamp,
+        endTimestamp,
+      );
 
       const finalSegments = updatedSegments.map((item, index) => ({
         ...item,
@@ -190,14 +306,23 @@ export const VideoTimelineAddCard = ({
           : [],
       }));
 
-      persistVideoTranslationIDB(
-        processId || '',
-        `${translationService}-${getTranslationService(isWordCountMatch)}`,
-        translationLanguage || '',
-        finalSegments,
-        'close_caption',
-      ).then(() => {
+      await Promise.all([
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage || '',
+          finalSegments,
+          'close_caption',
+        ),
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage || '',
+          updatedTranslatedData,
+        ),
+      ]).then(() => {
         setShowTranslatedCloseCaption(finalSegments);
+        setShowTranslatedData(updatedTranslatedData);
       });
 
       return finalSegments;

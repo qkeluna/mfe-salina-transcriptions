@@ -222,6 +222,14 @@ const VideoSingleTranslatedTranscript = ({
       );
     }
 
+    if (data.timestamp_text === '') {
+      return (
+        <span className="text-xs opacity-40 cursor-default">
+          [add translated transcript here]
+        </span>
+      );
+    }
+
     return timestamp_text;
   }, [
     isEditing,
@@ -308,7 +316,7 @@ const VideoSingleTranslatedTranscript = ({
 
   // Handles the focus and cursor placement when editing a translated transcript paragraph
   useEffect(() => {
-    if (isEditing) {
+    if (isEditing && !data._id.includes('.')) {
       const editableElement = document.querySelector(
         `#editable-translated-transcript-${data._id}`,
       )?.childNodes[0] as HTMLElement;
