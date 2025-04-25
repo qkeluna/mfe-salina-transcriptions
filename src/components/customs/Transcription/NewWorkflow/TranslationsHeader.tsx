@@ -292,6 +292,8 @@ const TranslationsHeader = () => {
 
   const handleGetTranslationProgress = async () => {
     const modelUsedPayload = getTranslationService(isWordCountMatch);
+    
+    // console.log({showT})
 
     try {
       const response = await getTranslationProgress({
@@ -457,6 +459,8 @@ const TranslationsHeader = () => {
           })),
         })),
       };
+
+      console.log({ to_reprocess, reformedData });
 
       addParsedTranslatedParagraphs(reformedData);
 

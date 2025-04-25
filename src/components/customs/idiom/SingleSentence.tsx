@@ -545,6 +545,22 @@ const SingleSentence = (props: Props) => {
           start_index == null ||
           end_index == null;
 
+        const detectedFigureOfSpeech1 = isTranslated ? translated_fos : fos;
+
+        console.log({
+          mappedIndex,
+          missingIndexes,
+          start_index,
+          end_index,
+          // translated_start_index: isTranslated && translated_end_index,
+          // translated_end_index: isTranslated && translated_end_index,
+          ...(isTranslated && {
+            translated_start_index,
+            translated_end_index,
+          }),
+          detectedFigureOfSpeech1,
+        });
+
         if (
           (status === 'applied' && isTranslated) ||
           (reference == null && isTranslated) ||

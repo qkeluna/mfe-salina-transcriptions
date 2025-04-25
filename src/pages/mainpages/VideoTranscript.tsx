@@ -127,6 +127,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
       .map((item) => item[1])
       .flat(1);
 
+    if (!mergeParagraphIds || mergeParagraphIds.length === 0) return;
+
     const filteredMergeParagraphId = Object.entries(pendingEdits)
       .filter(([_, edits]) =>
         edits.some(
@@ -334,7 +336,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 queryClient.invalidateQueries({
                   queryKey: ['transcript-sentences-v1'],
                 });
-                await mergeCorrespondingTranslations();
+                const mergeResponse = await mergeCorrespondingTranslations();
+
+                console.log({ mergeResponse });
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
 

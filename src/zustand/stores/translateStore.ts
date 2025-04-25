@@ -389,6 +389,23 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   addParsedTranslatedParagraphs: (value) =>
     set((state) => {
+      // const existingIndex = state.parsedTranslatedParagraphs.findIndex(
+      //   (seg) => seg.paragraph_idx === value.paragraph_idx,
+      // );
+
+      
+      // if (existingIndex !== -1) {
+      //   // Update existing segment
+      //   console.log({ existingIndex });
+      //   const updatedParagraphs = [...state.parsedTranslatedParagraphs];
+      //   updatedParagraphs[existingIndex] = value;
+      //   console.log({ updatedParagraphs });
+      //   return { parsedTranslatedParagraphs: updatedParagraphs };
+      // }
+
+      // // Add new segment
+      // return { parsedCloseCaption: [...state.parsedCloseCaption, value] };
+
       const combinedData = [...state.parsedTranslatedParagraphs, value];
 
       return {

@@ -147,6 +147,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
             paragraph_id: item.paragraph_id,
             index_item: item.paragraph_idx,
             segments: item.segments,
+            paragraph_idx: item.paragraph_idx,
             words: item.segments?.flatMap(
               (segment) =>
                 segment.words?.flatMap((word) => {
