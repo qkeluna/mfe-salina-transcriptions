@@ -1015,8 +1015,17 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       queryClient.invalidateQueries({
         queryKey: ['version-history'],
       });
+
+      return {
+        success: true,
+        message: 'Successfully replaced all occurrences',
+      };
     } catch (error) {
       displayToastError(`Failed to update transcript via API: ${error}`);
+      return {
+        success: false,
+        message: 'Failed to replace text',
+      };
     }
   };
 
@@ -1220,7 +1229,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         }
 
         // Original text replacement
-        await handleOriginalDataUpdate(
+        const result = await handleOriginalDataUpdate(
           null,
           replaceQuery,
           processId,
@@ -1228,18 +1237,18 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           true,
         );
 
-        // Update the highlight index if there are more highlights
-        if (highlightPositions.length > 1) {
-          const nextIndex = currentHighlightIndex % highlightPositions.length;
-          setCurrentHighlightIndex(type, nextIndex);
-          scrollToHighlight(nextIndex);
-        }
+        if (result.success) {
+          if (highlightPositions.length > 1) {
+            const nextIndex = currentHighlightIndex % highlightPositions.length;
+            setCurrentHighlightIndex(type, nextIndex);
+            scrollToHighlight(nextIndex);
+          }
 
-        // Return success message
-        return {
-          success: true,
-          message: 'Successfully replaced all occurrences',
-        };
+          return {
+            success: true,
+            message: 'Successfully replaced all occurrences',
+          };
+        }
       } catch (error) {
         displayToastError(`Error during replace operation: ${error}`);
         return {
@@ -1313,6 +1322,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                 target_translation_iso_code: langCode,
                 model_used: serviceWithModel,
                 skip: 1,
+                fetchApi: true,
               });
 
               queryClient.invalidateQueries({
@@ -1433,6 +1443,41 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               // }
             }
           });
+        } else {
+          const currentPosition = highlightPositions[currentHighlightIndex];
+          const wordId = currentPosition._id;
+
+          const result = await handleOriginalDataUpdate(
+            wordId,
+            replaceQuery,
+            processId,
+            findQuery,
+          );
+
+          if (result.success) {
+            const updatedPositions = highlightPositions.filter(
+              (_, index) => index !== currentHighlightIndex,
+            );
+
+            setHighlightPositions(type, updatedPositions);
+            setTotalHighlights(type, updatedPositions.length);
+
+            if (updatedPositions.length > 0) {
+              const nextIndex =
+                currentHighlightIndex >= updatedPositions.length
+                  ? 0
+                  : currentHighlightIndex;
+              setCurrentHighlightIndex(type, nextIndex);
+              scrollToHighlight(nextIndex);
+            } else {
+              setCurrentHighlightIndex(type, -1);
+            }
+
+            return {
+              success: true,
+              message: 'Successfully replaced word',
+            };
+          }
         }
       } catch (error) {
         displayToastError(`Error replacing text: ${error}`);
