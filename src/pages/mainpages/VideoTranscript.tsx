@@ -334,7 +334,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 queryClient.invalidateQueries({
                   queryKey: ['transcript-sentences-v1'],
                 });
-                mergeCorrespondingTranslations();
+                await mergeCorrespondingTranslations();
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
 
