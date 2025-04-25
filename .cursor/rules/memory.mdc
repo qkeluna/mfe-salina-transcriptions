@@ -1,0 +1,247 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Memory Structure
+
+This file defines the documentation hierarchy and memory management approach for the MFE Transcriptions UI project.
+
+## Documentation Hierarchy
+
+```mermaid
+graph TD
+    Root[Project Documentation] --> Architecture[Architecture Understanding]
+    Root --> Implementation[Implementation Guidelines]
+    Root --> Workflows[Development Workflows]
+    Root --> Components[Component Documentation]
+    Root --> APIs[API Documentation]
+    
+    Architecture --> ArchDiagrams[Architecture Diagrams]
+    Architecture --> DataFlow[Data Flow Maps]
+    Architecture --> SystemBoundaries[System Boundaries]
+    
+    Implementation --> Patterns[Code Patterns]
+    Implementation --> StyleGuide[Style Guidelines]
+    Implementation --> Configuration[Configuration Settings]
+    
+    Workflows --> Setup[Setup Workflows]
+    Workflows --> Debug[Debugging Workflows]
+    Workflows --> Deploy[Deployment Workflows]
+    
+    Components --> UIComponents[UI Components]
+    Components --> CustomComponents[Custom Components]
+    Components --> Pages[Page Components]
+    
+    APIs --> Endpoints[API Endpoints]
+    APIs --> DataModels[Data Models]
+    APIs --> AuthFlow[Authentication Flows]
+```
+
+## Documentation Locations
+
+| Category | Location | Purpose |
+|----------|----------|---------|
+| Architecture | `.cursor/rules/architecture-understanding.mdc` | Overall system architecture and patterns |
+| Directory Structure | `.cursor/rules/directory-structure.mdc` | Project directory organization |
+| Implementation | `.cursor/rules/implement.mdc` | Code implementation guidelines |
+| Error Documentation | `.cursor/rules/error-documentation.mdc` | Record of errors and solutions |
+| Debugging | `.cursor/rules/debug.mdc` | Debugging workflows and strategies |
+| Lessons Learned | `.cursor/rules/lessons-learned.mdc` | Project knowledge and patterns discovered |
+| Planning | `.cursor/rules/plan.mdc` | Planning processes and workflows |
+| Rules | `.cursor/rules/rules.mdc` | General guidelines for the project |
+| Project Information | `README.md` | Project overview and setup instructions |
+| Tasks | `docs/tasks/` | Current and future tasks to implement |
+| Component Documentation | `docs/components/` | Detailed component documentation |
+| API Documentation | `docs/api/` | API endpoints and data structures |
+
+## Memory File Types
+
+### 1. System Knowledge Files
+
+These files capture information about the system's architecture, design patterns, and organization:
+
+- `architecture-understanding.mdc`: System architecture and patterns
+- `directory-structure.mdc`: Project directory organization
+- `implement.mdc`: Implementation guidelines and patterns
+
+### 2. Workflow Files
+
+These files define processes for different development activities:
+
+- `debug.mdc`: Debugging workflows
+- `plan.mdc`: Planning workflows
+- `rules.mdc`: General rules for development
+
+### 3. Project Knowledge Files
+
+These files capture learned information and project history:
+
+- `lessons-learned.mdc`: Knowledge gathered during development
+- `error-documentation.mdc`: Record of errors and solutions
+
+## Documentation Update Workflows
+
+### Architecture Documentation Workflow
+
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Docs as Documentation
+    participant Code as Codebase
+    
+    Dev->>Code: Makes architectural change
+    Dev->>Docs: Updates architecture-understanding.mdc
+    Dev->>Docs: Updates affected diagrams
+    Dev->>Docs: Updates system boundaries if needed
+    Dev->>Docs: Adds new pattern to lessons-learned.mdc
+```
+
+### Component Documentation Workflow
+
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Docs as Documentation
+    participant Comp as Component
+    
+    Dev->>Comp: Creates/modifies component
+    Dev->>Docs: Updates component docs if it exists
+    Dev->>Docs: Creates new doc if it's a new component
+    alt If component is significant
+        Dev->>Docs: Adds pattern to lessons-learned.mdc
+    end
+```
+
+### Error Documentation Workflow
+
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Error as Error
+    participant Docs as Documentation
+    
+    Dev->>Error: Encounters error
+    Dev->>Error: Debugs and resolves
+    Dev->>Docs: Adds entry to error-documentation.mdc
+    alt If significant lesson
+        Dev->>Docs: Adds to lessons-learned.mdc
+    end
+```
+
+## Memory Files to Create
+
+For better context management, consider creating the following files in your project:
+
+### Component Documentation
+
+Create a file for each key component with the following structure:
+
+```
+docs/components/ComponentName.md
+
+# ComponentName
+
+## Purpose
+Brief description of what the component does.
+
+## Props
+| Name | Type | Description | Default |
+|------|------|-------------|---------|
+| prop1 | string | Description of prop1 | 'default' |
+| prop2 | number | Description of prop2 | 0 |
+
+## Usage Example
+```tsx
+<ComponentName prop1="value" prop2={42} />
+```
+
+## Internal State
+Description of important internal state.
+
+## Related Components
+- ComponentA: Relationship description
+- ComponentB: Relationship description
+```
+
+### API Documentation
+
+Create documentation for each API endpoint:
+
+```
+docs/api/EndpointName.md
+
+# Endpoint: /api/endpoint-path
+
+## Purpose
+Description of what this API endpoint does.
+
+## Request
+- Method: GET/POST/PUT/DELETE
+- Headers: Required headers
+- Body: Sample request body in JSON
+
+## Response
+- Status codes: 200, 400, 401, etc.
+- Body: Sample response body in JSON
+
+## Error Handling
+Description of error responses and codes.
+
+## Usage Example
+```tsx
+const fetchData = async () => {
+  const response = await axios.get('/api/endpoint-path');
+  return response.data;
+};
+```
+```
+
+### Task Documentation
+
+Create files for tracking tasks and their status:
+
+```
+docs/tasks/FeatureName.md
+
+# Feature: FeatureName
+
+## Status: In Progress/Completed/Planned
+
+## Description
+Detailed description of the feature.
+
+## Requirements
+- Requirement 1
+- Requirement 2
+
+## Implementation Plan
+1. Step 1
+2. Step 2
+
+## Related Files
+- src/components/ComponentA.tsx
+- src/hooks/useFeature.ts
+
+## Notes
+Any additional notes or considerations.
+```
+
+## Updating Documentation
+
+When making significant changes to the codebase:
+
+1. Identify which documentation files need updating
+2. Follow the appropriate documentation workflow
+3. Ensure diagrams reflect the current state
+4. Update related documentation files for consistency
+5. Consider if the change should be added to lessons-learned
+
+## Memory Maintenance Guidelines
+
+1. Keep documentation concise and focused
+2. Use consistent formatting within each document type
+3. Update documentation as part of the development process, not after
+4. Use mermaid diagrams to visualize complex relationships
+5. Cross-reference related documentation
+6. Review and prune outdated information periodically

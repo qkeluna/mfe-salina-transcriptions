@@ -1,0 +1,224 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Development Rules and Guidelines
+
+This file defines general rules and guidelines to follow when working on the MFE Transcriptions UI project.
+
+## Code Quality Standards
+
+### TypeScript Usage
+
+1. **Type Safety**
+   - Use explicit typing for all function parameters and return values
+   - Avoid using `any` or `unknown` types unless absolutely necessary
+   - Create interfaces for all data structures and component props
+   - Use TypeScript utility types where appropriate (Pick, Omit, Partial, etc.)
+
+2. **Naming Conventions**
+   - Use PascalCase for component names and interfaces
+   - Use camelCase for variables, functions, and methods
+   - Prefix interface names with `I` (e.g., `IUserData`)
+   - Prefix event handler functions with `handle` (e.g., `handleClick`)
+
+3. **Code Organization**
+   - Export components as named exports
+   - Keep files focused on a single responsibility
+   - Group related functions and types in the same file
+   - Extract complex logic into separate utility functions
+
+### React Best Practices
+
+1. **Component Structure**
+   - Use functional components with hooks
+   - Keep components focused on a single responsibility
+   - Extract reusable logic into custom hooks
+   - Memoize expensive calculations and callbacks when necessary
+
+2. **State Management**
+   - Use Zustand for global state
+   - Follow the existing pattern for store organization
+   - Keep state normalized to minimize duplication
+   - Use React Query for server state management
+
+3. **Performance Considerations**
+   - Avoid unnecessary re-renders with proper dependency arrays
+   - Use virtualization for long lists (react-virtualized)
+   - Lazy load components when appropriate
+   - Optimize images and assets
+
+### Styling Guidelines
+
+1. **TailwindCSS Usage**
+   - Use Tailwind classes for styling
+   - Follow utility-first approach
+   - Use the `cn()` utility for conditional classes
+   - Follow responsive design patterns
+
+2. **Component Styling**
+   - Use Shadcn/UI components as a foundation
+   - Extend with additional Tailwind classes
+   - Maintain consistent spacing and sizing
+   - Follow the project's color system
+
+3. **Theme Compatibility**
+   - Ensure all components work in both light and dark modes
+   - Use theme-specific classes with `dark:` prefix
+   - Test components in both themes
+
+## Response Formatting Preferences
+
+When providing help or explanations:
+
+1. **Code Examples**
+   - Include fully working code examples
+   - Follow project coding standards
+   - Include imports and type definitions
+   - Add comments for complex logic
+
+2. **Explanations**
+   - Be clear and concise
+   - Focus on practical application
+   - Relate to the project's specific context
+   - Include reasoning behind recommendations
+
+3. **Documentation References**
+   - Link to relevant documentation when appropriate
+   - Reference existing patterns in the codebase
+   - Mention related files and components
+
+## Documentation Expectations
+
+When making changes to the codebase:
+
+1. **Component Documentation**
+   - Document props with clear descriptions
+   - Explain component purpose and usage
+   - Include usage examples
+   - Note any performance considerations
+
+2. **Hook Documentation**
+   - Document parameters and return values
+   - Explain hook purpose and usage
+   - Include usage examples
+   - Note any side effects or dependencies
+
+3. **Utility Function Documentation**
+   - Document parameters and return values
+   - Explain function purpose
+   - Include usage examples
+   - Note any edge cases or limitations
+
+4. **Code Comments**
+   - Add comments for complex logic
+   - Explain non-obvious decisions
+   - Document workarounds and their reasons
+   - Keep comments up to date with code changes
+
+## Improvement Suggestion Protocols
+
+When suggesting improvements:
+
+1. **Improvement Identification**
+   - Clearly identify the issue or opportunity
+   - Explain the impact on the application
+   - Reference specific files or components
+   - Provide context for the suggestion
+
+2. **Suggestion Format**
+   - Clearly state the suggested change
+   - Explain the benefits of the change
+   - Provide code examples where appropriate
+   - Note any potential drawbacks or limitations
+
+3. **Implementation Guidance**
+   - Provide step-by-step guidance
+   - Reference existing patterns when possible
+   - Consider backward compatibility
+   - Address potential refactoring needs
+
+## Accessibility Standards
+
+All components and features must:
+
+1. **Follow WCAG 2.1 AA Standards**
+   - Ensure sufficient color contrast
+   - Provide text alternatives for non-text content
+   - Make functionality available from keyboard
+   - Provide clear focus indicators
+
+2. **Use Semantic HTML**
+   - Use appropriate HTML elements
+   - Provide proper ARIA attributes when needed
+   - Maintain logical tab order
+   - Ensure screen reader compatibility
+
+3. **Implement Focus Management**
+   - Manage focus for dynamic content
+   - Trap focus in modals and dialogs
+   - Support keyboard navigation
+   - Provide skip links where appropriate
+
+## Testing Requirements
+
+All new code should have:
+
+1. **Unit Tests**
+   - Test component rendering
+   - Test component functionality
+   - Test utility functions
+   - Test hooks
+
+2. **Integration Tests**
+   - Test component interactions
+   - Test feature workflows
+   - Test state management
+
+3. **Accessibility Tests**
+   - Test keyboard navigation
+   - Test screen reader compatibility
+   - Test color contrast
+   - Test focus management
+
+## Performance Guidelines
+
+All features should meet these performance criteria:
+
+1. **Rendering Performance**
+   - Initial render under 200ms
+   - Re-renders under 16ms (60fps)
+   - No unnecessary re-renders
+
+2. **Load Time**
+   - Minimize bundle size
+   - Use code splitting for large features
+   - Optimize asset loading
+
+3. **Response Time**
+   - UI interactions should feel immediate
+   - Provide feedback for longer operations
+   - Implement optimistic updates where appropriate
+
+## Security Considerations
+
+When implementing features:
+
+1. **Data Handling**
+   - Validate all user inputs
+   - Sanitize data before rendering
+   - Handle sensitive data appropriately
+   - Implement proper error handling
+
+2. **Authentication and Authorization**
+   - Follow established authentication patterns
+   - Implement proper access controls
+   - Protect sensitive routes and operations
+   - Handle authentication errors gracefully
+
+3. **External Integrations**
+   - Validate and sanitize external data
+   - Implement proper error handling
+   - Use secure communication protocols
+   - Follow least privilege principle
