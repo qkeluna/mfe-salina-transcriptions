@@ -66,7 +66,11 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
     set((state) => {
       const combined = [...state.translatedSentencesDetails, ...value];
 
-      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combined);
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combined].reverse();
+      const uniqueArray =
+        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
       const sortedArray = sortByTimestampStart(uniqueArray);
 
       return {

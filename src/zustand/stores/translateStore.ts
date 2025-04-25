@@ -260,7 +260,11 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set((state) => {
       const combinedData = [...state.showTranslatedData, value];
 
-      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combinedData].reverse();
+      const uniqueArray =
+        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
       const sortedArray = sortByTimestampStart(uniqueArray);
 
       return {
@@ -288,7 +292,11 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
     set((state) => {
       const combinedData = [...state.showTranslatedCloseCaption, data];
 
-      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(combinedData);
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combinedData].reverse();
+      const uniqueArray =
+        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
       const sortedArray = sortByTimestampStart(uniqueArray);
 
       return {

@@ -55,7 +55,6 @@ const VideoSingleTranslatedTranscript = ({
     timestamp_end,
     // paragraph_idx,
     // words: wordsArray,
-    segments,
     index_item,
     transcription_segment,
   } = data;
@@ -66,7 +65,7 @@ const VideoSingleTranslatedTranscript = ({
   const words = useMemo(() => {
     // return segments.flatMap((segment) => segment.words ?? []) || [];
     return data.words ?? [];
-  }, [segments]);
+  }, [data.words]);
 
   const {
     translationTargetLanguage,
@@ -242,6 +241,7 @@ const VideoSingleTranslatedTranscript = ({
     editInfo.text,
     timestamp_text,
     data._id,
+    words,
   ]);
 
   const handleReprocess = async () => {

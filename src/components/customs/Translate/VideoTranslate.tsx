@@ -78,7 +78,7 @@ const VideoSingleTranslate = ({
   const [isEditing, setIsEditing] = useState(false);
 
   const [editInfo, setEditInfo] = useState({
-    text: timestamp_text || '',
+    text: wordsArray?.map((word) => word.timestamp_text).join(' ') || ' ',
     wps: 0,
     wpm: 0,
     cps: 0,
@@ -282,7 +282,7 @@ const VideoSingleTranslate = ({
     } else {
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text || ' ',
+        text: wordsArray?.map((word) => word.timestamp_text).join(' ') || ' ',
       }));
     }
   }, [data._id, latestPendingEdit]);

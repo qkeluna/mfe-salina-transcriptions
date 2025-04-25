@@ -362,8 +362,6 @@ const TranscriptList = ({
     //   .find((item, idx) => item.paragrap_id === paragraphsData._id);
     const translatedItem = showTranslatedData.find((_, idx) => index === idx);
 
-    console.log({ translatedItem });
-
     return (
       <CellMeasurer
         cache={cache}

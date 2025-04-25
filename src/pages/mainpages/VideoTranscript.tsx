@@ -27,6 +27,7 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useResetEdits from '@/hooks/useResetEdits';
 import useTranslate from '@/hooks/useTranslate';
 import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
+import { sortByTimestampStart } from '@/lib/helpers/stringHelpers';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
@@ -82,7 +83,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     translationTargetLanguage,
     hideTranslatedData,
     isWordCountMatch,
-    // showTranslatedData,
+    showTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -118,58 +119,93 @@ const VideoTranscript = ({ className = '' }: Props) => {
     return item?.timestamp_start;
   }, [videoCurrentTime]);
 
-  // const mergeCorrespondingTranslations = async () => {
-  //   const mergeParagraphIds = Object.entries(pendingEdits)
-  //     .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
-  //     .map((item) => item[1])
-  //     .flat(1);
+  const mergeCorrespondingTranslations = async () => {
+    if (!translationTargetLanguage) return;
 
-  //   console.log({ mergeParagraphIds, pendingEdits });
+    const mergeParagraphIds = Object.entries(pendingEdits)
+      .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
+      .map((item) => item[1])
+      .flat(1);
 
-  //   console.log({ showTranslatedData });
+    const filteredMergeParagraphId = Object.entries(pendingEdits)
+      .filter(([_, edits]) =>
+        edits.some(
+          (edit) => edit.type === 'merge' && edit.paragraph_text !== '',
+        ),
+      )
+      .map((item) => item[0])
+      .flat(1);
 
-  //   const paragraphIds = new Set(
-  //     mergeParagraphIds.map((obj) => obj.paragraph_id),
-  //   );
+    const filteredMergeOriginalParagraphId = showTranslatedData.filter(
+      (item) => filteredMergeParagraphId[0] === item.paragraph_id,
+    );
 
-  //   console.log({ paragraphIds });
+    console.log({ filteredMergeOriginalParagraphId });
 
-  //   const filteredShowTranslatedData = showTranslatedData.filter((item) =>
-  //     paragraphIds.has(item.paragrap_id),
-  //   );
+    const paragraphIds = new Set(
+      mergeParagraphIds.map((obj) => obj.paragraph_id),
+    );
 
-  //   console.log({ filteredShowTranslatedData });
+    const filteredShowTranslatedData = showTranslatedData.filter((item) =>
+      paragraphIds.has(item.paragraph_id),
+    );
 
-  //   const sortedFilteredShowTranslatedData = sortByTimestampStart(
-  //     filteredShowTranslatedData,
-  //   );
+    const sortedFilteredShowTranslatedData = sortByTimestampStart(
+      filteredShowTranslatedData,
+    );
 
-  //   console.log({ sortedFilteredShowTranslatedData });
+    const mergeData = {
+      type: 'merge',
+      paragraph_id: filteredMergeParagraphId[0],
+      words: sortedFilteredShowTranslatedData.flatMap((item) => item.words),
+      paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
+      paragraph_end:
+        sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
+    };
 
-  //   const payload = {
-  //     process_id: processId || '',
-  //     target_translation_iso_code: targetTranslationISOCode || '',
-  //     model_used: getTranslationService(isWordCountMatch),
-  //     paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
-  //     new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
-  //     new_paragraph_end:
-  //       sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
-  //   };
+    const payload = {
+      process_id: processId || '',
+      target_translation_iso_code: targetTranslationISOCode || '',
+      model_used: getTranslationService(isWordCountMatch),
+      paragraph_updates: [
+        {
+          type: mergeData.type,
+          paragraph_id: mergeData.paragraph_id,
+          paragraph_text: mergeData.words
+            .map((word) => word?.timestamp_text)
+            .join(' '),
+          paragraph_start: mergeData.paragraph_start,
+          paragraph_end: mergeData.paragraph_end,
+        },
+      ],
+    };
 
-  //   console.log({ payload });
+    // const payload = {
+    //   process_id: processId || '',
+    //   target_translation_iso_code: targetTranslationISOCode || '',
+    //   model_used: getTranslationService(isWordCountMatch),
+    //   paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
+    //   new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
+    //   new_paragraph_end:
+    //     sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
+    // };
 
-  //   try {
-  //     const response = await mergeTranslatedParagraphs(payload);
+    try {
+      // await mergeTranslatedParagraphs(payload);
+      await batchUpdateTranslatedParagraph(payload);
 
-  //     console.log({ response });
-
-  //     resetEdits();
-  //   } catch (error) {
-  //     console.error('Failed to merge translated paragraphs:', error);
-  //   } finally {
-  //     resetEdits();
-  //   }
-  // };
+      await handleGetTranslationTranscript({
+        language: translationTargetLanguage,
+        isWordCountMatchPayload: isWordCountMatch,
+        fetchApi: true,
+      });
+    } catch (error) {
+      console.error('Failed to merge translated paragraphs:', error);
+    } finally {
+      resetEdits();
+      resetReactVirtualized();
+    }
+  };
 
   const handleUpdateParagraph = async () => {
     setIsSavingEdits(true);
@@ -298,10 +334,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
                 queryClient.invalidateQueries({
                   queryKey: ['transcript-sentences-v1'],
                 });
+                mergeCorrespondingTranslations();
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
-                resetEdits();
-                resetReactVirtualized();
+
                 resolve();
               } else {
                 reject(new Error('No paragraph timestamps in response'));
@@ -366,6 +402,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             target_translation_iso_code: targetTranslationISOCode || '',
             model_used: modelUsed,
             skip: 1,
+            fetchApi: true,
           });
 
           queryClient.invalidateQueries({
