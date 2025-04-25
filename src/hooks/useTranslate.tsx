@@ -902,8 +902,6 @@ const useTranslate = () => {
 
       const translatedData = response.data;
 
-      console.log({ translatedData });
-
       const parsedParagraphs: TranslatedData[] = translatedData.map(
         (item, idx) => {
           return {
@@ -915,6 +913,7 @@ const useTranslate = () => {
             transcription_segment: idx,
             index_item: idx,
             timestamp_text: item.timestamp_text,
+            paragraph_idx: idx,
             // segments: item.segments.map((segment, idx) => {
             //   return {
             //     _id: segment._id,
@@ -944,8 +943,6 @@ const useTranslate = () => {
           };
         },
       );
-
-      console.log({ parsedParagraphs });
 
       parsedParagraphs.forEach((item) => {
         addTranslatedData(item);
@@ -1006,6 +1003,7 @@ const useTranslate = () => {
         success: true,
       };
     } catch (error) {
+      console.log(error);
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
       const errorMessages = [
@@ -1056,6 +1054,8 @@ const useTranslate = () => {
       setShowTranslatedCloseCaption(clonedShowTranslatedCloseCaption);
 
       setIsTranslatingTranscript(false);
+
+      console.log(error);
 
       return {
         success: false,
