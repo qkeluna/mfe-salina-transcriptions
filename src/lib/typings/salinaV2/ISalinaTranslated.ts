@@ -168,7 +168,6 @@ export interface BatchUpdateTranslatedSentenceResponse {
 }
 
 // Version History
-
 export interface VersionHistoryByParagraphTranslatedPayload
   extends VersionHistoryByParagraphPayload {
   language: string;
