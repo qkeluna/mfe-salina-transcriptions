@@ -136,35 +136,23 @@ const VideoTranscript = ({ className = '' }: Props) => {
       .map((item) => item[0])
       .flat(1);
 
-    console.log({ filteredMergeParagraphId });
-
     const filteredMergeOriginalParagraphId = showTranslatedData.filter(
       (item) => filteredMergeParagraphId[0] === item.paragraph_id,
     );
 
     console.log({ filteredMergeOriginalParagraphId });
 
-    console.log({ mergeParagraphIds, pendingEdits });
-
-    console.log({ showTranslatedData });
-
     const paragraphIds = new Set(
       mergeParagraphIds.map((obj) => obj.paragraph_id),
     );
-
-    console.log({ paragraphIds });
 
     const filteredShowTranslatedData = showTranslatedData.filter((item) =>
       paragraphIds.has(item.paragraph_id),
     );
 
-    console.log({ filteredShowTranslatedData });
-
     const sortedFilteredShowTranslatedData = sortByTimestampStart(
       filteredShowTranslatedData,
     );
-
-    console.log({ sortedFilteredShowTranslatedData });
 
     const mergeData = {
       type: 'merge',
@@ -201,8 +189,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     //   new_paragraph_end:
     //     sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
     // };
-
-    console.log({ payload });
 
     try {
       // await mergeTranslatedParagraphs(payload);
@@ -416,6 +402,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             target_translation_iso_code: targetTranslationISOCode || '',
             model_used: modelUsed,
             skip: 1,
+            fetchApi: true,
           });
 
           queryClient.invalidateQueries({

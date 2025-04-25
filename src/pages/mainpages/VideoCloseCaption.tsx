@@ -658,6 +658,7 @@ const VideoCloseCaption = () => {
             target_translation_iso_code: targetTranslationISOCode || '',
             model_used: getTranslationService(isWordCountMatch),
             skip: 1,
+            fetchApi: true,
           });
 
           handleGetTranslationTranscript({
