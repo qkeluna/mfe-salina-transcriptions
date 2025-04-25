@@ -351,8 +351,6 @@ const TranslationsHeader = () => {
     }
   };
 
-  console.log({ isReprocessingChunk });
-
   const getLabelFromPath = (pathname: string): string => {
     const pathSegment = pathname.split('/').pop() || '';
 
