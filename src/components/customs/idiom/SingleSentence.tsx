@@ -202,8 +202,7 @@ const SingleSentence = (props: Props) => {
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { applyFosSuggestion } = useTranslateService();
   // const { updateSentenceTranslation } = syncTranscript();
-  const { handleGetTranslationTranscript, showTranslatedSentences } =
-    useTranslate();
+  const { showTranslatedSentences } = useTranslate();
 
   // const { updateTranscript } = syncTranscript();
 
@@ -544,22 +543,6 @@ const SingleSentence = (props: Props) => {
           (isTranslated && translated_end_index == null) ||
           start_index == null ||
           end_index == null;
-
-        const detectedFigureOfSpeech1 = isTranslated ? translated_fos : fos;
-
-        console.log({
-          mappedIndex,
-          missingIndexes,
-          start_index,
-          end_index,
-          // translated_start_index: isTranslated && translated_end_index,
-          // translated_end_index: isTranslated && translated_end_index,
-          ...(isTranslated && {
-            translated_start_index,
-            translated_end_index,
-          }),
-          detectedFigureOfSpeech1,
-        });
 
         if (
           (status === 'applied' && isTranslated) ||
@@ -932,13 +915,13 @@ const SingleSentence = (props: Props) => {
     reprocess,
   ]);
 
-  const callShowTranslatedSentence = async () => {
-    await handleGetTranslationTranscript({
-      language: translationTargetLanguage!,
-      isWordCountMatchPayload: isWordCountMatch,
-    });
-    setReprocess(false);
-  };
+  // const callShowTranslatedSentence = async () => {
+  //   await handleGetTranslationTranscript({
+  //     language: translationTargetLanguage!,
+  //     isWordCountMatchPayload: isWordCountMatch,
+  //   });
+  //   setReprocess(false);
+  // };
 
   const renderWords = useMemo(() => {
     if (words && words.length > 0) {
@@ -1167,19 +1150,19 @@ const SingleSentence = (props: Props) => {
     mappedIndex,
   ]);
 
-  useEffect(() => {
-    socket.on('Status', (data: string) => {
-      const parseData = JSON.parse(data);
+  // useEffect(() => {
+  //   socket.on('Status', (data: string) => {
+  //     const parseData = JSON.parse(data);
 
-      if (parseData.status_translated === 'regenerated') {
-        callShowTranslatedSentence();
-      }
-    });
+  //     // if (parseData.status_translated === 'regenerated') {
+  //     //   callShowTranslatedSentence();
+  //     // }
+  //   });
 
-    // return () => {
-    //   socket.off('Status');
-    // };
-  }, [reprocess]);
+  //   // return () => {
+  //   //   socket.off('Status');
+  //   // };
+  // }, [reprocess]);
 
   useEffect(() => {
     if (isEditing) {
