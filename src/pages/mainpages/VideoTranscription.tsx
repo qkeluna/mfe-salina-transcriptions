@@ -166,17 +166,7 @@ const VideoTranscription = () => {
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
-  const {
-    resetTranslatedData,
-    setShowTranslatedCloseCaption,
-    setShowTranslatedData,
-    // parsedCloseCaption,
-  } = useTranslatedStore([
-    'resetTranslatedData',
-    'setShowTranslatedCloseCaption',
-    'setShowTranslatedData',
-    // 'parsedCloseCaption',
-  ]);
+  const { resetTranslatedData } = useTranslatedStore(['resetTranslatedData']);
   const { setCallSentences, setSentencesDetails } = useIdiomsStore([
     'setCallSentences',
     'setSentencesDetails',
@@ -231,8 +221,6 @@ const VideoTranscription = () => {
     numberpagescached,
     setisTranscriptionComplete,
     transcription,
-    setTranscription,
-    setcachedTranscriptions,
   } = useVideoStore([
     'transcodedData',
     'setTranscodedData',
@@ -241,15 +229,12 @@ const VideoTranscription = () => {
     'numberpagescached',
     'setisTranscriptionComplete',
     'transcription',
-    'setTranscription',
-    'setcachedTranscriptions',
   ]);
 
   const {
     playerRef,
     videoPlayer,
     setIsVideoPlaying,
-    setVideoCurrentTime,
     showVideo,
     setShowPip,
     setResetPlayerState,
@@ -260,7 +245,6 @@ const VideoTranscription = () => {
     'videoDuration',
     'videoPlayer',
     'setIsVideoPlaying',
-    'setVideoCurrentTime',
     'showVideo',
     'setShowPip',
     'setResetPlayerState',

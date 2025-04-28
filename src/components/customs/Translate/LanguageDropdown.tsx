@@ -98,7 +98,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
           data = response;
         }
         setTranslatedSentencesDetails([]);
-        // setShowTranslatedData([]);
+        setShowTranslatedData([]);
         setShowTranslatedCloseCaption([]);
         setIsTranslatingTranscript(true);
         setSelectedLanguageValue(language.value);
