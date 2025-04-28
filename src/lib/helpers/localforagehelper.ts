@@ -12,6 +12,7 @@ import {
   TranscribeSentence,
   TranscriptByParagraphs,
 } from '../typings/salinaV2/ISalinaTranscribe';
+import { SelectedLanguage } from '../typings/ISelectedLanguage';
 
 /**
  * Persist video data in localForage.
@@ -691,6 +692,69 @@ async function persistVideoThumbnailIDB(processId: string, thumbnail: string) {
   });
 }
 
+/**
+ * Remove video translation from localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string} selectedPlatform - The platform of the translation.
+ * @param {string} translationLanguage - The language of the translation.
+ * @param {SelectedLanguage} translationTargetLanguage - The target language of the translation.
+ */
+async function removeVideoTranslationIDB(
+  processId: string,
+  selectedPlatform: string,
+  translationLanguage: string,
+  translationTargetLanguage: SelectedLanguage,
+  type?: 'paragraph' | 'sentence' | 'close_caption',
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
+
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: typeStore });
+
+  const currentTranslationData = (await localforage.getItem(processId)) as any;
+
+  if (currentTranslationData) {
+    const updatedTranslations = {
+      ...currentTranslationData.translations,
+    };
+
+    // Iterate through all keys and remove ones that don't match current language
+    Object.keys(updatedTranslations).forEach((service) => {
+      if (service === selectedPlatform) {
+        // Keep only the current language for this service
+        const languages = { ...updatedTranslations[service] };
+        Object.keys(languages).forEach((lang) => {
+          if (
+            lang !== (translationLanguage || translationTargetLanguage.label)
+          ) {
+            delete languages[lang];
+          }
+        });
+        updatedTranslations[service] = languages;
+      } else {
+        delete updatedTranslations[service];
+      }
+    });
+
+    await localforage.setItem(processId || '', {
+      ...currentTranslationData,
+      translations: updatedTranslations,
+    });
+  }
+}
+
 export {
   getAudioBase64IDB,
   getVideoBase64IDB,
@@ -712,7 +776,7 @@ export {
   persistVideoThumbnailIDB,
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptIDB,
-  //
+  removeVideoTranslationIDB,
   persistVideoTranscriptParagraphsIDB,
   persistVideoTranscriptSentencesIDB,
   persistVideoTranslation,

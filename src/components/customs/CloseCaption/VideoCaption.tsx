@@ -426,7 +426,7 @@ const VideoCaption = ({
       );
 
       const filteredTranslatedCloseCaption = showTranslatedCloseCaption.filter(
-        (item) => !item._id.includes('.'),
+        (_, index) => index !== mapedIdx,
       );
 
       if (filteredTranslatedCloseCaption) {
@@ -528,7 +528,7 @@ const VideoCaption = ({
     theme,
   ]);
 
-  // keydown event for temporary segments
+  // keydown event for submitting newly added caption
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!captionDetails.isTemp) return;
 
