@@ -129,12 +129,30 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  const getMergeTranslatedIds = async (payload: {
+    process_id: string;
+    language: string;
+    model_used: string;
+    timestamp_start: string;
+    timestamp_end: string;
+    version: number;
+    limit?: number;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSLATED_TRANSCRIPT.GET.MERGE_TRANSLATED_IDS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
   return {
     createVideoTranslation,
     getTranslationProgress,
     userTranslateRequest,
     userTranslateDocsRequest,
     userTranslateRequestForWordMathchCount,
+    getMergeTranslatedIds,
   };
 };
 

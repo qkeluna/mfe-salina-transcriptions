@@ -74,8 +74,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { handleGetTranslationTranscript, showTranslatedSegments } =
-    useTranslate();
+  const {
+    handleGetTranslationTranscript,
+    showTranslatedSegments,
+    handleGetMergeTranslatedId,
+  } = useTranslate();
 
   // const { mergeTranslatedParagraphs } = useTranslateService();
 
@@ -152,6 +155,12 @@ const VideoTranscript = ({ className = '' }: Props) => {
       paragraphIds.has(item.paragraph_id),
     );
 
+    const highestVersion = Math.max(
+      ...filteredShowTranslatedData.map((item) => item.version || 0),
+    );
+
+    console.log({ filteredShowTranslatedData, highestVersion });
+
     const sortedFilteredShowTranslatedData = sortByTimestampStart(
       filteredShowTranslatedData,
     );
@@ -165,7 +174,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
     };
 
-    const payload = {
+    const mergeTranslatedParagraphPayload = {
       process_id: processId || '',
       target_translation_iso_code: targetTranslationISOCode || '',
       model_used: getTranslationService(isWordCountMatch),
@@ -182,6 +191,22 @@ const VideoTranscript = ({ className = '' }: Props) => {
       ],
     };
 
+    const newParagraphStart =
+      sortedFilteredShowTranslatedData[0].timestamp_start;
+    const newParagraphEnd =
+      sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '';
+
+    const getMergeTranslatedIdPayload = {
+      process_id: processId || '',
+      language: targetTranslationISOCode || '',
+      model_used: getTranslationService(isWordCountMatch),
+      timestamp_start: newParagraphStart,
+      timestamp_end: newParagraphEnd,
+      version: highestVersion,
+    };
+
+    console.log({ getMergeTranslatedIdPayload });
+
     // const payload = {
     //   process_id: processId || '',
     //   target_translation_iso_code: targetTranslationISOCode || '',
@@ -192,15 +217,23 @@ const VideoTranscript = ({ className = '' }: Props) => {
     //     sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
     // };
 
+    console.log({ mergeTranslatedParagraphPayload });
+
     try {
       // await mergeTranslatedParagraphs(payload);
-      await batchUpdateTranslatedParagraph(payload);
+      await batchUpdateTranslatedParagraph(mergeTranslatedParagraphPayload);
 
       await handleGetTranslationTranscript({
         language: translationTargetLanguage,
         isWordCountMatchPayload: isWordCountMatch,
         fetchApi: true,
       });
+
+      const getMergeTranslatedId = await handleGetMergeTranslatedId(
+        getMergeTranslatedIdPayload,
+      );
+
+      console.log({ getMergeTranslatedId });
     } catch (error) {
       console.error('Failed to merge translated paragraphs:', error);
     } finally {

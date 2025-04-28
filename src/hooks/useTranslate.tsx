@@ -76,6 +76,7 @@ const useTranslate = () => {
     userTranslateDocsRequest,
     userTranslateRequestForWordMathchCount,
     createVideoTranslation,
+    getMergeTranslatedIds,
   } = userTranslateRequestService();
   const { getTranslatedSentence, transcriptAnalyzer } = useIdiomServices();
   const {
@@ -1294,6 +1295,23 @@ const useTranslate = () => {
     }
   };
 
+  const handleGetMergeTranslatedId = async (payload: {
+    process_id: string;
+    language: string;
+    model_used: string;
+    timestamp_start: string;
+    timestamp_end: string;
+    version: number;
+    limit?: 100;
+  }) => {
+    try {
+      const response = await getMergeTranslatedIds(payload);
+      return response;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return {
     showTranslatedSentences,
     postTranslate,
@@ -1310,6 +1328,7 @@ const useTranslate = () => {
     showTranslatedCloseCaption,
     showTranslatedParagraphs,
     showTranslatedSegments,
+    handleGetMergeTranslatedId,
   };
 };
 
