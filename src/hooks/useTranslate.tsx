@@ -311,7 +311,7 @@ const useTranslate = () => {
     accumulatedData?: any[];
     refetchApi?: boolean;
   }) => {
-    const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o1-mini' : 'gpt';
+    const modelUsedPayload = isWordCountMatchPayload ? 'gpt_o4-mini' : 'gpt';
 
     if (refetchApi) {
       await persistVideoTranslationIDB(

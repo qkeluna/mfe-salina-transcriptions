@@ -884,7 +884,7 @@ const BotChat = ({
                                 setIsVideoPlaying(true);
 
                                 jumpTime({
-                                  time: Number(timeStart[0]),
+                                  time: Number(timeStart[0]) + 1,
                                   playVideo: true,
                                 });
                               }, 200);
