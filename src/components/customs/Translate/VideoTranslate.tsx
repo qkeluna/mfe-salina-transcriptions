@@ -76,6 +76,8 @@ const VideoSingleTranslate = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isTranslatedEditDisabled, setIsTranslatedEditDisabled] =
+    useState(true);
 
   const [editInfo, setEditInfo] = useState({
     text: wordsArray?.map((word) => word.timestamp_text).join(' ') || ' ',
@@ -148,6 +150,31 @@ const VideoSingleTranslate = ({
   };
 
   const handleSave = async (plainText: string, htmlContent: string) => {
+    if (data.isTemp) {
+      const cleanedText = plainText
+        .replace(/\n+$/, '')
+        .replace(/\s+$/, '')
+        .trim();
+
+      setEditInfo((prev) => ({
+        ...prev,
+        text: cleanedText,
+        htmlContent,
+        isInProgress: false,
+      }));
+
+      const submitEvent = new CustomEvent('segmentTranslatedTextSubmit', {
+        detail: {
+          id: data._id,
+          text: cleanedText,
+        },
+      });
+
+      document.dispatchEvent(submitEvent);
+
+      return;
+    }
+
     const segmentUpdate = {
       segment_id: data._id!,
       timestamp_text: plainText,
@@ -166,6 +193,26 @@ const VideoSingleTranslate = ({
       segmentUpdate.timestamp_text.trim() !== ''
     ) {
       addPendingEdit(data._id!.toString(), segmentUpdate);
+    }
+  };
+
+  // keydown event for submitting newly added translated caption
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!data.isTemp) return;
+
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+
+      const editableElement = document.querySelector(
+        `#editable-closeCaption-translated-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      if (editableElement) {
+        const text = editableElement.innerText || '';
+        const html = editableElement.innerHTML || '';
+
+        handleSave(text, html);
+      }
     }
   };
 
@@ -203,6 +250,8 @@ const VideoSingleTranslate = ({
           onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={mapedIdx}
+          onKeyDown={handleKeyDown}
+          isTemp={data.isTemp}
         />
       );
     }
@@ -293,15 +342,41 @@ const VideoSingleTranslate = ({
     }
   }, [translatedData, searchQuery, isMatchCase]);
 
+  // Listens for the translated-edit event to disable the edit mode when adding a new original segment
   useEffect(() => {
-    if (data.isTemp && data.timestamp_text === '') {
+    const handleTranslatedEdit = (event: CustomEvent) => {
+      setIsTranslatedEditDisabled(event.detail?.isTranslatedEditDisabled);
+    };
+
+    document.addEventListener(
+      'translated-edit',
+      handleTranslatedEdit as EventListener,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'translated-edit',
+        handleTranslatedEdit as EventListener,
+      );
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      data.isTemp &&
+      data.timestamp_text === '' &&
+      !isEditing &&
+      isTranslatedEditDisabled
+    ) {
+      setIsEditing(true);
+
       setEditInfo((prev) => ({
         ...prev,
         text: ' ',
         htmlContent: '',
       }));
     }
-  }, [data._id]);
+  }, [data._id, isTranslatedEditDisabled]);
 
   // Add this effect to listen for update events
   useEffect(() => {
@@ -364,7 +439,7 @@ const VideoSingleTranslate = ({
 
   // Handles the focus and cursor placement when editing a translated close caption
   useEffect(() => {
-    if (isEditing && !data._id.includes('.')) {
+    if (isEditing && !isTranslatedEditDisabled) {
       const editableElement = document.querySelector(
         `#editable-closeCaption-translated-${data._id}`,
       )?.childNodes[0] as HTMLElement;
@@ -382,7 +457,7 @@ const VideoSingleTranslate = ({
         selection?.addRange(range);
       }
     }
-  }, [isEditing]);
+  }, [isEditing, isTranslatedEditDisabled]);
 
   // Add key forcing component re-render when text changes
   const contentKey = useMemo(
@@ -402,7 +477,7 @@ const VideoSingleTranslate = ({
         <div className="w-full h-full bg-red-500/0">
           <div className="h-[2.75rem] invisible" />
           <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
-            <div className="w-full flex gap-2 items-cente">
+            <div className="w-full flex justify-between items-center">
               <p
                 className={cn(
                   'font-normal !text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',

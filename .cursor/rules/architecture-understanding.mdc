@@ -1,122 +1,32 @@
 ---
 description: 
 globs: 
-alwaysApply: true
+alwaysApply: false
+---
+---
+description: rules to parse solution architecture from docs/architecture.md
+globs: 
+alwaysApply: false
+---
+---
+description: rules to parse solution architecture from docs/architecture.md
+globs: 
+alwaysApply: false
 ---
 # Architecture Understanding
-
-This file helps you analyze and understand the architecture of the MFE Transcriptions UI project.
-
-## Overview
-
-This project is a React-based Micro Frontend (MFE) focused on transcription functionality. It uses:
-
-- **React 18**: Core UI library
-- **TypeScript**: For static typing
-- **Vite**: For building and bundling
-- **TailwindCSS**: For styling
-- **Shadcn/UI & Radix UI**: For UI components
-- **React Router**: For routing
-- **Zustand**: For state management
-- **React Query**: For data fetching
-- **Axios**: HTTP client
-- **Vitest**: For testing
-
-## Component Architecture Identification
-
-1. **UI Component Hierarchy**:
-   - Check component nesting in TSX files
-   - Identify the use of composition vs inheritance
-   - Look for HOCs (Higher Order Components) wrapping components
-   - Identify context providers in `src/providers`
-
-2. **State Management Analysis**:
-   - Examine Zustand stores in `src/zustand/stores`
-   - Analyze global vs. local state usage
-   - Identify state dependencies and interactions
-
-3. **Data Flow Mapping**:
-   - Trace API calls in `src/dataServices`
-   - Follow data from API calls through stores to components
-   - Identify event handling patterns and data updates
-
-## Architectural Patterns
-
-1. **Component Patterns**:
-   - **UI Components**: Reusable UI primitives from Shadcn/UI and Radix UI
-   - **Custom Components**: Application-specific components in `src/components/customs`
-   - **Page Components**: Screen-level components in `src/pages`
-   - **Layout Components**: Page structure components in `src/layouts`
-
-2. **State Management Patterns**:
-   - Zustand stores for global state
-   - React Query for server state
-   - React hooks for local component state
-
-3. **Routing Patterns**:
-   - Public vs. private routes
-   - Route-based code splitting
-   - Route parameters for dynamic content
-
-## System Boundaries and Integration Points
-
-1. **External Services**:
-   - API endpoints defined in configuration
-   - Authentication integration
-   - External libraries and dependencies
-
-2. **Micro Frontend Integration**:
-   - Module federation for MFE architecture
-   - Shared dependencies and contracts
-   - Cross-MFE communication patterns
-
-## Architecture Documentation Approach
-
-When discovering architectural details:
-
-1. Create visual diagrams using Mermaid syntax
-2. Document component relationships and dependencies
-3. Map data flows with sequence diagrams
-4. Maintain a glossary of domain-specific terms
-5. Document architectural decisions and their rationales
-
-## Common Architecture Questions
-
-- How does authentication flow work?
-- What is the state management strategy for this feature?
-- How are API services organized and consumed?
-- What is the component hierarchy for this page?
-- How does error handling propagate through the application?
-- What cross-cutting concerns exist (logging, analytics, etc.)?
-
-## Mermaid Diagram Examples
-
-```mermaid
-graph TD
-    A[App] --> B[Provider]
-    A --> C[BrowserRouter]
-    C --> D[Routes]
-    D --> E[PrivateRoutes]
-    D --> F[PublicRoutes]
-    E --> G[MainPages]
-    F --> H[PublicPages]
-    G --> I[Transcription]
-    G --> J[VideoTranscript]
-    I --> K[Components]
-    J --> K
-```
-
-```mermaid
-sequenceDiagram
-    participant UI as User Interface
-    participant C as Component
-    participant S as Store
-    participant A as API Service
-    
-    UI->>C: User Action
-    C->>S: Update State
-    S->>A: API Request
-    A-->>S: Response Data
-    S-->>C: Updated State
-    C-->>UI: Render Update
-```
+READ_ARCHITECTURE: |
+  File: docs/architecture.md @architecture.md
+  Required parsing:
+  1. Load and parse complete Mermaid diagram
+  2. Extract and understand:
+     - Module boundaries and relationships
+     - Data flow patterns
+     - System interfaces
+     - Component dependencies
+  3. Validate any changes against architectural constraints
+  4. Ensure new code maintains defined separation of concerns
+  
+  Error handling:
+  1. If file not found: STOP and notify user
+  2. If diagram parse fails: REQUEST clarification
+  3. If architectural violation detected: WARN user

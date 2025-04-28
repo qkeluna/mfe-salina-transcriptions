@@ -221,84 +221,14 @@ export const VideoTimelineCard = memo(
         const deltaX = moveEvent.clientX - initialMouseX;
 
         const thumbSize = 60;
-        // const next = closeCaptionDetails
-        //   ? timestampToWidth(
-        //       '00:00:000',
-        //       closeCaptionDetails[index + 1]?.timestamp_start as string,
-        //       zoomSize,
-        //     )
-        //   : 0;
-
-        // const next = closeCaptionDetails
-        //   ? timestampToWidth(
-        //       '00:00:000',
-        //       closeCaptionDetails.filter(
-        //         (flt: any) => flt.segment_idx === index + 1,
-        //       )[0]?.timestamp_start as string,
-        //       zoomSize,
-        //     )
-        //   : 0;
-
-        // setActive(true);
 
         newRightAdjustment = cardAlignmentEnd;
-
-        // original
-
-        // newRightAdjustment = Math.max(
-        //   Math.min(newRightAdjustment + deltaX, nextTimestampStartToNumber),
-        //   cardAlignmentStart + thumbSize,
-        // );
-
-        // newRightAdjustment = Math.max(
-        //   Math.min(newRightAdjustment + deltaX, nextTimestampStartToNumber),
-        //   cardAlignmentStart + thumbSize,
-        // );
-
         newRightAdjustment = Math.min(
           Math.max(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
         );
-        // const a = Math.min(
-        //   Math.max(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
-        // );
-
-        // console.log({ a });
-
-        // newRightAdjustment = Math.max(
-        //   Math.min(newRightAdjustment + deltaX, cardAlignmentStart + thumbSize),
-        // );
-
-        // console.log({
-        //   movingRight: newRightAdjustment + deltaX,
-        //   fixedRight: cardAlignmentStart + thumbSize,
-        //   thumbSize,
-        //   newAdjustmentRight: a,
-        // });
-
-        // console.log(cardAlignmentStart + deltaX);
-
-        // console.log({ deltaX });
-
-        // console.log({ newRightAdjustment });
 
         // code here to set timestamp end after dragging
         const pixelsPerSecond = zoomSize ?? 70; // Number of pixels per second
-        // const width = timelineWholeWidth + thumbSize - 85;
-
-        // if (newRightAdjustment >= next) {
-        //   return;
-        // }
-
-        // if (newRightAdjustment >= width) {
-        //   return;
-        // }
-
-        // if (
-        //   newRightAdjustment > nextTimestampStartToNumber &&
-        //   nextTimestampStartToNumber !== 0
-        // ) {
-        //   return;
-        // }
 
         const timestamp = pxToTimestamp(newRightAdjustment, pixelsPerSecond);
 
@@ -307,28 +237,6 @@ export const VideoTimelineCard = memo(
         const segmentAfterStartTimeInSec = timestampToSeconds(
           segmentAfterCurrent.timestamp_start,
         );
-
-        // if (currentSegment._id === segmentAfterCurrent._id) {
-        //   setCardParagraphWidth(
-        //     timestampToWidth(
-        //       pxToTimestamp(cardAlignmentStart, zoomSize ?? 70) as string,
-        //       timestamp as string,
-        //       zoomSize,
-        //     ) - 35,
-        //   );
-
-        //   payload = {
-        //     ...transcript,
-        //     timestamp_text: transcript.timestamp_text,
-        //     timestamp_start: pxToTimestamp(cardAlignmentStart, zoomSize ?? 70),
-        //     timestamp_end: timestamp!,
-        //     // segment_idx: transcript.segment_idx!,
-        //     segment_idx: index,
-        //   };
-        //   return;
-        // }
-
-        // console.log({ segmentAfterCurrent });
 
         if (
           (currentDraggingEndTime >= segmentAfterStartTimeInSec &&
@@ -356,7 +264,6 @@ export const VideoTimelineCard = memo(
           timestamp_end: timestamp!,
           // segment_idx: transcript.segment_idx!,
         };
-        // updateTranscribeTimestamp(payload);
 
         setCardAlignmentStart(
           timestampToWidth(
@@ -368,88 +275,12 @@ export const VideoTimelineCard = memo(
         setCardAlignmentEnd(
           timestampToWidth('00:00:000', timestamp as string, zoomSize),
         );
-        // setRight(
-        //   endTimeToWidth -
-        //     timestampToWidth('00:00:000', timestamp as string, zoomSize),
-        // );
       };
       const handleMouseUp = async () => {
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
 
         handleUpdateTimelineCard(payload);
-
-        // const updatedSegment = transcription
-        //   ? transcription
-        //       .filter((_, idx) => idx === payload.transcription_segment)
-        //       .map((item) => item.segments)
-        //       .flat(1)
-        //   : [];
-
-        // const updatedSegmentIndex = updatedSegment.map((item) => {
-        //   if (item._id === payload._id) {
-        //     return {
-        //       ...item,
-        //       timestamp_start: payload.timestamp_start,
-        //       timestamp_end: payload.timestamp_end,
-        //       // timestamp_text: payload.timestamp_text,
-        //     };
-        //   }
-        //   return item;
-        // });
-
-        // const updatedTranscript = transcription
-        //   ? transcription.map((item, idx) => {
-        //       if (idx === payload.transcription_segment) {
-        //         return {
-        //           ...item,
-        //           segments: updatedSegmentIndex,
-        //         };
-        //       }
-        //       return item;
-        //     })
-        //   : [];
-
-        // if (setTranscription) {
-        //   setTranscription(updatedTranscript);
-
-        // persistVideoTranscriptIDB(
-        //   processId || '',
-        //   isTranscriptionComplete,
-        //   currentTranscriptPage,
-        //   updatedTranscript,
-        // ).then(() => {
-        //   if (processId && draggingState.current) {
-        //     draggingState.current = false;
-        //     updateTranscript({
-        //       process_id: processId,
-        //       transcribe_timestamps: [
-        //         {
-        //           _id: payload._id,
-        //           segment_idx: payload.segment_idx!,
-        //           timestamp_text: payload.timestamp_text,
-        //           speaker: payload.speaker,
-        //           timestamp_start: payload.timestamp_start,
-        //           timestamp_end: payload.timestamp_end,
-        //           proofread: payload.proofread,
-        //           words: payload.words,
-        //         },
-        //       ],
-        //     });
-        //   }
-        // });
-
-        // persistVideoData('files', processId || '', {
-        //   ...transcodedData,
-
-        //   transcript: updatedTranscript,
-        // });
-        // setTranscodedData({
-        //   ...transcodedData,
-
-        //   transcript: updatedTranscript,
-        // });
-        // }
       };
 
       // Add event listeners for mousemove and mouseup events
