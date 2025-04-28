@@ -461,34 +461,34 @@ const VideoTranscription = () => {
     return +totalClipSeconds * zoomSize;
   }, [endTime, zoomSize]);
 
-  useEffect(() => {
-    return () => {
-      setisTranscriptionComplete(false);
-      setStatus('');
-      setTranscription([]);
-      setShowTranslatedData([]);
-      setShowTranslatedCloseCaption([]);
-      setcachedTranscriptions({});
-      setVideoCurrentTime(0);
-      setIsVideoPlaying(false);
-      setTranscodedData(
-        {
-          id: '',
-          video_url: '',
-          audio_url: '',
-          source_file_type: 'video/mp4',
-          created_at: '',
-          video_base64: '',
-          audio_base64: '',
-          thumbnail: '',
-          video_source: new File([], ''),
-          waveform: undefined,
-          file_name: '',
-        },
-        true,
-      );
-    };
-  }, []);
+  // useEffect(() => {
+  //   return () => {
+  //     setisTranscriptionComplete(false);
+  //     setStatus('');
+  //     setTranscription([]);
+  //     // setShowTranslatedData([]);
+  //     setShowTranslatedCloseCaption([]);
+  //     setcachedTranscriptions({});
+  //     setVideoCurrentTime(0);
+  //     setIsVideoPlaying(false);
+  //     setTranscodedData(
+  //       {
+  //         id: '',
+  //         video_url: '',
+  //         audio_url: '',
+  //         source_file_type: 'video/mp4',
+  //         created_at: '',
+  //         video_base64: '',
+  //         audio_base64: '',
+  //         thumbnail: '',
+  //         video_source: new File([], ''),
+  //         waveform: undefined,
+  //         file_name: '',
+  //       },
+  //       true,
+  //     );
+  //   };
+  // }, []);
 
   const fetchData = useCallback(async () => {
     if (audioVideoLinks) {

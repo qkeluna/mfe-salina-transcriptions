@@ -291,14 +291,16 @@ const TranslationsHeader = () => {
   };
 
   const handleGetTranslationProgress = async () => {
+    if (!translationLanguage) return;
+
     const modelUsedPayload = getTranslationService(isWordCountMatch);
-    
+
     // console.log({showT})
 
     try {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
-        target_translation_iso_code: translationLanguage!,
+        target_translation_iso_code: translationLanguage,
         used_model: modelUsedPayload,
       });
 
@@ -399,20 +401,23 @@ const TranslationsHeader = () => {
 
       resetReactVirtualized();
 
-      if (
-        parseData.hasOwnProperty('status') &&
-        parseData.status === 'processing'
-      ) {
-        // if (!isTourOpen && !user?.salina_walkthrough) {
-        //   setStepIndex(2);
-        //   setIsTourOpen(true);
-        // }
+      // if (
+      //   parseData.hasOwnProperty('status') &&
+      //   parseData.status === 'processing'
+      // ) {
+      //   // if (!isTourOpen && !user?.salina_walkthrough) {
+      //   //   setStepIndex(2);
+      //   //   setIsTourOpen(true);
+      //   // }
 
-        setIsReprocessingChunk(false);
-        handleGetTranslationProgress();
+      //   setIsReprocessingChunk(false);
+      //   handleGetTranslationProgress();
 
-        return;
-      }
+      //   return;
+      // }
+
+      setIsReprocessingChunk(false);
+      handleGetTranslationProgress();
 
       const { to_reprocess } = parseData.data;
 
