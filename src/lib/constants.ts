@@ -343,7 +343,7 @@ export const processGeneratingKeywords = [
 
 export const TRANSLATION_SERVICE = {
   GPT4O: 'gpt-4o',
-  O1MINI: 'o1-mini',
+  O1MINI: 'o4-mini',
   // wordCountMatch: 'word-count-match',
   // wordCountMismatch: 'word-count-mismatch',
 };
