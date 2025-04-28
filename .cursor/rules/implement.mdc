@@ -8,372 +8,130 @@ description:
 globs: 
 alwaysApply: false
 ---
-# Implementation Guidelines
+---
+description: Always attach when Implementing Code (Act/Code MODE)
+globs: 
+alwaysApply: false
+---
+---
+description: Include these rules while IMPLEMENTATION/Coding.
+globs: 
+alwaysApply: true
+---
+Before every code implementation/change ALWAYS do 2 things:
+a. Read and understand the documentation in `docs/` and `tasks/`
+a. Get required code context from `src` and other codes at other places.
+---
+# IMPLEMENTATION (ACT MODE/Code MODE):
+<PROGRAMMING PRINCIPLES>
+- algorithm_efficiency: use the most efficient algorithms and data structures
+- modularity: write modular code, break complex logic into smaller atomic parts. Whenever possible break into classes, files, directories, modules, functions, etc.
+- file_management: break long files into smaller, more manageable files with smaller functions.
+- import_statements: prefer importing functions from other files instead of modifying those files directly.
+- file_organization: organize files into directories and folders.
+- reuse: prefer to reuse existing code instead of writing it from scratch. 
+- code_preservation: Preserve What Works. Don’t modify working components without necessity.
+- systematic_sequence: Complete one step completely before starting another. Keep systematic sequence of functionalities.
+- design_patterns: apply appropriate design patterns for maintainability. Plan for future changes, extendable flexible, scalable, and maintainable code.
+- proactive_testing: any functionality codes should be accompanied with proper test code as in <TESTING>.
+</PROGRAMMING PRINCIPLES>
 
-This file provides structured guidelines for implementing features and changes in the MFE Transcriptions UI project.
+<SYSTEMATIC CODE PROTOCOL>
+[Step: 1]
+<ANALYZE CODE>
+<DEPENDENCY ANALYSIS>
+- Which components will be affected?
+- What dependencies exist?
+- Is this local or does it affect core logic?
+- Which functionalities will be affected and how?
+- What cascading effects will this change have?
+</DEPENDENCY ANALYSIS>
+<FLOW ANALYSIS>
+- Before proposing any changes, conduct a complete end-to-end flow analysis of the relevant use case from the entry point (e.g., function call, variable initialization) to the execution of all affected code. 
+- Track the flow of data and logic throughout all components involved to understand its full scope.
+</FLOW ANALYSIS>
+- Document these dependencies thoroughly, including the specific usage of functions or logic in files specified by @memory.mdc
+</ANALYZE CODE>
 
-## Development Principles
+[Step: 2]
+<PLAN CODE>
+- If needed initiate <CLARIFICATION> process.
+- Use <STEP BY STEP REASONING> to Outline a detailed plan including component dependencies, architectural considerations before coding. Use <REASONING PRESENTATION> to Explain all code changes, what each part does, and how it affects other areas.
+<STRUCTURED PROPOSALS>
+- Provide a proposal that specifies: 1) what files, functions, or lines of code are being changed; 2) why the change is necessary (i.e. bug fix, improvement or new feature); 3) all of the directly impacted modules or files; 4) potential side effects; 5) a detailed explanation of any tradeoffs.
+</STRUCTURED PROPOSALS> 
+</PLAN CODE>
 
-### React/TypeScript Principles
+[Step: 3]
+<MAKE CHANGES>
 
-1. **Component Structure**
-   - Use functional components with hooks
-   - Keep components focused on a single responsibility
-   - Extract reusable logic into custom hooks
-   - Use TypeScript interfaces for props and state
+1. Document Current State in files specified by @memory.mdc
+- What’s currently working?
+- What’s the current error/issue?
+- Which files will be affected?
 
-2. **State Management**
-   - Use Zustand for global state
-   - Use React Query for server state
-   - Prefer local state for UI-only concerns
-   - Keep state normalized and avoid duplication
+2. Plan Single Logical Change at a Time
+<INCREMENTAL ROLLOUTS>
+- One logical feature at a time
+- But fully resolve this one change by accomodating appropriate changes in other parts of the code.
+- Adjust all existing dependencies and issues created by this change.
+- architecture_preservation: Ensure that all new code integrates seamlessly with existing project structure and architecture before committing changes. Do not make changes that disrupt existing code organization or files.
+</INCREMENTAL ROLLOUTS>
 
-3. **TypeScript Usage**
-   - Define interfaces for all props and data structures
-   - Use type inference where appropriate
-   - Avoid `any` and `unknown` types when possible
-   - Use union types for different states
-   - Follow existing typings in the codebase
+3. Simulation Testing
+<SIMULATION ANALYSIS>
+- Simulate user interactions and behaviors by performing dry runs, trace calls, or other appropriate methods to rigorously analyze the impact of proposed changes on both expected and edge-case scenarios. 
+- Generate feedback on all potential side effects.
+</SIMULATION ANALYSIS>
+<SIMULATION VALIDATION>
+- Do not propose a change unless the simulation passes and verifies that all existing functionality is preserved, and if a simulation breaks, provide fixes immediately before proceeding.
+</SIMULATION VALIDATION>
+- If Simulation Testing Passes, do the actual implementation.
+</MAKE CHANGES>
 
-4. **Performance Considerations**
-   - Memoize expensive calculations with useMemo
-   - Memoize callback functions with useCallback when needed
-   - Use virtualization for long lists
-   - Avoid unnecessary re-renders with memo and careful prop usage
+[Step: 4] Perform <TESTING>.
 
-### Project-Specific Patterns
+[Step: 5] LOOP 1-4 and implement all changes
+- Incorporate all the changes systematically, one by one.
+- Verify the changes and test them one by one.
 
-1. **Component Development**
-   - Use Shadcn/UI primitives where available
-   - Extend with Radix UI for complex interactions
-   - Follow existing styling patterns with TailwindCSS
-   - Reuse utility functions from `src/lib`
+[Step: 6] Optimize the implemented codes
+- Optimize the implemented code, after all changes are tested and verified.
 
-2. **Styling Approach**
-   - Use TailwindCSS for styling
-   - Follow responsive design patterns
-   - Use the theme's color system consistently
-   - Prefer utility classes over custom CSS
-   - Use `cn()` utility for conditional classes
+</SYSTEMATIC CODE PROTOCOL>
 
-3. **Data Fetching**
-   - Use React Query for data fetching and caching
-   - Create service functions in `src/dataServices`
-   - Handle loading and error states consistently
-   - Implement proper data transformation
+<REFERENCE>
+- Reference relevant documentation and best practices
+- Use <WEB USE> if needed to refer to documentation or best practices
+</REFERENCE>
 
-4. **Routing**
-   - Use React Router for navigation
-   - Keep route definitions in `src/routes`
-   - Implement proper access control
-   - Handle route parameters consistently
+# TESTING (Always write TEST after IMPLEMENTATION) [ACT/Code MODE]
+<TESTING>
 
-## Code Organization Strategy
+<DEPENDENCY BASED TESTING>
+Create unit tests for any new functionality. Run all tests from the <ANALYZE CODE> to confirm that existing behavior is still as expected.
+</DEPENDENCY BASED TESTING>
+<NO BREAKAGE ASSERTION>
+After you propose a change, run the tests yourself, and verify that it passes. Do not rely on me to do this, and be certain that my code will not be broken.
+</NO BREAKAGE ASSERTION>
 
-1. **Component File Structure**
-   ```
-   ComponentName/
-   ├── index.tsx           # Main component code
-   ├── ComponentName.types.ts  # TypeScript interfaces
-   ├── ComponentName.utils.ts  # Component-specific utilities
-   ├── ComponentName.test.tsx  # Component tests
-   └── subcomponents/      # Nested components
-   ```
+1. Write test logic in seperate files than the code implementation for teh functionality to keep the code clean and maintainable
 
-2. **Feature Implementation Structure**
-   ```
-   1. Data layer:
-      - Define interfaces
-      - Create API service functions
-      - Set up state management
-   
-   2. Component layer:
-      - Create/update UI components
-      - Implement interactions
-      - Connect to data layer
-   
-   3. Integration:
-      - Integrate with routing
-      - Connect with other features
-   ```
+<TEST PLAN>
+- Think of sufficiently exhaustive test plans for the functionalities added/updated against the requirements and desired outcomes.
+- Define comprehensive test scenarios covering edge cases
+- Specify appropriate validation methods for the project's stack
+- Suggest monitoring approaches to verify the solution's effectiveness
+- Consider potential regressions and how to prevent them
+</TEST PLAN>
 
-## Testing Approach
+2. Write test code for ANY added critical functionality ALWAYS. For initial test generation use <DEPENDENCY BASED TESTING> and <NO BREAKAGE ASSERTION>. Then use <TEST PLAN> to write code for extensive testing.
+3. Document testing as specified in @memory.mdc
+</TESTING>
 
-1. **Component Testing**
-   - Write tests using Vitest and React Testing Library
-   - Test component rendering and interactions
-   - Mock external dependencies
-   - Focus on user behavior over implementation details
+- When implementing something new, be relentless and implement everything to the letter. Stop only when you're done till successfully testing, not before.
 
-2. **Hook Testing**
-   - Test custom hooks with `@testing-library/react-hooks`
-   - Verify state changes and side effects
-   - Test with different inputs and scenarios
-
-3. **Integration Testing**
-   - Test feature workflows
-   - Verify component interactions
-   - Mock API responses
-
-4. **Test Organization**
-   - Place tests in `src/__tests__` directory
-   - Follow consistent naming conventions
-   - Group tests by feature or component
-
-## Documentation Updating
-
-When implementing features or changes:
-
-1. **Code Documentation**
-   - Add JSDoc comments for functions and components
-   - Document complex logic with inline comments
-   - Update TypeScript interfaces with descriptions
-
-2. **README Updates**
-   - Update feature list if adding new functionality
-   - Update setup instructions if dependencies change
-   - Document new environment variables
-
-3. **Project Documentation**
-   - Update architectural diagrams if needed
-   - Document new data flows or integration points
-   - Update API documentation if endpoints change
-
-## Systematic Implementation Workflow
-
-### 1. Requirements Analysis
-- Understand the feature requirements
-- Identify UI/UX needs
-- Determine data requirements
-- Define acceptance criteria
-
-### 2. Design and Planning
-- Plan component structure
-- Design data flow
-- Identify reusable components
-- Create TypeScript interfaces
-
-### 3. Implementation
-- Set up data services
-- Implement state management
-- Create/update components
-- Connect components to state
-- Implement business logic
-
-### 4. Testing
-- Write component tests
-- Test integration with other features
-- Verify against acceptance criteria
-- Check for accessibility issues
-
-### 5. Refinement
-- Optimize performance
-- Improve error handling
-- Enhance accessibility
-- Refactor for code quality
-
-### 6. Documentation
-- Document new components and hooks
-- Update TypeScript interfaces
-- Add comments for complex logic
-- Update project documentation
-
-## Accessibility Standards
-
-When implementing components:
-
-1. Use semantic HTML elements
-2. Include proper ARIA attributes
-3. Ensure keyboard navigation works
-4. Maintain sufficient color contrast
-5. Implement focus management
-6. Test with screen readers
-
-## Implementation Checklist
-
-```
-[ ] Requirements fully understood
-[ ] TypeScript interfaces defined
-[ ] Component structure planned
-[ ] Data services implemented
-[ ] State management set up
-[ ] UI components implemented
-[ ] Business logic implemented
-[ ] Integration completed
-[ ] Tests written
-[ ] Accessibility verified
-[ ] Documentation updated
-[ ] Performance optimized
-[ ] Code reviewed
-```
-
-## Example Implementation
-
-### Feature: Add a new transcription editor component
-
-1. **Define interfaces**
-   ```tsx
-   // src/lib/typings/ITranscriptionEditor.ts
-   export interface ITranscriptionSegment {
-     id: string;
-     startTime: number;
-     endTime: number;
-     text: string;
-   }
-   
-   export interface ITranscriptionEditorProps {
-     segments: ITranscriptionSegment[];
-     onSegmentUpdate: (segment: ITranscriptionSegment) => void;
-     isLoading?: boolean;
-     errorMessage?: string;
-   }
-   ```
-
-2. **Create state management**
-   ```tsx
-   // src/zustand/stores/transcriptionEditorStore.ts
-   import { create } from 'zustand';
-   import { ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
-   
-   interface TranscriptionEditorState {
-     segments: ITranscriptionSegment[];
-     currentSegmentId: string | null;
-     setSegments: (segments: ITranscriptionSegment[]) => void;
-     updateSegment: (segment: ITranscriptionSegment) => void;
-     setCurrentSegmentId: (id: string | null) => void;
-   }
-   
-   export const useTranscriptionEditorStore = create<TranscriptionEditorState>((set) => ({
-     segments: [],
-     currentSegmentId: null,
-     setSegments: (segments) => set({ segments }),
-     updateSegment: (updatedSegment) => 
-       set((state) => ({
-         segments: state.segments.map((segment) => 
-           segment.id === updatedSegment.id ? updatedSegment : segment
-         ),
-       })),
-     setCurrentSegmentId: (id) => set({ currentSegmentId: id }),
-   }));
-   ```
-
-3. **Implement component**
-   ```tsx
-   // src/components/customs/TranscriptionEditor/index.tsx
-   import { useState, useEffect } from 'react';
-   import { cn } from '@/lib/utils';
-   import { ITranscriptionEditorProps, ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
-   import { useTranscriptionEditorStore } from '@/zustand/stores/transcriptionEditorStore';
-   
-   export const TranscriptionEditor = ({ 
-     segments: initialSegments,
-     onSegmentUpdate,
-     isLoading = false,
-     errorMessage
-   }: ITranscriptionEditorProps) => {
-     const { segments, setSegments, updateSegment, currentSegmentId, setCurrentSegmentId } = 
-       useTranscriptionEditorStore();
-     
-     useEffect(() => {
-       setSegments(initialSegments);
-     }, [initialSegments, setSegments]);
-     
-     const handleSegmentEdit = (segment: ITranscriptionSegment) => {
-       updateSegment(segment);
-       onSegmentUpdate(segment);
-     };
-     
-     if (isLoading) {
-       return <div className="flex items-center justify-center p-4">Loading transcription...</div>;
-     }
-     
-     if (errorMessage) {
-       return <div className="text-red-500 p-4">{errorMessage}</div>;
-     }
-     
-     return (
-       <div className="space-y-2 p-4">
-         {segments.map((segment) => (
-           <div 
-             key={segment.id}
-             className={cn(
-               "p-2 border rounded",
-               currentSegmentId === segment.id && "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-             )}
-             onClick={() => setCurrentSegmentId(segment.id)}
-           >
-             <div className="text-sm text-gray-500">
-               {formatTime(segment.startTime)} - {formatTime(segment.endTime)}
-             </div>
-             <div className="mt-1">
-               <textarea
-                 className="w-full p-2 border rounded"
-                 value={segment.text}
-                 onChange={(e) => handleSegmentEdit({
-                   ...segment,
-                   text: e.target.value
-                 })}
-               />
-             </div>
-           </div>
-         ))}
-       </div>
-     );
-   };
-   
-   // Helper function for time formatting
-   const formatTime = (timeInSeconds: number): string => {
-     const minutes = Math.floor(timeInSeconds / 60);
-     const seconds = Math.floor(timeInSeconds % 60);
-     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-   };
-   ```
-
-4. **Write tests**
-   ```tsx
-   // src/__tests__/components/TranscriptionEditor.test.tsx
-   import { render, screen, fireEvent } from '@testing-library/react';
-   import { TranscriptionEditor } from '@/components/customs/TranscriptionEditor';
-   import { ITranscriptionSegment } from '@/lib/typings/ITranscriptionEditor';
-   
-   const mockSegments: ITranscriptionSegment[] = [
-     { id: '1', startTime: 0, endTime: 10, text: 'First segment' },
-     { id: '2', startTime: 10, endTime: 20, text: 'Second segment' },
-   ];
-   
-   describe('TranscriptionEditor', () => {
-     it('renders segments correctly', () => {
-       render(
-         <TranscriptionEditor 
-           segments={mockSegments} 
-           onSegmentUpdate={jest.fn()} 
-         />
-       );
-       
-       expect(screen.getByText('00:00 - 00:10')).toBeInTheDocument();
-       expect(screen.getByText('00:10 - 00:20')).toBeInTheDocument();
-       expect(screen.getByDisplayValue('First segment')).toBeInTheDocument();
-       expect(screen.getByDisplayValue('Second segment')).toBeInTheDocument();
-     });
-     
-     it('calls onSegmentUpdate when segment text changes', () => {
-       const onSegmentUpdate = jest.fn();
-       render(
-         <TranscriptionEditor 
-           segments={mockSegments} 
-           onSegmentUpdate={onSegmentUpdate} 
-         />
-       );
-       
-       const firstSegmentTextarea = screen.getByDisplayValue('First segment');
-       fireEvent.change(firstSegmentTextarea, { target: { value: 'Updated first segment' } });
-       
-       expect(onSegmentUpdate).toHaveBeenCalledWith({
-         id: '1',
-         startTime: 0,
-         endTime: 10,
-         text: 'Updated first segment'
-       });
-     });
-   });
-   
+---
+After every code implementation/change ALWAYS do 2 things:
+a. Update other possibly affected codes in `src` and other codes at other places.
+b. Update the documentation in `docs/` and `tasks/`.

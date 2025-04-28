@@ -1,150 +1,30 @@
 ---
 description: 
 globs: 
-alwaysApply: true
+alwaysApply: false
 ---
+---
+description: directory structure to follow
+globs: 
+alwaysApply: false
+---
+---
+description: the top-level directory structure for the project
+globs: 
+alwaysApply: false
+---     
 # Directory Structure
-
-This file documents the MFE Transcriptions UI project's directory structure and organization.
-
-## Project Structure Overview
-
 ```mermaid
-graph TD
-    Root["/"] --> SRC["src/"]
-    Root --> PUBLIC["public/"]
-    Root --> CONFIG["Configuration Files"]
-    
-    SRC --> COMPONENTS["components/"]
-    SRC --> PAGES["pages/"]
-    SRC --> ROUTES["routes/"]
-    SRC --> HOOKS["hooks/"]
-    SRC --> PROVIDERS["providers/"]
-    SRC --> LIB["lib/"]
-    SRC --> ZUSTAND["zustand/"]
-    SRC --> DATA["dataServices/"]
-    SRC --> LAYOUTS["layouts/"]
-    SRC --> ASSETS["assets/"]
-    SRC --> TESTS["__tests__/"]
-    SRC --> APP["App Files"]
-    
-    COMPONENTS --> UI["ui/"]
-    COMPONENTS --> CUSTOMS["customs/"]
-    
-    PAGES --> MAINPAGES["mainpages/"]
-    PAGES --> PUBLICPAGES["publicpages/"]
-    
-    ZUSTAND --> STORES["stores/"]
+flowchart TD
+    Root[Project Root]
+    Root --> Docs[docs/]
+    Root --> Tasks[tasks/]
+    Root --> Cursor[.cursor/rules/]
+    Root --> CLINE[.clinerules]
+    Root --> SourceCode[src/]
+    Root --> Test[test/]
+    Root --> Utils[utils/]
+    Root --> Config[config/]
+    Root --> Data[data/]
+    Root --> Other[Other Directories]
 ```
-
-## Key Directories and Their Purpose
-
-### Root Level
-
-- **public/**: Static assets and files served directly
-- **src/**: Main source code directory
-- **nginx/**: Nginx configuration for deployment
-- **Configuration Files**: Various configuration files (.eslintrc, tsconfig.json, etc.)
-
-### Source Code (`src/`)
-
-- **components/**: Reusable UI components
-  - **ui/**: Shadcn/UI and Radix UI components
-  - **customs/**: Custom project-specific components
-  
-- **pages/**: Application pages
-  - **mainpages/**: Pages that require authentication
-  - **publicpages/**: Publicly accessible pages
-  
-- **routes/**: Routing configuration
-  - **PrivateRoutes.tsx**: Routes requiring authentication
-  - **PublicRoutes.tsx**: Publicly accessible routes
-  
-- **hooks/**: Custom React hooks
-  
-- **providers/**: React context providers
-  
-- **lib/**: Utility functions, helpers, and shared logic
-  
-- **zustand/**: State management with Zustand
-  - **stores/**: Individual state stores
-  
-- **dataServices/**: API and data fetching services
-  
-- **layouts/**: Page layout components
-  
-- **assets/**: Static assets imported in code
-  
-- **__tests__/**: Test files
-
-- **styles/**: Global styles and theme configuration
-
-### Application Files
-
-- **App.tsx**: Main application component
-- **main.tsx**: Application entry point
-- **Provider.tsx**: Global providers wrapper
-- **ErrorBoundary.tsx**: Error handling component
-
-## File Organization Patterns
-
-1. **Component Organization**:
-   - Components are organized by domain or functionality
-   - UI primitives kept separate from application-specific components
-   - Each component may have associated styles, tests, and types
-
-2. **Page Organization**:
-   - Pages are organized by access level (public vs. authenticated)
-   - Each page may have page-specific components
-
-3. **State Management Organization**:
-   - Zustand stores are organized by feature domain
-   - Each store follows a similar pattern with selectors
-
-## Recommendations for New Code
-
-When adding new code to the project:
-
-1. **New Components**:
-   - Place UI primitives in `src/components/ui/`
-   - Place custom components in `src/components/customs/`
-   - Follow existing naming and file structure patterns
-
-2. **New Pages**:
-   - Add to `src/pages/mainpages/` if authentication is required
-   - Add to `src/pages/publicpages/` if publicly accessible
-   - Update routing configuration in `src/routes/`
-
-3. **New Hooks**:
-   - Place in `src/hooks/` directory
-   - Name with `use` prefix (e.g., `useFeature.ts`)
-
-4. **New State Management**:
-   - Create new store in `src/zustand/stores/`
-   - Follow existing store patterns
-
-5. **New Utilities**:
-   - Add to appropriate subdirectory in `src/lib/`
-   - Keep functions focused and pure when possible
-
-6. **New Tests**:
-   - Place in `src/__tests__/` directory
-   - Follow existing test file naming conventions
-
-## Important Files
-
-- **package.json**: Defines dependencies and scripts
-- **vite.config.ts**: Vite configuration for building and serving
-- **tsconfig.json**: TypeScript configuration
-- **tailwind.config.js**: TailwindCSS configuration
-- **index.html**: HTML entry point
-- **.eslintrc.json**: ESLint configuration
-- **.prettierrc**: Prettier configuration
-
-## Deployment Configuration
-
-- **Dockerfile.prod**: Production Docker configuration
-- **Dockerfile.staging**: Staging Docker configuration
-- **Dockerfile.beta**: Beta environment Docker configuration
-- **nginx/**: Nginx configuration for serving the application
-- **bitbucket-pipelines.yml**: CI/CD configuration
