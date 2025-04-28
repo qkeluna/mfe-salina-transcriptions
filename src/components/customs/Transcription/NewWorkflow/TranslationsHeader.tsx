@@ -77,8 +77,15 @@ const TranslationsHeader = () => {
   const isMakeWithAi = location.pathname.includes('makewithsalina');
   const isInChapterRoute = location.pathname.includes('chapter');
 
-  const { setProgressiveSentence, setTranslatedSentencesDetails } =
-    useIdiomsStore(['setProgressiveSentence', 'setTranslatedSentencesDetails']);
+  const {
+    setProgressiveSentence,
+    setTranslatedSentencesDetails,
+    addTranslatedSentencesDetails,
+  } = useIdiomsStore([
+    'setProgressiveSentence',
+    'setTranslatedSentencesDetails',
+    'addTranslatedSentencesDetails',
+  ]);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
 
@@ -112,8 +119,8 @@ const TranslationsHeader = () => {
     isReprocessingChunk,
     isWordCountLoading,
     setIsReprocessingTranslation,
-    addParsedTranslatedParagraphs,
     setShowTranslatedCloseCaption,
+    addTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -130,7 +137,7 @@ const TranslationsHeader = () => {
     'isReprocessingChunk',
     'isWordCountLoading',
     'setIsReprocessingTranslation',
-    'addParsedTranslatedParagraphs',
+    'addTranslatedData',
   ]);
 
   const {
@@ -465,13 +472,56 @@ const TranslationsHeader = () => {
         })),
       };
 
-      console.log({ to_reprocess, reformedData });
+      const words = to_reprocess.sentences.flatMap((item) =>
+        item.words.map((word) => ({
+          _id: word._id,
+          timestamp_text: word.timestamp_text,
+          timestamp_start: word.timestamp_start,
+          timestamp_end: word.timestamp_end,
+        })),
+      );
 
-      addParsedTranslatedParagraphs(reformedData);
+      const reformedTranslatedParagraph = {
+        _id: reformedData._id,
+        timestamp_start: words[0].timestamp_start,
+        index_item: reformedData.paragraph_idx,
+        timestamp_text: words.map((item) => item.timestamp_text).join(' '),
+        transcription_segment: reformedData.paragraph_idx,
+        timestamp_end: words.at(-1)?.timestamp_end || '',
+        segments: reformedData.segments,
+        words: words,
+      };
 
-      // parseData.data.segments.forEach((item: any) => {
-      //   addParsedCloseCaption(item);
-      // });
+      const sentences = to_reprocess?.sentences?.map((item) => ({
+        _id: item.sentence_id,
+        sentence_idx: item.sentence_idx,
+        sentence: item.timestamp_text,
+        timestamp_start: item.timestamp_start,
+        timestamp_end: item.timestamp_end,
+        words: item.words.map((word) => ({
+          _id: word._id,
+          timestamp_text: word.timestamp_text,
+          timestamp_start: word.timestamp_start,
+          timestamp_end: word.timestamp_end,
+        })),
+      }));
+
+      console.log({ to_reprocess, reformedTranslatedParagraph, sentences });
+
+      addTranslatedSentencesDetails(sentences);
+
+      addTranslatedData(reformedTranslatedParagraph, (data) => {
+        if (isReprocessingChunk) {
+          persistVideoTranslationIDB(
+            processIdFromParams || '',
+            `gpt-${getTranslationService(isWordCountMatch)}`,
+            translationLanguage!,
+            data,
+          );
+        }
+
+        console.log({ callBackData: data });
+      });
     });
 
     socket.on('fos_status', (data: string) => {
@@ -536,7 +586,7 @@ const TranslationsHeader = () => {
       socket.off('translate');
       socket.off('fos_status');
     };
-  }, [processIdFromParams, translationLanguage, isTourOpen, isWordCountMatch]);
+  }, [translationLanguage, isTourOpen, isWordCountMatch, isReprocessingChunk]);
 
   useEffect(() => {
     setSupportedLanguages({

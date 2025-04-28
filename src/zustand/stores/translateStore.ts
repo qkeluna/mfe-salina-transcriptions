@@ -43,9 +43,9 @@ export interface TranslatedData {
   _id: string;
   timestamp_start: string;
   index_item: number;
-  segments?: Segment[];
   timestamp_text: string;
   transcription_segment: number;
+  segments?: Segment[];
   paragraph_id?: string; // foreigh key for original paragraph
   timestamp_cpl?: number;
   timestamp_cpm?: number;
@@ -54,6 +54,7 @@ export interface TranslatedData {
   timestamp_wpm?: number;
   timestamp_wps?: number;
   is_reprocess?: boolean;
+  version?: number;
   words?: TranslatedWord[];
 }
 
@@ -109,8 +110,10 @@ interface TranslatedStoreType {
 
   showTranslatedData: TranslatedData[];
   setShowTranslatedData: (data: TranslatedData[]) => void;
-  addTranslatedData: (data: TranslatedData) => void;
-  // addParsedTranslatedParagraphs: (value: ParsedData) => void;
+  addTranslatedData: (
+    data: TranslatedData,
+    callBack?: (data: TranslatedData[]) => void,
+  ) => void;
 
   translatedMarkdownData: TranslatedDocsMarkdown;
   setTranslatedMarkdownData: (value: Partial<TranslatedDocsMarkdown>) => void;
@@ -256,17 +259,24 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   // store translated data in transcript
   showTranslatedData: [],
   setShowTranslatedData: (data) => set({ showTranslatedData: data }),
-  addTranslatedData: (value) =>
+  addTranslatedData: (value, callBack) =>
     set((state) => {
       const combinedData = [...state.showTranslatedData, value];
 
       // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
       const reversedData = [...combinedData].reverse();
-      const uniqueArray =
-        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
+      console.log({ reversedData });
+
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(reversedData);
 
       const sortedArray = sortByTimestampStart(uniqueArray);
 
+      console.log({ sortedArray });
+
+      if (callBack) {
+        callBack(sortedArray);
+      }
       return {
         showTranslatedData: sortedArray,
       };
@@ -389,23 +399,20 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   addParsedTranslatedParagraphs: (value) =>
     set((state) => {
-      // const existingIndex = state.parsedTranslatedParagraphs.findIndex(
-      //   (seg) => seg.paragraph_idx === value.paragraph_idx,
-      // );
+      const existingIndex = state.parsedTranslatedParagraphs.findIndex(
+        (seg) => seg.paragraph_idx === value.paragraph_idx,
+      );
 
-      
-      // if (existingIndex !== -1) {
-      //   // Update existing segment
-      //   console.log({ existingIndex });
-      //   const updatedParagraphs = [...state.parsedTranslatedParagraphs];
-      //   updatedParagraphs[existingIndex] = value;
-      //   console.log({ updatedParagraphs });
-      //   return { parsedTranslatedParagraphs: updatedParagraphs };
-      // }
+      if (existingIndex !== -1) {
+        // Update existing segment
+        console.log({ existingIndex });
+        const updatedParagraphs = [...state.parsedTranslatedParagraphs];
+        updatedParagraphs[existingIndex] = value;
+        console.log({ updatedParagraphs });
+        return { parsedTranslatedParagraphs: updatedParagraphs };
+      }
 
-      // // Add new segment
-      // return { parsedCloseCaption: [...state.parsedCloseCaption, value] };
-
+      // Add new segment
       const combinedData = [...state.parsedTranslatedParagraphs, value];
 
       return {

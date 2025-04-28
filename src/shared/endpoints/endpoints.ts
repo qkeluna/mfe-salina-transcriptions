@@ -219,6 +219,9 @@ export const SALINA = {
   },
 
   TRANSLATED_TRANSCRIPT: {
+    GET: {
+      MERGE_TRANSLATED_IDS: `${CONFIG.SALINA_API_URL_V1}/version/translate/paragraphs/excluded`,
+    },
     POST: {
       ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
