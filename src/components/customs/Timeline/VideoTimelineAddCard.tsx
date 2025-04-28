@@ -20,8 +20,10 @@ import ObjectID from 'bson-objectid';
 import { PlusCircle } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  getVideoTranslationsIDB,
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranslationIDB,
+  removeVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
   TranscribeSegment,
@@ -106,11 +108,13 @@ export const VideoTimelineAddCard = ({
     setShowTranslatedCloseCaption,
     isWordCountMatch,
     translationTargetLanguage,
+    selectedPlatform,
   } = useTranslatedStore([
     'showTranslatedCloseCaption',
     'setShowTranslatedCloseCaption',
     'isWordCountMatch',
     'translationTargetLanguage',
+    'selectedPlatform',
   ]);
 
   const isInShareVideo = pathname === '/transcriptions/shared';
@@ -310,20 +314,42 @@ export const VideoTimelineAddCard = ({
   // };
 
   // Handle call to add translated segment to create a new permanent translated segment and update the ID with the response
+
+  // fetches all persisted translated close caption
+  const getAllTranslatedCloseCaption = async () => {
+    const persistedCloseCaption = await getVideoTranslationsIDB(
+      processId || '',
+      `${selectedPlatform}-${getTranslationService(isWordCountMatch)}`,
+      'all',
+      'close_caption',
+    );
+
+    return persistedCloseCaption;
+  };
+
   const handlePostTranslationSegment = async (
     startTimestamp: string,
     endTimestamp: string,
     targetIndex: number,
     translatedCaptionSegments: TranslatedCloseCaption[],
     version: number,
+    submittedText: string = '',
   ) => {
     try {
+      if (!translationLanguage && !translationTargetLanguage.value) {
+        return translatedCaptionSegments;
+      }
+
+      const allTranslatedCloseCaption = await getAllTranslatedCloseCaption();
+
       const translationPayload: AddNewTranslatedSegmentPayload = {
         process_id: processId!,
-        target_translation_iso_code: translationLanguage!,
+        target_translation_iso_code:
+          translationLanguage || translationTargetLanguage.value,
         model_used: getTranslationService(isWordCountMatch),
         timestamp_start: startTimestamp,
         timestamp_end: endTimestamp,
+        timestamp_text: submittedText,
       };
 
       const translationResponse =
@@ -339,8 +365,17 @@ export const VideoTimelineAddCard = ({
             _id: translationResponse.data.translated_segment,
             timestamp_start: startTimestamp,
             timestamp_end: endTimestamp,
-            timestamp_text: '',
-            words: [],
+            timestamp_text: submittedText,
+            words:
+              translationResponse.data.translated_words.map((word) => ({
+                ...word,
+                _id: word._id,
+                timestamp_text: word.timestamp_text || '',
+                timestamp_start: word.timestamp_start || '',
+                timestamp_end: word.timestamp_end || '',
+                confidence: word.confidence || 0,
+                speaker: word.speaker || 'etc',
+              })) || [],
           });
         }
       }
@@ -381,8 +416,11 @@ export const VideoTimelineAddCard = ({
       await Promise.all([
         persistVideoTranslationIDB(
           processId || '',
-          `${translationService}-${getTranslationService(isWordCountMatch)}`,
-          translationLanguage || '',
+          `${translationService || 'gpt'}-${getTranslationService(isWordCountMatch)}`,
+          translationLanguage ||
+            translationTargetLanguage.value ||
+            Object.keys(allTranslatedCloseCaption).at(-1) ||
+            '',
           finalSegments,
           'close_caption',
         ),
@@ -392,7 +430,7 @@ export const VideoTimelineAddCard = ({
         //   translationLanguage || '',
         //   updatedTranslatedData,
         // ),
-      ]).then(() => {
+      ]).then(async () => {
         setShowTranslatedCloseCaption(finalSegments);
         // setShowTranslatedData(updatedTranslatedData);
 
@@ -404,7 +442,8 @@ export const VideoTimelineAddCard = ({
 
         setTranslatedSentencesDetails([]);
         showTranslatedSentences({
-          target_translation_iso_code: translationLanguage!,
+          target_translation_iso_code:
+            translationLanguage || translationTargetLanguage.value,
           isWordCountMatchPayload: isWordCountMatch,
           refetchApi: true,
         });
@@ -412,6 +451,16 @@ export const VideoTimelineAddCard = ({
         queryClient.invalidateQueries({
           queryKey: ['version-history-translated'],
         });
+
+        if (Object.keys(allTranslatedCloseCaption).length > 1) {
+          await removeVideoTranslationIDB(
+            processId || '',
+            `gpt-${getTranslationService(isWordCountMatch)}`,
+            translationLanguage || translationTargetLanguage.label,
+            translationTargetLanguage,
+            'close_caption',
+          );
+        }
       });
 
       return finalSegments;
@@ -426,11 +475,21 @@ export const VideoTimelineAddCard = ({
     newTimestamp: TranscribeSegment,
     insertIndex: number,
   ) => {
+    const allTranslatedCloseCaption = await getAllTranslatedCloseCaption();
+
+    if (
+      !allTranslatedCloseCaption ||
+      Object.keys(allTranslatedCloseCaption).length === 0
+    ) {
+      return;
+    }
+
     try {
       let updatedParsedCloseCaption: TranscribeSegment[] = [];
 
       if (showTranslatedCloseCaption.length !== 0) {
         const translatedCaptionSegments = [...showTranslatedCloseCaption];
+        const tempId = ObjectID(new Date().getSeconds()).toHexString();
 
         const targetIndex =
           insertIndex === -1 ? translatedCaptionSegments.length : insertIndex;
@@ -457,7 +516,7 @@ export const VideoTimelineAddCard = ({
         }
 
         translatedCaptionSegments.splice(targetIndex, 0, {
-          _id: `${Math.random()}-${new Date().getTime()}`,
+          _id: tempId,
           timestamp_start: startTimestamp,
           timestamp_end: endTimestamp,
           timestamp_text: '',
@@ -490,8 +549,11 @@ export const VideoTimelineAddCard = ({
         if (updatedParsedCloseCaption.length !== 0) {
           persistVideoTranslationIDB(
             processId || '',
-            `${translationService}-${getTranslationService(isWordCountMatch)}`,
-            translationLanguage || '',
+            `${translationService || 'gpt'}-${getTranslationService(isWordCountMatch)}`,
+            translationLanguage ||
+              translationTargetLanguage.value ||
+              Object.keys(allTranslatedCloseCaption).at(-1) ||
+              '',
             updatedParsedCloseCaption,
             'close_caption',
           );
@@ -499,15 +561,56 @@ export const VideoTimelineAddCard = ({
 
         // add permanent translation segment if the new timestamp is not temporary
         if (!newTimestamp.isTemp) {
-          setTimeout(async () => {
+          if (translationLanguage) {
+            document.dispatchEvent(
+              new CustomEvent('translated-edit', {
+                detail: {
+                  isTranslatedEditDisabled: false,
+                },
+              }),
+            );
+
+            setTimeout(async () => {
+              const segmentElement = document.getElementById(
+                `editable-closeCaption-translated-${tempId}`,
+              );
+
+              if (segmentElement) {
+                segmentElement.focus();
+              }
+            }, 10);
+
+            document.addEventListener(
+              'segmentTranslatedTextSubmit',
+              async function handleTranslationSubmit(e) {
+                const event = e as CustomEvent<{ id: string; text: string }>;
+                if (event.detail.id === tempId) {
+                  await handlePostTranslationSegment(
+                    startTimestamp,
+                    endTimestamp,
+                    targetIndex,
+                    showTranslatedCloseCaption,
+                    newTimestamp.version,
+                    event.detail.text,
+                  );
+
+                  document.removeEventListener(
+                    'segmentTranslatedTextSubmit',
+                    handleTranslationSubmit,
+                  );
+                }
+              },
+            );
+          } else {
             await handlePostTranslationSegment(
               startTimestamp,
               endTimestamp,
               targetIndex,
               showTranslatedCloseCaption,
               newTimestamp.version,
+              '',
             );
-          }, 10);
+          }
         }
       }
     } catch (error) {
@@ -583,9 +686,7 @@ export const VideoTimelineAddCard = ({
 
     setCloseCaptionDetails([...clonedCloseCaptionDetails]);
 
-    if (translationLanguage) {
-      handleAddTranslationSegment(segmentToBeAdded, index);
-    }
+    handleAddTranslationSegment(segmentToBeAdded, index);
 
     if (!ApiResponseData.isTemp) {
       persistVideoTranscriptCloseCaptionIDB(
@@ -628,7 +729,7 @@ export const VideoTimelineAddCard = ({
     }
   };
 
-  // Add segment with text using the addSegment endpoint
+  // Add original transcript segment with text using the addSegment endpoint
   const handleAddSegmentWithText = (tempId: string, text: string) => {
     setIsLoading(true);
 
@@ -723,6 +824,14 @@ export const VideoTimelineAddCard = ({
 
         setIsLoading(false);
         resetReactVirtualized();
+
+        document.dispatchEvent(
+          new CustomEvent('translated-edit', {
+            detail: {
+              isTranslatedEditDisabled: true,
+            },
+          }),
+        );
 
         // event listener to call the addSegment endpoint and persist new text to indexedDB
         document.addEventListener(
