@@ -6,14 +6,14 @@ import {
 } from '@/lib/helpers/boolHelpers';
 
 // This helper mock recreates the behavior of toSeconds for testing
-const mockToSeconds = (timeString: string | undefined): number => {
-  if (!timeString) return 0;
-  const parts = timeString.split(':');
-  const hours = parseInt(parts[0], 10);
-  const minutes = parseInt(parts[1], 10);
-  const seconds = parseInt(parts[2], 10);
-  return hours * 3600 + minutes * 60 + seconds;
-};
+// const mockToSeconds = (timeString: string | undefined): number => {
+//   if (!timeString) return 0;
+//   const parts = timeString.split(':');
+//   const hours = parseInt(parts[0], 10);
+//   const minutes = parseInt(parts[1], 10);
+//   const seconds = parseInt(parts[2], 10);
+//   return hours * 3600 + minutes * 60 + seconds;
+// };
 
 // Mock the stringHelpers module to avoid dependencies
 vi.mock('@/lib/helpers/stringHelpers', () => ({
