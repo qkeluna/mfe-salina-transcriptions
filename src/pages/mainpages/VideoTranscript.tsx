@@ -123,14 +123,22 @@ const VideoTranscript = ({ className = '' }: Props) => {
   }, [videoCurrentTime]);
 
   const mergeCorrespondingTranslations = async () => {
-    if (!translationTargetLanguage) return;
+    if (!translationTargetLanguage) {
+      resetEdits();
+      resetReactVirtualized();
+      return;
+    }
 
     const mergeParagraphIds = Object.entries(pendingEdits)
       .filter(([_, edits]) => edits.some((edit) => edit.type === 'merge'))
       .map((item) => item[1])
       .flat(1);
 
-    if (!mergeParagraphIds || mergeParagraphIds.length === 0) return;
+    if (!mergeParagraphIds || mergeParagraphIds.length === 0) {
+      resetEdits();
+      resetReactVirtualized();
+      return;
+    }
 
     const filteredMergeParagraphId = Object.entries(pendingEdits)
       .filter(([_, edits]) =>
@@ -155,11 +163,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
       paragraphIds.has(item.paragraph_id),
     );
 
+    console.log({ filteredShowTranslatedData, showTranslatedData });
+
     const highestVersion = Math.max(
       ...filteredShowTranslatedData.map((item) => item.version || 0),
     );
-
-    console.log({ filteredShowTranslatedData, highestVersion });
 
     const sortedFilteredShowTranslatedData = sortByTimestampStart(
       filteredShowTranslatedData,
@@ -202,7 +210,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       model_used: getTranslationService(isWordCountMatch),
       timestamp_start: newParagraphStart,
       timestamp_end: newParagraphEnd,
-      version: highestVersion,
+      version: highestVersion + 1,
     };
 
     console.log({ getMergeTranslatedIdPayload });

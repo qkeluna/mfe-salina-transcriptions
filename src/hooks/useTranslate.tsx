@@ -172,7 +172,7 @@ const useTranslate = () => {
       translated_by: selectedPlatform || 'gpt',
       is_reprocess: true,
       is_match_word_count: isWordCountMatch,
-      model: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
+      model: isWordCountMatch ? 'o4-mini' : 'gpt-4o',
       to_reprocess: {
         // transcript_segment_idx: ,
         segments: toReprocessTranslatedData,
@@ -446,7 +446,7 @@ const useTranslate = () => {
         ...translatePayload,
         target_translation_iso_code,
         length: 30,
-        model_used: isWordCountMatch ? 'o1-mini' : 'gpt-4o',
+        model_used: isWordCountMatch ? 'o4-mini' : 'gpt-4o',
       });
 
       // const progress = response.data[0]?.progress_bar;
@@ -1006,7 +1006,12 @@ const useTranslate = () => {
         success: true,
       };
     } catch (error) {
-      console.log(error);
+      // translateVideo({
+      //   language,
+      //   isWordCountMatchPayload,
+      //   reprocess,
+      // });
+
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
       const errorMessages = [

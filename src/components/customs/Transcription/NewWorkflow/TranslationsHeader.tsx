@@ -318,7 +318,7 @@ const TranslationsHeader = () => {
       if (wholeNumberPercentage === 100) {
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
-        setTranslatedProgress(0);
+        // setTranslatedProgress(0);
 
         setShowTranslatedCloseCaption([]);
 
