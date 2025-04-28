@@ -10,7 +10,7 @@ vi.mock('@/dataServices/bebot/chatroom', () => ({
         pages: [
           {
             data: [{ id: '1', title: 'Chatroom 1' }],
-            meta: { pagination: { current_page: 1, total_pages: 2 } },
+            metadata: { current_page: 1, total_pages: 2 },
           },
         ],
       },
