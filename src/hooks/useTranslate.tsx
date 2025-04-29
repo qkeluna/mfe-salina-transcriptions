@@ -898,7 +898,7 @@ const useTranslate = () => {
         process_id: processId!,
         language_code: language.value,
         model_used: getTranslationService(isWordCountMatchPayload),
-        skip: page,
+        page: page,
       });
 
       const translatedData = response.data;
