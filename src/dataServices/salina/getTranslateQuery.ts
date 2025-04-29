@@ -238,7 +238,7 @@ export const useTranslateQuery = () => {
     process_id: string;
     language_code: string;
     model_used: string;
-    skip?: number;
+    page?: number;
     limit?: number;
     // model_used: string;
   }) => {
