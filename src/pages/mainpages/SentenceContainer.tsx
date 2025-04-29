@@ -13,6 +13,7 @@ import {
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import { populateWords } from '@/lib/helpers/stringHelpers';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import {
   PendingSentenceEdits,
   TranscribeWord,
@@ -252,8 +253,7 @@ const SentenceContainer = () => {
       console.log('error', error);
 
       const updatedTranslatedData = translatedSentencesDetails.map((item) => {
-        const newStatus: 'synced' | 'pending' | 'failed' | '' =
-          item.syncing_status ? 'failed' : '';
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
         return {
           ...item,

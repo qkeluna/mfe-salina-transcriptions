@@ -31,6 +31,7 @@ import {
 } from '@/zustand/stores/translateStore';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
@@ -1345,9 +1346,6 @@ const useTranslate = () => {
         );
 
         const updatedParagraphs = clonedShowTranslatedParagraphs.map((item) => {
-          const newStatus: 'synced' | 'pending' | 'failed' | '' =
-            item.syncing_status === 'pending' ? 'synced' : '';
-
           if (
             payload.ids.includes(item._id) &&
             updatedParagraphsById[item._id]
@@ -1367,7 +1365,7 @@ const useTranslate = () => {
                   timestamp_start: word.timestamp_start,
                   timestamp_end: word.timestamp_end,
                 })) || item.words,
-              syncing_status: newStatus,
+              syncing_status: 'synced' as SyncingStatus,
             };
           }
           return item;
@@ -1396,8 +1394,7 @@ const useTranslate = () => {
       console.error(error);
 
       const updatedTranslatedData = showTranslatedData.map((item) => {
-        const newStatus: 'synced' | 'pending' | 'failed' | '' =
-          item.syncing_status ? 'failed' : '';
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
         return {
           ...item,
@@ -1440,11 +1437,7 @@ const useTranslate = () => {
         const updatedSegmentsById = Object.fromEntries(
           response.data.map((item) => [item._id, item]),
         );
-
         const updatedSegments = clonedShowTranslatedCloseCaption.map((item) => {
-          const newStatus: 'synced' | 'pending' | 'failed' | '' =
-            item.syncing_status === 'pending' ? 'synced' : '';
-
           if (payload.ids.includes(item._id) && updatedSegmentsById[item._id]) {
             const updatedItem = updatedSegmentsById[item._id];
             return {
@@ -1461,7 +1454,7 @@ const useTranslate = () => {
                   timestamp_start: word.timestamp_start,
                   timestamp_end: word.timestamp_end,
                 })) || item.words,
-              syncing_status: newStatus,
+              syncing_status: 'synced' as SyncingStatus,
             };
           }
           return item;
@@ -1492,8 +1485,7 @@ const useTranslate = () => {
 
       const updatedTranslatedData = showTranslatedCloseCaptionZustand.map(
         (item) => {
-          const newStatus: 'synced' | 'pending' | 'failed' | '' =
-            item.syncing_status ? 'failed' : '';
+          const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
           return {
             ...item,
@@ -1538,9 +1530,6 @@ const useTranslate = () => {
         );
 
         const updatedSentences = clonedShowTranslatedSentences.map((item) => {
-          const newStatus: 'synced' | 'pending' | 'failed' | '' =
-            item.syncing_status === 'pending' ? 'synced' : '';
-
           if (
             payload.ids.includes(item._id) &&
             updatedSentencesById[item._id]
@@ -1560,7 +1549,7 @@ const useTranslate = () => {
                   timestamp_start: word.timestamp_start,
                   timestamp_end: word.timestamp_end,
                 })) || item.words,
-              syncing_status: newStatus,
+              syncing_status: 'synced' as SyncingStatus,
             };
           }
           return item;
@@ -1590,8 +1579,7 @@ const useTranslate = () => {
       console.error(error);
 
       const updatedTranslatedData = translatedSentencesDetails.map((item) => {
-        const newStatus: 'synced' | 'pending' | 'failed' | '' =
-          item.syncing_status ? 'failed' : '';
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
         return {
           ...item,

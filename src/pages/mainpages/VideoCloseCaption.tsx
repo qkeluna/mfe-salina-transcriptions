@@ -61,6 +61,7 @@ import useResetEdits from '@/hooks/useResetEdits';
 import { useQueryClient } from 'react-query';
 import { populateWords } from '@/lib/helpers/stringHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -714,8 +715,7 @@ const VideoCloseCaption = () => {
       console.error('Error updating translated segments:', error);
 
       const updatedTranslatedData = showTranslatedCloseCaption.map((item) => {
-        const newStatus: 'synced' | 'pending' | 'failed' | '' =
-          item.syncing_status ? 'failed' : '';
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
         return {
           ...item,
