@@ -25,7 +25,10 @@ import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import {
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn, getTranslationService } from '@/lib/utils';
@@ -56,7 +59,8 @@ import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import useResetEdits from '@/hooks/useResetEdits';
 import { useQueryClient } from 'react-query';
-import useTranslate from '@/hooks/useTranslate';
+import { populateWords } from '@/lib/helpers/stringHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -374,7 +378,6 @@ const VideoCloseCaption = () => {
     setPendingEdits,
     setIsTranscriptEditing,
     isTranslationsEditing,
-    setIsTranslationsEditing,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -389,11 +392,7 @@ const VideoCloseCaption = () => {
     'setIsTranslationsEditing',
   ]);
 
-  const {
-    setSentencesDetails,
-    setCallSentences,
-    setTranslatedSentencesDetails,
-  } = useIdiomsStore([
+  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
     'setSentencesDetails',
     'setCallSentences',
     'setTranslatedSentencesDetails',
@@ -403,11 +402,9 @@ const VideoCloseCaption = () => {
 
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const {
-    handleGetTranslationTranscript,
-    showTranslatedSegments,
-    showTranslatedSentences,
-  } = useTranslate();
+
+  const { refetchAllTranslatedTranscripts, getOverlappingTranscripts } =
+    useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -415,17 +412,20 @@ const VideoCloseCaption = () => {
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const targetTranslationISOCode = searchParams.get('translationLanguage');
+  const translationService = searchParams.get('translationService');
 
   const {
     translationTargetLanguage,
     hideTranslatedData,
     showTranslatedCloseCaption,
     isWordCountMatch,
+    setShowTranslatedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
     'showTranslatedCloseCaption',
     'isWordCountMatch',
+    'setShowTranslatedCloseCaption',
   ]);
 
   const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
@@ -634,6 +634,7 @@ const VideoCloseCaption = () => {
 
   const handleUpdateTranslatedSegment = async () => {
     setIsSavingEdits(true);
+    const modelUsed = getTranslationService(isWordCountMatch);
 
     const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
       const latestEdit = edits[edits.length - 1];
@@ -646,6 +647,53 @@ const VideoCloseCaption = () => {
     });
 
     try {
+      const updatedTranslatedCaption = [...showTranslatedCloseCaption];
+
+      let updatedParagraphIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedTranslatedCaption.findIndex(
+          (item) => item._id === edit.segment_id,
+        );
+
+        if (index !== -1) {
+          updatedTranslatedCaption[index] = {
+            ...updatedTranslatedCaption[index],
+            timestamp_text: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and captions
+        updatedSentenceIds = getOverlappingTranscripts({
+          edit,
+          type: 'sentence',
+        });
+      });
+
+      setShowTranslatedCloseCaption(updatedTranslatedCaption);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService || 'gpt'}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedCaption,
+        'close_caption',
+      ).then(() => {
+        setIsTyping(false);
+        resetEdits();
+      });
+
       await batchUpdateTranslatedSegment({
         process_id: processId || '',
         model_used: getTranslationService(isWordCountMatch),
@@ -653,146 +701,37 @@ const VideoCloseCaption = () => {
         segments: latestEdits,
       }).then(async (response) => {
         if (response?.data && response.data.data) {
-          await showTranslatedSegments({
-            process_id: processId!,
-            target_translation_iso_code: targetTranslationISOCode || '',
-            model_used: getTranslationService(isWordCountMatch),
-            skip: 1,
-            fetchApi: true,
+          await refetchAllTranslatedTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            segment_ids: latestEdits.map((item) => item.segment_id),
+            sentence_ids: updatedSentenceIds,
+            translationTargetLanguage,
           });
-
-          handleGetTranslationTranscript({
-            language: translationTargetLanguage,
-            isWordCountMatchPayload: isWordCountMatch,
-          });
-
-          setTranslatedSentencesDetails([]);
-          showTranslatedSentences({
-            target_translation_iso_code: targetTranslationISOCode!,
-            isWordCountMatchPayload: isWordCountMatch,
-            refetchApi: true,
-          });
-
-          queryClient.invalidateQueries({
-            queryKey: ['version-history-translated'],
-          });
-
-          resetReactVirtualized();
-
-          setIsSavingEdits(false);
-          setIsTranslationsEditing(false);
-          setIsTyping(false);
-
-          resetEdits();
-
-          // TODO: Uncomment this when the backend response is stable
-          // const updatedTranslatedData = [...showTranslatedData];
-          // const updatedTranslatedSegments = [...showTranslatedCloseCaption];
-
-          // response.data.data.old_segments.forEach(
-          //   (oldSegment: TranscribeSegment, index: number) => {
-          //     const newSegment = response.data.data.new_segments[index];
-
-          //     for (let i = 0; i < updatedTranslatedData.length; i++) {
-          //       const transcriptData = updatedTranslatedData[i];
-
-          //       const segmentIndex = transcriptData.segments.findIndex(
-          //         (segment) => segment._id === oldSegment.segment_id,
-          //       );
-
-          //       if (segmentIndex !== -1) {
-          //         const updatedSegments = [...transcriptData.segments];
-          //         updatedSegments[segmentIndex] = {
-          //           ...updatedSegments[segmentIndex],
-          //           timestamp_text: newSegment.timestamp_text,
-          //           timestamp_start: newSegment.timestamp_start,
-          //           timestamp_end: newSegment.timestamp_end,
-          //           words: newSegment.words.map((w: TranslatedWord) => ({
-          //             ...w,
-          //             __id: w.word_id,
-          //             timestamp_text: w.timestamp_text,
-          //           })),
-          //         };
-
-          //         updatedTranslatedData[i] = {
-          //           ...transcriptData,
-          //           segments: updatedSegments.map((segment) => ({
-          //             ...segment,
-          //             words: segment.words?.map((w: TranslatedWord) => ({
-          //               ...w,
-          //               __id: w._id,
-          //               // timestamp_start: w.timestamp_start,
-          //               // timestamp_end: w.timestamp_end,
-          //               // speaker: w.speaker,
-          //               // version: w.version,
-          //               // confidence: w.confidence,
-          //               timestamp_text: w.timestamp_text,
-          //             })),
-          //           })),
-          //           timestamp_text: updatedSegments
-          //             .map((segment) => segment.timestamp_text)
-          //             .join(' '),
-          //           timestamp_start: newSegment.timestamp_start,
-          //           timestamp_end: newSegment.timestamp_end,
-          //         };
-
-          //         break;
-          //       }
-          //     }
-
-          //     const closeCaptionIndex = updatedTranslatedSegments.findIndex(
-          //       (caption) => caption._id === oldSegment.segment_id,
-          //     );
-
-          //     if (closeCaptionIndex !== -1) {
-          //       updatedTranslatedSegments[closeCaptionIndex] = {
-          //         ...updatedTranslatedSegments[closeCaptionIndex],
-          //         timestamp_text: newSegment.timestamp_text,
-          //         timestamp_start: newSegment.timestamp_start,
-          //         timestamp_end: newSegment.timestamp_end,
-          //         words: newSegment.words.map((w: TranslatedWord) => ({
-          //           ...w,
-          //           __id: w.word_id,
-          //           timestamp_text: w.timestamp_text,
-          //         })),
-          //       };
-          //     }
-          //   },
-          // );
-
-          // persistVideoTranslationIDB(
-          //   processId || '',
-          //   `${translationService}-${getTranslationService(isWordCountMatch)}`,
-          //   targetTranslationISOCode || '',
-          //   updatedTranslatedSegments,
-          //   'close_caption',
-          // ).then(() => {
-          //   persistVideoTranslationIDB(
-          //     processId || '',
-          //     `${translationService}-${getTranslationService(isWordCountMatch)}`,
-          //     targetTranslationISOCode || '',
-          //     updatedTranslatedData,
-          //   );
-
-          //   queryClient.invalidateQueries({
-          //     queryKey: ['version-history-translated'],
-          //   });
-
-          //   setShowTranslatedCloseCaption(updatedTranslatedSegments);
-          //   setShowTranslatedData(updatedTranslatedData);
-
-          //   resetReactVirtualized();
-
-          //   setIsSavingEdits(false);
-          //   setIsTranslationsEditing(false);
-          //   setIsTyping(false);
-
-          //   resetEdits();
-          // });
         }
       });
     } catch (error) {
       console.error('Error updating translated segments:', error);
+
+      const updatedTranslatedData = showTranslatedCloseCaption.map((item) => {
+        const newStatus: 'synced' | 'pending' | 'failed' | '' =
+          item.syncing_status ? 'failed' : '';
+
+        return {
+          ...item,
+          syncing_status: newStatus,
+        };
+      });
+
+      setShowTranslatedCloseCaption(updatedTranslatedData);
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService || 'gpt'}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedData,
+        'close_caption',
+      );
+
       resetEdits();
     }
   };

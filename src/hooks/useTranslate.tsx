@@ -60,6 +60,9 @@ const useTranslate = () => {
     getUserTranslateParagraph,
     getTranslatedSegments,
     getTanslatedParagraph,
+    getTranslatedParagraphById,
+    getTranslatedSegmentById,
+    getTranslatedSentenceById,
   } = useTranslateQuery();
 
   const processId = searchParams.get('processId');
@@ -898,7 +901,7 @@ const useTranslate = () => {
         process_id: processId!,
         language_code: language.value,
         model_used: getTranslationService(isWordCountMatchPayload),
-        page: page,
+        page,
       });
 
       const translatedData = response.data;
@@ -1317,6 +1320,297 @@ const useTranslate = () => {
     }
   };
 
+  // Refetch the paragraph by id, update the translated paragraph UI, and persist the updated paragraph to the IDB
+  const handleUpdateParagraphById = async ({
+    language,
+    payload,
+  }: {
+    language: SelectedLanguage;
+    payload: {
+      process_id: string;
+      ids: string[];
+    };
+  }) => {
+    const modelUsedPayload = getTranslationService(isWordCountMatch);
+
+    try {
+      const response = await getTranslatedParagraphById(payload);
+
+      if (response.data) {
+        const clonedShowTranslatedParagraphs = [...showTranslatedData];
+
+        // create map of updated paragraphs by ID
+        const updatedParagraphsById = Object.fromEntries(
+          response.data.map((item) => [item._id, item]),
+        );
+
+        const updatedParagraphs = clonedShowTranslatedParagraphs.map((item) => {
+          const newStatus: 'synced' | 'pending' | 'failed' | '' =
+            item.syncing_status === 'pending' ? 'synced' : '';
+
+          if (
+            payload.ids.includes(item._id) &&
+            updatedParagraphsById[item._id]
+          ) {
+            const updatedItem = updatedParagraphsById[item._id];
+            return {
+              ...item,
+              timestamp_text:
+                updatedItem.timestamp_text || updatedItem.text || '',
+              timestamp_start:
+                updatedItem.timestamp_start || item.timestamp_start,
+              timestamp_end: updatedItem.timestamp_end || item.timestamp_end,
+              words:
+                updatedItem.words?.map((word) => ({
+                  _id: word._id,
+                  timestamp_text: word.timestamp_text,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                })) || item.words,
+              syncing_status: newStatus,
+            };
+          }
+          return item;
+        });
+
+        setShowTranslatedData(updatedParagraphs);
+
+        setTimeout(() => {
+          const paragraphsWithStatus = updatedParagraphs.map((item) => ({
+            ...item,
+            syncing_status:
+              item.syncing_status === 'synced' ? '' : item.syncing_status,
+          }));
+
+          setShowTranslatedData(paragraphsWithStatus);
+
+          persistVideoTranslationIDB(
+            processId || '',
+            `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+            language.value,
+            paragraphsWithStatus,
+          );
+        }, 3000);
+      }
+    } catch (error) {
+      console.error(error);
+
+      const updatedTranslatedData = showTranslatedData.map((item) => {
+        const newStatus: 'synced' | 'pending' | 'failed' | '' =
+          item.syncing_status ? 'failed' : '';
+
+        return {
+          ...item,
+          syncing_status: newStatus,
+        };
+      });
+
+      setShowTranslatedData(updatedTranslatedData);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+        language.value,
+        updatedTranslatedData,
+      );
+    }
+  };
+
+  const handleUpdateSegmentsById = async ({
+    language,
+    payload,
+  }: {
+    language: SelectedLanguage;
+    payload: {
+      process_id: string;
+      ids: string[];
+    };
+  }) => {
+    const modelUsedPayload = getTranslationService(isWordCountMatch);
+
+    try {
+      const response = await getTranslatedSegmentById(payload);
+
+      if (response.data) {
+        const clonedShowTranslatedCloseCaption = [
+          ...showTranslatedCloseCaptionZustand,
+        ];
+
+        // create map of updated segments by ID
+        const updatedSegmentsById = Object.fromEntries(
+          response.data.map((item) => [item._id, item]),
+        );
+
+        const updatedSegments = clonedShowTranslatedCloseCaption.map((item) => {
+          const newStatus: 'synced' | 'pending' | 'failed' | '' =
+            item.syncing_status === 'pending' ? 'synced' : '';
+
+          if (payload.ids.includes(item._id) && updatedSegmentsById[item._id]) {
+            const updatedItem = updatedSegmentsById[item._id];
+            return {
+              ...item,
+              timestamp_text:
+                updatedItem.timestamp_text || updatedItem.text || '',
+              timestamp_start:
+                updatedItem.timestamp_start || item.timestamp_start,
+              timestamp_end: updatedItem.timestamp_end || item.timestamp_end,
+              words:
+                updatedItem.words?.map((word) => ({
+                  _id: word._id,
+                  timestamp_text: word.timestamp_text,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                })) || item.words,
+              syncing_status: newStatus,
+            };
+          }
+          return item;
+        });
+
+        setShowTranslatedCloseCaption(updatedSegments);
+
+        setTimeout(() => {
+          const segmentsWithStatus = updatedSegments.map((item) => ({
+            ...item,
+            syncing_status:
+              item.syncing_status === 'synced' ? '' : item.syncing_status,
+          }));
+
+          setShowTranslatedCloseCaption(segmentsWithStatus);
+
+          persistVideoTranslationIDB(
+            processId || '',
+            `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+            language.value,
+            segmentsWithStatus,
+            'close_caption',
+          );
+        }, 3000);
+      }
+    } catch (error) {
+      console.error(error);
+
+      const updatedTranslatedData = showTranslatedCloseCaptionZustand.map(
+        (item) => {
+          const newStatus: 'synced' | 'pending' | 'failed' | '' =
+            item.syncing_status ? 'failed' : '';
+
+          return {
+            ...item,
+            syncing_status: newStatus,
+          };
+        },
+      );
+
+      setShowTranslatedCloseCaption(updatedTranslatedData);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+        language.value,
+        updatedTranslatedData,
+        'close_caption',
+      );
+    }
+  };
+
+  const handleUpdateSentencesById = async ({
+    language,
+    payload,
+  }: {
+    language: SelectedLanguage;
+    payload: {
+      process_id: string;
+      ids: string[];
+    };
+  }) => {
+    const modelUsedPayload = getTranslationService(isWordCountMatch);
+
+    try {
+      const response = await getTranslatedSentenceById(payload);
+
+      if (response.data) {
+        const clonedShowTranslatedSentences = [...translatedSentencesDetails];
+
+        // create map of updated sentences by ID
+        const updatedSentencesById = Object.fromEntries(
+          response.data.map((item) => [item._id, item]),
+        );
+
+        const updatedSentences = clonedShowTranslatedSentences.map((item) => {
+          const newStatus: 'synced' | 'pending' | 'failed' | '' =
+            item.syncing_status === 'pending' ? 'synced' : '';
+
+          if (
+            payload.ids.includes(item._id) &&
+            updatedSentencesById[item._id]
+          ) {
+            const updatedItem = updatedSentencesById[item._id];
+            return {
+              ...item,
+              sentence:
+                updatedItem.timestamp_text || updatedItem.sentence || '',
+              timestamp_start:
+                updatedItem.timestamp_start || item.timestamp_start,
+              timestamp_end: updatedItem.timestamp_end || item.timestamp_end,
+              words:
+                updatedItem.words?.map((word) => ({
+                  _id: word._id,
+                  timestamp_text: word.timestamp_text,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                })) || item.words,
+              syncing_status: newStatus,
+            };
+          }
+          return item;
+        });
+
+        setTranslatedSentencesDetails(updatedSentences);
+
+        setTimeout(() => {
+          const sentencesWithStatus = updatedSentences.map((item) => ({
+            ...item,
+            syncing_status:
+              item.syncing_status === 'synced' ? '' : item.syncing_status,
+          }));
+
+          setTranslatedSentencesDetails(sentencesWithStatus);
+
+          persistVideoTranslationIDB(
+            processId || '',
+            `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+            language.value,
+            sentencesWithStatus,
+            'sentence',
+          );
+        }, 3000);
+      }
+    } catch (error) {
+      console.error(error);
+
+      const updatedTranslatedData = translatedSentencesDetails.map((item) => {
+        const newStatus: 'synced' | 'pending' | 'failed' | '' =
+          item.syncing_status ? 'failed' : '';
+
+        return {
+          ...item,
+          syncing_status: newStatus,
+        };
+      });
+
+      setTranslatedSentencesDetails(updatedTranslatedData);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${selectedPlatformZustandVal}-${modelUsedPayload}`,
+        language.value,
+        updatedTranslatedData,
+        'sentence',
+      );
+    }
+  };
+
   return {
     showTranslatedSentences,
     postTranslate,
@@ -1334,6 +1628,9 @@ const useTranslate = () => {
     showTranslatedParagraphs,
     showTranslatedSegments,
     handleGetMergeTranslatedId,
+    handleUpdateParagraphById,
+    handleUpdateSegmentsById,
+    handleUpdateSentencesById,
   };
 };
 

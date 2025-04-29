@@ -9,8 +9,10 @@ import {
   // ITranslateProgressResponse,
   IUpdateTranslatedDocsRequest,
 } from '@/lib/typings/IDocumentsTranslate';
+import { TranscriptBySentencesResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   TranslatedParagraphApiResponse,
+  TranslatedParagraphByIdApiResponse,
   TranslatedSegmentsResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
@@ -277,6 +279,78 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
+  // Fetch paragraph by id
+  const getTranslatedParagraphById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_PARAGRAPH}?${queryString}`;
+
+    const response = await GET<TranslatedParagraphByIdApiResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
+  // Fetch segment by id
+  const getTranslatedSegmentById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_SEGMENT}?${queryString}`;
+
+    const response = await GET<TranslatedSegmentsResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
+  // Fetch sentence by id
+  const getTranslatedSentenceById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_SENTENCE}?${queryString}`;
+
+    const response = await GET<TranscriptBySentencesResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
   return {
     getTranslatedSegments,
     getTanslatedParagraph,
@@ -289,5 +363,8 @@ export const useTranslateQuery = () => {
     getPaginatedTranslateDocs,
     updateTranslatedDocs,
     getUserTranslateBySegment,
+    getTranslatedParagraphById,
+    getTranslatedSegmentById,
+    getTranslatedSentenceById,
   };
 };

@@ -287,6 +287,11 @@ export const SALINA = {
       GET_TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence`,
       GET_TRANSLATED_SEGMENT_TIMESTAMPS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
 
+      // fetch by ID
+      GET_SINGLE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraph_by_id`,
+      GET_SINGLE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence_by_id`,
+      GET_SINGLE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/segment_by_id`,
+
       CREATE_WORD_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/words/create`,
       BATCH_UPDATE_PARAGRAPH_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/batch-update-translated`,
       BATCH_UPDATE_SEGMENT_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/segments/batch_update`,
@@ -340,6 +345,12 @@ export const SALINA = {
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
       TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+
+      // fetch by ID
+      PARAGRAPH_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/paragraph_by_id`,
+      SENTENCE_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/sentence_by_id`,
+      SEGMENT_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/segment_by_id`,
+
       // TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
       VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
       VERSION_HISTORY_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/history`,

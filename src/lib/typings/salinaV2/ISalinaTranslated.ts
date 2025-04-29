@@ -14,6 +14,14 @@ export interface TranslatedParagraphApiResponse {
   metadata: Metadata;
 }
 
+export interface TranslatedParagraphByIdApiResponse {
+  success: boolean;
+  server_response: string;
+  message: string;
+  data: TranslatedTimestampData[];
+  metadata: Metadata;
+}
+
 interface Metadata {
   has_more: boolean;
   next_cursor?: any;
@@ -34,6 +42,7 @@ export interface TranslatedTimestampData {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
+  text?: string;
   sentences: Sentence[];
   words?: TranslatedWords[];
   is_reprocess?: boolean;
@@ -72,9 +81,11 @@ export interface TranslatedCloseCaption {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text?: string;
+  text?: string;
   words: TranslatedWords[];
   process_id?: string;
   isTemp?: boolean;
+  syncing_status?: 'synced' | 'pending' | 'failed' | '';
 }
 
 // TRANSLATED SEGMENTS

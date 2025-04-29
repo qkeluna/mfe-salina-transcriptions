@@ -11,10 +11,7 @@ import { Button } from '@/components/ui';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
-import {
-  addWhiteSpaces,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores';
@@ -25,6 +22,7 @@ import {
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { IoCloudDoneOutline } from 'react-icons/io5';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 
@@ -164,11 +162,8 @@ const VideoSingleTranslatedTranscript = ({
       setIsTyping(true);
     }
 
-    const plainText = addWhiteSpaces(text);
-    const value = plainText.replace(/\n/g, '');
-
     setEditInfo({
-      text: value,
+      text,
       htmlContent,
       isInProgress: true,
     });
@@ -388,22 +383,35 @@ const VideoSingleTranslatedTranscript = ({
 
       {/* {words.length !== 0 && <TranslatedWordRender words={words} />} */}
 
-      <div className={cn('flex justify-end items-center mt-auto', '   ')}>
-        <Button
-          className="hover:bg-transparent hover:text-[#64748b] text-[#64748b]"
-          size="icon"
-          variant="ghost"
-          icon={<Icon.Reload className="w-4" />}
-          onClick={handleReprocess}
-        />
-        <p
+      <div className="flex justify-between items-center">
+        <div
           className={cn(
-            'text-[10px] text-[#64748b]',
-            // theme !== 'light' && 'text-[#C4C4C4]',
+            'flex gap-1 items-center text-[10px] text-[#64748b]',
+            isTranslationsEditing && 'invisible',
           )}
         >
-          {timestamp_text.split(' ').filter((item) => item !== '').length}wc
-        </p>
+          {data.syncing_status === 'synced' && (
+            <>
+              <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+              <p className="text-salina-green-500">Saved to cloud</p>
+            </>
+          )}
+          {data.syncing_status === 'pending' && (
+            <p className="animate-pulse">Saving...</p>
+          )}
+        </div>
+        <div className="flex justify-end items-center mt-auto">
+          <Button
+            className="hover:bg-transparent hover:text-[#64748b] text-[#64748b]"
+            size="icon"
+            variant="ghost"
+            icon={<Icon.Reload className="w-4" />}
+            onClick={handleReprocess}
+          />
+          <p className="text-[10px] text-[#64748b]">
+            {timestamp_text.split(' ').filter((item) => item !== '').length}wc
+          </p>
+        </div>
       </div>
     </div>
   );
