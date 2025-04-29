@@ -639,6 +639,8 @@ const VideoTranscription = () => {
 
   const { referenceClick } = useChatroomStore();
 
+  const pushed = useRef<boolean>(false);
+
   const pushToSieve = async ({
     url,
     tmpfileId,
@@ -667,14 +669,20 @@ const VideoTranscription = () => {
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
 
   useOnTabActive(() => {
-    if (audioVideoLinks?.data?.presigned_urls?.converted && tmpFileId && id) {
+    if (
+      audioVideoLinks?.data?.presigned_urls?.converted &&
+      !pushed.current &&
+      tmpFileId &&
+      id
+    ) {
+      pushed.current = true;
       pushToSieve({
         url: audioVideoLinks.data.presigned_urls.converted,
         tmpfileId: tmpFileId,
         processid: id,
       });
     }
-  });
+  }, [audioVideoLinks, id]);
 
   useEffect(() => {
     if (id) {

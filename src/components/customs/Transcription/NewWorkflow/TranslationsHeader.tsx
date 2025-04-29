@@ -308,7 +308,7 @@ const TranslationsHeader = () => {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguage,
-        used_model: modelUsedPayload,
+        model_used: modelUsedPayload,
       });
 
       const progressPercent = response.data.progress_percent_whole;
