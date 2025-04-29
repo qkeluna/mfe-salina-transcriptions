@@ -1,3 +1,4 @@
+import { SyncingStatus } from '../ICommon';
 import {
   PendingParagraphEdits,
   PendingSentenceEdits,
@@ -85,7 +86,7 @@ export interface TranslatedCloseCaption {
   words: TranslatedWords[];
   process_id?: string;
   isTemp?: boolean;
-  syncing_status?: 'synced' | 'pending' | 'failed' | '';
+  syncing_status?: SyncingStatus;
 }
 
 // TRANSLATED SEGMENTS

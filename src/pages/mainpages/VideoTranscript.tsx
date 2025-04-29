@@ -41,6 +41,7 @@ import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 
 interface Props {
   className?: string;
@@ -506,8 +507,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       console.error('Error updating translated paragraphs:', error);
 
       const updatedTranslatedData = showTranslatedData.map((item) => {
-        const newStatus: 'synced' | 'pending' | 'failed' | '' =
-          item.syncing_status ? 'failed' : '';
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
 
         return {
           ...item,

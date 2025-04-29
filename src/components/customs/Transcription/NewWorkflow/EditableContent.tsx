@@ -82,7 +82,9 @@ const EditableContent = ({
       if (currentHTML !== content) {
         const { from, to } = editor.state.selection;
 
-        editor.commands.setContent(content, false);
+        editor.commands.setContent(content, false, {
+          preserveWhitespace: 'full',
+        });
 
         // Restore cursor position after content update
         if (editor.isFocused) {
