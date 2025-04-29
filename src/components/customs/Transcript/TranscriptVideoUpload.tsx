@@ -16,11 +16,12 @@ import TranscriptDescription from './TranscriptDescription';
  * Renders the video upload interface with transcription features.
  */
 const TranscriptVideoUpload = () => {
-  const { videoDetails, currentCloseCaption, selectedCCToShow } =
+  const { videoDetails, currentCloseCaption, selectedCCToShow, showChatroom } =
     transcribeStore([
       'videoDetails',
       'currentCloseCaption',
       'selectedCCToShow',
+      'showChatroom',
     ]);
   const { setIsFullscreen, isFullscreen, insideModal } = videoPlayerStore([
     'setIsFullscreen',
@@ -73,7 +74,7 @@ const TranscriptVideoUpload = () => {
                 isFullscreen && 'h-[100%]',
               )}
             >
-              {!insideModal && <VideoUploadPlayer />}
+              {!insideModal && !showChatroom && <VideoUploadPlayer />}
 
               <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (
