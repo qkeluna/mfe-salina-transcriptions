@@ -153,7 +153,11 @@ const VideoTranscript = ({ className = '' }: Props) => {
       (item) => filteredMergeParagraphId[0] === item.paragraph_id,
     );
 
-    console.log({ filteredMergeOriginalParagraphId });
+    console.log({
+      filteredMergeOriginalParagraphId,
+      showTranslatedData,
+      filteredMergeParagraphId,
+    });
 
     const paragraphIds = new Set(
       mergeParagraphIds.map((obj) => obj.paragraph_id),

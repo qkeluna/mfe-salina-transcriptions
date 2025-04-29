@@ -308,7 +308,7 @@ const TranslationsHeader = () => {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguage,
-        used_model: modelUsedPayload,
+        model_used: modelUsedPayload,
       });
 
       const progressPercent = response.data.progress_percent_whole;
@@ -428,50 +428,6 @@ const TranslationsHeader = () => {
 
       const { to_reprocess } = parseData.data;
 
-      const reformedData = {
-        paragraph_id: to_reprocess.original_paragraph_id,
-        text: to_reprocess.paragraph_text,
-        language: parseData.data.target_translation_iso_code,
-        paragraph_idx: to_reprocess.paragraph_idx,
-        _id: to_reprocess.paragraph_id,
-        words: to_reprocess.sentences.flatMap((item: any) =>
-          item.words.map((word: any) => ({
-            _id: word._id,
-            timestamp_text: word.timestamp_text,
-            timestamp_start: word.timestamp_start,
-            timestamp_end: word.timestamp_end,
-          })),
-        ),
-
-        segments: to_reprocess?.sentences?.map((item: any) => ({
-          _id: item.sentence_id,
-          segment_idx: item.sentence_idx,
-          timestamp_text: item.timestamp_text,
-          timestamp_start: item.timestamp_start,
-          timestamp_end: item.timestamp_end,
-          words: item.words.map((word: any) => ({
-            _id: word._id,
-            timestamp_text: word.timestamp_text,
-            timestamp_start: word.timestamp_start,
-            timestamp_end: word.timestamp_end,
-          })),
-        })),
-
-        sentences: to_reprocess?.sentences?.map((item: any) => ({
-          _id: item.sentence_id,
-          segment_idx: item.sentence_idx,
-          timestamp_text: item.timestamp_text,
-          timestamp_start: item.timestamp_start,
-          timestamp_end: item.timestamp_end,
-          words: item.words.map((word: any) => ({
-            _id: word._id,
-            timestamp_text: word.timestamp_text,
-            timestamp_start: word.timestamp_start,
-            timestamp_end: word.timestamp_end,
-          })),
-        })),
-      };
-
       const words = to_reprocess.sentences.flatMap((item) =>
         item.words.map((word) => ({
           _id: word._id,
@@ -482,13 +438,14 @@ const TranslationsHeader = () => {
       );
 
       const reformedTranslatedParagraph = {
-        _id: reformedData._id,
+        _id: to_reprocess.paragraph_id,
+        paragraph_id: to_reprocess.original_paragraph_id,
         timestamp_start: words[0].timestamp_start,
-        index_item: reformedData.paragraph_idx,
+        index_item: to_reprocess.paragraph_idx,
         timestamp_text: words.map((item) => item.timestamp_text).join(' '),
-        transcription_segment: reformedData.paragraph_idx,
+        transcription_segment: to_reprocess.paragraph_idx,
         timestamp_end: words.at(-1)?.timestamp_end || '',
-        segments: reformedData.segments,
+        // segments: reformedData.segments,
         words: words,
       };
 

@@ -263,7 +263,7 @@ const VideoTranslatedTo = () => {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguage!,
-        used_model: getTranslationService(isWordCountMatch),
+        model_used: getTranslationService(isWordCountMatch),
       });
 
       const progressPercent = response.data.progress_percent_whole;
