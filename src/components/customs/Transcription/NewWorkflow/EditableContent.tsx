@@ -82,7 +82,9 @@ const EditableContent = ({
       if (currentHTML !== content) {
         const { from, to } = editor.state.selection;
 
-        editor.commands.setContent(content, false);
+        editor.commands.setContent(content, false, {
+          preserveWhitespace: 'full',
+        });
 
         // Restore cursor position after content update
         if (editor.isFocused) {
@@ -111,10 +113,9 @@ const EditableContent = ({
 
         timeoutId = setTimeout(() => {
           const htmlContent = editor.getHTML();
-          const plainText = addWhiteSpaces(editor.getText());
-          const value = plainText.replace(/\n/g, '');
+          const text = editor.getText();
 
-          onChange(value, htmlContent);
+          onChange(text, htmlContent);
         }, 300);
       };
 

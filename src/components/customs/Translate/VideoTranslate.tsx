@@ -6,7 +6,6 @@
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
 import {
-  addWhiteSpaces,
   calculateCpl,
   calculateCpm,
   calculateCps,
@@ -20,6 +19,7 @@ import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { IoCloudDoneOutline } from 'react-icons/io5';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from './TranslatedWord';
@@ -102,34 +102,31 @@ const VideoSingleTranslate = ({
       setIsTyping(true);
     }
 
-    const plainText = addWhiteSpaces(text);
-    const value = plainText.replace(/\n/g, '');
-
-    const charactersPerLine = calculateCpl({ text: value });
+    const charactersPerLine = calculateCpl({ text });
 
     const startTimeInSec = timestampToSeconds(timestamp_start);
     const endTimeInSec = timestampToSeconds(timestamp_end);
 
     const wordsPerSec = calculateWps({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const wordsPerMin = calculateWpm({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const charactersPerSec = calculateCps({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const charactersPerMin = calculateCpm({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
@@ -140,13 +137,13 @@ const VideoSingleTranslate = ({
       cps: charactersPerSec,
       cpm: charactersPerMin,
       cpl: charactersPerLine,
-      text: value,
+      text,
       htmlContent,
       isInProgress: true,
     });
 
     // Update our content ref to track the latest value
-    contentRef.current = value;
+    contentRef.current = text;
   };
 
   const handleSave = async (plainText: string, htmlContent: string) => {
@@ -300,6 +297,7 @@ const VideoSingleTranslate = ({
     timestamp_text,
     wordsArray,
     searchQuery,
+    isTranslationsEditing,
   ]);
 
   // Handles the setting of the edit info when the latest pending edit changes
@@ -476,7 +474,7 @@ const VideoSingleTranslate = ({
       <div className="h-full items-start gap-2 w-full bg-green-500/0">
         <div className="w-full h-full bg-red-500/0">
           <div className="h-[2.75rem] invisible" />
-          <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
+          <div className="bg-blue-500/0 w-full flex flex-col min-w-0">
             <div className="w-full flex justify-between items-center">
               <p
                 className={cn(
@@ -507,7 +505,24 @@ const VideoSingleTranslate = ({
               </p>
             </div>
 
-            <div className="mt-auto">
+            <div
+              className={cn(
+                'flex gap-1 items-center text-[10px] text-[#64748b] pl-1',
+                isTranslationsEditing && 'invisible',
+              )}
+            >
+              {data.syncing_status === 'synced' && (
+                <>
+                  <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+                  <p className="text-salina-green-500">Saved to cloud</p>
+                </>
+              )}
+              {data.syncing_status === 'pending' && (
+                <p className="animate-pulse">Saving...</p>
+              )}
+            </div>
+
+            <div className="mt-auto hidden">
               <CaptionSmallPills
                 cpl={editInfo.cpl}
                 wpm={editInfo.wpm}

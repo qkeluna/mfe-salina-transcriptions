@@ -1,5 +1,6 @@
 import { TranscribeTimestampIdiom } from '@/schema/salina';
 import { z } from 'zod';
+import { SyncingStatus } from '../ICommon';
 
 export interface TranscribeMetadata {
   total: number;
@@ -67,6 +68,7 @@ export interface TranscribeSentence {
   sentence: string;
   sentence_idx: number;
   words: TranscribeWord[];
+  syncing_status?: SyncingStatus;
 }
 
 export interface TranscriptByParagraphsWithoutSentences {

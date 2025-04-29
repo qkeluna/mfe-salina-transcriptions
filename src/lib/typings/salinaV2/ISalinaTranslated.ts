@@ -1,3 +1,4 @@
+import { SyncingStatus } from '../ICommon';
 import {
   PendingParagraphEdits,
   PendingSentenceEdits,
@@ -11,6 +12,14 @@ export interface TranslatedParagraphApiResponse {
   server_response: string;
   message: string;
   data: TranslatedParagraps;
+  metadata: Metadata;
+}
+
+export interface TranslatedParagraphByIdApiResponse {
+  success: boolean;
+  server_response: string;
+  message: string;
+  data: TranslatedTimestampData[];
   metadata: Metadata;
 }
 
@@ -34,6 +43,7 @@ export interface TranslatedTimestampData {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text: string;
+  text?: string;
   sentences: Sentence[];
   words?: TranslatedWords[];
   is_reprocess?: boolean;
@@ -72,9 +82,11 @@ export interface TranslatedCloseCaption {
   timestamp_start: string;
   timestamp_end: string;
   timestamp_text?: string;
+  text?: string;
   words: TranslatedWords[];
   process_id?: string;
   isTemp?: boolean;
+  syncing_status?: SyncingStatus;
 }
 
 // TRANSLATED SEGMENTS

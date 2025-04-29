@@ -56,6 +56,7 @@ export interface TranslatedData {
   is_reprocess?: boolean;
   version?: number;
   words?: TranslatedWord[];
+  syncing_status?: 'synced' | 'pending' | 'failed' | '';
 }
 
 export interface TranslatedWord {
@@ -266,13 +267,9 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
       // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
       const reversedData = [...combinedData].reverse();
 
-      console.log({ reversedData });
-
       const uniqueArray = removeDuplicateObjectBaseOnTimestamp(reversedData);
 
       const sortedArray = sortByTimestampStart(uniqueArray);
-
-      console.log({ sortedArray });
 
       if (callBack) {
         callBack(sortedArray);
@@ -405,10 +402,8 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
       if (existingIndex !== -1) {
         // Update existing segment
-        console.log({ existingIndex });
         const updatedParagraphs = [...state.parsedTranslatedParagraphs];
         updatedParagraphs[existingIndex] = value;
-        console.log({ updatedParagraphs });
         return { parsedTranslatedParagraphs: updatedParagraphs };
       }
 

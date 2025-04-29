@@ -6,20 +6,19 @@ import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/Editi
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
-import useTranslate from '@/hooks/useTranslate';
 import {
   persistVideoTranscriptSentencesIDB,
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
+import { populateWords } from '@/lib/helpers/stringHelpers';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import {
   PendingSentenceEdits,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { getTranslationService } from '@/lib/utils';
-
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable react/no-unknown-property */
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -73,8 +72,8 @@ const SentenceContainer = () => {
       'isWordCountMatch',
       'translationTargetLanguage',
     ]);
-  const { handleGetTranslationTranscript, showTranslatedSegments } =
-    useTranslate();
+  const { refetchAllTranslatedTranscripts, getOverlappingTranscripts } =
+    useRefetchTranscriptById();
 
   const { resetEdits } = useResetEdits();
 
@@ -169,92 +168,108 @@ const SentenceContainer = () => {
 
   const handleUpdateTranslatedSentence = async () => {
     setIsSavingEdits(true);
+    const modelUsed = getTranslationService(isWordCountMatch);
 
     const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
       const latestEdit = edits[edits.length - 1];
       return {
-        process_id: processId || '',
+        sentence_id: latestEdit.sentence_id,
         timestamp_text: latestEdit.timestamp_text,
         ...(latestEdit.timestamp_start && {
           timestamp_start: latestEdit.timestamp_start,
         }),
+        ...(latestEdit.timestamp_end && {
+          timestamp_end: latestEdit.timestamp_end,
+        }),
       };
     });
 
+    console.log({ latestEdits });
+
     try {
+      const updatedTranslatedSentences = [...translatedSentencesDetails];
+
+      let updatedCaptionIds: string[] = [];
+      let updatedParagraphIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedTranslatedSentences.findIndex(
+          (item) => item._id === edit.sentence_id,
+        );
+
+        if (index !== -1) {
+          updatedTranslatedSentences[index] = {
+            ...updatedTranslatedSentences[index],
+            sentence: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedCaptionIds = getOverlappingTranscripts({
+          edit,
+          type: 'close_caption',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+        });
+      });
+
+      setTranslatedSentencesDetails(updatedTranslatedSentences);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedSentences,
+        'sentence',
+      ).then(() => {
+        resetEdits();
+      });
+
       await batchUpdateTranslatedSentence({
         process_id: processId || '',
         sentences: latestEdits as PendingSentenceEdits[],
         model_used: getTranslationService(isWordCountMatch),
         target_translation_iso_code: targetTranslationISOCode || '',
-      }).then((response) => {
+      }).then(async (response) => {
         if (response.data && Array.isArray(response.data)) {
-          const updatedTranslatedSentences = [...translatedSentencesDetails];
-
-          response.data.forEach((item) => {
-            const oldSentence = item.old_sentence;
-            const newSentence = item.new_sentence;
-
-            const oldSentenceIndex = updatedTranslatedSentences.findIndex(
-              (sentence) =>
-                sentence.timestamp_start === oldSentence.timestamp_start,
-            );
-
-            if (oldSentenceIndex !== -1) {
-              updatedTranslatedSentences[oldSentenceIndex] = {
-                ...updatedTranslatedSentences[oldSentenceIndex],
-                words: newSentence.words.map((w: TranscribeWord) => ({
-                  ...w,
-                  _id: w._id,
-                  word: w.word,
-                  timestamp_start: w.timestamp_start,
-                  timestamp_end: w.timestamp_end,
-                  speaker: w.speaker,
-                  version: w.version,
-                  confidence: w.confidence,
-                  timestamp_text: w.timestamp_text,
-                })),
-                timestamp_start: newSentence.timestamp_start,
-                timestamp_end: newSentence.timestamp_end,
-                sentence: newSentence.timestamp_text,
-                _id: newSentence.sentence_id,
-              };
-            }
-          });
-
-          persistVideoTranslationIDB(
-            processId || '',
-            `${translationService}-${getTranslationService(isWordCountMatch)}`,
-            targetTranslationISOCode || '',
-            updatedTranslatedSentences,
-            'sentence',
-          ).then(() => {
-            queryClient.invalidateQueries({
-              queryKey: ['version-history-translated'],
-            });
-
-            setTranslatedSentencesDetails(updatedTranslatedSentences);
-            resetReactVirtualized();
-
-            handleGetTranslationTranscript({
-              language: translationTargetLanguage,
-              isWordCountMatchPayload: isWordCountMatch,
-            });
-
-            showTranslatedSegments({
-              process_id: processId!,
-              target_translation_iso_code: targetTranslationISOCode || '',
-              model_used: getTranslationService(isWordCountMatch),
-              skip: 1,
-            });
-
-            resetEdits();
+          await refetchAllTranslatedTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            segment_ids: updatedCaptionIds,
+            sentence_ids: latestEdits.map((item) => item.sentence_id),
+            translationTargetLanguage,
           });
         }
       });
     } catch (error) {
       console.log('error', error);
-      setIsSavingEdits(false);
+
+      const updatedTranslatedData = translatedSentencesDetails.map((item) => {
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
+
+        return {
+          ...item,
+          syncing_status: newStatus,
+        };
+      });
+
+      setTranslatedSentencesDetails(updatedTranslatedData);
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService || 'gpt'}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedData,
+        'sentence',
+      );
+
       resetEdits();
     }
   };
