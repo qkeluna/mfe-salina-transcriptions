@@ -67,6 +67,7 @@ export interface TranscribeSentence {
   sentence: string;
   sentence_idx: number;
   words: TranscribeWord[];
+  syncing_status?: 'synced' | 'pending' | 'failed' | '';
 }
 
 export interface TranscriptByParagraphsWithoutSentences {

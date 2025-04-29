@@ -38,7 +38,6 @@ import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
-  addWhiteSpaces,
   confidenceColor,
   confidenceColorForTiptap,
   extractServerErrorMessage,
@@ -112,6 +111,7 @@ const SingleSentence = (props: Props) => {
     sentence_idx,
     idioms,
     timestamp_start,
+    timestamp_end,
     isTranslated,
     sentenceAdded,
     sentenceLanguage,
@@ -482,11 +482,8 @@ const SingleSentence = (props: Props) => {
   const handleOnInputChange = (text: string, htmlContent: string) => {
     setIsTyping(true);
 
-    const plainText = addWhiteSpaces(text);
-    const value = plainText.replace(/\n/g, '');
-
     setEditInfo({
-      text: value,
+      text,
       htmlContent,
       isInProgress: true,
     });
@@ -498,6 +495,8 @@ const SingleSentence = (props: Props) => {
       htmlContent,
       isInProgress: false,
       timestamp_start,
+      timestamp_end,
+      sentence_id: _id,
     };
 
     setIsTyping(false);
@@ -1008,11 +1007,15 @@ const SingleSentence = (props: Props) => {
 
     if (!idiomDetection) {
       if (isTranslated && isEditing) {
+        const wordsText = words.map((word) => word.timestamp_text).join(' ');
+
         return (
           <span className="break-words text-text-paragraph w-full">
             <EditableContent
               id={`editable-sentence-${_id}`}
-              content={latestPendingEdit?.htmlContent || sentence}
+              content={
+                latestPendingEdit?.htmlContent || editInfo.text || wordsText
+              }
               onChange={handleOnInputChange}
               onBlur={handleSave}
               resetIndex={mappedIndex}

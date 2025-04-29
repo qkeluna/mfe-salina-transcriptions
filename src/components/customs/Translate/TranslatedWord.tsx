@@ -34,10 +34,10 @@ const TranslatedWordRender = ({
               //   key={`text-${textData?.timestamp_start}`}
               //   id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[.5px] text-transcript cursor-pointer relative',
+                'rounded-[4px] px-[.5px] text-transcript relative',
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
-                  'hover:bg-accent-main hover:text-white',
+                  'hover:bg-accent-main hover:text-white cursor-pointer',
                 // isWordConfidenceOn &&
                 //   confidenceColor(
                 //     textData?.confidence || 100,
@@ -46,6 +46,8 @@ const TranslatedWordRender = ({
                 //   ),
               )}
               onClick={() => {
+                if (isTranscriptEditing || isTranslationsEditing) return;
+
                 if (!word?.timestamp_start) return;
 
                 jumpTime({

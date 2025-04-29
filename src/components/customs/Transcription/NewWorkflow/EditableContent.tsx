@@ -111,10 +111,9 @@ const EditableContent = ({
 
         timeoutId = setTimeout(() => {
           const htmlContent = editor.getHTML();
-          const plainText = addWhiteSpaces(editor.getText());
-          const value = plainText.replace(/\n/g, '');
+          const text = editor.getText();
 
-          onChange(value, htmlContent);
+          onChange(text, htmlContent);
         }, 300);
       };
 

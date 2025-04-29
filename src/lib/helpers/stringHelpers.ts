@@ -5,6 +5,7 @@
 /* eslint-disable no-restricted-syntax */
 import Pako from 'pako';
 import { TranslatedData } from '@/zustand/stores/translateStore';
+import ObjectID from 'bson-objectid';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -1151,10 +1152,10 @@ export const removeDuplicateObjectBaseOnTimestamp = <T extends Timestamp>(
   return objectArray.filter((obj) => {
     const hasDuplicateStart = seenStarts.has(obj.timestamp_start);
     const hasDuplicateEnd = seenEnds.has(obj.timestamp_end);
-    
+
     seenStarts.add(obj.timestamp_start);
     seenEnds.add(obj.timestamp_end);
-    
+
     return !(hasDuplicateStart || hasDuplicateEnd);
   });
 };
@@ -1332,4 +1333,17 @@ export const formatDataForTranslated = (
     paragraphs,
     segments,
   };
+};
+
+export const populateWords = (paragraph_text: string) => {
+  const words = paragraph_text.trim().split(/\s+/);
+
+  return words.map((word) => {
+    return {
+      _id: ObjectID(new Date().getSeconds()).toHexString(),
+      timestamp_text: word,
+      timestamp_start: '',
+      timestamp_end: '',
+    };
+  });
 };
