@@ -1323,6 +1323,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
                 model_used: serviceWithModel,
                 skip: 1,
                 fetchApi: true,
+                isWordCountMatchPayload: isWordCountMatch,
               });
 
               queryClient.invalidateQueries({

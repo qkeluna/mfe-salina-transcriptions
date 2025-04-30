@@ -307,7 +307,7 @@ const useTranslate = () => {
    */
   const showTranslatedSentences = async ({
     target_translation_iso_code,
-    isWordCountMatchPayload,
+    isWordCountMatchPayload = false,
     page = 1,
     accumulatedData = [],
     refetchApi = false,
@@ -320,7 +320,7 @@ const useTranslate = () => {
     if (refetchApi) {
       await persistVideoTranslationIDB(
         processId || '',
-        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
         target_translation_iso_code,
         [],
         'sentence',
@@ -331,7 +331,7 @@ const useTranslate = () => {
 
     const persistedTranslation = await getVideoTranslationsIDB(
       processId || '',
-      `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+      `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
       target_translation_iso_code,
       'sentence',
     );
@@ -347,7 +347,7 @@ const useTranslate = () => {
         process_id: translatePayload.transcribe_id!,
         target_translation_iso_code,
         translated_by: 'gpt',
-        model: getTranslationService(isWordCountMatch),
+        model: getTranslationService(isWordCountMatchPayload),
         page,
       });
 
@@ -381,7 +381,7 @@ const useTranslate = () => {
       if (currentPage === totalPages) {
         persistVideoTranslationIDB(
           processId || '',
-          `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+          `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
           target_translation_iso_code,
           updatedAccumulatedData,
           'sentence',
@@ -891,7 +891,7 @@ const useTranslate = () => {
       console.log('fetching api');
       await persistVideoTranslationIDB(
         processId || '',
-        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
         language.value,
         [],
       ).then(() => {
@@ -960,12 +960,19 @@ const useTranslate = () => {
 
       const updatedAccumulatedData = [...accumulatedData, ...parsedParagraphs];
 
+      console.log(
+        'persist',
+        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
+        isWordCountMatchPayload,
+      );
+
       if (currentPage === totalPages) {
         setIsTranslatingTranscript(false);
         setTranslatedProgress(0);
+
         persistVideoTranslationIDB(
           processId || '',
-          `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+          `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
           language.value,
           updatedAccumulatedData,
         );
@@ -1096,6 +1103,7 @@ const useTranslate = () => {
     skip = 1,
     accumulatedData = [],
     fetchApi = false,
+    isWordCountMatchPayload = false,
   }: {
     process_id: string;
     target_translation_iso_code: string;
@@ -1103,11 +1111,12 @@ const useTranslate = () => {
     skip?: number;
     accumulatedData?: any[];
     fetchApi?: boolean;
+    isWordCountMatchPayload?: boolean;
   }) => {
     if (fetchApi) {
       await persistVideoTranslationIDB(
         processId || '',
-        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatch)}`,
+        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
         target_translation_iso_code,
         [],
         'close_caption',
@@ -1181,6 +1190,7 @@ const useTranslate = () => {
           model_used,
           skip: metadata.skip + 1,
           accumulatedData: updatedAccumulatedData,
+          isWordCountMatchPayload,
         });
       }
     } catch (error) {
@@ -1254,6 +1264,7 @@ const useTranslate = () => {
           process_id: processId!,
           target_translation_iso_code: language.value,
           model_used: modelUsedPayload,
+          isWordCountMatchPayload,
         });
 
         resetReactVirtualized();
@@ -1291,6 +1302,7 @@ const useTranslate = () => {
             process_id: processId!,
             target_translation_iso_code: language.value,
             model_used: modelUsedPayload,
+            isWordCountMatchPayload,
           });
 
           showTranslatedSentences({
