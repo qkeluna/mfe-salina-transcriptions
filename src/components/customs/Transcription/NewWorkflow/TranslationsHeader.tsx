@@ -46,7 +46,7 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -297,6 +297,8 @@ const TranslationsHeader = () => {
     }, 0);
   };
 
+  const isTranslatedSegmentFetched = useRef<boolean>(false);
+
   const handleGetTranslationProgress = async () => {
     if (!translationLanguage) return;
 
@@ -315,7 +317,8 @@ const TranslationsHeader = () => {
       const wholeNumberPercentage = Math.floor(Number(progressPercent));
       setTranslatedProgress(wholeNumberPercentage);
 
-      if (wholeNumberPercentage === 100) {
+      if (wholeNumberPercentage === 100 && !isTranslatedSegmentFetched.current) {
+        isTranslatedSegmentFetched.current = true;
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
         // setTranslatedProgress(0);
