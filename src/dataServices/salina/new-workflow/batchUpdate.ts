@@ -1,4 +1,3 @@
-import { toast } from '@/components/ui/use-toast';
 import { useAxios } from '@/hooks/useAxios';
 import {
   BatchUpdateParagraphPayload,
@@ -48,13 +47,6 @@ const batchUpdate = () => {
       BatchUpdateParagraphPayload
     >({
       mutationFn: batchUpdateParagraph,
-      onSuccess: () => {
-        toast({
-          variant: 'success',
-          title: 'Transcript updated successfully',
-          duration: 1000,
-        });
-      },
     });
 
     return mutate;

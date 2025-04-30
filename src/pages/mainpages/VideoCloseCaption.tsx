@@ -732,12 +732,14 @@ const VideoCloseCaption = () => {
         updatedParagraphIds = getOverlappingTranscripts({
           edit,
           type: 'paragraph',
+          isTranslated: true,
         });
 
         // Check for any overlap between the time ranges of the sentences and captions
         updatedSentenceIds = getOverlappingTranscripts({
           edit,
           type: 'sentence',
+          isTranslated: true,
         });
       });
 

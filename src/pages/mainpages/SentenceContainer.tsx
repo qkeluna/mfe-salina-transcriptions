@@ -229,12 +229,14 @@ const SentenceContainer = () => {
         updatedCaptionIds = getOverlappingTranscripts({
           edit,
           type: 'close_caption',
+          isTranslated: true,
         });
 
         // Check for any overlap between the time ranges of the sentences and paragraph
         updatedParagraphIds = getOverlappingTranscripts({
           edit,
           type: 'paragraph',
+          isTranslated: true,
         });
       });
 
