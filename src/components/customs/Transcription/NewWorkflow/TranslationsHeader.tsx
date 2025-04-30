@@ -46,7 +46,7 @@ import {
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -297,6 +297,8 @@ const TranslationsHeader = () => {
     }, 0);
   };
 
+  const isTranslatedSegmentFetched = useRef<boolean>(false);
+
   const handleGetTranslationProgress = async () => {
     if (!translationLanguage) return;
 
@@ -315,7 +317,11 @@ const TranslationsHeader = () => {
       const wholeNumberPercentage = Math.floor(Number(progressPercent));
       setTranslatedProgress(wholeNumberPercentage);
 
-      if (wholeNumberPercentage === 100) {
+      if (
+        wholeNumberPercentage === 100 &&
+        !isTranslatedSegmentFetched.current
+      ) {
+        isTranslatedSegmentFetched.current = true;
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
         // setTranslatedProgress(0);
@@ -327,6 +333,7 @@ const TranslationsHeader = () => {
           target_translation_iso_code: translationLanguage!,
           model_used: modelUsedPayload,
           isWordCountMatchPayload: isWordCountMatch,
+          fetchApi: true,
         });
 
         transcriptAnalyzer({
@@ -447,7 +454,7 @@ const TranslationsHeader = () => {
         transcription_segment: to_reprocess.paragraph_idx,
         timestamp_end: words.at(-1)?.timestamp_end || '',
         // segments: reformedData.segments,
-        words: words,
+        words,
       };
 
       const sentences = to_reprocess?.sentences?.map((item) => ({
@@ -464,21 +471,17 @@ const TranslationsHeader = () => {
         })),
       }));
 
-      console.log({ to_reprocess, reformedTranslatedParagraph, sentences });
-
       addTranslatedSentencesDetails(sentences);
 
-      addTranslatedData(reformedTranslatedParagraph, (data) => {
+      addTranslatedData(reformedTranslatedParagraph, (updatedData) => {
         if (isReprocessingChunk) {
           persistVideoTranslationIDB(
             processIdFromParams || '',
             `gpt-${getTranslationService(isWordCountMatch)}`,
             translationLanguage!,
-            data,
+            updatedData,
           );
         }
-
-        console.log({ callBackData: data });
       });
     });
 
