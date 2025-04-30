@@ -509,12 +509,14 @@ const VideoTranscript = ({ className = '' }: Props) => {
         updatedCaptionIds = getOverlappingTranscripts({
           edit,
           type: 'close_caption',
+          isTranslated: true,
         });
 
         // Check for any overlap between the time ranges of the sentences and paragraph
         updatedSentenceIds = getOverlappingTranscripts({
           edit,
           type: 'sentence',
+          isTranslated: true,
         });
       });
 
