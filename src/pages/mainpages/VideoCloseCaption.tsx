@@ -32,7 +32,6 @@ import {
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn, getTranslationService } from '@/lib/utils';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -376,8 +375,6 @@ const VideoCloseCaption = () => {
     isSavingEdits,
     setIsSavingEdits,
     setCloseCaptionDetails,
-    setPendingEdits,
-    setIsTranscriptEditing,
     isTranslationsEditing,
   } = transcribeStore([
     'processStatus',
@@ -387,16 +384,7 @@ const VideoCloseCaption = () => {
     'isSavingEdits',
     'setIsSavingEdits',
     'setCloseCaptionDetails',
-    'setPendingEdits',
-    'setIsTranscriptEditing',
     'isTranslationsEditing',
-    'setIsTranslationsEditing',
-  ]);
-
-  const { setSentencesDetails, setCallSentences } = useIdiomsStore([
-    'setSentencesDetails',
-    'setCallSentences',
-    'setTranslatedSentencesDetails',
   ]);
 
   const { resetEdits } = useResetEdits();
@@ -404,8 +392,11 @@ const VideoCloseCaption = () => {
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { refetchAllTranslatedTranscripts, getOverlappingTranscripts } =
-    useRefetchTranscriptById();
+  const {
+    refetchAllTranslatedTranscripts,
+    getOverlappingTranscripts,
+    refetchAllOriginalTranscripts,
+  } = useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
@@ -568,15 +559,59 @@ const VideoCloseCaption = () => {
     });
 
     try {
+      const updatedCloseCaption = [...closeCaptionDetails];
+
+      let updatedParagraphIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedCloseCaption.findIndex(
+          (item) => item._id === edit.segment_id,
+        );
+
+        if (index !== -1) {
+          updatedCloseCaption[index] = {
+            ...updatedCloseCaption[index],
+            timestamp_text: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and captions
+        updatedSentenceIds = getOverlappingTranscripts({
+          edit,
+          type: 'sentence',
+        });
+      });
+
+      setCloseCaptionDetails(updatedCloseCaption);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        updatedCloseCaption,
+      ).then(() => {
+        resetEdits();
+        resetReactVirtualized();
+      });
+
       await batchUpdateSegment({
         process_id: processId || '',
         segment_updates: latestEdits as PendingSegmentEdits[],
-      }).then((response) => {
+      }).then(async (response) => {
         const responseData = response.data;
 
         if (responseData.success && responseData.data.segment_timestamps) {
-          const updatedCloseCaption = [...closeCaptionDetails];
-
           responseData.data.segment_timestamps.forEach((segment) => {
             const segmentIndex = updatedCloseCaption.findIndex(
               (item) => item._id === segment.segment_id,
@@ -599,36 +634,60 @@ const VideoCloseCaption = () => {
                   version: word.version,
                   confidence: word.confidence,
                 })),
+                syncing_status: 'synced',
               };
             }
           });
 
-          persistVideoTranscriptCloseCaptionIDB(
-            processId || '',
-            true,
-            0,
-            updatedCloseCaption,
-          ).then(() => {
-            queryClient.invalidateQueries({
-              queryKey: ['version-history'],
-            });
+          setTimeout(() => {
+            const closeCaptionStatus = updatedCloseCaption.map((item) => ({
+              ...item,
+              syncing_status:
+                item.syncing_status === 'synced' ? '' : item.syncing_status,
+            }));
 
-            document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-            document.dispatchEvent(new CustomEvent('refetch-sentences'));
-            setSentencesDetails([]);
-            setCallSentences(true);
+            console.log({ closeCaptionStatus });
 
-            setCloseCaptionDetails(updatedCloseCaption);
-            resetReactVirtualized();
+            setCloseCaptionDetails(closeCaptionStatus);
+            persistVideoTranscriptCloseCaptionIDB(
+              processId || '',
+              true,
+              0,
+              closeCaptionStatus,
+            );
+          }, 3000);
 
-            setIsTranscriptEditing(false);
-            setIsSavingEdits(false);
-            setPendingEdits({});
+          await refetchAllOriginalTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            sentence_ids: updatedSentenceIds,
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ['version-history'],
           });
         }
       });
     } catch (error) {
       console.log('error', error);
+
+      const failedTranscript = closeCaptionDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'pending'
+            ? ('failed' as SyncingStatus)
+            : item.syncing_status,
+      }));
+
+      setCloseCaptionDetails(failedTranscript);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        failedTranscript,
+      );
+
       setIsSavingEdits(false);
     }
   };

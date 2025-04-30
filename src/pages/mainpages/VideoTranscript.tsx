@@ -75,18 +75,18 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const { resetEdits } = useResetEdits();
 
-  const {
-    mutate: batchUpdateParagraphMute,
-    isLoading: isBatchUpdateParagraphLoading,
-  } = batchUpdateParagraphMutation();
+  const { mutate: batchUpdateParagraphMute } = batchUpdateParagraphMutation();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { handleGetTranslationTranscript, handleGetMergeTranslatedId } =
     useTranslate();
 
-  const { refetchAllTranslatedTranscripts, getOverlappingTranscripts } =
-    useRefetchTranscriptById();
+  const {
+    refetchAllTranslatedTranscripts,
+    getOverlappingTranscripts,
+    refetchAllOriginalTranscripts,
+  } = useRefetchTranscriptById();
 
   // const { mergeTranslatedParagraphs } = useTranslateService();
 
@@ -176,8 +176,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       paragraphIds.has(item.paragraph_id),
     );
 
-    console.log({ filteredShowTranslatedData, showTranslatedData });
-
     const highestVersion = Math.max(
       ...filteredShowTranslatedData.map((item) => item.version || 0),
     );
@@ -226,20 +224,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       version: highestVersion + 1,
     };
 
-    console.log({ getMergeTranslatedIdPayload });
-
-    // const payload = {
-    //   process_id: processId || '',
-    //   target_translation_iso_code: targetTranslationISOCode || '',
-    //   model_used: getTranslationService(isWordCountMatch),
-    //   paragraph_ids: sortedFilteredShowTranslatedData.map((item) => item._id),
-    //   new_paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
-    //   new_paragraph_end:
-    //     sortedFilteredShowTranslatedData.at(-1)?.timestamp_end || '',
-    // };
-
-    console.log({ mergeTranslatedParagraphPayload });
-
     try {
       // await mergeTranslatedParagraphs(payload);
       await batchUpdateTranslatedParagraph(mergeTranslatedParagraphPayload);
@@ -250,11 +234,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
         fetchApi: true,
       });
 
-      const getMergeTranslatedId = await handleGetMergeTranslatedId(
-        getMergeTranslatedIdPayload,
-      );
-
-      console.log({ getMergeTranslatedId });
+      await handleGetMergeTranslatedId(getMergeTranslatedIdPayload);
     } catch (error) {
       console.error('Failed to merge translated paragraphs:', error);
     } finally {
@@ -294,8 +274,54 @@ const VideoTranscript = ({ className = '' }: Props) => {
       (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
 
-    // make the function async promise
     try {
+      const clonedTranscript = [...transcriptByParagraphs];
+
+      let updatedCaptionIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = clonedTranscript.findIndex(
+          (item) => item._id === edit.paragraph_id,
+        );
+
+        if (index !== -1) {
+          clonedTranscript[index] = {
+            ...clonedTranscript[index],
+            timestamp_text: edit.paragraph_text,
+            timestamp_start: edit.paragraph_start,
+            timestamp_end: edit.paragraph_end,
+            words: populateWords(edit.paragraph_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedCaptionIds = getOverlappingTranscripts({
+          edit,
+          type: 'close_caption',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and paragraph
+        updatedSentenceIds = getOverlappingTranscripts({
+          edit,
+          type: 'sentence',
+        });
+      });
+
+      setTranscriptByParagraphs(clonedTranscript);
+
+      persistVideoTranscriptParagraphsIDB(
+        processId || '',
+        true,
+        0,
+        clonedTranscript,
+      ).then(() => {
+        resetEdits();
+        resetReactVirtualized();
+      });
+
+      // make the function async promise
       await new Promise<void>((resolve, reject) => {
         batchUpdateParagraphMute(
           {
@@ -307,8 +333,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
               const responseData = response.data;
 
               if (responseData && responseData.paragraph_timestamps) {
-                const clonedTranscript = transcriptByParagraphs;
-
                 const transformedResponse =
                   responseData.paragraph_timestamps.map((item) => ({
                     ...item,
@@ -366,6 +390,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                         ...updatedTranscript[paragraphIndex],
                         timestamp_text: '',
                         words: [],
+                        syncing_status: 'pending',
                       };
                     }
                   }
@@ -382,19 +407,20 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   filteredMergeParagraphs,
                 );
 
+                await mergeCorrespondingTranslations();
+
+                setTranscriptByParagraphs(filteredMergeParagraphs);
+
+                await refetchAllOriginalTranscripts({
+                  processId: processId || '',
+                  paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+                  segment_ids: updatedCaptionIds,
+                  sentence_ids: updatedSentenceIds,
+                });
+
                 queryClient.invalidateQueries({
                   queryKey: ['version-history'],
                 });
-                document.dispatchEvent(new CustomEvent('refetch-segments'));
-
-                queryClient.invalidateQueries({
-                  queryKey: ['transcript-sentences-v1'],
-                });
-                const mergeResponse = await mergeCorrespondingTranslations();
-
-                console.log({ mergeResponse });
-
-                setTranscriptByParagraphs(filteredMergeParagraphs);
 
                 resolve();
               } else {
@@ -410,12 +436,28 @@ const VideoTranscript = ({ className = '' }: Props) => {
         );
       });
 
-      // ✅ Execution continues here after mutation success
       setIsSavingEdits(false);
-      // return true;
     } catch (err) {
       console.error('Failed to update paragraph:', err);
-      // return false;
+
+      const failedTranscript = transcriptByParagraphs.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'pending'
+            ? ('failed' as SyncingStatus)
+            : item.syncing_status,
+      }));
+
+      setTranscriptByParagraphs(failedTranscript);
+
+      persistVideoTranscriptParagraphsIDB(
+        processId || '',
+        true,
+        0,
+        failedTranscript,
+      );
+
+      setIsSavingEdits(false);
     }
   };
 
@@ -626,7 +668,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
               !hideTranslatedData &&
               'w-[100%] bg-red-500/0 mx-0',
             (makewithsalinaroute || isInChapter) && 'w-[100%]',
-            isBatchUpdateParagraphLoading && 'opacity-80 pointer-events-none',
+            // isBatchUpdateParagraphLoading && 'opacity-80 pointer-events-none',
           )}
         >
           <TranscriptList

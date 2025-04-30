@@ -85,6 +85,7 @@ export const TranscriptTimestamps = z.object({
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
   isTemp: z.boolean().optional(),
+  syncing_status: z.enum(['synced', 'pending', 'failed', '']).optional(),
 });
 
 export const TranslatedTranscriptTimestamps = z.object({

@@ -326,6 +326,7 @@ const TranslationsHeader = () => {
           process_id: processIdFromParams!,
           target_translation_iso_code: translationLanguage!,
           model_used: modelUsedPayload,
+          isWordCountMatchPayload: isWordCountMatch,
         });
 
         transcriptAnalyzer({

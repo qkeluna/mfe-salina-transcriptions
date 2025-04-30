@@ -2,12 +2,22 @@
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useQueryClient } from 'react-query';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import { useTranslatedStore } from '@/zustand/stores';
+import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import useTranslate from './useTranslate';
+import { useTranscribe } from './useTranscribe';
 
 export const useRefetchTranscriptById = () => {
   const queryClient = useQueryClient();
+
+  const { transcriptByParagraphs, setTranscriptByParagraphs } =
+    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
+
+  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+    'closeCaptionDetails',
+    'setCloseCaptionDetails',
+  ]);
 
   const {
     showTranslatedData,
@@ -21,11 +31,17 @@ export const useRefetchTranscriptById = () => {
     'setShowTranslatedCloseCaption',
   ]);
 
-  const { translatedSentencesDetails, setTranslatedSentencesDetails } =
-    useIdiomsStore([
-      'translatedSentencesDetails',
-      'setTranslatedSentencesDetails',
-    ]);
+  const {
+    translatedSentencesDetails,
+    setTranslatedSentencesDetails,
+    sentencesDetails,
+    setSentencesDetails,
+  } = useIdiomsStore([
+    'translatedSentencesDetails',
+    'setTranslatedSentencesDetails',
+    'sentencesDetails',
+    'setSentencesDetails',
+  ]);
 
   const {
     handleUpdateParagraphById,
@@ -33,23 +49,42 @@ export const useRefetchTranscriptById = () => {
     handleUpdateSentencesById,
   } = useTranslate();
 
+  const {
+    handleUpdateOriginalParagraphById,
+    handleUpdateOriginalSegmentsById,
+    handleUpdateOriginalSentencesById,
+  } = useTranscribe();
+
   // Get the IDs of the transcripts that are overlapping with the edit
   const getOverlappingTranscripts = ({
     edit,
     type,
+    isTranslated = false,
   }: {
     edit: any; // pending edits
     type: 'paragraph' | 'close_caption' | 'sentence';
+    isTranslated?: boolean;
   }) => {
     const updatedTranscriptIds: string[] = [];
     let updatedData: any[] = [];
 
-    if (type === 'paragraph') {
-      updatedData = [...showTranslatedData];
-    } else if (type === 'close_caption') {
-      updatedData = [...showTranslatedCloseCaption];
-    } else if (type === 'sentence') {
-      updatedData = [...translatedSentencesDetails];
+    // get the data from the store depending on the transcript type and view type
+    if (isTranslated) {
+      if (type === 'paragraph') {
+        updatedData = [...showTranslatedData];
+      } else if (type === 'close_caption') {
+        updatedData = [...showTranslatedCloseCaption];
+      } else if (type === 'sentence') {
+        updatedData = [...translatedSentencesDetails];
+      }
+    } else if (!isTranslated) {
+      if (type === 'paragraph') {
+        updatedData = [...transcriptByParagraphs];
+      } else if (type === 'close_caption') {
+        updatedData = [...closeCaptionDetails];
+      } else if (type === 'sentence') {
+        updatedData = [...sentencesDetails];
+      }
     }
 
     // check if the edit is overlapping with the data
@@ -81,12 +116,23 @@ export const useRefetchTranscriptById = () => {
       }
     });
 
-    if (type === 'paragraph') {
-      setShowTranslatedData(updatedData);
-    } else if (type === 'close_caption') {
-      setShowTranslatedCloseCaption(updatedData);
-    } else if (type === 'sentence') {
-      setTranslatedSentencesDetails(updatedData);
+    // update the data in the store depending on the transcript type and view type
+    if (isTranslated) {
+      if (type === 'paragraph') {
+        setShowTranslatedData(updatedData);
+      } else if (type === 'close_caption') {
+        setShowTranslatedCloseCaption(updatedData);
+      } else if (type === 'sentence') {
+        setTranslatedSentencesDetails(updatedData);
+      }
+    } else if (!isTranslated) {
+      if (type === 'paragraph') {
+        setTranscriptByParagraphs(updatedData);
+      } else if (type === 'close_caption') {
+        setCloseCaptionDetails(updatedData);
+      } else if (type === 'sentence') {
+        setSentencesDetails(updatedData);
+      }
     }
 
     return updatedTranscriptIds;
@@ -107,27 +153,30 @@ export const useRefetchTranscriptById = () => {
   }) => {
     try {
       await Promise.allSettled([
-        handleUpdateParagraphById({
-          payload: {
-            process_id: processId,
-            ids: paragraph_ids,
-          },
-          language: translationTargetLanguage,
-        }),
-        handleUpdateSegmentsById({
-          payload: {
-            process_id: processId,
-            ids: segment_ids,
-          },
-          language: translationTargetLanguage,
-        }),
-        handleUpdateSentencesById({
-          payload: {
-            process_id: processId,
-            ids: sentence_ids,
-          },
-          language: translationTargetLanguage,
-        }),
+        paragraph_ids.length > 0 &&
+          handleUpdateParagraphById({
+            payload: {
+              process_id: processId,
+              ids: paragraph_ids,
+            },
+            language: translationTargetLanguage,
+          }),
+        segment_ids.length > 0 &&
+          handleUpdateSegmentsById({
+            payload: {
+              process_id: processId,
+              ids: segment_ids,
+            },
+            language: translationTargetLanguage,
+          }),
+        sentence_ids.length > 0 &&
+          handleUpdateSentencesById({
+            payload: {
+              process_id: processId,
+              ids: sentence_ids,
+            },
+            language: translationTargetLanguage,
+          }),
       ]);
 
       queryClient.invalidateQueries({
@@ -138,8 +187,51 @@ export const useRefetchTranscriptById = () => {
     }
   };
 
+  const refetchAllOriginalTranscripts = async ({
+    processId,
+    paragraph_ids,
+    segment_ids,
+    sentence_ids,
+  }: {
+    processId: string;
+    paragraph_ids: string[];
+    segment_ids?: string[];
+    sentence_ids?: string[];
+  }) => {
+    try {
+      await Promise.allSettled([
+        paragraph_ids.length > 0 &&
+          handleUpdateOriginalParagraphById({
+            payload: {
+              process_id: processId,
+              ids: paragraph_ids,
+            },
+          }),
+        segment_ids &&
+          segment_ids.length > 0 &&
+          handleUpdateOriginalSegmentsById({
+            payload: {
+              process_id: processId,
+              ids: segment_ids,
+            },
+          }),
+        sentence_ids &&
+          sentence_ids.length > 0 &&
+          handleUpdateOriginalSentencesById({
+            payload: {
+              process_id: processId,
+              ids: sentence_ids,
+            },
+          }),
+      ]);
+    } catch (error) {
+      console.error('Error refetching transcripts:', error);
+    }
+  };
+
   return {
     getOverlappingTranscripts,
     refetchAllTranslatedTranscripts,
+    refetchAllOriginalTranscripts,
   };
 };
