@@ -26,6 +26,8 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { IoMdSync } from 'react-icons/io';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -500,6 +502,25 @@ const VideoSingleTranscript = ({
                 }
                 wc
               </p>
+              <div
+                className={cn(
+                  'flex gap-1 items-center text-[10px] text-[#64748b]',
+                  isTranscriptEditing && 'hidden',
+                )}
+              >
+                {paragraphsData.syncing_status === 'synced' && (
+                  <>
+                    <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+                    <p className="text-salina-green-500">Saved to cloud</p>
+                  </>
+                )}
+                {paragraphsData.syncing_status === 'pending' && (
+                  <>
+                    <IoMdSync className="w-4 h-4 animate-pulse" />
+                    <p className="animate-pulse">Saving...</p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

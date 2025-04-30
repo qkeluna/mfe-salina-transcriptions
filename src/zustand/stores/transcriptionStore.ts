@@ -5,11 +5,11 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
-import { createStoreWithSelectors } from './createStoreWithSelectors';
 import {
   removeDuplicateObjectBaseOnTimestamp,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface TranscribeState {
   // transcript by paragraphs
