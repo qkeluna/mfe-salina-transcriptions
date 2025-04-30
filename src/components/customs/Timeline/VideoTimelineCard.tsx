@@ -8,6 +8,7 @@
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { pxToTimestamp } from '@/lib/helpers/pxToTimestamp';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
@@ -98,6 +99,7 @@ export const VideoTimelineCard = memo(
         transcript,
         zoomSize,
         cardAlignmentStart,
+        cardAlignmentEnd,
         closeCaptionDetails,
         transcription,
       ],
@@ -153,7 +155,6 @@ export const VideoTimelineCard = memo(
 
     const handleUpdateTimelineCard = async (payload: TranscribeSegment) => {
       const clonedClosecaptionDetailes = closeCaptionDetails;
-
       const updatedCloseCaptionDetails = clonedClosecaptionDetailes?.map(
         (item) => {
           if (item._id === payload._id) {
@@ -162,11 +163,12 @@ export const VideoTimelineCard = memo(
           return item;
         },
       );
-
       const filteredTranslatedCloseCaption = updatedCloseCaptionDetails.filter(
         (item) => !(item.isTemp && item.timestamp_text === ''),
       );
-
+      if (filteredTranslatedCloseCaption) {
+        setCloseCaptionDetails(filteredTranslatedCloseCaption);
+      }
       try {
         // only call updateSegmentTimestamp if the card is dragged left or right
         if (draggingState.current) {
@@ -176,17 +178,53 @@ export const VideoTimelineCard = memo(
             timestamp_start: payload.timestamp_start,
             timestamp_end: payload.timestamp_end,
           });
-
           queryClient.invalidateQueries({
             queryKey: ['version-history'],
           });
-
-          if (filteredTranslatedCloseCaption) {
-            setCloseCaptionDetails(filteredTranslatedCloseCaption);
-          }
+          persistVideoTranscriptCloseCaptionIDB(
+            processId || '',
+            true,
+            0,
+            filteredTranslatedCloseCaption,
+          );
         }
       } catch (error) {
         console.log(error);
+        // revert the changes
+        persistVideoTranscriptCloseCaptionIDB(
+          processId || '',
+          true,
+          0,
+          clonedClosecaptionDetailes,
+        ).then(() => {
+          if (clonedClosecaptionDetailes) {
+            setCloseCaptionDetails(clonedClosecaptionDetailes);
+          }
+
+          setCardAlignmentEnd(
+            timestampToWidth(
+              '00:00:000',
+              transcript.timestamp_end as string,
+              zoomSize,
+            ),
+          );
+
+          setCardAlignmentStart(
+            timestampToWidth(
+              '00:00:000',
+              transcript.timestamp_start as string,
+              zoomSize,
+            ),
+          );
+
+          setCardParagraphWidth(
+            timestampToWidth(
+              pxToTimestamp(cardAlignmentStart, zoomSize ?? 70) as string,
+              transcript.timestamp_end as string,
+              zoomSize,
+            ) - 35,
+          );
+        });
       }
     };
 
