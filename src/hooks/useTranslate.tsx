@@ -563,6 +563,8 @@ const useTranslate = () => {
 
     console.log({ transcriptSegemtIdx });
 
+    setTranslatedProgress(0);
+
     const clonedShowTranslatedCloseCaption = showTranslatedCloseCaptionZustand;
     const clonedShowTranslatedParagraphs = showTranslatedData;
     const clonedTranslatedSentencesDetails = translatedSentencesDetails;
@@ -1222,6 +1224,7 @@ const useTranslate = () => {
     reprocess?: boolean;
   }) => {
     setTranslationTargetLanguage(language);
+    setTranslatedProgress(0);
 
     try {
       const modelUsedPayload = getTranslationService(isWordCountMatchPayload);
