@@ -41,7 +41,10 @@ export type ITranslatedTranscriptTimestamps = z.infer<
 
 export type ITranscribeWordTimestamps = z.infer<typeof TranscribeWordTimestamp>;
 
-export type ITranslatedCloseCaption = Omit<ITranslatedTranscriptTimestamps, 'proofread'>;
+export type ITranslatedCloseCaption = Omit<
+  ITranslatedTranscriptTimestamps,
+  'proofread'
+>;
 
 export type ITranscriptWordsTimestamps = z.infer<typeof transcribeWords>;
 

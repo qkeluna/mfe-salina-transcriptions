@@ -54,6 +54,7 @@ export interface TranscribeSegment {
   segment_id?: string;
   isTemp?: boolean;
   original_segment_id?: string;
+  syncing_status?: SyncingStatus;
 }
 
 export interface TranscribeSentence {
@@ -91,8 +92,10 @@ export interface TranscriptByParagraphs {
   timestamp_end: string;
   version: number;
   timestamp_text?: string;
+  text?: string;
   // sentences: TranscribeSentence[];
   words: TranscribeWord[];
+  syncing_status?: SyncingStatus;
 }
 
 export interface TranscriptByParagraphsResponse {

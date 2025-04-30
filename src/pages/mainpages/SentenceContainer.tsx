@@ -14,10 +14,7 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { populateWords } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
-import {
-  PendingSentenceEdits,
-  TranscribeWord,
-} from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { PendingSentenceEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { getTranslationService } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -54,16 +51,12 @@ const SentenceContainer = () => {
     isSavingEdits,
     setIsSavingEdits,
     pendingEdits,
-    setPendingEdits,
-    setIsTranscriptEditing,
     isTranslationsEditing,
   } = transcribeStore([
     'isTranscriptEditing',
     'isSavingEdits',
     'setIsSavingEdits',
     'pendingEdits',
-    'setPendingEdits',
-    'setIsTranscriptEditing',
     'isTranslationsEditing',
   ]);
   const { hideTranslatedData, isWordCountMatch, translationTargetLanguage } =
@@ -72,8 +65,11 @@ const SentenceContainer = () => {
       'isWordCountMatch',
       'translationTargetLanguage',
     ]);
-  const { refetchAllTranslatedTranscripts, getOverlappingTranscripts } =
-    useRefetchTranscriptById();
+  const {
+    refetchAllTranslatedTranscripts,
+    getOverlappingTranscripts,
+    refetchAllOriginalTranscripts,
+  } = useRefetchTranscriptById();
 
   const { resetEdits } = useResetEdits();
 
@@ -88,80 +84,103 @@ const SentenceContainer = () => {
     const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
       const latestEdit = edits[edits.length - 1];
       return {
+        sentence_id: latestEdit.sentence_id,
         process_id: processId || '',
         timestamp_text: latestEdit.timestamp_text,
         ...(latestEdit.timestamp_start && {
           timestamp_start: latestEdit.timestamp_start,
         }),
+        ...(latestEdit.timestamp_end && {
+          timestamp_end: latestEdit.timestamp_end,
+        }),
       };
     });
 
     try {
+      const updatedSentences = [...sentencesDetails];
+
+      let updatedParagraphIds: string[] = [];
+      let updatedCaptionIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedSentences.findIndex(
+          (item) => item._id === edit.sentence_id,
+        );
+
+        if (index !== -1) {
+          updatedSentences[index] = {
+            ...updatedSentences[index],
+            sentence: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and captions
+        updatedCaptionIds = getOverlappingTranscripts({
+          edit,
+          type: 'close_caption',
+        });
+      });
+
+      setSentencesDetails(updatedSentences);
+      persistVideoTranscriptSentencesIDB(
+        processId || '',
+        true,
+        0,
+        updatedSentences,
+      ).then(() => {
+        resetEdits();
+        resetReactVirtualized();
+      });
+
       await batchUpdateSentence({
         process_id: processId || '',
         sentences: latestEdits as PendingSentenceEdits[],
-      }).then((response) => {
+      }).then(async (response) => {
         const responseData = response.data;
 
-        if (responseData && responseData.sentences) {
-          const updatedSentences = [...sentencesDetails];
-
-          responseData.sentences.forEach((responseWord) => {
-            for (let i = 0; i < updatedSentences.length; i += 1) {
-              const sentence = updatedSentences[i];
-
-              const wordIndex = sentence.words.findIndex(
-                (word) => word.timestamp_start === responseWord.timestamp_start,
-              );
-
-              if (wordIndex !== -1) {
-                const updatedWord: TranscribeWord = {
-                  ...sentence.words[wordIndex],
-                  timestamp_text: responseWord.word,
-                  timestamp_end: responseWord.timestamp_end,
-                  speaker: responseWord.speaker,
-                  version: responseWord.version,
-                  confidence: responseWord.confidence,
-                  word: responseWord.word,
-                };
-
-                const updatedWords = [...sentence.words];
-                updatedWords[wordIndex] = updatedWord;
-
-                updatedSentences[i] = {
-                  ...sentence,
-                  words: updatedWords,
-                  timestamp_text: updatedWords.map((w) => w.word).join(' '),
-                };
-
-                break;
-              }
-            }
+        if (responseData) {
+          await refetchAllOriginalTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            segment_ids: updatedCaptionIds,
+            sentence_ids: latestEdits.map((item) => item.sentence_id),
           });
 
-          persistVideoTranscriptSentencesIDB(
-            processId || '',
-            true,
-            0,
-            updatedSentences,
-          ).then(() => {
-            queryClient.invalidateQueries({
-              queryKey: ['version-history'],
-            });
-            document.dispatchEvent(new CustomEvent('refetch-segments'));
-            document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-
-            setSentencesDetails(updatedSentences);
-            resetReactVirtualized();
-
-            setIsTranscriptEditing(false);
-            setIsSavingEdits(false);
-            setPendingEdits({});
+          queryClient.invalidateQueries({
+            queryKey: ['version-history'],
           });
         }
       });
     } catch (error) {
       console.log('error', error);
+
+      const failedTranscript = sentencesDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'pending'
+            ? ('failed' as SyncingStatus)
+            : item.syncing_status,
+      }));
+
+      setSentencesDetails(failedTranscript);
+
+      persistVideoTranscriptSentencesIDB(
+        processId || '',
+        true,
+        0,
+        failedTranscript,
+      );
+
       setIsSavingEdits(false);
     }
   };
@@ -183,8 +202,6 @@ const SentenceContainer = () => {
         }),
       };
     });
-
-    console.log({ latestEdits });
 
     try {
       const updatedTranslatedSentences = [...translatedSentencesDetails];

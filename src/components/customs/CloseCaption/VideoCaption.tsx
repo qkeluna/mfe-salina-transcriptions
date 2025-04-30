@@ -38,6 +38,8 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { IoMdSync } from 'react-icons/io';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
 import SpeakerCaption from './SpeakerCaption';
@@ -81,6 +83,7 @@ const VideoCaption = ({
     timestamp_start,
     timestamp_text,
     words: wordsArray,
+    syncing_status,
   } = captionDetails;
 
   const { pathname } = useLocation();
@@ -789,12 +792,31 @@ const VideoCaption = ({
               />
             </div>
 
-            <div>
+            <div className="flex items-center gap-2">
               <CaptionSmallPills
                 cpl={editInfo.cpl || timestamp_cpl}
                 wps={editInfo.wps || timestamp_wps}
                 wpm={editInfo.wpm || timestamp_wpm}
               />
+              <div
+                className={cn(
+                  'flex gap-1 items-center text-[10px] text-[#64748b]',
+                  isTranscriptEditing && 'hidden',
+                )}
+              >
+                {syncing_status === 'synced' && (
+                  <>
+                    <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+                    <p className="text-salina-green-500">Saved to cloud</p>
+                  </>
+                )}
+                {syncing_status === 'pending' && (
+                  <>
+                    <IoMdSync className="w-4 h-4 animate-pulse" />
+                    <p className="animate-pulse">Saving...</p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
