@@ -317,13 +317,18 @@ const TranslationsHeader = () => {
       const wholeNumberPercentage = Math.floor(Number(progressPercent));
       setTranslatedProgress(wholeNumberPercentage);
 
-      if (wholeNumberPercentage === 100 && !isTranslatedSegmentFetched.current) {
+      if (wholeNumberPercentage !== 100) {
+        isTranslatedSegmentFetched.current = false;
+      }
+
+      if (
+        wholeNumberPercentage === 100 &&
+        !isTranslatedSegmentFetched.current
+      ) {
         isTranslatedSegmentFetched.current = true;
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
         // setTranslatedProgress(0);
-
-        setShowTranslatedCloseCaption([]);
 
         showTranslatedSegments({
           process_id: processIdFromParams!,
@@ -480,8 +485,6 @@ const TranslationsHeader = () => {
             data,
           );
         }
-
-        console.log({ callBackData: data });
       });
     });
 
@@ -571,6 +574,8 @@ const TranslationsHeader = () => {
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
+
+        handleGetTranslationProgress();
       }
     }
   }, [translationLanguage, language]);
