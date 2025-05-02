@@ -1,6 +1,7 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateSegment } from '@/lib/typings/ISalina';
+import { ApplyFosSuggestionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import {
   AddNewTranslatedSegmentPayload,
   AddTranslatedSegmentResponse,
@@ -141,7 +142,7 @@ export const useTranslateService = () => {
     translated_by: string;
     target_translation_iso_code: string;
   }) => {
-    const response = await POST({
+    const response = await POST<ApplyFosSuggestionResponse>({
       url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_FOS_SUGGESTION,
       data: payload,
     });

@@ -60,17 +60,65 @@ export interface TranscribeSegment {
 export interface TranscribeSentence {
   _id: string;
   sentence_id?: string;
-  idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
   timestamp_start: string;
   timestamp_end: string;
   version?: number;
+  idioms_available?: boolean;
+  idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
   // segments: TranscribeSegment[];
   timestamp_text?: string;
   sentence: string;
   sentence_idx: number;
   words: TranscribeWord[];
   syncing_status?: SyncingStatus;
+  refetching?: boolean;
 }
+
+export type ApplyFosSuggestionResponse = {
+  data: {
+    idioms_available: true;
+    is_deleted: false;
+    model_used: string;
+    original_sentence_id: string;
+    process_id: string;
+    target_translation_iso_code: string;
+    timestamp_end: string;
+    timestamp_start: string;
+    timestamp_text: string;
+    translated_by: string;
+    translation_id: string;
+    updated_by: string;
+    version: number;
+    chapter: null;
+    created_by: string;
+    date_created: string;
+    date_updated: string;
+    id: string;
+    idioms: z.infer<typeof TranscribeTimestampIdiom>[];
+
+    words: {
+      confidence: number;
+      created_by: string;
+      date_created: string;
+      date_updated: string;
+      id: string;
+      is_deleted: boolean;
+      model_used: string;
+      process_id: string;
+      speaker: string | null;
+      target_translation_iso_code: string;
+      timestamp_end: string;
+      timestamp_start: string;
+      timestamp_text: string;
+      translation_id: string;
+      updated_by: string;
+      version: number;
+      word_segment_idx: number;
+      word_type: string;
+    }[];
+  };
+  message: string;
+};
 
 export interface TranscriptByParagraphsWithoutSentences {
   _id: string;

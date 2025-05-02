@@ -120,7 +120,6 @@ const TranslationsHeader = () => {
     isReprocessingChunk,
     isWordCountLoading,
     setIsReprocessingTranslation,
-    setShowTranslatedCloseCaption,
     addTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
@@ -128,7 +127,6 @@ const TranslationsHeader = () => {
     'hideTranslatedData',
     'setHideTranslatedData',
     'setTranslatedProgress',
-    'setShowTranslatedCloseCaption',
     'setIsTranslatingTranscript',
     'speakerModalOpen',
     'setSpeakerModalOpen',
