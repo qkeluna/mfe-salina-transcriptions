@@ -50,6 +50,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
@@ -181,6 +182,8 @@ const TranslationsHeader = () => {
   const [translatedLanguage, setTranslatedLanguage] = useState<
     SelectedLanguage | undefined
   >(undefined);
+
+  const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
 
   // Listen for the closecaption-data-complete event
   useEffect(() => {
@@ -682,6 +685,7 @@ const TranslationsHeader = () => {
             'bg-transparent px-0',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
+          shouldTruncateHeader && !hideTranslatedData && 'gap-0',
         )}
       >
         <VideoTranslateButton

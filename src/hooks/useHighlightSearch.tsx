@@ -393,7 +393,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
           if (retryElement) {
             retryElement.scrollIntoView({
               behavior: 'smooth',
-              block: 'center',
+              block: 'end',
             });
           }
         }, 100);
@@ -401,12 +401,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       }
 
       const rect = highlightElement.getBoundingClientRect();
-      const headerHeight = 95;
+      const headerHeight = 100;
 
       if (rect.top < headerHeight || rect.bottom > window.innerHeight) {
         highlightElement.scrollIntoView({
           behavior: 'smooth',
-          block: 'center',
+          block: 'end',
         });
       }
     },
