@@ -1078,25 +1078,31 @@ const VideoTranscription = () => {
               handleParentClassName="translate-y-[3rem]"
               className={cn(
                 'bg-stroke-card z-50',
-                !showVideo &&
-                  !showChatroom &&
-                  !showNotes &&
-                  !showTranscriptWithCC &&
-                  'sr-only',
+                // !showVideo &&
+                //   !showChatroom &&
+                //   !showNotes &&
+                //   !showTranscriptWithCC &&
+                //   'sr-only',
               )}
             />
           )}
 
-          <ResizablePanel
-            className={cn('', !showVideo && 'sr-only')}
-            defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
-            minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-            maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-          >
-            <SidebarComponent className="w-full h-full" isVisible={showVideo}>
+          {showVideo ? (
+            <ResizablePanel
+              className={cn('', !showVideo && 'sr-only')}
+              defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
+              minSize={resizablePanelWidth({ sizeContainer: 'min' })}
+              maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
+            >
+              <SidebarComponent className="w-full h-full" isVisible={showVideo}>
+                <TranscriptVideoUpload />
+              </SidebarComponent>
+            </ResizablePanel>
+          ) : (
+            <div className="w-full h-full sr-only">
               <TranscriptVideoUpload />
-            </SidebarComponent>
-          </ResizablePanel>
+            </div>
+          )}
 
           {showChatroom && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>

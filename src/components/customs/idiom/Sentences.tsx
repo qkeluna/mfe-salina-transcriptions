@@ -221,7 +221,7 @@ const Sentences = ({ active }: SentencesProps) => {
                     `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
                 )}
               >
-                {translatedItem ? (
+                {translatedItem && !translatedItem.refetching ? (
                   <SingleSentence
                     sentenceLanguage={language}
                     isTranslated
