@@ -537,7 +537,7 @@ const TranslationsHeader = () => {
 
       if (parseData.status === 'error') {
         if (errorDetails.includes(parseData.details)) {
-          handleRemoveTranslationUI();
+          // handleRemoveTranslationUI();
           toast({
             variant: 'destructive',
             title: parseData.status || 'Something went wrong!',
@@ -578,14 +578,14 @@ const TranslationsHeader = () => {
           isWordCountMatchPayload: isWordCountMatch,
         });
 
-        if (!asd.current) {
-          asd.current = true;
-          handleGetTranslationProgressFromHook({
-            target_translation_iso_code: translationLanguage,
-            isMatchWordCountPayload: isWordCountMatch,
-            // fetchApi: true,
-          });
-        }
+        // if (!asd.current) {
+        //   asd.current = true;
+        //   handleGetTranslationProgressFromHook({
+        //     target_translation_iso_code: translationLanguage,
+        //     isMatchWordCountPayload: isWordCountMatch,
+        //     // fetchApi: true,
+        //   });
+        // }
       }
     }
   }, [translationLanguage, language]);
