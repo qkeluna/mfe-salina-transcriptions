@@ -541,6 +541,14 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, [isFindAndReplaceModalOpen]);
 
+  useEffect(() => {
+    const findInputElement = document.getElementById('find-input');
+
+    if (findInputElement) {
+      findInputElement.focus();
+    }
+  }, []);
+
   return (
     <motion.div
       className="scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
