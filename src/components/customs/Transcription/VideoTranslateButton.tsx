@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
@@ -15,6 +16,8 @@ import {
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 
@@ -65,6 +68,8 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
     'initialVideoLanguage',
   ]);
 
+  const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
+
   return (
     <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
       <DropdownMenuTrigger
@@ -85,15 +90,24 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
         >
           <div className="flex items-center gap-1">
             <span>
-              {videoDetails?.transcribe_language ||
-                initialVideoLanguage ||
-                'English'}
+              {shouldTruncateHeader
+                ? ellipseText(
+                    videoDetails?.transcribe_language ||
+                      initialVideoLanguage ||
+                      'English',
+                    3,
+                  )
+                : videoDetails?.transcribe_language ||
+                  initialVideoLanguage ||
+                  'English'}
             </span>
             <span>
               <Icon.ArrowDataTransfer className="w-6 h-6 text-icon-main" />
             </span>
             {language?.label && !hideTranslatedData
-              ? `${language?.label}`
+              ? shouldTruncateHeader
+                ? ellipseText(language?.label, 4)
+                : language?.label
               : 'Translate To'}
           </div>
         </Button>

@@ -1303,6 +1303,7 @@ const useTranslate = () => {
             target_translation_iso_code: language.value,
             model_used: modelUsedPayload,
             isWordCountMatchPayload,
+            fetchApi: true,
           });
 
           showTranslatedSentences({

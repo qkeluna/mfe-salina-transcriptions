@@ -50,6 +50,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
@@ -181,6 +182,8 @@ const TranslationsHeader = () => {
   const [translatedLanguage, setTranslatedLanguage] = useState<
     SelectedLanguage | undefined
   >(undefined);
+
+  const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
 
   // Listen for the closecaption-data-complete event
   useEffect(() => {
@@ -335,6 +338,7 @@ const TranslationsHeader = () => {
           target_translation_iso_code: translationLanguage!,
           model_used: modelUsedPayload,
           isWordCountMatchPayload: isWordCountMatch,
+          fetchApi: true,
         });
 
         transcriptAnalyzer({
@@ -455,7 +459,7 @@ const TranslationsHeader = () => {
         transcription_segment: to_reprocess.paragraph_idx,
         timestamp_end: words.at(-1)?.timestamp_end || '',
         // segments: reformedData.segments,
-        words: words,
+        words,
       };
 
       const sentences = to_reprocess?.sentences?.map((item) => ({
@@ -472,17 +476,15 @@ const TranslationsHeader = () => {
         })),
       }));
 
-      console.log({ to_reprocess, reformedTranslatedParagraph, sentences });
-
       addTranslatedSentencesDetails(sentences);
 
-      addTranslatedData(reformedTranslatedParagraph, (data) => {
+      addTranslatedData(reformedTranslatedParagraph, (updatedData) => {
         if (isReprocessingChunk) {
           persistVideoTranslationIDB(
             processIdFromParams || '',
             `gpt-${getTranslationService(isWordCountMatch)}`,
             translationLanguage!,
-            data,
+            updatedData,
           );
         }
       });
@@ -687,6 +689,7 @@ const TranslationsHeader = () => {
             'bg-transparent px-0',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
+          shouldTruncateHeader && !hideTranslatedData && 'gap-0',
         )}
       >
         <VideoTranslateButton
