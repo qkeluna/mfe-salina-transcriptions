@@ -576,8 +576,6 @@ const TranslationsHeader = () => {
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
-
-        handleGetTranslationProgress();
       }
     }
   }, [translationLanguage, language]);
