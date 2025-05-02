@@ -572,11 +572,15 @@ const TranslationsHeader = () => {
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
-
-        handleGetTranslationProgress();
       }
     }
   }, [translationLanguage, language]);
+
+  useEffect(() => {
+    if (translationLanguage) {
+      handleGetTranslationProgress();
+    }
+  }, [translationLanguage, isWordCountMatch]);
 
   useEffect(() => {
     if (translatedLanguage) {
