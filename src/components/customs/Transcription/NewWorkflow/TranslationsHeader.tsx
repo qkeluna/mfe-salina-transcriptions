@@ -585,6 +585,7 @@ const TranslationsHeader = () => {
           handleGetTranslationProgressFromHook({
             target_translation_iso_code: translationLanguage,
             isMatchWordCountPayload: isWordCountMatch,
+            // fetchApi: true,
           });
         }
       }
