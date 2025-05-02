@@ -165,6 +165,7 @@ const TranslationsHeader = () => {
     handleLanguageSelect,
     showTranslatedSegments,
     createTranslateForWordMatchCount,
+    handleGetTranslationProgress: handleGetTranslationProgressFromHook,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -568,6 +569,8 @@ const TranslationsHeader = () => {
     );
   }, [combinedSupportedLanguage, translationLanguage]);
 
+  const asd = useRef(false);
+
   useEffect(() => {
     if (translationLanguage) {
       if (language) {
@@ -576,6 +579,14 @@ const TranslationsHeader = () => {
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
+
+        if (!asd.current) {
+          asd.current = true;
+          handleGetTranslationProgressFromHook({
+            target_translation_iso_code: translationLanguage,
+            isMatchWordCountPayload: isWordCountMatch,
+          });
+        }
       }
     }
   }, [translationLanguage, language]);
