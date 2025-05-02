@@ -5,6 +5,7 @@ import {
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 
 export type MenuType = 'off' | 'entities' | 'figurative language';
 
@@ -20,7 +21,14 @@ type IdiomsStoreType = {
 
   translatedSentencesDetails: TranscribeSentence[];
   setTranslatedSentencesDetails: (value: TranscribeSentence[]) => void;
-  addTranslatedSentencesDetails: (value: TranscribeSentence[]) => void;
+  addTranslatedSentencesDetails: (
+    value: TranscribeSentence[],
+    save?: {
+      processId: string;
+      modelUsed: string;
+      languageIsoCode: string;
+    },
+  ) => void;
 
   sentenceActiveKey: string;
   setSentenceActiveKey: (value: string) => void;
@@ -62,7 +70,7 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
     set({ translatedSentencesDetails: sortedArray });
   },
 
-  addTranslatedSentencesDetails: (value) =>
+  addTranslatedSentencesDetails: (value, save) =>
     set((state) => {
       const combined = [...state.translatedSentencesDetails, ...value];
 
@@ -72,6 +80,17 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
         removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
 
       const sortedArray = sortByTimestampStart(uniqueArray);
+
+      if (save) {
+        console.log({ save });
+        persistVideoTranslationIDB(
+          save.processId || '',
+          `gpt-${save.modelUsed}`,
+          save.languageIsoCode,
+          sortedArray,
+          'sentence',
+        );
+      }
 
       return {
         translatedSentencesDetails: sortedArray,

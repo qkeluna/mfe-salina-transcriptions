@@ -35,7 +35,6 @@ import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   confidenceColor,
@@ -59,9 +58,9 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
-import { useSearchParams } from 'react-router-dom';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { IoMdSync } from 'react-icons/io';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { useSearchParams } from 'react-router-dom';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
@@ -197,15 +196,21 @@ const SingleSentence = (props: Props) => {
     'isBotTyping',
   ]);
 
-  const { selectedMenu, setIsReprocessCalled } = useIdiomsStore([
+  const {
+    selectedMenu,
+    setIsReprocessCalled,
+    addTranslatedSentencesDetails,
+    setTranslatedSentencesDetails,
+  } = useIdiomsStore([
     'selectedMenu',
     'setIsReprocessCalled',
+    'addTranslatedSentencesDetails',
+    'setTranslatedSentencesDetails',
   ]);
 
   const { reprocessSuggestedCorrection } = useIdiomServices();
   const { applyFosSuggestion } = useTranslateService();
   // const { updateSentenceTranslation } = syncTranscript();
-  const { showTranslatedSentences } = useTranslate();
 
   // const { updateTranscript } = syncTranscript();
 
@@ -306,19 +311,54 @@ const SingleSentence = (props: Props) => {
       sentence_id,
     });
 
+    const oldData = translatedSentencesDetails;
+
+    const newData = oldData?.map((item) => {
+      if (item._id === sentence_id) {
+        return { ...item, refetching: true };
+      }
+      return item;
+    });
+
+    if (newData) {
+      setTranslatedSentencesDetails(newData);
+    }
+
+    const modelUsed = getTranslationService(isWordCountMatch);
+
     try {
-      await applyFosSuggestion({
+      const response = await applyFosSuggestion({
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguageFromParams!,
-        translated_by: getTranslationService(isWordCountMatch),
+        translated_by: modelUsed,
         sentence_id,
         idiom_indices: [idiomIndex],
       });
 
-      showTranslatedSentences({
-        target_translation_iso_code: translationLanguageFromParams!,
-        isWordCountMatchPayload: isWordCountMatch,
-        refetchApi: true,
+      const { data } = response;
+
+      const refetchData = {
+        _id: data.id,
+        idioms_available: data.idioms_available,
+        sentence: data.timestamp_text,
+        sentence_idx: mappedIndex!,
+        timestamp_start: data.timestamp_start,
+        timestamp_end: data.timestamp_end,
+        version: data.version,
+        idioms: data.idioms || [],
+        words: data.words.map((word) => ({
+          _id: word.id,
+          timestamp_text: word.timestamp_text,
+          timestamp_start: word.timestamp_start,
+          timestamp_end: word.timestamp_end,
+          speaker: word.speaker || undefined,
+        })),
+      };
+
+      addTranslatedSentencesDetails([refetchData], {
+        processId: processIdFromParams!,
+        modelUsed,
+        languageIsoCode: translationLanguageFromParams!,
       });
     } catch (error) {
       const escapeEvent = new KeyboardEvent('keydown', {
