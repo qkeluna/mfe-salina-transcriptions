@@ -305,8 +305,6 @@ const TranslationsHeader = () => {
 
     const modelUsedPayload = getTranslationService(isWordCountMatch);
 
-    // console.log({showT})
-
     try {
       const response = await getTranslationProgress({
         process_id: processIdFromParams!,
@@ -369,7 +367,7 @@ const TranslationsHeader = () => {
         // }
       }
     } catch (error) {
-      console.error({ error });
+      isTranslatedSegmentFetched.current = false;
     }
   };
 
@@ -506,7 +504,7 @@ const TranslationsHeader = () => {
             variant: 'default',
             title: 'Figure of speech in process',
             duration: Infinity,
-            // description: parseData.status,
+            description: parseData.details,
           });
         }
       }
@@ -577,6 +575,12 @@ const TranslationsHeader = () => {
       }
     }
   }, [translationLanguage, language]);
+
+  useEffect(() => {
+    if (translationLanguage) {
+      handleGetTranslationProgress();
+    }
+  }, [translationLanguage, isWordCountMatch]);
 
   useEffect(() => {
     if (translatedLanguage) {

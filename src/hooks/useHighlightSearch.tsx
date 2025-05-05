@@ -25,13 +25,13 @@ import { useCallback, useState } from 'react';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import {
-  TranslatedData,
-  useTranslatedStore,
-} from '@/zustand/stores/translateStore';
-import useTranslate from '@/hooks/useTranslate';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useQueryClient } from 'react-query';
+import {
+  checkWordInTranscript,
+  updateWordInTranscript,
+} from '@/lib/helpers/stringHelpers';
+import { useSearchParams } from 'react-router-dom';
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
   const queryClient = useQueryClient();
@@ -66,9 +66,16 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   ]);
 
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
-  const { sentencesDetails, setSentencesDetails } = useIdiomsStore([
+  const {
+    sentencesDetails,
+    setSentencesDetails,
+    translatedSentencesDetails,
+    setTranslatedSentencesDetails,
+  } = useIdiomsStore([
     'sentencesDetails',
     'setSentencesDetails',
+    'translatedSentencesDetails',
+    'setTranslatedSentencesDetails',
   ]);
 
   const { setTranscriptByParagraphs, transcriptByParagraphs } =
@@ -77,9 +84,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   const { setCloseCaptionDetails } = transcribeStore([
     'setCloseCaptionDetails',
   ]);
-
-  const { handleGetTranslationTranscript, showTranslatedSegments } =
-    useTranslate();
 
   const {
     showTranslatedData,
@@ -105,6 +109,9 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     findAndReplaceSingle,
     findAndReplaceAllTranslated,
   } = syncTranscript();
+
+  const [searchParams] = useSearchParams();
+  const targetTranslationISOCode = searchParams.get('translationLanguage');
 
   const [isReplacing, setIsReplacing] = useState(false);
 
@@ -250,8 +257,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               globalIndex: positions.length,
               text: match[0],
               timestamp_start: item.timestamp_start,
-              transcription_segment:
-                item[indexKey] || item.transcription_segment || segmentIndex,
+              transcription_segment: item._id,
               _id: matchingWordId || item._id,
               ...(item.chapterId !== undefined && {
                 chapterId: item.chapterId,
@@ -345,7 +351,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               globalIndex: positions.length,
               text: match[0],
               timestamp_start: paragraph.timestamp_start,
-              transcription_segment: segmentIndex,
+              transcription_segment: paragraph._id,
               _id: matchingWordId || paragraph._id,
               ...(paragraph.chapterId !== undefined && {
                 chapterId: paragraph.chapterId,
@@ -604,39 +610,388 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     });
   };
 
-  // Helper function to get the language code for persistence
-  const getLanguageCode = (language: any): string => {
-    if (!language) {
-      return '';
-    }
+  // Helper function to update local UI for original word update
+  const localUIOriginalUpdate = (
+    processId: string | null,
+    wordId: string,
+    replaceQuery: string,
+  ) => {
+    if (transcriptByParagraphs) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(transcriptByParagraphs, wordId);
 
-    if (typeof language === 'string') {
-      return language;
-    }
+      if (wordToUpdate && wordTimestamp) {
+        const transcriptCopy = [...transcriptByParagraphs];
+        const updatedData = updateWordInTranscript(
+          transcriptCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
 
-    if (typeof language === 'object') {
-      if (language.iso_code) return language.iso_code;
-      if (language.code) return language.code;
-      if (language.value) return language.value;
-
-      const stringValue = language.toString();
-      if (stringValue !== '[object Object]') {
-        return stringValue;
+        persistVideoTranscriptParagraphsIDB(
+          processId || '',
+          true,
+          0,
+          updatedData,
+        ).then(() => {
+          setTranscriptByParagraphs(updatedData);
+        });
       }
-
-      // Last resort: try to extract a possible code property
-      const possibleCodeKeys = Object.keys(language).filter(
-        (key) =>
-          /code|lang|iso/i.test(key) && typeof language[key] === 'string',
-      );
-
-      if (possibleCodeKeys.length > 0) {
-        return language[possibleCodeKeys[0]];
-      }
-      return '';
     }
 
-    return '';
+    if (closeCaptionDetails) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(closeCaptionDetails, wordId);
+
+      if (wordToUpdate && wordTimestamp) {
+        const closeCaptionCopy = [...closeCaptionDetails];
+        const updatedData = updateWordInTranscript(
+          closeCaptionCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
+
+        persistVideoTranscriptCloseCaptionIDB(
+          processId || '',
+          true,
+          0,
+          updatedData,
+        ).then(() => {
+          setCloseCaptionDetails(updatedData);
+        });
+      }
+    }
+
+    if (sentencesDetails) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(sentencesDetails, wordId);
+
+      if (wordToUpdate && wordTimestamp) {
+        const sentenceCopy = [...sentencesDetails];
+        const updatedData = updateWordInTranscript(
+          sentenceCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
+        persistVideoTranscriptSentencesIDB(
+          processId || '',
+          true,
+          0,
+          updatedData,
+        ).then(() => {
+          setSentencesDetails(updatedData);
+        });
+      }
+    }
+  };
+
+  // Helper function to update local UI for original replace all
+  const localUIOriginalReplaceAll = (
+    processId: string,
+    findQuery: string,
+    replaceQuery: string,
+  ) => {
+    const regex = getRegex(findQuery);
+
+    if (transcriptByParagraphs) {
+      const transcriptCopy = [...transcriptByParagraphs];
+      let hasChanges = false;
+
+      transcriptCopy.forEach((paragraph) => {
+        if (paragraph.words && Array.isArray(paragraph.words)) {
+          paragraph.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          paragraph.timestamp_text = paragraph.words
+            .map((word) => word.timestamp_text || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setTranscriptByParagraphs(transcriptCopy);
+        persistVideoTranscriptParagraphsIDB(processId, true, 0, transcriptCopy);
+      }
+    }
+
+    if (closeCaptionDetails) {
+      const closeCaptionCopy = [...closeCaptionDetails];
+      let hasChanges = false;
+
+      closeCaptionCopy.forEach((segment) => {
+        if (segment.words && Array.isArray(segment.words)) {
+          segment.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          segment.timestamp_text = segment.words
+            .map((word) => word.timestamp_text || word.word || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setCloseCaptionDetails(closeCaptionCopy);
+        persistVideoTranscriptCloseCaptionIDB(
+          processId,
+          true,
+          0,
+          closeCaptionCopy,
+        );
+      }
+    }
+
+    if (sentencesDetails) {
+      const sentencesCopy = [...sentencesDetails];
+      let hasChanges = false;
+
+      sentencesCopy.forEach((sentence) => {
+        if (sentence.words && Array.isArray(sentence.words)) {
+          sentence.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          sentence.sentence = sentence.words
+            .map((word) => word.timestamp_text || word.word || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setSentencesDetails(sentencesCopy);
+        persistVideoTranscriptSentencesIDB(processId, true, 0, sentencesCopy);
+      }
+    }
+  };
+
+  // Helper function to update local UI for original word update
+  const localUITranslatedUpdate = (
+    processId: string | null,
+    wordId: string,
+    replaceQuery: string,
+  ) => {
+    const modelUsed = getTranslationService(isWordCountMatch);
+
+    if (showTranslatedData) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(showTranslatedData, wordId);
+
+      if (wordToUpdate && wordTimestamp) {
+        const transcriptCopy = [...showTranslatedData];
+        const updatedData = updateWordInTranscript(
+          transcriptCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
+
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          updatedData,
+          'paragraph',
+        ).then(() => {
+          setShowTranslatedData(updatedData);
+        });
+      }
+    }
+
+    if (showTranslatedCloseCaption) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(showTranslatedCloseCaption, wordId);
+
+      if (wordToUpdate && wordTimestamp) {
+        const closeCaptionCopy = [...showTranslatedCloseCaption];
+        const updatedData = updateWordInTranscript(
+          closeCaptionCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
+
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          updatedData,
+          'close_caption',
+        ).then(() => {
+          setShowTranslatedCloseCaption(updatedData);
+        });
+      }
+    }
+
+    if (translatedSentencesDetails) {
+      const { wordToUpdate, itemToUpdate, wordTimestamp } =
+        checkWordInTranscript(translatedSentencesDetails, wordId);
+
+      if (wordToUpdate && wordTimestamp) {
+        const sentenceCopy = [...translatedSentencesDetails];
+        const updatedData = updateWordInTranscript(
+          sentenceCopy,
+          itemToUpdate._id,
+          wordTimestamp,
+          replaceQuery,
+        );
+
+        persistVideoTranslationIDB(
+          processId || '',
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          updatedData,
+          'sentence',
+        ).then(() => {
+          setTranslatedSentencesDetails(updatedData);
+        });
+      }
+    }
+  };
+
+  // Helper function to update local UI for translated replace all
+  const localUITranslatedReplaceAll = (
+    processId: string,
+    findQuery: string,
+    replaceQuery: string,
+  ) => {
+    const modelUsed = getTranslationService(isWordCountMatch);
+    const regex = getRegex(findQuery);
+
+    if (showTranslatedData) {
+      const transcriptCopy = [...showTranslatedData];
+      let hasChanges = false;
+
+      transcriptCopy.forEach((paragraph) => {
+        if (paragraph.words && Array.isArray(paragraph.words)) {
+          paragraph.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          paragraph.timestamp_text = paragraph.words
+            .map((word) => word.timestamp_text || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setShowTranslatedData(transcriptCopy);
+        persistVideoTranslationIDB(
+          processId,
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          transcriptCopy,
+          'paragraph',
+        );
+      }
+    }
+
+    if (showTranslatedCloseCaption) {
+      const closeCaptionCopy = [...showTranslatedCloseCaption];
+      let hasChanges = false;
+
+      closeCaptionCopy.forEach((segment) => {
+        if (segment.words && Array.isArray(segment.words)) {
+          segment.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          segment.timestamp_text = segment.words
+            .map((word) => word.timestamp_text || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setShowTranslatedCloseCaption(closeCaptionCopy);
+        persistVideoTranslationIDB(
+          processId,
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          closeCaptionCopy,
+          'close_caption',
+        );
+      }
+    }
+
+    if (translatedSentencesDetails) {
+      const sentencesCopy = [...translatedSentencesDetails];
+      let hasChanges = false;
+
+      sentencesCopy.forEach((sentence) => {
+        if (sentence.words && Array.isArray(sentence.words)) {
+          sentence.words.forEach((word: TranscribeWord) => {
+            if (regex.test(word.timestamp_text || word.word || '')) {
+              word.timestamp_text = (
+                word.timestamp_text ||
+                word.word ||
+                ''
+              ).replace(regex, replaceQuery);
+              word.word = word.timestamp_text;
+              hasChanges = true;
+            }
+          });
+
+          sentence.sentence = sentence.words
+            .map((word) => word.timestamp_text || word.word || '')
+            .join(' ');
+        }
+      });
+
+      if (hasChanges) {
+        setTranslatedSentencesDetails(sentencesCopy);
+        persistVideoTranslationIDB(
+          processId,
+          `${translationService || 'gpt'}-${modelUsed}`,
+          targetTranslationISOCode || '',
+          sentencesCopy,
+          'sentence',
+        );
+      }
+    }
   };
 
   // Helper function to handle original data update
@@ -649,367 +1004,24 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   ) => {
     try {
       if (!isReplaceAll && wordId) {
-        const response = await findAndReplaceSingle({
+        localUIOriginalUpdate(processId || '', wordId, replaceQuery);
+
+        findAndReplaceSingle({
           word_id: wordId,
           replace_with: replaceQuery || '',
         });
-
-        const responseData = response.data;
-
-        if (responseData.success && responseData.data) {
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          const { new_word, belongs_to } = responseData.data;
-
-          if (transcriptByParagraphs) {
-            const transcriptCopy = [...transcriptByParagraphs];
-
-            const paragraphIndex = transcriptCopy.findIndex(
-              (paragraph) => paragraph._id === belongs_to.paragraph,
-            );
-
-            if (paragraphIndex !== -1) {
-              transcriptCopy[paragraphIndex].words = transcriptCopy[
-                paragraphIndex
-              ].words.map((word) =>
-                word.timestamp_start === new_word.timestamp_start
-                  ? {
-                      ...word,
-                      _id: new_word._id,
-                      timestamp_text: new_word.word,
-                      word: new_word.word,
-                      confidence: new_word.confidence,
-                      speaker: new_word.speaker,
-                      is_deleted: false,
-                      version: new_word.version,
-                    }
-                  : word,
-              );
-            }
-
-            persistVideoTranscriptParagraphsIDB(
-              processId || '',
-              true,
-              0,
-              transcriptCopy,
-            ).then(() => {
-              setTranscriptByParagraphs(transcriptCopy);
-            });
-          }
-
-          if (closeCaptionDetails) {
-            const closeCaptionCopy = [...closeCaptionDetails];
-
-            const closeCaptionIndex = closeCaptionCopy.findIndex(
-              (closeCaption) => closeCaption._id === belongs_to.segment,
-            );
-
-            if (closeCaptionIndex !== -1) {
-              closeCaptionCopy[closeCaptionIndex].words = closeCaptionCopy[
-                closeCaptionIndex
-              ].words.map((word) =>
-                word.timestamp_start === new_word.timestamp_start
-                  ? {
-                      ...word,
-                      _id: new_word._id,
-                      timestamp_text: new_word.word,
-                      word: new_word.word,
-                      confidence: new_word.confidence,
-                      speaker: new_word.speaker,
-                      is_deleted: false,
-                      version: new_word.version,
-                    }
-                  : word,
-              );
-            }
-
-            persistVideoTranscriptCloseCaptionIDB(
-              processId || '',
-              true,
-              0,
-              closeCaptionCopy,
-            ).then(() => {
-              setCloseCaptionDetails(closeCaptionCopy);
-            });
-          }
-
-          // add sentence
-          if (sentencesDetails) {
-            const sentenceCopy = [...sentencesDetails];
-
-            const sentenceIndex = sentenceCopy.findIndex(
-              (sentence) => sentence._id === belongs_to.sentence,
-            );
-
-            if (sentenceIndex !== -1) {
-              sentenceCopy[sentenceIndex].words = sentenceCopy[
-                sentenceIndex
-              ].words.map((word) =>
-                word.timestamp_start === new_word.timestamp_start
-                  ? {
-                      ...word,
-                      _id: new_word._id,
-                      timestamp_text: new_word.word,
-                      word: new_word.word,
-                      confidence: new_word.confidence,
-                      speaker: new_word.speaker,
-                      is_deleted: false,
-                      version: new_word.version,
-                    }
-                  : word,
-              );
-            }
-
-            persistVideoTranscriptSentencesIDB(
-              processId || '',
-              true,
-              0,
-              sentenceCopy,
-            ).then(() => {
-              setSentencesDetails(sentenceCopy);
-            });
-          }
-        }
       } else if (processId && isReplaceAll) {
-        const response = await findAndReplaceAllOriginal({
+        localUIOriginalReplaceAll(
+          processId,
+          findQuery || '',
+          replaceQuery || '',
+        );
+
+        findAndReplaceAllOriginal({
           process_id: processId,
           find: findQuery || '',
           replace_with: replaceQuery || '',
         });
-
-        const responseData = response.data;
-
-        if (responseData.success && responseData.data) {
-          const { updated_words: updatedWords } = responseData.data;
-
-          if (Array.isArray(updatedWords) && updatedWords.length > 0) {
-            if (transcriptByParagraphs) {
-              const transcriptCopy = [...transcriptByParagraphs];
-              let hasChanges = false;
-
-              updatedWords.forEach(({ new_word, belongs_to }) => {
-                if (belongs_to?.paragraph) {
-                  const paragraphIndex = transcriptCopy.findIndex(
-                    (paragraph) => paragraph._id === belongs_to.paragraph,
-                  );
-
-                  if (paragraphIndex !== -1) {
-                    transcriptCopy[paragraphIndex].words = transcriptCopy[
-                      paragraphIndex
-                    ].words.map((word) =>
-                      word.timestamp_start === new_word.timestamp_start
-                        ? {
-                            ...word,
-                            _id: new_word._id,
-                            timestamp_text: new_word.word,
-                            word: new_word.word,
-                            confidence: new_word.confidence,
-                            speaker: new_word.speaker,
-                            is_deleted: false,
-                            version: new_word.version,
-                          }
-                        : word,
-                    );
-                    hasChanges = true;
-                  }
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptParagraphsIDB(
-                  processId,
-                  true,
-                  0,
-                  transcriptCopy,
-                ).then(() => {
-                  setTranscriptByParagraphs(transcriptCopy);
-                });
-              }
-            }
-
-            if (closeCaptionDetails) {
-              const closeCaptionCopy = [...closeCaptionDetails];
-              let hasChanges = false;
-
-              updatedWords.forEach(({ new_word, belongs_to }) => {
-                if (belongs_to?.segment) {
-                  const segmentIndex = closeCaptionCopy.findIndex(
-                    (caption) => caption._id === belongs_to.segment,
-                  );
-
-                  if (segmentIndex !== -1) {
-                    closeCaptionCopy[segmentIndex].words = closeCaptionCopy[
-                      segmentIndex
-                    ].words.map((word) =>
-                      word.timestamp_start === new_word.timestamp_start
-                        ? {
-                            ...word,
-                            _id: new_word._id,
-                            timestamp_text: new_word.word,
-                            word: new_word.word,
-                            confidence: new_word.confidence,
-                            speaker: new_word.speaker,
-                            is_deleted: false,
-                            version: new_word.version,
-                          }
-                        : word,
-                    );
-                    hasChanges = true;
-                  }
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptCloseCaptionIDB(
-                  processId,
-                  true,
-                  0,
-                  closeCaptionCopy,
-                ).then(() => {
-                  setCloseCaptionDetails(closeCaptionCopy);
-                });
-              }
-            }
-
-            if (sentencesDetails) {
-              const sentencesCopy = [...sentencesDetails];
-              let hasChanges = false;
-
-              updatedWords.forEach(({ new_word, belongs_to }) => {
-                if (belongs_to?.sentence) {
-                  const sentenceIndex = sentencesCopy.findIndex(
-                    (sentence) => sentence._id === belongs_to.sentence,
-                  );
-
-                  if (sentenceIndex !== -1) {
-                    sentencesCopy[sentenceIndex].words = sentencesCopy[
-                      sentenceIndex
-                    ].words.map((word) =>
-                      word.timestamp_start === new_word.timestamp_start
-                        ? {
-                            ...word,
-                            _id: new_word._id,
-                            timestamp_text: new_word.word,
-                            word: new_word.word,
-                            confidence: new_word.confidence,
-                            speaker: new_word.speaker,
-                            is_deleted: false,
-                            version: new_word.version,
-                          }
-                        : word,
-                    );
-                    hasChanges = true;
-                  }
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptSentencesIDB(
-                  processId,
-                  true,
-                  0,
-                  sentencesCopy,
-                ).then(() => {
-                  setSentencesDetails(sentencesCopy);
-                });
-              }
-            }
-          } else {
-            const regex = getRegex(findQuery || '');
-
-            if (transcriptByParagraphs) {
-              const transcriptCopy = [...transcriptByParagraphs];
-              let hasChanges = false;
-
-              transcriptCopy.forEach((paragraph) => {
-                if (paragraph.words && Array.isArray(paragraph.words)) {
-                  paragraph.words.forEach((word) => {
-                    if (regex.test(word.timestamp_text)) {
-                      word.timestamp_text = word.timestamp_text.replace(
-                        regex,
-                        replaceQuery,
-                      );
-                      word.word = word.timestamp_text;
-                      hasChanges = true;
-                    }
-                  });
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptParagraphsIDB(
-                  processId,
-                  true,
-                  0,
-                  transcriptCopy,
-                ).then(() => {
-                  setTranscriptByParagraphs(transcriptCopy);
-                });
-              }
-            }
-
-            if (closeCaptionDetails) {
-              const closeCaptionCopy = [...closeCaptionDetails];
-              let hasChanges = false;
-
-              closeCaptionCopy.forEach((segment) => {
-                if (segment.words && Array.isArray(segment.words)) {
-                  segment.words.forEach((word) => {
-                    if (regex.test(word.timestamp_text)) {
-                      word.timestamp_text = word.timestamp_text.replace(
-                        regex,
-                        replaceQuery,
-                      );
-                      word.word = word.timestamp_text;
-                      hasChanges = true;
-                    }
-                  });
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptCloseCaptionIDB(
-                  processId,
-                  true,
-                  0,
-                  closeCaptionCopy,
-                ).then(() => {
-                  setCloseCaptionDetails(closeCaptionCopy);
-                });
-              }
-            }
-
-            if (sentencesDetails) {
-              const sentencesCopy = [...sentencesDetails];
-              let hasChanges = false;
-
-              sentencesCopy.forEach((sentence) => {
-                if (sentence.words && Array.isArray(sentence.words)) {
-                  sentence.words.forEach((word) => {
-                    if (regex.test(word.timestamp_text)) {
-                      word.timestamp_text = word.timestamp_text.replace(
-                        regex,
-                        replaceQuery,
-                      );
-                      word.word = word.timestamp_text;
-                      hasChanges = true;
-                    }
-                  });
-                }
-              });
-
-              if (hasChanges) {
-                persistVideoTranscriptSentencesIDB(
-                  processId,
-                  true,
-                  0,
-                  sentencesCopy,
-                ).then(() => {
-                  setSentencesDetails(sentencesCopy);
-                });
-              }
-            }
-          }
-        }
       }
 
       queryClient.invalidateQueries({
@@ -1021,195 +1033,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         message: 'Successfully replaced all occurrences',
       };
     } catch (error) {
-      displayToastError(`Failed to update transcript via API: ${error}`);
       return {
         success: false,
         message: 'Failed to replace text',
       };
     }
   };
-
-  // Helper function to get view type
-  const getViewType = () => {
-    const { pathname } = window.location;
-    if (pathname.includes('/closecaption')) {
-      return 'closedcaption';
-    }
-    if (pathname.includes('/sentence')) {
-      return 'sentence';
-    }
-    if (pathname.includes('/chapter')) {
-      return 'chapter';
-    }
-    return 'transcript';
-  };
-
-  // Helper function to replace text in the translated data and persist to IndexDB
-  const replaceTranslatedText = useCallback(
-    async (
-      findQuery: string,
-      replaceQuery: string,
-      processId: string | null,
-    ) => {
-      const serviceId = translationService || 'default';
-      const langCode = getLanguageCode(translationTargetLanguage);
-      const serviceWithModel = getTranslationService(isWordCountMatch);
-
-      await findAndReplaceAllTranslated({
-        process_id: processId!,
-        target_translation_iso_code: langCode,
-        model_used: serviceWithModel,
-        find: highlightPositions.map((item) => ({
-          word_id: item._id,
-          word_text: findQuery,
-        })),
-        replace: replaceQuery,
-      }).then((response) => {
-        const responseData = response.data;
-        if (responseData.server_response === 'ok' && responseData.data) {
-          const viewType = getViewType();
-
-          // Determine the correct data source based on view type
-          let localTranslatedData: (
-            | TranslatedData
-            | ITranslatedCloseCaption
-          )[] = [];
-          if (viewType === 'sentence') {
-            localTranslatedData = [];
-          } else if (showTranslatedData) {
-            localTranslatedData = showTranslatedData;
-          }
-
-          if (!localTranslatedData || !localTranslatedData.length) {
-            return {
-              success: false,
-              message: 'No translated data available for this view',
-            };
-          }
-
-          try {
-            setIsReplacing(true);
-
-            const regex = getRegex(findQuery);
-
-            let currentTranslatedData: (
-              | TranslatedData
-              | ITranslatedCloseCaption
-            )[] = [];
-            if (viewType === 'sentence') {
-              currentTranslatedData = [];
-            } else if (showTranslatedData) {
-              currentTranslatedData = showTranslatedData;
-            }
-            let hasChanges = false;
-            let replacementCount = 0;
-
-            // Replace text in all translated items
-            currentTranslatedData.forEach((item) => {
-              if (item && item.timestamp_text) {
-                if (regex.test(item.timestamp_text)) {
-                  const originalText = item.timestamp_text;
-                  item.timestamp_text = item.timestamp_text.replace(
-                    regex,
-                    replaceQuery,
-                  );
-
-                  if (
-                    'segments' in item &&
-                    item.segments &&
-                    Array.isArray(item.segments)
-                  ) {
-                    for (const segment of item.segments) {
-                      if (
-                        segment.timestamp_text &&
-                        regex.test(segment.timestamp_text)
-                      ) {
-                        segment.timestamp_text = segment.timestamp_text.replace(
-                          regex,
-                          replaceQuery,
-                        );
-                        break;
-                      }
-                    }
-                  }
-
-                  if (originalText !== item.timestamp_text) {
-                    replacementCount++;
-                    hasChanges = true;
-                  }
-                }
-              }
-            });
-
-            if (hasChanges) {
-              if (processId && translationTargetLanguage) {
-                if (showTranslatedData) {
-                  persistVideoTranslationIDB(
-                    processId,
-                    `${serviceId}-${serviceWithModel}`,
-                    langCode,
-                    currentTranslatedData,
-                  ).then(() => {
-                    setShowTranslatedData(
-                      currentTranslatedData.map((item) => ({
-                        ...item,
-                      })) as TranslatedData[],
-                    );
-
-                    resetHighlight();
-                    scanTextForHighlights(currentTranslatedData, findQuery);
-
-                    if (highlightPositions.length > 0) {
-                      const nextIndex = 0;
-                      setCurrentHighlightIndex(type, nextIndex);
-                      scrollToHighlight(nextIndex);
-                    }
-                  });
-                }
-              }
-            }
-
-            setIsReplacing(false);
-            queryClient.invalidateQueries({
-              queryKey: ['version-history-translated'],
-            });
-
-            return {
-              success: true,
-              replacements: replacementCount,
-              message: hasChanges
-                ? `Replaced ${replacementCount} occurrences`
-                : 'No matches found',
-              viewType,
-            };
-          } catch (error) {
-            setIsReplacing(false);
-            displayToastError(`Error replacing translated text: ${error}`);
-            return {
-              success: false,
-              message: 'Failed to replace text',
-            };
-          }
-        }
-      });
-    },
-    [
-      showTranslatedData,
-      setShowTranslatedData,
-      showTranslatedCloseCaption,
-      setShowTranslatedCloseCaption,
-      highlightPositions,
-      translationTargetLanguage,
-      translationService,
-      isWordCountMatch,
-      getRegex,
-      resetHighlight,
-      scanTextForHighlights,
-      setCurrentHighlightIndex,
-      scrollToHighlight,
-      type,
-    ],
-  );
 
   const replaceAllMatches = useCallback(
     async (
@@ -1221,34 +1050,44 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       try {
         if (type === 'translated') {
-          return await replaceTranslatedText(
-            findQuery,
+          const modelUsed = getTranslationService(isWordCountMatch);
+
+          localUITranslatedReplaceAll(processId || '', findQuery, replaceQuery);
+
+          findAndReplaceAllTranslated({
+            process_id: processId!,
+            target_translation_iso_code: targetTranslationISOCode!,
+            model_used: modelUsed!,
+            find: highlightPositions.map((item) => ({
+              word_id: item._id,
+              word_text: findQuery,
+            })),
+            replace: replaceQuery,
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ['version-history-translated'],
+          });
+        } else {
+          handleOriginalDataUpdate(
+            null,
             replaceQuery,
             processId,
+            findQuery,
+            true,
           );
         }
 
-        // Original text replacement
-        const result = await handleOriginalDataUpdate(
-          null,
-          replaceQuery,
-          processId,
-          findQuery,
-          true,
-        );
-
-        if (result.success) {
-          if (highlightPositions.length > 1) {
-            const nextIndex = currentHighlightIndex % highlightPositions.length;
-            setCurrentHighlightIndex(type, nextIndex);
-            scrollToHighlight(nextIndex);
-          }
-
-          return {
-            success: true,
-            message: 'Successfully replaced all occurrences',
-          };
+        if (highlightPositions.length > 1) {
+          const nextIndex = currentHighlightIndex % highlightPositions.length;
+          setCurrentHighlightIndex(type, nextIndex);
+          scrollToHighlight(nextIndex);
         }
+
+        return {
+          success: true,
+          message: 'Successfully replaced all occurrences',
+        };
       } catch (error) {
         displayToastError(`Error during replace operation: ${error}`);
         return {
@@ -1264,7 +1103,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       highlightPositions,
       currentHighlightIndex,
       handleOriginalDataUpdate,
-      replaceTranslatedText,
       setIsReplacing,
       setCurrentHighlightIndex,
       scrollToHighlight,
@@ -1292,16 +1130,14 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
             };
           }
 
-          // const serviceId = translationService || 'default';
-          const langCode = getLanguageCode(translationTargetLanguage);
-          const serviceWithModel = getTranslationService(isWordCountMatch);
-
           const selectedWord = highlightPositions[currentHighlightIndex];
 
-          await findAndReplaceAllTranslated({
+          localUITranslatedUpdate(processId, selectedWord._id, replaceQuery);
+
+          findAndReplaceAllTranslated({
             process_id: processId!,
-            target_translation_iso_code: langCode,
-            model_used: serviceWithModel,
+            target_translation_iso_code: targetTranslationISOCode || '',
+            model_used: getTranslationService(isWordCountMatch),
             find: [
               {
                 word_id: selectedWord._id,
@@ -1309,177 +1145,45 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               },
             ],
             replace: replaceQuery,
-          }).then(async (response) => {
-            const responseData = response.data;
-            if (responseData.server_response === 'ok' && responseData.data) {
-              await handleGetTranslationTranscript({
-                language: translationTargetLanguage,
-                isWordCountMatchPayload: isWordCountMatch,
-              });
+          });
 
-              await showTranslatedSegments({
-                process_id: processId!,
-                target_translation_iso_code: langCode,
-                model_used: serviceWithModel,
-                skip: 1,
-                fetchApi: true,
-                isWordCountMatchPayload: isWordCountMatch,
-              });
-
-              queryClient.invalidateQueries({
-                queryKey: ['version-history-translated'],
-              });
-
-              // commented out for now
-              // const viewType = getViewType();
-
-              // let currentTranslatedData: (
-              //   | TranscriptData
-              //   | ITranslatedCloseCaption
-              // )[] = [];
-
-              // if (viewType === 'sentence') {
-              //   currentTranslatedData = [];
-              // } else if (showTranslatedData) {
-              //   currentTranslatedData = showTranslatedData;
-              // }
-              // let hasReplaced = false;
-
-              // const highlightToReplace =
-              //   highlightPositions[currentHighlightIndex];
-              // const itemIndex =
-              //   highlightToReplace.originalItemIndex !== undefined
-              //     ? highlightToReplace.originalItemIndex
-              //     : highlightToReplace.segmentIndex;
-
-              // const itemToUpdate = currentTranslatedData[itemIndex];
-              // if (itemToUpdate && itemToUpdate.timestamp_text) {
-              //   const regex = getRegex(findQuery);
-
-              //   let hasReplacedFirstMatch = false;
-              //   const replacementFunction = (match: string) => {
-              //     if (hasReplacedFirstMatch) {
-              //       return match;
-              //     }
-              //     hasReplacedFirstMatch = true;
-              //     return replaceQuery;
-              //   };
-
-              //   const originalText = itemToUpdate.timestamp_text;
-              //   itemToUpdate.timestamp_text =
-              //     itemToUpdate.timestamp_text.replace(
-              //       regex,
-              //       replacementFunction,
-              //     );
-
-              //   if (
-              //     'segments' in itemToUpdate &&
-              //     itemToUpdate.segments &&
-              //     Array.isArray(itemToUpdate.segments)
-              //   ) {
-              //     hasReplacedFirstMatch = false;
-              //     for (const segment of itemToUpdate.segments) {
-              //       if (
-              //         segment.timestamp_text &&
-              //         regex.test(segment.timestamp_text)
-              //       ) {
-              //         segment.timestamp_text = segment.timestamp_text.replace(
-              //           regex,
-              //           replacementFunction,
-              //         );
-              //         break;
-              //       }
-              //     }
-              //   }
-
-              //   if (originalText !== itemToUpdate.timestamp_text) {
-              //     hasReplaced = true;
-              //   }
-              // }
-
-              // if (hasReplaced) {
-              //   if (processId && translationTargetLanguage) {
-              //     if (viewType === 'sentence') {
-              //       if (
-              //         showTranslatedSentences &&
-              //         typeof showTranslatedSentences === 'function'
-              //       ) {
-              //         showTranslatedSentences({
-              //           target_translation_iso_code: langCode,
-              //           isWordCountMatchPayload: isWordCountMatch,
-              //           callApi: true,
-              //         });
-              //       }
-              //     } else if (showTranslatedData) {
-              //       persistVideoTranslationIDB(
-              //         processId,
-              //         `${serviceId}-${serviceWithModel}`,
-              //         langCode,
-              //         currentTranslatedData,
-              //       ).then(() => {
-              //         setShowTranslatedData(
-              //           currentTranslatedData.map((item) => ({
-              //             ...item,
-              //           })) as TranscriptData[],
-              //         );
-              //       });
-              //     }
-              //   }
-
-              //   resetHighlight();
-              //   scanTextForHighlights(currentTranslatedData, findQuery);
-
-              //   if (highlightPositions.length > 1) {
-              //     const nextIndex =
-              //       (currentHighlightIndex + 1) % highlightPositions.length;
-              //     setCurrentHighlightIndex(type, nextIndex);
-              //     scrollToHighlight(nextIndex);
-              //   }
-
-              //   return {
-              //     success: true,
-              //     message: 'Successfully replaced match',
-              //     viewType,
-              //   };
-              // }
-            }
+          queryClient.invalidateQueries({
+            queryKey: ['version-history-translated'],
           });
         } else {
           const currentPosition = highlightPositions[currentHighlightIndex];
           const wordId = currentPosition._id;
 
-          const result = await handleOriginalDataUpdate(
+          await handleOriginalDataUpdate(
             wordId,
             replaceQuery,
             processId,
             findQuery,
           );
-
-          if (result.success) {
-            const updatedPositions = highlightPositions.filter(
-              (_, index) => index !== currentHighlightIndex,
-            );
-
-            setHighlightPositions(type, updatedPositions);
-            setTotalHighlights(type, updatedPositions.length);
-
-            if (updatedPositions.length > 0) {
-              const nextIndex =
-                currentHighlightIndex >= updatedPositions.length
-                  ? 0
-                  : currentHighlightIndex;
-              setCurrentHighlightIndex(type, nextIndex);
-              scrollToHighlight(nextIndex);
-            } else {
-              setCurrentHighlightIndex(type, -1);
-            }
-
-            return {
-              success: true,
-              message: 'Successfully replaced word',
-            };
-          }
         }
+
+        const updatedPositions = highlightPositions.filter(
+          (_, index) => index !== currentHighlightIndex,
+        );
+
+        setHighlightPositions(type, updatedPositions);
+        setTotalHighlights(type, updatedPositions.length);
+
+        if (updatedPositions.length > 0) {
+          const nextIndex =
+            currentHighlightIndex >= updatedPositions.length
+              ? 0
+              : currentHighlightIndex;
+          setCurrentHighlightIndex(type, nextIndex);
+          scrollToHighlight(nextIndex);
+        } else {
+          setCurrentHighlightIndex(type, -1);
+        }
+
+        return {
+          success: true,
+          message: 'Successfully replaced word',
+        };
       } catch (error) {
         displayToastError(`Error replacing text: ${error}`);
         return {

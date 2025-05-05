@@ -1347,3 +1347,56 @@ export const populateWords = (paragraph_text: string) => {
     };
   });
 };
+
+export const checkWordInTranscript = (data: any, word_id: string) => {
+  let wordToUpdate = null;
+  let itemToUpdate = null;
+  let wordTimestamp = null;
+
+  for (const item of data) {
+    const word = item.words.find((w: any) => w._id === word_id);
+
+    if (word) {
+      wordToUpdate = word;
+      itemToUpdate = item;
+      wordTimestamp = word.timestamp_start;
+      break;
+    }
+  }
+
+  return { wordToUpdate, itemToUpdate, wordTimestamp };
+};
+
+export const updateWordInTranscript = (
+  data: any,
+  update_id: string,
+  wordTimestamp: string,
+  replaceQuery: string,
+) => {
+  const paragraphIndex = data.findIndex((item: any) => item._id === update_id);
+
+  if (paragraphIndex !== -1) {
+    data[paragraphIndex].words = data[paragraphIndex].words.map(
+      (w: TranscribeWord) =>
+        w.timestamp_start === wordTimestamp
+          ? {
+              ...w,
+              timestamp_text: replaceQuery,
+              word: replaceQuery,
+            }
+          : w,
+    );
+
+    data[paragraphIndex].timestamp_text = data[paragraphIndex].words
+      .map((w: TranscribeWord) => w.timestamp_text)
+      .join(' ');
+
+    if (data[paragraphIndex].sentence) {
+      data[paragraphIndex].sentence = data[paragraphIndex].words
+        .map((w: TranscribeWord) => w.word || w.timestamp_text)
+        .join(' ');
+    }
+  }
+
+  return data;
+};
