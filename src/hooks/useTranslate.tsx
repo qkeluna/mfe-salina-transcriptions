@@ -37,7 +37,7 @@ import { useGeoInfo } from './useGeoInfo';
 import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useVideo } from './useVideo';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
-import { useState } from 'react';
+import { useRef } from 'react';
 
 type TranslatePayloadType = {
   target_translation_iso_code: string;
@@ -121,7 +121,6 @@ const useTranslate = () => {
     setIsReprocessingChunk,
     // parsedCloseCaption,
     setTranslatedParagraphs,
-    setParsedTranslatedParagraphs,
     showTranslatedData,
     showTranslatedCloseCaption: showTranslatedCloseCaptionZustand,
     addTranslatedCloseCaption,
@@ -147,7 +146,6 @@ const useTranslate = () => {
     'setIsReprocessingChunk',
     'parsedCloseCaption',
     'setTranslatedParagraphs',
-    'setParsedTranslatedParagraphs',
     'showTranslatedData',
     'showTranslatedCloseCaption',
     'addTranslatedCloseCaption',
@@ -161,8 +159,6 @@ const useTranslate = () => {
     target_translation_iso_code: translationTargetLanguage.value || 'en',
     translated_by: 'gpt',
   };
-
-  const [shouldStopRecursion, setShouldStopRecursion] = useState(false);
 
   /**
    * Posts a translation request to the server.
@@ -826,6 +822,7 @@ const useTranslate = () => {
       setSelectedLanguageLabel(language.label);
       setTranslationTargetLanguage(language);
       setHideTranslatedData(false);
+      resetReactVirtualized();
     } catch (error) {
       setIsTranslatingTranscript(false);
 
@@ -1185,6 +1182,8 @@ const useTranslate = () => {
         persistedCloseCaption,
       );
 
+      console.log({ checkIfAllEmptyTimestampsResponse });
+
       allEmptyTimestamps = checkIfAllEmptyTimestampsResponse;
     }
 
@@ -1193,10 +1192,15 @@ const useTranslate = () => {
     }
 
     if (!allEmptyTimestamps && hasPersistedCloseCaption) {
-      console.log('no', { persistedCloseCaption });
       setShowTranslatedCloseCaption(persistedCloseCaption);
       return;
     }
+
+    console.log('api call', {
+      fetchApi,
+      allEmptyTimestamps,
+      hasPersistedCloseCaption,
+    });
 
     try {
       const response = await getTranslatedSegments({
@@ -1296,7 +1300,7 @@ const useTranslate = () => {
   }) => {
     setTranslationTargetLanguage(language);
     setTranslatedProgress(0);
-    const modelUsedPayload = getTranslationService(isWordCountMatchPayload);
+    // const modelUsedPayload = getTranslationService(isWordCountMatchPayload);
 
     setSelectedLanguageValue(language.value);
     setSelectedLanguageLabel(language.label);
@@ -1689,18 +1693,29 @@ const useTranslate = () => {
     }
   };
 
+  const isTranslationProgressInProgress = useRef(false);
+
   const handleGetTranslationProgress = async ({
     target_translation_iso_code,
     isMatchWordCountPayload = false,
     fetchApi = false,
     reprocess = false,
+    callIdiomAnalyzer = false,
   }: {
     target_translation_iso_code: string;
     isMatchWordCountPayload: boolean;
     fetchApi?: boolean;
     reprocess?: boolean;
+    callIdiomAnalyzer?: boolean;
   }) => {
-    if (!target_translation_iso_code) return;
+    console.log({
+      isTranslationProgressInProgress: isTranslationProgressInProgress.current,
+    });
+    if (!target_translation_iso_code || isTranslationProgressInProgress.current)
+      return;
+
+    // Generate a unique ID for this invocation
+    isTranslationProgressInProgress.current = true;
 
     setTranslatedSentencesDetails([]);
     setShowTranslatedCloseCaption([]);
@@ -1735,9 +1750,11 @@ const useTranslate = () => {
         setIsTranslatingTranscript(true);
 
         setTimeout(() => {
+          isTranslationProgressInProgress.current = false;
           handleGetTranslationProgress({
             target_translation_iso_code: target_translation_iso_code!,
             isMatchWordCountPayload: isMatchWordCountPayload,
+            callIdiomAnalyzer: true,
           });
         }, 1500);
         return;
@@ -1752,6 +1769,7 @@ const useTranslate = () => {
         setIsReprocessingTranslation(false);
         setHideTranslatedData(false);
         // setTranslatedProgress(0);
+        isTranslationProgressInProgress.current = false;
 
         showTranslatedSegments({
           process_id: processId!,
@@ -1773,12 +1791,14 @@ const useTranslate = () => {
           fetchApi,
         });
 
-        transcriptAnalyzer({
-          process_id: processId!,
-          type: 'idiom',
-          language_code: target_translation_iso_code!,
-          model: modelUsedPayload,
-        });
+        if (callIdiomAnalyzer) {
+          transcriptAnalyzer({
+            process_id: processId!,
+            type: 'idiom',
+            language_code: target_translation_iso_code!,
+            model: modelUsedPayload,
+          });
+        }
 
         handleGetVttLink({
           process_id: processId!,
@@ -1795,6 +1815,8 @@ const useTranslate = () => {
         });
       }
     } catch (error) {
+      resetReactVirtualized();
+      isTranslationProgressInProgress.current = false;
       const { serverResponse, detail } = extractServerErrorMessage(error);
 
       const errorMessages = ['translation not found'];

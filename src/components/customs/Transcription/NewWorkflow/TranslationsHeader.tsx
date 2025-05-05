@@ -57,6 +57,7 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
+import useNetworkStatus from '@/hooks/useNetworkStatus';
 
 type Language = {
   label: string;
@@ -184,6 +185,8 @@ const TranslationsHeader = () => {
 
   const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
 
+  const { isLowConnection } = useNetworkStatus();
+
   // Listen for the closecaption-data-complete event
   useEffect(() => {
     const handleCloseCaptionComplete = (event: CustomEvent) => {
@@ -299,7 +302,7 @@ const TranslationsHeader = () => {
     }, 0);
   };
 
-  const isTranslatedSegmentFetched = useRef<boolean>(false);
+  const isTranslatedSegmentFetched = useRef<boolean>(true);
 
   const handleGetTranslationProgress = async () => {
     if (!translationLanguage) return;
@@ -381,6 +384,30 @@ const TranslationsHeader = () => {
 
     return matchedLink?.label || transcriptionLang.link[0].label;
   };
+
+  // const is = useRef(false);
+
+  // const callGetTranslationProgressFromHook = async () => {
+
+  //   if
+
+  //   if (isLowConnection && translationLanguage) {
+  //     await handleGetTranslationProgressFromHook({
+  //       target_translation_iso_code: translationLanguage,
+  //       isMatchWordCountPayload: isWordCountMatch,
+  //     });
+  //   }
+  // };
+
+  useEffect(() => {
+    if (isLowConnection && translationLanguage) {
+      console.log('isLowConnection', isLowConnection);
+      handleGetTranslationProgressFromHook({
+        target_translation_iso_code: translationLanguage,
+        isMatchWordCountPayload: isWordCountMatch,
+      });
+    }
+  }, [isLowConnection]);
 
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
@@ -565,8 +592,6 @@ const TranslationsHeader = () => {
     );
   }, [combinedSupportedLanguage, translationLanguage]);
 
-  const asd = useRef(false);
-
   useEffect(() => {
     if (translationLanguage) {
       if (language) {
@@ -591,6 +616,7 @@ const TranslationsHeader = () => {
   useEffect(() => {
     if (translationLanguage) {
       handleGetTranslationProgress();
+      // isTranslatedSegmentFetched.current = false;
     }
   }, [translationLanguage, isWordCountMatch]);
 
