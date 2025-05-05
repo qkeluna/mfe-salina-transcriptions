@@ -30,7 +30,7 @@ const versionHistory = () => {
   }) => {
     const response = await POST({
       url: SALINA.TRANSCRIBE.POST.SAVE_TRANSLATED_VERSION,
-      params: payload,
+      data: payload,
     });
     return response.data;
   };
