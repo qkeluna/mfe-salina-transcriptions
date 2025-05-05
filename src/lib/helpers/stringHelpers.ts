@@ -37,6 +37,10 @@ type MenuItem = {
   for: string;
 };
 
+export const checkIfAllEmptyTimestamps = (data: any[]) => {
+  return data.every((item) => item.timestamp_text === '');
+};
+
 /* eslint-disable no-case-declarations */
 /**
  * Determine if all values in the object are false.

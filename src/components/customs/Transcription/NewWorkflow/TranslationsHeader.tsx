@@ -57,6 +57,7 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
+import useNetworkStatus from '@/hooks/useNetworkStatus';
 
 type Language = {
   label: string;
@@ -163,6 +164,7 @@ const TranslationsHeader = () => {
     handleLanguageSelect,
     showTranslatedSegments,
     createTranslateForWordMatchCount,
+    handleGetTranslationProgress: handleGetTranslationProgressFromHook,
   } = useTranslate();
   const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
@@ -182,6 +184,8 @@ const TranslationsHeader = () => {
   >(undefined);
 
   const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
+
+  const { isLowConnection } = useNetworkStatus();
 
   // Listen for the closecaption-data-complete event
   useEffect(() => {
@@ -298,7 +302,7 @@ const TranslationsHeader = () => {
     }, 0);
   };
 
-  const isTranslatedSegmentFetched = useRef<boolean>(false);
+  const isTranslatedSegmentFetched = useRef<boolean>(true);
 
   const handleGetTranslationProgress = async () => {
     if (!translationLanguage) return;
@@ -380,6 +384,30 @@ const TranslationsHeader = () => {
 
     return matchedLink?.label || transcriptionLang.link[0].label;
   };
+
+  // const is = useRef(false);
+
+  // const callGetTranslationProgressFromHook = async () => {
+
+  //   if
+
+  //   if (isLowConnection && translationLanguage) {
+  //     await handleGetTranslationProgressFromHook({
+  //       target_translation_iso_code: translationLanguage,
+  //       isMatchWordCountPayload: isWordCountMatch,
+  //     });
+  //   }
+  // };
+
+  useEffect(() => {
+    if (isLowConnection && translationLanguage) {
+      console.log('isLowConnection', isLowConnection);
+      handleGetTranslationProgressFromHook({
+        target_translation_iso_code: translationLanguage,
+        isMatchWordCountPayload: isWordCountMatch,
+      });
+    }
+  }, [isLowConnection]);
 
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
@@ -534,7 +562,7 @@ const TranslationsHeader = () => {
 
       if (parseData.status === 'error') {
         if (errorDetails.includes(parseData.details)) {
-          handleRemoveTranslationUI();
+          // handleRemoveTranslationUI();
           toast({
             variant: 'destructive',
             title: parseData.status || 'Something went wrong!',
@@ -572,6 +600,15 @@ const TranslationsHeader = () => {
           language,
           isWordCountMatchPayload: isWordCountMatch,
         });
+
+        // if (!asd.current) {
+        //   asd.current = true;
+        //   handleGetTranslationProgressFromHook({
+        //     target_translation_iso_code: translationLanguage,
+        //     isMatchWordCountPayload: isWordCountMatch,
+        //     // fetchApi: true,
+        //   });
+        // }
       }
     }
   }, [translationLanguage, language]);
@@ -579,6 +616,7 @@ const TranslationsHeader = () => {
   useEffect(() => {
     if (translationLanguage) {
       handleGetTranslationProgress();
+      // isTranslatedSegmentFetched.current = false;
     }
   }, [translationLanguage, isWordCountMatch]);
 
