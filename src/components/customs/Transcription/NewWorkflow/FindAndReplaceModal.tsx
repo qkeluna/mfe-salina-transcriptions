@@ -94,10 +94,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'both' ||
           activeTranscriptType === 'original'
         ) {
-          setSearchQuery('original', query);
+          setSearchQuery('original', trimmedQuery);
           originalHighlightSearch.scanTextForHighlights(
             transcriptByParagraphs,
-            query,
+            trimmedQuery,
           );
         }
 
@@ -105,10 +105,10 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           activeTranscriptType === 'both' ||
           activeTranscriptType === 'translated'
         ) {
-          setSearchQuery('translated', query);
+          setSearchQuery('translated', trimmedQuery);
           translatedHighlightSearch.scanTextForHighlights(
             showTranslatedData,
-            query,
+            trimmedQuery,
           );
         }
       } else {
@@ -181,7 +181,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   ) => {
     setActiveTranscriptType(value);
 
-    // Reset highlights for non-selected transcript types
     if (value === 'original') {
       setSearchQuery('translated', '');
       setCurrentHighlightIndex('translated', -1);
@@ -193,7 +192,21 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
 
     if (findQuery.trim() !== '') {
-      updateSearchQueries(findQuery);
+      if (value === 'both' || value === 'original') {
+        setSearchQuery('original', findQuery);
+        originalHighlightSearch.scanTextForHighlights(
+          transcriptByParagraphs,
+          findQuery,
+        );
+      }
+
+      if (value === 'both' || value === 'translated') {
+        setSearchQuery('translated', findQuery);
+        translatedHighlightSearch.scanTextForHighlights(
+          showTranslatedData,
+          findQuery,
+        );
+      }
     }
   };
 
@@ -513,24 +526,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, [hideTranslatedData]);
 
-  // // Add an effect to refresh transcript data when needed
-  // useEffect(() => {
-  //   const handleRefreshTranscript = () => {
-  //     // No need to access the store directly
-  //     // Just dispatching the event will trigger other components to refresh
-  //     console.log('[FindAndReplace] Refreshing transcript data');
-  //   };
-
-  //   document.addEventListener('refresh-transcript', handleRefreshTranscript);
-
-  //   return () => {
-  //     document.removeEventListener(
-  //       'refresh-transcript',
-  //       handleRefreshTranscript,
-  //     );
-  //   };
-  // }, [processId]);
-
   useEffect(() => {
     if (isFindAndReplaceModalOpen) {
       fadeIn();
@@ -691,7 +686,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isReplaceDisabled()}
               loading={isLoading && isReplaceAll}
@@ -704,7 +699,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex gap-2">
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('prev')}
@@ -713,7 +708,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-main"
+              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('next')}
