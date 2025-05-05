@@ -31,6 +31,8 @@ type GetTranslationProgressResponse = {
   success: boolean;
   server_response: string;
   data: {
+    _id: string;
+    status: string;
     progress_percent_whole: number;
     process_id: string;
   };
