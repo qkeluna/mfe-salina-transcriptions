@@ -148,6 +148,8 @@ const VideoTranscription = () => {
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
   const tmpFileId = searchParams.get('tmpFileId');
+  const fileSize = searchParams.get('fileSize');
+  const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
   const translationLanguage = searchParams.get('tl');
@@ -643,21 +645,31 @@ const VideoTranscription = () => {
 
   const pushToSieve = async ({
     url,
-    tmpfileId,
     processid,
+    fileSize,
+    fileType,
   }: {
     url: string;
-    tmpfileId: string;
     processid: string;
+    fileSize: string;
+    fileType: string;
   }) => {
-    await pushAudioToSieve({
+    const response = await pushAudioToSieve({
       process_id: processid,
       url,
-      file_id: tmpfileId,
+      file_size: Number(fileSize),
+      type: fileType || '',
     });
 
     setSearchParams((prev) => {
       prev.delete('tmpFileId');
+      prev.delete('fileSize');
+      prev.delete('fileType');
+      return prev;
+    });
+
+    setSearchParams((prev) => {
+      prev.set('rid', response.data.chat_room_id);
       return prev;
     });
   };
@@ -673,13 +685,16 @@ const VideoTranscription = () => {
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
       tmpFileId &&
+      fileSize &&
+      fileType &&
       id
     ) {
       pushed.current = true;
       pushToSieve({
         url: audioVideoLinks.data.presigned_urls.converted,
-        tmpfileId: tmpFileId,
         processid: id,
+        fileSize: fileSize,
+        fileType: fileType,
       });
     }
   }, [audioVideoLinks, id]);

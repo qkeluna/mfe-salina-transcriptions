@@ -1305,8 +1305,8 @@ const useTranslate = () => {
     setSelectedLanguageValue(language.value);
     setSelectedLanguageLabel(language.label);
     setTranslationTargetLanguage(language);
-    setHideTranslatedData(false);
-    setIsTranslatingTranscript(false);
+    // setHideTranslatedData(false);
+    // setIsTranslatingTranscript(false);
 
     // try {
     //   const modelUsedPayload = getTranslationService(isWordCountMatchPayload);
