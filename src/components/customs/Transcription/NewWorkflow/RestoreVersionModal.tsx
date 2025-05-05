@@ -112,6 +112,7 @@ const RestoreVersionModal = ({
           handleGetTranslationTranscript({
             language: translationTargetLanguage,
             isWordCountMatchPayload: isWordCountMatch,
+            fetchApi: true,
           });
 
           showTranslatedSegments({
@@ -119,6 +120,7 @@ const RestoreVersionModal = ({
             target_translation_iso_code: translationLanguage || '',
             model_used: getTranslationService(isWordCountMatch),
             skip: 1,
+            fetchApi: true,
           });
 
           await invalidateVersionHistory();
