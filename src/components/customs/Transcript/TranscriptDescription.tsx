@@ -9,7 +9,6 @@ import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -17,7 +16,6 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import Bugsnag from '@bugsnag/js';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -154,9 +152,6 @@ const TranscriptDescription = ({
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      const error = createXHRError(xhr, SALINA.NEW_WORKFLOW.GENERATE_SUMMARY);
-      Bugsnag.notify(error);
-
       window.location.reload();
     };
     xhr.onprogress = async () => {
