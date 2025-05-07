@@ -3,18 +3,7 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { Input, Button } from '@/components/ui';
-import { CiMicrophoneOn } from 'react-icons/ci';
-import { IoMdClose } from 'react-icons/io';
-import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
-import { cn } from '@/lib/utils';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Check } from 'lucide-react';
+import { Button, Input } from '@/components/ui';
 import {
   Command,
   CommandEmpty,
@@ -22,12 +11,23 @@ import {
   CommandInput,
   CommandItem,
 } from '@/components/ui/command';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+import { Check } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CiMicrophoneOn } from 'react-icons/ci';
+import { IoMdClose } from 'react-icons/io';
 
 import { useVideoStore } from '@/zustand/stores/videoStore';
 // import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
 // import { debounce } from 'lodash';
 import {
   HoverCard,
@@ -250,7 +250,8 @@ const SpeakerCaption = ({
         ).then(async () => {
           // Update only the current speaker in the API
           try {
-            const response = await updateSpeakerNameInBatches({
+            console.log('handleRemoveSpeaker');
+            await updateSpeakerNameInBatches({
               process_id: processId,
               speaker_updates: [
                 {
@@ -259,23 +260,6 @@ const SpeakerCaption = ({
                 },
               ],
             });
-
-            // Handle the API response with new segment ID
-            if (response?.data?.segments && response.data.segments.length > 0) {
-              const updatedSegmentId = response.data.segments[0].segment_id;
-
-              // Update the segment ID in closeCaptionDetails
-              const newDetails = updatedCloseCaptions.map((item) => {
-                if (item._id === segmentToUpdate._id) {
-                  return {
-                    ...item,
-                    _id: updatedSegmentId,
-                  };
-                }
-                return item;
-              });
-              setCloseCaptionDetails(newDetails);
-            }
           } catch (error) {
             console.error('Error updating speaker name:', error);
           }
@@ -380,12 +364,11 @@ const SpeakerCaption = ({
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
-    // console.log(newName, getUserSpeakerName(oldName));
+
     // Skip processing if no change was made
     if (newName === getUserSpeakerName(oldName)) {
       return;
     }
-    // console.log('passed first retunr');
     // Get the original name - extract the deepest original name
     const originalName =
       getOriginalSpeakerName(oldName) ||
@@ -405,7 +388,6 @@ const SpeakerCaption = ({
       // If new name matches original, just use that
       formattedNewName = newName;
     }
-    // console.log(formattedNewName);
     // Batch state updates
     setState((prev) => ({
       ...prev,
@@ -422,7 +404,7 @@ const SpeakerCaption = ({
     if (closeCaptionDetails && processId) {
       // Get the user part of the old speaker name for matching
       const userOldName = getUserSpeakerName(oldName);
-      // console.log(userOldName);
+
       // Create a copy of closeCaptionDetails for updates
       const updatedCloseCaptions = [...closeCaptionDetails];
 
@@ -459,12 +441,12 @@ const SpeakerCaption = ({
         },
         { segments: [], indices: [] },
       );
-      // console.log(segmentsToUpdate);
+
       // Update closeCaptionDetails with the new speaker names
       segmentsToUpdate.indices.forEach((index, i) => {
         updatedCloseCaptions[index] = segmentsToUpdate.segments[i];
       });
-      // console.log(updatedCloseCaptions);
+
       // Update the closeCaptionDetails state
       setCloseCaptionDetails(updatedCloseCaptions);
 
@@ -481,54 +463,12 @@ const SpeakerCaption = ({
           new_speaker: formattedNewName,
         }));
 
-        // console.log(`Batching ${allSpeakerUpdates.length} speaker updates`);
-
         // Make a single API call with all updates
         try {
-          const response = await updateSpeakerNameInBatches({
+          await updateSpeakerNameInBatches({
             process_id: processId,
             speaker_updates: allSpeakerUpdates,
           });
-
-          // Handle the API response with new segment IDs
-          if (response?.data?.segments && response.data.segments.length > 0) {
-            // Create a mapping of old segment IDs to new segment IDs
-            const segmentIdMap: Record<string, string> = {};
-            response.data.segments.forEach((segment: any) => {
-              // Map original_segment_id to segment_id
-              // Assuming the API returns each segment with its original ID and new ID
-              segmentIdMap[segment.original_segment_id] = segment.segment_id;
-            });
-
-            // Update the segment IDs in closeCaptionDetails
-            if (updatedCloseCaptions) {
-              const newDetails = updatedCloseCaptions.map((item) => {
-                if (segmentIdMap[item._id]) {
-                  return {
-                    ...item,
-                    _id: segmentIdMap[item._id],
-                  };
-                }
-                return item;
-              });
-              setCloseCaptionDetails(newDetails);
-            }
-
-            // Also update the segments in the speaker store
-            if (speakers[processId]) {
-              segmentsToUpdate.segments.forEach((segment) => {
-                if (segmentIdMap[segment._id]) {
-                  updateSpeaker(processId, {
-                    speaker: formattedNewName,
-                    timestamp_start: segment.timestamp_start,
-                    timestamp_end: segment.timestamp_end,
-                    segment_idx: segment.segment_idx,
-                    segment_id: segmentIdMap[segment._id],
-                  });
-                }
-              });
-            }
-          }
         } catch (error) {
           console.error('Error updating speaker names:', error);
         }
@@ -629,7 +569,7 @@ const SpeakerCaption = ({
         ).then(async () => {
           // Update ONLY this segment in the API
           try {
-            const response = await updateSpeakerNameInBatches({
+            await updateSpeakerNameInBatches({
               process_id: processId,
               speaker_updates: [
                 {
@@ -638,33 +578,6 @@ const SpeakerCaption = ({
                 },
               ],
             });
-
-            // Handle the API response with new segment ID
-            if (response?.data?.segments && response.data.segments.length > 0) {
-              const updatedSegmentId = response.data.segments[0].segment_id;
-
-              // Update ONLY this segment ID in closeCaptionDetails
-              const newDetails = updatedCloseCaptions.map((item) => {
-                if (item._id === segmentToUpdate._id) {
-                  return {
-                    ...item,
-                    _id: updatedSegmentId,
-                  };
-                }
-                return item;
-              });
-
-              setCloseCaptionDetails(newDetails);
-
-              // Also update ONLY this segment in the speaker store
-              updateSpeaker(processId, {
-                speaker: formattedName,
-                timestamp_start,
-                timestamp_end,
-                segment_idx,
-                segment_id: updatedSegmentId,
-              });
-            }
           } catch (error) {
             console.error('Error updating speaker name:', error);
           }
@@ -688,7 +601,7 @@ const SpeakerCaption = ({
       'closecaption-data-complete',
       handleCloseCaptionComplete as EventListener,
     );
-    // console.log(isDataLoadingComplete);
+
     return () => {
       document.removeEventListener(
         'closecaption-data-complete',

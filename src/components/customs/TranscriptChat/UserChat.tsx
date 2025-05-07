@@ -4,8 +4,8 @@
 import Icon from '@/assets/icons/Icon';
 import { Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
+import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import {
   FileItem,
@@ -18,11 +18,10 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { getImageUrl } from '@/lib/helpers/renderAvatar';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
 import MessageActions from './MessageActions';
@@ -75,12 +74,9 @@ const UserChat = ({
   const makewithaidocs = pathname.includes('document');
   const isInDocument = pathname.includes('document/chat');
 
-  const [imageUrl] = useState(() =>
-    getImageUrl(
-      `${CONFIG.API_URL}${user.profile_image}`,
-      salinaToken.access_token,
-    ),
-  );
+  const imageUrl = useMemo(() => {
+    return getUserAvatar(user.profile_image, salinaToken.access_token);
+  }, [user.profile_image, salinaToken.access_token]);
 
   const relativeDateCreated = getRelativeDate(createdDate || '');
 
