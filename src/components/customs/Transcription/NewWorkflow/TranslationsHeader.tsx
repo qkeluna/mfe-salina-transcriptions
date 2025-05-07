@@ -122,6 +122,7 @@ const TranslationsHeader = () => {
     isWordCountLoading,
     setIsReprocessingTranslation,
     addTranslatedData,
+    stopTranslation,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'isTranslatingTranscript',
@@ -138,6 +139,7 @@ const TranslationsHeader = () => {
     'isWordCountLoading',
     'setIsReprocessingTranslation',
     'addTranslatedData',
+    'stopTranslation',
   ]);
 
   const {
@@ -440,6 +442,8 @@ const TranslationsHeader = () => {
   }, [processIdFromParams]);
 
   useEffect(() => {
+    if (!translationLanguage) return;
+    console.log('listentranslate');
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data) as TranslatedTranscriptWebsocketData;
 
@@ -865,6 +869,8 @@ const TranslationsHeader = () => {
                 size="icon"
                 variant="ghost"
                 onClick={() => {
+                  stopTranslation.current = true;
+                  socket.off('translate');
                   resetReactVirtualized();
                   handleRemoveTranslationUI();
                   setIsTranslatingTranscript(false);

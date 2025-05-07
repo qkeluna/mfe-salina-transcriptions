@@ -185,6 +185,8 @@ interface TranslatedStoreType {
   parsedTranslatedParagraphs: ParsedData[];
   setParsedTranslatedParagraphs: (value: ParsedData[]) => void;
   addParsedTranslatedParagraphs: (value: ParsedData) => void;
+
+  stopTranslation: React.MutableRefObject<boolean>;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -414,6 +416,8 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
         parsedTranslatedParagraphs: combinedData,
       };
     }),
+
+  stopTranslation: { current: false },
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

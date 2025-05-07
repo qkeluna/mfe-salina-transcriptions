@@ -32,7 +32,7 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
       withCredentials: true,
       path: '/ws',
       reconnection: true,
-      reconnectionAttempts: 100,
+      reconnectionAttempts: Infinity,
       transports: ['websocket', 'polling'],
       reconnectionDelay: 1000,
     });
