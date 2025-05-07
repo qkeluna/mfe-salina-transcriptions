@@ -5,33 +5,32 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/button-has-type */
 /* eslint-disable @typescript-eslint/naming-convention */
+import { Button, Input } from '@/components/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Input, Button } from '@/components/ui';
-import { useState, useEffect, useRef } from 'react';
-import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
-// import { getSpeakers } from '@/dataServices/salina/speakerServices';
-import { useToast } from '@/components/ui/use-toast';
-import { TRANSCRIPT_YT } from '@/lib/constants';
-import screenfull from 'screenfull';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-import { useSearchParams } from 'react-router-dom';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useToast } from '@/components/ui/use-toast';
 import {
   getSpeakers,
   updateSpeakerNameInBatches,
 } from '@/dataServices/salina/speakerServices';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useMoveTime from '@/hooks/useMoveTime';
-import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
-import { BiSolidRightArrow } from 'react-icons/bi';
+import { TRANSCRIPT_YT } from '@/lib/constants';
 import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
-import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
-import VideoUploadController from '../Video/VideoUploadController';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
+import { useEffect, useRef, useState } from 'react';
+import { BiSolidRightArrow } from 'react-icons/bi';
+import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
+import { useSearchParams } from 'react-router-dom';
+import screenfull from 'screenfull';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
+import VideoUploadController from '../Video/VideoUploadController';
 
 interface SpeakerAssignmentModalProps {
   isOpen: boolean;
@@ -62,7 +61,7 @@ export const SpeakerAssignmentModal = ({
 }: SpeakerAssignmentModalProps) => {
   const { theme } = useTheme();
 
-  const { setSpeakerModalOpen } = useTranslatedStore([
+  const { setSpeakerModalOpen, speakerModalOpen } = useTranslatedStore([
     'speakerModalOpen',
     'setSpeakerModalOpen',
   ]);
@@ -132,21 +131,31 @@ export const SpeakerAssignmentModal = ({
     onClose();
   };
 
+  const handleFocusInput = () => {
+    const findInputElement = document.getElementById('speaker-name-input');
+
+    if (findInputElement) {
+      findInputElement.focus();
+    }
+  };
+
   useEffect(() => {
     const fetchAndGroupSpeakers = async () => {
       if (!processId || !isOpen || !fileIdFromParams) return;
 
       setIsLoading(true);
       try {
-        const speakersData = await getSpeakers({
-          process_id: fileIdFromParams,
-          closeCaptionDetails,
-        });
+        let speakersData;
 
-        console.log(
-          'Speaker data received:',
-          speakersData.map((s) => s.speaker),
-        );
+        // Fall back to API call if no closeCaptionDetails to avoid duplicate calls to the API
+        if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+          speakersData = closeCaptionDetails;
+        } else {
+          speakersData = await getSpeakers({
+            process_id: fileIdFromParams,
+            closeCaptionDetails,
+          });
+        }
 
         if (!speakersData || speakersData.length === 0) {
           toast({
@@ -184,17 +193,17 @@ export const SpeakerAssignmentModal = ({
             acc[originalName].segments.push({
               timestamp_start: speaker.timestamp_start,
               timestamp_end: speaker.timestamp_end,
-              segment_idx: speaker.segment_idx,
-              timestamp_text: speaker.timestamp_text,
+              timestamp_text:
+                speaker.timestamp_text ||
+                speaker.words.map((word) => word.timestamp_text).join(' '),
               words: speaker.words,
               _id: speaker._id,
+              segment_idx: speaker.segment_idx || 0,
             });
             return acc;
           },
           {},
         );
-
-        console.log('Groups created:', Object.keys(groups));
 
         setSpeakerGroups(Object.values(groups));
         setCurrentSpeakerIndex(0);
@@ -265,6 +274,8 @@ export const SpeakerAssignmentModal = ({
           playVideo: isVideoPlaying,
         });
       }
+
+      handleFocusInput();
     }
   };
 
@@ -283,43 +294,12 @@ export const SpeakerAssignmentModal = ({
           playVideo: isVideoPlaying,
         });
       }
+
+      handleFocusInput();
     }
   };
 
   const handleApply = () => {
-    // Flatten the groups back into individual speaker segments
-    /*
-    const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) => {
-      const speakerName = manuallyChangedNames.has(groupIndex)
-        ? group.newName
-        : `Speaker ${groupIndex + 1}`;
-      
-      return group.segments.map((segment) => {
-        // Format the speaker name to preserve the original name
-        const { originalName } = group;
-        const formattedName =
-          originalName !== speakerName && originalName !== 'Unknown'
-            ? `${speakerName} [orig: ${originalName}]`
-            : originalName;
-
-        // Use updateSpeaker for each segment
-        if (processId) {
-          updateSpeaker(processId, {
-            speaker: formattedName,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            segment_idx: segment.segment_idx,
-            segment_id: segment._id || '', // Add default empty string if _id is undefined
-          });
-        }
-
-        return {
-          ...segment,
-          speaker: formattedName,
-        };
-      });
-    });
-    */
     // Update closeCaptionDetails separately after mapping all segments
     const updatedCloseCaptionDetails = closeCaptionDetails?.map((item) => {
       // Find the matching segment from any group
@@ -349,8 +329,6 @@ export const SpeakerAssignmentModal = ({
     });
 
     // First persist to IndexedDB
-    /// / persistVideotranscriptCloseCaption
-    // ... existing code ...
     if (updatedCloseCaptionDetails && fileIdFromParams) {
       setCloseCaptionDetails(updatedCloseCaptionDetails);
 
@@ -377,53 +355,12 @@ export const SpeakerAssignmentModal = ({
           }),
         );
 
-        console.log(
-          `Collected ${allSpeakerUpdates.length} speaker updates for batching`,
-        );
-
         try {
           // Call updateSpeakerNameInBatches once with all updates
           await updateSpeakerNameInBatches({
             process_id: fileIdFromParams,
             speaker_updates: allSpeakerUpdates,
           });
-
-          console.log('Speaker updates completed successfully');
-
-          // Fetch updated speakers after all updates are complete
-          const updatedSpeakers = await getSpeakers({
-            process_id: fileIdFromParams,
-          });
-
-          // Refresh local state with the latest data from the server
-          if (updatedSpeakers.length > 0) {
-            // Group speakers by their names again
-
-            // Refresh close caption details with updated IDs
-            const latestCloseCaptionDetails = updatedSpeakers.map(
-              (speaker) => ({
-                speaker: speaker.speaker,
-                timestamp_start: speaker.timestamp_start,
-                timestamp_end: speaker.timestamp_end,
-                timestamp_text: speaker.timestamp_text,
-                _id: speaker._id,
-                segment_idx: speaker.segment_idx,
-                words: speaker.words.map((word) => ({
-                  _id: word._id || '',
-                  timestamp_text: word.timestamp_text || '',
-                  timestamp_start: word.timestamp_start || '',
-                  timestamp_end: word.timestamp_end || '',
-                  speaker: speaker.speaker,
-                  version: word.version,
-                  confidence: word.confidence || undefined,
-                  word: (word as any).word || '',
-                  word_segment_idx: (word as any).word_segment_idx || 0,
-                })),
-                version: speaker.version,
-              }),
-            );
-            setCloseCaptionDetails(latestCloseCaptionDetails);
-          }
         } catch (error) {
           console.error('Error updating speaker names:', error);
         }
@@ -528,58 +465,12 @@ export const SpeakerAssignmentModal = ({
           }),
         );
 
-        console.log(
-          `Collected ${allSpeakerUpdates.length} speaker updates for batching`,
-        );
-
         try {
           // Call updateSpeakerNameInBatches once with all updates
           await updateSpeakerNameInBatches({
             process_id: fileIdFromParams,
             speaker_updates: allSpeakerUpdates,
           });
-
-          console.log('Speaker updates completed successfully');
-
-          // Fetch updated speakers after all updates are complete
-          try {
-            const updatedSpeakers = await getSpeakers({
-              process_id: fileIdFromParams,
-            });
-
-            // Refresh local state with the latest data from the server
-            if (updatedSpeakers.length > 0) {
-              // Group speakers by their names again
-
-              // Refresh close caption details with updated IDs
-              const latestCloseCaptionDetails = updatedSpeakers.map(
-                (speaker) => ({
-                  speaker: speaker.speaker,
-                  timestamp_start: speaker.timestamp_start,
-                  timestamp_end: speaker.timestamp_end,
-                  timestamp_text: speaker.timestamp_text,
-                  _id: speaker._id,
-                  segment_idx: speaker.segment_idx,
-                  words: speaker.words.map((word) => ({
-                    _id: word._id || '',
-                    timestamp_text: word.timestamp_text || '',
-                    timestamp_start: word.timestamp_start || '',
-                    timestamp_end: word.timestamp_end || '',
-                    speaker: speaker.speaker,
-                    version: word.version,
-                    confidence: word.confidence || undefined,
-                    word: (word as any).word || '',
-                    word_segment_idx: (word as any).word_segment_idx || 0,
-                  })),
-                  version: (speaker as any).version || 1,
-                }),
-              );
-
-              setCloseCaptionDetails(latestCloseCaptionDetails);
-            }
-          } catch (error) {
-            console.error('Error refreshing speakers:', error);
-          }
         } catch (error) {
           console.error('Error updating speaker names:', error);
         }
@@ -593,6 +484,12 @@ export const SpeakerAssignmentModal = ({
     });
     handleClose();
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      handleFocusInput();
+    }, 0);
+  }, [speakerModalOpen]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -652,11 +549,12 @@ export const SpeakerAssignmentModal = ({
                   </div>
 
                   {/* Input section */}
-                  <div className="w-full flex flex-row items-center text-text-paragraph">
+                  <div className="w-full flex flex-row items-center text-text-paragraph justify-between">
                     <span className="text-sm font-medium block mr-1">
                       Who&apos;s Speaking?
                     </span>
                     <Input
+                      id="speaker-name-input"
                       value={
                         manuallyChangedNames.has(currentSpeakerIndex)
                           ? currentSpeaker.newName
@@ -705,7 +603,7 @@ export const SpeakerAssignmentModal = ({
                                   videoCurrentTime <= wordEnd;
                                 return (
                                   <span
-                                    key={`word-${word.word_segment_idx}`}
+                                    key={`word-${word._id}`}
                                     className={cn(
                                       'transition-colors duration-100',
                                       isCurrentWord && 'text-white',
