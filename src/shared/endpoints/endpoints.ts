@@ -325,11 +325,11 @@ export const SALINA = {
     },
 
     GET: {
-      VIDEO_DETAILS: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
-      DOWNLOAD_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/download_file`,
+      VIDEO_DETAILS: `${CONFIG.SALINA_API_URL_V2}/transcriptions/`,
+      DOWNLOAD_FILE: `${CONFIG.SALINA_API_URL_V2}/transcriptions/file/download`,
       DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
       VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/subtitle`,
-      VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
+      VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V2}/transcriptions/chapter`,
       VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/show`,
       GET_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcript/get_sentence`,
       TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence_translation`,
@@ -342,9 +342,9 @@ export const SALINA = {
       TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraphs`,
 
       // New Endpoints for Salina Transcribe V2
-      TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
-      TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
-      TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+      TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V2}/transcription/paragraphs`,
+      TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V2}/transcription/segments`,
+      TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V2}/transcription/sentences`,
 
       // fetch by ID
       PARAGRAPH_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/paragraph_by_id`,
@@ -369,8 +369,8 @@ export const SALINA = {
       ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/update_segment`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
-      ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
-      REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
+      ADD_TAGS: `${CONFIG.SALINA_API_URL_V2}/transcriptions/tags/new`,
+      REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V2}/transcriptions/tags/remove`,
       CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
       // CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
       CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/match-word-count`,
@@ -427,16 +427,16 @@ export const SALINA = {
   },
 
   NEW_WORKFLOW: {
-    CREATE_PROCESS_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/process_id`,
-    UPLOAD_VIDEO: `${CONFIG.SALINA_API_URL_V1}/transcribe/upload_file`,
-    COMPLETE_UPLOAD: `${CONFIG.SALINA_API_URL_V1}/transcribe/complete_upload`,
+    CREATE_PROCESS_ID: `${CONFIG.SALINA_API_URL_V2}/transcriptions/new`,
+    UPLOAD_VIDEO: `${CONFIG.SALINA_API_URL_V2}/transcriptions/file/upload`,
+    COMPLETE_UPLOAD: `${CONFIG.SALINA_API_URL_V2}/transcriptions/file/upload-complete`,
     PROCESS_VIDEO: `${CONFIG.API_URL}/transcribed/process_video`,
-    GET_FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+    GET_FILE_URL: `${CONFIG.SALINA_API_URL_V2}/transcriptions/file/url`,
     ABORT_UPLOAD: `${CONFIG.API_URL}/transcribed/abort_upload`,
     GET_JSON_WAVEFORM: `${CONFIG.API_URL}/api-services/waveform/json`,
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
-    SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
-    PUSH: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
+    SIEVE: `${CONFIG.SALINA_API_URL_V2}/transcriptions/sieve/job/new`,
+    PUSH: `${CONFIG.SALINA_API_URL_V2}/transcriptions/sieve/job/new`,
     GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/summary/generate`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
     VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
