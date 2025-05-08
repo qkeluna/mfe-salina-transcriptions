@@ -414,7 +414,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
                 await refetchAllOriginalTranscripts({
                   processId: processId || '',
-                  paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+                  // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
                   segment_ids: updatedCaptionIds,
                   sentence_ids: updatedSentenceIds,
                 });
