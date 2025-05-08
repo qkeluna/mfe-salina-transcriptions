@@ -219,11 +219,16 @@ export const SALINA = {
   },
 
   TRANSLATED_TRANSCRIPT: {
+    GET: {
+      MERGE_TRANSLATED_IDS: `${CONFIG.SALINA_API_URL_V1}/version/translate/paragraphs/excluded`,
+    },
     POST: {
       ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/translation/update_segment`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/translation/sentence/update`,
-      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.API_URL}/transcript/sentence/apply_all`,
+      APPLY_FOS_SUGGESTION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/v2/apply_idiom`,
+      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/v2/apply_all_idioms`,
+      MERGE_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/merge-paragraphs`,
     },
 
     DELETE: {
@@ -275,6 +280,22 @@ export const SALINA = {
       TEXT: `${CONFIG.API_URL}/text_translate`,
       UPDATE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
       ADD_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
+
+      // new enpoint for translation
+      GET_TRANSLATED_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
+      GET_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/transcript/hierarchical`,
+      GET_TRANSLATED_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence`,
+      GET_TRANSLATED_SEGMENT_TIMESTAMPS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
+
+      // fetch by ID
+      GET_SINGLE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraph_by_id`,
+      GET_SINGLE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence_by_id`,
+      GET_SINGLE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/segment_by_id`,
+
+      CREATE_WORD_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/words/create`,
+      BATCH_UPDATE_PARAGRAPH_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/batch-update-translated`,
+      BATCH_UPDATE_SEGMENT_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/segments/batch_update`,
+      BATCH_UPDATE_SENTENCE_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence/batch_update`,
     },
 
     AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,
@@ -292,13 +313,22 @@ export const SALINA = {
         // UPDATE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/sync`,
         UPDATE: `${CONFIG.API_URL}/sync/translation`,
       },
+
+      // New Workflow for Batch Update Segment
+      UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_text`,
+      BATCH_UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_segment`,
+      BATCH_UPDATE_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/batch_update_paragraph`,
+      BATCH_UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/v2/sentences/batch_update`,
+
+      PROOFREAD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/proofread`,
+      DELETE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/segment`,
     },
 
     GET: {
       VIDEO_DETAILS: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
       DOWNLOAD_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/download_file`,
       DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
-      VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
+      VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/subtitle`,
       VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
       VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/show`,
       GET_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcript/get_sentence`,
@@ -308,7 +338,26 @@ export const SALINA = {
       VIDEO_TRANSLATION_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/reprocessed_chunks`,
       TRANSLATION_PROGRESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/get_translation_progress`,
       TRANSRIPT_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/paragraphs`,
-      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
+      // TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
+      TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraphs`,
+
+      // New Endpoints for Salina Transcribe V2
+      TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
+      TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
+      TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_sentences`,
+
+      // fetch by ID
+      PARAGRAPH_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/paragraph_by_id`,
+      SENTENCE_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/sentence_by_id`,
+      SEGMENT_BY_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/segment_by_id`,
+
+      // TRANSCRIPT_BY_SENTENCES: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
+      VERSION_HISTORY: `${CONFIG.SALINA_API_URL_V1}/version/history`,
+      VERSION_HISTORY_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/history`,
+      VERSION_HISTORY_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/view_paragraph`,
+      VERSION_HISTORY_TRANSLATED_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/view_paragraph`,
+      VERSION_HISTORY_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/version/sentence_version`,
+      VIEW_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/view`,
     },
 
     DELETE: {
@@ -316,23 +365,37 @@ export const SALINA = {
     },
 
     POST: {
-      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+      // ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/add_segment`,
+      ADD_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/add_segment`,
       UPDATE_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/update_segment`,
       SYNC_TRANSCRIPTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/sync/transcript`,
       ADD_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/add`,
       REMOVE_TAGS: `${CONFIG.SALINA_API_URL_V1}/transcribe/tags/remove`,
       CREATE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/create`,
-      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+      // CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/match_word_count`,
+      CREATE_TRANSLATION_WORD_MATCH_COUNT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/match-word-count`,
 
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
-      APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
+
+      // APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
+      ADD_SEGMENT_TRANSLATION_V2: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,
+
+      // New Endpoints for Salina Transcribe V2 for new schema
+      CREATE_VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/translate`,
+      SAVE_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/save`,
+      SAVE_TRANSLATED_VERSION: `${CONFIG.SALINA_API_URL_V1}/version/translate/version/save`,
+      UPDATE_SEGMENT_TIMESTAMP: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_segment_timestamp`,
     },
 
     PUT: {
       UPDATE_TRANSLATION_SEGMENT: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/update_segment`,
+      FIND_AND_REPLACE_ALL_ORIGINAL: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/find_and_replace`,
+      FIND_AND_REPLACE_ORIGINAL: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/find_and_replace_single`,
+      FIND_AND_REPLACE_ALL_TRANSLATED: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/find_and_replace`,
+      UPDATE_SPEAKER: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/update_speaker_labels`,
     },
   },
 

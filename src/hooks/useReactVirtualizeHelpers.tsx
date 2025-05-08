@@ -16,10 +16,12 @@ export const useReactVirtualizeHelpers = () => {
   }: {
     rowIndex?: number;
   } = {}) => {
-    cache.clearAll();
-    if (listRef.current) {
-      listRef.current.recomputeRowHeights(rowIndex);
-    }
+    setTimeout(() => {
+      cache.clearAll();
+      if (listRef.current) {
+        listRef.current.recomputeRowHeights(rowIndex);
+      }
+    }, 1);
   };
 
   return { resetReactVirtualized };

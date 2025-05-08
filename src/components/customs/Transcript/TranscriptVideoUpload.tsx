@@ -7,9 +7,7 @@ import { memo, useRef } from 'react';
 import screenfull from 'screenfull';
 import { EXTENSION_NAME_REGEX, TRANSCRIPT_YT } from '@/lib/constants';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import Heading from '../Typography/Heading';
 import VideoUploadController from '../Video/VideoUploadController';
-import ProofreadProgress from './ProofreadProgress';
 import VideoUploadPlayer from './VideoUploadPlayer';
 import TranscriptDescription from './TranscriptDescription';
 
@@ -24,11 +22,13 @@ const TranscriptVideoUpload = () => {
       'currentCloseCaption',
       'selectedCCToShow',
     ]);
-  const { setIsFullscreen, isFullscreen, insideModal } = videoPlayerStore([
-    'setIsFullscreen',
-    'isFullscreen',
-    'insideModal',
-  ]);
+  const { setIsFullscreen, isFullscreen, insideModal, showPip } =
+    videoPlayerStore([
+      'setIsFullscreen',
+      'isFullscreen',
+      'insideModal',
+      'showPip',
+    ]);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
   const { transcodedData } = useVideoStore(['transcodedData']);
 
@@ -53,7 +53,7 @@ const TranscriptVideoUpload = () => {
     transcodedData.default_title;
 
   return (
-    <div className="bg-background-main h-full">
+    <div className="bg-background-translated h-full">
       <div className="flex flex-col h-full">
         <div
           className={cn(
@@ -75,7 +75,7 @@ const TranscriptVideoUpload = () => {
                 isFullscreen && 'h-[100%]',
               )}
             >
-              {!insideModal && <VideoUploadPlayer />}
+              {!insideModal && !showPip && <VideoUploadPlayer />}
 
               <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (
@@ -99,10 +99,10 @@ const TranscriptVideoUpload = () => {
 
         <div
           className={cn(
-            'p-5 pt-3 pb-3 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
+            'p-4 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
           )}
         >
-          <div>
+          {/* <div>
             <Heading
               title={transcriptName}
               level={6}
@@ -112,9 +112,9 @@ const TranscriptVideoUpload = () => {
             </Heading>
           </div>
 
-          <ProofreadProgress />
+          <ProofreadProgress /> */}
 
-          <TranscriptDescription />
+          <TranscriptDescription transcriptName={transcriptName} />
         </div>
       </div>
     </div>

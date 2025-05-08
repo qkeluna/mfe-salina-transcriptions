@@ -1,19 +1,10 @@
+/* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { memo, useEffect, useState } from 'react';
-// import { useMutation } from 'react-query';
-// import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
-// import { useToast } from '@/components/ui/use-toast';
-// import { useVideo } from '@/hooks/useVideo';
-// import { toastLang } from '@/lib/lang/toastLang';
-// import { errorLang } from '@/lib/lang/errorLang';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
   calculateCpl,
   calculateCpm,
@@ -24,20 +15,24 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import ContentEditable from 'react-contenteditable';
-import { useSearchParams } from 'react-router-dom';
-// import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
-// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { ISegments } from '@/zustand/stores/videoStore';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { IoCloudDoneOutline } from 'react-icons/io5';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import TranslatedWordRender from './TranslatedWord';
 
 interface SingleTranscriptProps {
-  data: ITranslatedCloseCaption;
+  data: TranslatedCloseCaption;
   active?: boolean;
   translatedData?: any[];
   makewithsalinaroute?: boolean;
+  setIsTyping: (isTyping: boolean) => void;
+  isTyping: boolean;
+  segment_idx: number;
+  mapedIdx: number;
 }
 
 const VideoSingleTranslate = ({
@@ -45,40 +40,30 @@ const VideoSingleTranslate = ({
   active,
   translatedData,
   makewithsalinaroute,
+  setIsTyping,
+  isTyping,
+  segment_idx,
+  mapedIdx,
 }: SingleTranscriptProps) => {
-  // const { toast } = useToast();
-
-  // console.log({ parsedCloseCaption, data });
-
-  // const { updateTranslateTimestamp } = useUpdateTimestamp();
-
   const {
-    // segment_idx,
     timestamp_end,
     timestamp_start,
     timestamp_text,
-    timestamp_cpl,
-    timestamp_wpm,
-    timestamp_wps,
+    words: wordsArray,
   } = data;
 
-  // const decodedTranslatedText = textAreaValue(timestamp_text || '');
+  const contentRef = useRef<string>(timestamp_text || '');
 
-  const { selectedCCToShow } = transcribeStore([
+  const {
+    selectedCCToShow,
+    pendingEdits,
+    addPendingEdit,
+    isTranslationsEditing,
+  } = transcribeStore([
     'selectedCCToShow',
-    // 'closeCaptionDetails',
-  ]);
-
-  // const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-
-  const [searchParams] = useSearchParams();
-  const processId = searchParams.get('processId');
-
-  const { updateTranslation } = syncTranscript();
-
-  const { parsedCloseCaption, setParsedCloseCaption } = useTranslatedStore([
-    'parsedCloseCaption',
-    'setParsedCloseCaption',
+    'pendingEdits',
+    'addPendingEdit',
+    'isTranslationsEditing',
   ]);
 
   const {
@@ -88,194 +73,379 @@ const VideoSingleTranslate = ({
     isMatchCase,
   } = useHighlightSearch('translated');
 
-  const translationLanguage = searchParams.get('translationLanguage');
-
-  // const { isUpdatingTimestamp } = useTranslate();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isTranslatedEditDisabled, setIsTranslatedEditDisabled] =
+    useState(true);
 
   const [editInfo, setEditInfo] = useState({
-    text: timestamp_text,
+    text: wordsArray?.map((word) => word.timestamp_text).join(' ') || ' ',
     wps: 0,
     wpm: 0,
     cps: 0,
     cpm: 0,
     cpl: 0,
+    htmlContent: '',
+    isInProgress: false,
   });
 
-  const handleOnInputChange = (e: any) => {
-    // const value = e.currentTarget.textContent!;
-    const value = e.currentTarget.innerText.replace(/\n/g, '');
+  const latestPendingEdit = useMemo(() => {
+    if (isTranslationsEditing) {
+      const paragraphPendingEdits = pendingEdits[data._id!.toString()];
+      return paragraphPendingEdits?.at(-1);
+    }
+  }, [pendingEdits, data._id, isTranslationsEditing]);
 
-    if (value.length > MAXIMUM_CHARACTERS_CLOSECAPTION) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: value.substr(0, MAXIMUM_CHARACTERS_CLOSECAPTION),
-      }));
-
-      return;
+  const handleOnInputChange = (text: string, htmlContent: string) => {
+    if (!isTyping) {
+      setIsTyping(true);
     }
 
-    if (!value.length) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: ' ',
-      }));
-
-      return;
-    }
-
-    const charactersPerLine = calculateCpl({ text: value });
+    const charactersPerLine = calculateCpl({ text });
 
     const startTimeInSec = timestampToSeconds(timestamp_start);
     const endTimeInSec = timestampToSeconds(timestamp_end);
 
     const wordsPerSec = calculateWps({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const wordsPerMin = calculateWpm({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const charactersPerSec = calculateCps({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
     const charactersPerMin = calculateCpm({
-      text: value,
+      text,
       endTimeInSec,
       startTimeInSec,
     });
 
-    setEditInfo((prev) => ({
-      ...prev,
+    setEditInfo({
       wps: wordsPerSec,
       wpm: wordsPerMin,
       cps: charactersPerSec,
       cpm: charactersPerMin,
       cpl: charactersPerLine,
-      text: value,
-    }));
-  };
-
-  const updateTimestampText = (
-    { updatedText }: { updatedText: string },
-    // translations: IProgressiveTranslation[],
-    // outerIndex: number,
-    // segmentIdentifier: number,
-    // newText: string,
-  ) => {
-    const translatedSegments = parsedCloseCaption;
-
-    const segmentToUpdate = translatedSegments.find(
-      (segment) => segment._id === data._id,
-    );
-
-    const updatedSegment = {
-      ...segmentToUpdate,
-      timestamp_text: updatedText,
-    };
-
-    const updatedTranslatedSegments = translatedSegments.map((segment) =>
-      segment._id === data._id ? updatedSegment : segment,
-    );
-
-    // const updatedParsedCloseCaption = parsedCloseCaption.map((item) => ({
-    //   ...item,
-    //   segments: updatedTranslatedSegments,
-    // }));
-
-    setParsedCloseCaption(updatedTranslatedSegments as ISegments[]);
-
-    updateTranslation({
-      process_id: processId!,
-      language_code: translationLanguage!,
-      gpt_translated_timestamps: [updatedSegment],
+      text,
+      htmlContent,
+      isInProgress: true,
     });
+
+    // Update our content ref to track the latest value
+    contentRef.current = text;
   };
 
-  const handleSubmit = async () => {
-    const trimmedEditedValue = editInfo.text.trim();
+  const handleSave = async (plainText: string, htmlContent: string) => {
+    if (data.isTemp) {
+      const cleanedText = plainText
+        .replace(/\n+$/, '')
+        .replace(/\s+$/, '')
+        .trim();
 
-    if (
-      trimmedEditedValue === '' ||
-      timestamp_text.trim() === trimmedEditedValue
-    ) {
       setEditInfo((prev) => ({
         ...prev,
-        text: timestamp_text,
+        text: cleanedText,
+        htmlContent,
+        isInProgress: false,
       }));
-      setIsEditing(false);
+
+      const submitEvent = new CustomEvent('segmentTranslatedTextSubmit', {
+        detail: {
+          id: data._id,
+          text: cleanedText,
+        },
+      });
+
+      document.dispatchEvent(submitEvent);
+
       return;
     }
 
-    updateTimestampText({ updatedText: trimmedEditedValue });
+    const segmentUpdate = {
+      segment_id: data._id!,
+      timestamp_text: plainText,
+      timestamp_start,
+      timestamp_end,
+      htmlContent,
+      isInProgress: false,
+    };
 
-    setEditInfo((prev) => ({
-      ...prev,
-      text: trimmedEditedValue,
-    }));
-
+    setIsTyping(false);
     setIsEditing(false);
-  };
+    contentRef.current = plainText;
 
-  const handleKeyEvent = async (
-    event: React.KeyboardEvent<HTMLParagraphElement>,
-  ) => {
-    if (event.key === 'Enter') {
-      handleSubmit();
+    if (
+      latestPendingEdit?.timestamp_text !== plainText &&
+      segmentUpdate.timestamp_text.trim() !== ''
+    ) {
+      addPendingEdit(data._id!.toString(), segmentUpdate);
     }
   };
 
-  // useEffect(() => {
-  //   const decodedTranslatedTexts = textAreaValue(timestamp_text);
+  // keydown event for submitting newly added translated caption
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!data.isTemp) return;
 
-  //   setEditInfo((prev) => ({
-  //     ...prev,
-  //     text: decodedTranslatedTexts,
-  //   }));
-  // }, [timestamp_text]);
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
 
-  const renderContent = () => {
+      const editableElement = document.querySelector(
+        `#editable-closeCaption-translated-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      if (editableElement) {
+        const text = editableElement.innerText || '';
+        const html = editableElement.innerHTML || '';
+
+        handleSave(text, html);
+      }
+    }
+  };
+
+  // const renderWords = useMemo(() => {
+  //   if (wordsArray && wordsArray.length > 0) {
+  //     return wordsArray.map((textData: any, index: number) => {
+  //       return (
+  //         <p
+  //           key={`word-${_id}-${index}`}
+  //           className="inline-flex items-center justify-center"
+  //         >
+  //           <p className="inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] text-transcript justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white">
+  //             {textData.timestamp_text}
+  //           </p>
+  //         </p>
+  //       );
+  //     });
+  //   }
+
+  //   return <span className="text-xs opacity-40">[add caption here]</span>;
+  // }, [wordsArray, _id]);
+
+  const renderContent = useCallback(() => {
     if (isEditing) {
+      const textContent =
+        latestPendingEdit?.timestamp_text ||
+        editInfo.text ||
+        timestamp_text ||
+        contentRef.current;
+
       return (
-        <ContentEditable
-          id="editable-closeCaption-translated"
-          className="captionedit outline-none"
-          html={editInfo.text}
+        <EditableContent
+          id={`editable-closeCaption-translated-${data._id}`}
+          content={textContent}
           onChange={handleOnInputChange}
+          onBlur={handleSave}
+          resetIndex={mapedIdx}
+          onKeyDown={handleKeyDown}
+          isTemp={data.isTemp}
         />
       );
     }
 
+    if (latestPendingEdit && !isEditing) {
+      if (latestPendingEdit.timestamp_text.trim() === '') {
+        return (
+          <span className="text-xs opacity-40">
+            [add translated caption here]
+          </span>
+        );
+      }
+      return latestPendingEdit.timestamp_text;
+    }
+
     if (searchQuery) {
       return renderHighlightedText(
-        editInfo.text || timestamp_text,
-        data.segment_idx!,
+        contentRef.current || editInfo?.text || timestamp_text || '',
+        segment_idx || 0,
       );
     }
 
-    return (
-      editInfo.text || (
-        <span className="text-xs opacity-40">[add caption here]</span>
-      )
-    );
-  };
+    if (wordsArray && wordsArray.length > 0) {
+      return (
+        <TranslatedWordRender
+          words={wordsArray as any}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
+    }
+
+    if (data.isTemp || data.timestamp_text === '') {
+      return (
+        <span className="text-xs opacity-40">
+          [add translated caption here]
+        </span>
+      );
+    }
+
+    return contentRef.current || timestamp_text || '';
+  }, [
+    isEditing,
+    latestPendingEdit,
+    editInfo,
+    timestamp_text,
+    wordsArray,
+    searchQuery,
+    isTranslationsEditing,
+  ]);
+
+  // Handles the setting of the edit info when the latest pending edit changes
+  useEffect(() => {
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.timestamp_text;
+      contentRef.current = text;
+
+      const startTimeInSec = timestampToSeconds(
+        latestPendingEdit.timestamp_start,
+      );
+      const endTimeInSec = timestampToSeconds(latestPendingEdit.timestamp_end);
+
+      setEditInfo({
+        text,
+        wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
+        wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
+        cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
+        cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
+        cpl: calculateCpl({ text }),
+        htmlContent: '',
+        isInProgress: false,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+        setIsEditing(true);
+      }
+    } else {
+      setEditInfo((prev) => ({
+        ...prev,
+        text: wordsArray?.map((word) => word.timestamp_text).join(' ') || ' ',
+      }));
+    }
+  }, [data._id, latestPendingEdit]);
 
   useEffect(() => {
-    if (isEditing) {
+    if (translatedData?.length) {
+      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
+    }
+  }, [translatedData, searchQuery, isMatchCase]);
+
+  // Listens for the translated-edit event to disable the edit mode when adding a new original segment
+  useEffect(() => {
+    const handleTranslatedEdit = (event: CustomEvent) => {
+      setIsTranslatedEditDisabled(event.detail?.isTranslatedEditDisabled);
+    };
+
+    document.addEventListener(
+      'translated-edit',
+      handleTranslatedEdit as EventListener,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'translated-edit',
+        handleTranslatedEdit as EventListener,
+      );
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      data.isTemp &&
+      data.timestamp_text === '' &&
+      !isEditing &&
+      isTranslatedEditDisabled
+    ) {
+      setIsEditing(true);
+
+      setEditInfo((prev) => ({
+        ...prev,
+        text: ' ',
+        htmlContent: '',
+      }));
+    }
+  }, [data._id, isTranslatedEditDisabled]);
+
+  // Add this effect to listen for update events
+  useEffect(() => {
+    const handleTranslationUpdate = (event: CustomEvent) => {
+      if (event.detail?.type === 'closeCaption') {
+        // Force re-render on next tick to ensure data is ready
+        setTimeout(() => {
+          setEditInfo((prev) => {
+            if (prev.text !== timestamp_text && timestamp_text) {
+              const startTimeInSec = timestampToSeconds(timestamp_start);
+              const endTimeInSec = timestampToSeconds(timestamp_end);
+
+              return {
+                text: timestamp_text,
+                wps: calculateWps({
+                  text: timestamp_text,
+                  endTimeInSec,
+                  startTimeInSec,
+                }),
+                wpm: calculateWpm({
+                  text: timestamp_text,
+                  endTimeInSec,
+                  startTimeInSec,
+                }),
+                cps: calculateCps({
+                  text: timestamp_text,
+                  endTimeInSec,
+                  startTimeInSec,
+                }),
+                cpm: calculateCpm({
+                  text: timestamp_text,
+                  endTimeInSec,
+                  startTimeInSec,
+                }),
+                cpl: calculateCpl({ text: timestamp_text }),
+                htmlContent: '',
+                isInProgress: false,
+              };
+            }
+            return prev;
+          });
+        }, 10);
+      }
+    };
+
+    // Add event listener
+    window.addEventListener(
+      'translation-data-updated',
+      handleTranslationUpdate as EventListener,
+    );
+
+    // Cleanup
+    return () => {
+      window.removeEventListener(
+        'translation-data-updated',
+        handleTranslationUpdate as EventListener,
+      );
+    };
+  }, [timestamp_text, timestamp_start, timestamp_end, segment_idx]);
+
+  // Handles the focus and cursor placement when editing a translated close caption
+  useEffect(() => {
+    if (isEditing && !isTranslatedEditDisabled) {
       const editableElement = document.querySelector(
-        '#editable-closeCaption-translated',
-      ) as HTMLElement;
+        `#editable-closeCaption-translated-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
       if (editableElement) {
         editableElement.focus();
+
         const range = document.createRange();
         range.selectNodeContents(editableElement);
         range.collapse(false);
@@ -285,29 +455,13 @@ const VideoSingleTranslate = ({
         selection?.addRange(range);
       }
     }
-  }, [isEditing]);
+  }, [isEditing, isTranslatedEditDisabled]);
 
-  useEffect(() => {
-    if (translatedData?.length) {
-      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
-    }
-  }, [translatedData, searchQuery, isMatchCase]);
-
-  // const active: any = useMemo(() => {
-  //   const item = closeCaptionDetails?.find(
-  //     ({
-  //       timestamp_end: timestamp_end_cc,
-  //       timestamp_start: timestamp_start_cc,
-  //     }: any) =>
-  //       isInBetweenCurrent(
-  //         timestamp_start_cc,
-  //         timestamp_end_cc,
-  //         videoCurrentTime,
-  //       ),
-  //   );
-
-  //   return item;
-  // }, [videoCurrentTime, closeCaptionDetails]);
+  // Add key forcing component re-render when text changes
+  const contentKey = useMemo(
+    () => `caption-${segment_idx}-${timestamp_text?.length || 0}`,
+    [segment_idx, timestamp_text],
+  );
 
   return (
     <div
@@ -315,64 +469,65 @@ const VideoSingleTranslate = ({
         'flex items-start py-[8px] px-5 h-full w-full min-w-0 pt-3 bg-background-translated',
         makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
-      key={data._id}
+      key={contentKey}
     >
       <div className="h-full items-start gap-2 w-full bg-green-500/0">
         <div className="w-full h-full bg-red-500/0">
           <div className="h-[2.75rem] invisible" />
-          <div className="bg-blue-500/0 w-full h-full flex flex-col min-w-0">
-            <div className="w-full flex gap-2 items-center">
+          <div className="bg-blue-500/0 w-full flex flex-col min-w-0">
+            <div className="w-full flex justify-between items-center">
               <p
                 className={cn(
-                  'font-normal text-[0.938rem] leading-[1.75rem] text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
+                  'font-normal !text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',
-                  isEditing && 'outline-0 outline-black',
+                  (isEditing || isTranslationsEditing) &&
+                    'outline-none cursor-text',
+                  wordsArray.length === 0 && 'cursor-default',
+                  (data.isTemp || data.timestamp_text === '') &&
+                    !isTranslationsEditing &&
+                    'border outline-1 outline-black rounded-sm py-0',
                 )}
                 onClick={() => {
-                  setIsEditing(true);
-                  setEditInfo((prev) => ({
-                    ...prev,
-                    text: timestamp_text || ' ',
-                  }));
+                  resetReactVirtualized({
+                    rowIndex: mapedIdx,
+                  });
+
+                  if (isEditing) return;
+
+                  if (isTranslationsEditing) {
+                    setIsEditing(true);
+                  }
                 }}
-                onBlur={handleSubmit}
-                onKeyDown={handleKeyEvent}
               >
                 {renderContent()}
-                {/* {!isEditing &&
-                  (editInfo.text || (
-                    <span className="text-xs opacity-40">
-                      [add caption here]
-                    </span>
-                  ))}
-
-                {isEditing && (
-                  <ContentEditable
-                    id="editable-closeCaption-translated"
-                    className="captionedit outline-none"
-                    html={editInfo.text}
-                    onChange={handleOnInputChange}
-                  />
-                )} */}
-                {/* {decodedString} */}
               </p>
-              {/* {(isUpdatingTimestamp ||
-                (onDemandTranslation.inProgress &&
-                  onDemandTranslation.id === _id)) && (
-                <AnimatedLoader color="#27286d" />
-              )} */}
             </div>
 
-            <div className="mt-auto">
-              {/* {translationTargetLanguage.label ? ( */}
+            <div
+              className={cn(
+                'flex gap-1 items-center text-[10px] text-[#64748b] pl-1',
+                isTranslationsEditing && 'invisible',
+              )}
+            >
+              {data.syncing_status === 'synced' && (
+                <>
+                  <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+                  <p className="text-salina-green-500">Saved to cloud</p>
+                </>
+              )}
+              {data.syncing_status === 'pending' && (
+                <p className="animate-pulse">Saving...</p>
+              )}
+            </div>
+
+            <div className="mt-auto hidden">
               <CaptionSmallPills
-                cpl={editInfo.cpl || timestamp_cpl}
-                wpm={editInfo.wpm || timestamp_wpm}
-                wps={editInfo.wps || timestamp_wps}
+                cpl={editInfo.cpl}
+                wpm={editInfo.wpm}
+                wps={editInfo.wps}
               />
-              {/* ) : null} */}
             </div>
           </div>
         </div>

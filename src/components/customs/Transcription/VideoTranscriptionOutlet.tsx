@@ -118,7 +118,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
-    return item as ITranslatedCloseCaption;
+    return item as unknown as ITranslatedCloseCaption;
   }, [videoCurrentTime]);
 
   /**
@@ -245,7 +245,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'h-[calc(100svh-5rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
+        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
         showTimeline && 'h-[calc(100svh-13.5rem)]',
         isInChapter && 'h-full overflow-hidden',
       )}
@@ -265,7 +265,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'grid grid-cols-2',
-          isInChapter && 'hidden',
+          (isInChapter || isInMakeWithSalina) && 'hidden',
         )}
       >
         <div />

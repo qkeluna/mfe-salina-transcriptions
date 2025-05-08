@@ -20,7 +20,11 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { errorLang } from '@/lib/lang/errorLang';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
-const TrancriptionDownloadButton = () => {
+const TrancriptionDownloadButton = ({
+  disableClick,
+}: {
+  disableClick?: boolean;
+}) => {
   const [searchParams] = useSearchParams();
 
   const processId = searchParams.get('processId');
@@ -106,14 +110,17 @@ const TrancriptionDownloadButton = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={!!processStatus?.statusInPercentage || status !== 'complete'}
-        className="disabled:opacity-50 disabled:pointer-events-none"
+        className={cn(
+          'disabled:opacity-50 disabled:pointer-events-none',
+          disableClick && 'pointer-events-none',
+        )}
       >
         <TooltipWrapper content="Download">
           <Button
             id="transcription-salina-download-transcript"
-            icon={<Download className="w-5 text-icon-main" />}
+            icon={<Download className="w-5 h-5 text-icon-main" />}
             variant="ghost"
-            className="!text-[14px] hover:bg-hover-icon"
+            className="!text-[14px] hover:bg-hover-icon p-2"
             childClass={cn(
               'capitalize font-semibold flex-row-reverse !text-[14px]',
             )}

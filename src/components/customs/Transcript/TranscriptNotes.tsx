@@ -14,12 +14,14 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import DropdownSort from '../CustomElements/DropdownSort';
 import Searchbar from '../CustomElements/Searchbar';
 import { Flex } from '../Wrappers';
 import NoteSortComponent from '../Notes/NoteSortComponent';
 import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import AllNotes from '../Notes/AllNotes';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 /**
  * Render the transcript notes interface.
@@ -34,17 +36,20 @@ const TranscriptNotes = () => {
     setIsNotesClicked,
     activeNoteId,
     setActiveNoteId,
+    showNotes,
   } = transcribeStore([
     'setShowNotes',
     'isNotesClicked',
     'setIsNotesClicked',
     'activeNoteId',
     'setActiveNoteId',
+    'showNotes',
   ]);
   const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
     'setShowActivitySidebar',
     'setShowPdfViewer',
   ]);
+  const { showTimeline } = useTimelineStore(['showTimeline']);
   const { createNote, getNotes } = useNotes();
   const { setNotes } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
@@ -167,29 +172,34 @@ const TranscriptNotes = () => {
               </p>
             </Flex>
 
-            <div className="flex pl-4 pr-3 items-center justify-between w-full">
+            <div className="flex px-3 items-center justify-between w-full gap-2">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
               <div className="items-center flex">
                 <DropdownSort
                   // variant="ghost"
-                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main"
+                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main p-2"
                   buttonChildClass="justify-start"
-                  iconClassName={cn(
-                    'w-6 h-6',
-                    (isInDocument || isInChat) && 'w-5 h-5',
-                  )}
+                  iconClassName="w-5 h-5"
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
                   // disabled={!(notes.length > 1)}
                 />
-                <p
-                  className={`cursor-pointer m-0 p-0 ${isCreatingNewNote && 'pointer-events-none opacity-30'} hover:bg-hover-main`}
-                  onClick={() => handleCreateNewNote()}
-                >
-                  <FiPlus size={24} />
-                </p>
+
+                <TooltipWrapper side="bottom" content="New Note">
+                  <div className="p-2 hover:bg-hover-main rounded-md">
+                    <p
+                      className={cn(
+                        'cursor-pointer m-0 p-0',
+                        isCreatingNewNote && 'pointer-events-none opacity-30',
+                      )}
+                      onClick={() => handleCreateNewNote()}
+                    >
+                      <FiPlus size={20} />
+                    </p>
+                  </div>
+                </TooltipWrapper>
               </div>
             </div>
           </div>
@@ -197,6 +207,7 @@ const TranscriptNotes = () => {
             className={cn(
               'pl-4 pr-2 h-[calc(100vh-166px)] pb-2 scrollbar border-t border-stroke-card pt-6',
               (isInDocument || isInChat) && 'pr-4',
+              showTimeline && showNotes && 'h-[calc(100vh-290px)]',
             )}
           >
             <AllNotes />

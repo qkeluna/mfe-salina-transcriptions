@@ -158,12 +158,14 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     videoPlayer,
     setVideoPlayer,
     setIsVideoPlaying,
+    setVideoJSPlayerRef,
   } = videoPlayerStore([
     'setVideoCurrentTime',
     'setVideoDuration',
     'setVideoPlayer',
     'videoPlayer',
     'setIsVideoPlaying',
+    'setVideoJSPlayerRef',
   ]);
 
   useEffect(() => {
@@ -193,6 +195,8 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         videoJS.log('player is ready');
         onReady && onReady(player);
       }) as any;
+
+      setVideoJSPlayerRef(player);
 
       // player.on('seeking', function () {
       //   player.currentTime(player.previousTime_); // Reset to the last recorded time
@@ -315,6 +319,10 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       });
 
       player.on('pause', () => {
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+
         player.bigPlayButton.show();
         // controlbarChildren[1].show();
         // controlbarChildren[2].hide();

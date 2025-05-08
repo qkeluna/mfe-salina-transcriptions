@@ -4,8 +4,8 @@
 import Icon from '@/assets/icons/Icon';
 import { Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
+import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import {
   FileItem,
@@ -13,16 +13,15 @@ import {
   IDeleteChatRequestPayload,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
-import { cn } from '@/lib/utils';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { getImageUrl } from '@/lib/helpers/renderAvatar';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
 import MessageActions from './MessageActions';
@@ -75,19 +74,11 @@ const UserChat = ({
   const makewithaidocs = pathname.includes('document');
   const isInDocument = pathname.includes('document/chat');
 
-  const [imageUrl] = useState(() =>
-    getImageUrl(
-      `${CONFIG.API_URL}${user.profile_image}`,
-      salinaToken.access_token,
-    ),
-  );
+  const imageUrl = useMemo(() => {
+    return getUserAvatar(user.profile_image, salinaToken.access_token);
+  }, [user.profile_image, salinaToken.access_token]);
 
-  const relativeDateCreated = DateTime.fromFormat(
-    createdDate || '',
-    'yyyy-MM-dd HH:mm:ss',
-  )
-    .plus({ hour: 8 })
-    .toRelative();
+  const relativeDateCreated = getRelativeDate(createdDate || '');
 
   const duration = DateTime.now().diff(
     DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({
@@ -155,8 +146,8 @@ const UserChat = ({
         <div className="flex flex-col items-end gap-1 mb-4">
           <div
             className={cn(
-              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph',
-              file && 'bg-transparent px-0 py-0',
+              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-3',
+              file && 'bg-transparent px-0 py-0 mb-0',
               makewithairoute &&
                 !makewithaidocs &&
                 'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
@@ -338,7 +329,7 @@ const UserChat = ({
           {!isLoading && (
             <span className="mr-2 text-right text-xxs opacity-40 text-text-paragraph">
               {duration > 7
-                ? DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss')
+                ? DateTime.fromISO(createdDate || '')
                     .plus({ hour: 8 })
                     .toLocaleString()
                 : relativeDateCreated}

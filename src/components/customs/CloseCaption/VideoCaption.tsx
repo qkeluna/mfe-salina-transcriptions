@@ -10,15 +10,23 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { useTheme } from '@/components/ui/theme-provider';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import useMoveTime from '@/hooks/useMoveTime';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
+  addWhiteSpaces,
   calculateCpl,
   calculateCpm,
   calculateCps,
   calculateWpm,
   calculateWps,
+  confidenceColor,
+  confidenceColorForTiptap,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -29,17 +37,15 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
-import ContentEditable from 'react-contenteditable';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { IoMdSync } from 'react-icons/io';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
+import SpeakerCaption from './SpeakerCaption';
 import TimeStamps from './TimeStamps';
 import VideoAction from './VideoAction';
 import VideoHighlightedCaption from './VideoHighlightedCaption';
-import SpeakerCaption from './SpeakerCaption';
 
 interface CaptionProps {
   mapedIdx: number;
@@ -47,6 +53,7 @@ interface CaptionProps {
   TranslatedSegmentId: string;
   active: boolean;
   segment_index: number;
+  setIsTyping: (isTyping: boolean) => void;
 }
 
 /**
@@ -64,8 +71,10 @@ const VideoCaption = ({
   segment_index,
   TranslatedSegmentId,
   mapedIdx,
+  setIsTyping,
 }: CaptionProps) => {
   const {
+    _id,
     segment_idx,
     timestamp_cpl,
     timestamp_wpm,
@@ -74,45 +83,66 @@ const VideoCaption = ({
     timestamp_start,
     timestamp_text,
     words: wordsArray,
+    syncing_status,
   } = captionDetails;
+
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/transcriptions/shared';
   const [searchParams] = useSearchParams();
-  const processId = searchParams.get('processId');
 
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  const processId = searchParams.get('processId');
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState({
     text: timestamp_text,
+    htmlContent: '',
     wps: 0,
     wpm: 0,
     cps: 0,
     cpm: 0,
     cpl: 0,
+    isInProgress: false,
   });
 
-  const { setIsVideoPlaying, videoJSPlayerRef, videoCurrentTime } =
-    videoPlayerStore([
-      'setIsVideoPlaying',
-      'videoJSPlayerRef',
-      'videoCurrentTime',
-    ]);
-  const { jumpTime } = useMoveTime();
+  const { videoJSPlayerRef, videoCurrentTime } = videoPlayerStore([
+    'videoCurrentTime',
+    'videoJSPlayerRef',
+  ]);
+  const { jumpTime, videoControls } = useMoveTime();
+  const { theme } = useTheme();
 
   const { transcription, setTranscription } = useVideoStore([
     'transcription',
     'setTranscription',
   ]);
-  const { closeCaptionDetails, selectedHighlightOption } = transcribeStore([
+  const {
+    closeCaptionDetails,
+    selectedHighlightOption,
+    isTranscriptEditing,
+    isTranslationsEditing,
+    addPendingEdit,
+    pendingEdits,
+    isWordConfidenceOn,
+    setCloseCaptionDetails,
+  } = transcribeStore([
     'closeCaptionDetails',
     'selectedHighlightOption',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+    'addPendingEdit',
+    'pendingEdits',
+    'isWordConfidenceOn',
+    'setCloseCaptionDetails',
   ]);
 
-  const { scanTextForHighlights, renderHighlightedText, searchQuery, isMatchCase } =
-    useHighlightSearch('original');
+  const {
+    scanParagraphsForHighlights,
+    renderHighlightedTextForParagraphs,
+    searchQuery,
+    isMatchCase,
+  } = useHighlightSearch('original');
 
   const {
     transcodedData,
@@ -145,18 +175,21 @@ const VideoCaption = ({
 
   const { updateTranscript } = syncTranscript();
   const { getActiveWordSegment } = useActiveKeyWord();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
+  const {
+    hideTranslatedData,
+    showTranslatedCloseCaption,
+    setShowTranslatedCloseCaption,
+  } = useTranslatedStore([
+    'hideTranslatedData',
+    'showTranslatedCloseCaption',
+    'setShowTranslatedCloseCaption',
+  ]);
 
   const initialPayload = {
     ...captionDetails,
   };
-
-  // const activeWordKey = getActiveWordSegment({
-  //   isPrev: true,
-  //   time: videoCurrentTime,
-  //   wordSegments: wordsArray!,
-  // });
 
   const activeWordKey = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
@@ -168,9 +201,50 @@ const VideoCaption = ({
     }
   }, [videoCurrentTime, wordsArray]);
 
-  const handleEditMode = () => {
-    setIsVideoPlaying(false);
+  const calculateCharacters = (
+    value: string,
+    endTimeInSec: number,
+    startTimeInSec: number,
+  ) => {
+    const charactersPerLine = calculateCpl({ text: value });
+
+    const wordsPerSec = calculateWps({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const wordsPerMin = calculateWpm({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const charactersPerSec = calculateCps({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    const charactersPerMin = calculateCpm({
+      text: value,
+      endTimeInSec,
+      startTimeInSec,
+    });
+
+    return {
+      wps: wordsPerSec,
+      wpm: wordsPerMin,
+      cps: charactersPerSec,
+      cpm: charactersPerMin,
+      cpl: charactersPerLine,
+    };
   };
+
+  const latestPendingEdit = useMemo(() => {
+    const captionPendingEdits = pendingEdits[captionDetails._id!];
+    return captionPendingEdits?.at(-1);
+  }, [pendingEdits, captionDetails._id]);
 
   const handleUpdateTimestamp = (payload: ITranscriptTimestamps) => {
     setIsEditing(false);
@@ -186,6 +260,7 @@ const VideoCaption = ({
 
     const segmentToBeUpdated = transcription
       ? transcription
+          // eslint-disable-next-line @typescript-eslint/no-shadow
           .filter((_, index) => index === payload.transcription_segment)
           .map((item) => item.segments)
           .flat(1)
@@ -262,56 +337,40 @@ const VideoCaption = ({
     });
   };
 
-  const handleSubmit = async () => {
-    const trimmedValue = editInfo.text.trim();
-    setIsEditing(false);
+  const generateHighlightedHtml = () => {
+    if (!wordsArray || wordsArray.length === 0) return timestamp_text;
 
-    if (timestamp_text === editInfo.text) {
-      setIsEditing(false);
-      return;
-    }
+    return wordsArray
+      .map((textData, index) => {
+        const wordText = textData?.timestamp_text;
+        let wordSpan = '';
 
-    if (!trimmedValue) {
-      setEditInfo((prev) => ({
-        ...prev,
-        text: timestamp_text,
-      }));
+        if (isEditing && isWordConfidenceOn) {
+          if (textData?.confidence && textData.confidence < 0.8) {
+            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
+          } else {
+            wordSpan = `<span>${wordText}</span>`;
+          }
+        } else {
+          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+        }
 
-      return;
-    }
-
-    handleUpdateTimestamp({
-      ...initialPayload,
-      timestamp_text: trimmedValue,
-      timestamp_cpl: editInfo.cpl,
-      timestamp_cps: editInfo.cps,
-      timestamp_cpm: editInfo.cpm,
-      timestamp_wpm: editInfo.wpm,
-      timestamp_wps: editInfo.wps,
-    });
-  };
-
-  const handleKeyEvent = async (
-    event: React.KeyboardEvent<HTMLParagraphElement>,
-  ) => {
-    if (event.key === 'Enter') {
-      handleSubmit();
-      event.preventDefault();
-    }
+        const spaceSpan = index < wordsArray.length - 1 ? '<span> </span>' : '';
+        return wordSpan + spaceSpan;
+      })
+      .join('');
   };
 
   /**
    * Handle input change events and update the editing information.
    * Resets the virtualized component and processes the input value to calculate
    * various metrics such as characters per line, words per second, and more.
-   *
-   * @param {React.ChangeEvent<HTMLParagraphElement>} e - The input change event.
    */
-  const handleOnInputChange = (e: any) => {
-    resetReactVirtualized({ rowIndex: mapedIdx });
-    const value = e.currentTarget.innerText
-      .replace(/\n/g, '')
-      .replace(/^\s+/, '');
+  const handleOnInputChange = (text: string, htmlContent: string) => {
+    setIsTyping(true);
+
+    const plainText = addWhiteSpaces(text);
+    const value = plainText.replace(/\n/g, '');
 
     if (value.length > MAXIMUM_CHARACTERS_CLOSECAPTION) {
       setEditInfo((prev) => ({
@@ -358,7 +417,61 @@ const VideoCaption = ({
       cpm: charactersPerMin,
       cpl: charactersPerLine,
       text: value,
+      htmlContent,
+      isInProgress: true,
     });
+  };
+
+  const handleSave = async (plainText: string, htmlContent: string) => {
+    if (captionDetails.isTemp && plainText === '') {
+      const filteredCloseCaptionDetails = closeCaptionDetails.filter(
+        (item) => !(item._id === captionDetails._id),
+      );
+
+      const filteredTranslatedCloseCaption = showTranslatedCloseCaption.filter(
+        (_, index) => index !== mapedIdx,
+      );
+
+      if (filteredTranslatedCloseCaption) {
+        resetReactVirtualized();
+        setIsEditing(false);
+        setCloseCaptionDetails(filteredCloseCaptionDetails);
+        setShowTranslatedCloseCaption(filteredTranslatedCloseCaption);
+      }
+
+      return;
+    }
+
+    if (captionDetails.isTemp) {
+      const cleanedText = plainText
+        .replace(/\n+$/, '')
+        .replace(/\s+$/, '')
+        .trim();
+
+      const submitEvent = new CustomEvent('segmentTextSubmit', {
+        detail: {
+          id: captionDetails._id,
+          text: cleanedText,
+        },
+      });
+      document.dispatchEvent(submitEvent);
+    }
+
+    const segmentUpdate = {
+      segment_id: captionDetails._id!,
+      timestamp_text: plainText,
+      htmlContent,
+      isInProgress: false,
+      timestamp_start,
+      timestamp_end,
+    };
+
+    setIsTyping(false);
+    setIsEditing(false);
+
+    if (latestPendingEdit?.timestamp_text !== plainText) {
+      addPendingEdit(captionDetails._id!, segmentUpdate);
+    }
   };
 
   const getGroupTranscription = useMemo(() => {
@@ -368,7 +481,7 @@ const VideoCaption = ({
           <span
             className={cn(
               'break-words min-w-0 pb-1',
-              activeWordKey?.word_segment_idx! >= textData.word_segment_idx &&
+              activeWordKey?.word_segment_idx! >= textData.word_segment_idx! &&
                 selectedHighlightOption === 'option3' &&
                 'text-white bg-[#E05044]',
             )}
@@ -378,20 +491,23 @@ const VideoCaption = ({
               key={`text-${textData.word_segment_idx}`}
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
-                'rounded-[4px] px-[1px] break-words min-w-0 hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                // isHighlightedText &&
-                //   activeWordKey?.timestamp_start ===
-                //     textData?.timestamp_start &&
-                //   timestampToSeconds(textData.timestamp_start) >= start &&
-                //   timestampToSeconds(textData.timestamp_end) <= end &&
-                //   'text-white bg-[#E05044]',
+                'rounded-[4px] px-[1px] break-words min-w-0 text-transcript',
+                !isTranscriptEditing &&
+                  !isTranslationsEditing &&
+                  'hover:bg-accent-main hover:text-white cursor-pointer',
+                isWordConfidenceOn &&
+                  confidenceColor(textData?.confidence || 100, theme),
               )}
               onClick={() => {
-                // moveCurrentTime(textData?.timestamp_start);
-                jumpTime({
-                  time: timestampToSeconds(textData?.timestamp_start),
-                  pauseVideo: true,
-                });
+                if (!isTranscriptEditing) {
+                  jumpTime({
+                    time: timestampToSeconds(textData?.timestamp_start),
+                  });
+
+                  videoControls({
+                    play: false,
+                  });
+                }
               }}
             >
               {textData.timestamp_text.trim()}
@@ -408,17 +524,60 @@ const VideoCaption = ({
     wordsArray,
     activeWordKey,
     selectedHighlightOption,
+    videoJSPlayerRef,
+    isTranscriptEditing,
+    isTranslationsEditing,
+    isWordConfidenceOn,
+    theme,
   ]);
 
+  // keydown event for submitting newly added caption
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!captionDetails.isTemp) return;
+
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+
+      const editableElement = document.querySelector(
+        `#editable-caption-${captionDetails._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      if (editableElement) {
+        const text = editableElement.innerText || '';
+        const html = editableElement.innerHTML || '';
+
+        handleSave(text, html);
+      }
+    }
+  };
+
   const renderCaption = () => {
+    const htmlContent =
+      latestPendingEdit?.htmlContent ||
+      editInfo.htmlContent ||
+      generateHighlightedHtml() ||
+      '';
+
     if (isEditing) {
       return (
-        <ContentEditable
-          id="editable-closeCaption"
-          className="outline-none min-h-[2rem]"
-          html={editInfo.text}
+        <EditableContent
+          id={`editable-caption-${_id}`}
+          content={htmlContent}
           onChange={handleOnInputChange}
-          onKeyDown={handleEditMode}
+          onBlur={handleSave}
+          resetIndex={mapedIdx}
+          onKeyDown={handleKeyDown}
+          isTemp={captionDetails.isTemp}
+        />
+      );
+    }
+
+    if (latestPendingEdit) {
+      return (
+        <div
+          className="w-full !text-transcript"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: latestPendingEdit.htmlContent }}
         />
       );
     }
@@ -427,22 +586,13 @@ const VideoCaption = ({
       active &&
       (!selectedHighlightOption || selectedHighlightOption !== 'off')
     ) {
-      return (
-        <VideoHighlightedCaption
-          // timestamp_start_init={timestamp_start}
-          // timestamp_end_init={timestamp_end}
-          wordsArray={wordsArray}
-        />
-      );
+      return <VideoHighlightedCaption wordsArray={wordsArray} />;
     }
 
     if (searchQuery) {
       return (
         <div>
-          {renderHighlightedText(
-            captionDetails.timestamp_text,
-            captionDetails.segment_idx!,
-          )}
+          {renderHighlightedTextForParagraphs(captionDetails, mapedIdx)}
         </div>
       );
     }
@@ -452,17 +602,97 @@ const VideoCaption = ({
 
   useEffect(() => {
     if (closeCaptionDetails?.length) {
-      scanTextForHighlights(closeCaptionDetails, searchQuery, 'segment_idx');
+      scanParagraphsForHighlights(closeCaptionDetails, searchQuery);
     }
   }, [closeCaptionDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
+    if (
+      captionDetails.isTemp &&
+      captionDetails.timestamp_text === '' &&
+      !isEditing
+    ) {
+      setIsEditing(true);
+
+      setEditInfo((prev) => ({
+        ...prev,
+        text: '',
+        htmlContent: '',
+      }));
+    }
+  }, [captionDetails._id]);
+
+  useEffect(() => {
+    if (isEditing) {
+      setEditInfo((prev) => ({
+        ...prev,
+        text: timestamp_text,
+        htmlContent: generateHighlightedHtml(),
+      }));
+    }
+  }, [isEditing, wordsArray]);
+
+  // Handles the setting of the edit info when the latest pending edit changes
+  useEffect(() => {
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.timestamp_text;
+      const { htmlContent } = latestPendingEdit.htmlContent;
+
+      const startTimeInSec = timestampToSeconds(
+        latestPendingEdit.timestamp_start,
+      );
+      const endTimeInSec = timestampToSeconds(latestPendingEdit.timestamp_end);
+
+      setEditInfo({
+        text,
+        htmlContent: htmlContent || generateHighlightedHtml(),
+        wps: calculateWps({ text, endTimeInSec, startTimeInSec }),
+        wpm: calculateWpm({ text, endTimeInSec, startTimeInSec }),
+        cps: calculateCps({ text, endTimeInSec, startTimeInSec }),
+        cpm: calculateCpm({ text, endTimeInSec, startTimeInSec }),
+        cpl: calculateCpl({ text }),
+        isInProgress: latestPendingEdit.isInProgress,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsTyping(true);
+        setIsEditing(true);
+      }
+    } else {
+      const words = wordsArray?.map((word) => word.timestamp_text).join(' ');
+
+      if (words) {
+        const newCalculatedCharacters = calculateCharacters(
+          words,
+          timestampToSeconds(timestamp_end),
+          timestampToSeconds(timestamp_start),
+        );
+
+        setEditInfo({
+          text: timestamp_text,
+          htmlContent: generateHighlightedHtml(),
+          wps: newCalculatedCharacters.wps,
+          wpm: newCalculatedCharacters.wpm,
+          cps: newCalculatedCharacters.cps,
+          cpm: newCalculatedCharacters.cpm,
+          cpl: newCalculatedCharacters.cpl,
+          isInProgress: false,
+        });
+      }
+    }
+  }, [captionDetails._id, latestPendingEdit]);
+
+  // Handles the focus and cursor placement when editing a close caption
+  useEffect(() => {
     if (isEditing) {
       const editableElement = document.querySelector(
-        '#editable-closeCaption',
-      ) as HTMLElement;
+        `#editable-caption-${captionDetails._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
       if (editableElement) {
         editableElement.focus();
+
         const range = document.createRange();
         range.selectNodeContents(editableElement);
         range.collapse(false);
@@ -494,7 +724,7 @@ const VideoCaption = ({
           processId={processId || undefined}
           segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
           segment_id={captionDetails._id || '0'}
-          transcription_segment={captionDetails.transcription_segment}
+          // transcription_segment={captionDetails.transcription_segment}
         />
 
         <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
@@ -506,51 +736,42 @@ const VideoCaption = ({
           <p
             id={`close-caption-text-parent-id-${mapedIdx + 1}`}
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] h-full py-0 cursor-pointer bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
+              'font-normal text-transcript h-full py-0 bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
               active &&
                 (selectedHighlightOption === 'off' ||
                   !selectedHighlightOption) &&
                 'font-semibold',
-              isEditing && 'outline-none cursor-text',
+              (isEditing || isTranscriptEditing || isTranslationsEditing) &&
+                'outline-none cursor-text',
+              captionDetails.isTemp &&
+                'border outline-1 outline-black rounded-sm',
             )}
             onClick={() => {
+              resetReactVirtualized({
+                rowIndex: mapedIdx,
+              });
+
               if (isSharedVideo) return;
               if (isEditing) return;
-              setIsEditing(true);
+
+              if (isTranscriptEditing) {
+                setIsEditing(true);
+              }
+
               if (videoJSPlayerRef) {
                 videoJSPlayerRef.pause();
               }
+
               setEditInfo((prev) => ({
                 ...prev,
                 text: timestamp_text,
+                htmlContent: generateHighlightedHtml(),
               }));
             }}
-            onBlur={handleSubmit}
-            onKeyDown={handleKeyEvent}
+            // onBlur={handleSubmit}
+            // onKeyDown={handleKeyEvent}
           >
             {renderCaption()}
-
-            {/* {!isEditing ? (
-              active &&
-              (!selectedHighlightOption ||
-                selectedHighlightOption !== 'off') ? (
-                <VideoHighlightedCaption
-                  timestamp_start_init={timestamp_start}
-                  timestamp_end_init={timestamp_end}
-                  wordsArray={wordsArray}
-                />
-              ) : (
-                getGroupTranscription
-              )
-            ) : (
-              <ContentEditable
-                id="editable-closeCaption"
-                className="outline-none min-h-[2rem]"
-                html={editInfo.text}
-                onChange={handleOnInputChange}
-                onKeyDown={handleEditMode}
-              />
-            )} */}
           </p>
         </div>
 
@@ -571,20 +792,44 @@ const VideoCaption = ({
               />
             </div>
 
-            <div>
+            <div className="flex items-center gap-2">
               <CaptionSmallPills
                 cpl={editInfo.cpl || timestamp_cpl}
                 wps={editInfo.wps || timestamp_wps}
                 wpm={editInfo.wpm || timestamp_wpm}
               />
+              <div
+                className={cn(
+                  'flex gap-1 items-center text-[10px] text-[#64748b]',
+                  isTranscriptEditing && 'hidden',
+                )}
+              >
+                {syncing_status === 'synced' && (
+                  <>
+                    <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+                    <p className="text-salina-green-500">Saved to cloud</p>
+                  </>
+                )}
+                {syncing_status === 'pending' && (
+                  <>
+                    <IoMdSync className="w-4 h-4 animate-pulse" />
+                    <p className="animate-pulse">Saving...</p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className={cn('hidden self-center group-hover:block')}>
+          <div
+            className={cn(
+              'hidden self-center group-hover:block',
+              isEditing && 'group-hover:hidden',
+            )}
+          >
             <VideoAction
+              mapedIdx={mapedIdx!}
               captionDetails={{ ...captionDetails, segment_idx: segment_index }}
-              setTranscription={setTranscription}
-              transcription={transcription}
+              // setTranscription={setTranscription}
             />
           </div>
         </div>

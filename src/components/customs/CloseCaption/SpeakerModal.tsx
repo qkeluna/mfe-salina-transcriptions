@@ -1,33 +1,36 @@
+/* eslint-disable no-console */
+// Speaker Modal
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/button-has-type */
 /* eslint-disable @typescript-eslint/naming-convention */
+import { Button, Input } from '@/components/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Input, Button } from '@/components/ui';
-import { useState, useEffect, useRef } from 'react';
-import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
-// import { getSpeakers } from '@/dataServices/salina/speakerServices';
-import { useToast } from '@/components/ui/use-toast';
-import { TRANSCRIPT_YT } from '@/lib/constants';
-import screenfull from 'screenfull';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-import { useSearchParams } from 'react-router-dom';
-import { getSpeakers } from '@/dataServices/salina/speakerServices';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { useTheme } from '@/components/ui/theme-provider';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useToast } from '@/components/ui/use-toast';
+import {
+  getSpeakers,
+  updateSpeakerNameInBatches,
+} from '@/dataServices/salina/speakerServices';
 import useMoveTime from '@/hooks/useMoveTime';
-import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
+import { TRANSCRIPT_YT } from '@/lib/constants';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { ISegments, useVideoStore } from '@/zustand/stores/videoStore';
+import { useEffect, useRef, useState } from 'react';
 import { BiSolidRightArrow } from 'react-icons/bi';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { useVideoStore, ISegments } from '@/zustand/stores/videoStore';
-import VideoUploadController from '../Video/VideoUploadController';
+import { IoMdArrowRoundBack, IoMdArrowRoundForward } from 'react-icons/io';
+import { useSearchParams } from 'react-router-dom';
+import screenfull from 'screenfull';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
+import VideoUploadController from '../Video/VideoUploadController';
 
 interface SpeakerAssignmentModalProps {
   isOpen: boolean;
@@ -58,7 +61,7 @@ export const SpeakerAssignmentModal = ({
 }: SpeakerAssignmentModalProps) => {
   const { theme } = useTheme();
 
-  const { setSpeakerModalOpen } = useTranslatedStore([
+  const { setSpeakerModalOpen, speakerModalOpen } = useTranslatedStore([
     'speakerModalOpen',
     'setSpeakerModalOpen',
   ]);
@@ -103,7 +106,7 @@ export const SpeakerAssignmentModal = ({
   const [speakerGroups, setSpeakerGroups] = useState<SpeakerGroup[]>([]);
   const [currentSpeakerIndex, setCurrentSpeakerIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const { setCurrentProcessId, updateSpeaker } = useSpeakerStore();
+  const { setCurrentProcessId } = useSpeakerStore();
   const { toast } = useToast();
 
   // track if names have been manually changed
@@ -112,22 +115,14 @@ export const SpeakerAssignmentModal = ({
   );
 
   // Changes
-  const { updateTranscript } = syncTranscript();
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
+  const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
     'currentTranscriptPage',
   ]);
 
-  const { transcription, setTranscription } = useVideoStore([
-    'transcription',
-    'setTranscription',
+  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+    'closeCaptionDetails',
+    'setCloseCaptionDetails',
   ]);
 
   const handleClose = () => {
@@ -136,15 +131,31 @@ export const SpeakerAssignmentModal = ({
     onClose();
   };
 
+  const handleFocusInput = () => {
+    const findInputElement = document.getElementById('speaker-name-input');
+
+    if (findInputElement) {
+      findInputElement.focus();
+    }
+  };
+
   useEffect(() => {
     const fetchAndGroupSpeakers = async () => {
       if (!processId || !isOpen || !fileIdFromParams) return;
 
       setIsLoading(true);
       try {
-        const speakersData = await getSpeakers({
-          process_id: fileIdFromParams,
-        });
+        let speakersData;
+
+        // Fall back to API call if no closeCaptionDetails to avoid duplicate calls to the API
+        if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+          speakersData = closeCaptionDetails;
+        } else {
+          speakersData = await getSpeakers({
+            process_id: fileIdFromParams,
+            closeCaptionDetails,
+          });
+        }
 
         if (!speakersData || speakersData.length === 0) {
           toast({
@@ -182,10 +193,12 @@ export const SpeakerAssignmentModal = ({
             acc[originalName].segments.push({
               timestamp_start: speaker.timestamp_start,
               timestamp_end: speaker.timestamp_end,
-              segment_idx: speaker.segment_idx,
-              timestamp_text: speaker.timestamp_text,
+              timestamp_text:
+                speaker.timestamp_text ||
+                speaker.words.map((word) => word.timestamp_text).join(' '),
               words: speaker.words,
               _id: speaker._id,
+              segment_idx: speaker.segment_idx || 0,
             });
             return acc;
           },
@@ -208,7 +221,7 @@ export const SpeakerAssignmentModal = ({
     };
 
     fetchAndGroupSpeakers();
-  }, [processId, isOpen, toast]);
+  }, [processId, isOpen, toast, closeCaptionDetails]);
 
   useEffect(() => {
     if (isOpen && processId) {
@@ -261,6 +274,8 @@ export const SpeakerAssignmentModal = ({
           playVideo: isVideoPlaying,
         });
       }
+
+      handleFocusInput();
     }
   };
 
@@ -279,97 +294,77 @@ export const SpeakerAssignmentModal = ({
           playVideo: isVideoPlaying,
         });
       }
+
+      handleFocusInput();
     }
   };
 
   const handleApply = () => {
-    // Flatten the groups back into individual speaker segments
-    const updatedSpeakers = speakerGroups.flatMap((group, groupIndex) => {
-      const speakerName = manuallyChangedNames.has(groupIndex)
-        ? group.newName
-        : `Speaker ${groupIndex + 1}`;
+    // Update closeCaptionDetails separately after mapping all segments
+    const updatedCloseCaptionDetails = closeCaptionDetails?.map((item) => {
+      // Find the matching segment from any group
+      const matchingGroup = speakerGroups.find((group) =>
+        group.segments.some((segment) => segment._id === item._id),
+      );
 
-      return group.segments.map((segment) => {
-        // Format the speaker name to preserve the original name
-        const { originalName } = group;
+      if (matchingGroup) {
+        const { originalName } = matchingGroup;
+        const speakerName = matchingGroup.newName;
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`
-            : originalName;
+            : speakerName;
 
-        // Use updateSpeaker for each segment
-        if (processId) {
-          updateSpeaker(processId, {
+        if (
+          matchingGroup.segments.some((segment) => segment._id === item._id)
+        ) {
+          // Only update the speaker property while preserving all other properties
+          return {
+            ...item,
             speaker: formattedName,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            segment_idx: segment.segment_idx,
-            segment_id: segment._id || '', // Add default empty string if _id is undefined
-          });
-        }
-
-        return {
-          ...segment,
-          speaker: formattedName,
-        };
-      });
-    });
-
-    // Update the transcription in the store and API
-    if (fileIdFromParams) {
-      if (transcription) {
-        const updatedTranscript = [...transcription];
-
-        // Update each segment in the transcription
-        updatedSpeakers.forEach((updatedSpeaker) => {
-          // Find the segment in each page
-          updatedTranscript.forEach((pageItem, pageIndex) => {
-            if (pageItem && pageItem.segments) {
-              const segmentIndex = pageItem.segments.findIndex(
-                (segment: ISegments) => segment._id === updatedSpeaker._id,
-              );
-
-              if (segmentIndex !== -1) {
-                // Create a copy of the segments array
-                const updatedSegments = [...pageItem.segments];
-                // Update the speaker name in the copied segments
-                updatedSegments[segmentIndex] = {
-                  ...updatedSegments[segmentIndex],
-                  speaker: updatedSpeaker.speaker,
-                };
-                // Update the page with the new segments array
-                updatedTranscript[pageIndex] = {
-                  ...pageItem,
-                  segments: updatedSegments,
-                };
-              }
-            }
-          });
-        });
-        // Update the transcription state
-        setTranscription(updatedTranscript);
-
-        // First persist to IndexedDB
-        persistVideoTranscriptIDB(
-          fileIdFromParams,
-          isTranscriptionComplete,
-          currentTranscriptPage,
-          updatedTranscript,
-        ).then(() => {
-          // Then update the API with all updated segments
-          updateTranscript({
-            process_id: fileIdFromParams,
-            transcribe_timestamps: updatedSpeakers,
-          });
-        });
-
-        if (setTranscodedData && transcodedData) {
-          setTranscodedData({
-            ...transcodedData,
-            transcript: updatedTranscript,
-          });
+          };
         }
       }
+      return item;
+    });
+
+    // First persist to IndexedDB
+    if (updatedCloseCaptionDetails && fileIdFromParams) {
+      setCloseCaptionDetails(updatedCloseCaptionDetails);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId,
+        isTranscriptionComplete,
+        currentTranscriptPage,
+        updatedCloseCaptionDetails!,
+      ).then(async () => {
+        // Format proper speaker names with [orig: ] tags when needed
+        const allSpeakerUpdates = speakerGroups.flatMap((group) =>
+          group.segments.map((segment) => {
+            const { originalName } = group;
+            const speakerName = group.newName;
+            const formattedName =
+              originalName !== speakerName && originalName !== 'Unknown'
+                ? `${speakerName} [orig: ${originalName}]`
+                : speakerName;
+
+            return {
+              segment_id: segment._id || '',
+              new_speaker: formattedName,
+            };
+          }),
+        );
+
+        try {
+          // Call updateSpeakerNameInBatches once with all updates
+          await updateSpeakerNameInBatches({
+            process_id: fileIdFromParams,
+            speaker_updates: allSpeakerUpdates,
+          });
+        } catch (error) {
+          console.error('Error updating speaker names:', error);
+        }
+      });
     }
 
     toast({
@@ -417,91 +412,69 @@ export const SpeakerAssignmentModal = ({
 
     setSpeakerGroups(updatedGroups);
 
-    // Apply the changes immediately
-    const updatedSpeakers = updatedGroups.flatMap((group) =>
-      group.segments.map((segment: ISegments) => {
-        // Format the speaker name to preserve the original name
-        const { originalName } = group;
-        const speakerName = `Speaker ${updatedGroups.indexOf(group) + 1}`;
+    // Update closeCaptionDetails with auto-generated names
+    const updatedCloseCaptionDetails = closeCaptionDetails?.map((item) => {
+      // Find the matching segment from any group
+      const matchingGroup = updatedGroups.find((group) =>
+        group.segments.some((segment) => segment._id === item._id),
+      );
+
+      if (matchingGroup) {
+        const { originalName } = matchingGroup;
+        const speakerName = matchingGroup.newName;
         const formattedName =
           originalName !== speakerName && originalName !== 'Unknown'
             ? `${speakerName} [orig: ${originalName}]`
             : speakerName;
 
-        // Use updateSpeaker for each segment
-        if (processId) {
-          updateSpeaker(processId, {
+        if (
+          matchingGroup.segments.some((segment) => segment._id === item._id)
+        ) {
+          return {
+            ...item,
             speaker: formattedName,
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            segment_idx: segment.segment_idx,
-            segment_id: segment._id || '', // Add default empty string if _id is undefined
-          });
-        }
-
-        return {
-          ...segment,
-          speaker: formattedName,
-        };
-      }),
-    );
-
-    // Update the transcription in the store and API
-    if (fileIdFromParams) {
-      if (transcription) {
-        const updatedTranscript = [...transcription];
-
-        // Update each segment in the transcription
-        updatedSpeakers.forEach((updatedSpeaker) => {
-          // Find the segment in each page
-          updatedTranscript.forEach((pageItem, pageIndex) => {
-            if (pageItem && pageItem.segments) {
-              const segmentIndex = pageItem.segments.findIndex(
-                (segment: ISegments) => segment._id === updatedSpeaker._id,
-              );
-
-              if (segmentIndex !== -1) {
-                // Create a copy of the segments array
-                const updatedSegments = [...pageItem.segments];
-                // Update the speaker name in the copied segments
-                updatedSegments[segmentIndex] = {
-                  ...updatedSegments[segmentIndex],
-                  speaker: updatedSpeaker.speaker,
-                };
-                // Update the page with the new segments array
-                updatedTranscript[pageIndex] = {
-                  ...pageItem,
-                  segments: updatedSegments,
-                };
-              }
-            }
-          });
-        });
-
-        // Update the transcription state
-        setTranscription(updatedTranscript);
-
-        // First persist to IndexedDB
-        persistVideoTranscriptIDB(
-          fileIdFromParams,
-          isTranscriptionComplete,
-          currentTranscriptPage,
-          updatedTranscript,
-        ).then(() => {
-          // Then update the API with all updated segments
-          updateTranscript({
-            process_id: fileIdFromParams,
-            transcribe_timestamps: updatedSpeakers,
-          });
-        });
-
-        if (setTranscodedData && transcodedData) {
-          setTranscodedData({
-            ...transcodedData,
-            transcript: updatedTranscript,
-          });
+          };
         }
       }
+      return item;
+    });
+
+    if (updatedCloseCaptionDetails && fileIdFromParams) {
+      setCloseCaptionDetails(updatedCloseCaptionDetails);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId,
+        isTranscriptionComplete,
+        currentTranscriptPage,
+        updatedCloseCaptionDetails!,
+      ).then(async () => {
+        // Format proper speaker names with [orig: ] tags when needed
+        const allSpeakerUpdates = updatedGroups.flatMap((group) =>
+          group.segments.map((segment) => {
+            const { originalName } = group;
+            const speakerName = group.newName;
+            const formattedName =
+              originalName !== speakerName && originalName !== 'Unknown'
+                ? `${speakerName} [orig: ${originalName}]`
+                : speakerName;
+
+            return {
+              segment_id: segment._id || '',
+              new_speaker: formattedName,
+            };
+          }),
+        );
+
+        try {
+          // Call updateSpeakerNameInBatches once with all updates
+          await updateSpeakerNameInBatches({
+            process_id: fileIdFromParams,
+            speaker_updates: allSpeakerUpdates,
+          });
+        } catch (error) {
+          console.error('Error updating speaker names:', error);
+        }
+      });
     }
 
     toast({
@@ -511,6 +484,12 @@ export const SpeakerAssignmentModal = ({
     });
     handleClose();
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      handleFocusInput();
+    }, 0);
+  }, [speakerModalOpen]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -570,11 +549,12 @@ export const SpeakerAssignmentModal = ({
                   </div>
 
                   {/* Input section */}
-                  <div className="w-full flex flex-row items-center text-text-paragraph">
+                  <div className="w-full flex flex-row items-center text-text-paragraph justify-between">
                     <span className="text-sm font-medium block mr-1">
                       Who&apos;s Speaking?
                     </span>
                     <Input
+                      id="speaker-name-input"
                       value={
                         manuallyChangedNames.has(currentSpeakerIndex)
                           ? currentSpeaker.newName
@@ -623,7 +603,7 @@ export const SpeakerAssignmentModal = ({
                                   videoCurrentTime <= wordEnd;
                                 return (
                                   <span
-                                    key={`word-${word.word_segment_idx}`}
+                                    key={`word-${word._id}`}
                                     className={cn(
                                       'transition-colors duration-100',
                                       isCurrentWord && 'text-white',

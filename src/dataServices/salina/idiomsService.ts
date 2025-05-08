@@ -1,9 +1,10 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
-  ITranscribedIdiomsResponse,
   ICommonServerResponseSchema,
+  ITranscribedIdiomsResponse,
 } from '@/lib/typings/ISalina';
+import { TranscriptBySentencesResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { NEW_WORKFLOW, SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
@@ -11,8 +12,6 @@ const { GET, POST } = useAxios();
 
 type SentencesPayloadType = {
   process_id: string;
-  current_timestamp?: string;
-  timestamp_min_range?: number;
   page?: number;
   limit?: number;
 };
@@ -20,7 +19,9 @@ type SentencesPayloadType = {
 export type TranslatedSentencePayloadType = {
   target_translation_iso_code: string;
   translated_by: string;
-  // model_used: string;
+  origin_translation_iso_code?: string;
+  model: string;
+  version?: number;
 } & SentencesPayloadType;
 
 type TranscriptAnylyzerPayloadType = {
@@ -40,6 +41,36 @@ type ReprocessSuggestedCorrectionPayload = {
   model: string;
   sentence_idx: number;
   idiom_idx: number;
+};
+
+type SentenceWord = {
+  _id: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  timestamp_text: string;
+  speaker?: string;
+};
+
+type TranslatedSentence = {
+  _id: string;
+  process_id: string;
+  timestamp_text: string;
+  timestamp_end: string;
+  timestamp_start: string;
+  version: number;
+  idioms?: any[];
+
+  words: SentenceWord[];
+};
+
+type GetTranslatedSentenceResponse = {
+  data: TranslatedSentence[];
+  metadata: {
+    limit: number;
+    page: number;
+    total: number;
+    total_pages: number;
+  };
 };
 
 /**
@@ -218,15 +249,65 @@ export const useIdiomServices = () => {
   const getTranslatedSentence = async (
     payload: TranslatedSentencePayloadType,
   ) => {
-    const response = await GET<ITranscribedIdiomsResponse>({
-      url: SALINA.TRANSCRIBE.GET.TRANSLATED_SENTENCE,
+    //   const response = await GET<ITranscribedIdiomsResponse>({
+    //     url: SALINA.TRANSCRIBE.GET.TRANSLATED_SENTENCE,
+    //     params: payload,
+    //   });
+
+    //   return response.data;
+    // };
+    const response = await GET<GetTranslatedSentenceResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SENTENCE,
       params: payload,
     });
 
     return response.data;
   };
 
+  const getSentences = async (payload: SentencesPayloadType) => {
+    const response = await GET<TranscriptBySentencesResponse>({
+      url: SALINA.TRANSCRIBE.GET.TRANSCRIPT_BY_SENTENCES,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteSentences1 = ({
+    payload,
+    enabled,
+  }: {
+    payload: SentencesPayloadType;
+    enabled?: boolean;
+  }) => {
+    const responseInfiniteQuery = useInfiniteQuery({
+      queryKey: ['transcript-sentences-v1', payload.page],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload = {
+          ...payload,
+          page: pageParam || payload.page,
+        };
+
+        const response = await getSentences(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.meta.page || 0) + 1;
+        return nextPage <= lastPage.meta.total_pages ? nextPage : null;
+      },
+
+      keepPreviousData: true,
+      enabled,
+      staleTime: Infinity,
+      retry: 0,
+    });
+
+    return responseInfiniteQuery;
+  };
+
   return {
+    getInfiniteSentences1,
     getInfiniteSentences,
     reprocessSuggestedCorrection,
     getSentenceQueryData,

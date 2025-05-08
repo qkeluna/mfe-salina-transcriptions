@@ -293,19 +293,23 @@ const RenderColumn: React.FC<{
               key={language.value}
               className={cn(
                 'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main',
-                selectedLanguage?.value === language.value &&
-                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
 
                 videoDetails?.transcribe_language === language.label &&
                   !makewithsalina &&
-                  'opacity-50 pointer-events-none bg-[#E7F6FF] focus:[#D3EEFD]', // disable
+                  'opacity-50 pointer-events-none bg-[#F5F5F5] focus:[#F5F5F5]', // disable
+
                 renderTranslatedLanguage({ language }) &&
-                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
-                selectedTranslatedOption({ language }) &&
-                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
+                  'bg-[#F0FFF2] focus:bg-[#F0FFF2] text-black focus:text-black',
+
                 videoDetails?.transcribe_language === language.label &&
                   makewithsalina &&
-                  'bg-[#E7F6FF] focus:bg-[#D3EEFD] text-black focus:text-black',
+                  'bg-[#F5F5F5] focus:bg-[#F5F5F5] text-black focus:text-black',
+
+                selectedTranslatedOption({ language }) &&
+                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
+
+                selectedLanguage?.value === language.value &&
+                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
               )}
               onSelect={(e) => {
                 e.preventDefault();

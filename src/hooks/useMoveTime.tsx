@@ -80,6 +80,7 @@ const useMoveTime = () => {
   }: Omit<Props, 'isPlaying'>) => {
     if (videoJSPlayerRef.player_) {
       videoJSPlayerRef.currentTime(time);
+      setVideoCurrentTime(time);
 
       if (playVideo) {
         videoJSPlayerRef.play();

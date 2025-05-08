@@ -4,11 +4,6 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { ModeToggle } from '@/components/ui/mode-toggle';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
@@ -33,12 +28,13 @@ import {
 } from 'react-router-dom';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { Redo2, SearchIcon, Undo2 } from 'lucide-react';
+import { SearchIcon } from 'lucide-react';
 import useMoveTime from '@/hooks/useMoveTime';
 import TranscriptInProgressModal from '../TranscriptInProgressModal';
 import { Flex } from '../../Wrappers';
 import HighlightSelection from '../HighlightSelection';
 import TrancriptionDownloadButton from '../TranscriptionDownloadButton';
+import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 /**
  * Manages the header for the video transcription interface.
@@ -55,6 +51,8 @@ const TranscriptionsHeader = () => {
     setShowNotes,
     setIsHighlightedText,
     setShowChatroom,
+    isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'showChatroom',
     'showTranscriptWithCC',
@@ -64,6 +62,8 @@ const TranscriptionsHeader = () => {
     'setIsHighlightedText',
     'setShowChatroom',
     'transcriptDetails',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
   const { speakerModalOpen } = useTranslatedStore(['speakerModalOpen']);
   const {
@@ -157,15 +157,17 @@ const TranscriptionsHeader = () => {
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="p-2">
-          <Button
-            variant="ghost"
-            icon={<Icon.Back className="size-[1.5rem]" />}
-            id="transcript-back-button"
-            className="hover:bg-hover-card hover:text-icon-main"
-            size="sm"
-            onClick={handleNavigatePage}
-          />
+        <div className="pl-3">
+          <TooltipWrapper side="bottom" content="Back">
+            <Button
+              variant="ghost"
+              icon={<Icon.Back className="w-5 h-5" />}
+              id="transcript-back-button"
+              className="hover:bg-hover-dropdown hover:text-icon-main px-2"
+              size="sm"
+              onClick={handleNavigatePage}
+            />
+          </TooltipWrapper>
         </div>
         <div className="flex items-center h-full gap-6 bg-red-500/0">
           {transcriptionLang.newVideoLinks.map((link) => {
@@ -195,7 +197,7 @@ const TranscriptionsHeader = () => {
                         ? `transcription-navlink-${link.path} text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[14px] after:left-[0] z-[50] after:rounded-full font-semibold`
                         : '';
 
-                    return `${active} block`; // style for active route
+                    return `${active} block hover:text-accent-main`; // style for active route
                   }}
                   to={`${activeNavLink === 'transcription' ? 'transcription' : link.path}${search}`}
                   state={{ ...state }}
@@ -223,21 +225,6 @@ const TranscriptionsHeader = () => {
                       return;
                     }
 
-                    // if (link.path === 'chapter' && isChaptersTabDisabled) {
-                    //   setModalConfig({
-                    //     modalChildren: (
-                    //       <TranscriptInProgressModal
-                    //         path="Chapters"
-                    //         isFor="sentences"
-                    //       />
-                    //     ),
-                    //     modalOpen: true,
-                    //     modalClass: 'w-full max-w-[495px]',
-                    //   });
-                    //   e.preventDefault();
-                    //   return;
-                    // }
-
                     if (
                       link.path !== 'makewithsalina' &&
                       showTranscriptWithCC === true
@@ -261,27 +248,20 @@ const TranscriptionsHeader = () => {
         </div>
       </div>
 
-      <div className="flex justify-between w-[25rem] h-full border-x border-stroke-card px-6">
-        <div className="flex items-center gap-3">
-          {/* <ExpandableSearchBar transcript={transcriptDetails} type="original" /> */}
-          <Button
-            icon={
-              <SearchIcon
-                size={20}
-                className="aspect-square text-[#7B7B80] cursor-pointer"
-              />
-            }
-            variant="ghost"
-            className="border border-stroke-card hover:bg-hover-main px-2"
+      <div className="flex items-center w-[25rem] h-full border-x border-stroke-card px-6">
+        <TooltipWrapper side="bottom" content="Search">
+          <div
+            className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300"
             onClick={() =>
               setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
             }
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <Redo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
-          <Undo2 className="w-5 h-5 text-icon-main transform rotate-180 cursor-pointer pointer-events-none opacity-50" />
-        </div>
+          >
+            <SearchIcon
+              size={20}
+              className="aspect-square text-[#7B7B80] cursor-pointer m-1"
+            />
+          </div>
+        </TooltipWrapper>
       </div>
 
       <div className="flex items-center h-full gap-6 bg-red-500/0">
@@ -301,7 +281,7 @@ const TranscriptionsHeader = () => {
                 ? `transcription-navlink-makewithsalina text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold`
                 : '';
 
-              return `${active} block`; // style for active route
+              return `${active} block hover:text-accent-main`; // style for active route
             }}
             to={`${activeNavLink === 'transcription' ? 'transcription' : MAIN_ROUTES.MAKE_WITH_AI}${search}`}
             state={{ ...state }}
@@ -335,130 +315,126 @@ const TranscriptionsHeader = () => {
 
       <div className="border-x border-stroke-card px-4 xl:px-10 h-full items-center justify-center mx-2">
         <Flex className="gap-6 h-full items-center">
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger asChild>
-              <div
-                className="cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300"
-                onClick={() => {
-                  setShowVideo(false);
-                  setShowTranscriptWithCC(false);
-                  setShowNotes(false);
-                  setShowChatroom(!showChatroom);
+          <TooltipWrapper
+            side="bottom"
+            content={!showChatroom ? 'Show chat' : 'Hide chat'}
+          >
+            <div
+              className="cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300"
+              onClick={() => {
+                setShowVideo(false);
+                setShowTranscriptWithCC(false);
+                setShowNotes(false);
+                setShowChatroom(!showChatroom);
 
-                  if (showPdfViewer) {
-                    setShowPdfViewer(false);
-                    setShowMakeWithAiContent(true);
-                  }
-                }}
-              >
-                <Icon.ChatBubbleIcon
-                  className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
-                />
-              </div>
-            </HoverCardTrigger>
-            <HoverCardContent className="px-2 py-1 w-fit" align="center">
-              <p>{!showChatroom ? 'Show chat' : 'Hide chat'}</p>
-            </HoverCardContent>
-          </HoverCard>
+                if (showPdfViewer) {
+                  setShowPdfViewer(false);
+                  setShowMakeWithAiContent(true);
+                }
+              }}
+            >
+              <Icon.ChatBubbleIcon
+                className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+              />
+            </div>
+          </TooltipWrapper>
 
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger asChild>
-              <div
-                className="p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
-                onClick={() => {
-                  setShowVideo(false);
-                  setShowTranscriptWithCC(false);
-                  setShowChatroom(false);
-                  setShowNotes(!showNotes);
-                  setSearchParams(
-                    (prevParams) => {
-                      prevParams.delete('sort');
-                      return prevParams;
-                    },
-                    { replace: true },
-                  );
-                }}
-              >
-                <Icon.Note
-                  className={cn(
-                    'w-5 h-5 text-icon-main',
-                    showNotes && 'text-[#E05044]',
-                  )}
-                />
-              </div>
-            </HoverCardTrigger>
-            <HoverCardContent className="px-2 py-1 w-fit" align="center">
-              <p>{!showNotes ? 'Show notes' : 'Hide notes'}</p>
-            </HoverCardContent>
-          </HoverCard>
-
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger asChild>
-              <div
+          <TooltipWrapper
+            side="bottom"
+            content={!showNotes ? 'Show notes' : 'Hide notes'}
+          >
+            <div
+              className="p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+              onClick={() => {
+                setShowVideo(false);
+                setShowTranscriptWithCC(false);
+                setShowChatroom(false);
+                setShowNotes(!showNotes);
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('sort');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
+            >
+              <Icon.Note
                 className={cn(
-                  'p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300',
-                  !makewithsalinaroute && 'pointer-events-none opacity-50',
+                  'w-5 h-5 text-icon-main',
+                  showNotes && 'text-[#E05044]',
                 )}
-                onClick={() => {
-                  setShowNotes(false);
-                  setShowVideo(false);
-                  setShowChatroom(false);
-                  setShowTranscriptWithCC(!showTranscriptWithCC);
-                }}
-              >
-                <Icon.SpeechToText
-                  className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
-                />
-              </div>
-            </HoverCardTrigger>
-            <HoverCardContent className="px-2 py-1 w-fit" align="center">
-              <p>
-                {!showTranscriptWithCC ? 'Show transcript' : 'Hide transcript'}
-              </p>
-            </HoverCardContent>
-          </HoverCard>
+              />
+            </div>
+          </TooltipWrapper>
+
+          <TooltipWrapper
+            side="bottom"
+            content={
+              !showTranscriptWithCC ? 'Show transcript' : 'Hide transcript'
+            }
+          >
+            <div
+              className={cn(
+                'p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300',
+                !makewithsalinaroute && 'pointer-events-none opacity-50',
+              )}
+              onClick={() => {
+                setShowNotes(false);
+                setShowVideo(false);
+                setShowChatroom(false);
+                setShowTranscriptWithCC(!showTranscriptWithCC);
+              }}
+            >
+              <Icon.SpeechToText
+                className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+              />
+            </div>
+          </TooltipWrapper>
         </Flex>
       </div>
 
       <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
         <HighlightSelection />
 
-        <div className="flex items-center justify-center">
-          <TrancriptionDownloadButton />
+        <div className="flex items-center justify-center gap-2">
+          <TrancriptionDownloadButton
+            disableClick={isTranscriptEditing || isTranslationsEditing}
+          />
 
-          <HoverCard openDelay={1} closeDelay={1}>
-            <HoverCardTrigger asChild>
-              <Button
-                id="transcription-hide-unhide-video"
-                variant="ghost"
-                className="bg-red-500/0 hover:bg-hover-icon"
-                icon={
-                  <Icon.VideoToggle
-                    className={cn(
-                      'w-[1.4rem] text-icon-main',
-                      showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
-                    )}
-                  />
-                }
-                onClick={() => {
-                  setIsVideoPlaying(false);
-                  setShowVideo(!showVideo);
-                  setShowPip(false);
-                  setShowChatroom(false);
-                  setShowNotes(false);
-                  setShowTranscriptWithCC(false);
+          <TooltipWrapper
+            side="bottom"
+            content={showVideo ? 'Hide video' : 'Show video'}
+          >
+            <Button
+              id="transcription-hide-unhide-video"
+              variant="ghost"
+              className="bg-red-500/0 hover:bg-hover-icon p-2"
+              icon={
+                <Icon.VideoToggle
+                  className={cn(
+                    'w-5 h-5 text-icon-main',
+                    showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
+                  )}
+                />
+              }
+              onClick={() => {
+                setIsVideoPlaying(false);
+                setShowVideo(!showVideo);
+                setShowPip(false);
+                setShowChatroom(false);
+                setShowNotes(false);
+                setShowTranscriptWithCC(false);
 
-                  videoControls({ play: false });
-                }}
-              />
-            </HoverCardTrigger>
-            <HoverCardContent className="px-2 py-1 w-fit" align="center">
-              <p>Show/Hide video</p>
-            </HoverCardContent>
-          </HoverCard>
+                videoControls({ play: false });
+              }}
+            />
+          </TooltipWrapper>
         </div>
 
-        <ModeToggle />
+        <ModeToggle
+          disableClick={isTranscriptEditing || isTranslationsEditing}
+        />
       </div>
     </div>
   );

@@ -1,7 +1,11 @@
+/* eslint-disable import/no-cycle */
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
 import Pako from 'pako';
+import { TranslatedData } from '@/zustand/stores/translateStore';
+import ObjectID from 'bson-objectid';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -15,12 +19,26 @@ import { modalLang } from '../lang/modalLang';
 import { IChapterInter } from '../typings/IChapterInter';
 import { CloseCaptionCounter } from '../typings/IProcessedVid';
 import { ITranscribeSchema } from '../typings/ISalina';
+import {
+  TranscribeSegment,
+  TranscribeWord,
+  TranscriptByParagraphsWithoutSentences,
+} from '../typings/salinaV2/ISalinaTranscribe';
+import {
+  TranslatedCloseCaption,
+  TranslatedTimestampData,
+  TranslatedWords,
+} from '../typings/salinaV2/ISalinaTranslated';
 import { convertMimeToExtension } from './convertFileString';
 
 type MenuItem = {
   label: string;
   value: string;
   for: string;
+};
+
+export const checkIfAllEmptyTimestamps = (data: any[]) => {
+  return data.every((item) => item.timestamp_text === '');
 };
 
 /* eslint-disable no-case-declarations */
@@ -979,4 +997,410 @@ export const decompressBase64 = (compressedBase64: string) => {
     // setDecompressedText('Error decompressing data.');
     return '';
   }
+};
+
+// export const populateWords = (data: TranscriptByParagraphs[]) => {
+//   const populatedWords = data.map((root) => {
+//     // Initialize words array for the root object
+//     const rootWords: TranscribeWord[] = [];
+
+//     const updatedSentences = root.sentences.map((sentence) => {
+//       // Initialize words array for the sentence
+//       const sentenceWords: TranscribeWord[] = [];
+
+//       const updatedSegments = sentence.segments.map((segment) => {
+//         // Filter words within the segment itself
+//         const filteredWords =
+//           segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+//           [];
+
+//         // Collect valid words for sentence aggregation
+//         sentenceWords.push(...filteredWords);
+
+//         return { ...segment, words: filteredWords };
+//       });
+
+//       // Add all sentence words to the root object's words array
+//       rootWords.push(...sentenceWords);
+
+//       return { ...sentence, segments: updatedSegments, words: sentenceWords };
+//     });
+
+//     return { ...root, sentences: updatedSentences, words: rootWords };
+//   });
+
+//   const populatedSegments = populatedWords.map((root) => {
+//     return {
+//       _id: root._id,
+//       timestamp_start: root.timestamp_start,
+//       timestamp_end: root.timestamp_end,
+//       version: root.version,
+//       segments: root.sentences.flatMap((sentence) => sentence.segments),
+//       words: root.words,
+//     };
+//   });
+
+//   return populatedSegments;
+// };
+
+export const populateSegments = (data: TranscribeSegment[]) => {
+  return data.map((item, index) => {
+    return {
+      ...item,
+      segment_idx: index,
+      timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
+      timestamp_cpm: calculateCpm({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wpm: calculateWpm({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_cps: calculateCps({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      timestamp_wps: calculateWps({
+        text: item.timestamp_text,
+        endTimeInSec: timestampToSeconds(item.timestamp_end),
+        startTimeInSec: timestampToSeconds(item.timestamp_start),
+      }),
+      words: item.words?.map((word) => {
+        return {
+          ...word,
+          timestamp_text: word.timestamp_text,
+        };
+      }),
+      proofread: false,
+    };
+  });
+};
+
+export const confidenceColor = (
+  confidence: number,
+  theme: string,
+  isHighlightedForOption3?: boolean,
+) => {
+  let className = '';
+
+  if (confidence < 0.8) {
+    className += ' bg-[#FFFEC5]';
+
+    if (theme !== 'light' || isHighlightedForOption3) {
+      className += ' text-black';
+    }
+  }
+
+  return className;
+};
+
+export const confidenceColorForTiptap = (confidence: number, theme: string) => {
+  if (confidence < 0.8) {
+    return theme === 'light'
+      ? "style='background-color: #FFFEC5; color: white'"
+      : "style='background-color: #FFFEC5; color: black'";
+  }
+  return '';
+};
+
+export const addWhiteSpaces = (htmlContent: string) => {
+  return htmlContent
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+export const populateSegmentText = (data: TranslatedCloseCaption[]) => {
+  return data.map((item) => {
+    return {
+      ...item,
+      timestamp_text: item.words.map((word) => word.timestamp_text).join(' '),
+    };
+  });
+};
+
+export const populateTranslatedWords = (data: TranslatedTimestampData[]) => {
+  return data.map((root) => {
+    const rootWords: TranslatedWords[] = [];
+
+    const updatedSentences = root.sentences.map((sentence) => {
+      const filteredWords =
+        sentence.words?.filter((word) => word.timestamp_text.trim() !== '') ||
+        [];
+
+      rootWords.push(...filteredWords);
+
+      return { ...sentence, words: filteredWords };
+    });
+
+    return { ...root, sentences: updatedSentences, words: rootWords };
+  });
+};
+
+interface Timestamp {
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export const removeDuplicateObjectBaseOnTimestamp = <T extends Timestamp>(
+  objectArray: T[],
+): T[] => {
+  const seenStarts = new Set<string>();
+  const seenEnds = new Set<string>();
+
+  return objectArray.filter((obj) => {
+    const hasDuplicateStart = seenStarts.has(obj.timestamp_start);
+    const hasDuplicateEnd = seenEnds.has(obj.timestamp_end);
+
+    seenStarts.add(obj.timestamp_start);
+    seenEnds.add(obj.timestamp_end);
+
+    return !(hasDuplicateStart || hasDuplicateEnd);
+  });
+};
+
+export function sortByTimestampStart<
+  T extends {
+    timestamp_start: string;
+  },
+>(array: T[]): T[] {
+  return [...array].sort(
+    (a, b) =>
+      timestampToSeconds(a.timestamp_start) -
+      timestampToSeconds(b.timestamp_start),
+  );
+}
+
+export function sortTranscriptData(
+  data: TranscriptByParagraphsWithoutSentences[],
+): TranscriptByParagraphsWithoutSentences[] {
+  // First sort the main segments within each transcript block
+  data.forEach((block) => {
+    // Sort segments by timestamp_start
+    block.segments = sortByTimestampStart(block.segments);
+
+    // Sort words within each segment
+    block.segments.forEach((segment) => {
+      segment.words = sortByTimestampStart(segment.words || []);
+    });
+
+    // Sort the top-level words array
+    if (block.words) {
+      block.words = sortByTimestampStart(block.words);
+    }
+  });
+
+  // Sort the main transcript blocks
+  return sortByTimestampStart(data);
+}
+
+// helper functions for formatting data for version history
+export const formatDataForParagraphAndSegments = (
+  data: TranscriptByParagraphsWithoutSentences[],
+) => {
+  const formattedParagraphData = data.map((item) => {
+    const words: TranscribeWord[] = (item.segments || []).flatMap((segment) =>
+      (segment.words || []).filter(Boolean).map((word) => ({
+        _id: word._id,
+        timestamp_text: word.timestamp_text || word.word || '',
+        timestamp_start: word.timestamp_start,
+        timestamp_end: word.timestamp_end,
+        speaker: word.speaker,
+        version: word.version,
+        confidence: word.confidence,
+        word: word.word,
+        word_segment_idx: word.word_segment_idx,
+      })),
+    );
+
+    return {
+      _id: item._id,
+      timestamp_start: item.timestamp_start,
+      timestamp_end: item.timestamp_end,
+      version: item.version,
+      timestamp_text: item.text || '',
+      words,
+    };
+  });
+
+  const formattedSegmentsData = data.flatMap((item) =>
+    item.segments && item.segments.length > 0
+      ? item.segments.map((segment) => ({
+          _id: segment._id,
+          timestamp_start: segment.timestamp_start,
+          timestamp_end: segment.timestamp_end,
+          timestamp_text: segment.timestamp_text,
+          speaker: segment.speaker,
+          version: segment.version,
+          words: segment.words.map((word) => ({
+            _id: word._id,
+            timestamp_text: word.timestamp_text || word.word || '',
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+            speaker: word.speaker,
+            version: word.version,
+            confidence: word.confidence,
+            word: word.word,
+            word_segment_idx: word.word_segment_idx,
+          })),
+        }))
+      : [],
+  );
+
+  return {
+    paragraphs: formattedParagraphData,
+    segments: formattedSegmentsData,
+  };
+};
+
+export const formatDataForSentences = (
+  data: TranscriptByParagraphsWithoutSentences[],
+) => {
+  const formattedSentencesData = data.map((item, index) => {
+    const words: TranscribeWord[] = (item.words || [])
+      .filter(Boolean)
+      .map((word) => ({
+        _id: word._id,
+        timestamp_text: word.timestamp_text || word.word || '',
+        timestamp_start: word.timestamp_start,
+        timestamp_end: word.timestamp_end,
+        speaker: word.speaker,
+        version: word.version,
+        confidence: word.confidence,
+        word: word.word,
+        word_segment_idx: word.word_segment_idx,
+      }));
+
+    return {
+      _id: item._id,
+      sentence_idx: index,
+      idioms_available: item.idioms_available,
+      timestamp_start: item.timestamp_start,
+      timestamp_end: item.timestamp_end,
+      version: item.version,
+      sentence: item.text || '',
+      words,
+    };
+  });
+
+  return formattedSentencesData;
+};
+
+export const formatDataForTranslated = (
+  data: TranscriptByParagraphsWithoutSentences[],
+): {
+  paragraphs: TranslatedData[];
+  segments: TranslatedCloseCaption[];
+} => {
+  const paragraphs = data.map((item, index) => {
+    return {
+      _id: item._id,
+      index_item: index,
+      segments: item.segments || [],
+      timestamp_start: item.timestamp_start,
+      timestamp_end: item.timestamp_end,
+      timestamp_text: item.text || '',
+      timestamp_cpl: 0,
+      timestamp_cpm: 0,
+      timestamp_cps: 0,
+      timestamp_wpm: 0,
+      timestamp_wps: 0,
+      transcription_segment: index,
+      is_reprocess: false,
+    } as TranslatedData;
+  });
+
+  const segments = data.flatMap((item) =>
+    (item.segments || []).map((segment) => {
+      return {
+        _id: segment._id,
+        timestamp_start: segment.timestamp_start,
+        timestamp_end: segment.timestamp_end,
+        timestamp_text: segment.timestamp_text,
+        words: segment.words.map((word) => ({
+          _id: word._id,
+          timestamp_text: word.timestamp_text || word.word || '',
+          timestamp_start: word.timestamp_start,
+          timestamp_end: word.timestamp_end,
+          speaker: word.speaker,
+        })),
+      } as TranslatedCloseCaption;
+    }),
+  );
+
+  return {
+    paragraphs,
+    segments,
+  };
+};
+
+export const populateWords = (paragraph_text: string) => {
+  const words = paragraph_text.trim().split(/\s+/);
+
+  return words.map((word) => {
+    return {
+      _id: ObjectID(new Date().getSeconds()).toHexString(),
+      timestamp_text: word,
+      timestamp_start: '',
+      timestamp_end: '',
+    };
+  });
+};
+
+export const checkWordInTranscript = (data: any, word_id: string) => {
+  let wordToUpdate = null;
+  let itemToUpdate = null;
+  let wordTimestamp = null;
+
+  for (const item of data) {
+    const word = item.words.find((w: any) => w._id === word_id);
+
+    if (word) {
+      wordToUpdate = word;
+      itemToUpdate = item;
+      wordTimestamp = word.timestamp_start;
+      break;
+    }
+  }
+
+  return { wordToUpdate, itemToUpdate, wordTimestamp };
+};
+
+export const updateWordInTranscript = (
+  data: any,
+  update_id: string,
+  wordTimestamp: string,
+  replaceQuery: string,
+) => {
+  const paragraphIndex = data.findIndex((item: any) => item._id === update_id);
+
+  if (paragraphIndex !== -1) {
+    data[paragraphIndex].words = data[paragraphIndex].words.map(
+      (w: TranscribeWord) =>
+        w.timestamp_start === wordTimestamp
+          ? {
+              ...w,
+              timestamp_text: replaceQuery,
+              word: replaceQuery,
+            }
+          : w,
+    );
+
+    data[paragraphIndex].timestamp_text = data[paragraphIndex].words
+      .map((w: TranscribeWord) => w.timestamp_text)
+      .join(' ');
+
+    if (data[paragraphIndex].sentence) {
+      data[paragraphIndex].sentence = data[paragraphIndex].words
+        .map((w: TranscribeWord) => w.word || w.timestamp_text)
+        .join(' ');
+    }
+  }
+
+  return data;
 };

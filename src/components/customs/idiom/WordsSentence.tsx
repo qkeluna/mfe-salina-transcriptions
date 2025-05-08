@@ -1,0 +1,148 @@
+/* eslint-disable consistent-return */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+import { useTheme } from '@/components/ui/theme-provider';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import useMoveTime from '@/hooks/useMoveTime';
+import {
+  confidenceColor,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn } from '@/lib/utils';
+import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import { motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+type Props = {
+  wordsArray: TranscribeWord[];
+};
+
+const WordsSentence = ({ wordsArray }: Props) => {
+  const { theme } = useTheme();
+  const { getActiveWordSegment } = useActiveKeyWord();
+
+  const wordsParentRef = useRef<HTMLDivElement>(null);
+
+  const { jumpTime, videoControls } = useMoveTime();
+
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
+    'selectedHighlightOption',
+    'isWordConfidenceOn',
+  ]);
+
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+
+  const activeWordKey = useMemo(() => {
+    if (wordsArray && wordsArray.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: wordsArray!,
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, wordsArray]);
+
+  const [motionStyle, setMotionStyle] = useState({
+    width: 10,
+    left: 0,
+    top: 0,
+    height: 25,
+  });
+
+  const renderWords = useMemo(() => {
+    if (wordsArray && wordsArray.length > 0) {
+      return wordsArray.map((textData: any) => {
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+            timestampToSeconds(textData.timestamp_start);
+        const isHighlightedForOption1 =
+          selectedHighlightOption === 'option1' &&
+          timestampToSeconds(textData.timestamp_start) >=
+            timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+          timestampToSeconds(textData.timestamp_end) <=
+            timestampToSeconds(activeWordKey?.timestamp_end || '');
+
+        return (
+          <p
+            className={cn(
+              'inline-flex items-center justify-center',
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+            )}
+            onClick={() => {
+              jumpTime({
+                time: timestampToSeconds(textData?.timestamp_start),
+              });
+              videoControls({
+                play: false,
+              });
+            }}
+          >
+            <p
+              className={cn(
+                '!text-transcript inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                confidenceColor(
+                  textData?.confidence || 100,
+                  theme,
+                  isHighlightedForOption3 || isHighlightedForOption1,
+                ),
+                isHighlightedForOption1 && 'text-white bg-[#E05044]',
+              )}
+            >
+              {textData.timestamp_text}
+            </p>
+          </p>
+        );
+      });
+    }
+
+    return <span className="text-xs opacity-40">[add caption here]</span>;
+  }, [activeWordKey, isWordConfidenceOn, theme, selectedHighlightOption]);
+
+  useEffect(() => {
+    const activeIndex = wordsArray?.findIndex(
+      (item) =>
+        timestampToSeconds(item.timestamp_start) >=
+          timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+        timestampToSeconds(item.timestamp_end) <=
+          timestampToSeconds(activeWordKey?.timestamp_end || ''),
+    );
+
+    const wordElement =
+      wordsParentRef?.current?.childNodes[activeIndex!]?.childNodes[0];
+
+    const currentActiveWord =
+      wordsParentRef?.current?.querySelector('.active-word');
+
+    if (currentActiveWord) {
+      currentActiveWord.classList.remove('active-word');
+    }
+
+    if (wordElement instanceof HTMLElement) {
+      setMotionStyle({
+        width: wordElement.offsetWidth + 2,
+        left: wordElement.offsetLeft,
+        top: wordElement.offsetTop,
+        height: wordElement.offsetHeight,
+      });
+    }
+  }, [activeWordKey]);
+
+  return (
+    <div ref={wordsParentRef}>
+      {renderWords}
+
+      {selectedHighlightOption === 'option2' && (
+        <motion.span
+          animate={motionStyle}
+          className={cn(
+            'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',
+          )}
+        />
+      )}
+    </div>
+  );
+};
+
+export default WordsSentence;

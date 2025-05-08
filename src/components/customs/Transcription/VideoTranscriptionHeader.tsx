@@ -297,7 +297,7 @@ const VideoTranscriptionHeader = () => {
                   }}
                 >
                   <Icon.ChatBubbleIcon
-                    className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                    className={`w-5 h-5 ${showChatroom ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
               </HoverCardTrigger>

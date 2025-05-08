@@ -1,19 +1,22 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
-import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { toast } from '@/components/ui/use-toast';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
-import { videoPlayerStore } from '@/zustand/stores';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
+// import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 type SentencesProps = {
   active: any;
@@ -26,7 +29,7 @@ type SentencesProps = {
  * @param {any} active - The active state for the component.
  */
 const Sentences = ({ active }: SentencesProps) => {
-  const { sentencesMemo, language } = useSentenceProvider() as any;
+  const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -43,6 +46,11 @@ const Sentences = ({ active }: SentencesProps) => {
     'translationTargetLanguage',
   ]);
 
+  const { isTranscriptEditing, isTranslationsEditing } = transcribeStore([
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+  ]);
+
   const { translatedSentencesDetails } = useIdiomsStore([
     'translatedSentencesDetails',
   ]);
@@ -52,6 +60,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const prevWidth = useRef<number>(0);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -78,8 +87,10 @@ const Sentences = ({ active }: SentencesProps) => {
 
   const sortedSentences = useMemo(
     () =>
-      dynamicSort(sentencesMemo, [{ property: 'sentence_idx', order: 'asc' }]),
-    [sentencesMemo],
+      dynamicSort(sentencesDetails, [
+        { property: 'sentence_idx', order: 'asc' },
+      ]),
+    [sentencesDetails],
   );
 
   const calculateIndex = (item: string) => {
@@ -99,9 +110,48 @@ const Sentences = ({ active }: SentencesProps) => {
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const item = sortedSentences[index];
 
-    const translatedItem = translatedSentencesDetails.find(
-      (everyItem: ITranscribedSentence) =>
-        everyItem.sentence_idx === item.sentence_idx,
+    const removeDuplicateWords = removeDuplicateObjectBaseOnTimestamp(
+      translatedSentencesDetails,
+    );
+
+    const mappedIndex = removeDuplicateWords.map((everyItem, idx) => {
+      return {
+        ...everyItem,
+        sentence_idx: idx,
+      };
+    });
+
+    // const translatedItem = {
+    //   sentence_idx: 31,
+    //   timestamp_start: '00:03:04.363',
+    //   timestamp_end: '00:03:07.083',
+    //   chapter: 5,
+    //   sentence: "ang sinasabi ng iba, umuulan ng pusa't aso?",
+    //   segments: [
+    //     {
+    //       _id: '67e4ae2717936248e1566ab2',
+    //       timestamp_text: "ang sinasabi ng iba, umuulan ng pusa't aso? ",
+    //       timestamp_start: '00:03:04.363',
+    //       timestamp_end: '00:03:07.083',
+    //     },
+    //   ],
+    //   idioms: [
+    //     {
+    //       translated_sentence: "it's raining cats and dogs",
+    //       translated_fos: "umuulan ng pusa't aso",
+    //       suggested_correction: 'Ang sinasabi ng iba, umuulan nang malakas?',
+    //       translated_source: "ang sinasabi ng iba, umuulan ng pusa't aso?",
+    //       reference: 0,
+    //       translated_start_index: 21,
+    //       translated_end_index: 41,
+    //       replace_start: 0,
+    //       replace_end: 42,
+    //     },
+    //   ],
+    // };
+
+    const translatedItem = mappedIndex.find(
+      (everyItem) => index === everyItem.sentence_idx,
     );
 
     const isActive = item.timestamp_start === active;
@@ -110,7 +160,7 @@ const Sentences = ({ active }: SentencesProps) => {
       <CellMeasurer
         cache={cache}
         columnIndex={0}
-        // key={key}
+        key={key}
         parent={parent}
         rowIndex={index}
         style={style}
@@ -125,28 +175,61 @@ const Sentences = ({ active }: SentencesProps) => {
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 'grid grid-cols-2',
+              (isTranscriptEditing || isTranslationsEditing) &&
+                index === sentencesDetails.length - 1 &&
+                'pb-20',
             )}
             onLoad={measure}
           >
-            <div className="pb-[2rem] pt-[1rem] px-[1rem]">
+            <div
+              className={cn(
+                'pb-[2rem] pt-[1rem] px-[1rem]',
+                index === 0 &&
+                  isTranscriptEditing &&
+                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                index === sentencesDetails.length - 1 &&
+                  isTranscriptEditing &&
+                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                isTranscriptEditing &&
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+              )}
+            >
               <SingleSentence
+                mappedIndex={index}
                 isActive={isActive}
                 sentenceLanguage={language}
                 {...item}
                 setTranscription={setTranscription}
                 transcription={transcription}
                 sortedSentences={sortedSentences}
+                setIsTyping={setIsTyping}
+                sentenceAdded={translatedItem}
               />
             </div>
 
             {translationTargetLanguage.label && !hideTranslatedData && (
-              <div className="bg-background-translated pt-[1rem] px-[1rem]">
-                {translatedItem ? (
+              <div
+                className={cn(
+                  'bg-background-translated pt-[1rem] px-[1rem]',
+                  index === 0 &&
+                    isTranslationsEditing &&
+                    `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                  index === sentencesDetails.length - 1 &&
+                    isTranslationsEditing &&
+                    `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                  isTranslationsEditing &&
+                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                )}
+              >
+                {translatedItem && !translatedItem.refetching ? (
                   <SingleSentence
                     sentenceLanguage={language}
                     isTranslated
                     {...translatedItem}
                     translatedSentencesDetails={translatedSentencesDetails}
+                    setIsTyping={setIsTyping}
+                    mappedIndex={index}
+                    sentenceAdded={item}
                   />
                 ) : (
                   <div
@@ -215,6 +298,78 @@ const Sentences = ({ active }: SentencesProps) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (listRef.current) {
+      if (sentencesDetails.length > 0) {
+        cache.clear(sentencesDetails.length - 1, 0);
+      }
+
+      listRef.current.recomputeRowHeights();
+
+      resetReactVirtualized();
+
+      setTimeout(() => {
+        if (listRef.current) {
+          listRef.current.recomputeRowHeights();
+        }
+      }, 50);
+    }
+  }, [isTranscriptEditing]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isTranscriptEditing || isTranslationsEditing) {
+        const isToolbarClick =
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="transcript"]',
+          ) ||
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="translation"]',
+          );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        const isInactiveModal = !!(event.target as Element).closest(
+          '.inactive-modal',
+        );
+
+        if (isVideoContainer) return true;
+        if (isToolbarClick) return true;
+        if (isInactiveModal) return true;
+
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
+        );
+
+        if (isTranscriptContainer) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or close without saving to exit edit mode.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isTranscriptEditing || isTranslationsEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isTranscriptEditing, isTranslationsEditing]);
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
@@ -223,8 +378,8 @@ const Sentences = ({ active }: SentencesProps) => {
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150)} // Set the height of the list
-            rowCount={sentencesMemo.length} // Total number of rows
+            height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={
               !isVideoPlaying && active ? calculateIndex(active) : undefined
@@ -236,12 +391,6 @@ const Sentences = ({ active }: SentencesProps) => {
         );
       }}
     </AutoSizer>
-
-    // <div className="h-[10rem] scrollbar">
-    //   {sortedSentences.map((item) => {
-    //     return <p>div</p>;
-    //   })}
-    // </div>
   );
 };
 

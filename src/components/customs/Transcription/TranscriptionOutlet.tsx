@@ -88,7 +88,7 @@ const TranscriptionOutlet = () => {
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
-    return item as ActiveKeyTranslated;
+    return item as unknown as ActiveKeyTranslated;
   }, [videoCurrentTime]);
 
   useEffect(() => {

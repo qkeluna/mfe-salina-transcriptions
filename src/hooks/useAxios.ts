@@ -8,7 +8,6 @@ import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IAxios } from '@/lib/typings/IAxios';
 import { AUTH, BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import Bugsnag from '@bugsnag/js';
 import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
 // import { newTokenService } from '@/dataServices/auth/newToken';
 
@@ -21,6 +20,7 @@ const URL_WITHOUT_TOAST = [
   BEBOT.CHAT.HISTORY,
   BEBOT.CHATROOM.CREATE,
   BEBOT.UPLOAD.PROGRESS,
+  SALINA.TRANSCRIBE.GET.TRANSLATION_PROGRESS,
 ];
 
 const errorRoutesWithoutToast = ({
@@ -66,7 +66,6 @@ export const useAxios = () => {
       return request;
     },
     (error) => {
-      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );
@@ -83,17 +82,16 @@ export const useAxios = () => {
       // }
       return response;
     },
+    // &&
+    //     (error.response?.data?.error === 'Token expired' ||
+    //       error.response?.data?.error === 'Token not provided' ||
+    //       error.response?.data?.error === 'Invalid token signature' ||
+    //       error.response?.data?.error === 'Token invalid' ||
+    //       error.response?.data?.detail === 'Could not validate credentials' ||
+    //       error.response?.data?.server_response ===
+    //         'Could not validate credentials')
     async (error) => {
-      if (
-        error.response?.status === 401 &&
-        (error.response?.data?.error === 'Token expired' ||
-          error.response?.data?.error === 'Token not provided' ||
-          error.response?.data?.error === 'Invalid token signature' ||
-          error.response?.data?.error === 'Token invalid' ||
-          error.response?.data?.detail === 'Could not validate credentials' ||
-          error.response?.data?.server_response ===
-            'Could not validate credentials')
-      ) {
+      if (error.response?.status === 401) {
         try {
           const newToken = await newTokenService().getNewToken();
 
@@ -115,7 +113,6 @@ export const useAxios = () => {
           const { url } = (tokenRefreshError as any).response.config;
 
           if (!url.includes(AUTH.NEW_TOKEN)) {
-            Bugsnag.notify(tokenRefreshError as Error);
             return Promise.reject(tokenRefreshError);
           }
 
@@ -131,7 +128,6 @@ export const useAxios = () => {
             title: 'Invalid token, please login again',
           });
 
-          Bugsnag.notify(tokenRefreshError as Error);
           return Promise.reject(tokenRefreshError);
         }
       }
@@ -149,7 +145,6 @@ Try:
   · Running Windows Network Diagnostics`);
         window.location.reload();
 
-        Bugsnag.notify(error);
         return Promise.reject(error);
       }
 
@@ -167,7 +162,6 @@ Try:
             url,
           })
         ) {
-          Bugsnag.notify(error);
           return Promise.reject(error);
         }
 
@@ -193,7 +187,6 @@ Try:
         // }),
       });
 
-      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );

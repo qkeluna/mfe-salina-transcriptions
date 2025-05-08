@@ -28,8 +28,6 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChapterData } from '@/hooks/useChapterData';
 import newTokenService from '@/dataServices/auth/newToken';
-import Bugsnag from '@bugsnag/js';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
 import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
 import Transcript from './Transcript';
@@ -191,10 +189,8 @@ const Chapter = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.UTILS.CHAPTERS);
       resetState();
 
-      Bugsnag.notify(error);
       window.location.reload();
     };
     xhr.ontimeout = () => {
@@ -479,7 +475,7 @@ const Chapter = () => {
             </div>
           </div>
           <div
-            className="flex-1 overflow-y-auto scrollbar mt-4"
+            className="flex-1 overflow-y-auto scrollbar mt-[14px]"
             data-transcript-container
           >
             <Transcript type={hideTranslatedData ? 'original' : 'translated'} />

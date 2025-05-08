@@ -1,6 +1,11 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import { IUpdateSegment } from '@/lib/typings/ISalina';
+import { ApplyFosSuggestionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  AddNewTranslatedSegmentPayload,
+  AddTranslatedSegmentResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useMutation } from 'react-query';
 
@@ -13,7 +18,7 @@ type AddTranslatedSegmentPayload = {
   timestamp_start: string;
   timestamp_end: string;
   segment_idx: number;
-  timestamp_text: string;
+  timestamp_text?: string;
 };
 
 type DeleteTranslatedSegmentPayload = {
@@ -55,6 +60,17 @@ export const useTranslateService = () => {
     const response = await POST({
       // url: SALINA.TRANSLATED_TRANSCRIPT.POST.ADD_SEGMENT,
       url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const addTranslatedSegmentV2 = async (
+    payload: AddNewTranslatedSegmentPayload,
+  ) => {
+    const response = await POST<AddTranslatedSegmentResponse>({
+      url: SALINA.TRANSCRIBE.POST.ADD_SEGMENT_TRANSLATION_V2,
       data: payload,
     });
 
@@ -112,7 +128,38 @@ export const useTranslateService = () => {
     payload: ApplyAllSuggestedChangePayload,
   ) => {
     const response = await POST({
-      url: SALINA.TRANSCRIBE.POST.APPLY_ALL_SUGGESTED_CHANGE,
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_ALL_SUGGESTED_CHANGE,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const applyFosSuggestion = async (payload: {
+    process_id: string;
+    sentence_id: string;
+    idiom_indices: number[];
+    translated_by: string;
+    target_translation_iso_code: string;
+  }) => {
+    const response = await POST<ApplyFosSuggestionResponse>({
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_FOS_SUGGESTION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const mergeTranslatedParagraphs = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    model_used: string;
+    paragraph_ids: string[];
+    new_paragraph_start: string;
+    new_paragraph_end: string;
+  }) => {
+    const response = await POST({
+      url: SALINA.TRANSLATED_TRANSCRIPT.POST.MERGE_PARAGRAPHS,
       data: payload,
     });
 
@@ -142,12 +189,29 @@ export const useTranslateService = () => {
     return mutate;
   };
 
+  const createWordTranslation = async (payload: {
+    transcribe_id: string;
+    translate_by: string;
+    language: string;
+  }) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.CREATE_WORD_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
   return {
+    createWordTranslation,
     applyAllSuggestedChange,
     deleteTranslatedSegmentMutation,
     updateTranslatedSetence,
     deleteTranslatedSegment,
     addTranslatedSegment,
     updateTranslatedSegment,
+    applyFosSuggestion,
+    mergeTranslatedParagraphs,
+    addTranslatedSegmentV2,
   };
 };

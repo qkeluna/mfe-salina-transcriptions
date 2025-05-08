@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 const highlightOptions = [
@@ -35,15 +36,30 @@ export type HighlightOptionValue = (typeof highlightOptions)[number]['value'];
  * Allows users to choose a highlight setting from predefined options.
  */
 const HighlightSelection = () => {
-  const { selectedHighlightOption, setSelectedHighlightOption } =
-    transcribeStore(['selectedHighlightOption', 'setSelectedHighlightOption']);
+  const {
+    selectedHighlightOption,
+    setSelectedHighlightOption,
+    isTranscriptEditing,
+    isTranslationsEditing,
+  } = transcribeStore([
+    'selectedHighlightOption',
+    'setSelectedHighlightOption',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+  ]);
 
   return (
     <Select
       value={selectedHighlightOption}
       onValueChange={setSelectedHighlightOption}
     >
-      <SelectTrigger className="w-[125px] border-stroke-card select-none">
+      <SelectTrigger
+        className={cn(
+          'w-[125px] bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph select-none',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            'pointer-events-none',
+        )}
+      >
         <SelectValue placeholder="Highlight" />
       </SelectTrigger>
       <SelectContent>

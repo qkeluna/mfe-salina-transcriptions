@@ -1,14 +1,15 @@
+/* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { createContext, memo, useContext, useEffect, useMemo } from 'react';
-import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
 
@@ -17,44 +18,40 @@ const SentenceContextProvider: any = createContext(null);
 const SentenceProvider = ({ children }: any) => {
   const { socket } = useWebSocket();
   const [searchParams] = useSearchParams();
-  const translationLanguageFromParams = searchParams.get('translationLanguage');
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { transcriptAnalyzer, getInfiniteSentences } = useIdiomServices();
-  const { setHasDataSentence, progressiveSentence, setSentenceActiveKey } =
-    useIdiomsStore([
-      'refetchApi',
-      'setHasDataSentence',
-      'progressiveSentence',
-      'setSentenceActiveKey',
-    ]);
+  const { getInfiniteSentences1 } = useIdiomServices();
+  const {
+    setHasDataSentence,
+    progressiveSentence,
+    setSentenceActiveKey,
+    sentencesDetails,
+    setSentencesDetails,
+  } = useIdiomsStore([
+    'refetchApi',
+    'setHasDataSentence',
+    'progressiveSentence',
+    'setSentenceActiveKey',
+    'sentencesDetails',
+    'setSentencesDetails',
+  ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
     'hideTranslatedData',
     'translationTargetLanguage',
   ]);
 
+  const { setPendingEdits, setIsSavingEdits, setIsTranscriptEditing } =
+    transcribeStore([
+      'setPendingEdits',
+      'setIsSavingEdits',
+      'setIsTranscriptEditing',
+    ]);
+
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
-  const { mutateAsync: postTranscriptAnalyzer } =
-    useMutation(transcriptAnalyzer);
-
-  // const {
-  //   response: IdiomsResponse,
-  //   refetch: refetchSentenceApi,
-  //   error: sentenceApiError,
-  //   isLoading: isFirstLoad,
-  // } = getSentenceQueryData({
-  //   queryKey: ['idiom_sentence', `${secondsToMinutes(videoDuration) + 1}`],
-  //   payload: {
-  //     process_id: processIdFromParams!,
-  //     current_timestamp: '00:00:00.000',
-  //     timestamp_min_range: secondsToMinutes(videoDuration) + 1,
-  //   },
-  //   enabled: true,
-  //   // refetchInterval: refetchApi || (!websocketIsConnected && 1000),
-  //   refetchInterval: false,
-  // });
+  // const { mutateAsync: postTranscriptAnalyzer } =
+  //   useMutation(transcriptAnalyzer);
 
   const {
     data: infiniteSentencesData,
@@ -63,76 +60,87 @@ const SentenceProvider = ({ children }: any) => {
     isLoading: isFirstLoad,
     fetchNextPage: fetchNextPageSentence,
     hasNextPage: isSentenceHasNextPage,
-  } = getInfiniteSentences({
+    isRefetching: isRefetchingSentences,
+  } = getInfiniteSentences1({
     payload: {
       process_id: processIdFromParams!,
       page: 1,
     },
+    // enabled: sentencesDetails.length === 0 && callSentences,
+    enabled: true,
   });
 
-  const handlePostTranscriptAnalyzer = async () => {
-    try {
-      await postTranscriptAnalyzer({
-        process_id: processIdFromParams!,
-        type: 'idiom',
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // const handlePostTranscriptAnalyzer = async () => {
+  //   try {
+  //     await postTranscriptAnalyzer({
+  //       process_id: processIdFromParams!,
+  //       type: 'idiom',
+  //     });
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
 
   const sentencesMemo = useMemo(() => {
     if (
       !infiniteSentencesData ||
-      infiniteSentencesData?.pages[0].data.transcribe_timestamps.length === 0
+      infiniteSentencesData?.pages[0].data.length === 0
     ) {
       // setCallParagraph(false);
       return [];
     }
 
-    return infiniteSentencesData.pages
-      .flatMap((queryPage) => queryPage.data.transcribe_timestamps)
-      .map((item) => {
-        return item;
+    const sentences = infiniteSentencesData.pages
+      .flatMap((queryPage) => queryPage.data)
+      .map((item, idx) => {
+        return {
+          sentence_idx: idx,
+          _id: item._id,
+          idioms: item.idioms || [],
+          sentence: item.timestamp_text || '',
+          timestamp_end: item.timestamp_end,
+          timestamp_start: item.timestamp_start,
+          words: item.words.map((word: any) => ({
+            _id: word._id,
+            timestamp_text: word.word || word.text || word.timestamp_text,
+            timestamp_start: word.timestamp_start,
+            timestamp_end: word.timestamp_end,
+            speaker: word.speaker || '',
+            version: word.version || 0,
+            confidence: word.confidence,
+          })),
+          version: item.version,
+        };
       });
+
+    return sentences;
   }, [infiniteSentencesData]);
 
   const contextValue = useMemo(
     () => ({
-      sentencesMemo,
+      sentencesDetails,
       refetchSentenceApi,
       sentenceApiError,
       isFirstLoad,
-      language: infiniteSentencesData?.pages?.[0]?.data.language,
+      language: 'English',
     }),
-    [sentencesMemo, infiniteSentencesData],
+    [sentencesMemo, infiniteSentencesData, sentencesDetails],
   );
 
   useEffect(() => {
-    socket.on('Status', (data: string) => {
+    socket.on('fos_status', (data: string) => {
       const parseData = JSON.parse(data);
 
-      if (parseData.status === 'sentence complete - fixed') {
-        handlePostTranscriptAnalyzer();
-        refetchSentenceApi();
-      }
-
-      if (
-        parseData.status === 'idiom extraction complete' ||
-        parseData.status === 'sentence complete - fixing'
-      ) {
+      if (parseData.status === 'done') {
         refetchSentenceApi();
       }
     });
-
-    return () => {
-      socket.off('Status'); // Clean up the socket listener
-    };
-  }, [processIdFromParams, translationLanguageFromParams]);
+  }, []);
 
   useEffect(() => {
     if (sentencesMemo && sentencesMemo.length > 0) {
       setHasDataSentence(true);
+      setSentencesDetails(sentencesMemo);
     }
 
     if (isSentenceHasNextPage) {
@@ -143,12 +151,32 @@ const SentenceProvider = ({ children }: any) => {
   }, [infiniteSentencesData]);
 
   useEffect(() => {
-    const item = sentencesMemo.find(({ timestamp_end, timestamp_start }) =>
+    const item = sentencesDetails.find(({ timestamp_end, timestamp_start }) =>
       isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
 
     setSentenceActiveKey(item?.timestamp_start || '');
   }, [videoCurrentTime]);
+
+  useEffect(() => {
+    const handleRefetchSentences = async () => {
+      console.log('refetching sentences');
+
+      await refetchSentenceApi();
+
+      if (!isRefetchingSentences) {
+        setPendingEdits({});
+        setIsSavingEdits(false);
+        setIsTranscriptEditing(false);
+      }
+    };
+
+    document.addEventListener('refetch-sentences', handleRefetchSentences);
+
+    return () => {
+      document.removeEventListener('refetch-sentences', handleRefetchSentences);
+    };
+  }, [refetchSentenceApi]);
 
   if (sentenceApiError && !isFirstLoad) {
     return <div className="text-center text-red-500">Fetching error</div>;
@@ -156,8 +184,8 @@ const SentenceProvider = ({ children }: any) => {
 
   return (
     <SentenceContextProvider.Provider value={contextValue}>
-      {sentencesMemo.length === 0 ||
-      (sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined) ? (
+      {/* sentencesMemo.length !== 0 && sentencesMemo[0].idioms === undefined */}
+      {sentencesDetails.length === 0 ? (
         <div
           className={cn(
             'h-full',

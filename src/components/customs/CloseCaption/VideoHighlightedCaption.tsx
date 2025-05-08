@@ -1,12 +1,18 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  confidenceColor,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
 import { ITranscribeWordTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
@@ -32,14 +38,19 @@ const VideoHighlightedCaption = ({
 }: Props) => {
   // const start = timestampToSeconds(timestamp_start_init);
   // const end = timestampToSeconds(timestamp_end_init);
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
+  const { theme } = useTheme();
   const wordsParentRef = useRef<HTMLDivElement>(null);
   const { getActiveWordSegment } = useActiveKeyWord();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+  const {
+    original: { positions: originalHighlightPositions, currentIndex, query },
+  } = useHighlightSearchStore(['original']);
 
-  const { selectedHighlightOption } = transcribeStore([
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
+    'isWordConfidenceOn',
   ]);
 
   // const activeWordKey = useMemo(() => {
@@ -76,35 +87,56 @@ const VideoHighlightedCaption = ({
   const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData: any) => {
+        const isActiveHighlight =
+          currentIndex !== -1 &&
+          originalHighlightPositions[currentIndex]?._id === textData?._id;
+
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+            timestampToSeconds(textData.timestamp_start);
+        const isHighlightedForOption1 =
+          selectedHighlightOption === 'option1' &&
+          timestampToSeconds(textData.timestamp_start) >=
+            timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+          timestampToSeconds(textData.timestamp_end) <=
+            timestampToSeconds(activeWordKey?.timestamp_end || '');
+
         return (
           <p
             className={cn(
               'inline-flex items-center justify-center',
-              selectedHighlightOption === 'option3' &&
-                // activeWordKey?.word_segment_idx >= textData.word_segment_idx &&
-                // timestampToSeconds(textData.timestamp_start) >= start &&
-                // timestampToSeconds(textData.timestamp_end) <= end &&
-
-                timestampToSeconds(activeWordKey?.timestamp_start || '') >=
-                  timestampToSeconds(textData.timestamp_start) &&
-                'text-white bg-[#E05044]',
+              isWordConfidenceOn &&
+                confidenceColor(
+                  textData?.confidence || 100,
+                  theme,
+                  isHighlightedForOption3,
+                ),
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
             )}
             onClick={() => {
               jumpTime({
                 time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
+              });
+
+              videoControls({
+                play: false,
               });
             }}
           >
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                selectedHighlightOption === 'option1' &&
-                  timestampToSeconds(textData.timestamp_start) >=
-                    timestampToSeconds(activeWordKey?.timestamp_start || '') &&
-                  timestampToSeconds(textData.timestamp_end) <=
-                    timestampToSeconds(activeWordKey?.timestamp_end || '') &&
-                  'text-white bg-[#E05044]',
+                isHighlightedForOption1 && 'text-white bg-[#E05044]',
+                isWordConfidenceOn &&
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3 || isHighlightedForOption1,
+                  ),
+                originalHighlightPositions.some(
+                  (position) => position._id === textData._id,
+                ) && `highlight ${isActiveHighlight ? 'active' : ''}`,
               )}
             >
               {textData.timestamp_text}
@@ -115,7 +147,7 @@ const VideoHighlightedCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [activeWordKey]);
+  }, [activeWordKey, isWordConfidenceOn, theme, currentIndex, query]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(

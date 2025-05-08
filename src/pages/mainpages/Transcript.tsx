@@ -8,6 +8,10 @@ import SingleTranslatedTranscriptChapter from '@/components/customs/Transcript/S
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  TranscribeWord,
+  TranscriptByParagraphs,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import {
   ChapterSentenceTranslate,
@@ -15,6 +19,7 @@ import {
   useChapterStore,
 } from '@/zustand/stores/chapterStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,9 +51,9 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   const makewithairoute = pathname.includes('makewithai');
   const isInChapter = pathname.includes('chapter');
 
-  const { transcriptDetails, processStatus } = transcribeStore([
-    'transcriptDetails',
-    'processStatus',
+  const { processStatus } = transcribeStore(['processStatus']);
+  const { transcriptByParagraphs } = transcriptionStore([
+    'transcriptByParagraphs',
   ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -69,7 +74,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
       );
       return activeChapter?.timestamp_start;
     }
-    const item: any = transcriptDetails?.find(
+    const item: any = transcriptByParagraphs?.find(
       ({ timestamp_end, timestamp_start }: any) =>
         isInBetweenCurrent(timestamp_start, timestamp_end, videoCurrentTime),
     );
@@ -85,7 +90,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   const getChapterWords = (): ChapterWords => {
     const newChapterWords: ChapterWords = {};
 
-    if (!transcriptDetails) {
+    if (!transcriptByParagraphs) {
       return newChapterWords;
     }
 
@@ -95,13 +100,11 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
 
       const uniqueWordsSet = new Set<string>();
 
-      const wordsInChapter = transcriptDetails.flatMap((item: any) => {
-        if (!item || !item.segments) return [];
+      const wordsInChapter = transcriptByParagraphs.flatMap(
+        (paragraph: TranscriptByParagraphs) => {
+          if (!paragraph || !paragraph.words) return [];
 
-        return item.segments.flatMap((segment: any) => {
-          if (!segment || !segment.words) return [];
-
-          return segment.words.filter((word: any) => {
+          return paragraph.words.filter((word: TranscribeWord) => {
             const wordStart = timestampToSeconds(word.timestamp_start);
             const wordEnd = timestampToSeconds(word.timestamp_end);
 
@@ -115,8 +118,8 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
             }
             return false;
           });
-        });
-      });
+        },
+      );
 
       newChapterWords[chapterItem.id] = wordsInChapter;
     });
@@ -157,21 +160,34 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   };
 
   useEffect(() => {
-    if (!transcriptDetails && !isInChapter) return;
+    if (!transcriptByParagraphs && !isInChapter) return;
 
     setChapterWords(getChapterWords());
     setChapterSentences(getTranslatedWords());
-  }, [transcriptDetails, showTranslatedCloseCaption, chapter, processStatus]);
+  }, [
+    transcriptByParagraphs,
+    showTranslatedCloseCaption,
+    chapter,
+    processStatus,
+  ]);
 
   useEffect(() => {
-    if (transcriptDetails && searchQuery && isInChapter && hideTranslatedData) {
+    if (
+      transcriptByParagraphs &&
+      searchQuery &&
+      isInChapter &&
+      hideTranslatedData
+    ) {
       const allWords = chapter.chapterize.flatMap((chapterItem) => {
         const wordsInChapter = chapterWords[chapterItem.id] || [];
 
         return wordsInChapter.map((word) => ({
           timestamp_text: word.timestamp_text,
+          word: word.timestamp_text,
           segment_idx: word.word_segment_idx,
           timestamp_start: word.timestamp_start,
+          transcription_segment: chapterItem.id,
+          _id: word._id,
         }));
       });
 
@@ -180,7 +196,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
       }
     }
   }, [
-    transcriptDetails,
+    transcriptByParagraphs,
     searchQuery,
     isInChapter,
     chapter.chapterize,
@@ -316,7 +332,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
                   </div>
                 );
               })
-            : transcriptDetails?.map((item: any) => (
+            : transcriptByParagraphs?.map((item: any) => (
                 <div
                   key={`transcript-key-${item.segment_idx}`}
                   id={item.timestamp_start}

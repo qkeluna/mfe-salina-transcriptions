@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -16,24 +17,28 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
+import { toast } from '@/components/ui/use-toast';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
-  calculateWpm,
-  calculateWps,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranslationIDB,
+} from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
-import { cn } from '@/lib/utils';
+import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
+import { AnimatePresence } from 'framer-motion';
 import {
   createContext,
   memo,
@@ -44,8 +49,18 @@ import {
   useState,
 } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useLocation, useOutletContext } from 'react-router-dom';
+import {
+  useLocation,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
+import useResetEdits from '@/hooks/useResetEdits';
+import { useQueryClient } from 'react-query';
+import { populateWords } from '@/lib/helpers/stringHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -56,10 +71,7 @@ const ClosedCaptionContext: any = createContext(null);
  * @param {ReactNode} props.children - The child components that will have access to the context.
  */
 const ClosedCaptionProvider = ({ children }: any) => {
-  const { closeCaptionDetails } = transcribeStore([
-    'processStatus',
-    'closeCaptionDetails',
-  ]);
+  const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails,
@@ -94,6 +106,8 @@ const ClosedCaptionList = ({
   hideTranslatedData,
   makewithsalinaroute,
   isInChapter,
+  setIsTyping,
+  isTyping,
 }: any) => {
   const context: any = useContext(ClosedCaptionContext); // Access the context
   const { filteredcloseCaptionDetails } = context; // Destructure to get transcriptDetails
@@ -103,6 +117,11 @@ const ClosedCaptionList = ({
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
+  const { isTranscriptEditing, isTranslationsEditing } = transcribeStore([
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+  ]);
+
   const prevWidth = useRef<number>(0);
 
   const dynamicSort = (array: any, sortBy: any) => {
@@ -196,9 +215,13 @@ const ClosedCaptionList = ({
   const rowRenderer = ({ index, parent, key, style }: any) => {
     const idx = index;
     const item = transcript[index];
-    const translatedItem = showTranslatedCloseCaption.find(
-      (everyItem: any) => everyItem.segment_idx === item.segment_idx,
-    );
+
+    // const translatedItem = showTranslatedCloseCaption.find(
+    //   (_: any, translatedIdx: number) => translatedIdx === index,
+    // ) as ITranslatedCloseCaption;
+    const translatedItem = showTranslatedCloseCaption[
+      index
+    ] as TranslatedCloseCaption;
 
     const isActive = item.timestamp_start === active;
 
@@ -214,7 +237,7 @@ const ClosedCaptionList = ({
         {({ measure }) => (
           <div
             className={cn(
-              'grid border-b-[2px] border-stroke-card group min-w-0 w-full',
+              'grid border-b-[2px] border-stroke-card group min-w-0 w-full h-[10rem]',
               (theme !== 'light' || makewithsalinaroute) &&
                 'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
@@ -222,6 +245,9 @@ const ClosedCaptionList = ({
                 !makewithsalinaroute &&
                 !isInChapter &&
                 'grid-cols-2 ',
+              (isTranscriptEditing || isTranslationsEditing) &&
+                index === filteredcloseCaptionDetails.length - 1 &&
+                'pb-20',
             )}
             key={key}
             style={style}
@@ -230,13 +256,25 @@ const ClosedCaptionList = ({
           >
             <div
               className={cn(
-                'w-full flex items-center min-w-0 pt-2',
+                'w-full flex min-w-0 pt-2',
                 (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
+                index === 0 &&
+                  isTranscriptEditing &&
+                  !hideTranslatedData &&
+                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                index === filteredcloseCaptionDetails.length - 1 &&
+                  isTranscriptEditing &&
+                  !hideTranslatedData &&
+                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                isTranscriptEditing &&
+                  !hideTranslatedData &&
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
               )}
             >
               <VideoCaptionContainer
+                setIsTyping={setIsTyping}
                 mapedIdx={idx}
                 captionDetails={item}
                 segment_index={item.segment_idx as number}
@@ -249,6 +287,14 @@ const ClosedCaptionList = ({
                 'w-full min-w-0 bg-background-translated',
                 (makewithsalinaroute || isInChapter) &&
                   'bg-input-and-foreground-main',
+                index === 0 &&
+                  isTranslationsEditing &&
+                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+                index === filteredcloseCaptionDetails.length - 1 &&
+                  isTranslationsEditing &&
+                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+                isTranslationsEditing &&
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
               )}
             >
               {translationTargetLanguage.label && !hideTranslatedData && (
@@ -262,36 +308,14 @@ const ClosedCaptionList = ({
 
                   {translatedItem && (
                     <VideoSingleTranslate
-                      key={`${translatedItem._id}`}
-                      // parsedCloseCaption={outletContext?.parsedCloseCaption}
-                      // setParsedCloseCaption={
-                      //   outletContext?.setParsedCloseCaption
-                      // }
+                      segment_idx={index}
                       active={isActive}
-                      data={{
-                        ...translatedItem,
-                        segment_idx: translatedItem.segment_idx as number,
-                        timestamp_wps: calculateWps({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                        timestamp_wpm: calculateWpm({
-                          text: translatedItem.timestamp_text,
-                          endTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_end,
-                          ),
-                          startTimeInSec: timestampToSeconds(
-                            translatedItem.timestamp_start,
-                          ),
-                        }),
-                      }}
+                      data={translatedItem}
                       translatedData={showTranslatedCloseCaption}
                       makewithsalinaroute={makewithsalinaroute}
+                      setIsTyping={setIsTyping}
+                      isTyping={isTyping}
+                      mapedIdx={idx}
                     />
                   )}
                 </div>
@@ -313,7 +337,8 @@ const ClosedCaptionList = ({
             width={width} // Set the width of the list
             height={
               window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150)
+              (showTimeline && !makewithsalinaroute ? 286 : 150) +
+              21
             } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
@@ -333,6 +358,7 @@ const ClosedCaptionList = ({
  * handles pagination for transcripts, and provides a context for closed caption details.
  */
 const VideoCloseCaption = () => {
+  const queryClient = useQueryClient();
   const transcriptRef = useRef<HTMLDivElement>(null);
   // const [searchParams] = useSearchParams();
   // const id = searchParams.get('processId');
@@ -341,28 +367,57 @@ const VideoCloseCaption = () => {
   const [isTranscriptPaginationCalled, setisTranscriptPaginationCalled] =
     useState<boolean>(false);
 
-  const { processStatus, closeCaptionDetails } = transcribeStore([
+  const {
+    processStatus,
+    closeCaptionDetails,
+    isTranscriptEditing,
+    pendingEdits,
+    isSavingEdits,
+    setIsSavingEdits,
+    setCloseCaptionDetails,
+    isTranslationsEditing,
+  } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
+    'isTranscriptEditing',
+    'pendingEdits',
+    'isSavingEdits',
+    'setIsSavingEdits',
+    'setCloseCaptionDetails',
+    'isTranslationsEditing',
   ]);
 
-  // const { getInitialTranscriptProcess } = useInitialTranscriptProcess({
-  //   id,
-  //   setisTranscriptPaginationCalled,
-  // });
+  const { resetEdits } = useResetEdits();
+
+  const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const {
+    refetchAllTranslatedTranscripts,
+    getOverlappingTranscripts,
+    refetchAllOriginalTranscripts,
+  } = useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
+  const targetTranslationISOCode = searchParams.get('translationLanguage');
+  const translationService = searchParams.get('translationService');
 
   const {
     translationTargetLanguage,
     hideTranslatedData,
     showTranslatedCloseCaption,
+    isWordCountMatch,
+    setShowTranslatedCloseCaption,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
     'showTranslatedCloseCaption',
+    'isWordCountMatch',
+    'setShowTranslatedCloseCaption',
   ]);
 
   const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
@@ -382,13 +437,11 @@ const VideoCloseCaption = () => {
   const isInChapter = pathname.includes('chapter');
   const { theme } = useTheme();
 
+  const [isTyping, setIsTyping] = useState<boolean>(false);
+
   const { ref: __, inView: bottomInview } = useInView({
     threshold: 0,
   });
-
-  // useEffect(() => {
-  //   getInitialTranscriptProcess(1);
-  // }, []);
 
   useEffect(() => {
     let timeout: any;
@@ -473,6 +526,8 @@ const VideoCloseCaption = () => {
             makewithsalinaroute={makewithsalinaroute}
             isInChapter={isInChapter}
             outletContext={outletContext}
+            setIsTyping={setIsTyping}
+            isTyping={isTyping}
           />
         </ClosedCaptionProvider>
       ),
@@ -481,8 +536,320 @@ const VideoCloseCaption = () => {
       active,
       hideTranslatedData,
       showTranslatedCloseCaption,
+      isTyping,
+      setIsTyping,
     ],
   );
+
+  const handleUpdateSegment = async () => {
+    setIsSavingEdits(true);
+
+    const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
+      const latestEdit = edits[edits.length - 1];
+      return {
+        segment_id: latestEdit.segment_id,
+        timestamp_text: latestEdit.timestamp_text,
+        ...(latestEdit.timestamp_start && {
+          timestamp_start: latestEdit.timestamp_start,
+        }),
+        ...(latestEdit.timestamp_end && {
+          timestamp_end: latestEdit.timestamp_end,
+        }),
+      };
+    });
+
+    try {
+      const updatedCloseCaption = [...closeCaptionDetails];
+
+      let updatedParagraphIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedCloseCaption.findIndex(
+          (item) => item._id === edit.segment_id,
+        );
+
+        if (index !== -1) {
+          updatedCloseCaption[index] = {
+            ...updatedCloseCaption[index],
+            timestamp_text: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+        });
+
+        // Check for any overlap between the time ranges of the sentences and captions
+        updatedSentenceIds = getOverlappingTranscripts({
+          edit,
+          type: 'sentence',
+        });
+      });
+
+      setCloseCaptionDetails(updatedCloseCaption);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        updatedCloseCaption,
+      ).then(() => {
+        resetEdits();
+        resetReactVirtualized();
+      });
+
+      await batchUpdateSegment({
+        process_id: processId || '',
+        segment_updates: latestEdits as PendingSegmentEdits[],
+      }).then(async (response) => {
+        const responseData = response.data;
+
+        if (responseData.success && responseData.data.segment_timestamps) {
+          responseData.data.segment_timestamps.forEach((segment) => {
+            const segmentIndex = updatedCloseCaption.findIndex(
+              (item) => item._id === segment.segment_id,
+            );
+
+            if (segmentIndex !== -1) {
+              updatedCloseCaption[segmentIndex] = {
+                ...updatedCloseCaption[segmentIndex],
+                timestamp_text: segment.timestamp_text,
+                timestamp_start: segment.timestamp_start,
+                timestamp_end: segment.timestamp_end,
+                words: segment.words.map((word) => ({
+                  ...word,
+                  word: word.word || '',
+                  timestamp_text: word.word,
+                  _id: word.word_id || '',
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker,
+                  version: word.version,
+                  confidence: word.confidence,
+                })),
+                syncing_status: 'synced',
+              };
+            }
+          });
+
+          setTimeout(() => {
+            const closeCaptionStatus = updatedCloseCaption.map((item) => ({
+              ...item,
+              syncing_status:
+                item.syncing_status === 'synced' ? '' : item.syncing_status,
+            }));
+
+            console.log({ closeCaptionStatus });
+
+            setCloseCaptionDetails(closeCaptionStatus);
+            persistVideoTranscriptCloseCaptionIDB(
+              processId || '',
+              true,
+              0,
+              closeCaptionStatus,
+            );
+          }, 3000);
+
+          await refetchAllOriginalTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            sentence_ids: updatedSentenceIds,
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ['version-history'],
+          });
+        }
+      });
+    } catch (error) {
+      console.log('error', error);
+
+      const failedTranscript = closeCaptionDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'pending'
+            ? ('failed' as SyncingStatus)
+            : item.syncing_status,
+      }));
+
+      setCloseCaptionDetails(failedTranscript);
+
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        failedTranscript,
+      );
+
+      setIsSavingEdits(false);
+    }
+  };
+
+  const handleUpdateTranslatedSegment = async () => {
+    setIsSavingEdits(true);
+    const modelUsed = getTranslationService(isWordCountMatch);
+
+    const latestEdits = Object.entries(pendingEdits).map(([, edits]) => {
+      const latestEdit = edits[edits.length - 1];
+      return {
+        segment_id: latestEdit.segment_id,
+        timestamp_text: latestEdit.timestamp_text,
+        timestamp_start: latestEdit.timestamp_start,
+        timestamp_end: latestEdit.timestamp_end,
+      };
+    });
+
+    try {
+      const updatedTranslatedCaption = [...showTranslatedCloseCaption];
+
+      let updatedParagraphIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      latestEdits.forEach((edit) => {
+        const index = updatedTranslatedCaption.findIndex(
+          (item) => item._id === edit.segment_id,
+        );
+
+        if (index !== -1) {
+          updatedTranslatedCaption[index] = {
+            ...updatedTranslatedCaption[index],
+            timestamp_text: edit.timestamp_text,
+            timestamp_start: edit.timestamp_start,
+            timestamp_end: edit.timestamp_end,
+            words: populateWords(edit.timestamp_text),
+            syncing_status: 'pending',
+          };
+        }
+
+        // Check for any overlap between the time ranges of the captions and paragraph
+        updatedParagraphIds = getOverlappingTranscripts({
+          edit,
+          type: 'paragraph',
+          isTranslated: true,
+        });
+
+        // Check for any overlap between the time ranges of the sentences and captions
+        updatedSentenceIds = getOverlappingTranscripts({
+          edit,
+          type: 'sentence',
+          isTranslated: true,
+        });
+      });
+
+      setShowTranslatedCloseCaption(updatedTranslatedCaption);
+
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService || 'gpt'}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedCaption,
+        'close_caption',
+      ).then(() => {
+        setIsTyping(false);
+        resetEdits();
+      });
+
+      await batchUpdateTranslatedSegment({
+        process_id: processId || '',
+        model_used: getTranslationService(isWordCountMatch),
+        target_translation_iso_code: targetTranslationISOCode || '',
+        segments: latestEdits,
+      }).then(async (response) => {
+        if (response?.data && response.data.data) {
+          await refetchAllTranslatedTranscripts({
+            processId: processId || '',
+            paragraph_ids: updatedParagraphIds,
+            segment_ids: latestEdits.map((item) => item.segment_id),
+            sentence_ids: updatedSentenceIds,
+            translationTargetLanguage,
+          });
+        }
+      });
+    } catch (error) {
+      console.error('Error updating translated segments:', error);
+
+      const updatedTranslatedData = showTranslatedCloseCaption.map((item) => {
+        const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
+
+        return {
+          ...item,
+          syncing_status: newStatus,
+        };
+      });
+
+      setShowTranslatedCloseCaption(updatedTranslatedData);
+      persistVideoTranslationIDB(
+        processId || '',
+        `${translationService || 'gpt'}-${modelUsed}`,
+        targetTranslationISOCode || '',
+        updatedTranslatedData,
+        'close_caption',
+      );
+
+      resetEdits();
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isTranscriptEditing || isTranslationsEditing) {
+        const isToolbarClick =
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="transcript"]',
+          ) ||
+          !!(event.target as Element).closest(
+            '[data-editing-toolbar="translation"]',
+          );
+
+        const isVideoContainer = !!(event.target as Element).closest(
+          '.video-container',
+        );
+
+        const isInactiveModal = !!(event.target as Element).closest(
+          '.inactive-modal',
+        );
+
+        if (isVideoContainer) return true;
+        if (isToolbarClick) return true;
+        if (isInactiveModal) return true;
+
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
+        );
+
+        if (isTranscriptContainer) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or close without saving to exit edit mode.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isTranscriptEditing || isTranslationsEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isTranscriptEditing, isTranslationsEditing]);
 
   return (
     <div
@@ -497,12 +864,42 @@ const VideoCloseCaption = () => {
           (isSharedVideo || makewithsalinaroute || isInChapter) && 'scrollbar',
         )}
       >
-        <div className="flex gap">
+        <div className="flex gap flex-1">
           <div
             ref={transcriptRef}
-            className="flex-grow grid transcript-content"
+            className={cn(
+              'flex-grow grid transcript-content',
+              isTranscriptEditing &&
+                !isSavingEdits &&
+                hideTranslatedData &&
+                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md transcript-container-editable`,
+            )}
           >
             {ClosedCaptionMemo}
+
+            <AnimatePresence>
+              {isTranscriptEditing && (
+                <EditingToolbar
+                  isTranscriptEditing={isTranscriptEditing}
+                  isTranslationsEditing={false}
+                  onTranscriptEditingClose={handleUpdateSegment}
+                  position={hideTranslatedData ? 'full' : 'left'}
+                  isSavingEdit={isSavingEdits}
+                  location="closeCaption"
+                />
+              )}
+
+              {isTranslationsEditing && (
+                <EditingToolbar
+                  isTranscriptEditing={false}
+                  isTranslationsEditing={isTranslationsEditing}
+                  onTranslationsEditingClose={handleUpdateTranslatedSegment}
+                  position="right"
+                  isSavingEdit={isSavingEdits}
+                  location="closeCaption"
+                />
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

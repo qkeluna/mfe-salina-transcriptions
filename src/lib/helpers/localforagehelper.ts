@@ -7,6 +7,12 @@ import {
   TranscriptionType,
 } from '@/zustand/stores/videoStore';
 import localforagemain from 'localforage';
+import {
+  TranscribeSegment,
+  TranscribeSentence,
+  TranscriptByParagraphs,
+} from '../typings/salinaV2/ISalinaTranscribe';
+import { SelectedLanguage } from '../typings/ISelectedLanguage';
 
 /**
  * Persist video data in localForage.
@@ -304,14 +310,24 @@ async function getVideoTranslationsIDB(
   processId: string,
   service: string | 'all',
   language: string | 'all',
-  type?: 'paragraph' | 'sentence',
+  type?: 'paragraph' | 'sentence' | 'close_caption',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
 
-  const typeStore =
-    type === 'sentence' ? 'translation_sentences' : 'translations';
+  // const typeStore =
+  //   type === 'sentence' ? 'translation_sentences' : 'translations';
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
 
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: typeStore });
@@ -359,13 +375,21 @@ async function persistVideoTranslationIDB(
   service: string,
   language: string,
   translation: any[],
-  type?: 'paragraph' | 'sentence',
+  type?: 'paragraph' | 'sentence' | 'close_caption',
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
   });
-  const typeStore =
-    type === 'sentence' ? 'translation_sentences' : 'translations';
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
 
   localforage.setDriver(localforage.INDEXEDDB);
   localforage.config({ storeName: typeStore });
@@ -424,11 +448,113 @@ const getVideoTranscriptIDB = async (processId: string) => {
 };
 
 /**
+ * Retrieve video transcript from localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @returns {Promise<any>} The retrieved video transcript.
+ */
+const getVideoTranscriptCloseCaptionIDB = async (processId: string) => {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'close_captions' });
+  return await localforage.getItem(processId).then((value: any) => {
+    return value;
+  });
+};
+
+/**
  * Persist video transcript in localForage.
  * @param {string} processId - The unique identifier for the video transcript.
  * @param {boolean | null} isComplete - Indicates if the transcript is complete.
  * @param {number} currentPage - The current page number of the transcript.
- * @param {IProgressiveTranscription[]} transcript - The transcript data to be stored.
+ * @param {TranscribeSegment[]} transcript - The transcript data to be stored.
+ * @returns {Promise<any>} The updated video transcript.
+ */
+async function persistVideoTranscriptCloseCaptionIDB(
+  processId: string,
+  isComplete: boolean | null,
+  currentPage: number,
+  transcript: TranscribeSegment[],
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'close_captions' });
+  const currentVideoTranscript: IVideoTranscriptionDB =
+    await getVideoTranscriptCloseCaptionIDB(processId);
+  return await localforage
+    .setItem(processId, {
+      isComplete:
+        isComplete !== null ? isComplete : currentVideoTranscript.isComplete,
+      numberpagescached: currentPage,
+      data: transcript,
+    })
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
+    });
+}
+
+/**
+ * Retrieve sentences from localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @returns {Promise<any>} The retrieved sentences.
+ */
+const getVideoTranscriptSentencesIDB = async (processId: string) => {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'sentences' });
+  return await localforage.getItem(processId).then((value: any) => {
+    return value;
+  });
+};
+
+/**
+ * Persist sentences in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the sentences are complete.
+ * @param {number} currentPage - The current page number of the sentences.
+ * @param {TranscribeSegment[]} sentences - The sentences data to be stored.
+ * @returns {Promise<any>} The updated video sentences.
+ */
+async function persistVideoTranscriptSentencesIDB(
+  processId: string,
+  isComplete: boolean | null,
+  currentPage: number,
+  sentences: TranscribeSentence[],
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'sentences' });
+  const currentVideoTranscript: IVideoTranscriptionDB =
+    await getVideoTranscriptSentencesIDB(processId);
+  return await localforage
+    .setItem(processId, {
+      isComplete:
+        isComplete !== null ? isComplete : currentVideoTranscript.isComplete,
+      numberpagescached: currentPage,
+      data: sentences,
+    })
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
+    });
+}
+
+/**
+ * Persist video transcript in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the transcript is complete.
+ * @param {number} currentPage - The current page number of the transcript.
+ * @param {TranscriptionType[]} transcript - The transcript data to be stored.
  * @returns {Promise<any>} The updated video transcript.
  */
 async function persistVideoTranscriptIDB(
@@ -436,6 +562,41 @@ async function persistVideoTranscriptIDB(
   isComplete: boolean | null,
   currentPage: number,
   transcript: TranscriptionType[],
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: 'transcriptions' });
+  const currentVideoTranscript: IVideoTranscriptionDB =
+    await getVideoTranscriptIDB(processId);
+  return await localforage
+    .setItem(processId, {
+      isComplete:
+        isComplete !== null ? isComplete : currentVideoTranscript.isComplete,
+      numberpagescached: currentPage,
+      data: transcript,
+    })
+    .then(async () => {
+      return await localforage.getItem(processId).then((value: any) => {
+        return value;
+      });
+    });
+}
+
+/**
+ * Persist video transcript in localForage.
+ * @param {string} processId - The unique identifier for the video transcript.
+ * @param {boolean | null} isComplete - Indicates if the transcript is complete.
+ * @param {number} currentPage - The current page number of the transcript.
+ * @param {TranscriptByParagraphs[]} transcript - The transcript data to be stored.
+ * @returns {Promise<any>} The updated video transcript.
+ */
+async function persistVideoTranscriptParagraphsIDB(
+  processId: string,
+  isComplete: boolean | null,
+  currentPage: number,
+  transcript: TranscriptByParagraphs[],
 ) {
   const localforage = localforagemain.createInstance({
     name: 'salina',
@@ -531,6 +692,69 @@ async function persistVideoThumbnailIDB(processId: string, thumbnail: string) {
   });
 }
 
+/**
+ * Remove video translation from localForage.
+ * @param {string} processId - The unique identifier for the video data.
+ * @param {string} selectedPlatform - The platform of the translation.
+ * @param {string} translationLanguage - The language of the translation.
+ * @param {SelectedLanguage} translationTargetLanguage - The target language of the translation.
+ */
+async function removeVideoTranslationIDB(
+  processId: string,
+  selectedPlatform: string,
+  translationLanguage: string,
+  translationTargetLanguage: SelectedLanguage,
+  type?: 'paragraph' | 'sentence' | 'close_caption',
+) {
+  const localforage = localforagemain.createInstance({
+    name: 'salina',
+  });
+
+  let typeStore = 'translations';
+
+  if (type === 'sentence') {
+    typeStore = 'translation_sentences';
+  }
+
+  if (type === 'close_caption') {
+    typeStore = 'translation_close_captions';
+  }
+
+  localforage.setDriver(localforage.INDEXEDDB);
+  localforage.config({ storeName: typeStore });
+
+  const currentTranslationData = (await localforage.getItem(processId)) as any;
+
+  if (currentTranslationData) {
+    const updatedTranslations = {
+      ...currentTranslationData.translations,
+    };
+
+    // Iterate through all keys and remove ones that don't match current language
+    Object.keys(updatedTranslations).forEach((service) => {
+      if (service === selectedPlatform) {
+        // Keep only the current language for this service
+        const languages = { ...updatedTranslations[service] };
+        Object.keys(languages).forEach((lang) => {
+          if (
+            lang !== (translationLanguage || translationTargetLanguage.label)
+          ) {
+            delete languages[lang];
+          }
+        });
+        updatedTranslations[service] = languages;
+      } else {
+        delete updatedTranslations[service];
+      }
+    });
+
+    await localforage.setItem(processId || '', {
+      ...currentTranslationData,
+      translations: updatedTranslations,
+    });
+  }
+}
+
 export {
   getAudioBase64IDB,
   getVideoBase64IDB,
@@ -538,7 +762,9 @@ export {
   getVideoDataIDB,
   getVideoSummaryIDB,
   getVideoThumnailIDB,
+  getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
+  getVideoTranscriptSentencesIDB,
   getVideoTranslations,
   getVideoTranslationsIDB,
   getWaveFormIDB,
@@ -548,7 +774,11 @@ export {
   persistVideoDataIDB,
   persistVideoSummaryIDB,
   persistVideoThumbnailIDB,
+  persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptIDB,
+  removeVideoTranslationIDB,
+  persistVideoTranscriptParagraphsIDB,
+  persistVideoTranscriptSentencesIDB,
   persistVideoTranslation,
   persistVideoTranslationIDB,
   persistWaveFormIDB,

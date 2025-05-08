@@ -8,12 +8,20 @@ import {
 } from './common';
 
 export const TranscribeWordTimestamp = z.object({
-  confidence: z.number().optional(),
+  confidence: z.number().optional().nullable(),
   timestamp_start: z.string(),
   timestamp_end: z.string(),
   timestamp_text: z.string(),
-  word_segment_idx: z.number(),
+  word_segment_idx: z.number().optional(),
   _id: z.string().optional(),
+});
+
+export const TranslatedTranscribeWordTimestamp = z.object({
+  _id: z.string(),
+  process_id: z.string(),
+  target_translation_iso_code: z.string(),
+  timestamp_text: z.string(),
+  model_used: z.string(),
 });
 
 export const SpeakerTranscribeWordTimestamp = z.object({
@@ -76,6 +84,30 @@ export const TranscriptTimestamps = z.object({
   isPendingUpdate: z.boolean().optional(),
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
+  isTemp: z.boolean().optional(),
+  syncing_status: z.enum(['synced', 'pending', 'failed', '']).optional(),
+});
+
+export const TranslatedTranscriptTimestamps = z.object({
+  _id: z.string().optional(),
+  proofread: z.boolean(),
+  increment_idx: z.number().optional(),
+  speaker: z.string().optional(),
+  // addTimestamp_idx: z.number().optional(),
+  segment_idx: z.number().nullable(),
+  timestamp_cpl: z.number(),
+  timestamp_cpm: z.number(),
+  timestamp_wpm: z.number(),
+  timestamp_cps: z.number(),
+  timestamp_wps: z.number(),
+  timestamp_end: z.string(),
+  timestamp_start: z.string(),
+  timestamp_text: z.string(),
+  // status: z.string().optional(), // status only use if you add
+  isPendingUpdate: z.boolean().optional(),
+  transcription_segment: z.number().optional(),
+  words: z.array(TranslatedTranscribeWordTimestamp).optional(),
+  isTemp: z.boolean().optional(),
 });
 
 export const TranscribeProgressBar = z.object({
@@ -388,12 +420,15 @@ export const TranscribeTimestampSegment = z.object({
   words: z.array(TranscribeWordTimestamp),
   start_index: z.number(),
   end_index: z.number(),
+  proofread: z.boolean().optional(),
+  speaker: z.string().optional(),
+  version: z.number().optional(),
 });
 
 export const TranscribeTimestampIdiom = z.object({
   sentence: z.string(),
   fos: z.string(),
-  figures_of_speech_meaning: z.string(),
+  figure_of_speech_meaning: z.string(),
   translated_idiom: z.string(),
   suggested_correction: z.string().nullable(),
   chunk_number: z.number(),

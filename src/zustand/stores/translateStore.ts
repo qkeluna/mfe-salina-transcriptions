@@ -1,5 +1,13 @@
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+/* eslint-disable import/no-cycle */
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import {
+  TranslatedCloseCaption,
+  TranslatedParagraps,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ISegments } from './videoStore';
@@ -31,30 +39,58 @@ interface TranslatedDocsMarkdown {
   original_document_id: string;
 }
 
-export interface TranscriptData {
-  segment_idx: number;
-  segments: Segment[];
-  timestamp_cpl: number;
-  timestamp_cpm: number;
-  timestamp_cps: number;
-  timestamp_start: string;
-  timestamp_end: string;
-  timestamp_text: string;
-  timestamp_wpm: number;
-  timestamp_wps: number;
-  transcription_segment: number;
-  is_reprocess?: boolean;
-}
-interface Segment {
-  segment_idx: number;
-  timestamp_text: string;
-  timestamp_start: string;
-  timestamp_end: string;
-  speaker: string;
+export interface TranslatedData {
   _id: string;
-  timestamp_cps: number;
-  timestamp_cpm: number;
-  timestamp_cpl: number;
+  timestamp_start: string;
+  index_item: number;
+  timestamp_text: string;
+  transcription_segment: number;
+  segments?: Segment[];
+  paragraph_id?: string; // foreigh key for original paragraph
+  timestamp_cpl?: number;
+  timestamp_cpm?: number;
+  timestamp_cps?: number;
+  timestamp_end: string;
+  timestamp_wpm?: number;
+  timestamp_wps?: number;
+  is_reprocess?: boolean;
+  version?: number;
+  words?: TranslatedWord[];
+  syncing_status?: 'synced' | 'pending' | 'failed' | '';
+}
+
+export interface TranslatedWord {
+  _id: string;
+  word_id?: string;
+  process_id?: string;
+  target_translation_iso_code?: string;
+  timestamp_text: string;
+  model_used?: string;
+  timestamp_end: string;
+  timestamp_start: string;
+}
+
+export interface Segment {
+  _id: string;
+  segment_idx: number;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  speaker?: string;
+  timestamp_cps?: number;
+  timestamp_cpm?: number;
+  timestamp_cpl?: number;
+  words?: TranslatedWord[];
+}
+
+interface ParsedData {
+  paragraph_id: string;
+  text: string;
+  language: string;
+  paragraph_idx: number;
+  segments: Segment[];
+  sentences?: Segment[];
+  _id: string;
 }
 
 interface TranslatedStoreType {
@@ -73,8 +109,12 @@ interface TranslatedStoreType {
   isLoadingTranslation: boolean;
   setIsLoadingTranslation: (isLoading: boolean) => void;
 
-  showTranslatedData: TranscriptData[];
-  setShowTranslatedData: (data: TranscriptData[]) => void;
+  showTranslatedData: TranslatedData[];
+  setShowTranslatedData: (data: TranslatedData[]) => void;
+  addTranslatedData: (
+    data: TranslatedData,
+    callBack?: (data: TranslatedData[]) => void,
+  ) => void;
 
   translatedMarkdownData: TranslatedDocsMarkdown;
   setTranslatedMarkdownData: (value: Partial<TranslatedDocsMarkdown>) => void;
@@ -82,8 +122,10 @@ interface TranslatedStoreType {
   isTranslatingTranscript: boolean;
   setIsTranslatingTranscript: (data: boolean) => void;
 
-  showTranslatedCloseCaption: ITranslatedCloseCaption[];
-  setShowTranslatedCloseCaption: (data: any) => void;
+  // showTranslatedCloseCaption: ITranslatedCloseCaption[];
+  showTranslatedCloseCaption: TranslatedCloseCaption[];
+  setShowTranslatedCloseCaption: (data: TranslatedCloseCaption[]) => void;
+  addTranslatedCloseCaption: (data: TranslatedCloseCaption) => void;
 
   translatedProgress: number;
   setTranslatedProgress: (value: number) => void;
@@ -136,6 +178,15 @@ interface TranslatedStoreType {
     translated: string;
   };
   setVttLink: (value: { original: string; translated: string }) => void;
+
+  translatedParagraphs: TranslatedParagraps;
+  setTranslatedParagraphs: (value: TranslatedParagraps) => void;
+
+  parsedTranslatedParagraphs: ParsedData[];
+  setParsedTranslatedParagraphs: (value: ParsedData[]) => void;
+  addParsedTranslatedParagraphs: (value: ParsedData) => void;
+
+  stopTranslation: React.MutableRefObject<boolean>;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -210,7 +261,25 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   // store translated data in transcript
   showTranslatedData: [],
-  setShowTranslatedData: (data: any) => set({ showTranslatedData: data }),
+  setShowTranslatedData: (data) => set({ showTranslatedData: data }),
+  addTranslatedData: (value, callBack) =>
+    set((state) => {
+      const combinedData = [...state.showTranslatedData, value];
+
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combinedData].reverse();
+
+      const uniqueArray = removeDuplicateObjectBaseOnTimestamp(reversedData);
+
+      const sortedArray = sortByTimestampStart(uniqueArray);
+
+      if (callBack) {
+        callBack(sortedArray);
+      }
+      return {
+        showTranslatedData: sortedArray,
+      };
+    }),
 
   // store translated markdown data
   translatedMarkdownData: {
@@ -226,8 +295,23 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
 
   // store translated data in close caption
   showTranslatedCloseCaption: [],
-  setShowTranslatedCloseCaption: (data: any) =>
+  setShowTranslatedCloseCaption: (data) =>
     set({ showTranslatedCloseCaption: data }),
+  addTranslatedCloseCaption: (data) =>
+    set((state) => {
+      const combinedData = [...state.showTranslatedCloseCaption, data];
+
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combinedData].reverse();
+      const uniqueArray =
+        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
+      const sortedArray = sortByTimestampStart(uniqueArray);
+
+      return {
+        showTranslatedCloseCaption: sortedArray,
+      };
+    }),
 
   translatedProgress: 0,
   setTranslatedProgress: (value: number) => set({ translatedProgress: value }),
@@ -296,6 +380,44 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   vttLink: vttLinkInitialValue,
   setVttLink: (value: { original: string; translated: string }) =>
     set({ vttLink: value }),
+
+  translatedParagraphs: {
+    _id: '',
+    language: '',
+    model: '',
+    transcribe_timestamps: [],
+  },
+
+  setTranslatedParagraphs: (value: TranslatedParagraps) =>
+    set({ translatedParagraphs: value }),
+
+  // store parsed translated paragraphs
+  parsedTranslatedParagraphs: [],
+  setParsedTranslatedParagraphs: (value) =>
+    set({ parsedTranslatedParagraphs: value }),
+
+  addParsedTranslatedParagraphs: (value) =>
+    set((state) => {
+      const existingIndex = state.parsedTranslatedParagraphs.findIndex(
+        (seg) => seg.paragraph_idx === value.paragraph_idx,
+      );
+
+      if (existingIndex !== -1) {
+        // Update existing segment
+        const updatedParagraphs = [...state.parsedTranslatedParagraphs];
+        updatedParagraphs[existingIndex] = value;
+        return { parsedTranslatedParagraphs: updatedParagraphs };
+      }
+
+      // Add new segment
+      const combinedData = [...state.parsedTranslatedParagraphs, value];
+
+      return {
+        parsedTranslatedParagraphs: combinedData,
+      };
+    }),
+
+  stopTranslation: { current: false },
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

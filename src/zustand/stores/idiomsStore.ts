@@ -1,6 +1,11 @@
-import { ITranscribedSentence } from '@/lib/typings/ISalina';
+import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { create } from 'zustand';
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 
 export type MenuType = 'off' | 'entities' | 'figurative language';
 
@@ -11,11 +16,19 @@ type IdiomsStoreType = {
   refetchApi: number | false;
   setRefetchApi: (response: number | false) => void;
 
-  sentencesDetails: ITranscribedSentence[];
-  setSentencesDetails: (value: ITranscribedSentence[]) => void;
+  sentencesDetails: TranscribeSentence[];
+  setSentencesDetails: (value: TranscribeSentence[]) => void;
 
-  translatedSentencesDetails: ITranscribedSentence[];
-  setTranslatedSentencesDetails: (value: ITranscribedSentence[]) => void;
+  translatedSentencesDetails: TranscribeSentence[];
+  setTranslatedSentencesDetails: (value: TranscribeSentence[]) => void;
+  addTranslatedSentencesDetails: (
+    value: TranscribeSentence[],
+    save?: {
+      processId: string;
+      modelUsed: string;
+      languageIsoCode: string;
+    },
+  ) => void;
 
   sentenceActiveKey: string;
   setSentenceActiveKey: (value: string) => void;
@@ -31,6 +44,9 @@ type IdiomsStoreType = {
 
   isApplyModalOpen: boolean;
   setIsApplyModalOpen: (value: boolean) => void;
+
+  callSentences: boolean;
+  setCallSentences: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -47,8 +63,39 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
   setSentencesDetails: (value) => set({ sentencesDetails: value }),
 
   translatedSentencesDetails: [],
-  setTranslatedSentencesDetails: (value) =>
-    set({ translatedSentencesDetails: value }),
+  setTranslatedSentencesDetails: (value) => {
+    const uniqueArray = removeDuplicateObjectBaseOnTimestamp(value);
+    const sortedArray = sortByTimestampStart(uniqueArray);
+
+    set({ translatedSentencesDetails: sortedArray });
+  },
+
+  addTranslatedSentencesDetails: (value, save) =>
+    set((state) => {
+      const combined = [...state.translatedSentencesDetails, ...value];
+
+      // reverse to keep the latest item then remove duplicates and reverse again to get the correct order
+      const reversedData = [...combined].reverse();
+      const uniqueArray =
+        removeDuplicateObjectBaseOnTimestamp(reversedData).reverse();
+
+      const sortedArray = sortByTimestampStart(uniqueArray);
+
+      if (save) {
+        console.log({ save });
+        persistVideoTranslationIDB(
+          save.processId || '',
+          `gpt-${save.modelUsed}`,
+          save.languageIsoCode,
+          sortedArray,
+          'sentence',
+        );
+      }
+
+      return {
+        translatedSentencesDetails: sortedArray,
+      };
+    }),
 
   sentenceActiveKey: '',
   setSentenceActiveKey: (value) => set({ sentenceActiveKey: value }),
@@ -66,6 +113,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
 
   isApplyModalOpen: false,
   setIsApplyModalOpen: (value) => set({ isApplyModalOpen: value }),
+
+  callSentences: false,
+  setCallSentences: (value) => set({ callSentences: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

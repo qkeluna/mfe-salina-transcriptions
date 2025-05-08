@@ -21,7 +21,6 @@ import { formatDistanceStrict } from 'date-fns';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
-import CloseCaption from '../mainpages/CloseCaption';
 
 const ShareVideo = () => {
   const [searchParams] = useSearchParams();
@@ -325,9 +324,7 @@ const ShareVideo = () => {
   return (
     <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3.6rem)] border-t-2 border-stroke-card">
       <ResizablePanelGroup direction="horizontal" className="">
-        <ResizablePanel minSize={50}>
-          <CloseCaption />
-        </ResizablePanel>
+        <ResizablePanel minSize={50}>{/* <CloseCaption /> */}</ResizablePanel>
         <ResizableHandle
           withHandle
           handleParentClassName="translate-y-[3rem]"

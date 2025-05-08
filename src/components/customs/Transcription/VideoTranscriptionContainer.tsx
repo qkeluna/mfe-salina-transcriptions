@@ -1,35 +1,27 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { parseTranslation } from '@/lib/helpers/parseTranscript';
 import {
-  calculateCpl,
-  calculateCpm,
-  calculateCps,
-  calculateWpm,
-  calculateWps,
-  timestampToSeconds,
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
-import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import {
+  TranslatedData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
+import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect } from 'react';
+// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import VideoTranscriptionOutlet from './VideoTranscriptionOutlet';
 
 interface Props {
   transcription?: TranscriptionType[];
-  parsedCloseCaption?: ISegments[];
-  // setParsedCloseCaption?: (value: ISegments[]) => void;
+  // parsedCloseCaption?: ISegments[];
 }
-
-// type SegmentTypeFromWeb = {
-//   timestamp_start: string;
-//   timestamp_end: string;
-//   text: string;
-//   words: string[];
-//   proofread: boolean;
-// };
 
 /**
  * Handles the display and management of video transcriptions.
@@ -40,505 +32,281 @@ interface Props {
  * @param {IProgressiveTranslation[]} [props.parsedCloseCaption] - The parsed close caption data.
 state.
  */
-const VideoTranscriptionContainer = ({
-  transcription,
-  parsedCloseCaption,
-}: Props) => {
-  const { setTranscriptDetails, setCloseCaptionDetails, transcriptDetails } =
-    transcribeStore([
-      'setTranscriptDetails',
-      'setCloseCaptionDetails',
-      'transcriptDetails',
+
+const VideoTranscriptionContainer = ({ transcription }: Props) => {
+  // const [searchParams] = useSearchParams();
+
+  // const processId = searchParams.get('processId');
+  // const translationService = searchParams.get('translationService');
+  // const target_translation_iso_code = searchParams.get('translationLanguage');
+  // const [callSegments, setCallSegments] = useState(false);
+
+  const { setCloseCaptionDetails } = transcribeStore([
+    'setCloseCaptionDetails',
+  ]);
+
+  const { setShowTranslatedData, parsedTranslatedParagraphs } =
+    useTranslatedStore(['setShowTranslatedData', 'parsedTranslatedParagraphs']);
+
+  const { setTranscriptByParagraphs, transcriptionAndSegments } =
+    transcriptionStore([
+      'setTranscriptByParagraphs',
+      'transcriptionAndSegments',
     ]);
 
-  const { setShowTranslatedData, setShowTranslatedCloseCaption } =
-    useTranslatedStore([
-      'showTranslatedCloseCaption',
-      'setShowTranslatedData',
-      'setShowTranslatedCloseCaption',
-    ]);
+  const { setTranslatedSentencesDetails } = useIdiomsStore([
+    'setTranslatedSentencesDetails',
+  ]);
+
+  // const { getInfiniteSegmentsUpdatedTimestamp } = syncTranscript();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  // const sample = [
-  //   {
-  //     timestamp_text: 'Attorney Christina',
-  //     segment_idx: 0,
-  //     timestamp_cpl: 902,
-  //     timestamp_cpm: 858.0397628182769,
-  //     timestamp_cps: 14.30066271363795,
-  //     timestamp_wpm: 143.6408028664743,
-  //     timestamp_wps: 2.394013381107905,
-  //     timestamp_end: '00:01:03.263',
-  //     timestamp_start: '00:00:00.189',
-  //     transcription_segment: 0,
-  //     segments: [
-  //       {
-  //         _id: '67b8056693ca744e089f3a48',
-  //         segment_idx: 0,
-  //         timestamp_end: '00:00:01.905',
-  //         timestamp_start: '00:00:00.001',
-  //         timestamp_text: 'Attorney Christina Conti, International',
-  //         words: [
-  //           {
-  //             word_segment_idx: 0,
-  //             timestamp_text: 'Attorney',
-  //             timestamp_start: '00:00:00.695',
-  //             timestamp_end: '00:00:00.951',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 1,
-  //             timestamp_text: 'Christina',
-  //             timestamp_start: '00:00:00.983',
-  //             timestamp_end: '00:00:01.391',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 2,
-  //             timestamp_text: 'Conti,',
-  //             timestamp_start: '00:00:01.463',
-  //             timestamp_end: '00:00:02.055',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 3,
-  //             timestamp_text: 'International',
-  //             timestamp_start: '00:00:02.175',
-  //             timestamp_end: '00:00:02.599',
-  //             speaker: 'A',
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         _id: '67b8056asdasd',
-  //         segment_idx: 1,
-  //         timestamp_end: '00:00:04.855',
-  //         timestamp_start: '00:00:02.687',
-  //         timestamp_text: 'Criminal Court or ICC Assistant to',
-  //         words: [
-  //           {
-  //             word_segment_idx: 0,
-  //             timestamp_text: 'Criminal',
-  //             timestamp_start: '00:00:02.687',
-  //             timestamp_end: '00:00:03.103',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 1,
-  //             timestamp_text: 'Court',
-  //             timestamp_start: '00:00:03.159',
-  //             timestamp_end: '00:00:03.351',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 2,
-  //             timestamp_text: 'or',
-  //             timestamp_start: '00:00:03.383',
-  //             timestamp_end: '00:00:03.551',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 3,
-  //             timestamp_text: 'ICC',
-  //             timestamp_start: '00:00:03.583',
-  //             timestamp_end: '00:00:04.231',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 4,
-  //             timestamp_text: 'Assistant',
-  //             timestamp_start: '00:00:04.303',
-  //             timestamp_end: '00:00:04.615',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 5,
-  //             timestamp_text: 'to',
-  //             timestamp_start: '00:00:04.655',
-  //             timestamp_end: '00:00:04.855',
-  //             speaker: 'A',
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         _id: '67b8056693ca744e089f3a49',
-  //         segment_idx: 1,
-  //         timestamp_end: '00:00:04.855',
-  //         timestamp_start: '00:00:02.687',
-  //         timestamp_text: 'Criminal Court or ICC Assistant to',
-  //         words: [
-  //           {
-  //             word_segment_idx: 0,
-  //             timestamp_text: 'Criminal',
-  //             timestamp_start: '00:00:02.687',
-  //             timestamp_end: '00:00:03.103',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 1,
-  //             timestamp_text: 'Court',
-  //             timestamp_start: '00:00:03.159',
-  //             timestamp_end: '00:00:03.351',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 2,
-  //             timestamp_text: 'or',
-  //             timestamp_start: '00:00:03.383',
-  //             timestamp_end: '00:00:03.551',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 3,
-  //             timestamp_text: 'ICC',
-  //             timestamp_start: '00:00:03.583',
-  //             timestamp_end: '00:00:04.231',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 4,
-  //             timestamp_text: 'Assistant',
-  //             timestamp_start: '00:00:04.303',
-  //             timestamp_end: '00:00:04.615',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 5,
-  //             timestamp_text: 'to',
-  //             timestamp_start: '00:00:04.655',
-  //             timestamp_end: '00:00:04.855',
-  //             speaker: 'A',
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-
-  //   {
-  //     timestamp_text: 'serve the people we give glory to God.',
-  //     segment_idx: 2,
-  //     timestamp_cpl: 38,
-  //     timestamp_cpm: 1250.0000000000014,
-  //     timestamp_cps: 20.833333333333357,
-  //     timestamp_wpm: 263.15789473684237,
-  //     timestamp_wps: 4.3859649122807065,
-  //     timestamp_end: '00:01:56.175',
-  //     timestamp_start: '00:01:54.351',
-  //     transcription_segment: 2,
-  //     segments: [
-  //       {
-  //         _id: '67b8056693ca744e089f3a6e',
-  //         segment_idx: 2,
-  //         timestamp_end: '00:01:56.175',
-  //         timestamp_start: '00:01:54.351',
-  //         timestamp_text: 'serve the people we give glory to God.',
-  //         words: [
-  //           {
-  //             word_segment_idx: 0,
-  //             timestamp_text: 'serve',
-  //             timestamp_start: '00:01:54.351',
-  //             timestamp_end: '00:01:54.599',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 1,
-  //             timestamp_text: 'the',
-  //             timestamp_start: '00:01:54.647',
-  //             timestamp_end: '00:01:54.807',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 2,
-  //             timestamp_text: 'people',
-  //             timestamp_start: '00:01:54.831',
-  //             timestamp_end: '00:01:55.183',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 3,
-  //             timestamp_text: 'we',
-  //             timestamp_start: '00:01:55.279',
-  //             timestamp_end: '00:01:55.487',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 4,
-  //             timestamp_text: 'give',
-  //             timestamp_start: '00:01:55.511',
-  //             timestamp_end: '00:01:55.671',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 5,
-  //             timestamp_text: 'glory',
-  //             timestamp_start: '00:01:55.703',
-  //             timestamp_end: '00:01:55.951',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 6,
-  //             timestamp_text: 'to',
-  //             timestamp_start: '00:01:55.983',
-  //             timestamp_end: '00:01:56.103',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 7,
-  //             timestamp_text: 'God.',
-  //             timestamp_start: '00:01:56.119',
-  //             timestamp_end: '00:01:56.175',
-  //             speaker: 'A',
-  //           },
-  //         ],
-  //       },
-
-  //       {
-  //         _id: '67b8056693ca744e089f3a6e',
-  //         segment_idx: 3,
-  //         timestamp_end: '00:01:56.175',
-  //         timestamp_start: '00:01:54.351',
-  //         timestamp_text: '',
-  //         words: [],
-  //       },
-  //       {
-  //         _id: '67b8056693ca744e089f3a6e',
-  //         segment_idx: 3,
-  //         timestamp_end: '00:01:56.175',
-  //         timestamp_start: '00:01:54.351',
-  //         timestamp_text: '',
-  //         words: [
-  //           {
-  //             word_segment_idx: 0,
-  //             timestamp_text: 'serve',
-  //             timestamp_start: '00:01:54.351',
-  //             timestamp_end: '00:01:54.599',
-  //             speaker: 'A',
-  //           },
-  //           {
-  //             word_segment_idx: 1,
-  //             timestamp_text: 'the',
-  //             timestamp_start: '00:01:54.647',
-  //             timestamp_end: '00:01:54.807',
-  //             speaker: 'A',
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-  // ];
-
-  // const adjustAndCombineSegments = (data: typeof sample) => {
-  //   let globalSegmentIdx = 0;
-
-  //   return data.map((item) => {
-  //     const combinedText = item.segments.map((s) => s.timestamp_text).join(' ');
-  //     const timestampStart = item.segments[0]?.timestamp_start || '';
-  //     const timestampEnd = item.segments.at(-1)?.timestamp_end || '';
-
-  //     return {
-  //       ...item,
-  //       timestamp_text: combinedText, // Merged text from all segments
-  //       timestamp_start: timestampStart, // Start from first segment
-  //       timestamp_end: timestampEnd, // End from last segment
-  //       segments: item.segments.map((segment) => ({
-  //         ...segment,
-  //         segment_idx: globalSegmentIdx++, // Ensure incremental indexing
-  //       })),
-  //     };
+  // const { data: segmentsUpdatedTimestamp } =
+  //   getInfiniteSegmentsUpdatedTimestamp({
+  //     payload: {
+  //       process_id: processId || '',
+  //       target_translation_iso_code: target_translation_iso_code || '',
+  //       model_used: isWordCountMatch
+  //         ? TRANSLATION_SERVICE.O1MINI
+  //         : TRANSLATION_SERVICE.GPT4O,
+  //       skip: 0,
+  //       limit: 10,
+  //     },
+  //     enable:
+  //       showTranslatedData && showTranslatedData.length > 0 && callSegments,
   //   });
-  // };
-
-  // // Run the function to get updated data
-  // const updatedSample = adjustAndCombineSegments(sample);
-
-  // console.log({ updatedSample, sample });
 
   useEffect(() => {
     resetReactVirtualized();
 
-    if (transcription) {
-      const transcripts = transcription.map((item, index) => {
-        const combinedTextSegments = item.segments
-          .map((segment) => {
-            return segment.timestamp_text;
-          })
-          .join(' ');
-
+    if (transcriptionAndSegments) {
+      const transcformedTranscription = transcriptionAndSegments.map((item) => {
         return {
-          timestamp_text: combinedTextSegments,
-          segment_idx: index,
-          // timestamp_cpl: calculateCpl({ text: combinedTextSegments }),
-          // timestamp_cpm: calculateCpm({
-          //   text: combinedTextSegments,
-          //   endTimeInSec: timestampToSeconds(
-          //     item.segments[item.segments.length - 1].timestamp_end,
-          //   ),
-          //   startTimeInSec: timestampToSeconds(
-          //     item.segments[0].timestamp_start,
-          //   ),
-          // }),
-          // timestamp_cps: calculateCps({
-          //   text: combinedTextSegments,
-          //   endTimeInSec: timestampToSeconds(
-          //     item.segments[item.segments.length - 1].timestamp_end,
-          //   ),
-          //   startTimeInSec: timestampToSeconds(
-          //     item.segments[0].timestamp_start,
-          //   ),
-          // }),
-          // timestamp_wpm: calculateWpm({
-          //   text: combinedTextSegments,
-          //   endTimeInSec: timestampToSeconds(
-          //     item.segments[item.segments.length - 1].timestamp_end,
-          //   ),
-          //   startTimeInSec: timestampToSeconds(
-          //     item.segments[0].timestamp_start,
-          //   ),
-          // }),
-          // timestamp_wps: calculateWps({
-          //   text: combinedTextSegments,
-          //   endTimeInSec: timestampToSeconds(
-          //     item.segments[item.segments.length - 1].timestamp_end,
-          //   ),
-          //   startTimeInSec: timestampToSeconds(
-          //     item.segments[0].timestamp_start,
-          //   ),
-          // }),
-          timestamp_end: item.segments[item.segments.length - 1].timestamp_end,
-
-          timestamp_start: item.segments[0].timestamp_start,
-
-          transcription_segment: index,
-          segments: item.segments,
+          _id: item._id || '',
+          version: 0,
+          timestamp_end: item.timestamp_end || '',
+          timestamp_start: item.timestamp_start || '',
+          segments: item.segments.map((segment) => {
+            return {
+              _id: segment._id || '',
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              speaker: segment.words?.at(0)?.speaker || '',
+              version: 0,
+              timestamp_text: segment.timestamp_text,
+              words: segment.words?.map((word) => {
+                return {
+                  _id: word._id || '',
+                  timestamp_text: word.word,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker || '',
+                  version: 0,
+                  confidence: word.confidence,
+                };
+              }),
+            };
+          }),
         };
       });
 
-      const closeCaptions = transcripts.map((item) => {
-        return item.segments.map((segment: ISegments) => {
-          return {
-            ...segment,
-            transcription_segment: item.transcription_segment,
-            proofread: segment.proofread ? segment.proofread : false,
-          };
+      const transcriptByParagraphs = transcformedTranscription.map((item) => {
+        return {
+          ...item,
+          words: item.segments.flatMap((word) => word.words ?? []),
+        };
+      });
+
+      const extractSegments = transcriptByParagraphs.flatMap((item) => {
+        return item.segments.map((segment) => {
+          return segment;
         });
       });
 
-      const flatCloseCaption = closeCaptions.flat(1).map((item) => {
-        const timestamp = {
-          _id: item._id,
-          proofread: item.proofread,
-          speaker: item.speaker || undefined,
-          segment_idx: item.segment_idx, // here segment_idx is not fix
-          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-          timestamp_cpm: calculateCpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_cps: calculateCps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wps: calculateWps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          timestamp_text: item.timestamp_text,
-          transcription_segment: item.transcription_segment,
-          words: item.words,
-        };
+      const uniqueExtractSegments =
+        removeDuplicateObjectBaseOnTimestamp(extractSegments);
 
-        return timestamp;
-      });
+      setCloseCaptionDetails(uniqueExtractSegments);
 
-      setTranscriptDetails(transcripts);
+      const extractedTranscriptByParagraphs =
+        removeDuplicateObjectBaseOnTimestamp(transcriptByParagraphs);
 
-      setCloseCaptionDetails(flatCloseCaption);
+      setTranscriptByParagraphs(extractedTranscriptByParagraphs);
     }
-  }, [transcription]);
+  }, [transcription, transcriptionAndSegments]);
 
+  // translated version
   useEffect(() => {
     resetReactVirtualized();
-    if (
-      parsedCloseCaption &&
-      parsedCloseCaption.length > 0 &&
-      transcriptDetails &&
-      transcriptDetails.length > 0
-    ) {
-      const parsedTranscription = parseTranslation(
-        parsedCloseCaption as any,
-        transcriptDetails,
-      );
-
-      const closeCaptions = parsedTranscription.map((item) => {
-        return item.segments.map((segment: any, index: number) => {
+    if (parsedTranslatedParagraphs && parsedTranslatedParagraphs.length > 0) {
+      const reformedTranscription: TranslatedData[] =
+        parsedTranslatedParagraphs.map((item) => {
           return {
-            ...segment,
-            transcription_segment: index,
-            proofread: segment.proofread ? segment.proofread : false,
+            _id: item._id,
+            paragraph_id: item.paragraph_id,
+            index_item: item.paragraph_idx,
+            segments: item.segments,
+            paragraph_idx: item.paragraph_idx,
+            words: item.segments?.flatMap(
+              (segment) =>
+                segment.words?.flatMap((word) => {
+                  return {
+                    _id: word._id,
+                    timestamp_text: word.timestamp_text,
+                    timestamp_start: word.timestamp_start,
+                    timestamp_end: word.timestamp_end,
+                    // speaker: word.speaker,
+                  };
+                }) || [],
+            ),
+            timestamp_cpl: 0,
+            timestamp_cpm: 0,
+            timestamp_cps: 0,
+            timestamp_start: item.segments?.[0]?.timestamp_start || '',
+            timestamp_end: item.segments.at(-1)?.timestamp_end || '',
+            timestamp_text: item.segments
+              .map((segment) => segment.timestamp_text)
+              .join(' '),
+            timestamp_wpm: 0,
+            timestamp_wps: 0,
+            transcription_segment: 0,
           };
         });
-      });
 
-      setShowTranslatedData(
-        parsedTranscription.map((item, index) => {
-          return {
-            ...item,
-            transcription_segment: index,
-            segments: item.segments,
-          };
-        }),
+      const uniqueTranscription = removeDuplicateObjectBaseOnTimestamp(
+        reformedTranscription,
       );
 
-      const finalCloseCaptions = closeCaptions.flat(1).map((item) => {
-        const timestamp: ITranslatedCloseCaption = {
-          segment_idx: item.segment_idx,
-          timestamp_cpl: calculateCpl({ text: item.timestamp_text }),
-          timestamp_cpm: calculateCpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wpm: calculateWpm({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_cps: calculateCps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_wps: calculateWps({
-            text: item.timestamp_text,
-            endTimeInSec: timestampToSeconds(item.timestamp_end),
-            startTimeInSec: timestampToSeconds(item.timestamp_start),
-          }),
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          timestamp_text: item.timestamp_text,
-          transcription_segment: item.transcription_segment,
-          ...(item.words && { words: item.words }),
-          _id: item._id,
-          proofread: item.proofread,
-        };
+      const sortedTranscription = sortByTimestampStart(uniqueTranscription);
 
-        return timestamp;
+      setShowTranslatedData(sortedTranscription);
+
+      //     _id: string;
+      // sentence_id?: string;
+      // idioms?: z.infer<typeof TranscribeTimestampIdiom>[];
+      // timestamp_start: string;
+      // timestamp_end: string;
+      // version: number;
+      // // segments: TranscribeSegment[];
+      // timestamp_text?: string;
+      // sentence: string;
+      // sentence_idx: number;
+      // words: TranscribeWord[];
+
+      const sentences = parsedTranslatedParagraphs.flatMap((item) => {
+        return (
+          item.sentences?.map((sentence) => {
+            return {
+              _id: sentence._id,
+              timestamp_start: sentence.timestamp_start,
+              timestamp_end: sentence.timestamp_end,
+              sentence: sentence.timestamp_text,
+              sentence_idx: sentence.segment_idx,
+              words: sentence.words || [],
+            };
+          }) || []
+        );
       });
 
-      setShowTranslatedCloseCaption(finalCloseCaptions);
+      const uniqueSentences = removeDuplicateObjectBaseOnTimestamp(sentences);
+
+      const sortedSentences = sortByTimestampStart(uniqueSentences);
+
+      setTranslatedSentencesDetails(sortedSentences);
     }
-  }, [parsedCloseCaption, transcriptDetails]);
+  }, [parsedTranslatedParagraphs]);
+
+  // useEffect(() => {
+  //   if (showTranslatedData && showTranslatedData.length > 0) {
+  //     const reformedCloseCaptions = showTranslatedData.flatMap((item) => {
+  //       return item.segments.map((segment) => {
+  //         return {
+  //           _id: segment._id,
+  //           // segment_idx: segment.segment_idx,
+  //           // timestamp_cpl: calculateCpl({ text: segment.timestamp_text }),
+  //           // timestamp_cpm: calculateCpm({
+  //           //   text: segment.timestamp_text,
+  //           //   endTimeInSec: timestampToSeconds(segment.timestamp_end),
+  //           //   startTimeInSec: timestampToSeconds(segment.timestamp_start),
+  //           // }),
+  //           // timestamp_wpm: calculateWpm({
+  //           //   text: segment.timestamp_text,
+  //           //   endTimeInSec: timestampToSeconds(segment.timestamp_end),
+  //           //   startTimeInSec: timestampToSeconds(segment.timestamp_start),
+  //           // }),
+  //           // timestamp_cps: calculateCps({
+  //           //   text: segment.timestamp_text,
+  //           //   endTimeInSec: timestampToSeconds(segment.timestamp_end),
+  //           //   startTimeInSec: timestampToSeconds(segment.timestamp_start),
+  //           // }),
+  //           // timestamp_wps: calculateWps({
+  //           //   text: segment.timestamp_text,
+  //           //   endTimeInSec: timestampToSeconds(segment.timestamp_end),
+  //           //   startTimeInSec: timestampToSeconds(segment.timestamp_start),
+  //           // }),
+  //           timestamp_end: segment.timestamp_end,
+  //           timestamp_start: segment.timestamp_start,
+  //           timestamp_text: segment.timestamp_text,
+  //           words:
+  //             segment?.words?.map((word) => ({
+  //               // _id: word._id,
+  //               // timestamp_text: word.timestamp_text,
+  //               // timestamp_start: word.timestamp_start,
+  //               // timestamp_end: word.timestamp_end,
+  //               // process_id: word.process_id || '',
+  //               // target_translation_iso_code:
+  //               //   word.target_translation_iso_code || '',
+  //               // model_used: word.model_used || '',
+  //               _id: word._id,
+  //               timestamp_start: word.timestamp_start || '',
+  //               timestamp_end: word.timestamp_end || '',
+  //               timestamp_text: word.timestamp_text || '',
+  //             })) || [],
+  //         };
+  //       });
+  //     });
+
+  //     const sortedCloseCaptions = sortByTimestampStart(reformedCloseCaptions);
+
+  //     const uniqueCloseCaptions =
+  //       removeDuplicateObjectBaseOnTimestamp(sortedCloseCaptions);
+
+  //     setShowTranslatedCloseCaption(uniqueCloseCaptions);
+  //   }
+  // }, [showTranslatedData]);
+
+  // useEffect(() => {
+  //   if (
+  //     processId &&
+  //     translatedSentencesDetails &&
+  //     translatedSentencesDetails.length > 0 &&
+  //     target_translation_iso_code
+  //   ) {
+  //     persistVideoTranslationIDB(
+  //       processId,
+  //       `${translationService}-${getTranslationService(isWordCountMatch)}`,
+  //       target_translation_iso_code,
+  //       translatedSentencesDetails,
+  //       'sentence',
+  //     );
+  //   }
+  // }, [translatedSentencesDetails]);
+
+  // useEffect(() => {
+  //   socket.on('fos_status', (data: string) => {
+  //     const parseData = JSON.parse(data);
+  //     if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+  //       if (parseData.details === 'translated idiom extraction complete') {
+  //         console.log('refecth translated apu');
+  //       }
+  //     }
+  //   });
+
+  //   return () => {
+  //     socket.off('Status');
+  //   };
+  // }, []);
 
   return (
     <div>

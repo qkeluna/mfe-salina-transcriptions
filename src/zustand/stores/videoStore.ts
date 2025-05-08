@@ -53,10 +53,13 @@ export interface IWaveform {
 export interface IWordSegments {
   timestamp_end: string;
   timestamp_start: string;
-  confidence?: number;
+  confidence?: number | null;
   timestamp_text: string;
-  word_segment_idx: number;
+  word_segment_idx?: number;
   _id?: string;
+  speaker?: string;
+  version?: number;
+  word?: string;
 }
 
 export interface ISegments {
@@ -81,13 +84,31 @@ export interface ISegments {
 //   transcription_segment?: number | undefined;
 // }
 
+// type WebsocketWordType = {
+//   confidence: 0.99707;
+//   segment_id: '67e20f8686e5a5a16e666c4b';
+//   speaker: 'A';
+//   timestamp_end: '00:00:12.079';
+//   timestamp_start: '00:00:11.791';
+//   word: 'Police';
+//   _id: '67e20f8686e5a5a16e666c89';
+// };
+
+// type WebsocketSegmentType = {
+//   segment_idx: number | undefined;
+//   timestamp_end: string;
+//   timestamp_start: string;
+//   timestamp_text: string;
+// };
+
 export type TranscriptionType = {
   language_code: string;
   timestamp_text: string;
   segments: ISegments[];
-  timestamp_start?: string;
-  timestamp_end?: string;
+  timestamp_start: string;
+  timestamp_end: string;
   transcription_segment?: number | undefined;
+  _id?: string | undefined;
 };
 
 export interface IProgressiveTranslation {

@@ -1,28 +1,35 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable consistent-return */
+import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import useMoveTime from '@/hooks/useMoveTime';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import {
+  confidenceColor,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { IWordSegments } from '@/zustand/stores/videoStore';
+// import { IWordSegments } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
   timestamp_start: string;
   timestamp_end: string;
-  getWordsArray: IWordSegments[];
-  isSaving: boolean;
+  getWordsArray: TranscribeWord[];
+  // isSaving: boolean;
 };
 
 /**
  * Renders the highlighted transcript based on the provided word segments and timestamps.
- * @param {IWordSegments[]} getWordsArray - Array of word segments to display.
+ * @param {TranscribeWord[]} getWordsArray - Array of word segments to display.
  * @param {string} timestamp_end - The end timestamp for the highlighted section.
  * @param {string} timestamp_start - The start timestamp for the highlighted section.
  * @param {boolean} isSaving - Indicates if the transcript is currently being saved.
@@ -31,12 +38,14 @@ const VideoHighlightedTranscript = ({
   getWordsArray,
   timestamp_end,
   timestamp_start,
-  isSaving,
+  // isSaving,
 }: Props) => {
   const start = timestampToSeconds(timestamp_start);
   const end = timestampToSeconds(timestamp_end);
 
-  const filteredWordsArray = getWordsArray.filter((item) => item != null);
+  const filteredWordsArray = getWordsArray.filter(
+    (item) => item.timestamp_text != null,
+  );
 
   const [motionStyle, setMotionStyle] = useState({
     width: 10,
@@ -45,18 +54,21 @@ const VideoHighlightedTranscript = ({
     height: 25,
   });
 
-  const { selectedHighlightOption } = transcribeStore([
+  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
     'selectedHighlightOption',
+    'isWordConfidenceOn',
   ]);
-
+  const {
+    original: { positions: originalHighlightPositions, currentIndex },
+  } = useHighlightSearchStore(['original']);
   const wordsParentRef = useRef<HTMLDivElement>(null);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
-  const { getActiveWordSegment } = useActiveKeyWord();
+  const { getActiveWordSegment1 } = useActiveKeyWord();
 
   const activeWordKey = useMemo(() => {
     if (filteredWordsArray && filteredWordsArray.length > 0) {
-      return getActiveWordSegment({
+      return getActiveWordSegment1({
         time: videoCurrentTime,
         wordSegments: filteredWordsArray,
         isPrev: true,
@@ -64,7 +76,8 @@ const VideoHighlightedTranscript = ({
     }
   }, [videoCurrentTime, filteredWordsArray]);
 
-  const { jumpTime } = useMoveTime();
+  const { jumpTime, videoControls } = useMoveTime();
+  const { theme } = useTheme();
 
   /**
    * Render highlighted words based on the provided word segments and active timestamp.
@@ -81,6 +94,10 @@ const VideoHighlightedTranscript = ({
 
     if (wordsWithinTimestamp) {
       return wordsWithinTimestamp.map((textData, i: number) => {
+        const isActiveHighlight =
+          currentIndex !== -1 &&
+          originalHighlightPositions[currentIndex]?._id === textData._id;
+
         const activeTimestampStart = timestampToSeconds(
           activeWordKey?.timestamp_start!,
         );
@@ -97,36 +114,48 @@ const VideoHighlightedTranscript = ({
           activeTimestampStart >= texDataTimestampStart &&
           activeTimestampEnd <= texDataTimestampEnd;
 
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          activeTimestampStart >= texDataTimestampStart;
+
         return (
           <p
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               'inline-flex items-center justify-center break-words min-w-0',
-              selectedHighlightOption === 'option3' &&
-                activeTimestampStart >= texDataTimestampStart &&
-                'text-white bg-[#E05044]',
-
-              isSaving && 'opacity-[0.5]',
+              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+              // isSaving && 'opacity-[0.5]',
             )}
             onClick={() => {
               jumpTime({
                 time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
+              });
+              videoControls({
+                play: false,
               });
             }}
           >
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words px-[1px] ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                isWordConfidenceOn &&
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
                 selectedHighlightOption === 'option1' &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&
                   timestampToSeconds(textData.timestamp_end) <= end &&
                   'text-white bg-[#E05044]',
-                isSaving && 'opacity-[0.5]',
+                // isSaving && 'opacity-[0.5]',
+                originalHighlightPositions.some(
+                  (position) => position._id === textData._id,
+                ) && `highlight ${isActiveHighlight ? 'active' : ''}`,
               )}
             >
-              {textData?.timestamp_text?.trim()}
+              {textData?.timestamp_text?.trim() || textData?.word}
             </p>
           </p>
         );
@@ -137,8 +166,9 @@ const VideoHighlightedTranscript = ({
     timestamp_end,
     filteredWordsArray,
     activeWordKey,
-    isSaving,
     selectedHighlightOption,
+    isWordConfidenceOn,
+    theme,
   ]);
 
   useEffect(() => {

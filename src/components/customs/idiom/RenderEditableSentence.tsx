@@ -7,7 +7,8 @@ type Props = {
   handleOnInputChange: (e: ContentEditableEvent) => void;
   handleEditMode: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   isEditing: boolean;
-  isSubmiting: boolean;
+  id: string;
+  handleSave: () => void;
 };
 
 /**
@@ -29,23 +30,22 @@ const RenderEditableSentence = ({
   editInfo,
   handleOnInputChange,
   handleEditMode,
-  isSubmiting,
+  id,
+  handleSave,
 }: Props) => {
   if (isEditing) {
     return (
       <ContentEditable
-        id="editable-sentence"
+        id={`editable-sentence-${id}`}
         className="outline-none"
         html={editInfo}
         onChange={handleOnInputChange}
         onKeyDown={handleEditMode}
+        onBlur={handleSave}
       />
     );
   }
 
-  if (isSubmiting) {
-    return editInfo;
-  }
   return <span>{partOfSentence}</span>;
 };
 

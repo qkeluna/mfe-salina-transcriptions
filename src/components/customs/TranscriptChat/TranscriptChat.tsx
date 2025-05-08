@@ -33,8 +33,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import Bugsnag from '@bugsnag/js';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 import { useTheme } from '@/components/ui/theme-provider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { ToastAction } from '@/components/ui/toast';
@@ -493,8 +491,6 @@ const TranscriptChat = () => {
     };
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, currentEndpoint);
-
       window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
@@ -518,8 +514,6 @@ const TranscriptChat = () => {
       }
       const removeFile = messages.splice(-2);
       setMessages(removeFile);
-
-      Bugsnag.notify(error);
     };
     xhr.ontimeout = () => {
       setIsBotTyping(false);

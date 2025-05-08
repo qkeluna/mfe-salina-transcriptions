@@ -9,6 +9,12 @@ import {
   // ITranslateProgressResponse,
   IUpdateTranslatedDocsRequest,
 } from '@/lib/typings/IDocumentsTranslate';
+import { TranscriptBySentencesResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranslatedParagraphApiResponse,
+  TranslatedParagraphByIdApiResponse,
+  TranslatedSegmentsResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useQuery } from 'react-query';
 
@@ -41,18 +47,45 @@ type TranslateQueryPayload = {
   segment_idx?: number;
 };
 
+export interface TranslatedData {
+  _id: string;
+  original_paragraph_id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  segments?: Segment[];
+  words?: Word[];
+}
+
+export interface Segment {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+  timestamp_text: string;
+  words: Word[];
+}
+
+export interface Word {
+  _id: string;
+  process_id: string;
+  target_translation_iso_code: string;
+  timestamp_text: string;
+  model_used: string;
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
 type TranslateParagrapResponse = {
-  success: boolean;
-  message: string;
-  server_response: string;
-  data: {
-    translated_timestamps: any[];
-  };
-  metadata: {
-    from_: null;
+  data: TranslatedData[];
+  pagination: {
     limit: number;
     page: number;
-    to: null;
     total: number;
     total_pages: number;
   };
@@ -205,9 +238,9 @@ export const useTranslateQuery = () => {
 
   const getUserTranslateParagraph = async (payload: {
     process_id: string;
-    target_translation_iso_code: string;
-    translated_by: string;
-    skip?: number;
+    language_code: string;
+    model_used: string;
+    page?: number;
     limit?: number;
     // model_used: string;
   }) => {
@@ -218,7 +251,109 @@ export const useTranslateQuery = () => {
 
     return response.data;
   };
+
+  const getTranslatedSegments = async (payload: {
+    process_id: string;
+    target_translation_iso_code: string;
+    model_used: string;
+    skip?: number;
+    limit?: number;
+  }) => {
+    const response = await GET<TranslatedSegmentsResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SEGMENT,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getTanslatedParagraph = async (payload: {
+    transcribe_id: string;
+    target_translation_iso_code: string;
+  }) => {
+    const response = await GET<TranslatedParagraphApiResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_PARAGRAPH,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  // Fetch paragraph by id
+  const getTranslatedParagraphById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_PARAGRAPH}?${queryString}`;
+
+    const response = await GET<TranslatedParagraphByIdApiResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
+  // Fetch segment by id
+  const getTranslatedSegmentById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_SEGMENT}?${queryString}`;
+
+    const response = await GET<TranslatedSegmentsResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
+  // Fetch sentence by id
+  const getTranslatedSentenceById = async (payload: {
+    process_id: string;
+    ids: string[];
+  }) => {
+    const searchParams = new URLSearchParams();
+
+    searchParams.append('process_id', payload.process_id);
+
+    payload.ids.forEach((id) => {
+      searchParams.append('ids', id);
+    });
+
+    const queryString = searchParams.toString();
+
+    const url = `${SALINA.TRANSCRIBE.TRANSLATE.GET_SINGLE_SENTENCE}?${queryString}`;
+
+    const response = await GET<TranscriptBySentencesResponse>({
+      url,
+    });
+
+    return response.data;
+  };
+
   return {
+    getTranslatedSegments,
+    getTanslatedParagraph,
     getUserTranslateParagraph,
     getUserTranslateQuery,
     getUserTranslate,
@@ -228,5 +363,8 @@ export const useTranslateQuery = () => {
     getPaginatedTranslateDocs,
     updateTranslatedDocs,
     getUserTranslateBySegment,
+    getTranslatedParagraphById,
+    getTranslatedSegmentById,
+    getTranslatedSentenceById,
   };
 };

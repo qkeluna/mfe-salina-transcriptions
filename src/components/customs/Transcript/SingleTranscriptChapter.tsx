@@ -6,6 +6,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -13,6 +14,7 @@ import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { splitTextByCPL } from '@/lib/helpers/splitTextByCpl';
 import {
+  confidenceColor,
   convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
@@ -53,7 +55,10 @@ const SingleTranscriptChapter = ({
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
-  const { isHighlightedText } = transcribeStore(['isHighlightedText']);
+  const { isHighlightedText, isWordConfidenceOn } = transcribeStore([
+    'isHighlightedText',
+    'isWordConfidenceOn',
+  ]);
   const { activeChapter, chapter } = useChapterStore([
     'activeChapter',
     'chapter',
@@ -80,6 +85,7 @@ const SingleTranscriptChapter = ({
     'setCurrentHighlightIndex',
   ]);
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -178,6 +184,8 @@ const SingleTranscriptChapter = ({
                 activeWordKey?.timestamp_start === textData?.timestamp_start &&
                 activeWordKey?.timestamp_text === textData?.timestamp_text &&
                 'text-white bg-[#E05044]',
+              isWordConfidenceOn &&
+                confidenceColor(textData?.confidence || 100, theme),
             )}
             onClick={() => {
               setEditInfo(sentences);
@@ -189,7 +197,7 @@ const SingleTranscriptChapter = ({
           >
             {searchQuery
               ? highlightText(textData.timestamp_text, index)
-              : textData.timestamp_text.trim()}
+              : textData.timestamp_text?.trim() || textData.word?.trim() || ''}
           </span>
         </span>
       );
@@ -308,7 +316,7 @@ const SingleTranscriptChapter = ({
       <div className={cn('bg-red-500/0 w-full flex gap-4')}>
         <p
           className={cn(
-            'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
+            'font-semibold text-[15px] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
             isInCurrentChapter && 'bg-primary-500 text-white',
           )}
         >
@@ -318,7 +326,7 @@ const SingleTranscriptChapter = ({
         <div>
           <p
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
+              'font-normal !text-transcript bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
               isInCurrentChapter && !isHighlightedText && 'font-semibold',
             )}
             onBlur={handleSubmit}

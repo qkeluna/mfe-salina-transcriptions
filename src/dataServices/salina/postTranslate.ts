@@ -20,20 +20,33 @@ type TranslatePayload = {
   };
 };
 
-type TranslateWordMatchPayload = Omit<TranslatePayload, 'to_reprocess'> & {
-  update_segments: {
-    transcript_segment_idx?: number;
-    segments?: any[];
-  };
-};
+// type TranslateWordMatchPayload = Omit<TranslatePayload, 'to_reprocess'> & {
+//   update_segments: {
+//     transcript_segment_idx?: number;
+//     segments?: any[];
+//   };
+// };
 
 type GetTranslationProgressResponse = {
   success: boolean;
   server_response: string;
   data: {
+    _id: string;
+    status: string;
     progress_percent_whole: number;
     process_id: string;
   };
+};
+
+type reprocessTrasnlatePayload = {
+  process_id: string;
+  translated_by: string;
+  paragraph_id?: string;
+  origin_translation_iso_code: string;
+  target_translation_iso_code: string;
+  is_reprocess: boolean;
+  is_match_word_count: boolean;
+  model: string;
 };
 
 const { POST, GET } = useAxios();
@@ -58,7 +71,7 @@ const userTranslateRequestService = () => {
   };
 
   const userTranslateRequestForWordMathchCount = async (
-    payload: TranslateWordMatchPayload,
+    payload: reprocessTrasnlatePayload,
   ) => {
     const response = await POST<any>({
       url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION_WORD_MATCH_COUNT,
@@ -93,7 +106,7 @@ const userTranslateRequestService = () => {
   const getTranslationProgress = async (payload: {
     process_id: string;
     target_translation_iso_code: string;
-    used_model?: string;
+    model_used?: string;
   }) => {
     const response = await GET<GetTranslationProgressResponse>({
       url: SALINA.TRANSCRIBE.GET.TRANSLATION_PROGRESS,
@@ -103,11 +116,45 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  const createVideoTranslation = async (payload: {
+    process_id: string;
+    translated_by: string;
+    origin_translation_iso_code: string;
+    target_translation_iso_code: string;
+    model: string;
+  }) => {
+    const response = await POST<any>({
+      url: SALINA.TRANSCRIBE.POST.CREATE_VIDEO_TRANSLATION,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const getMergeTranslatedIds = async (payload: {
+    process_id: string;
+    language: string;
+    model_used: string;
+    timestamp_start: string;
+    timestamp_end: string;
+    version: number;
+    limit?: number;
+  }) => {
+    const response = await GET<any>({
+      url: SALINA.TRANSLATED_TRANSCRIPT.GET.MERGE_TRANSLATED_IDS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
   return {
+    createVideoTranslation,
     getTranslationProgress,
     userTranslateRequest,
     userTranslateDocsRequest,
     userTranslateRequestForWordMathchCount,
+    getMergeTranslatedIds,
   };
 };
 

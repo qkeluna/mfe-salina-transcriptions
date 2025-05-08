@@ -158,6 +158,7 @@ module.exports = {
       },
       fontSize: {
         xxs: '10px',
+        transcript: ['15px', { lineHeight: '28px' }],
       },
       boxShadow: {
         shadowHover: `0px 0.3px 0.2px hsl(var(--shadow-color) / 0.76),

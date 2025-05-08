@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -6,42 +7,32 @@
 // import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
+// import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import useTranslate from '@/hooks/useTranslate';
-import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
-import { ISegments } from '@/zustand/stores/videoStore';
-import { useEffect } from 'react';
+import { transcribeStore } from '@/zustand/stores';
+import {
+  TranslatedData,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
+import _ from 'lodash';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-
-type DataType = {
-  segment_idx: number;
-  timestamp_end: string;
-  timestamp_start: string;
-  timestamp_text: string;
-  transcription_segment: number;
-};
-
-type TranscriptionData = {
-  proofread: boolean;
-  segment_idx: number;
-  timestamp_cpl: number;
-  timestamp_cpm: number;
-  timestamp_cps: number;
-  timestamp_end: string;
-  timestamp_start: string;
-  timestamp_text: string;
-  transcription_segment: number;
-  segments: ISegments[];
-};
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import TranslatedWordRender from '../Translate/TranslatedWord';
 
 interface SingleTranscriptTranslatedProps {
-  data: DataType;
-  translatedData: any[];
-  originalTranscriptData: TranscriptionData;
+  data: TranslatedData;
+  translatedData: TranslatedData[];
+  originalTranscriptData: TranscriptByParagraphs;
+  setIsTyping: (isTyping: boolean) => void;
+  isTyping: boolean;
+  virtualizedIndex: number;
 }
 
 /**
@@ -52,12 +43,27 @@ const VideoSingleTranslatedTranscript = ({
   data,
   translatedData,
   originalTranscriptData,
+  setIsTyping,
+  isTyping,
+  virtualizedIndex,
 }: SingleTranscriptTranslatedProps) => {
-  const { timestamp_text, timestamp_start, segment_idx } = data;
+  const {
+    timestamp_text,
+    timestamp_start,
+    timestamp_end,
+    // paragraph_idx,
+    // words: wordsArray,
+    index_item,
+    transcription_segment,
+  } = data;
   const { pathname } = useLocation();
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
+  const words = useMemo(() => {
+    // return segments.flatMap((segment) => segment.words ?? []) || [];
+    return data.words ?? [];
+  }, [data.words]);
 
   const {
     translationTargetLanguage,
@@ -74,6 +80,13 @@ const VideoSingleTranslatedTranscript = ({
     'setIsReprocessingChunk',
   ]);
 
+  const { isTranslationsEditing, addPendingEdit, pendingEdits } =
+    transcribeStore([
+      'isTranslationsEditing',
+      'addPendingEdit',
+      'pendingEdits',
+    ]);
+
   const { createTranslateForWordMatchCount } = useTranslate();
 
   const {
@@ -85,50 +98,214 @@ const VideoSingleTranslatedTranscript = ({
 
   const { handleMoveTime } = useMoveTime();
 
-  const encodedString = timestamp_text.trim();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editInfo, setEditInfo] = useState({
+    text: timestamp_text,
+    htmlContent: '',
+    isInProgress: false,
+  });
 
-  const decodedString = textAreaValue(encodedString);
+  const latestPendingEdit = useMemo(() => {
+    const paragraphPendingEdits = pendingEdits[data._id];
+    return paragraphPendingEdits?.at(-1);
+  }, [pendingEdits, data._id]);
+
+  // const encodedString = timestamp_text.trim();
+
+  // const decodedString = textAreaValue(encodedString);
+
+  // const renderWords = useMemo(() => {
+  //   if (wordsArray && wordsArray.length > 0) {
+  //     return wordsArray.map((textData: any) => {
+  //       return (
+  //         <p
+  //           className={cn(
+  //             'inline-flex items-center justify-center',
+  //             // confidenceColor(textData?.confidence || 100, theme),
+  //             // selectedHighlightOption === 'option3' &&
+  //             //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
+  //             //     timestampToSeconds(textData.timestamp_start) &&
+  //             //   'text-white bg-[#E05044]',
+  //           )}
+  //           onClick={() => {
+  //             // jumpTime({
+  //             //   time: timestampToSeconds(textData?.timestamp_start),
+  //             // });
+  //             // videoControls({
+  //             //   play: false,
+  //             // });
+  //           }}
+  //         >
+  //           <p
+  //             className={cn(
+  //               'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+  //               // selectedHighlightOption === 'option1' &&
+  //               //   timestampToSeconds(textData.timestamp_start) >=
+  //               //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
+  //               //   timestampToSeconds(textData.timestamp_end) <=
+  //               //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
+  //               //   'text-white bg-[#E05044]',
+  //             )}
+  //           >
+  //             {textData.timestamp_text}
+  //           </p>
+  //         </p>
+  //       );
+  //     });
+  //   }
+
+  //   return <span className="text-xs opacity-40">[add caption here]</span>;
+  // }, []);
+
+  const handleOnInputChange = (text: string, htmlContent: string) => {
+    if (!isTyping) {
+      setIsTyping(true);
+    }
+
+    setEditInfo({
+      text,
+      htmlContent,
+      isInProgress: true,
+    });
+  };
+
+  const handleSave = async (plainText: string, htmlContent: string) => {
+    const paragraphUpdate = {
+      paragraph_id: data._id,
+      paragraph_start: timestamp_start,
+      paragraph_end: timestamp_end,
+      paragraph_text: plainText,
+      isInProgress: false,
+      htmlContent,
+    };
+
+    setIsTyping(false);
+    setIsEditing(false);
+
+    if (
+      latestPendingEdit?.paragraph_text !== plainText &&
+      paragraphUpdate.paragraph_text.trim() !== ''
+    ) {
+      addPendingEdit(data._id, paragraphUpdate);
+    }
+  };
+
+  const renderTranscript = useCallback(() => {
+    if (isEditing && isTranslationsEditing) {
+      const textContent =
+        latestPendingEdit?.paragraph_text || editInfo.text || timestamp_text;
+
+      return (
+        <EditableContent
+          id={`editable-translated-transcript-${data._id}`}
+          content={textContent}
+          onChange={handleOnInputChange}
+          onBlur={handleSave}
+          resetIndex={virtualizedIndex}
+        />
+      );
+    }
+
+    if (latestPendingEdit && !isEditing) {
+      return latestPendingEdit.paragraph_text;
+    }
+
+    if (words.length !== 0) {
+      return (
+        <TranslatedWordRender
+          words={words}
+          isTranscriptEditing={false}
+          isTranslationsEditing={isTranslationsEditing}
+        />
+      );
+    }
+
+    if (data.timestamp_text === '') {
+      return (
+        <span className="text-xs opacity-40 cursor-default">
+          [add translated transcript here]
+        </span>
+      );
+    }
+
+    return timestamp_text;
+  }, [
+    isEditing,
+    isTranslationsEditing,
+    latestPendingEdit,
+    editInfo.text,
+    timestamp_text,
+    data._id,
+    words,
+  ]);
 
   const handleReprocess = async () => {
-    const newData = [...showTranslatedData];
+    // console.log({ originalTranscriptData });
 
-    const updatedData = newData.map((item) => {
-      if (item.segment_idx === segment_idx) {
-        return { ...item, is_reprocess: true };
+    const clonedShowTranslatedParagraphs = showTranslatedData;
+
+    // console.log({ clonedShowTranslatedParagraphs, index_item });
+
+    const updatedData = clonedShowTranslatedParagraphs.map((item, idx) => {
+      if (idx === index_item) {
+        return { ...item, is_reprocess: true }; // should be true
       }
       return item;
     });
 
     setShowTranslatedData(updatedData);
 
-    // const IdsTobeReprocessed = originalTranscriptData.segments.map((item) => {
-    //   return {
-    //     _id: item._id,
-    //   };
-    // });
+    // const IdsTobeReprocessed = updatedData[index_item]
+
+    // console.log({ IdsTobeReprocessed });
 
     // console.log(originalTranscriptData.segments);
 
     const response = await createTranslateForWordMatchCount({
       language: translationTargetLanguage,
       isWordCountMatchPayload: isWordCountMatch,
-      toReprocessData: originalTranscriptData.segments,
-      transcriptSegemtIdx: segment_idx,
+      // toReprocessData: originalTranscriptData.segments,
+      // transcriptSegemtIdx: segment_idx,
+      paragraph_id: originalTranscriptData._id,
       reprocess: true,
     });
 
     if (response === 'error') {
-      const updateDataWhenError = updatedData.map((item) => {
-        if (item.segment_idx === segment_idx) {
-          return { ...item, is_reprocess: false };
-        }
-        return item;
-      });
+      setShowTranslatedData(clonedShowTranslatedParagraphs);
+      //   const updateDataWhenError = updatedData.map((item) => {
+      //     if (item.segment_idx === segment_idx) {
+      //       return { ...item, is_reprocess: false };
+      //     }
+      //     return item;
+      //   });
 
-      setShowTranslatedData(updateDataWhenError);
+      //   setShowTranslatedData(updateDataWhenError);
       setIsReprocessingChunk(false);
     }
   };
+
+  useEffect(() => {
+    if (latestPendingEdit) {
+      const text = latestPendingEdit.paragraph_text;
+
+      setEditInfo({
+        text,
+        htmlContent: latestPendingEdit.htmlContent,
+        isInProgress: latestPendingEdit.isInProgress,
+      });
+
+      if (latestPendingEdit.isInProgress) {
+        setIsEditing(true);
+        setIsTyping(true);
+      }
+    } else {
+      setEditInfo({
+        text: timestamp_text || ' ',
+        htmlContent: '',
+        isInProgress: false,
+      });
+    }
+  }, [data._id, latestPendingEdit]);
 
   useEffect(() => {
     if (translatedData?.length) {
@@ -136,11 +313,41 @@ const VideoSingleTranslatedTranscript = ({
     }
   }, [translatedData, searchQuery, isMatchCase]);
 
+  // Handles the focus and cursor placement when editing a translated transcript paragraph
+  useEffect(() => {
+    if (isEditing && !data._id.includes('.')) {
+      const editableElement = document.querySelector(
+        `#editable-translated-transcript-${data._id}`,
+      )?.childNodes[0] as HTMLElement;
+
+      // If the editable element exists
+      if (editableElement) {
+        editableElement.focus();
+
+        const range = document.createRange();
+        range.selectNodeContents(editableElement);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [isEditing]);
+
   return (
     <div
       className={cn(
         'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
         makewithsalinaroute && 'bg-input-and-foreground-main',
+        index_item === 0 &&
+          isTranslationsEditing &&
+          `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+        index_item === translatedData.length - 1 &&
+          isTranslationsEditing &&
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
+        isTranslationsEditing &&
+          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} bg-background-translated z-[101] transcript-container-editable`,
       )}
     >
       <div
@@ -151,33 +358,60 @@ const VideoSingleTranslatedTranscript = ({
         )}
       >
         <p
-          className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph"
+          className={cn(
+            '!text-transcript w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph',
+            isTranslationsEditing && 'cursor-text',
+          )}
           onClick={() => {
-            handleMoveTime({ time: timestampToSeconds(timestamp_start) });
+            if (isEditing) return;
+
+            if (isTranslationsEditing) {
+              setIsEditing(true);
+            } else {
+              handleMoveTime({ time: timestampToSeconds(timestamp_start) });
+            }
           }}
         >
           {searchQuery
-            ? renderHighlightedText(decodedString, data.segment_idx)
-            : decodedString}
+            ? renderHighlightedText(
+                timestamp_text,
+                Number(index_item || transcription_segment),
+              )
+            : renderTranscript()}
         </p>
       </div>
 
-      <div className={cn('flex justify-end items-center mt-auto', '   ')}>
-        <Button
-          className="hover:bg-transparent hover:text-text-paragraph text-text-paragraph"
-          size="icon"
-          variant="ghost"
-          icon={<Icon.Reload className="w-4" />}
-          onClick={handleReprocess}
-        />
-        <p
+      {/* {words.length !== 0 && <TranslatedWordRender words={words} />} */}
+
+      <div className="flex justify-between items-center">
+        <div
           className={cn(
-            'text-[0.75rem] text-black',
-            theme !== 'light' && 'text-[#C4C4C4]',
+            'flex gap-1 items-center text-[10px] text-[#64748b]',
+            isTranslationsEditing && 'invisible',
           )}
         >
-          {timestamp_text.split(' ').filter((item) => item !== '').length}wc
-        </p>
+          {data.syncing_status === 'synced' && (
+            <>
+              <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
+              <p className="text-salina-green-500">Saved to cloud</p>
+            </>
+          )}
+          {data.syncing_status === 'pending' && (
+            <p className="animate-pulse">Saving...</p>
+          )}
+        </div>
+        <div className="flex justify-end items-center mt-auto">
+          <Button
+            className="hover:bg-transparent hover:text-[#64748b] text-[#64748b]"
+            size="icon"
+            variant="ghost"
+            icon={<Icon.Reload className="w-4" />}
+            onClick={handleReprocess}
+          />
+          <p className="text-[10px] text-[#64748b]">
+            {timestamp_text.split(' ').filter((item) => item !== '').length}wc
+          </p>
+        </div>
       </div>
     </div>
   );

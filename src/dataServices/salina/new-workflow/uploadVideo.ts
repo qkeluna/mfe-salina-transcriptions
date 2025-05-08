@@ -34,8 +34,10 @@ export type IAbortUploadRequestPayload = {
 type PushJobPayload = {
   process_id: string;
   url: string;
-  file_id: string;
+  file_id?: string;
   chat_room_id?: string;
+  file_size?: number;
+  type?: string;
 };
 
 type UploadVideoFilePayload = {
@@ -157,7 +159,15 @@ export const useUploadVideo = () => {
       diarized: true,
     };
 
-    const response = await POST<any>({
+    const response = await POST<{
+      success: boolean;
+      server_response: string;
+      data: {
+        file_id: string;
+        chat_room_id: string;
+        process_id: string;
+      };
+    }>({
       url: SALINA.NEW_WORKFLOW.PUSH,
       // params: {
       //   token: transformedPayload,

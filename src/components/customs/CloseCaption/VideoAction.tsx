@@ -5,36 +5,27 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
-import syncTranscript, {
-  IUpdateTimestampPayload,
-} from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { updateSegmentServices } from '@/dataServices/salina/updateSegmentService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import { mergeSegments } from '@/lib/helpers/adjustSegment';
-import {
-  // persistVideoData,
-  persistVideoTranscriptIDB,
-} from '@/lib/helpers/localforagehelper';
-import { parseInitialTranscript } from '@/lib/helpers/parseTranscript';
+// import { mergeSegments } from '@/lib/helpers/adjustSegment';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  TranscriptionType,
-  ISegments,
-  useVideoStore,
-} from '@/zustand/stores/videoStore';
+import { ISegments } from '@/zustand/stores/videoStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 type ActionProps = {
   captionDetails: ITranscriptTimestamps;
-  setTranscription:
-    | React.Dispatch<React.SetStateAction<TranscriptionType[] | undefined>>
-    | any;
-  transcription?: TranscriptionType[];
+  // setTranscription:
+  //   | React.Dispatch<React.SetStateAction<TranscriptionType[] | undefined>>
+  //   | any;
+  // transcription?: TranscriptionType[];
+  mapedIdx: number;
 };
 
 /**
@@ -45,12 +36,8 @@ type ActionProps = {
  * @param {React.Dispatch<React.SetStateAction<IProgressiveTranscription[] | undefined>>} setTranscription - Function to update the transcription state.
  * @param {IProgressiveTranscription[]} [transcription] - Current transcription data.
  */
-const VideoAction = ({
-  captionDetails,
-  setTranscription,
-  transcription,
-}: ActionProps) => {
-  const { segment_idx, proofread, transcription_segment, _id } = captionDetails;
+const VideoAction = ({ captionDetails, mapedIdx }: ActionProps) => {
+  const { segment_idx, proofread, _id } = captionDetails;
   let timeoutFollowUpButton: any;
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -60,21 +47,16 @@ const VideoAction = ({
 
   const [followUpButton, setFollowUpButton] = useState(false);
 
-  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+  const {
+    closeCaptionDetails,
+    setCloseCaptionDetails,
+    isTranscriptEditing,
+    isTranslationsEditing,
+  } = transcribeStore([
     'closeCaptionDetails',
     'setCloseCaptionDetails',
-  ]);
-
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
-    'isTranscriptionComplete',
-    'currentTranscriptPage',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const { isTranslatingTranscript, parsedCloseCaption, setParsedCloseCaption } =
@@ -92,11 +74,9 @@ const VideoAction = ({
     isLoading: isDeletingTranslatedSegment,
   } = deleteTranslatedSegmentMutation();
 
-  const { deleteSegmentMutation } = updateSegmentServices();
+  const { deleteSegmentMutationV2 } = updateSegmentServices();
   const { mutate: deleteSegment, isLoading: isDeletingSegment } =
-    deleteSegmentMutation();
-
-  const { updateTranscript: updateTranscriptSync } = syncTranscript();
+    deleteSegmentMutationV2();
 
   const handleDeleteSegment = async () => {
     if (processId == null || _id == null) return;
@@ -119,18 +99,17 @@ const VideoAction = ({
               };
             });
 
-          const updatedTranscription = mergeSegments(
-            filteredArray as ISegments[],
-          );
+          setCloseCaptionDetails(filteredArray);
 
-          await persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscription,
-          );
+          document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+          document.dispatchEvent(new CustomEvent('refetch-sentences'));
 
-          setTranscription(updatedTranscription);
+          await persistVideoTranscriptCloseCaptionIDB(
+            processId!,
+            true,
+            0,
+            filteredArray,
+          );
 
           resetReactVirtualized();
         },
@@ -187,6 +166,16 @@ const VideoAction = ({
     resetReactVirtualized();
   };
 
+  const handleSaveToIndexedDB = async (
+    updatedSegments: TranscribeSegment[],
+  ) => {
+    await persistVideoTranscriptCloseCaptionIDB(
+      processId || '',
+      true,
+      0,
+      updatedSegments,
+    );
+  };
   /**
    * Toggle the proofread status of multiple segments in the transcription.
    * Updates the transcription state with the modified segments.
@@ -194,26 +183,23 @@ const VideoAction = ({
   const handleMultipleProofRead = async (proofread_multiple: boolean) => {
     setFollowUpButton(false);
 
+    const clonedCloseCaptionDetails = closeCaptionDetails;
+
     const arrayToBeUpdated = [];
 
-    const allSegments = closeCaptionDetails;
+    // const allSegments = closeCaptionDetails;
 
-    for (let i = segment_idx!; i >= 0; i--) {
-      arrayToBeUpdated.push(
-        allSegments?.find((item) => item.segment_idx === i),
-      );
+    for (let i = mapedIdx!; i >= 0; i--) {
+      arrayToBeUpdated.push(clonedCloseCaptionDetails[i]);
     }
 
     const updatedArray = arrayToBeUpdated.map((item) => ({
       ...item,
-      // proofread: !item?.proofread,
       proofread: !proofread_multiple,
     }));
 
-    const updatedSegments = allSegments?.map((segment) => {
-      const updatedItem = updatedArray.find(
-        (item) => item.segment_idx === segment.segment_idx,
-      );
+    const updatedSegments = clonedCloseCaptionDetails?.map((segment) => {
+      const updatedItem = updatedArray.find((item) => item._id === segment._id);
 
       if (updatedItem) {
         return { ...segment, proofread: updatedItem.proofread };
@@ -222,86 +208,9 @@ const VideoAction = ({
       return segment;
     });
 
-    const updateTranscript = transcription?.map((_, index) => {
-      const segments = updatedSegments?.filter(
-        (item) => item.transcription_segment === index,
-      );
+    setCloseCaptionDetails(updatedSegments!);
 
-      return parseInitialTranscript(segments as ISegments[], undefined, index);
-    });
-
-    const updatedTranscript = updateTranscript?.flat(1).map((item) => {
-      return {
-        ...item,
-        segments: item.segments,
-      };
-    });
-
-    try {
-      if (updatedTranscript) {
-        if (updatedArray.length !== 0 && processId) {
-          await updateTranscriptSync({
-            process_id: processId!,
-            transcribe_timestamps: updatedArray as IUpdateTimestampPayload[],
-          });
-
-          persistVideoTranscriptIDB(
-            processId || '',
-            isTranscriptionComplete,
-            currentTranscriptPage,
-            updatedTranscript,
-          ).then();
-
-          setTranscodedData({
-            ...transcodedData,
-
-            transcript: updatedTranscript,
-          });
-
-          setTranscription(updatedTranscript);
-        }
-      }
-    } catch (error) {
-      const reverseUpdatedArray = updatedArray.map((item) => ({
-        ...item,
-        proofread: !item.proofread,
-      }));
-
-      const reverseUpdatedSegments = allSegments?.map((segment) => {
-        const updatedItem = reverseUpdatedArray.find(
-          (item) => item.segment_idx === segment.segment_idx,
-        );
-
-        if (updatedItem) {
-          return { ...segment, proofread: updatedItem.proofread };
-        }
-
-        return segment;
-      });
-
-      const reverseUpdateParsedTranscript = transcription?.map((_, index) => {
-        const segments = reverseUpdatedSegments?.filter(
-          (item) => item.transcription_segment === index,
-        );
-
-        return parseInitialTranscript(
-          segments as ISegments[],
-          undefined,
-          index,
-        );
-      });
-
-      const reverseUpdatedTranscript = reverseUpdateParsedTranscript
-        ?.flat(1)
-        .map((item) => {
-          return {
-            ...item,
-            segments: item.segments,
-          };
-        });
-
-      setTranscription(reverseUpdatedTranscript);
-    }
+    handleSaveToIndexedDB(updatedSegments!);
   };
 
   /**
@@ -311,106 +220,16 @@ const VideoAction = ({
   const handleUpdateProofRead = async () => {
     setFollowUpButton(false);
 
-    const updatedCC = closeCaptionDetails?.map((ccDetails: any) =>
-      ccDetails.segment_idx === segment_idx
+    const clonedCloseCaptionDetails = closeCaptionDetails;
+
+    const updatedCC = clonedCloseCaptionDetails?.map((ccDetails: any) =>
+      ccDetails._id === captionDetails._id
         ? { ...ccDetails, proofread: !ccDetails.proofread }
         : ccDetails,
     );
 
-    const filterUpdatedCC = updatedCC?.filter(
-      (item: any) => item.segment_idx === segment_idx,
-    );
-
     setCloseCaptionDetails(updatedCC!);
-
-    const updatedSegment = transcription
-      ? transcription
-          .filter((_, idx) => idx === transcription_segment)
-          .map((item) => item.segments)
-          .flat(1)
-      : [];
-
-    const updatedSegmentIndex = updatedSegment.map((item) => {
-      if (item.segment_idx === segment_idx) {
-        return {
-          ...item,
-          proofread: !item.proofread || false,
-        };
-      }
-      return item;
-    });
-
-    const updatedTranscript = transcription
-      ? transcription.map((item, idx) => {
-          if (idx === transcription_segment) {
-            return {
-              ...item,
-              segments: updatedSegmentIndex,
-            };
-          }
-          return item;
-        })
-      : [];
-
-    setTranscription(updatedTranscript);
-
-    try {
-      if (filterUpdatedCC?.length !== 0 && processId) {
-        await updateTranscriptSync({
-          process_id: processId!,
-          transcribe_timestamps: filterUpdatedCC!,
-        });
-
-        persistVideoTranscriptIDB(
-          processId || '',
-          isTranscriptionComplete,
-          currentTranscriptPage,
-          updatedTranscript,
-        ).then();
-        setTranscodedData({
-          ...transcodedData,
-          transcript: updatedTranscript,
-        });
-      }
-    } catch (error) {
-      const reverseCC = closeCaptionDetails?.map((ccDetails: any) =>
-        ccDetails.segment_idx === segment_idx
-          ? { ...ccDetails, proofread: !ccDetails.proofread }
-          : ccDetails,
-      );
-
-      setCloseCaptionDetails(reverseCC!);
-
-      const getAllSegments = transcription
-        ? transcription
-            .filter((_, idx) => idx === transcription_segment)
-            .map((item) => item.segments)
-            .flat(1)
-        : [];
-
-      const reverseSegments = getAllSegments.map((item) => {
-        if (item.segment_idx === segment_idx) {
-          return {
-            ...item,
-            proofread: !item.proofread || false,
-          };
-        }
-        return item;
-      });
-
-      const reverseTranscript = transcription
-        ? transcription.map((item, idx) => {
-            if (idx === transcription_segment) {
-              return {
-                ...item,
-                segments: reverseSegments,
-              };
-            }
-            return item;
-          })
-        : [];
-      setTranscription(reverseTranscript);
-    }
+    handleSaveToIndexedDB(updatedCC!);
   };
 
   return (
@@ -418,6 +237,7 @@ const VideoAction = ({
       className={cn(
         'flex items-center gap-2',
         isTranslatingTranscript && 'pointer-events-none opacity-50',
+        (isTranscriptEditing || isTranslationsEditing) && 'hidden',
       )}
     >
       <Button
@@ -472,7 +292,7 @@ const VideoAction = ({
           <Button
             id="follow-up-button-videoaction"
             variant="outline"
-            onClick={() => handleMultipleProofRead(proofread)}
+            onClick={() => handleMultipleProofRead(proofread || false)}
             className="absolute top-0 -translate-y-[100%] -translate-x-[90%] left-0 bg-background-main text-text-paragraph border-stroke-card z-10 shadow-md"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);

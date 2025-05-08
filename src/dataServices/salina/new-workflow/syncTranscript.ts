@@ -7,11 +7,12 @@ import {
   IUpdateSentenceRequest,
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
+import { GetSegmentsUpdatedTimestampResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
-const { GET, POST } = useAxios();
+const { GET, POST, PUT } = useAxios();
 
 export interface IUpdateTimestampPayload {
   _id?: string;
@@ -66,6 +67,36 @@ type TranscriptParagraphsResponseType = {
     total_pages: 2;
   };
 };
+
+interface IFindAndReplaceAllOriginalPayload {
+  process_id: string;
+  find: string;
+  replace_with: string;
+}
+
+interface IFindAndReplaceSinglePayload {
+  word_id: string;
+  replace_with: string;
+}
+
+interface IFindAndReplaceAllTranslatedPayload {
+  process_id: string;
+  target_translation_iso_code: string;
+  model_used: string;
+  find: {
+    word_id: string;
+    word_text: string;
+  }[];
+  replace: string;
+}
+
+interface IGetSegmentsUpdatedTimestampPayload {
+  process_id: string;
+  target_translation_iso_code?: string;
+  model_used?: string;
+  skip?: number;
+  limit?: number;
+}
 
 /**
  * Synchronizes transcript operations including fetching and updating transcripts and translations.
@@ -240,6 +271,99 @@ const syncTranscript = () => {
     return responseQuery;
   };
 
+  const getSegmentsUpdatedTimestamp = async (
+    payload: IGetSegmentsUpdatedTimestampPayload,
+  ) => {
+    const response = await GET<GetSegmentsUpdatedTimestampResponse>({
+      url: SALINA.TRANSCRIBE.TRANSLATE.GET_TRANSLATED_SEGMENT_TIMESTAMPS,
+      params: payload,
+    });
+
+    return response.data;
+  };
+
+  const getInfiniteSegmentsUpdatedTimestamp = ({
+    payload,
+    enable,
+  }: {
+    payload: IGetSegmentsUpdatedTimestampPayload;
+    enable: boolean;
+  }) => {
+    const responseQuery = useInfiniteQuery({
+      queryKey: ['segments-updated-timestamp', payload.skip],
+      queryFn: async ({ pageParam }) => {
+        const pagePayload: IGetSegmentsUpdatedTimestampPayload = {
+          ...payload,
+          skip: pageParam || payload.skip,
+        };
+
+        const response = await getSegmentsUpdatedTimestamp(pagePayload);
+        return response;
+      },
+
+      getNextPageParam: (lastPage) => {
+        const nextPage = (lastPage.metadata.skip || 0) + 1;
+        return nextPage <= lastPage.metadata.total ? nextPage : null;
+      },
+
+      enabled: enable,
+      staleTime: Infinity,
+      retry: 0,
+    });
+
+    return responseQuery;
+  };
+
+  // New Workflow for Find and Replace All Original
+  const findAndReplaceAllOriginal = async (
+    payload: IFindAndReplaceAllOriginalPayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ALL_ORIGINAL,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Find and Replace Single
+  const findAndReplaceSingle = async (
+    payload: IFindAndReplaceSinglePayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ORIGINAL,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  // New Workflow for Find and Replace All Translated
+  const findAndReplaceAllTranslated = async (
+    payload: IFindAndReplaceAllTranslatedPayload,
+  ) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.PUT.FIND_AND_REPLACE_ALL_TRANSLATED,
+      data: payload,
+    });
+
+    return response;
+  };
+
+  const proofreadSegment = async (payload: {
+    process_id: string;
+    proofread_updates: {
+      segment_id: string;
+      proofread: boolean;
+    }[];
+  }) => {
+    const response = await PUT({
+      url: SALINA.TRANSCRIBE.SYNC.PROOFREAD_SEGMENT,
+      data: payload,
+    });
+    return response;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -250,6 +374,11 @@ const syncTranscript = () => {
     updateSentence,
     updateSentenceTranslation,
     getTranscriptDetails,
+    findAndReplaceAllOriginal,
+    findAndReplaceSingle,
+    findAndReplaceAllTranslated,
+    proofreadSegment,
+    getInfiniteSegmentsUpdatedTimestamp,
   };
 };
 
