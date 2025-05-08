@@ -4,7 +4,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 import ErrorPage from '@/components/customs/errors/ErrorPage';
-import VideoPipModal from '@/components/customs/Onboarding/VideoPipModal';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
@@ -58,9 +57,7 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -146,14 +143,14 @@ const VideoTranscription = () => {
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
-  const fileId = searchParams.get('fileId');
+  // const fileId = searchParams.get('fileId');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
-  const translationLanguage = searchParams.get('tl');
-  const translationService = searchParams.get('translationService');
+  // const translationLanguage = searchParams.get('tl');
+  // const translationService = searchParams.get('translationService');
   const showPdfViewer = searchParams.get('showPdfViewer');
 
   // const [callParagraph, setCallParagraph] = useState(false);
@@ -332,8 +329,8 @@ const VideoTranscription = () => {
     'waveformIsReady',
     'showTimeline',
   ]);
-  const { user } = useAuthStore();
-  const { setIsTourOpen } = useJoyride();
+  // const { user } = useAuthStore();
+  // const { setIsTourOpen } = useJoyride();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
@@ -343,9 +340,9 @@ const VideoTranscription = () => {
   });
 
   const [waveform, setWaveform] = useState<IWaveform>();
-  const [showOnboardingVideo, setShowOnboardingVideo] = useState(
-    !user?.salina_walkthrough,
-  );
+  // const [showOnboardingVideo, setShowOnboardingVideo] = useState(
+  //   !user?.salina_walkthrough,
+  // );
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
@@ -1057,15 +1054,15 @@ const VideoTranscription = () => {
     };
   }, [refetchParagraphs]);
 
-  useEffect(() => {
-    if (!user?.salina_walkthrough && fileId) {
-      if (translationLanguage !== null || translationService !== null) {
-        setIsTourOpen(false);
-      } else {
-        setIsTourOpen(true);
-      }
-    }
-  }, [user?.salina_walkthrough, fileId]);
+  // useEffect(() => {
+  //   if (!user?.salina_walkthrough && fileId) {
+  //     if (translationLanguage !== null || translationService !== null) {
+  //       setIsTourOpen(false);
+  //     } else {
+  //       setIsTourOpen(true);
+  //     }
+  //   }
+  // }, [user?.salina_walkthrough, fileId]);
 
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
@@ -1247,7 +1244,7 @@ const VideoTranscription = () => {
           }
         />
       )}
-      {showOnboardingVideo && !fileId && (
+      {/* {showOnboardingVideo && !fileId && (
         <Modal
           rootClassName="!bg-transparent fixed left-[5%] bottom-[5%] flex justify-start items-end"
           className="border shadow-xl border-stroke-card"
@@ -1255,7 +1252,7 @@ const VideoTranscription = () => {
           onClose={() => setShowOnboardingVideo(false)}
           children={<VideoPipModal />}
         />
-      )}
+      )} */}
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}

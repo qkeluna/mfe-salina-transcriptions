@@ -70,7 +70,7 @@ const VideoTranslatedTo = () => {
   const { setStepIndex } = useOnboardingStore();
   const { user } = useAuthStore();
   // const { getUserTranslateBySegment } = useTranslateQuery();
-  const { isTourOpen, setIsTourOpen } = useJoyride();
+  const { isTourOpen } = useJoyride();
   const { status } = useVideoStore(['status']);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -329,7 +329,7 @@ const VideoTranslatedTo = () => {
         socket.emit('join_room', processIdFromParams!);
         if (!isTourOpen && !user?.salina_walkthrough) {
           setStepIndex(2);
-          setIsTourOpen(true);
+          // setIsTourOpen(true);
         }
 
         setIsReprocessingChunk(false);
