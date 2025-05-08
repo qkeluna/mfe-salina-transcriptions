@@ -1,12 +1,12 @@
 /* eslint-disable no-underscore-dangle */
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { useQueryClient } from 'react-query';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import useTranslate from './useTranslate';
+import { useQueryClient } from 'react-query';
 import { useTranscribe } from './useTranscribe';
+import useTranslate from './useTranslate';
 
 export const useRefetchTranscriptById = () => {
   const queryClient = useQueryClient();
@@ -194,13 +194,13 @@ export const useRefetchTranscriptById = () => {
     sentence_ids,
   }: {
     processId: string;
-    paragraph_ids: string[];
+    paragraph_ids?: string[];
     segment_ids?: string[];
     sentence_ids?: string[];
   }) => {
     try {
       await Promise.allSettled([
-        paragraph_ids.length > 0 &&
+        paragraph_ids && paragraph_ids.length > 0 &&
           handleUpdateOriginalParagraphById({
             payload: {
               process_id: processId,
