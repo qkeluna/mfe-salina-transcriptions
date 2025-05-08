@@ -132,7 +132,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
   }, [videoCurrentTime]);
 
   const mergeCorrespondingTranslations = async () => {
-    if (!translationTargetLanguage) {
+    if (!targetTranslationISOCode) {
+      console.log('no translation target language');
       resetEdits();
       resetReactVirtualized();
       return;
