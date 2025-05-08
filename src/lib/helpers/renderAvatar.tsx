@@ -18,6 +18,8 @@ export const getFqdn = (url: string) => {
  * @returns {string} - The image URL.
  */
 export const getImageUrl = (url: string, token: string): string => {
+  if (!url || url === '') return '';
+
   const imageUrl = `${window.location.origin}/resources/u/r/load/?url=${encodeURIComponent(url)}&token=${token}`;
 
   return imageUrl;

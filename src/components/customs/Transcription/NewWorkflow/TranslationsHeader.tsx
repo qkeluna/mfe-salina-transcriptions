@@ -25,6 +25,8 @@ import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import useNetworkStatus from '@/hooks/useNetworkStatus';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
 import useTranslate from '@/hooks/useTranslate';
@@ -50,14 +52,12 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import useNetworkStatus from '@/hooks/useNetworkStatus';
 
 type Language = {
   label: string;
@@ -403,7 +403,6 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     if (isLowConnection && translationLanguage) {
-      console.log('isLowConnection', isLowConnection);
       handleGetTranslationProgressFromHook({
         target_translation_iso_code: translationLanguage,
         isMatchWordCountPayload: isWordCountMatch,
@@ -443,7 +442,6 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     if (!translationLanguage) return;
-    console.log('listentranslate');
     socket.on('translate', (data: string) => {
       const parseData = JSON.parse(data) as TranslatedTranscriptWebsocketData;
 
