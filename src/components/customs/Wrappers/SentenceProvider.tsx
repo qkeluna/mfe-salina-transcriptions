@@ -12,6 +12,8 @@ import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
+import { toast } from '@/components/ui/use-toast';
+import { Button } from '@/components/ui';
 
 const SentenceContextProvider: any = createContext(null);
 
@@ -179,7 +181,25 @@ const SentenceProvider = ({ children }: any) => {
   }, [refetchSentenceApi]);
 
   if (sentenceApiError && !isFirstLoad) {
-    return <div className="text-center text-red-500">Fetching error</div>;
+    const { dismiss } = toast({
+      variant: 'destructive',
+      title: 'Something went wrong',
+      description: 'Error fetching sentences',
+      action: (
+        <Button
+          variant="outline"
+          onClick={() => {
+            refetchSentenceApi();
+            dismiss(); // Dismiss manually
+          }}
+        >
+          Retry
+        </Button>
+      ),
+      duration: Infinity,
+    });
+
+    return <div className="text-center text-red-500"></div>;
   }
 
   return (
