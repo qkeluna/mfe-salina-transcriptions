@@ -168,24 +168,27 @@ export const SpeakerAssignmentModal = ({
           handleClose();
           return;
         }
-
+        // console.log('SpeakersData', speakersData);
         // Group speakers by their original names
         const groups = speakersData.reduce<Record<string, SpeakerGroup>>(
           (acc, speaker) => {
             // Extract original speaker name if it exists
             let originalName = speaker.speaker || 'Unknown';
+            let displayName = originalName;
+
             // Check if the speaker name has an original name in brackets
-            const origMatch = originalName.match(/^.*\[orig: (.*?)\]$/);
+            const origMatch = originalName.match(/^(.*?)\s*\[orig:\s*(.*?)\]$/);
             if (origMatch) {
-              const [, extractedOriginalName] = origMatch;
-              // Use the original name for grouping
+              const [, extractedDisplayName, extractedOriginalName] = origMatch;
+              // Use the original name for grouping but keep display name
               originalName = extractedOriginalName;
+              displayName = extractedDisplayName.trim();
             }
 
             if (!acc[originalName]) {
               acc[originalName] = {
                 originalName,
-                newName: originalName,
+                newName: displayName, // Use the display name instead of original name
                 segments: [],
               };
             }
@@ -205,7 +208,22 @@ export const SpeakerAssignmentModal = ({
           {},
         );
 
-        setSpeakerGroups(Object.values(groups));
+        const groupsArray = Object.values(groups);
+        setSpeakerGroups(groupsArray);
+
+        // Initialize the manually changed names for speakers that already have custom names
+        const initialManuallyChanged = new Set<number>();
+        groupsArray.forEach((group, index) => {
+          // If the name is not in the format "Speaker X" or is not the original name, mark as manually changed
+          if (
+            group.newName !== group.originalName &&
+            !group.newName.match(/^Speaker\s+\d+$/)
+          ) {
+            initialManuallyChanged.add(index);
+          }
+        });
+        setManuallyChangedNames(initialManuallyChanged);
+
         setCurrentSpeakerIndex(0);
       } catch (error) {
         toast({
@@ -491,6 +509,20 @@ export const SpeakerAssignmentModal = ({
     }, 0);
   }, [speakerModalOpen]);
 
+  // console.log('currentSpeaker', currentSpeaker);
+
+  const getSpeakerDisplayName = () => {
+    if (!currentSpeaker) return '';
+
+    // If the user has manually changed the name, use that
+    if (manuallyChangedNames.has(currentSpeakerIndex)) {
+      return currentSpeaker.newName;
+    }
+
+    // Always use the default Speaker X format if not manually changed
+    return `Speaker ${currentSpeakerIndex + 1}`;
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:!max-w-[800px] border-stroke-card">
@@ -555,11 +587,7 @@ export const SpeakerAssignmentModal = ({
                     </span>
                     <Input
                       id="speaker-name-input"
-                      value={
-                        manuallyChangedNames.has(currentSpeakerIndex)
-                          ? currentSpeaker.newName
-                          : `Speaker ${currentSpeakerIndex + 1}`
-                      }
+                      value={getSpeakerDisplayName()}
                       onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="Enter speaker name"
                     />
