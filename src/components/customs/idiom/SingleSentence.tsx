@@ -66,6 +66,7 @@ import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
+import useTranslate from '@/hooks/useTranslate';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -131,6 +132,9 @@ const SingleSentence = (props: Props) => {
     isInProgress: false,
   });
   // const queryClient = useQueryClient();
+
+  const { handleGetTranslationTranscript, showTranslatedSegments } =
+    useTranslate();
 
   const {
     scanParagraphsForHighlights,
@@ -359,6 +363,25 @@ const SingleSentence = (props: Props) => {
         processId: processIdFromParams!,
         modelUsed,
         languageIsoCode: translationLanguageFromParams!,
+      });
+
+      // handleGetTranslationTranscript, showTranslatedSegments
+
+      handleGetTranslationTranscript({
+        language: {
+          label: translationLanguageFromParams!,
+          value: translationLanguageFromParams!,
+        },
+        isWordCountMatchPayload: isWordCountMatch,
+        fetchApi: true,
+      });
+
+      showTranslatedSegments({
+        target_translation_iso_code: translationLanguageFromParams!,
+        isWordCountMatchPayload: isWordCountMatch,
+        process_id: processIdFromParams!,
+        model_used: modelUsed,
+        fetchApi: true,
       });
     } catch (error) {
       const escapeEvent = new KeyboardEvent('keydown', {

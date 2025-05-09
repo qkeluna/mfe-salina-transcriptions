@@ -643,19 +643,19 @@ const VideoTranscription = () => {
   const pushToSieve = async ({
     url,
     processid,
-    fileSize,
-    fileType,
+    fileSizeSieve,
+    fileTypeSieve,
   }: {
     url: string;
     processid: string;
-    fileSize: string;
-    fileType: string;
+    fileSizeSieve: string;
+    fileTypeSieve: string;
   }) => {
     const response = await pushAudioToSieve({
       process_id: processid,
       url,
-      file_size: Number(fileSize),
-      type: fileType || '',
+      file_size: Number(fileSizeSieve),
+      type: fileTypeSieve || '',
     });
 
     setSearchParams((prev) => {
@@ -690,8 +690,8 @@ const VideoTranscription = () => {
       pushToSieve({
         url: audioVideoLinks.data.presigned_urls.converted,
         processid: id,
-        fileSize: fileSize,
-        fileType: fileType,
+        fileSizeSieve: fileSize,
+        fileTypeSieve: fileType,
       });
     }
   }, [audioVideoLinks, id]);

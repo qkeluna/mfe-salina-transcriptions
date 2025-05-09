@@ -24,6 +24,7 @@ import TranscriptList from '@/components/customs/Transcription/NewWorkflow/Trans
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
 import useTranslate from '@/hooks/useTranslate';
 import {
@@ -34,14 +35,13 @@ import {
   populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
-import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
-import { SyncingStatus } from '@/lib/typings/ICommon';
 
 interface Props {
   className?: string;
@@ -132,7 +132,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
   }, [videoCurrentTime]);
 
   const mergeCorrespondingTranslations = async () => {
-    if (!translationTargetLanguage) {
+    if (!targetTranslationISOCode) {
       resetEdits();
       resetReactVirtualized();
       return;
@@ -157,16 +157,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
       )
       .map((item) => item[0])
       .flat(1);
-
-    const filteredMergeOriginalParagraphId = showTranslatedData.filter(
-      (item) => filteredMergeParagraphId[0] === item.paragraph_id,
-    );
-
-    console.log({
-      filteredMergeOriginalParagraphId,
-      showTranslatedData,
-      filteredMergeParagraphId,
-    });
 
     const paragraphIds = new Set(
       mergeParagraphIds.map((obj) => obj.paragraph_id),
@@ -361,6 +351,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                         _id: matchOldParagraph.paragraph_id,
                         timestamp_text: matchOldParagraph.paragraph_text,
                         words: matchOldParagraph.words,
+                        syncing_status: 'synced' as SyncingStatus,
                       };
                     }
 
@@ -372,6 +363,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
                           ...word,
                           timestamp_text: word.word || word.timestamp_text,
                         })),
+                        syncing_status: 'synced' as SyncingStatus,
                       };
                     }
 
@@ -390,30 +382,48 @@ const VideoTranscript = ({ className = '' }: Props) => {
                         ...updatedTranscript[paragraphIndex],
                         timestamp_text: '',
                         words: [],
-                        syncing_status: 'pending',
+                        syncing_status: 'synced' as SyncingStatus,
                       };
                     }
                   }
                 });
 
-                const filteredMergeParagraphs = updatedTranscript.filter(
-                  (paragraph) => paragraph.timestamp_text !== '',
-                );
-
-                await persistVideoTranscriptParagraphsIDB(
-                  processId || '',
-                  true,
-                  0,
-                  filteredMergeParagraphs,
-                );
-
-                await mergeCorrespondingTranslations();
+                const filteredMergeParagraphs = updatedTranscript
+                  .filter((paragraph) => paragraph.timestamp_text !== '')
+                  .map((paragraph) => ({
+                    ...paragraph,
+                    syncing_status: paragraph.syncing_status
+                      ? ('synced' as SyncingStatus)
+                      : paragraph.syncing_status,
+                  }));
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
 
+                await mergeCorrespondingTranslations();
+
+                setTimeout(async () => {
+                  const transcriptStatus = updatedTranscript.map((item) => ({
+                    ...item,
+                    syncing_status:
+                      item.syncing_status === 'synced'
+                        ? ''
+                        : item.syncing_status,
+                  }));
+
+                  setTranscriptByParagraphs(transcriptStatus);
+                  persistVideoTranscriptParagraphsIDB(
+                    processId || '',
+                    true,
+                    0,
+                    transcriptStatus,
+                  ).then(() => {
+                    resetReactVirtualized();
+                  });
+                }, 3000);
+
                 await refetchAllOriginalTranscripts({
                   processId: processId || '',
-                  paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+                  // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
                   segment_ids: updatedCaptionIds,
                   sentence_ids: updatedSentenceIds,
                 });
