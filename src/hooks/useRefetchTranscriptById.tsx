@@ -200,7 +200,8 @@ export const useRefetchTranscriptById = () => {
   }) => {
     try {
       await Promise.allSettled([
-        paragraph_ids && paragraph_ids.length > 0 &&
+        paragraph_ids &&
+          paragraph_ids.length > 0 &&
           handleUpdateOriginalParagraphById({
             payload: {
               process_id: processId,
