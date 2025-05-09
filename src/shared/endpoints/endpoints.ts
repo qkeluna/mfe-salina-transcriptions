@@ -327,7 +327,7 @@ export const SALINA = {
     GET: {
       VIDEO_DETAILS: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
       DOWNLOAD_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/download_file`,
-      DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/download_file`,
+      DOWNLOAD_TRANSLATED_FILE: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/download_file`,
       VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/subtitle`,
       VIDEO_CHAPTERS: `${CONFIG.SALINA_API_URL_V1}/transcribe/chapter`,
       VIDEO_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/show`,

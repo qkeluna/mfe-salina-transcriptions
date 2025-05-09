@@ -1,23 +1,23 @@
 /* eslint-disable no-nested-ternary */
+import Download from '@/assets/icons/Download';
+import { Button } from '@/components/ui';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import Download from '@/assets/icons/Download';
-import { Button } from '@/components/ui';
-import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
 import { toast } from '@/components/ui/use-toast';
 import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTranscript';
-import { toastLang } from '@/lib/lang/toastLang';
-import { useMutation } from 'react-query';
-import { allLanguage } from '@/lib/static/languages/Languages';
-import { useSearchParams } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { allLanguage } from '@/lib/static/languages/Languages';
+import { cn, getTranslationService } from '@/lib/utils';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { useMutation } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const TrancriptionDownloadButton = ({
@@ -41,10 +41,12 @@ const TrancriptionDownloadButton = ({
     'transcodedData',
   ]);
 
-  const { showTranslatedData, translationTargetLanguage } = useTranslatedStore([
-    'showTranslatedData',
-    'translationTargetLanguage',
-  ]);
+  const { showTranslatedData, translationTargetLanguage, isWordCountMatch } =
+    useTranslatedStore([
+      'showTranslatedData',
+      'translationTargetLanguage',
+      'isWordCountMatch',
+    ]);
 
   const { downloadTranscript } = useDownloadTranscriptService();
 
@@ -76,7 +78,7 @@ const TrancriptionDownloadButton = ({
 
           ...(translationService &&
             isTranslation && {
-              translated_by: translationService,
+              model_used: getTranslationService(isWordCountMatch),
             }),
         },
         {

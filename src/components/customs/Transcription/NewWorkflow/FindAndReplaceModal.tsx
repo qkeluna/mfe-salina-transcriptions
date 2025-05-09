@@ -2,18 +2,18 @@
 /* eslint-disable no-nested-ternary */
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox, Input, Label } from '@/components/ui';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { motion, useDragControls } from 'framer-motion';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { useTranslatedStore } from '@/zustand/stores';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { useAnimation } from '@/hooks/useAnimation';
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
 import { toast } from '@/components/ui/use-toast';
+import { useAnimation } from '@/hooks/useAnimation';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { toastLang } from '@/lib/lang/toastLang';
+import { useTranslatedStore } from '@/zustand/stores';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { motion, useDragControls } from 'framer-motion';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import Heading from '../../Typography/Heading';
 
 interface Props {
@@ -587,6 +587,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               value={findQuery}
               onChange={handleInputChange}
               parentDivClassName="w-full"
+              className="pr-10"
+              title={findQuery}
             />
 
             {findQuery.trim() !== '' && (
@@ -623,6 +625,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               value={replaceQuery}
               onChange={handleReplaceChange}
               parentDivClassName="w-full"
+              title={replaceQuery}
             />
           </div>
         </div>
