@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/hover-card';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
-import { cn } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -101,13 +101,13 @@ const TranscriptionHeader = () => {
   const {
     selectedLanguageValue,
     showTranslatedData,
-    selectedPlatform,
     translationTargetLanguage,
+    isWordCountMatch,
   } = useTranslatedStore([
     'selectedLanguageValue',
     'showTranslatedData',
-    'selectedPlatform',
     'translationTargetLanguage',
+    'isWordCountMatch',
   ]);
 
   const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
@@ -145,7 +145,7 @@ const TranscriptionHeader = () => {
           target_translation_iso_code: isTranslation
             ? selectedLanguageValue
             : undefined,
-          translated_by: selectedPlatform as 'yandex' | 'google' | 'gpt',
+          model_used: getTranslationService(isWordCountMatch),
         },
         {
           onSuccess: (response: any) => {

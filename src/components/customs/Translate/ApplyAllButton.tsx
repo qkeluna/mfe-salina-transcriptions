@@ -21,7 +21,11 @@ import { useSearchParams } from 'react-router-dom';
 
 const ApplyAllButton = () => {
   const { applyAllSuggestedChange } = useTranslateService();
-  const { showTranslatedSentences } = useTranslate();
+  const {
+    showTranslatedSentences,
+    handleGetTranslationTranscript,
+    showTranslatedSegments,
+  } = useTranslate();
   const { mutate: apllyAllChange, isLoading: apiLoading } = useMutation(
     applyAllSuggestedChange,
   );
@@ -121,6 +125,24 @@ const ApplyAllButton = () => {
                               translationLanguageFromParams!,
                             refetchApi: true,
                           });
+
+                          showTranslatedSegments({
+                            process_id: processIdFromParams!,
+                            target_translation_iso_code:
+                              translationLanguageFromParams!,
+                            model_used: getTranslationService(isWordCountMatch),
+                            fetchApi: true,
+                          });
+
+                          handleGetTranslationTranscript({
+                            language: {
+                              label: translationLanguageFromParams!,
+                              value: translationLanguageFromParams!,
+                            },
+                            isWordCountMatchPayload: isWordCountMatch,
+                            fetchApi: true,
+                          });
+
                           setIsApplyModalOpen(false);
 
                           setTimeout(() => {
