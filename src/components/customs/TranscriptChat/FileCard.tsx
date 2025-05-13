@@ -1,29 +1,62 @@
 /* eslint-disable no-nested-ternary */
+import Icon from '@/assets/icons/Icon';
+import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { Progress } from '@/components/ui/progress';
 import { convertMimeToExtension } from '@/lib/helpers/convertFileString';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
-import { FileItem } from '@/lib/typings/IBebotChatHistory';
-import { DateTime } from 'luxon';
-import Icon from '@/assets/icons/Icon';
 import { videoType } from '@/lib/static/videoType';
+import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
+import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
-import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 
 interface Props {
   file: FileItem;
+  progressData?: {
+    data:
+      | {
+          message: string;
+          status: string;
+          progress: number;
+        }
+      | undefined;
+  };
 }
 
-const FileCard = ({ file }: Props) => {
+const FileCard = ({ file, progressData }: Props) => {
   const { socket } = useWebSocket();
 
   const [fileProgressBar, setFileProgressBar] = useState(0);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
+  const getProgressBarColor = (progress: number): string => {
+    if (progress === 100) return 'bg-[#32D291]';
+    if (progress <= 40) return 'bg-[#FBCC42]';
+    if (progress > 40 && progress <= 99) return 'bg-[#3090FB]';
+    return 'bg-[#27286D]'; // Default color
+  };
+
   useEffect(() => {
     socket.emit('join_room', file.file_id);
+
+    // Set initial state from progressData if available
+    if (progressData?.data) {
+      setFileProgressBar(progressData.data.progress || 0);
+      setFileCurrentStatus(progressData.data.status || '');
+
+      if (
+        progressData.data.progress === 100 &&
+        progressData.data.status === 'Done'
+      ) {
+        setTimeout(() => {
+          setIsProgressVisible(false);
+        }, 1000);
+      } else {
+        setIsProgressVisible(true);
+      }
+    }
 
     const statusEvent = `extraction_status_${file.file_id}`;
     socket.on(statusEvent, (data: any) => {
@@ -48,7 +81,7 @@ const FileCard = ({ file }: Props) => {
     return () => {
       socket.off(statusEvent);
     };
-  }, [file.file_id, socket]);
+  }, [file.file_id, socket, progressData]);
 
   return (
     <div
@@ -100,17 +133,7 @@ const FileCard = ({ file }: Props) => {
               <Progress
                 value={fileProgressBar || 0}
                 className="relative w-full h-2"
-                indicatorColor={
-                  fileProgressBar === 100
-                    ? 'bg-[#32D291]'
-                    : fileProgressBar && fileProgressBar <= 40
-                      ? 'bg-[#FBCC42]'
-                      : fileProgressBar &&
-                          fileProgressBar <= 99 &&
-                          fileProgressBar > 40
-                        ? 'bg-[#3090FB]'
-                        : 'bg-[#27286D]'
-                }
+                indicatorColor={getProgressBarColor(fileProgressBar)}
               />
               <span className="font-bold">{fileProgressBar}%</span>
             </div>

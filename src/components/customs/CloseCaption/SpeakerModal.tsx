@@ -128,6 +128,14 @@ export const SpeakerAssignmentModal = ({
   const handleClose = () => {
     setManuallyChangedNames(new Set());
     setSpeakerModalOpen(false);
+
+    // Reset the video to the start
+    jumpTime({
+      time: 0,
+      playVideo: false,
+    });
+    setCurrentSpeakerIndex(0);
+
     onClose();
   };
 
