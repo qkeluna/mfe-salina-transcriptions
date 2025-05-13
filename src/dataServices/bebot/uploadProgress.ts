@@ -30,12 +30,20 @@ export const uploadProgressService = () => {
     return response.data;
   };
 
-  const getFileProgress = (id?: string, refetch?: boolean) => {
+  const getFileProgress = ({
+    id,
+    refetch,
+    refetchInterval = 900,
+  }: {
+    id?: string;
+    refetch?: boolean;
+    refetchInterval?: number;
+  }) => {
     return useQuery<IUploadProgressResponsePayload, Error>(
       ['file_progress', id],
       () => getFileProgressDao({ file_id: id as string }),
       {
-        refetchInterval: 900,
+        refetchInterval,
         enabled: refetch && !!id,
       },
     );

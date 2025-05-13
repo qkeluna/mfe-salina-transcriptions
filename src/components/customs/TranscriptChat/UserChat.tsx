@@ -47,6 +47,15 @@ interface Props {
     assistant: MessageType[];
   }[];
   isFileAttachmentQuery?: boolean;
+  progressData?: {
+    data:
+      | {
+          message: string;
+          status: string;
+          progress: number;
+        }
+      | undefined;
+  };
 }
 
 const UserChat = ({
@@ -64,6 +73,7 @@ const UserChat = ({
   isDeleting,
   messagePair,
   isFileAttachmentQuery,
+  progressData,
 }: Props) => {
   const { user, salinaToken } = useAuthStore();
   const currentRef = useRef<HTMLDivElement>(null);
@@ -307,7 +317,7 @@ const UserChat = ({
                 ))}
               </div>
             ) : (
-              file && <FileCard file={file[0]} />
+              file && <FileCard file={file[0]} progressData={progressData} />
             )}
 
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (

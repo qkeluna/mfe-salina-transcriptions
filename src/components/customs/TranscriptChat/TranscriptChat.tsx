@@ -4,6 +4,8 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
+import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
@@ -20,6 +22,7 @@ import {
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -28,26 +31,23 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useTheme } from '@/components/ui/theme-provider';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { ToastAction } from '@/components/ui/toast';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
-import ShareButton from './ShareButton';
-import UserChat from './UserChat';
-import BotChat from './BotChat';
 import AgentSelected from './AgentSelected';
+import BotChat from './BotChat';
 import ContextCleared from './ContextCleared';
 import MessageBar from './MessageBar';
+import ShareButton from './ShareButton';
 import UploadCard from './UploadCard';
+import UserChat from './UserChat';
 
 const TranscriptChat = () => {
   const xhr = new XMLHttpRequest();
@@ -198,16 +198,18 @@ const TranscriptChat = () => {
     data: progressData,
     isError,
     error: progressError,
-  } = getFileProgress(
-    currentFileId?.length === 1 &&
+  } = getFileProgress({
+    id:
+      currentFileId?.length === 1 &&
       chatRoomData?.data?.[0]?.files?.length &&
       chatRoomData?.data?.[0]?.files?.length > 0
-      ? chatRoomData?.data?.[0]?.files?.filter(
-          (file) => file.file_type !== 'note',
-        )?.[0]?._id
-      : currentFileId,
+        ? chatRoomData?.data?.[0]?.files?.filter(
+            (file) => file.file_type !== 'note',
+          )?.[0]?._id
+        : currentFileId,
     refetch,
-  );
+    refetchInterval: 1000,
+  });
 
   const {
     data: chatHistory,
@@ -1169,6 +1171,7 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
+                              progressData={progressData}
                             />
                           )}
                         </div>

@@ -59,6 +59,7 @@ import {
 import { cn } from '@/lib/utils';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
@@ -176,6 +177,7 @@ const VideoTranscription = () => {
   ]);
 
   const { handleGetVttLink } = getFileLinksService();
+  const { setCurrentFileId } = useFileStore();
 
   const {
     closeCaptionDetails,
@@ -669,6 +671,13 @@ const VideoTranscription = () => {
       prev.set('rid', response.data.chat_room_id);
       return prev;
     });
+
+    setSearchParams((prev) => {
+      prev.set('fileId', response.data.file_id);
+      return prev;
+    });
+
+    setCurrentFileId(response.data.file_id);
   };
 
   useEffect(() => {
