@@ -53,12 +53,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     'transcriptByParagraphs',
   ]);
 
-  const {
-    showTranslatedData,
-    // setShowTranslatedData,
-    hideTranslatedData,
-    // isWordCountMatch,
-  } = useTranslatedStore([
+  const { showTranslatedData, hideTranslatedData } = useTranslatedStore([
     'showTranslatedData',
     'setShowTranslatedData',
     'hideTranslatedData',
@@ -303,7 +298,11 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const moveHighlight = (direction: 'prev' | 'next') => {
     if (isChapterView) {
       const transcriptType =
-        activeTranscriptType === 'both' ? 'original' : activeTranscriptType;
+        activeTranscriptType === 'both'
+          ? hideTranslatedData
+            ? 'original'
+            : 'translated'
+          : activeTranscriptType;
       const totalHighlights =
         transcriptType === 'original'
           ? originalTotalHighlights

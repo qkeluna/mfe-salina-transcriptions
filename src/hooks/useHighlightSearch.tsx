@@ -474,14 +474,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       return parts.map((part, idx) => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
-
-          // Find the global index of this highlight
-          const globalHighlightIndex = highlightInfo
-            ? highlightPositions.findIndex(
-                (h) => h.globalIndex === highlightInfo.globalIndex,
-              )
-            : -1;
-
           // Check if this highlight is the active one
           const isActiveHighlight =
             highlightInfo &&
@@ -498,11 +490,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               data-highlight-type={type}
               data-segment-index={currentIndex}
               data-timestamp-start={highlightInfo?.timestamp_start}
-              title={
-                highlightInfo
-                  ? `Match ${globalHighlightIndex + 1} of ${highlightPositions.length}`
-                  : ''
-              }
             >
               {part}
             </span>
@@ -557,12 +544,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
         if (regex.test(part)) {
           const highlightInfo = currentHighlights[highlightIdx++];
 
-          const globalHighlightIndex = highlightInfo
-            ? highlightPositions.findIndex(
-                (h) => h.globalIndex === highlightInfo.globalIndex,
-              )
-            : -1;
-
           const isActiveHighlight =
             highlightInfo &&
             currentHighlightIndex !== -1 &&
@@ -578,11 +559,6 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
               data-highlight-type={type}
               data-segment-index={segmentIndex}
               data-timestamp-start={highlightInfo?.timestamp_start}
-              title={
-                highlightInfo
-                  ? `Match ${globalHighlightIndex + 1} of ${highlightPositions.length}`
-                  : ''
-              }
             >
               {part}
             </span>

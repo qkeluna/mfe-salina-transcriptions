@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { TranscriptWordProps } from './transcribeStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { TranscriptWordProps } from './transcribeStore';
+import { TranslatedWord } from './translateStore';
 
 export type ChapterItemType = {
   id: number;
@@ -19,19 +20,12 @@ type ChapterType = {
   isDone: boolean;
 };
 
-export type SentenceTranslate = {
-  segment_idx: number;
-  timestamp_text: string;
-  timestamp_end: string;
-  timestamp_start: string;
-};
-
 export type ChapterWords = {
   [chapterId: number]: TranscriptWordProps[];
 };
 
-export type ChapterSentenceTranslate = {
-  [chapterId: number]: SentenceTranslate[];
+export type ChapterWordsTranslated = {
+  [chapterId: number]: TranslatedWord[];
 };
 
 type ChapterStoreType = {

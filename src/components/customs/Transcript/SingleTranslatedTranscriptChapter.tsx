@@ -1,25 +1,27 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-plusplus */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import {
-  SentenceTranslate,
-  useChapterStore,
-} from '@/zustand/stores/chapterStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
-import { cn } from '@/lib/utils';
-import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import {
+  TranslatedWord,
+  useTranslatedStore,
+} from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import useMoveTime from '@/hooks/useMoveTime';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 
 interface SingleTranscriptTranslatedProps {
   chapterId: number;
-  chapterSentences: SentenceTranslate[];
+  chapterWordsTranslated: TranslatedWord[];
 }
 
 /**
@@ -30,7 +32,7 @@ interface SingleTranscriptTranslatedProps {
  */
 const SingleTranslatedTranscriptChapter = ({
   chapterId,
-  chapterSentences,
+  chapterWordsTranslated,
 }: SingleTranscriptTranslatedProps) => {
   const { activeChapter, chapter } = useChapterStore([
     'activeChapter',
@@ -47,6 +49,7 @@ const SingleTranslatedTranscriptChapter = ({
   const { isTranslatingTranscript } = useTranslatedStore([
     'isTranslatingTranscript',
   ]);
+  const { jumpTime } = useMoveTime();
 
   const { isInCurrentChapter, currentChapterIndex } = useChapterStatus(
     timestamp_start,
@@ -61,26 +64,6 @@ const SingleTranslatedTranscriptChapter = ({
     'setCurrentHighlightIndex',
   ]);
 
-  const splitSentence = (
-    sentencesArr: SentenceTranslate[],
-    sentencesPerChunk: number,
-  ) => {
-    const sentenceRegex = /[^.!?。！？]+[.!?。！？]?/g;
-
-    const sentences =
-      sentencesArr
-        .map((st) => st)
-        .join(' ')
-        .match(sentenceRegex) || [];
-
-    const chunks = [];
-    for (let i = 0; i < sentences.length; i += sentencesPerChunk) {
-      chunks.push(sentences.slice(i, i + sentencesPerChunk));
-    }
-
-    return chunks;
-  };
-
   const highlightText = (text: string, wordIndex: number) => {
     if (!searchQuery.trim()) return text;
 
@@ -88,7 +71,9 @@ const SingleTranslatedTranscriptChapter = ({
     const parts = text.split(regex);
 
     const highlightInfosForWord = highlightPositions.filter(
-      (pos) => pos.chapterId === String(chapterId),
+      (pos) =>
+        pos.timestamp_start ===
+        chapterWordsTranslated[wordIndex]?.timestamp_start,
     );
 
     let matchIndexInWord = 0;
@@ -123,20 +108,39 @@ const SingleTranslatedTranscriptChapter = ({
     });
   };
 
-  const renderTranscription = (sentencesArr: SentenceTranslate[]) => {
-    const chunks = splitSentence(sentencesArr, 4);
+  const getGroupTranscription = () => {
+    const start = timestampToSeconds(timestamp_start);
+    const end = timestampToSeconds(timestamp_end);
 
-    return chunks.map((chunk, chunkIndex) => (
-      <div key={`chunk-${chunkIndex}`} className="mb-4">
-        {chunk.map((word, wordIndex) => (
-          <span key={`${wordIndex}`}>
+    const wordsWithinTimestamp = chapterWordsTranslated?.filter(
+      (word) =>
+        timestampToSeconds(word.timestamp_start) >= start &&
+        timestampToSeconds(word.timestamp_end) <= end,
+    );
+
+    return wordsWithinTimestamp?.map((textData, index) => {
+      return (
+        <span key={`chapter-word-${index}-${textData.word_id}`}>
+          <span className=""> </span>
+          <span
+            id={`text-id-${textData?.timestamp_start}`}
+            className={cn(
+              'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
+            )}
+            onClick={() => {
+              jumpTime({
+                time: timestampToSeconds(textData?.timestamp_start),
+                pauseVideo: true,
+              });
+            }}
+          >
             {searchQuery
-              ? highlightText(textAreaValue(word), wordIndex)
-              : textAreaValue(word)}
+              ? highlightText(textData.timestamp_text, index)
+              : textData.timestamp_text?.trim() || ''}
           </span>
-        ))}
-      </div>
-    ));
+        </span>
+      );
+    });
   };
 
   if (isTranslatingTranscript) {
@@ -186,14 +190,18 @@ const SingleTranslatedTranscriptChapter = ({
         {currentChapterIndex}
       </p>
 
-      {chapterSentences && chapterSentences.length > 0 ? (
+      {chapterWordsTranslated && chapterWordsTranslated.length > 0 ? (
         <p className="!text-transcript w-full break-words bg-red-500/0 text-text-paragraph">
-          {renderTranscription(chapterSentences)}
+          {getGroupTranscription()}
         </p>
       ) : (
-        <p className="!text-transcript w-full break-words bg-red-500/0 text-text-paragraph">
-          No words available for this chapter.
-        </p>
+        <div className={cn('w-[90%] mx-auto my-2 bg-red-500/0 h-fit')}>
+          <LearnComponentSkeleton
+            skeletonNumber={2}
+            parentClassName="p-0 flex flex-col gap-4"
+            skeletonClassName="mt-0 w-full"
+          />
+        </div>
       )}
     </div>
   );
