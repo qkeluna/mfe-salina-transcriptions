@@ -978,6 +978,7 @@ const SingleSentence = (props: Props) => {
     isTranslated,
     sentence,
     reprocess,
+    translatedSentencesDetails,
   ]);
 
   // const callShowTranslatedSentence = async () => {
