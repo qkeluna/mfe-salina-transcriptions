@@ -14,6 +14,7 @@ import { io, Socket } from 'socket.io-client';
 interface SocketContextType {
   socket: Socket;
   websocketIsConnected: boolean;
+  websocketIsDisconnected: boolean;
 }
 
 // Create the context
@@ -26,6 +27,7 @@ interface SocketProviderProps {
 const WebsocketProvider = ({ children }: SocketProviderProps) => {
   const socketRef = useRef<Socket | null>(null);
   const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [isDisconnected, setIsDisconnected] = useState<boolean>(false);
 
   if (!socketRef.current) {
     socketRef.current = io(CONFIG.API_URL, {
@@ -45,11 +47,13 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
     socket.on('connect', () => {
       console.log('Connected to Websocket');
       setIsConnected(true);
+      setIsDisconnected(false);
     });
 
     socket.on('disconnect', () => {
       console.log('Disconnected from Websocket');
       setIsConnected(false);
+      setIsDisconnected(true);
     });
 
     // Handle reconnection attempts
@@ -76,7 +80,11 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
   }, []);
 
   const value = useMemo(
-    () => ({ socket, websocketIsConnected: isConnected }),
+    () => ({
+      socket,
+      websocketIsConnected: isConnected,
+      websocketIsDisconnected: isDisconnected,
+    }),
     [socket, isConnected],
   );
 

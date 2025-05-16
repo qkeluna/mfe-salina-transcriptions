@@ -71,7 +71,7 @@ const TranslationsHeader = () => {
   const location = useLocation();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const { socket } = useWebSocket();
+  const { socket, websocketIsDisconnected } = useWebSocket();
   const isMakeWithAi = location.pathname.includes('makewithsalina');
   const isInChapterRoute = location.pathname.includes('chapter');
 
@@ -398,8 +398,10 @@ const TranslationsHeader = () => {
   // };
 
   useEffect(() => {
-    if (isLowConnection && translationLanguage) {
+    if (translationLanguage && (websocketIsDisconnected || isLowConnection)) {
       // stopTranslation.current = false;
+      console.log('isLowConnection', isLowConnection);
+      console.log('websocketIsDisconnected', websocketIsDisconnected);
       handleGetTranslationProgressFromHook({
         target_translation_iso_code: translationLanguage,
         isMatchWordCountPayload: isWordCountMatch,
