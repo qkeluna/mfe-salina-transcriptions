@@ -33,7 +33,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
 
   const memoizedVideoLink = useMemo(() => {
     return videoLink && <VideoJSContainer url={videoLink} />;
-  }, [videoLink]);
+  }, [videoLink, transcodedData.audio_url, transcodedData.video_url]);
 
   useEffect(() => {
     if (

@@ -477,18 +477,36 @@ const VideoTranscription = () => {
 
   const fetchData = useCallback(async () => {
     if (audioVideoLinks) {
+      // console.log({ audioVideoLinks });
       const getAudio = await fetch(
         audioVideoLinks.data.presigned_urls.converted,
       );
       const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
 
+      // console.log('auiod', { getAudio });
+      // console.log('video', { getVideo });
+
+      // console.log(
+      //   'video content length:',
+      //   getVideo.headers.get('Content-Length'),
+      // );
+      // console.log('video content type', getVideo.headers.get('Content-Type'));
+
       const getAudioBlob = await getAudio.blob();
       const getVideoBlob = await getVideo.blob();
+
+      // console.log('videoBlob size:', getVideoBlob.size);
+
+      // console.log('audioBlob', { getAudioBlob });
+      // console.log('videoBlob', { getVideoBlob });
+
       // const arrayBuffer = await getVideo.arrayBuffer();
       // const getVideoBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
 
       const audioUrl = URL.createObjectURL(getAudioBlob);
       const videoUrl = URL.createObjectURL(getVideoBlob);
+
+      console.log('audioUrl', audioUrl);
 
       if (id) {
         persistVideoBase64IDB(id, getVideoBlob);
@@ -529,20 +547,45 @@ const VideoTranscription = () => {
     if (id) {
       const videoBase64 = await getVideoBase64IDB(id);
       const audioBase64 = await getAudioBase64IDB(id);
-      const videoUrl = videoBase64
-        ? URL.createObjectURL(videoBase64 as Blob)
-        : '';
-      const audioUrl = audioBase64
-        ? URL.createObjectURL(audioBase64 as Blob)
-        : '';
+
+      let audioBlob;
+      let videoBlob;
+      let audioUrl;
+      let videoUrl;
+
+      console.log('audioBase64', audioBase64);
+      console.log('videoBase64', videoBase64);
+
+      if (audioBase64) {
+        audioBlob = new Blob([audioBase64], { type: 'audio/webm' });
+      }
+
+      if (videoBase64) {
+        videoBlob = new Blob([videoBase64], { type: 'video/webm' });
+      }
+
+      if (audioBlob) {  
+        audioUrl = URL.createObjectURL(audioBlob);
+      }
+
+      if (videoBlob) {
+        videoUrl = URL.createObjectURL(videoBlob);
+      }
+
+      // const videoUrl = videoBase64
+      //   ? URL.createObjectURL(videoBase64 as Blob)
+      //   : '';
+      // const audioUrl = audioBase64
+      //   ? URL.createObjectURL(audioBase64 as Blob)
+      //   : '';
       const video_source = new File([new Blob([videoBase64])], 'input');
 
       setTranscodedData(
         {
-          video_url: videoUrl,
-          audio_url: audioUrl,
-          audio_base64: audioBase64,
-          video_base64: videoBase64,
+          ...(videoUrl && { video_url: videoUrl }),
+          ...(audioUrl && { audio_url: audioUrl }),
+          ...(audioBase64 && { audio_base64: audioBase64 }),
+          ...(videoBase64 && { video_base64: videoBase64 }),
           video_source,
         },
         true,

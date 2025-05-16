@@ -23,7 +23,7 @@ export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
             variant="ghost"
             size="icon"
             className={cn(
-              'relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon',
+              'relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon mt-2',
               disableClick && 'pointer-events-none',
             )}
           >

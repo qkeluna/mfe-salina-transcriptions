@@ -11,13 +11,12 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
-import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import {
   addWhiteSpaces,
   calculateCpl,
@@ -27,7 +26,6 @@ import {
   calculateWps,
   confidenceColor,
   confidenceColorForTiptap,
-  convertSecondsToTimestamp,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
@@ -35,11 +33,10 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { IWordSegments, useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { IoMdSync } from 'react-icons/io';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
 import SpeakerCaption from './SpeakerCaption';
@@ -87,6 +84,7 @@ const VideoCaption = ({
   } = captionDetails;
 
   const { pathname } = useLocation();
+
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInChapter = pathname.includes('chapter');
   const isSharedVideo = pathname === '/transcriptions/shared';
@@ -113,10 +111,10 @@ const VideoCaption = ({
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
 
-  const { transcription, setTranscription } = useVideoStore([
-    'transcription',
-    'setTranscription',
-  ]);
+  // const { transcription, setTranscription } = useVideoStore([
+  //   'transcription',
+  //   'setTranscription',
+  // ]);
   const {
     closeCaptionDetails,
     selectedHighlightOption,
@@ -144,17 +142,19 @@ const VideoCaption = ({
     isMatchCase,
   } = useHighlightSearch('original');
 
-  const {
-    transcodedData,
-    setTranscodedData,
-    isTranscriptionComplete,
-    currentTranscriptPage,
-  } = useVideoStore([
-    'transcodedData',
-    'setTranscodedData',
-    'isTranscriptionComplete',
-    'currentTranscriptPage',
-  ]);
+  // const {
+  //   transcodedData,
+  //   setTranscodedData,
+  //   isTranscriptionComplete,
+  //   currentTranscriptPage,
+  // } = useVideoStore([
+  //   'transcodedData',
+  //   'setTranscodedData',
+  //   'isTranscriptionComplete',
+  //   'currentTranscriptPage',
+  // ]);
+
+  const { updateSegmentTimestamp } = batchUpdate();
 
   const filteredcloseCaptionDetails = useMemo(
     () => closeCaptionDetails as ITranscriptTimestamps[],
@@ -173,7 +173,7 @@ const VideoCaption = ({
   const { timestamp_end: previousTimeEnd } = previousCaptionDetails;
   const { timestamp_start: nextTimeStart } = nextCaptionDetails;
 
-  const { updateTranscript } = syncTranscript();
+  // const { updateTranscript } = syncTranscript();
   const { getActiveWordSegment } = useActiveKeyWord();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -246,95 +246,124 @@ const VideoCaption = ({
     return captionPendingEdits?.at(-1);
   }, [pendingEdits, captionDetails._id]);
 
-  const handleUpdateTimestamp = (payload: ITranscriptTimestamps) => {
+  const handleUpdateTimestamp = async (payload: ITranscriptTimestamps) => {
     setIsEditing(false);
 
-    setEditInfo((prev) => ({
-      ...prev,
-      wps: 0,
-      wpm: 0,
-      cps: 0,
-      cpm: 0,
-      cpl: 0,
-    }));
+    const clonedCloseCaption = filteredcloseCaptionDetails;
 
-    const segmentToBeUpdated = transcription
-      ? transcription
-          // eslint-disable-next-line @typescript-eslint/no-shadow
-          .filter((_, index) => index === payload.transcription_segment)
-          .map((item) => item.segments)
-          .flat(1)
-      : [];
-
-    const updatedSegmentIndex = segmentToBeUpdated.map((item) => {
-      if (item._id === payload._id) {
-        const words = payload.timestamp_text.split(' ');
-        const start = timestampToSeconds(payload.timestamp_start);
-        const end = timestampToSeconds(payload.timestamp_end);
-        const totalDuration = end - start;
-        const wordDuration = totalDuration / words.length;
-        const wordSegments: IWordSegments[] = words.map((word, idx) => {
-          const segmentStart = start + idx * wordDuration;
-          const segmentEnd = segmentStart + wordDuration;
-
-          return {
-            timestamp_end: convertSecondsToTimestamp(segmentEnd),
-            timestamp_start: convertSecondsToTimestamp(segmentStart),
-            confidence: 1.0, // example value
-            timestamp_text: word,
-            word_segment_idx: idx,
-          };
-        });
-
+    const updatedCloseCaption = clonedCloseCaption.map((item) => {
+      if (item._id === captionDetails._id) {
         return {
           ...item,
-          proofread: true,
           timestamp_start: payload.timestamp_start,
           timestamp_end: payload.timestamp_end,
-          timestamp_text: payload.timestamp_text,
-          words: wordSegments,
         };
       }
-
       return item;
     });
 
-    const updatedTranscript = transcription
-      ? transcription.map((item, index) => {
-          if (index === payload.transcription_segment) {
-            return {
-              ...item,
-              segments: updatedSegmentIndex,
-            };
-          }
-          return item;
-        })
-      : [];
+    setCloseCaptionDetails(updatedCloseCaption as any);
 
-    setTranscription(updatedTranscript);
+    try {
+      const response = await updateSegmentTimestamp({
+        process_id: processId!,
+        segment_id: captionDetails._id!,
+        timestamp_start: payload.timestamp_start,
+        timestamp_end: payload.timestamp_end,
+      });
 
-    const updatedSegmentIndexToPersist = updatedSegmentIndex.find(
-      (item) => item._id === payload._id,
-    );
-    persistVideoTranscriptIDB(
-      processId || '',
-      isTranscriptionComplete,
-      currentTranscriptPage,
-      updatedTranscript,
-    ).then(() => {
-      if (processId) {
-        updateTranscript({
-          process_id: processId,
-          transcribe_timestamps: [updatedSegmentIndexToPersist!],
-        });
-      }
-    });
+      console.log(response);
+    } catch (error) {
+      setCloseCaptionDetails(clonedCloseCaption as any);
+      console.log(error);
+    }
 
-    setTranscodedData({
-      ...transcodedData,
+    // setEditInfo((prev) => ({
+    //   ...prev,
+    //   wps: 0,
+    //   wpm: 0,
+    //   cps: 0,
+    //   cpm: 0,
+    //   cpl: 0,
+    // }));
 
-      transcript: updatedTranscript,
-    });
+    // const segmentToBeUpdated = transcription
+    //   ? transcription
+    //       // eslint-disable-next-line @typescript-eslint/no-shadow
+    //       .filter((_, index) => index === payload.transcription_segment)
+    //       .map((item) => item.segments)
+    //       .flat(1)
+    //   : [];
+
+    // const updatedSegmentIndex = segmentToBeUpdated.map((item) => {
+    //   if (item._id === payload._id) {
+    //     const words = payload.timestamp_text.split(' ');
+    //     const start = timestampToSeconds(payload.timestamp_start);
+    //     const end = timestampToSeconds(payload.timestamp_end);
+    //     const totalDuration = end - start;
+    //     const wordDuration = totalDuration / words.length;
+    //     const wordSegments: IWordSegments[] = words.map((word, idx) => {
+    //       const segmentStart = start + idx * wordDuration;
+    //       const segmentEnd = segmentStart + wordDuration;
+
+    //       return {
+    //         timestamp_end: convertSecondsToTimestamp(segmentEnd),
+    //         timestamp_start: convertSecondsToTimestamp(segmentStart),
+    //         confidence: 1.0, // example value
+    //         timestamp_text: word,
+    //         word_segment_idx: idx,
+    //       };
+    //     });
+
+    //     return {
+    //       ...item,
+    //       proofread: true,
+    //       timestamp_start: payload.timestamp_start,
+    //       timestamp_end: payload.timestamp_end,
+    //       timestamp_text: payload.timestamp_text,
+    //       words: wordSegments,
+    //     };
+    //   }
+
+    //   return item;
+    // });
+
+    // const updatedTranscript = transcription
+    //   ? transcription.map((item, index) => {
+    //       if (index === payload.transcription_segment) {
+    //         return {
+    //           ...item,
+    //           segments: updatedSegmentIndex,
+    //         };
+    //       }
+    //       return item;
+    //     })
+    //   : [];
+
+    // setTranscription(updatedTranscript);
+
+    // const updatedSegmentIndexToPersist = updatedSegmentIndex.find(
+    //   (item) => item._id === payload._id,
+    // );
+    // persistVideoTranscriptIDB(
+    //   processId || '',
+    //   isTranscriptionComplete,
+    //   currentTranscriptPage,
+    //   updatedTranscript,
+    // ).then(() => {
+    //   if (processId) {
+    //     updateTranscript({
+    //       process_id: processId,
+    //       transcribe_timestamps: [updatedSegmentIndexToPersist!],
+    //     });
+    //   }
+    // });
+
+    // setTranscodedData({
+    //   ...transcodedData,
+
+    //   transcript: updatedTranscript,
+    // });
   };
 
   const generateHighlightedHtml = () => {

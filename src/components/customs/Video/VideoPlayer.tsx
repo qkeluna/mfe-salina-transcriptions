@@ -538,6 +538,18 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     }
   }, [options.tracks]);
 
+  useEffect(() => {
+    const player = playerRef.current;
+
+    if (player && options.sources.length !== 0) {
+      // // player.removeRemoteTextTrack(existingTracks[existingTracks.length - 1]);
+      player.src({
+        src: options.sources[0].src,
+        type: options.sources[0].type,
+      });
+    }
+  }, [options.sources]);
+
   // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
     const player = playerRef.current;
