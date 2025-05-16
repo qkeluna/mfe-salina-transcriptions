@@ -7,7 +7,7 @@ export interface HighlightPosition {
   text: string;
   timestamp_start: string;
   globalIndex: number;
-  chapterId?: string;
+  chapterId?: number;
   transcription_segment: number;
   _id: string;
   originalItemIndex?: number;

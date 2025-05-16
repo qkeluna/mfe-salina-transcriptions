@@ -129,8 +129,6 @@ const SingleTranscriptChapter = ({
     return parts.map((part, index) => {
       if (regex.test(part)) {
         const highlightInfo = highlightInfosForWord[matchIndexInWord];
-        // console.log('highlightInfo', highlightInfo);
-
         matchIndexInWord++;
 
         return (
