@@ -407,7 +407,7 @@ const TranslationsHeader = () => {
         isMatchWordCountPayload: isWordCountMatch,
       });
     }
-  }, [isLowConnection]);
+  }, [isLowConnection, websocketIsDisconnected]);
 
   useEffect(() => {
     socket.on('Sentence', (data: string) => {
