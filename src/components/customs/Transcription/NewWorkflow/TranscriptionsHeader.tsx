@@ -35,6 +35,7 @@ import { Flex } from '../../Wrappers';
 import HighlightSelection from '../HighlightSelection';
 import TrancriptionDownloadButton from '../TranscriptionDownloadButton';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
+import { useVideoStore } from '@/zustand/stores';
 
 /**
  * Manages the header for the video transcription interface.
@@ -96,6 +97,9 @@ const TranscriptionsHeader = () => {
       'setShowPip',
       'setIsVideoPlaying',
     ]);
+
+  const { status } = useVideoStore(['status']);
+
   const { videoControls } = useMoveTime();
   const { isApplyModalOpen } = useIdiomsStore(['isApplyModalOpen']);
   const { user } = useAuthStore();
@@ -207,7 +211,7 @@ const TranscriptionsHeader = () => {
                       setStepIndex((prevIndex) => prevIndex + 1);
                     }
                     if (
-                      fileId === null &&
+                      status !== 'complete' &&
                       (link.path === 'makewithsalina' ||
                         link.path === 'chapter')
                     ) {

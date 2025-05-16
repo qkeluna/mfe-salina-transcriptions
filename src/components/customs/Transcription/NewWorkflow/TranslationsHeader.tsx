@@ -20,8 +20,6 @@ import {
 } from '@/components/ui/hover-card';
 import { toast } from '@/components/ui/use-toast';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
-import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
-import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
@@ -31,7 +29,6 @@ import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
 import useTranslate from '@/hooks/useTranslate';
 import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
-import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
@@ -40,7 +37,6 @@ import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import {
   transcribeStore,
   TranscriptView,
@@ -168,18 +164,18 @@ const TranslationsHeader = () => {
     createTranslateForWordMatchCount,
     handleGetTranslationProgress: handleGetTranslationProgressFromHook,
   } = useTranslate();
-  const { setSupportedLanguages } = useSupportedLanguageStore();
+  // const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
   const { resetTranslation } = useResetTranslation();
   const { transcriptAnalyzer } = useIdiomServices();
 
-  const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
-  const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
+  // const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
+  // const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { getYandexSupportedLanguages } = useYandexCountries();
-  const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
+  // const { getYandexSupportedLanguages } = useYandexCountries();
+  // const { data: yandexSupportedLanguages } = getYandexSupportedLanguages();
 
   const [translatedLanguage, setTranslatedLanguage] = useState<
     SelectedLanguage | undefined
@@ -210,39 +206,39 @@ const TranslationsHeader = () => {
     };
   }, [processIdFromParams, closeCaptionDetails]);
 
-  const sieveLanguagesMemo = useMemo(() => {
-    if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
-      return Object.entries(sieveSupportedLanguages[0])
-        .map(([key, value]) => ({
-          label: toTitleCase(value as string),
-          value: key,
-        }))
-        .sort((a: any, b: any) => {
-          if (a.label < b.label) return -1;
-          if (a.label > b.label) return 1;
-          return 0;
-        });
-    }
-    return [];
-  }, [sieveSupportedLanguages]);
+  // const sieveLanguagesMemo = useMemo(() => {
+  //   if (sieveSupportedLanguages && sieveSupportedLanguages.length > 0) {
+  //     return Object.entries(sieveSupportedLanguages[0])
+  //       .map(([key, value]) => ({
+  //         label: toTitleCase(value as string),
+  //         value: key,
+  //       }))
+  //       .sort((a: any, b: any) => {
+  //         if (a.label < b.label) return -1;
+  //         if (a.label > b.label) return 1;
+  //         return 0;
+  //       });
+  //   }
+  //   return [];
+  // }, [sieveSupportedLanguages]);
 
-  const yandexLanguagesMemo = useMemo(() => {
-    if (yandexSupportedLanguages && yandexSupportedLanguages.length > 0) {
-      const transformedData = yandexSupportedLanguages
-        .map((item: any) => ({
-          label: item.origin_language_name,
-          value: item.origin_language_code,
-        }))
-        .sort((a: SelectedLanguage, b: SelectedLanguage) => {
-          if (a.label < b.label) return -1;
-          if (a.label > b.label) return 1;
-          return 0;
-        });
+  // const yandexLanguagesMemo = useMemo(() => {
+  //   if (yandexSupportedLanguages && yandexSupportedLanguages.length > 0) {
+  //     const transformedData = yandexSupportedLanguages
+  //       .map((item: any) => ({
+  //         label: item.origin_language_name,
+  //         value: item.origin_language_code,
+  //       }))
+  //       .sort((a: SelectedLanguage, b: SelectedLanguage) => {
+  //         if (a.label < b.label) return -1;
+  //         if (a.label > b.label) return 1;
+  //         return 0;
+  //       });
 
-      return transformedData;
-    }
-    return [];
-  }, [yandexSupportedLanguages]);
+  //     return transformedData;
+  //   }
+  //   return [];
+  // }, [yandexSupportedLanguages]);
 
   const googleLanguagesMemo = useMemo(() => {
     if (allLanguage && allLanguage.length > 0) {
@@ -264,8 +260,8 @@ const TranslationsHeader = () => {
 
   const combinedSupportedLanguage: Language[] = useMemo(() => {
     const combined = [
-      ...sieveLanguagesMemo,
-      ...yandexLanguagesMemo,
+      // ...sieveLanguagesMemo,
+      // ...yandexLanguagesMemo,
       ...googleLanguagesMemo,
     ];
     const uniqueLanguages = new Map();
@@ -277,7 +273,7 @@ const TranslationsHeader = () => {
     return Array.from(uniqueLanguages.values()).sort((a, b) =>
       a.label.localeCompare(b.label),
     );
-  }, [sieveLanguagesMemo, yandexLanguagesMemo, allLanguage]);
+  }, [allLanguage]);
 
   // const filterCurrentSelectedLanguage = combinedSupportedLanguage.filter(
   //   (lang) => lang.value.toLowerCase() === translationLanguage,
@@ -403,6 +399,7 @@ const TranslationsHeader = () => {
 
   useEffect(() => {
     if (isLowConnection && translationLanguage) {
+      // stopTranslation.current = false;
       handleGetTranslationProgressFromHook({
         target_translation_iso_code: translationLanguage,
         isMatchWordCountPayload: isWordCountMatch,
@@ -580,12 +577,12 @@ const TranslationsHeader = () => {
     };
   }, [translationLanguage, isTourOpen, isWordCountMatch, isReprocessingChunk]);
 
-  useEffect(() => {
-    setSupportedLanguages({
-      sieve: sieveLanguagesMemo,
-      yandex: yandexLanguagesMemo,
-    });
-  }, [yandexLanguagesMemo, sieveLanguagesMemo]);
+  // useEffect(() => {
+  //   setSupportedLanguages({
+  //     sieve: sieveLanguagesMemo,
+  //     yandex: yandexLanguagesMemo,
+  //   });
+  // }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
   const language = useMemo(() => {
     if (!translationLanguage) return undefined;

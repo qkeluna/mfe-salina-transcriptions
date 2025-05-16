@@ -103,6 +103,7 @@ const TimeStamps = ({
     const valid = checkTimestampValidity();
 
     if (!valid) return;
+    // if (valid) return;
     const durationTime = videoPlayer.videoDuration;
     const currentStartSec = timestampToSeconds(start);
     const currentPrevSec = timestampToSeconds(end);
