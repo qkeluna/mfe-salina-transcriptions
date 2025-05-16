@@ -553,8 +553,8 @@ const VideoTranscription = () => {
       let audioUrl;
       let videoUrl;
 
-      console.log('audioBase64', audioBase64);
-      console.log('videoBase64', videoBase64);
+      // console.log('audioBase64', audioBase64);
+      // console.log('videoBase64', videoBase64);
 
       if (audioBase64) {
         audioBlob = new Blob([audioBase64], { type: 'audio/webm' });
