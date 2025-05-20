@@ -176,27 +176,6 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   ) => {
     setActiveTranscriptType(value);
 
-    if (findQuery.trim() === '') return;
-
-    if (value === 'original' && activeTranscriptType === 'both') {
-      setSearchQuery('translated', '');
-      setCurrentHighlightIndex('translated', -1);
-      translatedHighlightSearch.resetHighlight();
-
-      requestAnimationFrame(() => {
-        setSearchQuery('original', findQuery);
-
-        requestAnimationFrame(() => {
-          originalHighlightSearch.scanTextForHighlights(
-            transcriptByParagraphs,
-            findQuery,
-          );
-        });
-      });
-
-      return;
-    }
-
     if (value === 'original') {
       setSearchQuery('translated', '');
       setCurrentHighlightIndex('translated', -1);
@@ -207,20 +186,24 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       originalHighlightSearch.resetHighlight();
     }
 
-    if (value === 'both' || value === 'original') {
-      setSearchQuery('original', findQuery);
-      originalHighlightSearch.scanTextForHighlights(
-        transcriptByParagraphs,
-        findQuery,
-      );
-    }
+    if (findQuery.trim() !== '') {
+      setTimeout(() => {
+        if (value === 'both' || value === 'original') {
+          setSearchQuery('original', findQuery);
+          originalHighlightSearch.scanTextForHighlights(
+            transcriptByParagraphs,
+            findQuery,
+          );
+        }
 
-    if (value === 'both' || value === 'translated') {
-      setSearchQuery('translated', findQuery);
-      translatedHighlightSearch.scanTextForHighlights(
-        showTranslatedData,
-        findQuery,
-      );
+        if (value === 'both' || value === 'translated') {
+          setSearchQuery('translated', findQuery);
+          translatedHighlightSearch.scanTextForHighlights(
+            showTranslatedData,
+            findQuery,
+          );
+        }
+      }, 1);
     }
   };
 
