@@ -183,13 +183,17 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       setCurrentHighlightIndex('translated', -1);
       translatedHighlightSearch.resetHighlight();
 
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         setSearchQuery('original', findQuery);
-        originalHighlightSearch.scanTextForHighlights(
-          transcriptByParagraphs,
-          findQuery,
-        );
-      }, 0);
+
+        requestAnimationFrame(() => {
+          originalHighlightSearch.scanTextForHighlights(
+            transcriptByParagraphs,
+            findQuery,
+          );
+        });
+      });
+
       return;
     }
 
