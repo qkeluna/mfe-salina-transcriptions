@@ -187,21 +187,23 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
 
     if (findQuery.trim() !== '') {
-      if (value === 'both' || value === 'original') {
-        setSearchQuery('original', findQuery);
-        originalHighlightSearch.scanTextForHighlights(
-          transcriptByParagraphs,
-          findQuery,
-        );
-      }
+      setTimeout(() => {
+        if (value === 'both' || value === 'original') {
+          setSearchQuery('original', findQuery);
+          originalHighlightSearch.scanTextForHighlights(
+            transcriptByParagraphs,
+            findQuery,
+          );
+        }
 
-      if (value === 'both' || value === 'translated') {
-        setSearchQuery('translated', findQuery);
-        translatedHighlightSearch.scanTextForHighlights(
-          showTranslatedData,
-          findQuery,
-        );
-      }
+        if (value === 'both' || value === 'translated') {
+          setSearchQuery('translated', findQuery);
+          translatedHighlightSearch.scanTextForHighlights(
+            showTranslatedData,
+            findQuery,
+          );
+        }
+      }, 1);
     }
   };
 
@@ -485,7 +487,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   };
 
   // Utility functions for button states
-  const isReplaceDisabled = () => {
+  const isReplaceDisabled = (type: 'replace' | 'replaceAll') => {
     if (replaceQuery.trim() === '') return true;
     if (
       originalHighlightSearch.isReplacing ||
@@ -493,10 +495,19 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     )
       return true;
 
+    // Check if there are any highlights to replace
+    if (type === 'replaceAll') {
+      if (activeTranscriptType === 'both') {
+        return originalTotalHighlights === 0 && translatedTotalHighlights === 0;
+      }
+      return activeTranscriptType === 'original'
+        ? originalTotalHighlights === 0
+        : translatedTotalHighlights === 0;
+    }
+
     if (activeTranscriptType === 'both') {
       return originalHighlightIndex === -1 && translatedHighlightIndex === -1;
     }
-
     return activeTranscriptType === 'original'
       ? originalHighlightIndex === -1
       : translatedHighlightIndex === -1;
@@ -680,7 +691,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               variant="default"
               className="w-fit bg-black text-white hover:bg-black/60"
               type="button"
-              disabled={isReplaceDisabled()}
+              disabled={isReplaceDisabled('replace')}
               loading={isLoading && !isReplaceAll}
               onClick={handleReplaceSingle}
             >
@@ -690,7 +701,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               variant="default"
               className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
               type="button"
-              disabled={isReplaceDisabled()}
+              disabled={isReplaceDisabled('replaceAll')}
               loading={isLoading && isReplaceAll}
               onClick={handleReplaceAll}
             >

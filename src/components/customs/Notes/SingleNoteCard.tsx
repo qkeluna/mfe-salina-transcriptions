@@ -15,10 +15,12 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import Icon from '@/assets/icons/Icon';
-import Logo from '@/assets/New Salina Favicon.svg';
+import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
+import { getImageUrl } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -28,7 +30,6 @@ import { useState } from 'react';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -40,6 +41,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   ]);
   const { setSelectedNote, setSelectedNoteToMove, selectedNote } =
     useNotesStore();
+  const { salinaToken } = useAuthStore();
   const { pathname } = useLocation();
   const documentroute = pathname.includes('document');
   const transcriptionsroute =
@@ -151,7 +153,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         {item?.images?.length !== 0 && (
           <div className="flex items-center justify-center rounded-md border border-stroke-card min-w-[100px]">
             <img
-              src={item?.images[0]}
+              // src={item?.images[0]}
+              src={getImageUrl(`${item?.images[0]}`, salinaToken.access_token)}
               alt=""
               className="w-full h-20 rounded-md object-cover"
             />
@@ -165,10 +168,16 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           ) : (
             <img
               className="w-5 h-5 rounded-full"
-              src={
-                `https://www.google.com/s2/favicons?domain=${item?.website?.url}` ||
-                Logo
-              }
+              src={getImageUrl(
+                // `https://www.google.com/s2/favicons?domain=${item?.website?.url}`,
+                `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${item?.website?.url}`,
+                salinaToken.access_token,
+              )}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src =
+                  'https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://undefined&size=16';
+              }}
               alt="salina_logo"
             />
           )}
