@@ -400,8 +400,6 @@ const TranslationsHeader = () => {
   useEffect(() => {
     if (translationLanguage && (websocketIsDisconnected || isLowConnection)) {
       // stopTranslation.current = false;
-      console.log('isLowConnection', isLowConnection);
-      console.log('websocketIsDisconnected', websocketIsDisconnected);
       handleGetTranslationProgressFromHook({
         target_translation_iso_code: translationLanguage,
         isMatchWordCountPayload: isWordCountMatch,
@@ -637,16 +635,16 @@ const TranslationsHeader = () => {
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
-          !isInChapterRoute &&
           'grid grid-cols-2 px-0 mr-[6px]',
-        isInChapterRoute && 'flex-1',
+        isInChapterRoute && 'flex-1 border-b-0',
+        isInChapterRoute && hideTranslatedData && 'grid grid-cols-2 px-0',
       )}
     >
       <div
         className={cn(
           'relative py-2 px-2 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
-          isInChapterRoute && 'hidden',
+          isInChapterRoute && 'invisible',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
         )}
@@ -728,10 +726,11 @@ const TranslationsHeader = () => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             isInChapterRoute &&
-            'bg-transparent px-0',
+            'bg-transparent px-0 ml-[3px] pl-6 border-l-2',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           shouldTruncateHeader && !hideTranslatedData && 'gap-0',
+          isInChapterRoute && hideTranslatedData && 'pl-6 border-l-2',
         )}
       >
         <VideoTranslateButton

@@ -7,6 +7,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import useMoveTime from '@/hooks/useMoveTime';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useChapterStore } from '@/zustand/stores/chapterStore';
@@ -16,7 +17,6 @@ import {
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import useMoveTime from '@/hooks/useMoveTime';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 
 interface SingleTranscriptTranslatedProps {
@@ -118,29 +118,78 @@ const SingleTranslatedTranscriptChapter = ({
         timestampToSeconds(word.timestamp_end) <= end,
     );
 
-    return wordsWithinTimestamp?.map((textData, index) => {
-      return (
-        <span key={`chapter-word-${index}-${textData.word_id}`}>
-          <span className=""> </span>
-          <span
-            id={`text-id-${textData?.timestamp_start}`}
-            className={cn(
-              'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
-            )}
-            onClick={() => {
-              jumpTime({
-                time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
-              });
-            }}
-          >
-            {searchQuery
-              ? highlightText(textData.timestamp_text, index)
-              : textData.timestamp_text?.trim() || ''}
-          </span>
-        </span>
-      );
+    if (!wordsWithinTimestamp || wordsWithinTimestamp.length === 0) return null;
+
+    // Group words into paragraphs: max 10 sentences
+    const paragraphs: Array<{
+      words: typeof wordsWithinTimestamp;
+      originalIndices: number[];
+    }> = [];
+    let currentParagraph: typeof wordsWithinTimestamp = [];
+    let currentOriginalIndices: number[] = [];
+    let sentenceCount = 0;
+
+    wordsWithinTimestamp.forEach((word, originalIndex) => {
+      currentParagraph.push(word);
+      currentOriginalIndices.push(originalIndex);
+
+      if (/[.!?]+$/.test(word.timestamp_text.trim())) {
+        sentenceCount++;
+      }
+
+      if (sentenceCount === 10) {
+        paragraphs.push({
+          words: currentParagraph,
+          originalIndices: currentOriginalIndices,
+        });
+        currentParagraph = [];
+        currentOriginalIndices = [];
+        sentenceCount = 0;
+      }
     });
+
+    // Push remaining words into paragraph
+    if (currentParagraph.length > 0) {
+      paragraphs.push({
+        words: currentParagraph,
+        originalIndices: currentOriginalIndices,
+      });
+    }
+
+    return (
+      <>
+        {paragraphs.map((paragraph, paraIndex) => (
+          <p key={`paragraph-${paraIndex}`} className="mb-4">
+            {paragraph.words.map((textData, index) => (
+              <span
+                key={`chapter-word-${paraIndex}-${index}-${textData.word_id}`}
+              >
+                <span className=""> </span>
+                <span
+                  id={`text-id-${textData?.timestamp_start}`}
+                  className={cn(
+                    'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
+                  )}
+                  onClick={() => {
+                    jumpTime({
+                      time: timestampToSeconds(textData?.timestamp_start),
+                      pauseVideo: true,
+                    });
+                  }}
+                >
+                  {searchQuery
+                    ? highlightText(
+                        textData.timestamp_text,
+                        paragraph.originalIndices[index],
+                      )
+                    : textData.timestamp_text?.trim() || ''}
+                </span>
+              </span>
+            ))}
+          </p>
+        ))}
+      </>
+    );
   };
 
   if (isTranslatingTranscript) {

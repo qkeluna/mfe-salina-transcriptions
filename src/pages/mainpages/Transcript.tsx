@@ -295,7 +295,8 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     <div
       className={cn(
         'bg-red-400/0 h-[75%]',
-        (makewithairoute || isInChapter) && 'h-full',
+        makewithairoute && 'h-full',
+        isInChapter && 'h-[93%]',
         className,
       )}
     >
