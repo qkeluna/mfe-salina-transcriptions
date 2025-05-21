@@ -166,41 +166,95 @@ const SingleTranscriptChapter = ({
         timestampToSeconds(word.timestamp_end) <= end,
     );
 
+    if (!wordsWithinTimestamp || wordsWithinTimestamp.length === 0) return null;
+
+    // Group words into paragraphs: max 10 sentences
+    const paragraphs: Array<{
+      words: typeof wordsWithinTimestamp;
+      originalIndices: number[];
+    }> = [];
+    let currentParagraph: typeof wordsWithinTimestamp = [];
+    let currentOriginalIndices: number[] = [];
+    let sentenceCount = 0;
+
+    wordsWithinTimestamp.forEach((word, originalIndex) => {
+      currentParagraph.push(word);
+      currentOriginalIndices.push(originalIndex);
+
+      if (/[.!?]+$/.test(word.timestamp_text.trim())) {
+        sentenceCount++;
+      }
+
+      if (sentenceCount === 10) {
+        paragraphs.push({
+          words: currentParagraph,
+          originalIndices: currentOriginalIndices,
+        });
+        currentParagraph = [];
+        currentOriginalIndices = [];
+        sentenceCount = 0;
+      }
+    });
+
+    // Push remaining words into last paragraph
+    if (currentParagraph.length > 0) {
+      paragraphs.push({
+        words: currentParagraph,
+        originalIndices: currentOriginalIndices,
+      });
+    }
+
     const sentences = wordsWithinTimestamp
       .map((word) => word.timestamp_text)
       .join(' ');
 
-    return wordsWithinTimestamp?.map((textData, index) => {
-      return (
-        <span key={`chapter-word-${index}-${textData.word_segment_idx}`}>
-          <span className=""> </span>
-          <span
-            id={`text-id-${textData?.timestamp_start}`}
-            className={cn(
-              'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-              isHighlightedText &&
-                activeWordKey?.timestamp_start === textData?.timestamp_start &&
-                activeWordKey?.timestamp_text === textData?.timestamp_text &&
-                'text-white bg-[#E05044]',
-              isWordConfidenceOn &&
-                confidenceColor(textData?.confidence || 100, theme),
-            )}
-            onClick={() => {
-              setEditInfo(sentences);
-              jumpTime({
-                time: timestampToSeconds(textData?.timestamp_start),
-                pauseVideo: true,
-              });
-            }}
-          >
-            {searchQuery
-              ? highlightText(textData.timestamp_text, index)
-              : textData.timestamp_text?.trim() || textData.word?.trim() || ''}
-          </span>
-        </span>
-      );
-    });
+    return (
+      <>
+        {paragraphs.map((paragraph, paraIndex) => (
+          <p key={`paragraph-${paraIndex}`} className="mb-4">
+            {paragraph.words.map((textData, index) => (
+              <span
+                key={`chapter-word-${paraIndex}-${index}-${textData.word_segment_idx}`}
+              >
+                <span className=""> </span>
+                <span
+                  id={`text-id-${textData?.timestamp_start}`}
+                  className={cn(
+                    'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
+                    isHighlightedText &&
+                      activeWordKey?.timestamp_start ===
+                        textData?.timestamp_start &&
+                      activeWordKey?.timestamp_text ===
+                        textData?.timestamp_text &&
+                      'text-white bg-[#E05044]',
+                    isWordConfidenceOn &&
+                      confidenceColor(textData?.confidence || 100, theme),
+                  )}
+                  onClick={() => {
+                    setEditInfo(sentences);
+                    jumpTime({
+                      time: timestampToSeconds(textData?.timestamp_start),
+                      pauseVideo: true,
+                    });
+                  }}
+                >
+                  {searchQuery
+                    ? highlightText(
+                        textData.timestamp_text,
+                        paragraph.originalIndices[index],
+                      )
+                    : textData.timestamp_text?.trim() ||
+                      textData.word?.trim() ||
+                      ''}
+                </span>
+              </span>
+            ))}
+          </p>
+        ))}
+      </>
+    );
   };
+
   /**
    * Submits the edited transcription segment, updating the transcription context and
    * persisting the changes to the IndexedDB.

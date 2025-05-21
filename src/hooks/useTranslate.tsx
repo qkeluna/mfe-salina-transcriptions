@@ -1760,7 +1760,7 @@ const useTranslate = () => {
           isTranslationProgressInProgress.current = false;
           handleGetTranslationProgress({
             target_translation_iso_code: target_translation_iso_code!,
-            isMatchWordCountPayload: isMatchWordCountPayload,
+            isMatchWordCountPayload,
             callIdiomAnalyzer: true,
             resetTranslation: false,
           });

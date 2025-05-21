@@ -250,7 +250,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         isInChapter && 'h-full overflow-hidden',
       )}
     >
-      {!isInChapter && !isInMakeWithSalina && (
+      {!isInMakeWithSalina && (
         <div className="sticky top-0 z-10">
           {/* <VideoTranslatedTo /> */}
           <TranslationsHeader />
