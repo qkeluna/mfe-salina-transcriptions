@@ -552,12 +552,15 @@ const TranslationsHeader = () => {
             duration: 5000,
             description: parseData.details,
           });
-          setTranslatedSentencesDetails([]);
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-            refetchApi: true,
-          });
+
+          if (parseData.details !== 'idiom extraction complete') {
+            setTranslatedSentencesDetails([]);
+            showTranslatedSentences({
+              target_translation_iso_code: translationLanguage!,
+              isWordCountMatchPayload: isWordCountMatch,
+              refetchApi: true,
+            });
+          }
         });
       }
 

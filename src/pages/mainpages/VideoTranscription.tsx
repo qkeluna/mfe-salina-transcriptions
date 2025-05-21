@@ -557,14 +557,14 @@ const VideoTranscription = () => {
       // console.log('videoBase64', videoBase64);
 
       if (audioBase64) {
-        audioBlob = new Blob([audioBase64], { type: 'audio/webm' });
+        audioBlob = audioBase64;
       }
 
       if (videoBase64) {
-        videoBlob = new Blob([videoBase64], { type: 'video/webm' });
+        videoBlob = videoBase64;
       }
 
-      if (audioBlob) {  
+      if (audioBlob) {
         audioUrl = URL.createObjectURL(audioBlob);
       }
 
@@ -578,6 +578,7 @@ const VideoTranscription = () => {
       // const audioUrl = audioBase64
       //   ? URL.createObjectURL(audioBase64 as Blob)
       //   : '';
+
       const video_source = new File([new Blob([videoBase64])], 'input');
 
       setTranscodedData(
@@ -615,6 +616,7 @@ const VideoTranscription = () => {
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
+          setStatus('complete');
         }
       }
     }
@@ -702,6 +704,8 @@ const VideoTranscription = () => {
       file_size: Number(fileSizeSieve),
       type: fileTypeSieve || '',
     });
+
+    socket.emit('join_room', response.data.file_id);
 
     setSearchParams((prev) => {
       prev.delete('tmpFileId');
