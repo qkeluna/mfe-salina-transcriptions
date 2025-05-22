@@ -5,20 +5,25 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { ModeToggle } from '@/components/ui/mode-toggle';
+import useMoveTime from '@/hooks/useMoveTime';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useVideoStore } from '@/zustand/stores';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
   NavLink,
@@ -26,16 +31,11 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { SearchIcon } from 'lucide-react';
-import useMoveTime from '@/hooks/useMoveTime';
-import TranscriptInProgressModal from '../TranscriptInProgressModal';
 import { Flex } from '../../Wrappers';
-import HighlightSelection from '../HighlightSelection';
-import TrancriptionDownloadButton from '../TranscriptionDownloadButton';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
-import { useVideoStore } from '@/zustand/stores';
+import HighlightSelection from '../HighlightSelection';
+import TranscriptInProgressModal from '../TranscriptInProgressModal';
+import TrancriptionDownloadButton from '../TranscriptionDownloadButton';
 
 /**
  * Manages the header for the video transcription interface.

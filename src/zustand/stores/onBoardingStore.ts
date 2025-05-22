@@ -38,6 +38,9 @@ type OnboardingStoreProps = {
   activeNavLink: string | null;
   setActiveNavLink: (navLink: string | null) => void;
 
+  transcriptTypeDropdownOpen: boolean;
+  setTranscriptTypeDropdownOpen: (response: boolean) => void;
+
   onBoardingValues: OnboardingProps;
   setOnboardingValues: (response: Partial<OnboardingProps>) => void;
 
@@ -155,6 +158,10 @@ export const useOnboardingStore = create<OnboardingStoreProps>()(
       })),
     activeNavLink: null,
     setActiveNavLink: (navLink) => set({ activeNavLink: navLink }),
+
+    transcriptTypeDropdownOpen: false,
+    setTranscriptTypeDropdownOpen: (response: boolean) =>
+      set({ transcriptTypeDropdownOpen: response }),
 
     onBoardingValues: initialValue,
     setOnboardingValues: (response: Partial<OnboardingProps>) =>

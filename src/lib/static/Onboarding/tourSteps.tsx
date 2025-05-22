@@ -1,13 +1,14 @@
+import ClosedCaptionImage from '@/assets/onboarding/ClosedCaptions.svg';
+import MakeWithAiImage from '@/assets/onboarding/MakeWithAI.svg';
+import TranscriptionImage from '@/assets/onboarding/Transcription.svg';
 import {
   GenericStep,
   TranslateStep,
 } from '@/components/customs/Onboarding/OnboardingTooltip';
 import { Step } from 'react-joyride';
-import TranscriptionImage from '@/assets/onboarding/Transcription.svg';
-import MakeWithAiImage from '@/assets/onboarding/MakeWithAI.svg';
-import ClosedCaptionImage from '@/assets/onboarding/ClosedCaptions.svg';
 
 export const defaultTourSteps: Step[] = [
+  // Step 0: Translate Button
   {
     target: '.translate-button',
     content: 'Do you want to translate your language?',
@@ -22,6 +23,7 @@ export const defaultTourSteps: Step[] = [
     tooltipComponent: TranslateStep,
     placement: 'bottom-start',
   },
+  // Step 1: Language Dropdown if Yes
   {
     target: '#language-dropdown',
     content: '',
@@ -36,8 +38,9 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
   },
+  // Step 2: Transcription Dropdown View
   {
-    target: '#transcription-navlink-transcription',
+    target: '#transcription-view',
     content: '',
     disableBeacon: true,
     styles: {
@@ -50,6 +53,7 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
   },
+  // Step 3: Transcription Content
   {
     target: '#transcription-navlink-transcription',
     title: 'Transcription Screen',
@@ -90,8 +94,9 @@ export const defaultTourSteps: Step[] = [
     disableBeacon: true,
     placement: 'center',
   },
+  // Step 4: Closed Caption Dropdown View
   {
-    target: '#transcription-navlink-closecaption',
+    target: '#closecaption-view',
     content: '',
     disableBeacon: true,
     styles: {
@@ -104,8 +109,9 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
   },
+  // Step 5: Closed Caption Content
   {
-    target: '#transcription-navlink-closecaption',
+    target: '#transcript-type-dropdown-button',
     title: 'Closed Captions',
     content: 'Refine your content precisely',
     data: {
@@ -134,8 +140,9 @@ export const defaultTourSteps: Step[] = [
     disableBeacon: true,
     placement: 'center',
   },
+  // Step 6: Sentence Dropdown View
   {
-    target: '#transcription-navlink-makewithai',
+    target: '#sentence-view',
     content: '',
     disableBeacon: true,
     styles: {
@@ -148,80 +155,9 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
   },
+  // Step 7: Sentence Content
   {
-    target: '#transcription-navlink-makewithai',
-    title: 'Use AI to transform your transcript into various content formats',
-    content: 'Available AI Tools',
-    data: {
-      image: MakeWithAiImage,
-      content: [
-        {
-          title: 'Podcast Shownotes',
-          description: 'Generate comprehensive episode summaries',
-        },
-        {
-          title: 'Podcast Outline',
-          description: 'Create structured content breakdowns.',
-        },
-        {
-          title: 'Podcast Key Topics',
-          description: 'Extract notable quotes from your content.',
-        },
-        {
-          title: 'Podcast Quotes',
-          description: 'Extract notable quotes from your content.',
-        },
-      ],
-    },
-    tooltipComponent: GenericStep,
-    spotlightClicks: true,
-    placement: 'center',
-  },
-  {
-    target: '#transcription-navlink-makewithai',
-    title: 'Sub-screens',
-    content: 'Multitask your creation!',
-    data: {
-      image: MakeWithAiImage,
-      content: [
-        {
-          title: 'Podcast Shownotes',
-          description: 'Generate comprehensive episode summaries',
-        },
-        {
-          title: 'Transcription',
-          description: 'Access full transcript easily',
-        },
-        {
-          title: 'Notes',
-          description: 'Create and store content-related notes',
-        },
-        {
-          title: 'AI Content Generation',
-          description: 'Convert transcripts to professional formats',
-        },
-      ],
-    },
-    tooltipComponent: GenericStep,
-    spotlightClicks: true,
-    placement: 'center',
-  },
-  {
-    target: '#transcription-navlink-sentence',
-    content: '',
-    disableBeacon: true,
-    styles: {
-      tooltip: {
-        opacity: 0,
-      },
-      options: {
-        arrowColor: 'transparent',
-      },
-    },
-    spotlightClicks: true,
-  },
-  {
-    target: '#transcription-navlink-sentence',
+    target: '#transcript-type-dropdown-button',
     title: 'Sentences',
     content: ' Analyze and refine transcripts in detail',
     data: {
@@ -277,6 +213,78 @@ export const defaultTourSteps: Step[] = [
         {
           title: 'Streamlined Review',
           description: 'Navigate through key content points efficiently',
+        },
+      ],
+    },
+    tooltipComponent: GenericStep,
+    spotlightClicks: true,
+    placement: 'center',
+  },
+  {
+    target: '#transcription-navlink-makewithsalina',
+    content: '',
+    disableBeacon: true,
+    styles: {
+      tooltip: {
+        opacity: 0,
+      },
+      options: {
+        arrowColor: 'transparent',
+      },
+    },
+    spotlightClicks: true,
+  },
+  {
+    target: '#transcription-navlink-makewithsalina',
+    title: 'Use AI to transform your transcript into various content formats',
+    content: 'Available AI Tools',
+    data: {
+      image: MakeWithAiImage,
+      content: [
+        {
+          title: 'Podcast Shownotes',
+          description: 'Generate comprehensive episode summaries',
+        },
+        {
+          title: 'Podcast Outline',
+          description: 'Create structured content breakdowns.',
+        },
+        {
+          title: 'Podcast Key Topics',
+          description: 'Extract notable quotes from your content.',
+        },
+        {
+          title: 'Podcast Quotes',
+          description: 'Extract notable quotes from your content.',
+        },
+      ],
+    },
+    tooltipComponent: GenericStep,
+    spotlightClicks: true,
+    placement: 'center',
+  },
+  {
+    target: '#transcription-header-route-makewithsalina',
+    title: 'Sub-screens',
+    content: 'Multitask your creation!',
+    data: {
+      image: MakeWithAiImage,
+      content: [
+        {
+          title: 'Podcast Shownotes',
+          description: 'Generate comprehensive episode summaries',
+        },
+        {
+          title: 'Transcription',
+          description: 'Access full transcript easily',
+        },
+        {
+          title: 'Notes',
+          description: 'Create and store content-related notes',
+        },
+        {
+          title: 'AI Content Generation',
+          description: 'Convert transcripts to professional formats',
         },
       ],
     },

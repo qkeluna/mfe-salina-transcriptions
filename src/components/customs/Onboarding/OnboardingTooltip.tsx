@@ -100,9 +100,10 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               </Button>
               <div
                 className="w-full"
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
+                onClick={() => {
+                  // userDetailsMutation({ salina_walkthrough: true });
+                  sessionStorage.setItem('salina_walkthrough', 'true');
+                }}
               >
                 <Button {...closeProps} variant="default" className="w-full">
                   End
@@ -112,9 +113,9 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
           ) : (
             <>
               <div
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
+                onClick={() => {
+                  userDetailsMutation({ salina_walkthrough: true });
+                }}
               >
                 <Button {...skipProps} variant="outline">
                   Skip
