@@ -8,7 +8,7 @@ export const AUTH = {
   FORGOT_PASSWORD: `${CONFIG.API_URL}/auth/forgot_password`,
   CHANGE_PASSWORD: `${CONFIG.API_URL}/auth/change_password`,
   LOGOUT: `${CONFIG.API_URL}/auth/logout`,
-  UPDATE: `${CONFIG.API_URL}/user/update`,
+  UPDATE: `${CONFIG.API_URL}/auth/v1/user/update-profile`,
   RESEND: `${CONFIG.API_URL}/auth/resend_verification`,
   NEW_TOKEN: `${CONFIG.API_URL}/auth/v1/auth/new_tokens`,
 };

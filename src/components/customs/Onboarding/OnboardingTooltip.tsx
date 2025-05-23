@@ -3,11 +3,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import { updateUserDetailService } from '@/dataServices/auth/updateUserDetails';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
+import { useMutation } from 'react-query';
 
 interface ContentItem {
   title: string;
@@ -27,12 +29,16 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
     setIsTourOpen,
   } = useOnboardingStore();
   const { user, setUser } = useAuthStore();
+  const { updateUserDetails } = updateUserDetailService();
+  const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
   const { onClick, ...rest } = primaryProps;
 
   const handleSkipClick = () => {
     if (index === 0) {
       setStepIndex(1);
     } else {
+      userDetailsMutation({ salina_walkthrough: true });
+
       const updatedUser = { ...user, salina_walkthrough: true };
       setUser(updatedUser);
 
@@ -106,8 +112,9 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   const { setStepIndex, setActiveNavLink } = useOnboardingStore();
   const { user, setUser } = useAuthStore();
   const { theme } = useTheme();
-  // const { updateUserDetails } = updateUserDetailService();
-  // const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
+  const { updateUserDetails } = updateUserDetailService();
+  const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
+
   return (
     <div
       {...tooltipProps}
@@ -154,7 +161,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             <>
               <Button
                 onClick={() => {
-                  setStepIndex(-2);
+                  setStepIndex(1);
                   setActiveNavLink('transcription');
                 }}
                 variant="outline"
@@ -164,7 +171,8 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               <div
                 className="w-full"
                 onClick={() => {
-                  // Update local storage for now
+                  userDetailsMutation({ salina_walkthrough: true });
+
                   const updatedUser = { ...user, salina_walkthrough: true };
                   setUser(updatedUser);
                 }}
@@ -178,7 +186,8 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             <>
               <div
                 onClick={() => {
-                  // Update local storage for now
+                  userDetailsMutation({ salina_walkthrough: true });
+
                   const updatedUser = { ...user, salina_walkthrough: true };
                   setUser(updatedUser);
                 }}
