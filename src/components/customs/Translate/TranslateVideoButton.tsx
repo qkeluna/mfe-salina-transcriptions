@@ -13,7 +13,7 @@ const TranslateVideoButton = ({
   language: SelectedLanguage | null;
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setLanguageDropdownOpen } = useOnboardingStore();
+  const { setLanguageDropdownOpen, setIsTourOpen } = useOnboardingStore();
 
   const {
     setIsWordCountMatch,
@@ -67,6 +67,9 @@ const TranslateVideoButton = ({
 
     // Close the language dropdown after translation is initiated
     setLanguageDropdownOpen(false);
+    setIsTourOpen(false);
+
+    sessionStorage.setItem('onboarding_in_progress', 'true');
   };
 
   return (

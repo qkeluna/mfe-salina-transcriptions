@@ -2,11 +2,12 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Button } from '@/components/ui';
-import { updateUserDetailService } from '@/dataServices/auth/updateUserDetails';
+import { useTheme } from '@/components/ui/theme-provider';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
-import { useMutation } from 'react-query';
 
 interface ContentItem {
   title: string;
@@ -17,39 +18,76 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
   step,
   primaryProps,
   tooltipProps,
+  index,
 }) => {
-  const { setLanguageDropdownOpen, setStepIndex } = useOnboardingStore();
+  const {
+    setLanguageDropdownOpen,
+    setStepIndex,
+    setActiveNavLink,
+    setIsTourOpen,
+  } = useOnboardingStore();
+  const { user, setUser } = useAuthStore();
   const { onClick, ...rest } = primaryProps;
+
+  const handleSkipClick = () => {
+    if (index === 0) {
+      setStepIndex(1);
+    } else {
+      const updatedUser = { ...user, salina_walkthrough: true };
+      setUser(updatedUser);
+
+      setIsTourOpen(false);
+    }
+  };
+
+  const handleYesClick = () => {
+    if (index === 0) {
+      setLanguageDropdownOpen(true);
+    } else if (index === 2) {
+      const transcriptionEl = document.querySelector(
+        '#transcription-view',
+      ) as HTMLElement;
+      if (transcriptionEl) {
+        transcriptionEl.click();
+        setStepIndex(3);
+      }
+    } else if (index === 8) {
+      setActiveNavLink('chapter');
+    } else if (index === 10) {
+      setActiveNavLink('makewithsalina');
+    }
+  };
+
   return (
     <div
       {...tooltipProps}
-      className="bg-[#FFFFFF] text-#01010B p-4 rounded-lg shadow-lg w-[400px]"
+      className="bg-background-main text-text-paragraph p-4 rounded-lg shadow-lg w-[400px]"
+      style={{ zIndex: 9999999 }}
     >
-      <h2 className="mb-1 text-base font-semibold">{step.content}</h2>
-      <h3 className="text-md text-#01010B mb-4">Select your language</h3>
-      <div className="flex justify-end space-x-2">
+      <h2 className="text-base font-medium">{step.content || step.title}</h2>
+      <h2 className="text-base font-normal">{step.data.subContent}</h2>
+      <div
+        className={cn(
+          'flex justify-end space-x-2',
+          (step.title === 'Closed Captions' || step.title === 'Sentences') &&
+            'hidden',
+        )}
+      >
         <Button
-          onClick={() => {
-            setStepIndex(0);
-          }}
-          // {...rest}
-          className="text-black text-md"
+          onClick={handleSkipClick}
+          {...rest}
           variant="ghost"
+          className="text-text-paragraph border-none p-2 hover:bg-hover-main focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
         >
           Skip
         </Button>
-        <div
-          onClick={() => {
-            setLanguageDropdownOpen(true);
-            setStepIndex(1);
-          }}
-        >
+        <div onClick={handleYesClick}>
           <Button
-            // {...primaryProps}
+            {...primaryProps}
             variant="ghost"
-            className="text-black text-md"
+            className="text-text-paragraph border-none p-2 hover:bg-hover-main"
           >
-            Yes
+            {index === 0 ? 'Yes' : 'Continue'}
           </Button>
         </div>
       </div>
@@ -66,19 +104,31 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   closeProps,
 }) => {
   const { setStepIndex, setActiveNavLink } = useOnboardingStore();
-  const { updateUserDetails } = updateUserDetailService();
-  const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
+  const { user, setUser } = useAuthStore();
+  const { theme } = useTheme();
+  // const { updateUserDetails } = updateUserDetailService();
+  // const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
   return (
-    <div {...tooltipProps} className="bg-white rounded-lg shadow-lg w-[490px]">
+    <div
+      {...tooltipProps}
+      className="bg-background-main rounded-lg shadow-lg w-[490px]"
+    >
       <img
         src={step.data.image}
         alt={step.content as string}
         className="w-full rounded-t-lg"
       />
-      <div className="px-10 py-6 space-y-6">
+      <div className="px-10 py-6 space-y-6 text-text-paragraph">
         <div className="text-center">
           <h2 className="text-xl font-bold">{step.title}</h2>
-          <p className="text-[#3F3F3E]">{step.content}</p>
+          <p
+            className={cn(
+              'text-[#3F3F3E]',
+              theme === 'dark' && 'text-text-paragraph/80',
+            )}
+          >
+            {step.content}
+          </p>
         </div>
         <div>
           {Array.isArray(step.data.content) && (
@@ -86,7 +136,14 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               {(step.data.content as ContentItem[]).map((item, _) => (
                 <li key={item.title} className="mb-4">
                   <span className="font-semibold">{item.title}</span>
-                  <p className="mt-1 ml-5 text-[#3F3F3E]">{item.description}</p>
+                  <p
+                    className={cn(
+                      'mt-1 ml-5 text-[#3F3F3E]',
+                      theme === 'dark' && 'text-text-paragraph/80',
+                    )}
+                  >
+                    {item.description}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -107,8 +164,9 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               <div
                 className="w-full"
                 onClick={() => {
-                  // userDetailsMutation({ salina_walkthrough: true });
-                  sessionStorage.setItem('salina_walkthrough', 'true');
+                  // Update local storage for now
+                  const updatedUser = { ...user, salina_walkthrough: true };
+                  setUser(updatedUser);
                 }}
               >
                 <Button {...closeProps} variant="default" className="w-full">
@@ -120,7 +178,9 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             <>
               <div
                 onClick={() => {
-                  userDetailsMutation({ salina_walkthrough: true });
+                  // Update local storage for now
+                  const updatedUser = { ...user, salina_walkthrough: true };
+                  setUser(updatedUser);
                 }}
               >
                 <Button {...skipProps} variant="outline">

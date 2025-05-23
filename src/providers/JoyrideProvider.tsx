@@ -15,10 +15,14 @@ const JoyrideContext = createContext<JoyrideContextType | undefined>(undefined);
 export const JoyrideProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [isTourOpen, setIsTourOpen] = useState(false);
   const [tourSteps, setTourSteps] = useState<Step[]>(defaultTourSteps);
-  const { stepIndex, setStepIndex, setTranscriptTypeDropdownOpen } =
-    useOnboardingStore();
+  const {
+    stepIndex,
+    setStepIndex,
+    setTranscriptTypeDropdownOpen,
+    isTourOpen,
+    setIsTourOpen,
+  } = useOnboardingStore();
 
   const contextValue = useMemo(
     () => ({
@@ -35,21 +39,6 @@ export const JoyrideProvider: React.FC<{ children: ReactNode }> = ({
 
     if (action === 'close' || type === 'tour:end') {
       setIsTourOpen(false);
-    }
-
-    if (index === 1 && type === 'step:after') {
-      setTranscriptTypeDropdownOpen(true);
-
-      // Wait for the dropdown to be visible before checking for transcription element
-      setTimeout(() => {
-        const transcriptionEl = document.querySelector('#transcription-view');
-
-        if (transcriptionEl) {
-          setStepIndex(2);
-        } else {
-          console.warn('Transcription element not found');
-        }
-      }, 300);
     }
 
     if (index === 3 && type === 'step:after') {
@@ -88,6 +77,9 @@ export const JoyrideProvider: React.FC<{ children: ReactNode }> = ({
   return (
     <JoyrideContext.Provider value={contextValue}>
       <Joyride
+        floaterProps={{
+          hideArrow: !!(stepIndex === 1),
+        }}
         steps={tourSteps}
         run={isTourOpen}
         continuous

@@ -12,12 +12,15 @@ export const defaultTourSteps: Step[] = [
   {
     target: '.translate-button',
     content: 'Do you want to translate your language?',
+    data: {
+      subContent: 'Select your language',
+    },
     disableBeacon: true,
     styles: {
       options: {
-        backgroundColor: '#1D1D22',
-        textColor: '#FFFFFF',
-        arrowColor: '#1D1D22',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
       },
     },
     tooltipComponent: TranslateStep,
@@ -40,18 +43,22 @@ export const defaultTourSteps: Step[] = [
   },
   // Step 2: Transcription Dropdown View
   {
-    target: '#transcription-view',
-    content: '',
+    target: '#transcript-type-dropdown-button',
+    content: 'Transcription Screen',
+    data: {
+      subContent: 'Manage your transcriptions here!',
+    },
     disableBeacon: true,
     styles: {
-      tooltip: {
-        opacity: 0,
-      },
       options: {
-        arrowColor: 'transparent',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
+        zIndex: 1000000,
       },
     },
-    spotlightClicks: true,
+    tooltipComponent: TranslateStep,
+    placement: 'bottom-start',
   },
   // Step 3: Transcription Content
   {
@@ -83,7 +90,6 @@ export const defaultTourSteps: Step[] = [
         },
       ],
     },
-
     styles: {
       options: {
         arrowColor: 'transparent',
@@ -97,17 +103,23 @@ export const defaultTourSteps: Step[] = [
   // Step 4: Closed Caption Dropdown View
   {
     target: '#closecaption-view',
+    title: 'Closed Captions',
     content: '',
+    data: {
+      subContent: 'Refine your content precisely',
+    },
     disableBeacon: true,
     styles: {
-      tooltip: {
-        opacity: 0,
-      },
       options: {
-        arrowColor: 'transparent',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
+        zIndex: 1000000,
       },
     },
     spotlightClicks: true,
+    tooltipComponent: TranslateStep,
+    placement: 'bottom-start',
   },
   // Step 5: Closed Caption Content
   {
@@ -143,17 +155,23 @@ export const defaultTourSteps: Step[] = [
   // Step 6: Sentence Dropdown View
   {
     target: '#sentence-view',
+    title: 'Sentences',
     content: '',
+    data: {
+      subContent: 'Analyze and refine transcripts in detail',
+    },
     disableBeacon: true,
     styles: {
-      tooltip: {
-        opacity: 0,
-      },
       options: {
-        arrowColor: 'transparent',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
+        zIndex: 1000000,
       },
     },
     spotlightClicks: true,
+    tooltipComponent: TranslateStep,
+    placement: 'bottom-start',
   },
   // Step 7: Sentence Content
   {
@@ -181,20 +199,26 @@ export const defaultTourSteps: Step[] = [
     spotlightClicks: true,
     placement: 'center',
   },
+  // Step 8: Chapter Tab View
   {
     target: '#transcription-navlink-chapter',
-    content: '',
+    content: 'Chapters',
+    data: {
+      subContent: 'Main concepts at a glance',
+    },
     disableBeacon: true,
     styles: {
-      tooltip: {
-        opacity: 0,
-      },
       options: {
-        arrowColor: 'transparent',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
+        zIndex: 1000000,
       },
     },
-    spotlightClicks: true,
+    tooltipComponent: TranslateStep,
+    placement: 'bottom-start',
   },
+  // Step 9: Chapter Content
   {
     target: '#transcription-navlink-chapter',
     title: 'Chapters',
@@ -220,20 +244,27 @@ export const defaultTourSteps: Step[] = [
     spotlightClicks: true,
     placement: 'center',
   },
+  // Step 10: Make With Salina Tab View
   {
     target: '#transcription-navlink-makewithsalina',
-    content: '',
+    content: 'Make With Salina',
+    data: {
+      subContent:
+        'Use AI to transform your transcript into various content formats',
+    },
     disableBeacon: true,
     styles: {
-      tooltip: {
-        opacity: 0,
-      },
       options: {
-        arrowColor: 'transparent',
+        backgroundColor: 'var(--background-main)',
+        textColor: 'var(--text-paragraph)',
+        arrowColor: 'var(--background-main)',
+        zIndex: 1000000,
       },
     },
-    spotlightClicks: true,
+    tooltipComponent: TranslateStep,
+    placement: 'bottom-start',
   },
+  // Step 11: Make With Salina Content
   {
     target: '#transcription-navlink-makewithsalina',
     title: 'Use AI to transform your transcript into various content formats',
@@ -263,6 +294,7 @@ export const defaultTourSteps: Step[] = [
     spotlightClicks: true,
     placement: 'center',
   },
+  // Step 12: Make With Salina Sub-screens View
   {
     target: '#transcription-header-route-makewithsalina',
     title: 'Sub-screens',

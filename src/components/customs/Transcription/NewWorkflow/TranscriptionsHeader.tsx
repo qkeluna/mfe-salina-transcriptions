@@ -8,11 +8,9 @@ import { ModeToggle } from '@/components/ui/mode-toggle';
 import useMoveTime from '@/hooks/useMoveTime';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
-import { useJoyride } from '@/providers/JoyrideProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useVideoStore } from '@/zustand/stores';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
@@ -102,7 +100,6 @@ const TranscriptionsHeader = () => {
 
   const { videoControls } = useMoveTime();
   const { isApplyModalOpen } = useIdiomsStore(['isApplyModalOpen']);
-  const { user } = useAuthStore();
   const { state, search, pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -110,9 +107,7 @@ const TranscriptionsHeader = () => {
   const fileId = searchParams.get('fileId');
 
   const transcriptionNavLinkRef = useRef<HTMLAnchorElement>(null);
-  const { setStepIndex, activeNavLink, setActiveNavLink } =
-    useOnboardingStore();
-  const { isTourOpen } = useJoyride();
+  const { activeNavLink, setActiveNavLink } = useOnboardingStore();
 
   const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
   const { reset: resetChatroom } = useChatroomStore();
@@ -141,6 +136,18 @@ const TranscriptionsHeader = () => {
     if (activeNavLink === 'transcription') {
       transcriptionNavLinkRef.current?.click();
       setActiveNavLink(null); // Reset after clicking
+    } else if (activeNavLink === 'chapter') {
+      (
+        document.querySelector('#transcription-navlink-chapter') as HTMLElement
+      )?.click();
+      setActiveNavLink(null);
+    } else if (activeNavLink === 'makewithsalina') {
+      (
+        document.querySelector(
+          '#transcription-navlink-makewithsalina',
+        ) as HTMLElement
+      )?.click();
+      setActiveNavLink(null);
     }
   }, [activeNavLink, setActiveNavLink]);
 
@@ -206,10 +213,6 @@ const TranscriptionsHeader = () => {
                   to={`${activeNavLink === 'transcription' ? 'transcription' : link.path}${search}`}
                   state={{ ...state }}
                   onClick={(e) => {
-                    if (isTourOpen && fileId && !user?.salina_walkthrough) {
-                      // Move to the next step when a spotlight click is triggered
-                      setStepIndex((prevIndex) => prevIndex + 1);
-                    }
                     if (
                       status !== 'complete' &&
                       (link.path === 'makewithsalina' ||
@@ -290,10 +293,6 @@ const TranscriptionsHeader = () => {
             to={`${activeNavLink === 'transcription' ? 'transcription' : MAIN_ROUTES.MAKE_WITH_AI}${search}`}
             state={{ ...state }}
             onClick={(e) => {
-              if (isTourOpen && fileId && !user?.salina_walkthrough) {
-                // Move to the next step when a spotlight click is triggered
-                setStepIndex((prevIndex) => prevIndex + 1);
-              }
               if (fileId === null && makewithsalinaroute) {
                 setModalConfig({
                   modalChildren: (

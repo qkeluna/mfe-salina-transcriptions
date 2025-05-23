@@ -338,21 +338,16 @@ const TranslationsHeader = () => {
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
 
-        // Handle onboarding step progression
-        if (isTourOpen) {
-          setTranscriptTypeDropdownOpen(true);
+        const onboardingInProgress = sessionStorage.getItem(
+          'onboarding_in_progress',
+        );
 
-          // Add a delay to ensure UI elements are ready
-          setTimeout(() => {
-            const transcriptionEl = document.querySelector(
-              '#transcription-view',
-            );
-            if (transcriptionEl) {
-              setStepIndex(2);
-            } else {
-              console.warn('Transcription element not found');
-            }
-          }, 500);
+        // Handle onboarding step progression
+        if (onboardingInProgress && !user.salina_walkthrough) {
+          setIsTourOpen(true);
+          setStepIndex(2);
+
+          sessionStorage.removeItem('onboarding_in_progress');
         }
 
         showTranslatedSegments({

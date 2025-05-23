@@ -35,6 +35,10 @@ type OnboardingStoreProps = {
   setLanguageDropdownOpen: (response: boolean) => void;
   stepIndex: number;
   setStepIndex: (index: number | ((prevIndex: number) => number)) => void;
+
+  isTourOpen: boolean;
+  setIsTourOpen: (response: boolean) => void;
+
   activeNavLink: string | null;
   setActiveNavLink: (navLink: string | null) => void;
 
@@ -156,6 +160,10 @@ export const useOnboardingStore = create<OnboardingStoreProps>()(
         stepIndex:
           typeof response === 'function' ? response(state.stepIndex) : response,
       })),
+
+    isTourOpen: false,
+    setIsTourOpen: (response: boolean) => set({ isTourOpen: response }),
+
     activeNavLink: null,
     setActiveNavLink: (navLink) => set({ activeNavLink: navLink }),
 

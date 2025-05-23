@@ -193,3 +193,8 @@
   background-color: #3C9AFB;
   color: black;
 }
+
+.__floater__arrow svg polygon  {
+  fill: rgb(var(--color-background-main));
+}
+
