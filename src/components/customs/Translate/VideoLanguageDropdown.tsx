@@ -15,11 +15,13 @@ import TranslateVideoButton from './TranslateVideoButton';
 interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
   isVideo?: boolean;
+  onLanguageSelect?: () => void;
 }
 
 const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   languageOptions,
   isVideo,
+  onLanguageSelect,
 }) => {
   const { supportedLanguages } = useSupportedLanguageStore();
 
@@ -68,6 +70,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
 
   const handleLanguageSelectWrapper = (language: SelectedLanguage) => {
     setSelectedLanguage(language);
+    onLanguageSelect?.();
   };
 
   return (

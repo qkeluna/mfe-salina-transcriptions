@@ -6,6 +6,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import {
@@ -16,8 +18,6 @@ import {
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import useMediaQuery from '@/hooks/useMediaQuery';
-import { ellipseText } from '@/lib/helpers/ellipseText';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 
@@ -122,6 +122,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
       <DropdownMenuContent
         id="language-dropdown"
         className="translate-x-4 language-dropdown"
+        data-tour-element="language-dropdown"
       >
         <VideoLanguageDropdown isVideo languageOptions={allLanguage} />
       </DropdownMenuContent>

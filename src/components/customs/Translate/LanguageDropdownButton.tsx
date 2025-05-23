@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useSieveSupportedLanguages } from '@/dataServices/salina/getSieveCountries';
 import { useYandexCountries } from '@/dataServices/salina/getYandexCountries';
+import useTranslate from '@/hooks/useTranslate';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
@@ -16,7 +17,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import useTranslate from '@/hooks/useTranslate';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import LanguageDropdown from './LanguageDropdown';
 
