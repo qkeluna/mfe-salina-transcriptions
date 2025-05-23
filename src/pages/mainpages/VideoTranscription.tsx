@@ -57,7 +57,9 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
@@ -144,14 +146,14 @@ const VideoTranscription = () => {
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
-  // const fileId = searchParams.get('fileId');
+  const fileId = searchParams.get('fileId');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
-  // const translationLanguage = searchParams.get('tl');
-  // const translationService = searchParams.get('translationService');
+  const translationLanguage = searchParams.get('tl');
+  const translationService = searchParams.get('translationService');
   const showPdfViewer = searchParams.get('showPdfViewer');
 
   // const [callParagraph, setCallParagraph] = useState(false);
@@ -276,19 +278,6 @@ const VideoTranscription = () => {
       retry: 0,
     });
 
-  // const {
-  //   data: transcriptParagraphs,
-  //   hasNextPage: isParagraphHasNextPage,
-  //   fetchNextPage: fetchNextPageParagraphs,
-  //   refetch: refetchParagraphs,
-  // } = getInfiniteTranscripts({
-  //   payload: {
-  //     processId: id || '',
-  //     ...(cachePage.current && { skip: cachePage.current }),
-  //   },
-  //   enable: !!transcriptionApiData && transcription?.length === 0,
-  // });
-
   const { getInfiniteSegments, getInfiniteParagraphs } = videoService();
 
   const [callSegments, setCallSegments] = useState(false);
@@ -331,8 +320,8 @@ const VideoTranscription = () => {
     'waveformIsReady',
     'showTimeline',
   ]);
-  // const { user } = useAuthStore();
-  // const { setIsTourOpen } = useJoyride();
+  const { user } = useAuthStore();
+  const { setIsTourOpen } = useJoyride();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
@@ -1108,15 +1097,15 @@ const VideoTranscription = () => {
     };
   }, [refetchParagraphs]);
 
-  // useEffect(() => {
-  //   if (!user?.salina_walkthrough && fileId) {
-  //     if (translationLanguage !== null || translationService !== null) {
-  //       setIsTourOpen(false);
-  //     } else {
-  //       setIsTourOpen(true);
-  //     }
-  //   }
-  // }, [user?.salina_walkthrough, fileId]);
+  useEffect(() => {
+    if (!user?.salina_walkthrough && fileId && status === 'complete') {
+      if (translationLanguage !== null || translationService !== null) {
+        setIsTourOpen(false);
+      } else {
+        setIsTourOpen(true);
+      }
+    }
+  }, [user?.salina_walkthrough, fileId, status]);
 
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;

@@ -10,20 +10,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTranscript';
 import { useShareTranscribe } from '@/dataServices/salina/share';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { cn, getTranslationService } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -33,6 +34,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useEffect } from 'react';
 import { useMutation } from 'react-query';
 import {
   NavLink,
@@ -40,8 +42,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { useEffect } from 'react';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { Flex } from '../Wrappers';
 import SalinaTranscribeButton from './SalinaTranscribeButton';
 
