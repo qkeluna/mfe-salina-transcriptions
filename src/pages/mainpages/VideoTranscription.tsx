@@ -1100,14 +1100,14 @@ const VideoTranscription = () => {
   }, [refetchParagraphs]);
 
   useEffect(() => {
-    if (!user?.salina_walkthrough && fileId) {
+    if (!user?.salina_walkthrough && fileId && status === 'complete') {
       if (translationLanguage !== null || translationService !== null) {
         setIsTourOpen(false);
       } else {
         setIsTourOpen(true);
       }
     }
-  }, [user?.salina_walkthrough, fileId]);
+  }, [user?.salina_walkthrough, fileId, status]);
 
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
