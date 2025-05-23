@@ -506,8 +506,6 @@ const VideoTranscription = () => {
       const audioUrl = URL.createObjectURL(getAudioBlob);
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
-      console.log('audioUrl', audioUrl);
-
       if (id) {
         persistVideoBase64IDB(id, getVideoBlob);
         persistAudioBase64IDB(id, getAudioBlob);
