@@ -104,6 +104,7 @@ const TranslationsHeader = () => {
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
+  const isOnboarding = searchParams.get('onboarding') === 'true';
 
   const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
@@ -343,7 +344,10 @@ const TranslationsHeader = () => {
         );
 
         // Handle onboarding step progression
-        if (onboardingInProgress && !user.salina_walkthrough) {
+        if (
+          (onboardingInProgress || isOnboarding) &&
+          !user.salina_walkthrough
+        ) {
           setIsTourOpen(true);
           setStepIndex(2);
 
@@ -590,7 +594,8 @@ const TranslationsHeader = () => {
       socket.off('fos_status');
     };
   }, [translationLanguage, isTourOpen, isWordCountMatch, isReprocessingChunk]);
-
+  // console.log('isTourOpen', isTourOpen);
+  // console.log('user.salina_walkthrough', user.salina_walkthrough);
   // useEffect(() => {
   //   setSupportedLanguages({
   //     sieve: sieveLanguagesMemo,

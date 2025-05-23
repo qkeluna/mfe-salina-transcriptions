@@ -35,8 +35,15 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
     } else {
       const updatedUser = { ...user, salina_walkthrough: true };
       setUser(updatedUser);
-
       setIsTourOpen(false);
+
+      // Store onboarding state in localStorage
+      localStorage.setItem('onboarding_completed', 'true');
+
+      // Remove onboarding from URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete('onboarding');
+      window.history.replaceState({}, '', url);
     }
   };
 
@@ -106,8 +113,19 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   const { setStepIndex, setActiveNavLink } = useOnboardingStore();
   const { user, setUser } = useAuthStore();
   const { theme } = useTheme();
-  // const { updateUserDetails } = updateUserDetailService();
-  // const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
+
+  const removeOnboardingFromUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('onboarding');
+    window.history.replaceState({}, '', url);
+  };
+
+  const handleEndClick = () => {
+    const updatedUser = { ...user, salina_walkthrough: true };
+    setUser(updatedUser);
+    removeOnboardingFromUrl();
+  };
+
   return (
     <div
       {...tooltipProps}
@@ -161,14 +179,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               >
                 Start over
               </Button>
-              <div
-                className="w-full"
-                onClick={() => {
-                  // Update local storage for now
-                  const updatedUser = { ...user, salina_walkthrough: true };
-                  setUser(updatedUser);
-                }}
-              >
+              <div className="w-full" onClick={handleEndClick}>
                 <Button {...closeProps} variant="default" className="w-full">
                   End
                 </Button>
@@ -176,13 +187,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             </>
           ) : (
             <>
-              <div
-                onClick={() => {
-                  // Update local storage for now
-                  const updatedUser = { ...user, salina_walkthrough: true };
-                  setUser(updatedUser);
-                }}
-              >
+              <div onClick={handleEndClick}>
                 <Button {...skipProps} variant="outline">
                   Skip
                 </Button>
