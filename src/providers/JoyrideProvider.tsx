@@ -37,9 +37,10 @@ export const JoyrideProvider: React.FC<{ children: ReactNode }> = ({
       setIsTourOpen(false);
     }
 
-    if (index === 1) {
+    if (index === 1 && type === 'step:after') {
       setTranscriptTypeDropdownOpen(true);
 
+      // Wait for the dropdown to be visible before checking for transcription element
       setTimeout(() => {
         const transcriptionEl = document.querySelector('#transcription-view');
 

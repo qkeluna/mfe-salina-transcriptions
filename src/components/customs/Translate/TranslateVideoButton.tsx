@@ -2,6 +2,7 @@
 import { Button, Checkbox } from '@/components/ui';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -12,6 +13,7 @@ const TranslateVideoButton = ({
   language: SelectedLanguage | null;
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { setLanguageDropdownOpen } = useOnboardingStore();
 
   const {
     setIsWordCountMatch,
@@ -62,6 +64,9 @@ const TranslateVideoButton = ({
     );
 
     setIsWordCountMatch(wordMatch);
+
+    // Close the language dropdown after translation is initiated
+    setLanguageDropdownOpen(false);
   };
 
   return (

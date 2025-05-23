@@ -23,26 +23,32 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
   return (
     <div
       {...tooltipProps}
-      className="bg-[#1D1D22] text-white p-4 rounded-lg shadow-lg w-[400px]"
+      className="bg-[#FFFFFF] text-#01010B p-4 rounded-lg shadow-lg w-[400px]"
     >
-      <h2 className="mb-4 text-xl font-bold">{step.content}</h2>
+      <h2 className="mb-1 text-base font-semibold">{step.content}</h2>
+      <h3 className="text-md text-#01010B mb-4">Select your language</h3>
       <div className="flex justify-end space-x-2">
         <Button
           onClick={() => {
-            setStepIndex(1);
+            setStepIndex(0);
           }}
-          {...rest}
-          className="text-black bg-white hover:bg-gray-200"
+          // {...rest}
+          className="text-black text-md"
+          variant="ghost"
         >
-          No
+          Skip
         </Button>
         <div
           onClick={() => {
             setLanguageDropdownOpen(true);
-            setStepIndex(0);
+            setStepIndex(1);
           }}
         >
-          <Button {...primaryProps} variant="default">
+          <Button
+            // {...primaryProps}
+            variant="ghost"
+            className="text-black text-md"
+          >
             Yes
           </Button>
         </div>

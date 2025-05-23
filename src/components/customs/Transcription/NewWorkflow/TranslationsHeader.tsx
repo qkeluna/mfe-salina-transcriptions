@@ -337,7 +337,23 @@ const TranslationsHeader = () => {
         isTranslatedSegmentFetched.current = true;
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
-        // setTranslatedProgress(0);
+
+        // Handle onboarding step progression
+        if (isTourOpen) {
+          setTranscriptTypeDropdownOpen(true);
+
+          // Add a delay to ensure UI elements are ready
+          setTimeout(() => {
+            const transcriptionEl = document.querySelector(
+              '#transcription-view',
+            );
+            if (transcriptionEl) {
+              setStepIndex(2);
+            } else {
+              console.warn('Transcription element not found');
+            }
+          }, 500);
+        }
 
         showTranslatedSegments({
           process_id: processIdFromParams!,
@@ -367,14 +383,6 @@ const TranslationsHeader = () => {
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
-
-        // if (translationLanguage) {
-        //   showTranslatedSentences({
-        //     target_translation_iso_code: translationLanguage!,
-        //     isWordCountMatchPayload: isWordCountMatch,
-        //     callApi: true,
-        //   });
-        // }
       }
     } catch (error) {
       isTranslatedSegmentFetched.current = false;
@@ -456,10 +464,10 @@ const TranslationsHeader = () => {
         parseData.hasOwnProperty('status') &&
         parseData.status === 'processing'
       ) {
-        if (!isTourOpen && !user?.salina_walkthrough) {
-          setStepIndex(2);
-          setIsTourOpen(true);
-        }
+        // if (!isTourOpen && !user?.salina_walkthrough) {
+        //   setStepIndex(2);
+        //   setIsTourOpen(true);
+        // }
 
         setIsReprocessingChunk(false);
         handleGetTranslationProgress();
