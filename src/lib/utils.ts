@@ -1,8 +1,8 @@
 /* eslint-disable prefer-destructuring */
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { addHours, format as fnsFormat, intervalToDuration } from 'date-fns';
 import { DateTime } from 'luxon';
+import { twMerge } from 'tailwind-merge';
 import { TRANSLATION_SERVICE } from './constants';
 
 const date = new Date();
@@ -140,4 +140,15 @@ export const formatDateAndTimeWithDateFns = (dateString: string) => {
     date: dateFormatter.format(currentDate),
     time: timeFormatter.format(currentDate),
   };
+};
+
+export const getImageUrl = (url: string, token: string): string => {
+  if (!url) {
+    return '';
+  }
+
+  // Make sure URL is properly formatted
+  const imageUrl = `${window.location.origin}/resources/u/r/load/?url=${encodeURIComponent(url)}&token=${token}`;
+
+  return imageUrl;
 };

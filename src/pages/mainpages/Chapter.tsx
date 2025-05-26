@@ -6,30 +6,29 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 import SingleChapter from '@/components/customs/Chapter/SingleChapter';
+import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
 import Grid from '@/components/customs/Wrappers/Grid';
-import { cn } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useToast } from '@/components/ui/use-toast';
+import newTokenService from '@/dataServices/auth/newToken';
 import { useChapterServices } from '@/dataServices/salina/chaptersService';
+import { useChapterData } from '@/hooks/useChapterData';
+import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
+import { BEBOT } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import {
   ChapterItemType,
   useChapterStore,
 } from '@/zustand/stores/chapterStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useToast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import { BEBOT } from '@/shared/endpoints/endpoints';
-import ChapterSkeleton from '@/components/customs/Skeletons/ChapterSkeleton';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChapterData } from '@/hooks/useChapterData';
-import newTokenService from '@/dataServices/auth/newToken';
-import VideoTranslatedTo from '@/components/customs/Transcription/VideoTranslatedTo';
-import { convertSecondsToTimestamp } from '@/lib/helpers/stringHelpers';
 import Transcript from './Transcript';
 
 interface StreamingChapter {
@@ -386,7 +385,7 @@ const Chapter = () => {
       <Grid colsStart={2} className="h-full">
         <div
           className={cn(
-            'space-y-10 mt-[90px] min-w-0 overflow-y-auto scrollbar pb-6',
+            'space-y-10 mt-[22px] min-w-0 overflow-y-auto scrollbar pb-6',
             displayChapters.length > 0 && 'px-4 pb-14',
           )}
         >
@@ -471,7 +470,8 @@ const Chapter = () => {
                   'bg-input-and-foreground-main',
               )}
             >
-              <VideoTranslatedTo />
+              {/* <VideoTranslatedTo /> */}
+              {/* <TranslationsHeader /> */}
             </div>
           </div>
           <div

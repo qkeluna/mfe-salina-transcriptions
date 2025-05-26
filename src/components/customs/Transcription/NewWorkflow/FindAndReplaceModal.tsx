@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-lonely-if */
 /* eslint-disable no-nested-ternary */
 import Icon from '@/assets/icons/Icon';
@@ -187,21 +188,23 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
 
     if (findQuery.trim() !== '') {
-      if (value === 'both' || value === 'original') {
-        setSearchQuery('original', findQuery);
-        originalHighlightSearch.scanTextForHighlights(
-          transcriptByParagraphs,
-          findQuery,
-        );
-      }
+      setTimeout(() => {
+        if (value === 'both' || value === 'original') {
+          setSearchQuery('original', findQuery);
+          originalHighlightSearch.scanTextForHighlights(
+            transcriptByParagraphs,
+            findQuery,
+          );
+        }
 
-      if (value === 'both' || value === 'translated') {
-        setSearchQuery('translated', findQuery);
-        translatedHighlightSearch.scanTextForHighlights(
-          showTranslatedData,
-          findQuery,
-        );
-      }
+        if (value === 'both' || value === 'translated') {
+          setSearchQuery('translated', findQuery);
+          translatedHighlightSearch.scanTextForHighlights(
+            showTranslatedData,
+            findQuery,
+          );
+        }
+      }, 1);
     }
   };
 
@@ -485,7 +488,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   };
 
   // Utility functions for button states
-  const isReplaceDisabled = () => {
+  const isReplaceDisabled = (type: 'replace' | 'replaceAll') => {
     if (replaceQuery.trim() === '') return true;
     if (
       originalHighlightSearch.isReplacing ||
@@ -493,10 +496,19 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     )
       return true;
 
+    // Check if there are any highlights to replace
+    if (type === 'replaceAll') {
+      if (activeTranscriptType === 'both') {
+        return originalTotalHighlights === 0 && translatedTotalHighlights === 0;
+      }
+      return activeTranscriptType === 'original'
+        ? originalTotalHighlights === 0
+        : translatedTotalHighlights === 0;
+    }
+
     if (activeTranscriptType === 'both') {
       return originalHighlightIndex === -1 && translatedHighlightIndex === -1;
     }
-
     return activeTranscriptType === 'original'
       ? originalHighlightIndex === -1
       : translatedHighlightIndex === -1;
@@ -543,9 +555,39 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isFindAndReplaceModalOpen) {
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-content',
+        );
+
+        const isFindAndReplaceModal = !!(event.target as Element).closest(
+          '.find-and-replace-modal',
+        );
+
+        if (isTranscriptContainer || isFindAndReplaceModal) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        setIsFindAndReplaceModalOpen(false);
+        resetState();
+      }
+    };
+
+    if (isFindAndReplaceModalOpen) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isFindAndReplaceModalOpen]);
+
   return (
     <motion.div
-      className="scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
+      className="find-and-replace-modal scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
       drag
       dragControls={controls}
       dragMomentum={false}
@@ -680,7 +722,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               variant="default"
               className="w-fit bg-black text-white hover:bg-black/60"
               type="button"
-              disabled={isReplaceDisabled()}
+              disabled={isReplaceDisabled('replace')}
               loading={isLoading && !isReplaceAll}
               onClick={handleReplaceSingle}
             >
@@ -690,7 +732,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               variant="default"
               className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
               type="button"
-              disabled={isReplaceDisabled()}
+              disabled={isReplaceDisabled('replaceAll')}
               loading={isLoading && isReplaceAll}
               onClick={handleReplaceAll}
             >

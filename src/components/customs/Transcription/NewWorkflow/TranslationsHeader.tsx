@@ -36,7 +36,9 @@ import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { videoPlayerStore } from '@/zustand/stores';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import {
   transcribeStore,
   TranscriptView,
@@ -87,16 +89,23 @@ const TranslationsHeader = () => {
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
 
-  // const { setStepIndex } = useOnboardingStore();
-  // const { user } = useAuthStore();
+  const {
+    setStepIndex,
+    stepIndex,
+    transcriptTypeDropdownOpen,
+    setTranscriptTypeDropdownOpen,
+  } = useOnboardingStore();
+  const { user } = useAuthStore();
   // const { getUserTranslateBySegment } = useTranslateQuery();
-  const { isTourOpen } = useJoyride();
+  const { isTourOpen, setIsTourOpen } = useJoyride();
   const { status } = useVideoStore(['status']);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
   const processIdFromParams = searchParams.get('processId');
+  const isOnboarding = searchParams.get('onboarding') === 'true';
+
   const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
@@ -329,7 +338,21 @@ const TranslationsHeader = () => {
         isTranslatedSegmentFetched.current = true;
         setIsTranslatingTranscript(false);
         setIsReprocessingTranslation(false);
-        // setTranslatedProgress(0);
+
+        const onboardingInProgress = sessionStorage.getItem(
+          'onboarding_in_progress',
+        );
+
+        // Handle onboarding step progression
+        if (
+          (onboardingInProgress || isOnboarding) &&
+          !user.salina_walkthrough
+        ) {
+          setIsTourOpen(true);
+          setStepIndex(2);
+
+          sessionStorage.removeItem('onboarding_in_progress');
+        }
 
         showTranslatedSegments({
           process_id: processIdFromParams!,
@@ -359,14 +382,6 @@ const TranslationsHeader = () => {
         queryClient.invalidateQueries({
           queryKey: [`${baseQueryKeyVideoDetails}`],
         });
-
-        // if (translationLanguage) {
-        //   showTranslatedSentences({
-        //     target_translation_iso_code: translationLanguage!,
-        //     isWordCountMatchPayload: isWordCountMatch,
-        //     callApi: true,
-        //   });
-        // }
       }
     } catch (error) {
       isTranslatedSegmentFetched.current = false;
@@ -400,8 +415,6 @@ const TranslationsHeader = () => {
   useEffect(() => {
     if (translationLanguage && (websocketIsDisconnected || isLowConnection)) {
       // stopTranslation.current = false;
-      console.log('isLowConnection', isLowConnection);
-      console.log('websocketIsDisconnected', websocketIsDisconnected);
       handleGetTranslationProgressFromHook({
         target_translation_iso_code: translationLanguage,
         isMatchWordCountPayload: isWordCountMatch,
@@ -446,20 +459,20 @@ const TranslationsHeader = () => {
 
       resetReactVirtualized();
 
-      // if (
-      //   parseData.hasOwnProperty('status') &&
-      //   parseData.status === 'processing'
-      // ) {
-      //   // if (!isTourOpen && !user?.salina_walkthrough) {
-      //   //   setStepIndex(2);
-      //   //   setIsTourOpen(true);
-      //   // }
+      if (
+        parseData.hasOwnProperty('status') &&
+        parseData.status === 'processing'
+      ) {
+        // if (!isTourOpen && !user?.salina_walkthrough) {
+        //   setStepIndex(2);
+        //   setIsTourOpen(true);
+        // }
 
-      //   setIsReprocessingChunk(false);
-      //   handleGetTranslationProgress();
+        setIsReprocessingChunk(false);
+        handleGetTranslationProgress();
 
-      //   return;
-      // }
+        return;
+      }
 
       setIsReprocessingChunk(false);
       handleGetTranslationProgress();
@@ -552,12 +565,15 @@ const TranslationsHeader = () => {
             duration: 5000,
             description: parseData.details,
           });
-          setTranslatedSentencesDetails([]);
-          showTranslatedSentences({
-            target_translation_iso_code: translationLanguage!,
-            isWordCountMatchPayload: isWordCountMatch,
-            refetchApi: true,
-          });
+
+          if (parseData.details !== 'idiom extraction complete') {
+            setTranslatedSentencesDetails([]);
+            showTranslatedSentences({
+              target_translation_iso_code: translationLanguage!,
+              isWordCountMatchPayload: isWordCountMatch,
+              refetchApi: true,
+            });
+          }
         });
       }
 
@@ -578,7 +594,8 @@ const TranslationsHeader = () => {
       socket.off('fos_status');
     };
   }, [translationLanguage, isTourOpen, isWordCountMatch, isReprocessingChunk]);
-
+  // console.log('isTourOpen', isTourOpen);
+  // console.log('user.salina_walkthrough', user.salina_walkthrough);
   // useEffect(() => {
   //   setSupportedLanguages({
   //     sieve: sieveLanguagesMemo,
@@ -634,25 +651,27 @@ const TranslationsHeader = () => {
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
-          !isInChapterRoute &&
           'grid grid-cols-2 px-0 mr-[6px]',
-        isInChapterRoute && 'flex-1',
+        isInChapterRoute && 'flex-1 border-b-0',
+        isInChapterRoute && hideTranslatedData && 'grid grid-cols-2 px-0',
       )}
     >
       <div
         className={cn(
           'relative py-2 px-2 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
-          isInChapterRoute && 'hidden',
+          isInChapterRoute && 'invisible',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
         )}
       >
-        <DropdownMenu>
+        <DropdownMenu
+          open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
+        >
           <DropdownMenuTrigger>
             <Button
               id="transcript-type-dropdown-button"
-              className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+              className="transcript-type-dropdown-button capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
               variant="outline"
               icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
@@ -660,16 +679,34 @@ const TranslationsHeader = () => {
               <p>{getLabelFromPath(location.pathname)}</p>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
+          <DropdownMenuContent
+            id="transcript-type-dropdown-content"
+            className="transcript-type-dropdown-content"
+          >
             {transcriptionLang.link.map((itemMenu) => {
               return (
                 <DropdownMenuItem
-                  id={`${itemMenu.label}-view`}
-                  key={`${itemMenu.label}-view`}
-                  className="capitalize cursor-pointer"
+                  id={`${itemMenu.path}-view`}
+                  key={`${itemMenu.path}-view`}
+                  className={`${itemMenu.path}-view capitalize cursor-pointer`}
                   onClick={() => {
                     setSelectedTranscriptView(itemMenu.label as TranscriptView);
                     navigate(`${itemMenu.path}${search}`);
+
+                    if (isTourOpen && stepIndex === 2) {
+                      setTranscriptTypeDropdownOpen(false);
+                      setStepIndex(3);
+                    }
+
+                    if (isTourOpen && stepIndex === 4) {
+                      setTranscriptTypeDropdownOpen(false);
+                      setStepIndex(5);
+                    }
+
+                    if (isTourOpen && stepIndex === 6) {
+                      setTranscriptTypeDropdownOpen(false);
+                      setStepIndex(7);
+                    }
                   }}
                 >
                   {itemMenu.label}
@@ -725,10 +762,11 @@ const TranslationsHeader = () => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             isInChapterRoute &&
-            'bg-transparent px-0',
+            'bg-transparent px-0 ml-[3px] pl-6 border-l-2',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           shouldTruncateHeader && !hideTranslatedData && 'gap-0',
+          isInChapterRoute && hideTranslatedData && 'pl-6 border-l-2',
         )}
       >
         <VideoTranslateButton

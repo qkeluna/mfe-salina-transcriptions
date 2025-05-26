@@ -57,11 +57,14 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -144,14 +147,12 @@ const VideoTranscription = () => {
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
-  // const fileId = searchParams.get('fileId');
+  const fileId = searchParams.get('fileId');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
-  // const translationLanguage = searchParams.get('tl');
-  // const translationService = searchParams.get('translationService');
   const showPdfViewer = searchParams.get('showPdfViewer');
 
   // const [callParagraph, setCallParagraph] = useState(false);
@@ -166,7 +167,12 @@ const VideoTranscription = () => {
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
-  const { resetTranslatedData } = useTranslatedStore(['resetTranslatedData']);
+  const { resetTranslatedData, isTranslatingTranscript, hideTranslatedData } =
+    useTranslatedStore([
+      'resetTranslatedData',
+      'isTranslatingTranscript',
+      'hideTranslatedData',
+    ]);
   const { setCallSentences, setSentencesDetails } = useIdiomsStore([
     'setCallSentences',
     'setSentencesDetails',
@@ -276,19 +282,6 @@ const VideoTranscription = () => {
       retry: 0,
     });
 
-  // const {
-  //   data: transcriptParagraphs,
-  //   hasNextPage: isParagraphHasNextPage,
-  //   fetchNextPage: fetchNextPageParagraphs,
-  //   refetch: refetchParagraphs,
-  // } = getInfiniteTranscripts({
-  //   payload: {
-  //     processId: id || '',
-  //     ...(cachePage.current && { skip: cachePage.current }),
-  //   },
-  //   enable: !!transcriptionApiData && transcription?.length === 0,
-  // });
-
   const { getInfiniteSegments, getInfiniteParagraphs } = videoService();
 
   const [callSegments, setCallSegments] = useState(false);
@@ -331,8 +324,9 @@ const VideoTranscription = () => {
     'waveformIsReady',
     'showTimeline',
   ]);
-  // const { user } = useAuthStore();
-  // const { setIsTourOpen } = useJoyride();
+  const { user } = useAuthStore();
+  const { setIsTourOpen } = useJoyride();
+  const { setStepIndex } = useOnboardingStore();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
@@ -506,8 +500,6 @@ const VideoTranscription = () => {
       const audioUrl = URL.createObjectURL(getAudioBlob);
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
-      console.log('audioUrl', audioUrl);
-
       if (id) {
         persistVideoBase64IDB(id, getVideoBlob);
         persistAudioBase64IDB(id, getAudioBlob);
@@ -557,14 +549,14 @@ const VideoTranscription = () => {
       // console.log('videoBase64', videoBase64);
 
       if (audioBase64) {
-        audioBlob = new Blob([audioBase64], { type: 'audio/webm' });
+        audioBlob = audioBase64;
       }
 
       if (videoBase64) {
-        videoBlob = new Blob([videoBase64], { type: 'video/webm' });
+        videoBlob = videoBase64;
       }
 
-      if (audioBlob) {  
+      if (audioBlob) {
         audioUrl = URL.createObjectURL(audioBlob);
       }
 
@@ -578,6 +570,7 @@ const VideoTranscription = () => {
       // const audioUrl = audioBase64
       //   ? URL.createObjectURL(audioBase64 as Blob)
       //   : '';
+
       const video_source = new File([new Blob([videoBase64])], 'input');
 
       setTranscodedData(
@@ -615,6 +608,7 @@ const VideoTranscription = () => {
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
+          setStatus('complete');
         }
       }
     }
@@ -702,6 +696,8 @@ const VideoTranscription = () => {
       file_size: Number(fileSizeSieve),
       type: fileTypeSieve || '',
     });
+
+    socket.emit('join_room', response.data.file_id);
 
     setSearchParams((prev) => {
       prev.delete('tmpFileId');
@@ -1106,15 +1102,25 @@ const VideoTranscription = () => {
     };
   }, [refetchParagraphs]);
 
-  // useEffect(() => {
-  //   if (!user?.salina_walkthrough && fileId) {
-  //     if (translationLanguage !== null || translationService !== null) {
-  //       setIsTourOpen(false);
-  //     } else {
-  //       setIsTourOpen(true);
-  //     }
-  //   }
-  // }, [user?.salina_walkthrough, fileId]);
+  useEffect(() => {
+    if (!user?.salina_walkthrough && fileId && status === 'complete') {
+      const timer = setTimeout(() => {
+        if (isTranslatingTranscript) {
+          setIsTourOpen(false);
+        } else {
+          if (!hideTranslatedData) {
+            setStepIndex(2);
+          } else {
+            setStepIndex(0);
+          }
+          setIsTourOpen(false);
+          setTimeout(() => setIsTourOpen(true), 50);
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [user?.salina_walkthrough, fileId, status, isTranslatingTranscript]);
 
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
