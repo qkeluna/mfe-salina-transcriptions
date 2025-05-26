@@ -64,6 +64,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -152,8 +153,6 @@ const VideoTranscription = () => {
   const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
-  const translationLanguage = searchParams.get('tl');
-  const translationService = searchParams.get('translationService');
   const showPdfViewer = searchParams.get('showPdfViewer');
 
   // const [callParagraph, setCallParagraph] = useState(false);
@@ -168,7 +167,12 @@ const VideoTranscription = () => {
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
-  const { resetTranslatedData } = useTranslatedStore(['resetTranslatedData']);
+  const { resetTranslatedData, isTranslatingTranscript, hideTranslatedData } =
+    useTranslatedStore([
+      'resetTranslatedData',
+      'isTranslatingTranscript',
+      'hideTranslatedData',
+    ]);
   const { setCallSentences, setSentencesDetails } = useIdiomsStore([
     'setCallSentences',
     'setSentencesDetails',
@@ -322,6 +326,7 @@ const VideoTranscription = () => {
   ]);
   const { user } = useAuthStore();
   const { setIsTourOpen } = useJoyride();
+  const { setStepIndex } = useOnboardingStore();
 
   const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
 
@@ -1099,13 +1104,23 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     if (!user?.salina_walkthrough && fileId && status === 'complete') {
-      if (translationLanguage !== null || translationService !== null) {
-        setIsTourOpen(false);
-      } else {
-        setIsTourOpen(true);
-      }
+      const timer = setTimeout(() => {
+        if (isTranslatingTranscript) {
+          setIsTourOpen(false);
+        } else {
+          if (!hideTranslatedData) {
+            setStepIndex(2);
+          } else {
+            setStepIndex(0);
+          }
+          setIsTourOpen(false);
+          setTimeout(() => setIsTourOpen(true), 50);
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
-  }, [user?.salina_walkthrough, fileId, status]);
+  }, [user?.salina_walkthrough, fileId, status, isTranslatingTranscript]);
 
   if (isTranscriptionApiError && isInTranscriptionRoute) {
     return <ErrorPage />;
