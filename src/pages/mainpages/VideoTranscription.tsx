@@ -856,52 +856,31 @@ const VideoTranscription = () => {
     };
   }, [videoPlayer]);
 
-  // Listens for transcription responses via WebSocket and updates the transcription state.
   useEffect(() => {
-    socket.on('transcription_response', (data: string) => {
-      if (status === 'complete') return;
-      const parseData = JSON.parse(data);
-      resetReactVirtualized();
+    type StatusResponse = { status: string; message: string };
 
-      if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
-        setStatus('complete');
-
-        persistVideoTranscriptParagraphsIDB(
-          id!,
-          true,
-          0,
-          transcriptByParagraphs,
-        );
-
-        persistVideoTranscriptCloseCaptionIDB(
-          id!,
-          true,
-          0,
-          closeCaptionDetails!,
-        );
-
-        setisTranscriptionComplete(true);
-
-        // setCallParagraph(false);
-      }
-
-      // setTranscription([parseData], true);
-    });
-
-    return () => {
-      socket.off('transcription_response');
-    };
-  }, [transcriptByParagraphs]);
-
-  useEffect(() => {
     socket.on('transcription_transcript_response', (data: string) => {
       if (status === 'complete') return;
 
-      const parseData = JSON.parse(data) as string;
+      const parseData: unknown = JSON.parse(data);
+
+      if (typeof parseData === 'object' && parseData !== null) {
+        const statusData = parseData as StatusResponse;
+        if (statusData.status === 'no_speech') {
+          console.log(statusData.message);
+          return;
+        }
+      }
+
+      console.log({ parseData });
+
+      if (typeof parseData !== 'string') return;
 
       const decompressedData = decompressBase64(
         parseData,
       ) as WebsocketTranscriptionResponse[];
+
+      console.log({ decompressedData });
 
       const mappedData = decompressedData.map((item, index) => {
         return {
