@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-lonely-if */
 /* eslint-disable no-nested-ternary */
 import Icon from '@/assets/icons/Icon';
@@ -554,9 +555,39 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isFindAndReplaceModalOpen) {
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-content',
+        );
+
+        const isFindAndReplaceModal = !!(event.target as Element).closest(
+          '.find-and-replace-modal',
+        );
+
+        if (isTranscriptContainer || isFindAndReplaceModal) return true;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        setIsFindAndReplaceModalOpen(false);
+        resetState();
+      }
+    };
+
+    if (isFindAndReplaceModalOpen) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+  }, [isFindAndReplaceModalOpen]);
+
   return (
     <motion.div
-      className="scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
+      className="find-and-replace-modal scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
       drag
       dragControls={controls}
       dragMomentum={false}

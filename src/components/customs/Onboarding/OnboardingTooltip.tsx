@@ -2,7 +2,10 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import { updateUserDetailService } from '@/dataServices/auth/updateUserDetails';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
@@ -17,33 +20,87 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
   step,
   primaryProps,
   tooltipProps,
+  index,
 }) => {
-  const { setLanguageDropdownOpen, setStepIndex } = useOnboardingStore();
+  const {
+    setLanguageDropdownOpen,
+    setStepIndex,
+    setActiveNavLink,
+    setIsTourOpen,
+  } = useOnboardingStore();
+  const { user, setUser } = useAuthStore();
+  const { updateUserDetails } = updateUserDetailService();
+  const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
   const { onClick, ...rest } = primaryProps;
+
+  const handleSkipClick = () => {
+    if (index === 0) {
+      setStepIndex(1);
+    } else {
+      userDetailsMutation({ salina_walkthrough: true });
+
+      const updatedUser = { ...user, salina_walkthrough: true };
+      setUser(updatedUser);
+      setIsTourOpen(false);
+
+      // Store onboarding state in localStorage
+      localStorage.setItem('onboarding_completed', 'true');
+
+      // Remove onboarding from URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete('onboarding');
+      window.history.replaceState({}, '', url);
+    }
+  };
+
+  const handleYesClick = () => {
+    if (index === 0) {
+      setLanguageDropdownOpen(true);
+    } else if (index === 2) {
+      const transcriptionEl = document.querySelector(
+        '#transcription-view',
+      ) as HTMLElement;
+      if (transcriptionEl) {
+        transcriptionEl.click();
+        setStepIndex(3);
+      }
+    } else if (index === 8) {
+      setActiveNavLink('chapter');
+    } else if (index === 10) {
+      setActiveNavLink('makewithsalina');
+    }
+  };
+
   return (
     <div
       {...tooltipProps}
-      className="bg-[#1D1D22] text-white p-4 rounded-lg shadow-lg w-[400px]"
+      className="bg-background-main text-text-paragraph p-4 rounded-lg shadow-lg w-[400px]"
+      style={{ zIndex: 9999999 }}
     >
-      <h2 className="mb-4 text-xl font-bold">{step.content}</h2>
-      <div className="flex justify-end space-x-2">
+      <h2 className="text-base font-medium">{step.content || step.title}</h2>
+      <h2 className="text-base font-normal">{step.data.subContent}</h2>
+      <div
+        className={cn(
+          'flex justify-end space-x-2',
+          (step.title === 'Closed Captions' || step.title === 'Sentences') &&
+            'hidden',
+        )}
+      >
         <Button
-          onClick={() => {
-            setStepIndex(1);
-          }}
+          onClick={handleSkipClick}
           {...rest}
-          className="text-black bg-white hover:bg-gray-200"
+          variant="ghost"
+          className="text-text-paragraph border-none p-2 hover:bg-hover-main focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
         >
-          No
+          Skip
         </Button>
-        <div
-          onClick={() => {
-            setLanguageDropdownOpen(true);
-            setStepIndex(0);
-          }}
-        >
-          <Button {...primaryProps} variant="default">
-            Yes
+        <div onClick={handleYesClick}>
+          <Button
+            {...primaryProps}
+            variant="ghost"
+            className="text-text-paragraph border-none p-2 hover:bg-hover-main"
+          >
+            {index === 0 ? 'Yes' : 'Continue'}
           </Button>
         </div>
       </div>
@@ -60,19 +117,49 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   closeProps,
 }) => {
   const { setStepIndex, setActiveNavLink } = useOnboardingStore();
+  const { user, setUser } = useAuthStore();
+  const { theme } = useTheme();
+  // const { updateUserDetails } = updateUserDetailService();
+  // const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
   const { updateUserDetails } = updateUserDetailService();
   const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
+
+  const removeOnboardingFromUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('onboarding');
+    window.history.replaceState({}, '', url);
+  };
+
+  const handleEndClick = () => {
+    removeOnboardingFromUrl();
+
+    userDetailsMutation({ salina_walkthrough: true });
+
+    const updatedUser = { ...user, salina_walkthrough: true };
+    setUser(updatedUser);
+  };
+
   return (
-    <div {...tooltipProps} className="bg-white rounded-lg shadow-lg w-[490px]">
+    <div
+      {...tooltipProps}
+      className="bg-background-main rounded-lg shadow-lg w-[490px]"
+    >
       <img
         src={step.data.image}
         alt={step.content as string}
         className="w-full rounded-t-lg"
       />
-      <div className="px-10 py-6 space-y-6">
+      <div className="px-10 py-6 space-y-6 text-text-paragraph">
         <div className="text-center">
           <h2 className="text-xl font-bold">{step.title}</h2>
-          <p className="text-[#3F3F3E]">{step.content}</p>
+          <p
+            className={cn(
+              'text-[#3F3F3E]',
+              theme === 'dark' && 'text-text-paragraph/80',
+            )}
+          >
+            {step.content}
+          </p>
         </div>
         <div>
           {Array.isArray(step.data.content) && (
@@ -80,7 +167,14 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               {(step.data.content as ContentItem[]).map((item, _) => (
                 <li key={item.title} className="mb-4">
                   <span className="font-semibold">{item.title}</span>
-                  <p className="mt-1 ml-5 text-[#3F3F3E]">{item.description}</p>
+                  <p
+                    className={cn(
+                      'mt-1 ml-5 text-[#3F3F3E]',
+                      theme === 'dark' && 'text-text-paragraph/80',
+                    )}
+                  >
+                    {item.description}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -91,19 +185,14 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             <>
               <Button
                 onClick={() => {
-                  setStepIndex(-2);
+                  setStepIndex(1);
                   setActiveNavLink('transcription');
                 }}
                 variant="outline"
               >
                 Start over
               </Button>
-              <div
-                className="w-full"
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
-              >
+              <div className="w-full" onClick={handleEndClick}>
                 <Button {...closeProps} variant="default" className="w-full">
                   End
                 </Button>
@@ -111,11 +200,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             </>
           ) : (
             <>
-              <div
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
-              >
+              <div onClick={handleEndClick}>
                 <Button {...skipProps} variant="outline">
                   Skip
                 </Button>
