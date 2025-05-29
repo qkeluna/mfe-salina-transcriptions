@@ -28,7 +28,6 @@ import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
@@ -260,15 +259,11 @@ const VideoTranscription = () => {
     'wasPlayingBeforeSeek',
   ]);
 
-  const {
-    setTranscriptByParagraphs,
-    transcriptByParagraphs,
-    addTranscriptByParagraphs,
-  } = transcriptionStore([
-    'setTranscriptByParagraphs',
-    'transcriptByParagraphs',
-    'addTranscriptByParagraphs',
-  ]);
+  const { setTranscriptByParagraphs, addTranscriptByParagraphs } =
+    transcriptionStore([
+      'setTranscriptByParagraphs',
+      'addTranscriptByParagraphs',
+    ]);
 
   const { getVideoDetailsQuery } = videoServices();
 
@@ -318,8 +313,6 @@ const VideoTranscription = () => {
 
   const wasPlayingBeforeSeekRef = useRef(false);
   const parentRef = useRef<HTMLDivElement>(null);
-
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
