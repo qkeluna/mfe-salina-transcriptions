@@ -22,7 +22,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { toast } from '@/components/ui/use-toast';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
@@ -46,6 +45,17 @@ import {
   persistVideoTranscriptParagraphsIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
 import {
   decompressBase64,
   // populateWords,
@@ -184,6 +194,11 @@ const VideoTranscription = () => {
 
   const { handleGetVttLink } = getFileLinksService();
   const { setCurrentFileId } = useFileStore();
+
+  const [noSpeechDetected, setNoSpeechDetected] = useState({
+    open: false,
+    message: '',
+  });
 
   const {
     closeCaptionDetails,
@@ -875,24 +890,14 @@ const VideoTranscription = () => {
       if (typeof decompressedData === 'object' && decompressedData != null) {
         const statusData = decompressedData as StatusResponse;
         if (statusData.status === 'no_speech') {
-          toast({
-            variant: 'destructive',
-            title: 'No speech detected',
-            description: statusData.message,
-            duration: Infinity,
-            action: (
-              <Button
-                variant="ghost"
-                // isFileUpload
-                // className="w-[10rem]"
-                // altText="Go Back to Home Page"
-                onClick={() => {
-                  window.location.href = '/home';
-                }}
-              >
-                Back to Home
-              </Button>
-            ),
+          setNoSpeechDetected({
+            open: true,
+            message: statusData.message,
+          });
+
+          setSearchParams((prev) => {
+            prev.set('status', 'no_speech');
+            return prev;
           });
           return;
         }
@@ -1265,7 +1270,6 @@ const VideoTranscription = () => {
           transcription={transcription}
         />
       </div>
-
       {showShareModal && (
         <Modal
           open={showShareModal}
@@ -1328,6 +1332,32 @@ const VideoTranscription = () => {
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      <AlertDialog open={noSpeechDetected.open}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-text-paragraph">
+              No Speech Detected
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-text-paragraph/80">
+              {noSpeechDetected.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              onClick={() => {
+                // I want to go back to the home page and clear the history
+                // const backlen = history.length - 1;
+                // history.go(-backlen); // Return at the beginning
+                // history.replaceState({}, '', '/home');
+                window.location.replace('/home');
+              }}
+            >
+              Back to homepage
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      ;
     </div>
   );
 };
