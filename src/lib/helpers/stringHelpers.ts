@@ -999,50 +999,6 @@ export const decompressBase64 = (compressedBase64: string) => {
   }
 };
 
-// export const populateWords = (data: TranscriptByParagraphs[]) => {
-//   const populatedWords = data.map((root) => {
-//     // Initialize words array for the root object
-//     const rootWords: TranscribeWord[] = [];
-
-//     const updatedSentences = root.sentences.map((sentence) => {
-//       // Initialize words array for the sentence
-//       const sentenceWords: TranscribeWord[] = [];
-
-//       const updatedSegments = sentence.segments.map((segment) => {
-//         // Filter words within the segment itself
-//         const filteredWords =
-//           segment.words?.filter((word) => word.timestamp_text.trim() !== '') ||
-//           [];
-
-//         // Collect valid words for sentence aggregation
-//         sentenceWords.push(...filteredWords);
-
-//         return { ...segment, words: filteredWords };
-//       });
-
-//       // Add all sentence words to the root object's words array
-//       rootWords.push(...sentenceWords);
-
-//       return { ...sentence, segments: updatedSegments, words: sentenceWords };
-//     });
-
-//     return { ...root, sentences: updatedSentences, words: rootWords };
-//   });
-
-//   const populatedSegments = populatedWords.map((root) => {
-//     return {
-//       _id: root._id,
-//       timestamp_start: root.timestamp_start,
-//       timestamp_end: root.timestamp_end,
-//       version: root.version,
-//       segments: root.sentences.flatMap((sentence) => sentence.segments),
-//       words: root.words,
-//     };
-//   });
-
-//   return populatedSegments;
-// };
-
 export const populateSegments = (data: TranscribeSegment[]) => {
   return data.map((item, index) => {
     return {
@@ -1142,7 +1098,7 @@ export const populateTranslatedWords = (data: TranslatedTimestampData[]) => {
   });
 };
 
-interface Timestamp {
+export interface Timestamp {
   timestamp_start: string;
   timestamp_end: string;
 }
