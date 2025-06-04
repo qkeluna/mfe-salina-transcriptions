@@ -1184,8 +1184,6 @@ const useTranslate = () => {
         persistedCloseCaption,
       );
 
-      console.log({ checkIfAllEmptyTimestampsResponse });
-
       allEmptyTimestamps = checkIfAllEmptyTimestampsResponse;
     }
 
