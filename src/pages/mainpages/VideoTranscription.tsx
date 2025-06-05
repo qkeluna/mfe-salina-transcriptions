@@ -27,7 +27,6 @@ import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
 import { videoServices } from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
@@ -46,6 +45,17 @@ import {
   persistVideoTranscriptParagraphsIDB,
   persistWaveFormIDB,
 } from '@/lib/helpers/localforagehelper';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
 import {
   decompressBase64,
   // populateWords,
@@ -81,6 +91,7 @@ import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
 
 export type QueryPayloadType = {
@@ -185,6 +196,11 @@ const VideoTranscription = () => {
   const { handleGetVttLink } = getFileLinksService();
   const { setCurrentFileId } = useFileStore();
 
+  const [noSpeechDetected, setNoSpeechDetected] = useState({
+    open: false,
+    message: '',
+  });
+
   const {
     closeCaptionDetails,
     processId,
@@ -259,15 +275,11 @@ const VideoTranscription = () => {
     'wasPlayingBeforeSeek',
   ]);
 
-  const {
-    setTranscriptByParagraphs,
-    transcriptByParagraphs,
-    addTranscriptByParagraphs,
-  } = transcriptionStore([
-    'setTranscriptByParagraphs',
-    'transcriptByParagraphs',
-    'addTranscriptByParagraphs',
-  ]);
+  const { setTranscriptByParagraphs, addTranscriptByParagraphs } =
+    transcriptionStore([
+      'setTranscriptByParagraphs',
+      'addTranscriptByParagraphs',
+    ]);
 
   const { getVideoDetailsQuery } = videoServices();
 
@@ -317,8 +329,6 @@ const VideoTranscription = () => {
 
   const wasPlayingBeforeSeekRef = useRef(false);
   const parentRef = useRef<HTMLDivElement>(null);
-
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
@@ -719,6 +729,31 @@ const VideoTranscription = () => {
     setCurrentFileId(response.data.file_id);
   };
 
+  // 15 seconds expiration timer
+  const getExpiryTimestamp = () => {
+    const time = new Date();
+    time.setSeconds(time.getSeconds() + 15);
+    return time;
+  };
+
+  const { seconds, restart } = useTimer({
+    expiryTimestamp: getExpiryTimestamp(),
+    onExpire: () => {
+      setNoSpeechDetected({
+        open: false,
+        message: '',
+      });
+      window.location.replace('/home');
+    },
+    autoStart: false,
+  });
+
+  useEffect(() => {
+    if (noSpeechDetected.open) {
+      restart(getExpiryTimestamp());
+    }
+  }, [noSpeechDetected.open]);
+
   useEffect(() => {
     if (websocketIsConnected && id) {
       socket.emit('join_room', id || processId || '');
@@ -848,140 +883,150 @@ const VideoTranscription = () => {
     };
   }, [videoPlayer]);
 
-  // Listens for transcription responses via WebSocket and updates the transcription state.
   useEffect(() => {
     socket.on('transcription_response', (data: string) => {
-      if (status === 'complete') return;
-      const parseData = JSON.parse(data);
-      resetReactVirtualized();
+      const parseData = JSON.parse(data) as { status: string; message: string };
 
-      if (parseData.hasOwnProperty('status') && parseData.status === 'done') {
+      if (parseData.status === 'done') {
         setStatus('complete');
-
-        persistVideoTranscriptParagraphsIDB(
-          id!,
-          true,
-          0,
-          transcriptByParagraphs,
-        );
-
-        persistVideoTranscriptCloseCaptionIDB(
-          id!,
-          true,
-          0,
-          closeCaptionDetails!,
-        );
-
-        setisTranscriptionComplete(true);
-
-        // setCallParagraph(false);
+        return;
       }
-
-      // setTranscription([parseData], true);
     });
-
-    return () => {
-      socket.off('transcription_response');
-    };
-  }, [transcriptByParagraphs]);
+  }, []);
 
   useEffect(() => {
+    type StatusResponse = { status: string; message: string };
+
     socket.on('transcription_transcript_response', (data: string) => {
       if (status === 'complete') return;
 
       const parseData = JSON.parse(data) as string;
 
-      const decompressedData = decompressBase64(
-        parseData,
-      ) as WebsocketTranscriptionResponse[];
+      let decompressedData: unknown;
 
-      const mappedData = decompressedData.map((item, index) => {
-        return {
-          _id: item._id,
-          language_code: '',
-          words: sortByTimestampStart(item.words ?? []),
-          segments: sortByTimestampStart(
-            item.segments.map((segment) => {
-              return {
-                _id: segment._id,
-                timestamp_end: segment.timestamp_end,
-                timestamp_start: segment.timestamp_start,
-                timestamp_text: segment.timestamp_text,
-                words: sortByTimestampStart(segment.words ?? []),
-              };
-            }),
-          ),
+      try {
+        if (typeof parseData === 'string') {
+          decompressedData = decompressBase64(parseData);
+        }
+      } catch (err) {
+        console.error('Failed to decompress data', err);
+        return;
+      }
 
-          timestamp_text: item.timestamp_text,
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          transcription_segment: index,
-        };
-      });
+      if (typeof decompressedData === 'object' && decompressedData != null) {
+        const statusData = decompressedData as StatusResponse;
+        if (statusData.status === 'no_speech') {
+          setNoSpeechDetected({
+            open: true,
+            message: statusData.message,
+          });
 
-      const extractTranscritionByParagraphs = mappedData.map((item) => {
-        return {
-          _id: item._id,
-          timestamp_end: item.timestamp_end,
-          timestamp_start: item.timestamp_start,
-          version: 0,
-          speaker: '',
-          words: item.words.flatMap((word) => {
-            return {
-              _id: word._id,
-              timestamp_end: word.timestamp_end,
-              timestamp_start: word.timestamp_start,
-              timestamp_text: word.word,
-              speaker: word.speaker || '',
-              version: 0,
-              confidence: word.confidence,
-            };
-          }),
-          // words: item.segments.flatMap((segment) => {
-          //   return segment.words.map((word) => {
-          //     return {
-          //       _id: word._id,
-          //       timestamp_end: word.timestamp_end,
-          //       timestamp_start: word.timestamp_start,
-          //       timestamp_text: word.word,
-          //       speaker: word.speaker || '',
-          //       version: 0,
-          //       confidence: word.confidence,
-          //     };
-          //   });
-          // }),
-        };
-      });
+          setSearchParams((prev) => {
+            prev.set('status', 'no_speech');
+            return prev;
+          });
+          return;
+        }
+      }
 
-      const extractTranscritionBySegments = mappedData.flatMap((item) => {
-        return item.segments.map((segment) => {
+      if (Array.isArray(decompressedData)) {
+        const transcriptionData =
+          decompressedData as WebsocketTranscriptionResponse[];
+
+        const mappedData = transcriptionData.map((item, index) => {
           return {
-            _id: segment._id || '',
-            timestamp_start: segment.timestamp_start,
-            timestamp_end: segment.timestamp_end,
-            speaker: segment.words?.at(0)?.speaker || '',
+            _id: item._id,
+            language_code: '',
+            words: sortByTimestampStart(item.words ?? []),
+            segments: sortByTimestampStart(
+              item.segments.map((segment) => {
+                return {
+                  _id: segment._id,
+                  timestamp_end: segment.timestamp_end,
+                  timestamp_start: segment.timestamp_start,
+                  timestamp_text: segment.timestamp_text,
+                  words: sortByTimestampStart(segment.words ?? []),
+                };
+              }),
+            ),
+
+            timestamp_text: item.timestamp_text,
+            timestamp_end: item.timestamp_end,
+            timestamp_start: item.timestamp_start,
+            transcription_segment: index,
+          };
+        });
+
+        const extractTranscritionByParagraphs = mappedData.map((item) => {
+          return {
+            _id: item._id,
+            timestamp_end: item.timestamp_end,
+            timestamp_start: item.timestamp_start,
             version: 0,
-            timestamp_text: segment.timestamp_text,
-            words: segment.words.map((word) => {
+            speaker: '',
+            words: item.words.flatMap((word) => {
               return {
-                _id: word._id || '',
-                timestamp_text: word.word,
-                timestamp_start: word.timestamp_start,
+                _id: word._id,
                 timestamp_end: word.timestamp_end,
+                timestamp_start: word.timestamp_start,
+                timestamp_text: word.word,
                 speaker: word.speaker || '',
                 version: 0,
                 confidence: word.confidence,
               };
             }),
+            // words: item.segments.flatMap((segment) => {
+            //   return segment.words.map((word) => {
+            //     return {
+            //       _id: word._id,
+            //       timestamp_end: word.timestamp_end,
+            //       timestamp_start: word.timestamp_start,
+            //       timestamp_text: word.word,
+            //       speaker: word.speaker || '',
+            //       version: 0,
+            //       confidence: word.confidence,
+            //     };
+            //   });
+            // }),
           };
         });
-      });
 
-      extractTranscritionBySegments.forEach((segment) => {
-        addCloseCaptionDetails(segment);
-      });
+        const extractTranscritionBySegments = mappedData.flatMap((item) => {
+          return item.segments.map((segment) => {
+            return {
+              _id: segment._id || '',
+              timestamp_start: segment.timestamp_start,
+              timestamp_end: segment.timestamp_end,
+              speaker: segment.words?.at(0)?.speaker || '',
+              version: 0,
+              timestamp_text: segment.timestamp_text,
+              words: segment.words.map((word) => {
+                return {
+                  _id: word._id || '',
+                  timestamp_text: word.word,
+                  timestamp_start: word.timestamp_start,
+                  timestamp_end: word.timestamp_end,
+                  speaker: word.speaker || '',
+                  version: 0,
+                  confidence: word.confidence,
+                };
+              }),
+            };
+          });
+        });
 
-      addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
+        extractTranscritionBySegments.forEach((segment) => {
+          addCloseCaptionDetails(segment);
+        });
+
+        addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
+
+        return;
+      }
+
+      // const decompressedData = decompressBase64(
+      //   parseData,
+      // ) as WebsocketTranscriptionResponse[];
     });
 
     return () => {
@@ -1251,7 +1296,6 @@ const VideoTranscription = () => {
           transcription={transcription}
         />
       </div>
-
       {showShareModal && (
         <Modal
           open={showShareModal}
@@ -1314,6 +1358,32 @@ const VideoTranscription = () => {
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      <AlertDialog open={noSpeechDetected.open}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-text-paragraph">
+              No Speech Detected
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-text-paragraph/80">
+              {noSpeechDetected.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex !justify-between items-center">
+            <p className="text-xxs text-text-paragraph/80 italic">
+              Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
+            </p>
+
+            <AlertDialogAction
+              onClick={() => {
+                window.location.replace('/home');
+              }}
+            >
+              Back to homepage
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      ;
     </div>
   );
 };

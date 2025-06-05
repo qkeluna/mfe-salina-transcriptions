@@ -56,6 +56,7 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
+import useMoveTime from '@/hooks/useMoveTime';
 
 type Language = {
   label: string;
@@ -87,7 +88,10 @@ const TranslationsHeader = () => {
     'addTranslatedSentencesDetails',
   ]);
 
-  const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+  const { setInsideModal, videoCurrentTime } = videoPlayerStore([
+    'setInsideModal',
+    'videoCurrentTime',
+  ]);
 
   const {
     setStepIndex,
@@ -165,6 +169,8 @@ const TranslationsHeader = () => {
     'isTranslationsEditing',
     'setIsTranslationsEditing',
   ]);
+
+  const { jumpTime, videoControls } = useMoveTime();
 
   const {
     showTranslatedSentences,
@@ -914,6 +920,22 @@ const TranslationsHeader = () => {
                   if (selectedCCToShow === 'translated') {
                     setSelectedCCToShow('transcript');
                   }
+
+                  const newTime = videoCurrentTime - 0.1;
+
+                  jumpTime({
+                    time: Math.max(0, newTime),
+                  });
+
+                  videoControls({
+                    play: true,
+                    mute: true,
+                  });
+
+                  videoControls({
+                    play: false,
+                    mute: false,
+                  });
                 }}
               />
             </TooltipWrapper>

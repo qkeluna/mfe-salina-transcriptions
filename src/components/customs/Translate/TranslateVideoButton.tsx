@@ -1,7 +1,9 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { Button, Checkbox } from '@/components/ui';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import useMoveTime from '@/hooks/useMoveTime';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { videoPlayerStore } from '@/zustand/stores';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
@@ -14,6 +16,10 @@ const TranslateVideoButton = ({
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { setLanguageDropdownOpen, setIsTourOpen } = useOnboardingStore();
+
+  const { jumpTime, videoControls } = useMoveTime();
+
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const {
     setIsWordCountMatch,
@@ -70,6 +76,20 @@ const TranslateVideoButton = ({
     setIsTourOpen(false);
 
     sessionStorage.setItem('onboarding_in_progress', 'true');
+
+    jumpTime({
+      time: videoCurrentTime + 0.1,
+    });
+
+    videoControls({
+      play: true,
+      mute: true,
+    });
+
+    videoControls({
+      play: false,
+      mute: false,
+    });
   };
 
   return (

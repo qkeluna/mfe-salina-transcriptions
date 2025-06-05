@@ -105,6 +105,7 @@ const TranscriptionsHeader = () => {
 
   const makewithsalinaroute = pathname.includes('makewithsalina');
   const fileId = searchParams.get('fileId');
+  const transcriptionNoData = searchParams.get('status') === 'no_speech';
 
   const transcriptionNavLinkRef = useRef<HTMLAnchorElement>(null);
   const { activeNavLink, setActiveNavLink } = useOnboardingStore();
@@ -164,6 +165,7 @@ const TranscriptionsHeader = () => {
           !modalConfig.modalOpen &&
           !speakerModalOpen &&
           !makewithsalinaroute &&
+          !transcriptionNoData &&
           'relative z-[60]',
       )}
     >

@@ -357,11 +357,6 @@ const TranscriptList = ({
       index
     ] as TranscriptByParagraphs;
 
-    // const translatedItem = showTranslatedData
-    //   .filter((item) => item.segments.length > 0)
-    //   .find((item, idx) => item.paragrap_id === paragraphsData._id);
-    // const translatedItem = showTranslatedData.find((_, idx) => index === idx);
-
     const translatedItem = showTranslatedData.find(
       (translatedItem) => translatedItem.paragraph_id === paragraphsData._id,
     );
