@@ -94,6 +94,7 @@ import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
 import { useQueryClient } from 'react-query';
 
@@ -734,6 +735,31 @@ const VideoTranscription = () => {
     setCurrentFileId(response.data.file_id);
   };
 
+  // 15 seconds expiration timer
+  const getExpiryTimestamp = () => {
+    const time = new Date();
+    time.setSeconds(time.getSeconds() + 15);
+    return time;
+  };
+
+  const { seconds, restart } = useTimer({
+    expiryTimestamp: getExpiryTimestamp(),
+    onExpire: () => {
+      setNoSpeechDetected({
+        open: false,
+        message: '',
+      });
+      window.location.replace('/home');
+    },
+    autoStart: false,
+  });
+
+  useEffect(() => {
+    if (noSpeechDetected.open) {
+      restart(getExpiryTimestamp());
+    }
+  }, [noSpeechDetected.open]);
+
   useEffect(() => {
     if (websocketIsConnected && id) {
       socket.emit('join_room', id || processId || '');
@@ -1355,13 +1381,13 @@ const VideoTranscription = () => {
               {noSpeechDetected.message}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
+          <AlertDialogFooter className="flex !justify-between items-center">
+            <p className="text-xxs text-text-paragraph/80 italic">
+              Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
+            </p>
+
             <AlertDialogAction
               onClick={() => {
-                // I want to go back to the home page and clear the history
-                // const backlen = history.length - 1;
-                // history.go(-backlen); // Return at the beginning
-                // history.replaceState({}, '', '/home');
                 window.location.replace('/home');
               }}
             >
