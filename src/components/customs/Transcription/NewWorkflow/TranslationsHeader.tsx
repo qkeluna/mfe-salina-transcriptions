@@ -648,7 +648,7 @@ const TranslationsHeader = () => {
     if (translatedLanguage) {
       setTranslationTargetLanguage(translatedLanguage);
     }
-  }, [translatedLanguage]);
+  }, [translatedLanguage, isTranslatingTranscript]);
 
   return (
     <div

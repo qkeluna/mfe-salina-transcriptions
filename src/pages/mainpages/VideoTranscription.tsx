@@ -25,7 +25,10 @@ import {
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
-import { videoServices } from '@/dataServices/salina/videoServices';
+import {
+  baseQueryKeyVideoDetails,
+  videoServices,
+} from '@/dataServices/salina/videoServices';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
@@ -92,6 +95,7 @@ import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
+import { useQueryClient } from 'react-query';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -153,6 +157,7 @@ const SidebarComponent = ({
  * copying links, and onboarding.
  */
 const VideoTranscription = () => {
+  const queryClient = useQueryClient();
   const { socket, websocketIsConnected } = useWebSocket();
   const waveformRef = useRef<any>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -164,6 +169,7 @@ const VideoTranscription = () => {
   // const roomId = searchParams.get('roomId');
   const chatroomIdFromParams = searchParams.get('rid');
   const showPdfViewer = searchParams.get('showPdfViewer');
+  const translationLanguage = searchParams.get('translationLanguage');
 
   // const [callParagraph, setCallParagraph] = useState(false);
   // const cachePage = useRef<number | null>(null);
@@ -1013,8 +1019,15 @@ const VideoTranscription = () => {
       socket.off('transcription_response');
       socket.off('transcription_transcript_response');
 
+      queryClient.invalidateQueries({
+        queryKey: [`${baseQueryKeyVideoDetails}`],
+      });
+
       handleGetVttLink({
         process_id: id,
+        ...(translationLanguage && {
+          target_language: translationLanguage,
+        }),
       });
     }
   }, [status]);
