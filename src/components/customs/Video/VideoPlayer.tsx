@@ -545,7 +545,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         type: options.sources[0].type,
       });
     }
-  }, [options.sources]);
+  }, [options.sources[0].src]);
 
   // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
