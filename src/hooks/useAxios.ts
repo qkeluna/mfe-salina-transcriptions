@@ -92,8 +92,8 @@ export const useAxios = () => {
       // ADD retry logic when the request is timedout for responding to long requests
 
       if (
-        error.code === 'ECONNABORTED' &&
-        error.message.includes('timeout') &&
+        ((error.code === 'ECONNABORTED' && error.message.includes('timeout')) ||
+          error.response?.status === 504) &&
         (!config._retryCount || config._retryCount < RETRY_COUNT)
       ) {
         // this will add '_retryCount' to the config and increment the object key
