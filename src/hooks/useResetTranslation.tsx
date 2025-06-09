@@ -11,8 +11,6 @@ export const useResetTranslation = () => {
       return { ...item, is_reprocess: false };
     });
 
-    console.log({ updatedData });
-
     setShowTranslatedData(updatedData);
   };
 

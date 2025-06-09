@@ -191,7 +191,7 @@ const PdfViewer = ({
         ref={pdfRef}
         src={`/transcriptions/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
           activeReference?.file_details?.file_url || '',
-        )}#page=${activeReference?.page}`}
+        )}#page=${activeReference?.page}&pagemode=none`}
       />
     </motion.div>
   );
