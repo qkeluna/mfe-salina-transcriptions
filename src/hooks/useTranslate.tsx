@@ -768,7 +768,7 @@ const useTranslate = () => {
     reprocess?: boolean;
     toReprocessData?: any[];
   }) => {
-    console.log({ toReprocessData });
+    console.info({ toReprocessData });
     // const payload = {
     //   process_id: processId!,
     //   origin_translation_iso_code:
