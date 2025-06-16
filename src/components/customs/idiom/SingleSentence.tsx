@@ -96,7 +96,7 @@ const SingleSentence = (props: Props) => {
   const processIdFromParams = searchParams.get('processId');
   const translationServiceFromParams = searchParams.get('translationService');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
-  const [inProgress] = useState(false);
+  const [inProgress, setInProgress] = useState(false);
   const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { theme } = useTheme();
@@ -213,7 +213,13 @@ const SingleSentence = (props: Props) => {
   ]);
 
   const { reprocessSuggestedCorrection } = useIdiomServices();
-  const { applyFosSuggestion } = useTranslateService();
+  const { applyAllSuggestionsMutationFn } = useTranslateService();
+
+  const {
+    mutate: applyAllSuggestionsMutation,
+    isLoading: isLoadingApplyAllSuggestionsApi,
+  } = applyAllSuggestionsMutationFn();
+
   // const { updateSentenceTranslation } = syncTranscript();
 
   // const { updateTranscript } = syncTranscript();
@@ -280,46 +286,26 @@ const SingleSentence = (props: Props) => {
     [hideTranslatedData, translationTargetLanguage],
   );
 
-  const handleUpdateSentence = async ({
-    suggested_correction,
-    translated_replace_phrase_start_index,
-    translated_replace_phrase_end_index,
-    sentence: wholeSentence,
-    translated_source: phraseToBeReplaced,
-    reference,
+  const handleApplyAllSuggestions = async ({
     sentence_id,
     idiomIndex,
   }: {
-    sentence: string;
-    suggested_correction: string;
-    translated_replace_phrase_start_index: number;
-    translated_replace_phrase_end_index: number;
-    translated_source: string;
-    reference: number;
     sentence_id: string;
     idiomIndex: number;
   }) => {
-    // setInProgress(true);
-
-    console.log({
-      translated_replace_phrase_start_index,
-    });
-
-    console.log({
-      suggested_correction,
-      translated_replace_phrase_start_index,
-      translated_replace_phrase_end_index,
-      sentence: wholeSentence,
-      translated_source: phraseToBeReplaced,
-      reference,
-      sentence_id,
-    });
-
+    setInProgress(true);
     const oldData = translatedSentencesDetails;
 
+    /**
+     * INFO: different logic when user click apply all suggestions for translated and original component
+     *
+     * * for translated, we need to show the loading state inside the component it self (SingleSentence.tsx)
+     * * for original, we need to show the loading state outside the component (Sentences.tsx)
+     * to make sure it will run smoothly
+     */
     const newData = oldData?.map((item) => {
       if (item._id === sentence_id) {
-        return { ...item, refetching: true };
+        return { ...item, refetching: !isTranslated };
       }
       return item;
     });
@@ -330,183 +316,142 @@ const SingleSentence = (props: Props) => {
 
     const modelUsed = getTranslationService(isWordCountMatch);
 
-    try {
-      const response = await applyFosSuggestion({
+    applyAllSuggestionsMutation(
+      {
         process_id: processIdFromParams!,
         target_translation_iso_code: translationLanguageFromParams!,
         translated_by: modelUsed,
         sentence_id,
         idiom_indices: [idiomIndex],
-      });
+      },
+      {
+        onSuccess: (response) => {
+          const { data } = response;
 
-      const { data } = response;
+          const refetchData = {
+            _id: data.id,
+            idioms_available: data.idioms_available,
+            sentence: data.timestamp_text,
+            sentence_idx: mappedIndex!,
+            timestamp_start: data.timestamp_start,
+            timestamp_end: data.timestamp_end,
+            version: data.version,
+            idioms: data.idioms || [],
+            words: data.words.map((word) => ({
+              _id: word.id,
+              timestamp_text: word.timestamp_text,
+              timestamp_start: word.timestamp_start,
+              timestamp_end: word.timestamp_end,
+              speaker: word.speaker || undefined,
+            })),
+          };
 
-      const refetchData = {
-        _id: data.id,
-        idioms_available: data.idioms_available,
-        sentence: data.timestamp_text,
-        sentence_idx: mappedIndex!,
-        timestamp_start: data.timestamp_start,
-        timestamp_end: data.timestamp_end,
-        version: data.version,
-        idioms: data.idioms || [],
-        words: data.words.map((word) => ({
-          _id: word.id,
-          timestamp_text: word.timestamp_text,
-          timestamp_start: word.timestamp_start,
-          timestamp_end: word.timestamp_end,
-          speaker: word.speaker || undefined,
-        })),
-      };
+          addTranslatedSentencesDetails([refetchData], {
+            processId: processIdFromParams!,
+            modelUsed,
+            languageIsoCode: translationLanguageFromParams!,
+          });
 
-      addTranslatedSentencesDetails([refetchData], {
-        processId: processIdFromParams!,
-        modelUsed,
-        languageIsoCode: translationLanguageFromParams!,
-      });
+          handleGetTranslationTranscript({
+            language: {
+              label: translationLanguageFromParams!,
+              value: translationLanguageFromParams!,
+            },
+            isWordCountMatchPayload: isWordCountMatch,
+            fetchApi: true,
+          });
 
-      // handleGetTranslationTranscript, showTranslatedSegments
-
-      handleGetTranslationTranscript({
-        language: {
-          label: translationLanguageFromParams!,
-          value: translationLanguageFromParams!,
+          showTranslatedSegments({
+            target_translation_iso_code: translationLanguageFromParams!,
+            isWordCountMatchPayload: isWordCountMatch,
+            process_id: processIdFromParams!,
+            model_used: modelUsed,
+            fetchApi: true,
+          });
         },
-        isWordCountMatchPayload: isWordCountMatch,
-        fetchApi: true,
-      });
 
-      showTranslatedSegments({
-        target_translation_iso_code: translationLanguageFromParams!,
-        isWordCountMatchPayload: isWordCountMatch,
-        process_id: processIdFromParams!,
-        model_used: modelUsed,
-        fetchApi: true,
-      });
-    } catch (error) {
-      const escapeEvent = new KeyboardEvent('keydown', {
-        key: 'Escape',
-        code: 'Escape',
-        keyCode: 27, // Escape key code
-        bubbles: true,
-        cancelable: true,
-      });
+        onError: (error) => {
+          const escapeEvent = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            code: 'Escape',
+            keyCode: 27, // Escape key code
+            bubbles: true,
+            cancelable: true,
+          });
 
-      // Dispatch the Escape key event on the document to close the dropdown
-      document.dispatchEvent(escapeEvent);
-      console.error(error);
-    }
+          // Dispatch the Escape key event on the document to close the dropdown
+          document.dispatchEvent(escapeEvent);
+          console.error(error);
+        },
 
-    // const translatedReplacePhraseStartIndex =
-    //   translated_replace_phrase_start_index;
-    // const translatedReplacePhraseEndIndex = translated_replace_phrase_end_index;
-    // if (translatedReplacePhraseStartIndex === -1) {
-    //   return;
-    // }
-    // // Identify which _id covers the fos
-    // let charCount = 0;
-    // const coverageSegment = [];
-    // let relativeIndexSegment: number = 0;
-    // for (const segment of segments) {
-    //   const segmentStartIndex = charCount;
-    //   const segmentEndIndex = charCount + segment.timestamp_text.length;
-    //   charCount = segmentEndIndex + 1;
-    //   // Check if the start of the fos text falls within the current segment
-    //   const fosStartsInSegment =
-    //     segmentStartIndex <= translatedReplacePhraseStartIndex &&
-    //     translatedReplacePhraseStartIndex < segmentEndIndex;
-    //   // Check if the end of the fos text falls within the current segment
-    //   const fosEndsInSegment =
-    //     segmentStartIndex <= translatedReplacePhraseEndIndex &&
-    //     translatedReplacePhraseEndIndex < segmentEndIndex;
-    //   // Check if the fos text spans across the entire current segment
-    //   const fosCoverTheSegment =
-    //     translatedReplacePhraseStartIndex < segmentStartIndex &&
-    //     translatedReplacePhraseEndIndex >= segmentEndIndex;
-    //   if (fosStartsInSegment || fosEndsInSegment || fosCoverTheSegment) {
-    //     coverageSegment.push(segment);
-    //     if (fosStartsInSegment) {
-    //       const relativeStartIndex = Math.abs(
-    //         segmentStartIndex - translatedReplacePhraseStartIndex,
-    //       );
-    //       relativeIndexSegment = relativeStartIndex;
-    //     }
-    //   }
-    // }
-    // const combinedTextOfCoverageSegments = coverageSegment
-    //   .map((coverSegment) => coverSegment.timestamp_text.trim())
-    //   .join(' ');
-    // const firstPart = combinedTextOfCoverageSegments.slice(
-    //   0,
-    //   relativeIndexSegment,
-    // );
-    // const lastPart = combinedTextOfCoverageSegments.slice(
-    //   translatedReplacePhraseEndIndex,
-    // );
-    // const text = `${firstPart} ${suggested_correction!} ${lastPart}`.split(' ');
-    // const wordsPerObject = Math.ceil(text.length / coverageSegment.length);
-    // const chunks: string[] = [];
-    // for (let i = 0; i < text.length; i += wordsPerObject) {
-    //   chunks.push(text.slice(i, i + wordsPerObject).join(' '));
-    // }
-    // const apply = coverageSegment.map((segment, idx) => ({
-    //   ...segment,
-    //   timestamp_text: chunks[idx],
-    // }));
+        onSettled: () => {
+          setInProgress(false);
+        },
+      },
+    );
+
     // try {
-    //   const promises = apply.map((updatedSegment) => {
-    //     return updateTranslatedSegment({
-    //       process_id: processIdFromParams!,
-    //       segment_id: updatedSegment._id,
-    //       segment_text: updatedSegment.timestamp_text.trim(),
-    //       language_code: translationLanguageFromParams!,
-    //       translated_by: isWordCountMatch
-    //         ? 'o1-mini'
-    //         : translationServiceFromParams!,
-    //       timestamp_start: updatedSegment.timestamp_start,
-    //       timestamp_end: updatedSegment.timestamp_end,
-    //     });
-    //   });
-    //   // Wait for all update promises to resolve
-    //   await Promise.all(promises);
-    //   // After all updates are done, you can call another API or perform other actions
-    //   const partBeforeTheSuggestedCorrection = wholeSentence.slice(
-    //     0,
-    //     translated_replace_phrase_start_index,
-    //   );
-    //   const partAfterTheSuggestedCorrection = wholeSentence.slice(
-    //     translated_replace_phrase_start_index + phraseToBeReplaced.length,
-    //   );
-    //   const updatedSentence = `${partBeforeTheSuggestedCorrection}${suggested_correction}${partAfterTheSuggestedCorrection}`;
-    //   // await updateTranslatedSetence({
-    //   //   language: translationLanguageFromParams!,
-    //   //   model: translationServiceFromParams!,
-    //   //   process_id: processIdFromParams!,
-    //   //   sentence: updatedSentence,
-    //   //   timestamp_start,
-    //   //   reference,
-    //   // });
-    //   await updateSentenceTranslation({
-    //     language: translationLanguageFromParams!,
-    //     model: isWordCountMatch ? 'gpt_o1-mini' : translationServiceFromParams!,
+    //   const response = await applyFosSuggestion({
     //     process_id: processIdFromParams!,
-    //     sentence: updatedSentence,
-    //     timestamp_start,
-    //     reference,
+    //     target_translation_iso_code: translationLanguageFromParams!,
+    //     translated_by: modelUsed,
+    //     sentence_id,
+    //     idiom_indices: [idiomIndex],
     //   });
-    //   // await handleGetTranslationTranscript({
-    //   //   // target_translation_iso_code: translationLanguageFromParams!,
-    //   //   language: translationTargetLanguage!,
-    //   //   isWordCountMatchPayload: isWordCountMatch,
-    //   // });
-    //   await showTranslatedSentences({
+
+    //   const { data } = response;
+
+    //   const refetchData = {
+    //     _id: data.id,
+    //     idioms_available: data.idioms_available,
+    //     sentence: data.timestamp_text,
+    //     sentence_idx: mappedIndex!,
+    //     timestamp_start: data.timestamp_start,
+    //     timestamp_end: data.timestamp_end,
+    //     version: data.version,
+    //     idioms: data.idioms || [],
+    //     words: data.words.map((word) => ({
+    //       _id: word.id,
+    //       timestamp_text: word.timestamp_text,
+    //       timestamp_start: word.timestamp_start,
+    //       timestamp_end: word.timestamp_end,
+    //       speaker: word.speaker || undefined,
+    //     })),
+    //   };
+
+    //   addTranslatedSentencesDetails([refetchData], {
+    //     processId: processIdFromParams!,
+    //     modelUsed,
+    //     languageIsoCode: translationLanguageFromParams!,
+    //   });
+
+    //   handleGetTranslationTranscript({
+    //     language: {
+    //       label: translationLanguageFromParams!,
+    //       value: translationLanguageFromParams!,
+    //     },
+    //     isWordCountMatchPayload: isWordCountMatch,
+    //     fetchApi: true,
+    //   });
+
+    //   showTranslatedSegments({
     //     target_translation_iso_code: translationLanguageFromParams!,
     //     isWordCountMatchPayload: isWordCountMatch,
-    //     callApi: true,
+    //     process_id: processIdFromParams!,
+    //     model_used: modelUsed,
+    //     fetchApi: true,
     //   });
-    //   setInProgress(false);
     // } catch (error) {
-    //   setInProgress(false);
+    //   const escapeEvent = new KeyboardEvent('keydown', {
+    //     key: 'Escape',
+    //     code: 'Escape',
+    //     keyCode: 27, // Escape key code
+    //     bubbles: true,
+    //     cancelable: true,
+    //   });
+
+    //   // Dispatch the Escape key event on the document to close the dropdown
+    //   document.dispatchEvent(escapeEvent);
     //   console.error(error);
     // }
   };
@@ -595,7 +540,6 @@ const SingleSentence = (props: Props) => {
           suggested_correction,
           // replace_start: translated_replace_phrase_start_index,
           // replace_end: translated_replace_phrase_end_index,
-          translated_source,
           reference,
           status,
         },
@@ -886,6 +830,7 @@ const SingleSentence = (props: Props) => {
                                 />
 
                                 <Button
+                                  disabled={isLoadingApplyAllSuggestionsApi}
                                   id="reload-button-sentence"
                                   variant="ghost"
                                   className="flex items-center justify-center w-5 h-5 p-0"
@@ -923,25 +868,22 @@ const SingleSentence = (props: Props) => {
                                 />
                               </div>
                               <DropdownMenuItem
+                                disabled={isLoadingApplyAllSuggestionsApi}
                                 id="apply-button-sentence"
                                 className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
                                 onSelect={(e) => {
-                                  // console.log('onSelect');
-                                  e.preventDefault();
+                                  if (isTranslated) {
+                                    e.preventDefault();
+                                  }
 
-                                  //                         translated_start_index,
-                                  // translated_end_index,
+                                  let sentenceIdToBeUpdated = _id;
 
-                                  handleUpdateSentence({
-                                    sentence,
-                                    suggested_correction: suggested_correction!,
-                                    translated_replace_phrase_end_index:
-                                      endIndex,
-                                    translated_replace_phrase_start_index:
-                                      translated_start_index,
-                                    translated_source: translated_source!,
-                                    reference: reference!,
-                                    sentence_id: _id,
+                                  if (sentenceAdded && !isTranslated) {
+                                    sentenceIdToBeUpdated = sentenceAdded._id;
+                                  }
+
+                                  handleApplyAllSuggestions({
+                                    sentence_id: sentenceIdToBeUpdated,
                                     idiomIndex,
                                   });
                                 }}
