@@ -24,6 +24,7 @@ import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useMoveTime from '@/hooks/useMoveTime';
 import useNetworkStatus from '@/hooks/useNetworkStatus';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useResetTranslation } from '@/hooks/useResetTranslation';
@@ -56,7 +57,6 @@ import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
-import useMoveTime from '@/hooks/useMoveTime';
 
 type Language = {
   label: string;
@@ -179,7 +179,6 @@ const TranslationsHeader = () => {
     createTranslateForWordMatchCount,
     handleGetTranslationProgress: handleGetTranslationProgressFromHook,
   } = useTranslate();
-  // const { setSupportedLanguages } = useSupportedLanguageStore();
   const { getTranslationProgress } = userTranslateRequestService();
   const { resetTranslation } = useResetTranslation();
   const { transcriptAnalyzer } = useIdiomServices();

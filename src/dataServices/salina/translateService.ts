@@ -127,7 +127,7 @@ export const useTranslateService = () => {
   const applyAllSuggestedChange = async (
     payload: ApplyAllSuggestedChangePayload,
   ) => {
-    const response = await POST({
+    const response = await POST<{ message: string }>({
       url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_ALL_SUGGESTED_CHANGE,
       data: payload,
     });
