@@ -1,14 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import useTranslate from '@/hooks/useTranslate';
@@ -18,6 +10,16 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const ApplyAllButton = () => {
   const { applyAllSuggestedChange } = useTranslateService();
@@ -67,39 +69,37 @@ const ApplyAllButton = () => {
         onClick={() => setIsApplyModalOpen(true)}
       />
 
-      <Dialog
+      <AlertDialog
         open={isApplyModalOpen}
         onOpenChange={() => {
           if (isLoadiongTranslationApi) return;
           setIsApplyModalOpen(!isApplyModalOpen);
         }}
       >
-        <DialogContent className="sm:max-w-[435px] border-stroke-card">
-          <div className="flex items-start gap-2">
-            <Icon.WarningIcon className="text-yellow-500 w-[1.3rem]" />
-            <div>
-              <DialogHeader>
-                <DialogTitle className="flex gap-2">
-                  <span className="text-[20px]">
-                    Apply all suggested changes
-                  </span>
-                </DialogTitle>
-              </DialogHeader>
-
-              <DialogDescription className="mt-2">
-                This will apply all suggested changes in the highlights
-              </DialogDescription>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              disabled={isLoadiongTranslationApi}
-              variant="outline"
-              onClick={() => setIsApplyModalOpen(false)}
-            >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <div className="flex items-center gap-2">
+                <Icon.WarningIcon className="text-yellow-500 w-[1.3rem]" />
+                <div>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex gap-2">
+                      <span className="text-[20px] text-text-paragraph">
+                        Apply all suggested changes
+                      </span>
+                    </AlertDialogTitle>
+                  </AlertDialogHeader>
+                </div>
+              </div>
+            </AlertDialogTitle>
+            <AlertDialogDescription className="mt-2 text-text-paragraph/80">
+              This will apply all suggested changes in the highlights
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoadiongTranslationApi}>
               Cancel
-            </Button>
+            </AlertDialogCancel>
             <Button
               disabled={apiLoading || isLoadiongTranslationApi}
               loading={apiLoading || isLoadiongTranslationApi}
@@ -118,47 +118,43 @@ const ApplyAllButton = () => {
                       translated_by: getTranslationService(isWordCountMatch),
                     },
                     {
-                      onSuccess: async () => {
-                        if (translationServiceFromParams) {
-                          showTranslatedSentences({
-                            target_translation_iso_code:
-                              translationLanguageFromParams!,
-                            refetchApi: true,
-                          });
+                      onSuccess: async (response) => {
+                        showTranslatedSentences({
+                          target_translation_iso_code:
+                            translationLanguageFromParams!,
+                          refetchApi: true,
+                        });
 
-                          showTranslatedSegments({
-                            process_id: processIdFromParams!,
-                            target_translation_iso_code:
-                              translationLanguageFromParams!,
-                            model_used: getTranslationService(isWordCountMatch),
-                            fetchApi: true,
-                          });
+                        showTranslatedSegments({
+                          process_id: processIdFromParams!,
+                          target_translation_iso_code:
+                            translationLanguageFromParams!,
+                          model_used: getTranslationService(isWordCountMatch),
+                          fetchApi: true,
+                        });
 
-                          handleGetTranslationTranscript({
-                            language: {
-                              label: translationLanguageFromParams!,
-                              value: translationLanguageFromParams!,
-                            },
-                            isWordCountMatchPayload: isWordCountMatch,
-                            fetchApi: true,
-                          });
+                        handleGetTranslationTranscript({
+                          language: {
+                            label: translationLanguageFromParams!,
+                            value: translationLanguageFromParams!,
+                          },
+                          isWordCountMatchPayload: isWordCountMatch,
+                          fetchApi: true,
+                        });
 
-                          setIsApplyModalOpen(false);
+                        setIsApplyModalOpen(false);
 
-                          setTimeout(() => {
-                            setIsLoadiongTranslationApi(false);
-                          }, 100);
-
-                          toast({
-                            variant: 'success',
-                            title: 'Success',
-                            description: 'Applied All Changes',
-                          });
-                        }
+                        toast({
+                          variant: 'success',
+                          title: 'Success',
+                          description: response.message,
+                        });
                       },
 
-                      onError: () => {
-                        setIsLoadiongTranslationApi(false);
+                      onSettled: () => {
+                        setTimeout(() => {
+                          setIsLoadiongTranslationApi(false);
+                        }, 100);
                       },
                     },
                   );
@@ -167,9 +163,9 @@ const ApplyAllButton = () => {
             >
               Save changes
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
