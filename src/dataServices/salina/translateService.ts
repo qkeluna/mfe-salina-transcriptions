@@ -150,6 +150,14 @@ export const useTranslateService = () => {
     return response.data;
   };
 
+  const applyAllSuggestionsMutationFn = () => {
+    const mutate = useMutation({
+      mutationFn: applyFosSuggestion,
+    });
+
+    return mutate;
+  };
+
   const mergeTranslatedParagraphs = async (payload: {
     process_id: string;
     target_translation_iso_code: string;
@@ -213,5 +221,6 @@ export const useTranslateService = () => {
     applyFosSuggestion,
     mergeTranslatedParagraphs,
     addTranslatedSegmentV2,
+    applyAllSuggestionsMutationFn,
   };
 };

@@ -204,6 +204,7 @@ const Sentences = ({ active }: SentencesProps) => {
                 sortedSentences={sortedSentences}
                 setIsTyping={setIsTyping}
                 sentenceAdded={translatedItem}
+                translatedSentencesDetails={translatedSentencesDetails}
               />
             </div>
 
