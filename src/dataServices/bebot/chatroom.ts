@@ -2,6 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import {
   IAddNotesToChatRequestPayload,
   IAddNotesToChatResponsePayload,
+  IChatModelsResponse,
   IChatRoomAutoGenerateResponsePayload,
   IChatRoomRequestPayload,
   IChatRoomResponsePayload,
@@ -14,6 +15,7 @@ import {
   IUpdateChatRoomResponsePayload,
 } from '@/lib/typings/IBebotChatroom';
 import { BEBOT } from '@/shared/endpoints/endpoints';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
@@ -24,6 +26,8 @@ const { GET, POST, DELETE } = useAxios();
  * @returns {Object} An object containing methods for chatroom management.
  */
 export const bebotChatroomService = () => {
+  const { chatModels, setChatModels } = useChatroomStore();
+  
   /**
    * Fetches chatroom data from the server.
    *
@@ -184,6 +188,33 @@ export const bebotChatroomService = () => {
     return response.data;
   };
 
+  /**
+   * Fetches chatroom models.
+   *
+   * @returns {Promise<ChatModel[]>} The chatroom models.
+   */
+  const getChatroomModels = async () => {
+    if (chatModels.length > 0) {
+      return chatModels;
+    }
+
+    try {
+      const response = await GET<IChatModelsResponse>({
+        url: BEBOT.LLM.CHAT_MODELS,
+      });
+
+      if (response.data.success) {
+        setChatModels(response.data.data);
+        return response.data.data;
+      }
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+
+    return [];
+  };
+
   return {
     getChatRoom,
     getChatRoomDao,
@@ -193,5 +224,6 @@ export const bebotChatroomService = () => {
     deleteChatRoom,
     autoGenerateChatroomName,
     addNotesToChatroom,
+    getChatroomModels,
   };
 };

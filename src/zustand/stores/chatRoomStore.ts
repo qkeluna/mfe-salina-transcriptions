@@ -1,6 +1,6 @@
 import { agentInitialValue } from '@/lib/constants';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
-import { IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
+import { ChatModel, IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { create } from 'zustand';
 
@@ -41,6 +41,9 @@ export interface ChatroomStoreState {
   referenceClick: IReferenceClickPayload;
   setReferenceClick: (value: IReferenceClickPayload) => void;
   clearReferenceClick: () => void;
+
+  chatModels: ChatModel[];
+  setChatModels: (value: ChatModel[]) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -94,6 +97,9 @@ export const useChatroomStore = create<ChatroomStoreState>()(
           })),
         clearReferenceClick: () =>
           set({ referenceClick: defaultReferenceClick }),
+
+        chatModels: [],
+        setChatModels: (value: ChatModel[]) => set({ chatModels: value }),
       };
     },
     {
