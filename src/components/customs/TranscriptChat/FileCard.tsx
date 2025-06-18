@@ -10,6 +10,7 @@ import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
+import { useQueryClient } from 'react-query';
 
 interface Props {
   file: FileItem;
@@ -27,9 +28,15 @@ interface Props {
 const FileCard = ({ file, progressData }: Props) => {
   const { socket } = useWebSocket();
 
+  const queryClient = useQueryClient();
+
   const [fileProgressBar, setFileProgressBar] = useState(0);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
-  const [isProgressVisible, setIsProgressVisible] = useState(false);
+  const [isProgressVisible, setIsProgressVisible] = useState(
+    progressData?.data?.progress === undefined
+      ? false
+      : progressData.data.progress !== 100,
+  );
 
   const getProgressBarColor = (progress: number): string => {
     if (progress === 100) return 'bg-[#32D291]';
@@ -43,18 +50,27 @@ const FileCard = ({ file, progressData }: Props) => {
 
     // Set initial state from progressData if available
     if (progressData?.data) {
-      setFileProgressBar(progressData.data.progress || 0);
+      setFileProgressBar((prev) => {
+        // Calculate current progress ensuring it stays between 0 and 100
+        // Use progress from progressData if available, otherwise use previous value
+        // Math.max(0, ...) ensures progress is not negative
+        // Math.min(100, ...) ensures progress does not exceed 100
+        const currentProgress = Math.min(
+          100,
+          Math.max(0, progressData?.data?.progress || prev),
+        );
+        return currentProgress;
+      });
+      setIsProgressVisible(true);
       setFileCurrentStatus(progressData.data.status || '');
-
       if (
         progressData.data.progress === 100 &&
         progressData.data.status === 'Done'
       ) {
         setTimeout(() => {
           setIsProgressVisible(false);
+          queryClient.removeQueries(['file_progress']);
         }, 1000);
-      } else {
-        setIsProgressVisible(true);
       }
     }
 
@@ -65,16 +81,26 @@ const FileCard = ({ file, progressData }: Props) => {
         status: string;
         progress_bar: number;
       };
-      setFileProgressBar(parsedData.progress_bar);
-      setFileCurrentStatus(parsedData.status);
 
+      setFileProgressBar((prev) => {
+        // Calculate current progress ensuring it stays between 0 and 100
+        // Use progress from progressData if available, otherwise use previous value
+        // Math.max(0, ...) ensures progress is not negative
+        // Math.min(100, ...) ensures progress does not exceed 100
+        const currentProgress = Math.min(
+          100,
+          Math.max(0, parsedData.progress_bar || prev),
+        );
+        return currentProgress;
+      });
+      setFileCurrentStatus(parsedData.status);
+      setIsProgressVisible(true);
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
         setTimeout(() => {
           setIsProgressVisible(false);
+          queryClient.removeQueries(['file_progress']);
         }, 1000);
         socket.off(statusEvent);
-      } else {
-        setIsProgressVisible(true);
       }
     });
 
@@ -120,7 +146,7 @@ const FileCard = ({ file, progressData }: Props) => {
       <div
         className={cn(
           'items-center justify-between text-xs mt-2 hidden',
-          fileProgressBar && isProgressVisible && 'flex',
+          isProgressVisible && 'flex',
         )}
       >
         <div className="flex items-end w-full gap-4">
