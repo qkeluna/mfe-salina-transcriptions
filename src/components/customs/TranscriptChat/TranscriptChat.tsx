@@ -583,6 +583,12 @@ const TranscriptChat = () => {
         queryClient.invalidateQueries(['chat_history']);
         chatHistoryRefresh();
 
+        if (mode === 'short_summarize') {
+          handleUpdateChatroom(currentRoomId as string, true, selectedModel);
+          window.history.replaceState({}, '');
+          setBotResponse('');
+        }
+
         if (fileList.length > 0) {
           setFileList([]);
         }
