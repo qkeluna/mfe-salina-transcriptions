@@ -31,7 +31,6 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
 // import { modalLang } from '@/lib/lang/modalLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { selectOptions } from '@/lib/static/models';
 import {
   IShareChatRequestPayload,
   IShareChatResponsePayload,
@@ -58,23 +57,23 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { useTheme } from '@/components/ui/theme-provider';
+import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 // import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
-import { AiFillThunderbolt } from 'react-icons/ai';
-import { FiX } from 'react-icons/fi';
-import MicButton from '@/components/customs/Mic/MicButton';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
+import MicButton from '@/components/customs/Mic/MicButton';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { FiX } from 'react-icons/fi';
 // import AddMyFilesModal from '@/components/customs/MyFiles/AddMyFilesModal';
-import SearchContent from './SearchContent';
 import UploadCardModal from '../Transcoder/UploadCardModal';
+import SearchContent from './SearchContent';
 // import BodyText from '../Typography/BodyText';
 import UploadVideo from '../UploadVideo/UploadVideo';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import FileAttachmentsCard from './FileAttachmentsCard';
+import ModelSelection from './ModelSelection';
 import UploadFile from './UploadFile';
 
 interface Props {
@@ -189,7 +188,6 @@ const MessageBar = ({
     generateImage,
     setGenerateImage,
     setSelectedPlatform,
-    selectedModel,
     setShare,
     share,
     setDisableAgentSidebar,
@@ -209,7 +207,6 @@ const MessageBar = ({
     'setGenerateImage',
     'setSelectedPlatform',
     'showFilesSidebar',
-    'selectedModel',
     'setShare',
     'share',
     'setDisableAgentSidebar',
@@ -321,10 +318,6 @@ const MessageBar = ({
       },
     });
   };
-
-  const selectedModelLabel = selectOptions.filter(
-    (item) => item.value === selectedModel,
-  )[0];
 
   // const handleAttachVideo = (url: string) => {
   //   resetChatWithVideo();
@@ -959,14 +952,7 @@ const MessageBar = ({
             )}
             <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
               <div className="flex items-center justify-start h-full gap-2">
-                <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
-                  <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
-                    {selectedModelLabel?.icon || (
-                      <AiFillThunderbolt className="text-primary-500 size-full" />
-                    )}
-                  </span>
-                  <span>{selectedModelLabel?.label || 'GPT 4o'}</span>
-                </div>
+                <ModelSelection />
 
                 <Popover>
                   <TooltipWrapper side="top" content="Select Focus">
