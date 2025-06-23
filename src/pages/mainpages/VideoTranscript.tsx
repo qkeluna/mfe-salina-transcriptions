@@ -174,9 +174,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
       filteredShowTranslatedData,
     );
 
+    const filteredTranslatedDataToUpdate = filteredShowTranslatedData.filter(
+      (item) => item.paragraph_id === filteredMergeParagraphId[0],
+    );
+
     const mergeData = {
       type: 'merge',
-      paragraph_id: filteredMergeParagraphId[0],
+      paragraph_id: filteredTranslatedDataToUpdate[0]._id,
       words: sortedFilteredShowTranslatedData.flatMap((item) => item.words),
       paragraph_start: sortedFilteredShowTranslatedData[0].timestamp_start,
       paragraph_end:
@@ -215,7 +219,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     };
 
     try {
-      // await mergeTranslatedParagraphs(payload);
       await batchUpdateTranslatedParagraph(mergeTranslatedParagraphPayload);
 
       await handleGetTranslationTranscript({
@@ -234,7 +237,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
   };
 
   const handleUpdateParagraph = async () => {
-    setIsSavingEdits(true);
+    // setIsSavingEdits(true);
     const paragraphIds = Object.keys(pendingEdits);
 
     const latestEdits = paragraphIds.map((paragraphId) => {
@@ -398,6 +401,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   }));
 
                 setTranscriptByParagraphs(filteredMergeParagraphs);
+
+                resetReactVirtualized();
 
                 await mergeCorrespondingTranslations();
 
