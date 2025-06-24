@@ -1,5 +1,6 @@
 import {
   addNotesToChatSchema,
+  chatroomModelSchema,
   chatroomRequestSchema,
   chatroomResponseSchema,
   createChatroomRequestSchema,
@@ -70,16 +71,7 @@ export interface IReferenceClickPayload {
   query_sentence: string[];
 }
 
-export interface ChatModel {
-  _id: string;
-  model: string,
-  name: string,
-  description: string | null,
-  max_tokens: string | null,
-  context_window_token: string | null,
-  is_active: boolean,
-  provider: string | null
-}
+export type ChatModel = z.infer<typeof chatroomModelSchema>;
 
 export interface IChatModelsResponse {
   success: boolean;

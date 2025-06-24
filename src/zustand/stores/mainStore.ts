@@ -4,6 +4,7 @@ import React from 'react';
 import { create, StateCreator } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface ContentItem {
   key: string;
@@ -231,15 +232,14 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 });
 
 export const mainStore = create<MainStoreState>()(
-  // persist(middleWare, {
-  //   name: 'salina-mainStore',
-  //   storage: createJSONStorage(() => sessionStorage),
+  persist(middleWare, {
+    name: 'salina-mainStore',
+    storage: createJSONStorage(() => sessionStorage),
 
-  //   partialize: (state) => ({
-  //     selectedModel: state.selectedModel,
-  //   }),
-  // }),
-  middleWare,
+    partialize: (state) => ({
+      selectedModel: state.selectedModel,
+    }),
+  }),
 );
 
 export const useMainStore = createStoreWithSelectors(mainStore);
