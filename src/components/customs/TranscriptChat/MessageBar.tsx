@@ -131,7 +131,7 @@ const MessageBar = ({
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
   const selectedFocus = searchParams.get('source');
@@ -182,11 +182,9 @@ const MessageBar = ({
     setShowAgentSidebar,
     setShowFilesSidebar,
     useImageGenerator,
-    setUseImageGenerator,
     selectedSearchSource,
     setSelectedSearchSource,
     generateImage,
-    setGenerateImage,
     setSelectedPlatform,
     setShare,
     share,
@@ -200,11 +198,9 @@ const MessageBar = ({
     'setShowFilesSidebar',
     'setShowPdfViewer',
     'useImageGenerator',
-    'setUseImageGenerator',
     'selectedSearchSource',
     'setSelectedSearchSource',
     'generateImage',
-    'setGenerateImage',
     'setSelectedPlatform',
     'showFilesSidebar',
     'setShare',
@@ -529,14 +525,6 @@ const MessageBar = ({
       setTranscription('');
     }
   }, [transcription]);
-
-  // Sets generateImage to true and isSuggestReply to false if 'mode' exists in searchParams
-  useEffect(() => {
-    if (searchParams.has('mode')) {
-      setGenerateImage(true);
-      setIsSuggestReply(false);
-    }
-  }, [searchParams]);
 
   return (
     <div className="flex items-center justify-center ml-0 md:ml-8">
@@ -1183,7 +1171,8 @@ const MessageBar = ({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
                       <DropdownMenuGroup>
-                        <DropdownMenuItem
+                        {/* Generate image toggle button is disabled for now; not in use */}
+                        {/* <DropdownMenuItem
                           id="generate-image-div-chatroom"
                           onClick={(e) => e.preventDefault()}
                           className="gap-2"
@@ -1221,7 +1210,7 @@ const MessageBar = ({
                               {homeLang.searchBar.generateToggle}
                             </span>
                           </div>
-                        </DropdownMenuItem>
+                        </DropdownMenuItem> */}
 
                         <DropdownMenuItem
                           id="suggested-replies-div-chatroom"
