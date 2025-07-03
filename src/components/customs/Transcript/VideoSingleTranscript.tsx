@@ -495,7 +495,7 @@ const VideoSingleTranscript = ({
             </div>
 
             <div className={cn('flex items-center mt-4 gap-2')}>
-              <p className="font-[400] text-[10px] text-[#64748b]">
+              <p className="text-xxs text-placeholder-main">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')
                     .length
@@ -504,7 +504,7 @@ const VideoSingleTranscript = ({
               </p>
               <div
                 className={cn(
-                  'flex gap-1 items-center text-[10px] text-[#64748b]',
+                  'flex gap-1 items-center text-xxs text-placeholder-main',
                   isTranscriptEditing && 'hidden',
                 )}
               >

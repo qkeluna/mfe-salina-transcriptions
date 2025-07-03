@@ -110,7 +110,10 @@ const TranscriptionsHeader = () => {
   const transcriptionNavLinkRef = useRef<HTMLAnchorElement>(null);
   const { activeNavLink, setActiveNavLink } = useOnboardingStore();
 
-  const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
+  const { setIsVideoAttaching, uploadFileModalOpen } = useChatStore([
+    'setIsVideoAttaching',
+    'uploadFileModalOpen',
+  ]);
   const { reset: resetChatroom } = useChatroomStore();
   const { resetValues: resetFiles } = useFileStore();
   const { reset } = useAppEvents(['reset']);
@@ -159,22 +162,23 @@ const TranscriptionsHeader = () => {
   return (
     <div
       className={cn(
-        'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
+        'bg-nav-main text-text-paragraph h-[48px] flex justify-between items-center mb-2',
         !isApplyModalOpen &&
           !isInactiveModalOpen &&
           !modalConfig.modalOpen &&
           !speakerModalOpen &&
           !makewithsalinaroute &&
           !transcriptionNoData &&
+          !uploadFileModalOpen &&
           'relative z-[60]',
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="pl-3">
+        <div className="pl-3 flex items-center">
           <TooltipWrapper side="bottom" content="Back">
             <Button
               variant="ghost"
-              icon={<Icon.Back className="w-5 h-5" />}
+              icon={<Icon.Back className="size-4 mt-1" />}
               id="transcript-back-button"
               className="hover:bg-hover-dropdown hover:text-icon-main px-2"
               size="sm"
@@ -325,7 +329,10 @@ const TranscriptionsHeader = () => {
             content={!showChatroom ? 'Show chat' : 'Hide chat'}
           >
             <div
-              className="cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300"
+              className={cn(
+                'cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300',
+                showChatroom && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               onClick={() => {
                 setShowVideo(false);
                 setShowTranscriptWithCC(false);
@@ -349,7 +356,10 @@ const TranscriptionsHeader = () => {
             content={!showNotes ? 'Show notes' : 'Hide notes'}
           >
             <div
-              className="p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+              className={cn(
+                'p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300',
+                showNotes && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               onClick={() => {
                 setShowVideo(false);
                 setShowTranscriptWithCC(false);
@@ -383,6 +393,7 @@ const TranscriptionsHeader = () => {
               className={cn(
                 'p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300',
                 !makewithsalinaroute && 'pointer-events-none opacity-50',
+                showTranscriptWithCC && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
               )}
               onClick={() => {
                 setShowNotes(false);
@@ -414,7 +425,10 @@ const TranscriptionsHeader = () => {
             <Button
               id="transcription-hide-unhide-video"
               variant="ghost"
-              className="bg-red-500/0 hover:bg-hover-icon p-2"
+              className={cn(
+                'bg-red-500/0 hover:bg-hover-icon p-2',
+                showVideo && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               icon={
                 <Icon.VideoToggle
                   className={cn(

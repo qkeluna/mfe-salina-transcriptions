@@ -62,7 +62,7 @@ const TranscriptWithCC = () => {
             }}
           >
             <SelectTrigger
-              className=" focus:ring-0 m-0 w-40 hover:bg-hover-main bg-input-and-foreground-main text-text-paragraph border-stroke-card"
+              className="focus:ring-0 m-0 w-40 hover:bg-hover-main bg-input-and-foreground-main text-text-paragraph border-stroke-card"
               defaultValue="closed_caption"
             >
               <SelectValue />
@@ -98,7 +98,7 @@ const TranscriptWithCC = () => {
                     isTranslatingTranscript ||
                     processStatus?.statusInPercentage !== ''
                   }
-                  className="hover:bg-hover-main hover:text-text-paragraph"
+                  className="bg-input-and-foreground-main hover:bg-hover-main hover:text-text-paragraph"
                 >
                   {translationTargetLanguage.label && !hideTranslatedData
                     ? `${translationTargetLanguage.label}`

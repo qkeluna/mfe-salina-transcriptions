@@ -1,6 +1,4 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import { CONFIG } from '@/config/config';
-import { cn } from '@/lib/utils';
 import Icon from '@/assets/icons/Icon';
 import {
   Tooltip,
@@ -8,6 +6,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { CONFIG } from '@/config/config';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 type Props = {
@@ -37,7 +37,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         // }
         window.location.href = MAIN_ROUTES.FILES;
       },
-      icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
+      icon: <Icon.File className="size-5 text-icon-main stroke-icon-main" />,
       disabled: false,
     },
     {
@@ -66,14 +66,16 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
   return (
     <div
-      className={`${isSidebarOpen ? 'w-full items-start px-4' : 'items-center'} flex flex-col justify-between gap-4 mt-3 h-full cursor-default`}
+      className={`${
+        isSidebarOpen ? 'w-full items-start px-4' : 'items-center'
+      } flex flex-col justify-between gap-4 mt-3 h-full cursor-default`}
     >
       <div className="flex flex-col items-center w-full">
         {sidebarItems.map((item) => (
           <div
             id={`${item.key}-button-sidebar`}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md w-[54px] my-1',
+              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 py-[11px] rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
               isSidebarOpen && 'w-full flex-row justify-start px-4',
             )}
@@ -91,7 +93,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="connect-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
             'hidden',
           )}
@@ -104,7 +106,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="credits-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
           )}
           key="credits"

@@ -74,11 +74,11 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 p-2 seletTranslationsLanguageDropdown py-[1rem]">
+    <div className="flex flex-col gap-3 seletTranslationsLanguageDropdown">
       {/* <div className="flex">
         <TranslateTopNav />
       </div> */}
-      <div className="flex w-full">
+      <div className="flex w-full p-4">
         <RenderColumn
           isVideo={isVideo}
           languageOptions={renderLanguages(selectedPlatform)}

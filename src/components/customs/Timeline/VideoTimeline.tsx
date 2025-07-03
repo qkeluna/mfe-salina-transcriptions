@@ -20,10 +20,10 @@ import {
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import { TimelineControls } from './TimelineControls';
 import TimelineIndicator from './TimelineIndicator';
 import TimelineStick from './TimelineStick';
+import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import VideoTimelineTimestamps from './VideoTimelineTimestamps';
 
 interface Props {
@@ -358,8 +358,13 @@ const VideoTimeline = forwardRef(
     );
 
     return (
-      <div className="bg-background-main text-text-paragraph w-full relative">
-        <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
+      <div
+        className={cn(
+          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg pb-2 border-t border-solid border-stroke-card',
+          showTimeline && 'rounded-lg pb-0 border-t-0',
+        )}
+      >
+        <div className="flex items-center justify-start w-full">
           <Button
             id="toggle-timeline-button"
             variant="ghost"
@@ -376,7 +381,7 @@ const VideoTimeline = forwardRef(
         <motion.div
           className={cn(
             // w-[calc(100vw-80px)]
-            'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
+            'group relative flex flex-col overflow-hidden w-[calc(100vw-72px)]',
             user.token === '' && 'w-screen',
             isInChapter && `w-[${pixelValue}]`,
           )}

@@ -1107,9 +1107,7 @@ const TranscriptChat = () => {
                 <div className="py-1 pl-4">
                   <Button
                     variant="ghost"
-                    icon={
-                      <Icon.Back className="size-[1.5rem] text-icon-main" />
-                    }
+                    icon={<Icon.Back className="size-4 mt-1 text-icon-main" />}
                     id="back-button-chatroom"
                     className="hover:bg-hover-main"
                     size="sm"

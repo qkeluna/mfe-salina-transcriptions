@@ -115,17 +115,17 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph',
-        isDesktop && 'grid-cols-[400px_minmax(0px,_1fr)_0px]',
+        'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph gap-2',
+        isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)_0px]',
         showPdfViewer && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
         isDesktop && showPdfViewer && 'grid-cols-[30px_minmax(0px,_1fr)_0px]',
       )}
     >
       <div
         className={cn(
-          'relative border-r border-stroke-card w-[300px]',
+          'relative w-[300px] bg-background-main rounded-lg',
           showPdfViewer && 'bg-hover-icon/50',
-          isDesktop && 'w-[400px]',
+          isDesktop && 'w-[350px]',
         )}
       >
         <MakeWithAiSidebar
@@ -136,7 +136,7 @@ const MakeWithAiDashboard = () => {
 
         {showPdfViewer && (
           <div
-            className="absolute top-[4.5rem] left-2 cursor-pointer w-fit rounded-full bg-input-and-foreground-main border border-stroke-card hover:shadow-md p-2 z-50"
+            className="absolute top-[4.5rem] left-6 cursor-pointer w-fit rounded-full bg-input-and-foreground-main border border-stroke-card hover:shadow-md p-2 z-50"
             onClick={() => {
               setShowMakeWithAiContent(true);
               setShowPdfViewer(false);
@@ -156,7 +156,7 @@ const MakeWithAiDashboard = () => {
       </div>
       <div
         className={cn(
-          'z-0',
+          'z-0 rounded-lg',
           showPdfViewer && 'z-10 relative bg-input-and-foreground-main',
         )}
       >

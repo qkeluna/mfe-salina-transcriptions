@@ -156,7 +156,7 @@ const VideoTranscriptionHeader = () => {
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Icon.Back className="size-[1.5rem]" />}
+          icon={<Icon.Back className="size-4 mt-1" />}
           id="transcript-back-button"
           className="hover:bg-hover-card hover:text-icon-main"
           size="sm"

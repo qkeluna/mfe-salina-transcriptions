@@ -14,8 +14,8 @@ import { getImageUrl } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import { AiFillThunderbolt } from 'react-icons/ai';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const ModelSelection = () => {
   const {
@@ -49,7 +49,7 @@ const ModelSelection = () => {
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
           id="select-model-home"
-          className="w-fit h-8 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
+          className="w-fit h-8 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
           disabled={!!generateImage}
         >
           <SelectValue />

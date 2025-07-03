@@ -68,12 +68,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
 
-  const chat = 'bg-input-and-foreground-main w-full overflow-y-auto';
-  const chatHome =
-    'bg-input-and-foreground-main overflow-hidden w-full rounded-none';
+  const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg p-1';
+  const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg p-2';
   const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass =
-    'overflow-y-auto h-[calc(100vh-54px)] flex flex-col w-full scrollbar';
+  const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full p-1 ${!isDocumentChatView && 'flex flex-col scrollbar pb-2'}`;
 
   const handleClassName = () => {
     return isInChatPage &&
@@ -135,7 +133,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           <div className={cn('flex items-start justify-start h-screen')}>
             <div
               className={cn(
-                'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card',
+                'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
             >
@@ -214,7 +212,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 className={cn(
                   `${handleClassName()}`,
                   isTranscription &&
-                    'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
+                    'bg-nav-main rounded-none overflow-hidden h-[calc(100svh)]',
                   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
                   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
                   isInEmbedChatRoute && 'bg-transparent rounded-none',

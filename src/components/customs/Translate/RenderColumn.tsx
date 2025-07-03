@@ -277,7 +277,7 @@ const RenderColumn: React.FC<{
 
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex px-1">
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-1">
         {column.map((language) => {
           return (
             <DropdownMenuItem
@@ -337,12 +337,7 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span
-                  className={cn(
-                    'pr-3 text-[#A4A39F] items-center font-bold w-[20px]',
-                    theme === 'light' && 'text-[#27286D]',
-                  )}
-                >
+                <span className="pr-3 w-[20px] items-center font-medium text-base text-[#1462EC]">
                   {language.firstLetter}
                 </span>
               )}

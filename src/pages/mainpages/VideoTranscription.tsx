@@ -17,11 +17,7 @@ import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { Button, Input } from '@/components/ui';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
+import { ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
@@ -93,10 +89,10 @@ import {
 import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
-import { useQueryClient } from 'react-query';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -218,7 +214,6 @@ const VideoTranscription = () => {
     showNotes,
     showChatroom,
     setCurrentCloseCaption,
-    isNotesClicked,
     setCloseCaptionDetails,
     addCloseCaptionDetails,
     setIsSavingEdits,
@@ -235,7 +230,6 @@ const VideoTranscription = () => {
     'showNotes',
     'showChatroom',
     'setCurrentCloseCaption',
-    'isNotesClicked',
     'setCloseCaptionDetails',
     'addCloseCaptionDetails',
     'setIsSavingEdits',
@@ -895,7 +889,6 @@ const VideoTranscription = () => {
 
       if (parseData.status === 'done') {
         setStatus('complete');
-        return;
       }
     });
   }, []);
@@ -1026,8 +1019,6 @@ const VideoTranscription = () => {
         });
 
         addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
-
-        return;
       }
 
       // const decompressedData = decompressBase64(
@@ -1185,9 +1176,9 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full bg-red-500/0" ref={parentRef}>
+    <div className="w-full h-full" ref={parentRef}>
       <TranscriptionsHeader />
-      <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
+      <div className="flex flex-col h-[calc(100svh-3rem)]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50}>
             <VideoTranscriptionContainer
@@ -1197,22 +1188,20 @@ const VideoTranscription = () => {
             />
           </ResizablePanel>
 
-          {(showVideo ||
-            (showChatroom && chatroomIdFromParams) ||
-            (showNotes && isNotesClicked) ||
-            showTranscriptWithCC) && (
-            <ResizableHandle
-              withHandle
-              handleParentClassName="translate-y-[3rem]"
-              className={cn(
-                'bg-stroke-card z-50',
-                // !showVideo &&
-                //   !showChatroom &&
-                //   !showNotes &&
-                //   !showTranscriptWithCC &&
-                //   'sr-only',
-              )}
-            />
+          {(showVideo || showChatroom || showNotes || showTranscriptWithCC) && (
+            // <ResizableHandle
+            //   withHandle
+            //   handleParentClassName="translate-y-[3rem]"
+            //   className={cn(
+            //     'z-50',
+            //     // !showVideo &&
+            //     //   !showChatroom &&
+            //     //   !showNotes &&
+            //     //   !showTranscriptWithCC &&
+            //     //   'sr-only',
+            //   )}
+            // />
+            <div className="bg-nav-main mx-1" />
           )}
 
           {showVideo ? (
@@ -1248,12 +1237,7 @@ const VideoTranscription = () => {
           )}
           {showNotes && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div
-                className={cn(
-                  'w-full h-full',
-                  !isNotesClicked && 'border-l border-stroke-card',
-                )}
-              >
+              <div className="w-full h-full">
                 <SidebarComponent>
                   <TranscriptNotes />
                 </SidebarComponent>
@@ -1261,7 +1245,12 @@ const VideoTranscription = () => {
             </ResizablePanel>
           )}
           {showTranscriptWithCC && makewithsalinaroute && (
-            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
+            <ResizablePanel
+              defaultSize={30}
+              minSize={33}
+              maxSize={40}
+              className="bg-input-and-foreground-main rounded-lg"
+            >
               <SidebarComponent className="w-full h-full">
                 <TranscriptWithCC />
               </SidebarComponent>

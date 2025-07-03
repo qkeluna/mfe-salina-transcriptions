@@ -1,10 +1,10 @@
-import { cn } from '@/lib/utils';
 import Icon from '@/assets/icons/Icon';
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import VersionHistoryContent from './VersionHistoryContent';
 
@@ -13,6 +13,8 @@ interface VersionHistoryProps {
   isTranscribing: boolean;
   state: 'original' | 'translated';
   isTranslatingTranscript?: boolean;
+  isTranscriptEditing?: boolean;
+  isTranslationsEditing?: boolean;
 }
 
 const VersionHistoryDropdown = ({
@@ -20,6 +22,8 @@ const VersionHistoryDropdown = ({
   processId,
   state,
   isTranslatingTranscript,
+  isTranscriptEditing,
+  isTranslationsEditing,
 }: VersionHistoryProps) => {
   return (
     <DropdownMenu>
@@ -30,6 +34,8 @@ const VersionHistoryDropdown = ({
             'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
             // (isTranscribing || state === 'translated') &&
             (isTranscribing ||
+              (state === 'original' && isTranscriptEditing) ||
+              (state === 'translated' && isTranslationsEditing) ||
               (isTranslatingTranscript && state === 'translated')) &&
               'pointer-events-none opacity-50',
           )}
