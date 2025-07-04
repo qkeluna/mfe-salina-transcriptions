@@ -97,6 +97,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
 import { useQueryClient } from 'react-query';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -242,6 +243,9 @@ const VideoTranscription = () => {
     'setIsTranscriptEditing',
     'setPendingEdits',
   ]);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
   const {
     transcodedData,
     setTranscodedData,
@@ -905,6 +909,8 @@ const VideoTranscription = () => {
 
     socket.on('transcription_transcript_response', (data: string) => {
       if (status === 'complete') return;
+
+      resetReactVirtualized();
 
       const parseData = JSON.parse(data) as string;
 
