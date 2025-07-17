@@ -156,12 +156,16 @@ const RenderColumn: React.FC<{
     // }
 
     const translatedLanguageCode = videoDetails?.translations
-      .filter((lang: any) => {
-        const filteredDataByModel = [...lang.models].includes(
-          selectedPlatform!,
-        );
-        return filteredDataByModel;
-      })
+      // uncomment this to filter by model
+
+      // .filter((lang: any) => {
+      //   console.log({ lang });
+      //   const filteredDataByModel = [...lang.models].includes(
+      //     selectedPlatform!,
+      //   );
+      //   console.log({ filteredDataByModel });
+      //   return filteredDataByModel;
+      // })
       .map((filteredData: any) => filteredData.language)
       .includes(language.value);
 
@@ -169,18 +173,6 @@ const RenderColumn: React.FC<{
   };
 
   const getAllTranslations = async () => {
-    // const persistedTranslation = await getVideoTranslationsIDB(
-    //   processIdFromParams || '',
-    //   'all',
-    //   'all',
-    // );
-
-    // if (persistedTranslation?.translations) {
-    //   setAllTranslatedLanguages(persistedTranslation.translations);
-
-    //   return;
-    // }
-
     if (videoDetails?.translations) {
       setAllTranslatedLanguages(videoDetails?.translations);
     }

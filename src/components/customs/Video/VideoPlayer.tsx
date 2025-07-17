@@ -495,7 +495,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     const existingTracks = player.textTracks(); // Get all tracks in the player
 
     for (let i = 0; i < existingTracks.length; i++) {
-      if (existingTracks[i].language === language) {
+      if (existingTracks[i].label === language) {
         // Check if the language matches
         return true;
       }

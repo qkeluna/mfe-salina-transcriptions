@@ -2,8 +2,9 @@ import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
 import React from 'react';
 import { create, StateCreator } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { ChatModel } from '@/lib/typings/IBebotChatroom';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface ContentItem {
   key: string;
@@ -54,8 +55,13 @@ export interface MainStoreState {
   setSelectedSearchSource: (value?: ContentItem) => void;
   searchPopoverOpen: boolean;
   setSearchPopoverOpen: (value: boolean) => void;
+
   selectedModel: string;
   setSelectedModel: (value: string) => void;
+
+  selectedModelObject: ChatModel | undefined;
+  setSelectedModelObject: (value: ChatModel | undefined) => void;
+
   generateImage?: boolean;
   setGenerateImage: (value: boolean) => void;
   query: string;
@@ -219,9 +225,13 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   isFindAndReplaceModalOpen: false,
   setIsFindAndReplaceModalOpen: (value: boolean) =>
     set({ isFindAndReplaceModalOpen: value }),
+
+  selectedModelObject: undefined,
+  setSelectedModelObject: (value: ChatModel | undefined) =>
+    set({ selectedModelObject: value }),
 });
 
-const mainStore = create<MainStoreState>()(
+export const mainStore = create<MainStoreState>()(
   persist(middleWare, {
     name: 'salina-mainStore',
     storage: createJSONStorage(() => sessionStorage),

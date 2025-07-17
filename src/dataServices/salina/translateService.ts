@@ -127,7 +127,7 @@ export const useTranslateService = () => {
   const applyAllSuggestedChange = async (
     payload: ApplyAllSuggestedChangePayload,
   ) => {
-    const response = await POST({
+    const response = await POST<{ message: string }>({
       url: SALINA.TRANSLATED_TRANSCRIPT.POST.APPLY_ALL_SUGGESTED_CHANGE,
       data: payload,
     });
@@ -148,6 +148,14 @@ export const useTranslateService = () => {
     });
 
     return response.data;
+  };
+
+  const applyAllSuggestionsMutationFn = () => {
+    const mutate = useMutation({
+      mutationFn: applyFosSuggestion,
+    });
+
+    return mutate;
   };
 
   const mergeTranslatedParagraphs = async (payload: {
@@ -213,5 +221,6 @@ export const useTranslateService = () => {
     applyFosSuggestion,
     mergeTranslatedParagraphs,
     addTranslatedSegmentV2,
+    applyAllSuggestionsMutationFn,
   };
 };

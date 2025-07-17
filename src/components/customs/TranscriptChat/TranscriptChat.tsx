@@ -70,6 +70,7 @@ const TranscriptChat = () => {
     updateChatRoom,
     autoGenerateChatroomName,
     createChatRoom,
+    getChatroomModels,
   } = bebotChatroomService();
   const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
   const { getFileProgress } = uploadProgressService();
@@ -116,6 +117,7 @@ const TranscriptChat = () => {
     isSuggestReply,
     setSelectedAgent,
     setCurrentRoomId,
+    chatModels,
   } = useChatroomStore();
   const {
     setChat,
@@ -277,56 +279,36 @@ const TranscriptChat = () => {
       },
     ],
   );
+
   const handleUpdateChatroom = async (
     chat_room_id: string,
     isSummarized?: boolean,
     model?: string,
   ) => {
-    let modelId: string;
-
-    switch (model) {
-      case 'gpt-4o':
-        modelId = '6662627d7f832d199c661416';
-        break;
-      case 'gpt-4':
-        modelId = '6526414bb9e834b0b9cfc996';
-        break;
-      case 'Mixtral-8x7B-Instruct-v0.1':
-        modelId = '6629c4cc8f24c808cfa00bf1';
-        break;
-      case 'groq/mixtral-8x7b-32768':
-        modelId = '6629c4fd8f24c808cfa00bf3';
-        break;
-      case 'anthropic/claude-3-opus-20240229':
-        modelId = '6629c53f8f24c808cfa00bf6';
-        break;
-      case 'groq/llama3-70b-8192':
-        modelId = '6629c57a8f24c808cfa00bf9';
-        break;
-      case 'anthropic/claude-3-5-sonnet-20240620':
-        modelId = '669489d514ff307555ea1185';
-        break;
-      case 'google/gemini-1.5-pro':
-        modelId = '66dfbdbf4b71229be76278bd';
-        break;
-      case 'google/gemini-1.5-flash':
-        modelId = '66dfbdd84b71229be76278bf';
-        break;
-      default:
-        modelId = '';
+    if (!model) {
+      try {
+        await updateChatroomMutation({
+          chat_room_id,
+          is_summarized: isSummarized,
+        });
+        queryClient.invalidateQueries(['chatrooms']);
+        chatRoomRefetch();
+      } catch (error) {
+        console.error(error);
+      }
+      return;
     }
 
-    // model === 'gpt-4'
-    //         ? '6526414bb9e834b0b9cfc996'
-    //         : model === 'Mixtral-8x7B-Instruct-v0.1'
-    //           ? '6629c4cc8f24c808cfa00bf1'
-    //           : model === 'groq/mixtral-8x7b-32768'
-    //             ? '6629c4fd8f24c808cfa00bf3'
-    //             : model === 'anthropic/claude-3-opus-20240229'
-    //               ? '6629c53f8f24c808cfa00bf6'
-    //               : model === 'groq/llama3-70b-8192'
-    //                 ? '6629c57a8f24c808cfa00bf9'
-    //                 : undefined,
+    // Find the model ID from the chatModels array
+    const selectedChatModel = chatModels.find(
+      (chatModel) => chatModel.model === model,
+    );
+
+    if (!selectedChatModel) {
+      return;
+    }
+
+    const modelId = selectedChatModel?._id || '';
 
     try {
       await updateChatroomMutation({
@@ -600,6 +582,12 @@ const TranscriptChat = () => {
       ) {
         queryClient.invalidateQueries(['chat_history']);
         chatHistoryRefresh();
+
+        if (mode === 'short_summarize') {
+          handleUpdateChatroom(currentRoomId as string, true, selectedModel);
+          window.history.replaceState({}, '');
+          setBotResponse('');
+        }
 
         if (fileList.length > 0) {
           setFileList([]);
@@ -1046,6 +1034,13 @@ const TranscriptChat = () => {
       setCurrentFileId(fileId);
     }
   }, [fileId]);
+
+  // Get chatroom models
+  useEffect(() => {
+    if (chatModels.length === 0) {
+      getChatroomModels();
+    }
+  }, [chatModels]);
 
   if (
     (chatRoomData === undefined && !chatroomIsLoading) ||

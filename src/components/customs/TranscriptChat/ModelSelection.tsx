@@ -1,0 +1,102 @@
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable @typescript-eslint/no-use-before-define */
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ChatModel } from '@/lib/typings/IBebotChatroom';
+import { getImageUrl } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import { AiFillThunderbolt } from 'react-icons/ai';
+
+const ModelSelection = () => {
+  const {
+    generateImage,
+    selectedModel,
+    setSelectedModel,
+    selectedModelObject,
+    setSelectedModelObject,
+  } = useMainStore([
+    'generateImage',
+    'selectedModel',
+    'setSelectedModel',
+    'selectedModelObject',
+    'setSelectedModelObject',
+  ]);
+
+  const { chatModels } = useChatroomStore();
+
+  return (
+    <Select
+      value={selectedModel}
+      defaultValue={chatModels?.[0]?.model}
+      onValueChange={(value) => {
+        setSelectedModel(value);
+        setSelectedModelObject(
+          chatModels?.find((item) => item.model === value),
+        );
+      }}
+    >
+      <TooltipWrapper side="top" content="Select Model">
+        <SelectTrigger
+          hasChevron={false} // remove pointer events when selection is needed
+          id="select-model-home"
+          className="w-fit h-8 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
+          disabled={!!generateImage}
+        >
+          <SelectValue />
+        </SelectTrigger>
+      </TooltipWrapper>
+
+      <SelectContent className="">
+        <SelectGroup className="group">
+          <SelectLabel>
+            {selectedModelObject?.name || 'Select Model'}
+          </SelectLabel>
+          {chatModels?.map((item) => {
+            return <ModelItem key={item._id} item={item} />;
+          })}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+};
+
+export default ModelSelection;
+
+export const ModelItem = ({ item }: { item: ChatModel }) => {
+  const { salinaToken } = useAuthStore();
+
+  const modelIcon = item.provider_image_url
+    ? getImageUrl(item.provider_image_url, salinaToken.access_token || '')
+    : null;
+
+  return (
+    <SelectItem
+      className="cursor-pointer"
+      id={`homeroute-model-${item.name}`}
+      value={item.model}
+      key={item.model}
+    >
+      <div className="flex items-center gap-2">
+        <span className="rounded-full bg-single-folder group-hover:bg-hover-card-main flex items-center justify-center">
+          {modelIcon ? (
+            <img src={modelIcon} alt={item.name} className="size-5" />
+          ) : (
+            <AiFillThunderbolt className="text-primary-500 size-full" />
+          )}
+        </span>
+
+        <span className="mr-1">{item.name}</span>
+      </div>
+    </SelectItem>
+  );
+};
