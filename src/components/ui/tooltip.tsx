@@ -24,6 +24,15 @@ const TooltipContent = React.forwardRef<
     {...props}
   />
 ));
+
+type TooltipContentProps = React.ComponentProps<typeof TooltipContent>;
+
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+  type TooltipContentProps,
+};

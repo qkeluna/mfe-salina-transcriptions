@@ -68,10 +68,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
 
-  const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg p-1';
-  const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg p-2';
+  const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg';
+  const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg';
   const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full p-1 ${!isDocumentChatView && 'flex flex-col scrollbar pb-2'}`;
+  const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full ${!isDocumentChatView && 'flex flex-col scrollbar '}`;
 
   const handleClassName = () => {
     return isInChatPage &&
@@ -133,7 +133,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           <div className={cn('flex items-start justify-start h-screen')}>
             <div
               className={cn(
-                'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none',
+                'hidden cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
             >
@@ -142,7 +142,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   id="unified-salina-logo"
                   src={Logo}
                   alt="unified-salina-logo"
-                  className="mt-3 mb-1 h-10 w-10"
+                  className="mt-3 mb-1 size-8"
                 />
               </a>
 
