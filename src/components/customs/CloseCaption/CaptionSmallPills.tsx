@@ -1,4 +1,3 @@
-import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 
 interface CaptionPillProps {
@@ -15,33 +14,20 @@ interface CaptionPillProps {
  * @param {number} [wps] - The words per second value.
  */
 const CaptionSmallPills = ({ cpl, wpm, wps }: CaptionPillProps) => {
-  const { theme } = useTheme();
-
   return (
-    <div className="flex gap-[.5rem] items-center">
+    <div className="flex gap-3 items-center">
       <div
         className={cn(
-          'bg-[#f8fafc]/0 outline-none rounded-[6px] font-[400] text-[10px] text-[#64748b] flex-shrink-0',
-          theme !== 'light' && 'text-placeholder-main',
+          'outline-none rounded-[6px] font-medium !text-xxs text-placeholder-main flex-shrink-0',
           Math.floor(cpl || 0) > 40 && 'text-red-500',
         )}
       >
         {Math.floor(cpl || 0)} CPL
       </div>
-      <div
-        className={cn(
-          'bg-[#f8fafc]/0 outline-none rounded-[6px] font-[400] text-[10px] text-[#64748b] flex-shrink-0',
-          theme !== 'light' && 'text-placeholder-main',
-        )}
-      >
+      <div className="outline-none rounded-[6px] font-medium text-xxs text-placeholder-main flex-shrink-0">
         {Math.floor(wps || 0)} WPS
       </div>
-      <div
-        className={cn(
-          'bg-[#f8fafc]/0 outline-none rounded-[6px] font-[400] text-[10px] text-[#64748b] flex-shrink-0',
-          theme !== 'light' && 'text-placeholder-main',
-        )}
-      >
+      <div className="outline-none rounded-[6px] font-medium text-xxs text-placeholder-main flex-shrink-0">
         {Math.floor(wpm || 0)} WPM
       </div>
     </div>

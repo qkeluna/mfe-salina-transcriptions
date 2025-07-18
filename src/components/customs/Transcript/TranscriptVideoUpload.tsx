@@ -53,11 +53,11 @@ const TranscriptVideoUpload = () => {
     transcodedData.default_title;
 
   return (
-    <div className="bg-background-translated h-full">
+    <div className="bg-nav-main h-full">
       <div className="flex flex-col h-full">
         <div
           className={cn(
-            'bg-green-500/0 w-full',
+            'bg-background-main w-full rounded-t-lg',
             videoDetails?.file_type === TRANSCRIPT_YT && '',
           )}
         >

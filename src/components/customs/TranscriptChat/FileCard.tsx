@@ -124,12 +124,12 @@ const FileCard = ({ file, progressData }: Props) => {
             <Icon.File width={40} height={40} className="text-[#3090FB]" />
           )}
         </div>
-        <div className="flex flex-col items-start justify-start ml-2 text-xs text-text-paragraph">
-          <span className="w-full font-bold">
-            {ellipseText(file.file_name || file.title || '', 40)}
+        <div className="flex flex-col items-start justify-start ml-2 text-text-paragraph">
+          <span className="w-full text-base font-medium">
+            {ellipseText(file.file_name || file.title || '', 30)}
           </span>
 
-          <span className="text-[.65rem]">
+          <span className="text-xs text-placeholder-main">
             {file.file_type && convertMimeToExtension(file.file_type) && (
               <span className="font-medium uppercase">{file.file_type}</span>
             )}

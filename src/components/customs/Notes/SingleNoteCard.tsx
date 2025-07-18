@@ -114,14 +114,14 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         !documentroute &&
         noteId
           ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-card-main'
+          : 'bg-input-and-foreground-main'
       } rounded-md `}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex  justify-between rounded-t-md  border border-stroke-card w-full h-[100px]  p-2 overflow-hidden gap-[10px]"
+        className="flex justify-between rounded-t-md border border-stroke-card w-full h-[100px] p-4 overflow-hidden gap-[10px]"
         onClick={() => {
           if (transcriptionsroute || documentroute) {
             setIsNotesClicked(true);
@@ -135,15 +135,14 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           className={`${item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'}`}
         >
           <p
-            className="font-semibold break-all line-clamp-1  text-start text-[16px]
-             "
+            className="font-semibold break-all line-clamp-1 text-start text-sm"
             title={title}
             dangerouslySetInnerHTML={{
               __html: title,
             }}
           />
           <span
-            className="text-[12px] text-left overflow-y-hidden line-clamp-3 break-words"
+            className="text-xs text-left overflow-y-hidden line-clamp-3 break-words"
             dangerouslySetInnerHTML={{
               __html: content,
             }}
@@ -155,13 +154,13 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             <img
               // src={item?.images[0]}
               src={getImageUrl(`${item?.images[0]}`, salinaToken.access_token)}
-              alt=""
+              alt="Article Logo"
               className="w-full h-20 rounded-md object-cover"
             />
           </div>
         )}
       </div>
-      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-background-main">
+      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 px-4 bg-note-card">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
             <Icon.SalinaFavicon className="w-5 h-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
@@ -198,7 +197,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           onMouseLeave={() => setIsHover(false)}
         >
           <p
-            className={`text-xxs font-semibold ${isHover && !noteId ? 'hidden' : ''}`}
+            className={`text-xxs font-medium ${isHover && !noteId ? 'hidden' : ''}`}
           >
             {format(
               new Date(item?.date_created).setHours(
@@ -208,26 +207,25 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             )}
           </p>
           <div
-            className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
+            className={`flex gap-3 items-center ${isHover && !noteId ? '' : 'hidden'}`}
           >
-            {/* Hide tags for now */}
             {/* <TooltipWrapper side="bottom" content="Tags">
-              <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
-                onClick={() => {
-                  if (!isDeletingNote) {
-                    if (transcriptionsroute || documentroute) {
-                      setIsNotesClicked(true);
-                      setActiveNoteId(item?._id);
-                    } else {
-                      handleSelected();
+                <div
+                  className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                  onClick={() => {
+                    if (!isDeletingNote) {
+                      if (makewithairoute || documentroute) {
+                        setIsNotesClicked(true);
+                        setActiveNoteId(item?._id);
+                      } else {
+                        handleSelected();
+                      }
                     }
-                  }
-                }}
-              >
-                <Icon.Tags className="w-4 h-4 text-icon-main" />
-              </div>
-            </TooltipWrapper> */}
+                  }}
+                >
+                  <Icon.Tags className="w-4 h-4 text-icon-main" />
+                </div>
+              </TooltipWrapper> */}
 
             <TooltipWrapper side="bottom" content="Edit">
               <div
@@ -247,7 +245,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               </div>
             </TooltipWrapper>
 
-            <TooltipWrapper side="bottom" content="Move to folder">
+            <TooltipWrapper side="bottom" content="Move to Folder">
               <div
                 className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
                 onClick={(e) => {

@@ -93,7 +93,7 @@ const TranslateVideoButton = ({
   };
 
   return (
-    <div className="flex justify-end items-center gap-[2rem]">
+    <div className="flex justify-end items-center gap-[2rem] bg-card-main p-2">
       <div className="flex items-center gap-2 m-0 p-0">
         <Checkbox
           checked={wordMatch}

@@ -103,7 +103,7 @@ const VersionHistoryContent = ({
               item.version > 0 && 'border-b border-stroke-card',
               data.length > 1 &&
                 item.version === 0 &&
-                'border-t-[3px] border-stroke-card',
+                'border-t-[2px] border-stroke-card',
             )}
           >
             <div
@@ -112,10 +112,10 @@ const VersionHistoryContent = ({
               onClick={() => handleRestore(item)}
             >
               <div className="flex items-start flex-col">
-                <p className="text-text-paragraph text-xs font-semibold">
+                <p className="text-text-paragraph text-xs font-medium">
                   {item.version === 0 ? 'Revert to Original' : dateString.date}
                 </p>
-                <p className="text-placeholder-main text-[10px]">
+                <p className="text-placeholder-dark text-xxs">
                   {dateString.time}
                 </p>
               </div>

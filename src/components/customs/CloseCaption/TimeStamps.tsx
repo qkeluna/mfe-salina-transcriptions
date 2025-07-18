@@ -162,7 +162,7 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 items-center bg-background-500 p-[.25rem] tabular-nums text-black rounded-[6px] hover:outline hover:outline-black hover:outline-[1px]',
+            'flex cursor-pointer gap-2 items-center bg-home-card p-[.25rem] tabular-nums text-icon-main text-xxs rounded-[6px] hover:outline hover:outline-black hover:outline-[1px]',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
             theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
@@ -204,7 +204,7 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 tabular-nums items-center hover:outline hover:outline-black hover:outline-[1px] bg-background-500 p-[.25rem] text-[#000000] rounded-[6px]',
+            'flex cursor-pointer gap-2 tabular-nums items-center hover:outline hover:outline-black hover:outline-[1px] bg-home-card p-[.25rem] text-icon-main text-xxs rounded-[6px]',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
             theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}

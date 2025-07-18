@@ -121,6 +121,7 @@ import X from './X';
 import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
+import FolderLibrary from './FolderLibrary';
 
 const Icon = {
   AddWithCircle,
@@ -246,6 +247,7 @@ const Icon = {
   YouTube,
   YouTubeCartoon,
   YoutubeNew,
+  FolderLibrary,
 } as const;
 
 export default Icon;

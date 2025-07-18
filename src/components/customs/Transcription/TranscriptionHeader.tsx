@@ -248,7 +248,7 @@ const TranscriptionHeader = () => {
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Icon.Back className="size-[1.5rem]" />}
+          icon={<Icon.Back className="size-4 mt-1" />}
           id="transcript-back-button"
           className=""
           size="sm"

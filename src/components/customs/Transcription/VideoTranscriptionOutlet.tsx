@@ -8,7 +8,7 @@ import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { TranscriptionType, ISegments } from '@/zustand/stores/videoStore';
+import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 // import VideoTranslatedTo from './VideoTranslatedTo';
@@ -245,7 +245,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden', // add scrollbar if needed
+        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden rounded-lg', // add scrollbar if needed
         showTimeline && 'h-[calc(100svh-13.5rem)]',
         isInChapter && 'h-full overflow-hidden',
       )}
