@@ -213,7 +213,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       onPan={handlePan}
       className={cn(
         'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
-        (isInTranscriptions || isInDocument) && 'pr-2 py-2 bg-background-main',
+        (isInTranscriptions || isInDocument) && 'px-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
     >

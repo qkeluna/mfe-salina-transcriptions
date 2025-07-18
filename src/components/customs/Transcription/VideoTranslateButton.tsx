@@ -121,7 +121,9 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         id="language-dropdown"
-        className="translate-x-4 language-dropdown"
+        align="start"
+        alignOffset={-15}
+        className="translate-x-4 language-dropdown p-0"
         data-tour-element="language-dropdown"
       >
         <VideoLanguageDropdown isVideo languageOptions={allLanguage} />

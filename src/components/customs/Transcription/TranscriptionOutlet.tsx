@@ -1,13 +1,13 @@
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import TranslatedTo from './TranslatedTo';
 
 type ActiveKeyInformarion = {

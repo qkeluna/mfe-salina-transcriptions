@@ -1,29 +1,25 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { useState } from 'react';
-import { getRelativeDate } from '@/lib/utils';
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { toast } from '@/components/ui/use-toast';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { copyText } from '@/lib/helpers/copyText';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import {
   IChat,
   IDeleteChatRequestPayload,
 } from '@/lib/typings/IBebotChatHistory';
+import { getRelativeDate } from '@/lib/utils';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { LuClock } from 'react-icons/lu';
-import Icon from '@/assets/icons/Icon';
-import { copyText } from '@/lib/helpers/copyText';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
 import { useMutation } from 'react-query';
-import { Button } from '@/components/ui';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { Flex } from '../Wrappers';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 interface Props {
   chat: IChat;
@@ -79,71 +75,55 @@ const HistoryChatCardHeader = ({
   return (
     <Flex variant="betweenCentered">
       <Flex className="gap-2 items-center">
-        <LuClock className="w-4 h-4" />
-        <p className="text-sm">
-          {/* {getDateDistanceV1(chat.date_created, { h: 8 })} */}
+        <LuClock className="size-3" />
+        <p className="text-xxs leading-[1.6]">
           {getRelativeDate(chat.date_created)}
         </p>
       </Flex>
       <Flex variant="endCentered">
-        <HoverCard>
-          <HoverCardTrigger asChild>
-            <Button
-              id="edit-button-historychat"
-              variant="ghost"
-              className="rounded-full py-0 px-2.5"
-              onClick={onClickEdit}
-              icon={
-                isEditClicked ? (
-                  <FaCheck className="w-4" />
-                ) : (
-                  <Icon.PencilOutlined className="w-4" />
-                )
-              }
-              disabled={
-                (cardContent === '' && isEditClicked) ||
-                cardContent.trim() === ''
-              }
-            />
-          </HoverCardTrigger>
-          <HoverCardContent className="w-fit py-1 px-2" align="center">
-            {isEditClicked ? 'Save' : 'Edit'}
-          </HoverCardContent>
-        </HoverCard>
+        <TooltipWrapper content={isEditClicked ? 'Save' : 'Edit'} side="bottom">
+          <Button
+            id="edit-button-historychat"
+            variant="ghost"
+            className="rounded-full py-0 px-2.5"
+            onClick={onClickEdit}
+            icon={
+              isEditClicked ? (
+                <FaCheck className="w-4" />
+              ) : (
+                <Icon.PencilOutlined className="w-4" />
+              )
+            }
+            disabled={
+              (cardContent === '' && isEditClicked) || cardContent.trim() === ''
+            }
+          />
+        </TooltipWrapper>
 
-        <HoverCard>
-          <HoverCardTrigger asChild>
-            <Button
-              id="copy-button-historychat"
-              onClick={() =>
-                copyText(isEditClicked ? cardContent : innerText || '')
-              }
-              variant="ghost"
-              className="rounded-full py-0 px-2.5"
-              icon={<Icon.CopyWithAi className="w-4 h-4" />}
-            />
-          </HoverCardTrigger>
-          <HoverCardContent className="w-fit py-1 px-2" align="center">
-            Copy
-          </HoverCardContent>
-        </HoverCard>
-        <HoverCard>
-          <HoverCardTrigger asChild>
-            <Button
-              id="delete-button-historychat"
-              variant="ghost"
-              disabled={isDeleteLoading}
-              className="rounded-full py-0 px-2.5"
-              icon={<Icon.DeleteOutlined className="w-4 h-4" />}
-              onClick={() => {
-                handleDeleteChat({ chat_id: chat._id });
-              }}
-            />
-          </HoverCardTrigger>
-          <HoverCardContent className="w-fit py-1 px-2" align="center">
-            Delete
-          </HoverCardContent>
-        </HoverCard>
+        <TooltipWrapper content="Copy" side="bottom">
+          <Button
+            id="copy-button-historychat"
+            onClick={() =>
+              copyText(isEditClicked ? cardContent : innerText || '')
+            }
+            variant="ghost"
+            className="rounded-full py-0 px-2.5"
+            icon={<Icon.CopyWithAi className="w-4 h-4" />}
+          />
+        </TooltipWrapper>
+
+        <TooltipWrapper content="Delete" side="bottom">
+          <Button
+            id="delete-button-historychat"
+            variant="ghost"
+            disabled={isDeleteLoading}
+            className="rounded-full py-0 px-2.5"
+            icon={<Icon.DeleteOutlined className="w-4 h-4" />}
+            onClick={() => {
+              handleDeleteChat({ chat_id: chat._id });
+            }}
+          />
+        </TooltipWrapper>
       </Flex>
     </Flex>
   );

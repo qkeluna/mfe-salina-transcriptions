@@ -652,7 +652,7 @@ const TranslationsHeader = () => {
   return (
     <div
       className={cn(
-        'flex relative bg-input-and-foreground-main items-center text-text-paragraph border-b border-stroke-card px-4',
+        'flex relative items-center text-text-paragraph px-4',
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
@@ -729,6 +729,8 @@ const TranslationsHeader = () => {
                 status !== 'complete' && !translationTargetLanguage.label
               }
               state="original"
+              isTranscriptEditing={isTranscriptEditing}
+              isTranslationsEditing={isTranslationsEditing}
             />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
@@ -808,6 +810,8 @@ const TranslationsHeader = () => {
           }
           state={hideTranslatedData ? 'original' : 'translated'}
           isTranslatingTranscript={isTranslatingTranscript}
+          isTranscriptEditing={isTranscriptEditing}
+          isTranslationsEditing={isTranslationsEditing}
         />
 
         {status === 'complete' && hideTranslatedData && (
@@ -846,8 +850,8 @@ const TranslationsHeader = () => {
                       setSpeakerModalOpen(true);
                       setInsideModal(true);
                     }}
-                    disabled={!isDataLoadingComplete}
-                    className="font-semibold r-0 select-none"
+                    disabled={!isDataLoadingComplete || isTranscriptEditing}
+                    className="font-medium text-sm r-0 select-none bg-[#343434] hover:bg-[#343434]/80"
                   >
                     Detect Speaker
                   </Button>

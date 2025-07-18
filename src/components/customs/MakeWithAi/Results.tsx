@@ -1,5 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -13,8 +14,6 @@ import remarkGfm from 'remark-gfm';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import { useEffect, useRef, useState } from 'react';
-import CopyWithAi from '@/assets/icons/CopyWithAi';
-import Reload from '@/assets/icons/Reload';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   HoverCard,
@@ -148,8 +147,8 @@ const Results = ({
 
   if (botResponse.isFetching) {
     return (
-      <div className=" w-full overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
-        <LazyLoader />
+      <div className="w-full h-[calc(100vh-108px)] overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
+        <LazyLoader parentClassName="bg-input-and-foreground-main" />
       </div>
     );
   }
@@ -157,7 +156,7 @@ const Results = ({
   return (
     <div
       ref={parentRef}
-      className="h-[calc(100vh-148px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
+      className="h-[calc(100vh-108px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
     >
       <div className={cn('w-full max-w-[600px] mx-auto h-full items-start')}>
         {botResponse.botJoinedTextResponse.length > 0 ||
@@ -165,6 +164,20 @@ const Results = ({
         isChatHistoryRefetching ||
         (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
           <div className="flex flex-col justify-start h-full">
+            <Flex className="bg-input-foreground pl-0.5 pb-1 pr-4 rounded-md w-full">
+              <div className="w-full pb-2 text-sm break-words truncate">
+                <ReactMarkdown
+                  children={displayFootNote({
+                    content: botResponse.botJoinedTextResponse || messages,
+                    sources: parsedFootnotes,
+                  })}
+                  remarkPlugins={[remarkGfm]}
+                  components={markDownElements({
+                    id: chat?._id,
+                  })}
+                />
+              </div>
+            </Flex>
             <div className="flex gap-4 mb-6">
               <HoverCard>
                 <HoverCardTrigger asChild>
@@ -182,7 +195,7 @@ const Results = ({
                     }}
                     variant="ghost"
                     icon={
-                      <Reload
+                      <Icon.Reload
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'
@@ -210,7 +223,7 @@ const Results = ({
                     className="p-0 px-2 rounded-full hover:bg-hover-main"
                     variant="ghost"
                     icon={
-                      <CopyWithAi
+                      <Icon.CopyWithAi
                         className={cn(
                           'w-5 h-5',
                           theme === 'light'
@@ -251,27 +264,13 @@ const Results = ({
                 </HoverCardContent>
               </HoverCard>
             </div>
-            <Flex className="bg-input-foreground pl-0.5 pb-1 pr-4 rounded-md w-full">
-              <div className="w-full pb-2 text-sm break-words truncate">
-                <ReactMarkdown
-                  children={displayFootNote({
-                    content: botResponse.botJoinedTextResponse || messages,
-                    sources: parsedFootnotes,
-                  })}
-                  remarkPlugins={[remarkGfm]}
-                  components={markDownElements({
-                    id: chat?._id,
-                  })}
-                />
-              </div>
-            </Flex>
           </div>
         ) : (
           <div className="flex flex-col justify-start w-full h-full pt-6 text-start">
-            <p className="font-semibold text-[32px] leading-10">
+            <h1 className="font-semibold text-[40px] leading-[1.2]">
               What do you want to do today?
-            </p>
-            <p className="text-sm">
+            </h1>
+            <p className="text-sm leading-[1.8]">
               Select from the options to start creating.
             </p>
           </div>

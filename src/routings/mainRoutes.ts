@@ -4,6 +4,14 @@ export const MAIN_ROUTES = {
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
 
+  CHAT_HOMEPAGE: '/chats/home',
+
+  // Projects
+  PROJECTS: {
+    DASHBOARD: '/chats/projects',
+    WORKSPACE: ':id',
+  },
+
   // Main Page Routes
   CHAT: '/chats/chat',
   CHAT_COLLECTION: '/chats',
