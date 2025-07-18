@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
@@ -37,20 +36,17 @@ const TranscriptNotes = () => {
     setIsNotesClicked,
     activeNoteId,
     setActiveNoteId,
-    showNotes,
   } = transcribeStore([
     'setShowNotes',
     'isNotesClicked',
     'setIsNotesClicked',
     'activeNoteId',
     'setActiveNoteId',
-    'showNotes',
   ]);
   const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
     'setShowActivitySidebar',
     'setShowPdfViewer',
   ]);
-  const { showTimeline } = useTimelineStore(['showTimeline']);
   const { createNote, getNotes } = useNotes();
   const { setNotes } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
