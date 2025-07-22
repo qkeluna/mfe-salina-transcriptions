@@ -58,7 +58,7 @@ import SentencesHeader from '../SentencesHeader';
 import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
 
-type Language = {
+export type Language = {
   label: string;
   value: string;
 };
@@ -673,7 +673,7 @@ const TranslationsHeader = () => {
         <DropdownMenu
           open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
         >
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger className="hidden">
             <Button
               id="transcript-type-dropdown-button"
               className="transcript-type-dropdown-button capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
@@ -748,7 +748,7 @@ const TranslationsHeader = () => {
             </TooltipWrapper>
 
             {!hideTranslatedData && (
-              <div className="ml-auto">
+              <div className="ml-auto hidden">
                 <SentencesHeader
                   processIdFromParams={processIdFromParams}
                   isTranslatingTranscript={isTranslatingTranscript}
@@ -763,6 +763,7 @@ const TranslationsHeader = () => {
       <div
         className={cn(
           'flex gap-2 py-2 items-center flex-1',
+
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'bg-background-translated px-4',
@@ -776,9 +777,11 @@ const TranslationsHeader = () => {
           isInChapterRoute && hideTranslatedData && 'pl-6 border-l-2',
         )}
       >
-        <VideoTranslateButton
-          combinedSupportedLanguage={combinedSupportedLanguage}
-        />
+        <div className="hidden">
+          <VideoTranslateButton
+            combinedSupportedLanguage={combinedSupportedLanguage}
+          />
+        </div>
 
         {!hideTranslatedData && (
           <TooltipWrapper side="bottom" content="Reprocess">
@@ -808,6 +811,7 @@ const TranslationsHeader = () => {
           isTranscribing={
             status !== 'complete' && !translationTargetLanguage.label
           }
+          hidden
           state={hideTranslatedData ? 'original' : 'translated'}
           isTranslatingTranscript={isTranslatingTranscript}
           isTranscriptEditing={isTranscriptEditing}
@@ -828,18 +832,23 @@ const TranslationsHeader = () => {
                   <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 flex items-center"
+                className={cn(
+                  'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 flex items-center',
+                  'hidden',
+                )}
                 onClick={() => {
                   setIsTranscriptEditing(true);
                 }}
               />
             </TooltipWrapper>
 
-            <SentencesHeader
-              processIdFromParams={processIdFromParams}
-              isTranslatingTranscript={isTranslatingTranscript}
-              hideTranslatedData={hideTranslatedData}
-            />
+            <div className="hidden">
+              <SentencesHeader
+                processIdFromParams={processIdFromParams}
+                isTranslatingTranscript={isTranslatingTranscript}
+                hideTranslatedData={hideTranslatedData}
+              />
+            </div>
 
             <HoverCard>
               <HoverCardTrigger asChild>
@@ -851,7 +860,7 @@ const TranslationsHeader = () => {
                       setInsideModal(true);
                     }}
                     disabled={!isDataLoadingComplete || isTranscriptEditing}
-                    className="font-medium text-sm r-0 select-none bg-[#343434] hover:bg-[#343434]/80"
+                    className="font-medium text-sm r-0 select-none bg-[#343434] hover:bg-[#343434]/80 hidden"
                   >
                     Detect Speaker
                   </Button>

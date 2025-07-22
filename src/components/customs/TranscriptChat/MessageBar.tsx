@@ -528,17 +528,17 @@ const MessageBar = ({
   }, [transcription]);
 
   return (
-    <div className="flex items-center justify-center ml-0 md:ml-8">
+    <div className="flex items-center justify-center ml-0 bg">
       <div
         className={cn(
-          'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
-          showChatroom &&
-            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
-          isPortrait && 'max-[770px]:mr-0',
-          hasFiles && 'bg-transparent bottom-7',
+          'fixed p-4 pt-1 rounded-none w-full bg-card-main bottom-0',
+          // showChatroom &&
+          //   '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
+          // isPortrait && 'max-[770px]:mr-0',
+          // hasFiles && 'bg-transparent bottom-7',
         )}
       >
-        {isBotTyping &&
+        {/* {isBotTyping &&
           botResponse !== '' &&
           !generateImage &&
           !useImageGenerator && (
@@ -551,7 +551,7 @@ const MessageBar = ({
               )}
               style={gradientStyle}
             />
-          )}
+          )} */}
 
         {hasFiles && (
           <div

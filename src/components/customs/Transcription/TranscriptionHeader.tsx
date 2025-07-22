@@ -21,7 +21,6 @@ import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTran
 import { useShareTranscribe } from '@/dataServices/salina/share';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { cn, getTranslationService } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -44,6 +43,7 @@ import {
 } from 'react-router-dom';
 import { Flex } from '../Wrappers';
 import SalinaTranscribeButton from './SalinaTranscribeButton';
+import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 
 /**
  * Renders the header for the transcription interface, providing controls

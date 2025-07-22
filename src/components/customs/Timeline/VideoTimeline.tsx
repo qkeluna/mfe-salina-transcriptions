@@ -360,8 +360,8 @@ const VideoTimeline = forwardRef(
     return (
       <div
         className={cn(
-          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg pb-2 border-t border-solid border-stroke-card',
-          showTimeline && 'rounded-lg pb-0 border-t-0',
+          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg pb-2 mt-1',
+          // showTimeline && 'rounded-lg pb-0 border-t-0',
         )}
       >
         <div className="flex items-center justify-start w-full">

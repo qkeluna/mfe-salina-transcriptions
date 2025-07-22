@@ -218,7 +218,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   }, [parsedTranslatedParagraphs]);
 
   return (
-    <div className="bg-input-and-foreground-main rounded-lg">
+    <div className="bg-input-and-foreground-main rounded-lg h-full">
       <VideoTranscriptionOutlet
         transcription={transcription}
         key="transcript-key-outlet"

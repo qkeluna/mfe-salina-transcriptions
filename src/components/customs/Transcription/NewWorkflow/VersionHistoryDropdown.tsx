@@ -15,6 +15,7 @@ interface VersionHistoryProps {
   isTranslatingTranscript?: boolean;
   isTranscriptEditing?: boolean;
   isTranslationsEditing?: boolean;
+  hidden?: boolean;
 }
 
 const VersionHistoryDropdown = ({
@@ -24,6 +25,7 @@ const VersionHistoryDropdown = ({
   isTranslatingTranscript,
   isTranscriptEditing,
   isTranslationsEditing,
+  hidden,
 }: VersionHistoryProps) => {
   return (
     <DropdownMenu>
@@ -32,6 +34,7 @@ const VersionHistoryDropdown = ({
           id="version-history-original-button"
           className={cn(
             'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
+            hidden && 'hidden',
             // (isTranscribing || state === 'translated') &&
             (isTranscribing ||
               (state === 'original' && isTranscriptEditing) ||

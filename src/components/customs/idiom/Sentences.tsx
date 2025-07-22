@@ -16,6 +16,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
+import { useSearchParams } from 'react-router-dom';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 type SentencesProps = {
@@ -31,6 +32,9 @@ type SentencesProps = {
 const Sentences = ({ active }: SentencesProps) => {
   const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
+
+  const [searchParams] = useSearchParams();
+  const translationLanguageFromParams = searchParams.get('translationLanguage');
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
 
@@ -371,6 +375,13 @@ const Sentences = ({ active }: SentencesProps) => {
     }
   }, [isTranscriptEditing, isTranslationsEditing]);
 
+  const calculateAutoSizerHeight = () => {
+    if (translationLanguageFromParams) {
+      return window.innerHeight - (showTimeline ? 280 : 150);
+    }
+    return window.innerHeight - (showTimeline ? 240 : 110);
+  };
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
@@ -379,7 +390,8 @@ const Sentences = ({ active }: SentencesProps) => {
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            height={window.innerHeight - (showTimeline ? 220 : 80)}
             rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={

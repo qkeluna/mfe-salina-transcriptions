@@ -12,7 +12,10 @@ type Props = {
   isSidebarOpen: boolean;
 };
 
-/* eslint-disable jsx-a11y/click-events-have-key-events */
+function getIndexFromEnd<T>(items: T[], fromLast: number): number {
+  return items.length - fromLast;
+}
+
 const Sidebar = ({ isSidebarOpen }: Props) => {
   const location = useLocation();
   const { pathname } = location;
@@ -87,7 +90,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       )}
     >
       <div className="flex flex-col items-center w-full flex-1 ">
-        {sidebarItems.map((item) => (
+        {sidebarItems.map((item, index) => (
           <TooltipWrapper
             content={item.label}
             side="right"
@@ -100,7 +103,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                 item.disabled && 'pointer-events-none opacity-50',
                 pathname.includes(item.route) && 'bg-hover-icon',
                 isSidebarOpen && 'w-full flex-row justify-start px-4',
-                item.key === 'feedback' && 'mt-auto',
+                index === getIndexFromEnd(sidebarItems, 1) && 'mt-auto',
               )}
               key={item.key}
               onClick={item.onClick}

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 // import VideoTranslatedTo from './VideoTranslatedTo';
 import TranslationsHeader from './NewWorkflow/TranslationsHeader';
+import TranscriptPanelHeader from './NewWorkflow/TranscriptPanelHeader';
 
 type ActiveKeyInformation = {
   proofread: boolean;
@@ -245,11 +246,12 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 overflow-hidden rounded-lg', // add scrollbar if needed
-        showTimeline && 'h-[calc(100svh-13.5rem)]',
+        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 rounded-lg', // add scrollbar if needed
+        showTimeline && 'h-full',
         isInChapter && 'h-full overflow-hidden',
       )}
     >
+      <TranscriptPanelHeader />
       {!isInMakeWithSalina && (
         <div className="sticky top-0 z-10">
           {/* <VideoTranslatedTo /> */}

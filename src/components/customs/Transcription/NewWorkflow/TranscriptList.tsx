@@ -14,6 +14,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 
@@ -48,12 +49,13 @@ const TranscriptList = ({
   active: string;
   isTranscriptEditing: boolean;
 }) => {
-  //   const context: any = useTranscriptContext(); // Access the context
-  //   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
-
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
+
+  const [searchParams] = useSearchParams();
+
+  const translationLanguageFromParams = searchParams.get('translationLanguage');
 
   const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
 
@@ -385,9 +387,9 @@ const TranscriptList = ({
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
-              isTranscriptEditing &&
-                index === transcriptByParagraphsMemo.length - 1 &&
-                'pb-20',
+              // isTranscriptEditing &&
+              //   index === transcriptByParagraphsMemo.length - 1 &&
+              //   'pb-20',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&
@@ -563,6 +565,13 @@ const TranscriptList = ({
     return null;
   }
 
+  const calculateAutoSizerHeight = () => {
+    if (translationLanguageFromParams) {
+      return window.innerHeight - (showTimeline ? 280 : 150);
+    }
+    return window.innerHeight - (showTimeline ? 240 : 110);
+  };
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
@@ -572,11 +581,12 @@ const TranscriptList = ({
             ref={listRef}
             className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list
-            height={
-              window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) +
-              +21
-            } // Set the height of the list
+            // height={
+            //   window.innerHeight -
+            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+            //   +21
+            // } // Set the height of the list
+            height={calculateAutoSizerHeight()}
             rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row

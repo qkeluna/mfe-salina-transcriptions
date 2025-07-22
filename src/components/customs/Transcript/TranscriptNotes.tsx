@@ -128,7 +128,7 @@ const TranscriptNotes = () => {
             variant="ghost"
             icon={<Icon.Back className="size-4 mt-1 text-icon-main" />}
             id="back-button-notes"
-            className="hover:bg-hover-main pt-0 sticky top-1 left-1 z-1"
+            className="hover:bg-hover-main sticky top-1 left-1 z-1"
             size="sm"
             onClick={() => setIsNotesClicked(false)}
           />

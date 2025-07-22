@@ -146,6 +146,10 @@ interface TranscribeState {
 
   isWordConfidenceOn: boolean;
   setIsWordConfidenceOn: (value: boolean) => void;
+
+  activeSidePannel: string[];
+  setActiveSidePannel: (value: string[]) => void;
+  addActiveSidePannel: (value: string) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -281,6 +285,23 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 
   isWordConfidenceOn: false,
   setIsWordConfidenceOn: (value: boolean) => set({ isWordConfidenceOn: value }),
+
+  activeSidePannel: ['video'],
+
+  setActiveSidePannel: (value: string[]) =>
+    set((state) => {
+      const currentActive = state.activeSidePannel || [];
+      const newActive = value.filter((v) => !currentActive.includes(v));
+
+      return {
+        activeSidePannel: newActive,
+      };
+    }),
+
+  addActiveSidePannel: (value: string) =>
+    set((state) => ({
+      activeSidePannel: [...(state.activeSidePannel || []), value],
+    })),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

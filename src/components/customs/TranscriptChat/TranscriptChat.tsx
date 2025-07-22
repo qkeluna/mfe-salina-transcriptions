@@ -1081,9 +1081,7 @@ const TranscriptChat = () => {
       createChatroomLoading ? (
         <div
           className={cn(
-            'h-full flex justify-center items-center',
-            (isInDocumentTranslateAI || showChatroom) &&
-              'pt-5 h-[calc(100vh-56px)]',
+            'flex justify-center items-center h-[calc(100vh-90px)] bg-background-main',
           )}
         >
           <AnimatedLoader
@@ -1096,7 +1094,7 @@ const TranscriptChat = () => {
         <div className="relative flex flex-col w-full">
           <div
             className={cn(
-              'bg-input-and-foreground-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
+              'bg-input-and-foreground-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative ',
               showChatroom && 'h-[calc(100vh-75px)]',
               showTimeline && showChatroom && 'h-[calc(100vh-210px)]',
             )}

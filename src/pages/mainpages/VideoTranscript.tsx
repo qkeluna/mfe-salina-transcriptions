@@ -671,12 +671,12 @@ const VideoTranscript = ({ className = '' }: Props) => {
   return (
     <div
       className={cn(
-        'bg-red-400/0 h-[75%]',
+        'bg-red-400/0 h-full',
         makewithsalinaroute && 'h-full',
         className,
       )}
     >
-      <div className="h-[100%] pb-10">
+      <div className="h-[10rem]">
         <div
           ref={transcriptRef}
           className={cn(

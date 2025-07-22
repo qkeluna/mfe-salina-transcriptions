@@ -114,6 +114,9 @@ const ClosedCaptionList = ({
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
+  const [searchParams] = useSearchParams();
+  const translationLanguageFromParams = searchParams.get('translationLanguage');
+
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -327,6 +330,13 @@ const ClosedCaptionList = ({
     );
   };
 
+  const calculateAutoSizerHeight = () => {
+    if (translationLanguageFromParams) {
+      return window.innerHeight - (showTimeline ? 280 : 150);
+    }
+    return window.innerHeight - (showTimeline ? 240 : 110);
+  };
+
   return (
     <AutoSizer disableHeight>
       {({ width }) => {
@@ -335,11 +345,12 @@ const ClosedCaptionList = ({
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={
-              window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) +
-              21
-            } // Set the height of the list
+            height={calculateAutoSizerHeight()}
+            // height={
+            //   window.innerHeight -
+            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+            //   21
+            // } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
