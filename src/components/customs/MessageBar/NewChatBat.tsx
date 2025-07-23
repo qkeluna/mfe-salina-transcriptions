@@ -14,7 +14,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
@@ -369,15 +369,27 @@ const NewChatBar = ({
           isMessageBarFocused && 'w-full',
         )}
       >
-        <div className={cn('hidden', isMessageBarFocused && 'block')}>
-          <SourceButtonGroup
-            selectedSearchSource={selectedSearchSource}
-            fileList={fileList}
-            chatroomIdFromParams={chatroomIdFromParams}
-            refetchChatroom={refetchChatroom}
-            disableMessageBar={disableMessageBar ?? false}
-          />
-        </div>
+        <AnimatePresence>
+          {isMessageBarFocused && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { delay: 0.2 },
+              }}
+              exit={{ opacity: 0, y: 20, transition: { duration: 0.2 } }}
+            >
+              <SourceButtonGroup
+                selectedSearchSource={selectedSearchSource}
+                fileList={fileList}
+                chatroomIdFromParams={chatroomIdFromParams}
+                refetchChatroom={refetchChatroom}
+                disableMessageBar={disableMessageBar ?? false}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex items-center justify-end ">
           <SendButtonGroup
