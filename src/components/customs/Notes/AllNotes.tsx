@@ -176,7 +176,7 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+            'grid-cols-[repeat(auto-fit,minmax(300px,1fr))] grid gap-4',
             (chatroute || documentroute) &&
               'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
           )}

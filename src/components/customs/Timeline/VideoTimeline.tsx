@@ -25,6 +25,7 @@ import TimelineIndicator from './TimelineIndicator';
 import TimelineStick from './TimelineStick';
 import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import VideoTimelineTimestamps from './VideoTimelineTimestamps';
+import { useMainStore } from '@/zustand/stores/mainStore';
 
 interface Props {
   endTime: string;
@@ -71,6 +72,9 @@ const VideoTimeline = forwardRef(
     const { setShowTimeline: setShowTimelineInStore } = useTimelineStore([
       'setShowTimeline',
     ]);
+
+    const { isSidebarOpen } = useMainStore(['isSidebarOpen']);
+
     const { pathname } = useLocation();
     const isInChapter = pathname.includes('chapter');
 
@@ -380,9 +384,10 @@ const VideoTimeline = forwardRef(
         </div>
         <motion.div
           className={cn(
-            // w-[calc(100vw-80px)]
+            // w-[calc(100vw-72px)]
             'group relative flex flex-col overflow-hidden w-[calc(100vw-72px)]',
             user.token === '' && 'w-screen',
+            isSidebarOpen && 'w-[calc(100vw-220px)]',
             isInChapter && `w-[${pixelValue}]`,
           )}
           initial={{ height: 0 }}

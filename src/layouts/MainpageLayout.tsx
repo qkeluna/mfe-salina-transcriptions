@@ -7,7 +7,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
 import Icon from '@/assets/icons/Icon';
-import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
@@ -32,8 +31,7 @@ import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
 
@@ -57,12 +55,18 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isInVideoShare = pathname === '/transcriptions/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
-  const { isInactiveModalOpen, setIsInactiveModalOpen } = useMainStore([
+  const {
+    isInactiveModalOpen,
+    setIsInactiveModalOpen,
+    isSidebarOpen,
+    setIsSidebarOpen,
+  } = useMainStore([
     'isInactiveModalOpen',
     'setIsInactiveModalOpen',
+    'isSidebarOpen',
+    'setIsSidebarOpen',
   ]);
   const { showPip } = videoPlayerStore(['showPip']);
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
@@ -123,12 +127,12 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             <NotificationBanner />
           </div>
 
-          {isSidebarOpen && (
+          {/* {isSidebarOpen && (
             <div
               className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[55]"
               onClick={() => setSidebarOpen(!isSidebarOpen)}
             />
-          )}
+          )} */}
 
           <div className={cn('flex items-start justify-start h-screen')}>
             <div
@@ -137,66 +141,30 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 theme !== 'light' && 'border-stroke-card/50',
               )}
             >
-              <a href={MAIN_ROUTES.HOME}>
-                <img
-                  id="unified-salina-logo"
-                  src={Logo}
-                  alt="unified-salina-logo"
-                  className="mt-3 mb-1 size-8"
+              <div
+                className={cn(
+                  'flex items-center gap-3 mt-3 mb-1',
+                  isSidebarOpen && 'w-[200px] pl-4',
+                )}
+              >
+                <Button
+                  variant="ghost"
+                  className="hover:bg-transparent p-0 w-fit"
+                  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                  icon={<Icon.SidebarToggle className="text-text-paragraph" />}
                 />
-              </a>
+
+                {isSidebarOpen && (
+                  <div className="flex-shrink-0 flex items-center gap-2">
+                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
+                      <Icon.SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0 " />
+                    </a>
+                  </div>
+                )}
+              </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
             </div>
-
-            {/* Sidebar Mobile Header */}
-            <AnimatePresence>
-              {isSidebarOpen && (
-                <motion.div
-                  className={cn(
-                    'flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none border-0 border-r border-solid border-stroke-card',
-                    theme !== 'light' && 'border-stroke-card/50',
-                  )}
-                  initial={{ x: '-100%' }}
-                  animate={{ x: '0%' }}
-                  exit={{ x: '-100%' }}
-                  transition={{
-                    duration: 0.2,
-                    type: 'tween',
-                    ease: 'easeOut',
-                    delay: 0,
-                  }}
-                >
-                  <div className="w-full border-b border-stroke-card">
-                    <div className="flex items-center justify-between w-full px-4">
-                      <div className="flex items-center justify-start gap-4">
-                        <a href="/">
-                          <img
-                            src={Logo}
-                            alt="unified-salina-logo"
-                            className="w-9 h-9"
-                          />
-                        </a>
-                        <a
-                          href="/"
-                          className="flex justify-center items-center cursor-pointer"
-                        >
-                          <Icon.SalinaLogo className="w-14 h-14 text-icon-main" />
-                        </a>
-                      </div>
-                      <div
-                        className="cursor-pointer"
-                        onClick={() => setSidebarOpen(!isSidebarOpen)}
-                      >
-                        <Icon.Closable className="w-6 h-6 text-icon-main cursor-pointer" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <Sidebar isSidebarOpen={isSidebarOpen} />
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             <div className="flex flex-col w-full">
               {/* Header */}
@@ -223,6 +191,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
                   isDocumentChatView &&
                     'h-[calc(100svh)] overflow-hidden w-full',
+
+                  isSidebarOpen && 'w-[calc(100vw-200px)]',
                 )}
               >
                 {children}

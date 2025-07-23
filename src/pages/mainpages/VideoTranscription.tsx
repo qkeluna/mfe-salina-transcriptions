@@ -54,7 +54,7 @@ import {
 
 import Icon from '@/assets/icons/Icon';
 import HighlightSelection from '@/components/customs/Transcription/HighlightSelection';
-import SidePanelIcons from '@/components/customs/Transcription/sidePanelIcons';
+import SidePanelIcons from '@/components/customs/Transcription/SidePanelIcons';
 import TrancriptionDownloadButton from '@/components/customs/Transcription/TranscriptionDownloadButton';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -71,7 +71,6 @@ import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -95,7 +94,6 @@ import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
-import TranscriptionsHeader from '@/components/customs/Transcription/NewWorkflow/TranscriptionsHeader';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -167,8 +165,6 @@ const VideoTranscription = () => {
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   // const roomId = searchParams.get('roomId');
-  const chatroomIdFromParams = searchParams.get('rid');
-  const showPdfViewer = searchParams.get('showPdfViewer');
   const translationLanguage = searchParams.get('translationLanguage');
 
   // const [callParagraph, setCallParagraph] = useState(false);
@@ -180,7 +176,6 @@ const VideoTranscription = () => {
   const { jumpTime } = useMoveTime();
 
   const { pathname } = useLocation();
-  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
   const { resetTranslatedData, isTranslatingTranscript, hideTranslatedData } =
@@ -213,9 +208,6 @@ const VideoTranscription = () => {
     setShowShareModal,
     generatedShareToken,
     setVideoLink,
-    showTranscriptWithCC,
-    showNotes,
-    showChatroom,
     setCurrentCloseCaption,
     setCloseCaptionDetails,
     addCloseCaptionDetails,
@@ -695,7 +687,7 @@ const VideoTranscription = () => {
     }
   };
 
-  const { referenceClick } = useChatroomStore();
+  // const { referenceClick } = useChatroomStore();
 
   const pushed = useRef<boolean>(false);
 
@@ -1192,28 +1184,13 @@ const VideoTranscription = () => {
       {/* <TranscriptionsHeader /> */}
       <div className="flex flex-col h-[calc(100svh-(-.2rem))]">
         <ResizablePanelGroup direction="horizontal" className="">
-          <ResizablePanel minSize={50}>
+          <ResizablePanel minSize={50} className="w-full">
             <VideoTranscriptionContainer
               transcription={transcription}
               // parsedCloseCaption={parsedCloseCaption}
               key="transcript-key"
             />
           </ResizablePanel>
-
-          {/* {(showVideo || showChatroom || showNotes || showTranscriptWithCC) && (
-            // <ResizableHandle
-            //   withHandle
-            //   handleParentClassName="translate-y-[3rem]"
-            //   className={cn(
-            //     'z-50',
-            //     // !showVideo &&
-            //     //   !showChatroom &&
-            //     //   !showNotes &&
-            //     //   !showTranscriptWithCC &&
-            //     //   'sr-only',
-            //   )}
-            // />
-          )} */}
 
           {activeSidePannel.length !== 0 && (
             <>
@@ -1268,53 +1245,7 @@ const VideoTranscription = () => {
             </>
           )}
 
-          {/* {showChatroom && (
-            <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div
-                className={cn(
-                  'w-full h-full',
-                  !chatroomIdFromParams && 'border-l border-stroke-card',
-                )}
-              >
-                <SidebarComponent>
-                  <TranscriptChatParent />
-                </SidebarComponent>
-              </div>
-            </ResizablePanel>
-          )}
-          {showNotes && (
-            <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div className="w-full h-full">
-                <SidebarComponent>
-                  <TranscriptNotes />
-                </SidebarComponent>
-              </div>
-            </ResizablePanel>
-          )}
-          {showTranscriptWithCC && makewithsalinaroute && (
-            <ResizablePanel
-              defaultSize={30}
-              minSize={33}
-              maxSize={40}
-              className="bg-input-and-foreground-main rounded-lg"
-            >
-              <SidebarComponent className="w-full h-full">
-                <TranscriptWithCC />
-              </SidebarComponent>
-            </ResizablePanel>
-          )}
-          {showPdfViewer === 'true' && showChatroom && chatroomIdFromParams && (
-            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <SidebarComponent>
-                <PdfViewer
-                  width="w-full"
-                  showPdfViewer={showPdfViewer === 'true'}
-                  referenceClickProps={referenceClick}
-                />
-              </SidebarComponent>
-            </ResizablePanel>
-          )} */}
-          <div className="bg-background-main rounded-md ml-2">
+          <div className="bg-background-main rounded-md ml-2 flex-shrink-0 p-2 pt-3">
             <SidePanelIcons />
           </div>
         </ResizablePanelGroup>

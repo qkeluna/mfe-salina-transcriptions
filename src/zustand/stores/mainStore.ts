@@ -119,6 +119,9 @@ export interface MainStoreState {
 
   isFindAndReplaceModalOpen: boolean;
   setIsFindAndReplaceModalOpen: (value: boolean) => void;
+
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (value: boolean) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -229,6 +232,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   selectedModelObject: undefined,
   setSelectedModelObject: (value: ChatModel | undefined) =>
     set({ selectedModelObject: value }),
+
+  isSidebarOpen: false,
+  setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
 });
 
 export const mainStore = create<MainStoreState>()(

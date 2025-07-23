@@ -24,7 +24,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { hasLink, isDLPLinkOnHold } from '@/lib/helpers/hasLink';
 import { errorLang } from '@/lib/lang/errorLang';
@@ -117,14 +116,11 @@ const MessageBar = ({
   progressLoading,
   chatHistoryLength,
   isBotTyping,
-  showPdfViewer,
   messages,
-  botResponse,
   setClientHeight,
   disableMessageBar,
   hasFiles,
   filesData,
-  initialTheme,
   isRequestPending,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
@@ -238,18 +234,18 @@ const MessageBar = ({
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
 
   const { theme } = useTheme();
-  const [gradientStyle, setGradientStyle] = useState({
-    background:
-      initialTheme === 'light'
-        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-    backgroundSize: 'cover',
-  });
+  // const [gradientStyle, setGradientStyle] = useState({
+  //   background:
+  //     initialTheme === 'light'
+  //       ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //       : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //   backgroundSize: 'cover',
+  // });
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
 
-  const isPortrait = useMediaQuery('(orientation: portrait');
+  // const isPortrait = useMediaQuery('(orientation: portrait');
 
   const {
     isAudioRecording,
@@ -384,18 +380,18 @@ const MessageBar = ({
     }));
   }, [filesData]);
 
-  useEffect(() => {
-    const currentTheme = initialTheme || theme;
+  // useEffect(() => {
+  //   const currentTheme = initialTheme || theme;
 
-    // blurring effect at the bottom while bot is typing
-    setGradientStyle({
-      background:
-        currentTheme === 'light'
-          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-      backgroundSize: 'cover',
-    });
-  }, [theme, initialTheme]);
+  //   // blurring effect at the bottom while bot is typing
+  //   setGradientStyle({
+  //     background:
+  //       currentTheme === 'light'
+  //         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //     backgroundSize: 'cover',
+  //   });
+  // }, [theme, initialTheme]);
 
   useEffect(() => {
     setCurrentChatId(id);

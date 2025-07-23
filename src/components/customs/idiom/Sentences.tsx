@@ -391,7 +391,7 @@ const Sentences = ({ active }: SentencesProps) => {
             className="scrollbar"
             width={width} // Set the width of the list
             // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
-            height={window.innerHeight - (showTimeline ? 220 : 80)}
+            height={calculateAutoSizerHeight()}
             rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={

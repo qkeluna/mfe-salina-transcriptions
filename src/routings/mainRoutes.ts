@@ -31,4 +31,9 @@ export const MAIN_ROUTES = {
   MAKE_WITH_AI: 'makewithsalina',
   SENTENCE: 'sentence',
   CHAPTER: 'chapter',
+
+  CONNECT: '/connect',
+  ACCOUNT_SETTINGS: '/home/account/settings',
+  PRIVACY_POLICY: '/home/privacy-policy',
+  TERMS_OF_SERVICE: '/home/terms-of-service',
 };
