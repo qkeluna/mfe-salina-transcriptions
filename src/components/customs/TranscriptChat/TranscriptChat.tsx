@@ -4,7 +4,6 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
 import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
@@ -38,13 +37,13 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import NewChatBar from '../MessageBar/NewChatBat';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
 import AgentSelected from './AgentSelected';
 import BotChat from './BotChat';
 import ContextCleared from './ContextCleared';
-import MessageBar from './MessageBar';
 import ShareButton from './ShareButton';
 import UploadCard from './UploadCard';
 import UserChat from './UserChat';
@@ -81,7 +80,7 @@ const TranscriptChat = () => {
 
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
-  const [clientHeight, setClientHeight] = useState(0);
+  const [clientHeight, _] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -178,8 +177,6 @@ const TranscriptChat = () => {
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
   const { logsParameter } = useLogStore();
-
-  const { theme } = useTheme();
 
   const {
     data: chatRoomData,
@@ -1287,42 +1284,72 @@ const TranscriptChat = () => {
               )}
             />
           )}
+
+          <div className="w-full bg-red-500 h-[10rem]">asd</div>
           {share.isShareMode ? (
             <ShareButton isDeleting={isDeletingChat} />
           ) : (
-            <MessageBar
-              // refetchChatroom={chatRoomRefetch}
-              id={
-                getChatHistoryData && getChatHistoryData.length > 0
-                  ? getChatHistoryData[0]._id
-                  : ''
-              }
-              handleQuery={handleQuery}
-              setMessages={setMessages}
-              refetch={chatHistoryRefresh}
-              fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data.progress}
-              progressLoading={refetch}
-              chatHistoryLength={getChatHistoryData.length > 2}
-              isBotTyping={isBotTyping}
-              messages={messages}
-              botResponse={botResponse}
-              setClientHeight={setClientHeight}
-              disableMessageBar={
-                (chatRoomData &&
-                  chatRoomData.data.length !== 0 &&
-                  chatRoomData.data[0].files &&
-                  chatRoomData.data[0].files.length !== 0 &&
-                  !chatRoomData?.data?.[0].files?.some(
-                    (fileItem) => fileItem.progress_bar === 100,
-                  )) ||
-                isRefetchingChatHistory ||
-                isRefetchingChatroom ||
-                chatroomIsLoading
-              }
-              initialTheme={theme}
-              isRequestPending={isRequestPending}
-            />
+            <>
+              <div className="fixed bottom-1 px-2 w-full pb-2 z-[5] bg-background-main rounded-b-lg">
+                <NewChatBar
+                  id={
+                    getChatHistoryData && getChatHistoryData.length > 0
+                      ? getChatHistoryData[0]._id
+                      : ''
+                  }
+                  handleQuery={handleQuery}
+                  setMessages={setMessages}
+                  refetch={chatHistoryRefresh}
+                  refetchChatroom={chatRoomRefetch}
+                  messages={messages}
+                  disableMessageBar={
+                    (chatRoomData &&
+                      chatRoomData.data.length !== 0 &&
+                      chatRoomData.data[0].files &&
+                      chatRoomData.data[0].files.length !== 0 &&
+                      !chatRoomData?.data?.[0].files?.some(
+                        (fileItem) => fileItem.progress_bar === 100,
+                      )) ||
+                    isRefetchingChatHistory ||
+                    isRefetchingChatroom ||
+                    chatroomIsLoading
+                  }
+                />
+              </div>
+              {/* <MessageBar
+                // refetchChatroom={chatRoomRefetch}
+                id={
+                  getChatHistoryData && getChatHistoryData.length > 0
+                    ? getChatHistoryData[0]._id
+                    : ''
+                }
+                handleQuery={handleQuery}
+                setMessages={setMessages}
+                refetch={chatHistoryRefresh}
+                fileStatus={progressData?.data.status}
+                fileProgress={progressData?.data.progress}
+                progressLoading={refetch}
+                chatHistoryLength={getChatHistoryData.length > 2}
+                isBotTyping={isBotTyping}
+                messages={messages}
+                botResponse={botResponse}
+                setClientHeight={setClientHeight}
+                disableMessageBar={
+                  (chatRoomData &&
+                    chatRoomData.data.length !== 0 &&
+                    chatRoomData.data[0].files &&
+                    chatRoomData.data[0].files.length !== 0 &&
+                    !chatRoomData?.data?.[0].files?.some(
+                      (fileItem) => fileItem.progress_bar === 100,
+                    )) ||
+                  isRefetchingChatHistory ||
+                  isRefetchingChatroom ||
+                  chatroomIsLoading
+                }
+                initialTheme={theme}
+                isRequestPending={isRequestPending}
+              /> */}
+            </>
           )}
         </div>
       )}

@@ -61,7 +61,6 @@ import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 // import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import MicButton from '@/components/customs/Mic/MicButton';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiX } from 'react-icons/fi';
 // import AddMyFilesModal from '@/components/customs/MyFiles/AddMyFilesModal';
@@ -246,15 +245,6 @@ const MessageBar = ({
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
 
   // const isPortrait = useMediaQuery('(orientation: portrait');
-
-  const {
-    isAudioRecording,
-    isSTTLoading,
-    transcription,
-    handleRecord,
-    handleStopRecord,
-    setTranscription,
-  } = useAudioRecorder();
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -483,13 +473,6 @@ const MessageBar = ({
   }, [userQuery]);
 
   useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
-
-  useEffect(() => {
     const containerWidth = containerRef.current?.offsetWidth || 0;
     const totalFilesWidth = getFilesData.length * 250; // Assumes each card is this width
 
@@ -515,14 +498,6 @@ const MessageBar = ({
       }
     }
   }, [selectedFocus]);
-
-  useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
-
   return (
     <div className="flex items-center justify-center ml-0 bg">
       <div
@@ -780,10 +755,10 @@ const MessageBar = ({
               playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/10 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
               height={24}
               width={24}
-              stopOnClick={handleStopRecord}
-              playOnClick={handleRecord}
-              isRecording={isAudioRecording}
-              isLoading={isSTTLoading}
+              handleMessageComplete={(message) => {
+                console.log('message props in mic', message);
+                // handleSetUserMessageFromMic?.(message);
+              }}
               isDisabled={
                 !activeChatroomId ||
                 isBotTyping ||
@@ -811,7 +786,7 @@ const MessageBar = ({
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
-                (userQuery === '' && !isBotTyping && transcription === '') ||
+                (userQuery === '' && !isBotTyping) ||
                 !!(
                   fileProgress &&
                   fileProgress <= 100 &&

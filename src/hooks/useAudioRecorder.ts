@@ -10,11 +10,15 @@ import axios from 'axios';
 import { CONFIG } from '@/config/config';
 import { toast } from '@/components/ui/use-toast';
 
+type Props = {
+  onMessageComplete?: (message: string) => void;
+};
+
 /**
  * Custom hook for handling audio recording and transcription using AssemblyAI
  * Provides functionality to record audio, convert it to text, and manage recording states
  */
-const useAudioRecorder = () => {
+const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
   // API Configuration
   const baseUrl = 'https://api.assemblyai.com/v2';
   const headers = {
@@ -57,6 +61,7 @@ const useAudioRecorder = () => {
 
       if (transcriptionResult.status === 'completed') {
         setTranscription(transcriptionResult.text);
+        onMessageComplete?.(transcriptionResult.text);
         setIsSTTLoading(false);
         break;
       } else if (transcriptionResult.status === 'error') {
@@ -70,6 +75,7 @@ const useAudioRecorder = () => {
    * Initializes and starts the audio recording
    */
   const handleRecord = async () => {
+    setTranscription('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);

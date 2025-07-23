@@ -4,51 +4,57 @@
 import { Icon } from '@iconify/react';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import BlinkingMic from './BlinkingMic';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
+import { cn } from '@/lib/utils';
 
 type MicButtonProps = {
-  loaderClassName: string;
-  stopClassName: string;
-  playClassName: string;
-  height: number;
-  width: number;
-  stopOnClick: () => void;
-  playOnClick: () => void;
-  isRecording: boolean;
-  isLoading: boolean;
-  isDisabled: boolean | undefined;
+  loaderClassName?: string;
+  stopClassName?: string;
+  playClassName?: string;
+  height?: number;
+  width?: number;
+  isDisabled?: boolean | undefined;
+  handleMessageComplete?: (message: string) => void;
+  id?: string;
 };
 
 const MicButton = ({
-  loaderClassName,
+  id,
   stopClassName,
   playClassName,
   height,
   width,
-  stopOnClick,
-  playOnClick,
-  isRecording,
-  isLoading,
   isDisabled,
+  loaderClassName,
+  handleMessageComplete,
 }: MicButtonProps) => {
-  if (isLoading) {
+  const { isAudioRecording, isSTTLoading, handleRecord, handleStopRecord } =
+    useAudioRecorder({ onMessageComplete: handleMessageComplete });
+
+  if (isSTTLoading) {
     return (
-      <div className={loaderClassName}>
+      <div
+        id={id}
+        className={cn(
+          'pointer-events-none border-0 p-1 md:p-2 rounded-full transition duration-200',
+          loaderClassName,
+        )}
+      >
         <AnimatedLoader
-          className="!me-0 flex-shrink-0"
-          color="#C4C4C4"
-          height={24}
-          width={24}
+          className="!me-0 flex-shrink-0 text-text-paragraph"
+          height={20}
+          width={20}
         />
       </div>
     );
   } else {
-    if (isRecording) {
+    if (isAudioRecording) {
       return (
         <BlinkingMic
-          className={stopClassName}
+          className={cn('bg-red-500 rounded-full', stopClassName)}
           height={height}
           width={width}
-          onClick={stopOnClick}
+          onClick={handleStopRecord}
         />
       );
     } else {
@@ -56,12 +62,12 @@ const MicButton = ({
         <button
           className={playClassName}
           type="button"
-          onClick={playOnClick}
+          onClick={handleRecord}
           disabled={isDisabled}
         >
           <Icon
             icon="material-symbols:mic"
-            className="text-card-main"
+            className="text-text-paragraph"
             height={24}
             width={24}
           />
