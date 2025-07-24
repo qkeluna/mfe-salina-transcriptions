@@ -63,8 +63,6 @@ const SidePanelIcons = () => {
     },
   ];
 
-  console.log(activeSidePannel);
-
   return (
     <div className="flex flex-col gap-1">
       {sidePanelIcons.map((icon) => {

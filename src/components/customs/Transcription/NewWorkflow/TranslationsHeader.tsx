@@ -770,11 +770,11 @@ const TranslationsHeader = () => {
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             isInChapterRoute &&
-            'bg-transparent px-0 ml-[3px] pl-6 border-l-2',
+            'bg-transparent px-0 ml-[3px] pl-6 border-l border-stroke-card',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           shouldTruncateHeader && !hideTranslatedData && 'gap-0',
-          isInChapterRoute && hideTranslatedData && 'pl-6 border-l-2',
+          isInChapterRoute && hideTranslatedData && 'pl-6 border-l border-stroke-card',
         )}
       >
         <div className="hidden">

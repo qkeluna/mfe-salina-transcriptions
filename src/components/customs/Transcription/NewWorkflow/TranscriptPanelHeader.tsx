@@ -12,6 +12,7 @@ import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { transcribeStore } from '@/zustand/stores';
 import SentencesHeader from '../SentencesHeader';
 import { useSearchParams } from 'react-router-dom';
+import SearchButtonForTranscript from '../SearchButtonForTranscript';
 
 const TranscriptPanelHeader = () => {
   /**  ******************* HOOKS ******************* */
@@ -27,11 +28,11 @@ const TranscriptPanelHeader = () => {
 
   return (
     <div
-    className="py-2 px-4 flex justify-between !overflow-x-auto scrollbar bg-background-main border-b-[1px] border-gray-500/50"
+      className="py-2 px-4 flex justify-between !overflow-x-auto scrollbar bg-background-main border-b-[1px] border-gray-500/50"
       style={
         {
           '--customPaddingX': '15px', // 👈 works fine
-        //   overflow: 'auto',
+          //   overflow: 'auto',
         } as React.CSSProperties
       }
     >
@@ -42,6 +43,7 @@ const TranscriptPanelHeader = () => {
       <div className="flex  justify-center items-center gap-2 border-x-2 border-gray-500 px-[var(--customPaddingX)]">
         <TranscriptSelector />
         <VideoTranslateButtonParent />
+        <SearchButtonForTranscript />
       </div>
 
       <div className="flex items-center gap-2 px-[var(--customPaddingX)]">
