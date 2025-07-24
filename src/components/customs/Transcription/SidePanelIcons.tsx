@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import useMoveTime from '@/hooks/useMoveTime';
 import { transcribeStore } from '@/zustand/stores';
 import { cloneElement } from 'react';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const SidePanelIcons = () => {
   const { videoControls } = useMoveTime();

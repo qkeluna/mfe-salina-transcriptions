@@ -5,6 +5,7 @@ import { addNumberPadding } from '@/lib/helpers/addNumberPadding';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { TranscriptionType } from '@/zustand/stores/videoStore';
@@ -25,7 +26,6 @@ import TimelineIndicator from './TimelineIndicator';
 import TimelineStick from './TimelineStick';
 import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import VideoTimelineTimestamps from './VideoTimelineTimestamps';
-import { useMainStore } from '@/zustand/stores/mainStore';
 
 interface Props {
   endTime: string;

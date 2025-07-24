@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils';
 
-type props = {
+type Props = {
   className: string;
 };
 
-const SalinaLogoWIthName = ({ className }: props) => {
+const SalinaLogoWIthName = ({ className }: Props) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -12,7 +12,7 @@ const SalinaLogoWIthName = ({ className }: props) => {
       fill="none"
       className={cn('text-text-paragraph', className)}
     >
-      <g clip-path="url(#clip0_2743_71297)">
+      <g clipPath="url(#clip0_2743_71297)">
         <path
           d="M3.37861 104.303C-1.7174 95.2183 0.302944 72.8873 18.5996 62.778C34.9688 53.7338 44.7738 64.5439 65.8003 37.2089C68.7521 33.3711 81.3954 5.29994 127.828 6.01336C166.609 6.6104 197.887 34.5955 176.424 54.6674C168.988 61.6219 138.445 75.2021 99.5656 55.0645C78.2888 44.0445 53.6215 33.1586 37.9438 84.9395C31.3306 106.785 12.6908 120.909 3.37861 104.303Z"
           fill="#E05044"
