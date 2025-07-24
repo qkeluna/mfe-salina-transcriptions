@@ -15,7 +15,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
@@ -50,12 +50,12 @@ const NewChatBar = ({
 }: ChatBarProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  //   const [isOverflowing, setIsOverflowing] = useState(false);
-  //   const [isTyping, setIsTyping] = useState(false);
+  // const [isOverflowing, setIsOverflowing] = useState(false);
+  // const [isTyping, setIsTyping] = useState(false);
 
-  //   const { pathname } = useLocation();
+  // const { pathname } = useLocation();
   // const makewithairoute = pathname.includes('/makewithai');
   //   const isInDocumentChatView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   //   const isInDocumentTranslateAI =
@@ -101,35 +101,35 @@ const NewChatBar = ({
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
 
-  //   const autoResizeTextarea = () => {
-  //     if (textareaRef.current) {
-  //       textareaRef.current.style.height = 'auto';
-  //       const maxHeight = 80; // Max height for the textarea
-  //       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
-  //       textareaRef.current.style.height = `${newHeight}px`;
+  const autoResizeTextarea = () => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      const maxHeight = 80; // Max height for the textarea
+      const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
+      textareaRef.current.style.height = `${newHeight}px`;
 
-  //       const isTextOverflowing = textareaRef.current.scrollHeight > maxHeight;
-  //       textareaRef.current.style.overflowY = isTextOverflowing
-  //         ? 'auto'
-  //         : 'hidden';
-  //       //   setIsOverflowing(isTextOverflowing);
-  //     }
-  //   };
+      const isTextOverflowing = textareaRef.current.scrollHeight > maxHeight;
+      textareaRef.current.style.overflowY = isTextOverflowing
+        ? 'auto'
+        : 'hidden';
+      // setIsOverflowing(isTextOverflowing);
+    }
+  };
 
   // Handle typing state with debounce
-  const handleTyping = useCallback(() => {
-    // setIsTyping(true);
+  // const handleTyping = useCallback(() => {
+  //   setIsTyping(true);
 
-    // Clear existing timeout
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
+  //   // Clear existing timeout
+  //   if (typingTimeoutRef.current) {
+  //     clearTimeout(typingTimeoutRef.current);
+  //   }
 
-    // Set new timeout to detect when user stops typing
-    typingTimeoutRef.current = setTimeout(() => {
-      //   setIsTyping(false);
-    }, 300);
-  }, []);
+  //   // Set new timeout to detect when user stops typing
+  //   typingTimeoutRef.current = setTimeout(() => {
+  //     setIsTyping(false);
+  //   }, 300);
+  // }, []);
 
   // Main handler for sending messages
   const handleSend = async () => {
@@ -203,13 +203,13 @@ const NewChatBar = ({
       e.preventDefault();
       handleSend();
     } else {
-      handleTyping();
+      // handleTyping();
     }
   };
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setUserQuery(e.target.value);
-    handleTyping();
+    // handleTyping();
   };
 
   const setUserMessageFromMicFn = (message: string) => {
@@ -229,15 +229,15 @@ const NewChatBar = ({
     }, 150);
   };
 
-  //   // Handle clicking on the collapsed state to expand the chatbar
-  //   const handleCollapsedClick = () => {
-  //     setIsMessageBarFocused(true);
-  //     setTimeout(() => {
-  //       if (textareaRef.current) {
-  //         textareaRef.current.focus();
-  //       }
-  //     }, 100);
-  //   };
+  // Handle clicking on the collapsed state to expand the chatbar
+  // const handleCollapsedClick = () => {
+  //   setIsMessageBarFocused(true);
+  //   setTimeout(() => {
+  //     if (textareaRef.current) {
+  //       textareaRef.current.focus();
+  //     }
+  //   }, 100);
+  // };
 
   // Handle outside clicks to close the chatbar
   useEffect(() => {
@@ -304,11 +304,14 @@ const NewChatBar = ({
     }
   }, [selectedFocus]);
 
+  // Auto-resize textarea on query change
+  useEffect(() => {
+    autoResizeTextarea();
+  }, [userQuery]);
+
   return (
     <motion.div
-      onClick={() => {
-        handleFocus();
-      }}
+      onClick={handleFocus}
       ref={containerRef}
       initial={{ opacity: 0, y: 10 }}
       animate={{
@@ -328,38 +331,37 @@ const NewChatBar = ({
     >
       <div
         className={cn(
-          'transition-all duration-300 ease-in-out h-full p-3',
-          //   isMessageBarFocused ? 'p-4 space-y-4' : 'px-4 py-3',
+          'transition-all duration-300 ease-in-out h-full ',
+          isMessageBarFocused ? 'p-4 space-y-4 mb-[2rem]' : 'px-4 py-3 ',
         )}
       >
         <div
-          className={cn(
-            'flex-1 relative w-full h-full flex flex-col justify-between transition-all duration-300',
-            isMessageBarFocused && 'pb-10',
-          )}
+          className="flex-1 relative w-full h-full flex flex-col justify-between"
           onClick={handleFocus}
         >
           {/* Model Selection, Mic, and Send Button */}
           {/* Voice Input and Send Button */}
 
-          <textarea
-            id="query-bar-textarea-chat"
-            ref={textareaRef}
-            value={userQuery}
-            onChange={handleQueryChange}
-            onKeyDown={handleKeyDown}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            placeholder={homeLang.placeholders.searchBar}
-            rows={1}
-            className={cn(
-              'w-full  resize-none rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-main focus:outline-none focus:ring-0 scrollbar flex justify-between items-center',
-            )}
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              lineHeight: '1.5',
-            }}
-          />
+          <div className="flex items-center justify-between">
+            <textarea
+              id="query-bar-textarea-chat"
+              ref={textareaRef}
+              value={userQuery}
+              onChange={handleQueryChange}
+              onKeyDown={handleKeyDown}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              placeholder={homeLang.placeholders.searchBar}
+              rows={1}
+              className={cn(
+                'w-full resize-none rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-main focus:outline-none focus:ring-0 scrollbar flex justify-between items-center',
+              )}
+              style={{
+                fontFamily: 'Inter, sans-serif',
+                lineHeight: '1.5',
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -379,6 +381,10 @@ const NewChatBar = ({
                 transition: { delay: 0.2 },
               }}
               exit={{ opacity: 0, y: 20, transition: { duration: 0.2 } }}
+              transition={{
+                duration: 0.3,
+                ease: 'easeInOut',
+              }}
             >
               <SourceButtonGroup
                 selectedSearchSource={selectedSearchSource}
@@ -391,7 +397,7 @@ const NewChatBar = ({
           )}
         </AnimatePresence>
 
-        <div className="flex items-center justify-end ">
+        <div className="flex items-center justify-end">
           <SendButtonGroup
             isCreatingChatroom={false}
             handleSend={handleSend}
