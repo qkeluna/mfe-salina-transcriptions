@@ -1,16 +1,17 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { cloneElement } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const HeaderLink = () => {
-  //**  ******************* HOOKS ******************* */
+  //* *  ******************* HOOKS ******************* */
 
   const { state, search } = useLocation();
   //   const { activeNavLink } = useOnboardingStore();
   //   const { setModalConfig } = useMainStore(['setModalConfig']);
 
-  //**  ******************* HOOKS ******************* */
+  //* *  ******************* HOOKS ******************* */
 
   return (
     <div className="flex">
@@ -30,7 +31,7 @@ const HeaderLink = () => {
               <NavLink
                 className={({ isActive }) => {
                   const active = isActive
-                    ? `transcription-navlink-${link.path} text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[6px] after:left-[0] z-[50] after:rounded-full font-semibold`
+                    ? `transcription-navlink-${link.path}  after:content-[""] after:w-full after:h-[.1rem] after:bg-accent-main after:absolute after:-bottom-[6px] after:left-[0] z-[50] after:rounded-full font-semibold text-accent-main`
                     : '';
 
                   return `${active} block hover:text-accent-main`; // style for active

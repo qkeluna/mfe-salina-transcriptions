@@ -1,18 +1,19 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { transcribeStore } from '@/zustand/stores';
 import { memo, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import TooltipWrapper from '../../Wrappers/TooltipWrapper';
+import DetectSpeakerButton from '../DetectSpeakerButton';
 import HeaderLink from '../HeaderLink';
+import SearchButtonForTranscript from '../SearchButtonForTranscript';
+import SentencesHeader from '../SentencesHeader';
 import TranscriptSelector from '../TranscriptSelector';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { Language } from './TranslationsHeader';
-import DetectSpeakerButton from '../DetectSpeakerButton';
-import { Button } from '@/components/ui';
-import Icon from '@/assets/icons/Icon';
-import TooltipWrapper from '../../Wrappers/TooltipWrapper';
-import { transcribeStore } from '@/zustand/stores';
-import SentencesHeader from '../SentencesHeader';
-import { useSearchParams } from 'react-router-dom';
-import SearchButtonForTranscript from '../SearchButtonForTranscript';
 
 const TranscriptPanelHeader = () => {
   /**  ******************* HOOKS ******************* */
@@ -23,6 +24,7 @@ const TranscriptPanelHeader = () => {
 
   const [searchParams] = useSearchParams();
   const processIdFromParams = searchParams.get('processId');
+  const translationLanguageFromParams = searchParams.get('translationLanguage');
 
   /**  ******************* HOOKS ******************* */
 
@@ -47,19 +49,21 @@ const TranscriptPanelHeader = () => {
       </div>
 
       <div className="flex items-center gap-2 px-[var(--customPaddingX)]">
-        <TooltipWrapper side="bottom" content="Edit Transcript">
-          <Button
-            id="transcript-edit-button"
-            icon={
-              <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
-            }
-            variant="ghost"
-            className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
-            onClick={() => {
-              setIsTranscriptEditing(true);
-            }}
-          />
-        </TooltipWrapper>
+        {!translationLanguageFromParams && (
+          <TooltipWrapper side="bottom" content="Edit Transcript">
+            <Button
+              id="transcript-edit-button"
+              icon={
+                <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+              }
+              variant="ghost"
+              className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
+              onClick={() => {
+                setIsTranscriptEditing(true);
+              }}
+            />
+          </TooltipWrapper>
+        )}
         <SentencesHeader
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={false}

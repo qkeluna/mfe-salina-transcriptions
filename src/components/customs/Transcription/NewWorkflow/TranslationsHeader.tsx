@@ -663,7 +663,7 @@ const TranslationsHeader = () => {
     >
       <div
         className={cn(
-          'relative py-2 px-2 bg-input-and-foreground-main flex gap-2',
+          'relative px-2 py-1 bg-input-and-foreground-main flex gap-2',
           !hideTranslatedData && 'px-4',
           isInChapterRoute && 'invisible',
           (isTranscriptEditing || isTranslationsEditing) &&
@@ -762,7 +762,7 @@ const TranslationsHeader = () => {
 
       <div
         className={cn(
-          'flex gap-2 py-2 items-center flex-1',
+          'flex gap-2 py-1 items-center flex-1',
 
           translationTargetLanguage.label &&
             !hideTranslatedData &&
@@ -774,7 +774,9 @@ const TranslationsHeader = () => {
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           shouldTruncateHeader && !hideTranslatedData && 'gap-0',
-          isInChapterRoute && hideTranslatedData && 'pl-6 border-l border-stroke-card',
+          isInChapterRoute &&
+            hideTranslatedData &&
+            'pl-6 border-l border-stroke-card',
         )}
       >
         <div className="hidden">
@@ -811,7 +813,6 @@ const TranslationsHeader = () => {
           isTranscribing={
             status !== 'complete' && !translationTargetLanguage.label
           }
-          hidden
           state={hideTranslatedData ? 'original' : 'translated'}
           isTranslatingTranscript={isTranslatingTranscript}
           isTranscriptEditing={isTranscriptEditing}
