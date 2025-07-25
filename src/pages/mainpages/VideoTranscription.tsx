@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable no-plusplus */
@@ -1182,7 +1183,7 @@ const VideoTranscription = () => {
   return (
     <div className="w-full h-full pt-1" ref={parentRef}>
       {/* <TranscriptionsHeader /> */}
-      <div className="flex flex-col h-[calc(100svh-(-.2rem))]">
+      <div className="flex flex-col h-[calc(100svh-(.7rem))]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50} className="w-full">
             <VideoTranscriptionContainer
@@ -1201,7 +1202,7 @@ const VideoTranscription = () => {
                 minSize={resizablePanelWidth({ sizeContainer: 'min' })}
                 maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
               >
-                <SidebarComponent className="w-full h-full">
+                <SidebarComponent className="w-full h-full overflow-hidden rounded-lg">
                   {/* CONTENT PANEL */}
                   {activeSidePannel.includes('video') && (
                     <>

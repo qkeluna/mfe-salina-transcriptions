@@ -3,7 +3,11 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { transcribeStore } from '@/zustand/stores';
+import {
+  transcribeStore,
+  useTranslatedStore,
+  useVideoStore,
+} from '@/zustand/stores';
 import { memo, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
@@ -14,12 +18,22 @@ import SentencesHeader from '../SentencesHeader';
 import TranscriptSelector from '../TranscriptSelector';
 import VideoTranslateButton from '../VideoTranslateButton';
 import { Language } from './TranslationsHeader';
+import VersionHistoryDropdown from './VersionHistoryDropdown';
 
 const TranscriptPanelHeader = () => {
   /**  ******************* HOOKS ******************* */
 
-  const { setIsTranscriptEditing } = transcribeStore([
-    'setIsTranscriptEditing',
+  const { setIsTranscriptEditing, isTranscriptEditing, isTranslationsEditing } =
+    transcribeStore([
+      'setIsTranscriptEditing',
+      'isTranscriptEditing',
+      'isTranslationsEditing',
+    ]);
+
+  const { status } = useVideoStore(['status']);
+
+  const { isTranslatingTranscript } = useTranslatedStore([
+    'isTranslatingTranscript',
   ]);
 
   const [searchParams] = useSearchParams();
@@ -42,10 +56,21 @@ const TranscriptPanelHeader = () => {
         <HeaderLink />
       </div>
 
-      <div className="flex  justify-center items-center gap-2 border-x-2 border-gray-500 px-[var(--customPaddingX)]">
+      <div className="flex  justify-center items-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]">
         <TranscriptSelector />
         <VideoTranslateButtonParent />
         <SearchButtonForTranscript />
+
+        <VersionHistoryDropdown
+          processId={processIdFromParams || ''}
+          isTranscribing={
+            status !== 'complete' && !translationLanguageFromParams
+          }
+          state={!translationLanguageFromParams ? 'original' : 'translated'}
+          isTranslatingTranscript={isTranslatingTranscript}
+          isTranscriptEditing={isTranscriptEditing}
+          isTranslationsEditing={isTranslationsEditing}
+        />
       </div>
 
       <div className="flex items-center gap-2 px-[var(--customPaddingX)]">
@@ -64,6 +89,7 @@ const TranscriptPanelHeader = () => {
             />
           </TooltipWrapper>
         )}
+
         <SentencesHeader
           processIdFromParams={processIdFromParams}
           isTranslatingTranscript={false}

@@ -1,8 +1,12 @@
 import TimelineIndicatorSVG from '@/assets/timeline_indicator.svg';
+import { cn } from '@/lib/utils';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
 
 const TimelineIndicator = () => {
+  const { showTimeline } = useTimelineStore(['showTimeline']);
+
   return (
-    <div>
+    <div className={cn(!showTimeline && 'hidden')}>
       <img
         src={TimelineIndicatorSVG}
         alt="indicator"

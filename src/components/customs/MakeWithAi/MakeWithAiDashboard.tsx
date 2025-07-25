@@ -116,14 +116,14 @@ const MakeWithAiDashboard = () => {
     <div
       className={cn(
         'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph gap-2',
-        isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)_0px]',
+        isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)]',
         showPdfViewer && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
         isDesktop && showPdfViewer && 'grid-cols-[30px_minmax(0px,_1fr)_0px]',
       )}
     >
       <div
         className={cn(
-          'relative w-[300px] bg-background-main rounded-lg',
+          'relative w-[300px] bg-background-main',
           showPdfViewer && 'bg-hover-icon/50',
           isDesktop && 'w-[350px]',
         )}
@@ -156,7 +156,7 @@ const MakeWithAiDashboard = () => {
       </div>
       <div
         className={cn(
-          'z-0 rounded-lg',
+          'z-0',
           showPdfViewer && 'z-10 relative bg-input-and-foreground-main',
         )}
       >

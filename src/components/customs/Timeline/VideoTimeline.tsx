@@ -364,7 +364,7 @@ const VideoTimeline = forwardRef(
     return (
       <div
         className={cn(
-          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg pb-2 mt-1 rounded-md',
+          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg mt-1 rounded-md',
           // showTimeline && 'rounded-lg pb-0 border-t-0',
         )}
       >

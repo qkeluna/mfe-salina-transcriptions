@@ -120,7 +120,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             >
               <div
                 className={cn(
-                  'flex items-center gap-3 mt-3 mb-1',
+                  'flex items-center gap-3 mt-3 mb-1 ',
                   isSidebarOpen && 'min-w-[200px] pl-4',
                 )}
               >
@@ -150,7 +150,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               {/* Contents */}
               <div
                 className={cn(
-                  'bg-nav-main rounded-none overflow-hidden h-[calc(100svh)]',
+                  'bg-nav-main rounded-none overflow-hidden h-[calc(100svh)] pt-[.2rem] pr-[.3rem]',
 
                   isSidebarOpen && 'w-[calc(100vw-200px)]',
                 )}

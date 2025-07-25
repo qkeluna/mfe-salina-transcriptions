@@ -15,7 +15,7 @@ const SpeechToText = ({ className }: { className?: string }) => {
       />
       <path
         d="M6.66669 3.33268V6.66602M4.16669 1.66602V8.33268M1.66669 4.16602V5.83268M9.16669 4.16602V5.83268"
-          stroke="currentColor"
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
