@@ -42,7 +42,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         window.location.href = `${window.location.origin}/chats`;
       },
       icon: (
-        <Icon.Plus className="stroke-background-main text-background-main" />
+        <Icon.Plus className="size-4 stroke-background-main text-background-main" />
       ),
       route: '/home',
     },
@@ -180,8 +180,8 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   <>
                     <div
                       className={cn(
-                        'p-[.2rem]',
-                        index === 0 && 'rounded-full bg-icon-main',
+                        'p-1',
+                        index === 0 && 'rounded-full bg-icon-main ml-[.2rem]',
                       )}
                     >
                       {item.icon}
