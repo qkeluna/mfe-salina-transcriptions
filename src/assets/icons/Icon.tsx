@@ -124,8 +124,10 @@ import YoutubeNew from './YoutubeNew';
 import FolderLibrary from './FolderLibrary';
 import SidebarToggle from './SidebarToggle';
 import SalinaLogoWIthName from './SalinaLogoWIthName';
+import PlusWithCircle from './PlusWithCircle';
 
 const Icon = {
+  PlusWithCircle,
   SalinaLogoWIthName,
   AddWithCircle,
   AgentDefaultIcon,

@@ -41,9 +41,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/chats`;
       },
-      icon: (
-        <Icon.Plus className="size-4 stroke-background-main text-background-main" />
-      ),
+      icon: <Icon.PlusWithCircle className="text-icon-main" />,
       route: '/home',
     },
     {
@@ -178,14 +176,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   </div>
                 ) : (
                   <>
-                    <div
-                      className={cn(
-                        'p-1',
-                        index === 0 && 'rounded-full bg-icon-main ml-[.2rem]',
-                      )}
-                    >
-                      {item.icon}
-                    </div>
+                    <div className={cn('p-1')}>{item.icon}</div>
 
                     <span
                       className={cn(
@@ -238,7 +229,7 @@ const CustomDropDown = ({
 }) => {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className=" w-full">
+      <DropdownMenuTrigger className=" w-full focus-visible:outline-none focus-visible:ring-0">
         {dropdownTrigger}
       </DropdownMenuTrigger>
       <DropdownMenuContent>{dropdownContent}</DropdownMenuContent>
