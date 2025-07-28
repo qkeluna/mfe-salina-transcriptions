@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ModeToggleIcon, ModeToggleItems } from '@/components/ui/mode-toggle';
+import { useTheme } from '@/components/ui/theme-provider';
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -33,6 +34,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   const { user } = useAuthStore();
   const location = useLocation();
   const { pathname } = location;
+  const { theme } = useTheme();
 
   const sidebarItems = [
     {
@@ -96,7 +98,8 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
     {
       key: 'appearance',
-      label: 'Appearance',
+      label: `${theme} mode` || 'Appearance',
+      tooltipContent: 'Appearance',
       type: 'custom',
       child: {
         dropdownTrigger: <ModeToggleIcon />,
@@ -166,7 +169,13 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   <div className="p-1 flex items-center gap-3 w-full">
                     <CustomDropDown
                       dropdownTrigger={
-                        <p className="text-xs font-normal text-icon-main flex items-center gap-2 w-full">
+                        <p
+                          className={cn(
+                            'text-xs font-normal text-icon-main flex items-center gap-2 w-full ',
+                            item.key.toLowerCase() !== 'profile' &&
+                              'capitalize',
+                          )}
+                        >
                           {item.child.dropdownTrigger}
                           {isSidebarOpen && item.label}
                         </p>
@@ -180,7 +189,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
                     <span
                       className={cn(
-                        'text-xs font-normal text-icon-main',
+                        'text-xs font-normal text-icon-main capitalize',
                         !isSidebarOpen && 'hidden',
                       )}
                     >

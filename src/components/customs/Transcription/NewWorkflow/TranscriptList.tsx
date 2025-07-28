@@ -4,17 +4,16 @@
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 
@@ -53,14 +52,10 @@ const TranscriptList = ({
     'transcriptByParagraphs',
   ]);
 
-  const [searchParams] = useSearchParams();
-
-  const translationLanguageFromParams = searchParams.get('translationLanguage');
-
   const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { addPendingEdit } = transcribeStore(['addPendingEdit']);
 
@@ -360,7 +355,7 @@ const TranscriptList = ({
     ] as TranscriptByParagraphs;
 
     const translatedItem = showTranslatedData.find(
-      (translatedItem) => translatedItem.paragraph_id === paragraphsData._id,
+      (item) => item.paragraph_id === paragraphsData._id,
     );
 
     return (
@@ -564,13 +559,6 @@ const TranscriptList = ({
   if (isFirstRenderState) {
     return null;
   }
-
-  const calculateAutoSizerHeight = () => {
-    if (translationLanguageFromParams) {
-      return window.innerHeight - (showTimeline ? 280 : 150);
-    }
-    return window.innerHeight - (showTimeline ? 240 : 110);
-  };
 
   return (
     <AutoSizer disableHeight>

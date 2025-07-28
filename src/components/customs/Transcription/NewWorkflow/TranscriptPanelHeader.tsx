@@ -3,13 +3,14 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import {
   transcribeStore,
   useTranslatedStore,
   useVideoStore,
 } from '@/zustand/stores';
 import { memo, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import DetectSpeakerButton from '../DetectSpeakerButton';
 import HeaderLink from '../HeaderLink';
@@ -40,6 +41,8 @@ const TranscriptPanelHeader = () => {
   const processIdFromParams = searchParams.get('processId');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
 
+  const { pathname } = useLocation();
+
   /**  ******************* HOOKS ******************* */
 
   return (
@@ -57,7 +60,10 @@ const TranscriptPanelHeader = () => {
       </div>
 
       <div className="flex  justify-center items-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]">
-        <TranscriptSelector />
+        {!(
+          pathname.includes(MAIN_ROUTES.MAKE_WITH_AI) ||
+          pathname.includes(MAIN_ROUTES.CHAPTER)
+        ) && <TranscriptSelector />}
         <VideoTranslateButtonParent />
         <SearchButtonForTranscript />
 

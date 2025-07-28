@@ -95,6 +95,7 @@ const FileCard = ({ file, progressData }: Props) => {
       });
       setFileCurrentStatus(parsedData.status);
       setIsProgressVisible(true);
+
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
         setTimeout(() => {
           setIsProgressVisible(false);

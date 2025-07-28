@@ -148,7 +148,11 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   const playerRef = useRef<any>(null);
   const animationFrameId = useRef<number>();
 
-  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { videoDetails, setActiveSidePannel } = transcribeStore([
+    'videoDetails',
+    'setActiveSidePannel',
+  ]);
+
   const {
     setVideoCurrentTime,
     setVideoDuration,
@@ -156,6 +160,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     setVideoPlayer,
     setIsVideoPlaying,
     setVideoJSPlayerRef,
+    setIsInPiP,
   } = videoPlayerStore([
     'setVideoCurrentTime',
     'setVideoDuration',
@@ -163,6 +168,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     'videoPlayer',
     'setIsVideoPlaying',
     'setVideoJSPlayerRef',
+    'setIsInPiP',
   ]);
 
   useEffect(() => {
@@ -203,6 +209,16 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       //   event.preventDefault();
       //   console.log(event);
       // });
+
+      player.on('enterpictureinpicture', () => {
+        setActiveSidePannel(['video']);
+        setIsInPiP(true);
+      });
+
+      player.on('leavepictureinpicture', () => {
+        setActiveSidePannel(['video']);
+        setIsInPiP(false);
+      });
 
       player.on('ready', () => {
         // Change the SVG of the existing play button

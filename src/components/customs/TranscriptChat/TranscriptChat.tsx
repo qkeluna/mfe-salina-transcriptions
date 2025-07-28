@@ -80,7 +80,7 @@ const TranscriptChat = () => {
 
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
-  const [clientHeight, _] = useState(0);
+  const [clientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
@@ -835,6 +835,7 @@ const TranscriptChat = () => {
       setRefetch(false);
       setFileList([]);
     } else if (isError && progressError) {
+      setRefetch(false);
       toast({
         variant: 'destructive',
         title: toastLang.error,
@@ -1159,7 +1160,19 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
-                              progressData={progressData}
+                              progressData={
+                                isError
+                                  ? {
+                                      data: {
+                                        message: '',
+                                        status: 'Error',
+                                        progress: 0,
+                                      },
+                                    }
+                                  : {
+                                      data: progressData?.data,
+                                    }
+                              }
                             />
                           )}
                         </div>

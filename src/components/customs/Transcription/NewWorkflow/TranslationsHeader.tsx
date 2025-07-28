@@ -809,7 +809,7 @@ const TranslationsHeader = () => {
         )}
 
         <VersionHistoryDropdown
-        hidden
+          hidden
           processId={processIdFromParams || ''}
           isTranscribing={
             status !== 'complete' && !translationTargetLanguage.label

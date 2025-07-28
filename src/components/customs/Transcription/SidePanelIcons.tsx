@@ -1,8 +1,8 @@
-import { cn } from '@/lib/utils';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import useMoveTime from '@/hooks/useMoveTime';
-import { transcribeStore } from '@/zustand/stores';
+import { cn } from '@/lib/utils';
+import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { cloneElement } from 'react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -14,6 +14,8 @@ const SidePanelIcons = () => {
     'activeSidePannel',
   ]);
 
+  const { isInPiP } = videoPlayerStore(['isInPiP']);
+
   const sidePanelIcons = [
     {
       id: 'video',
@@ -22,7 +24,9 @@ const SidePanelIcons = () => {
       onClick: () => {
         setActiveSidePannel(['video']);
 
-        videoControls({ play: false });
+        if (!isInPiP) {
+          videoControls({ play: false });
+        }
       },
       tooltipContent: `${activeSidePannel.includes('video') ? 'Hide' : 'Show'} video`,
     },
@@ -33,7 +37,9 @@ const SidePanelIcons = () => {
       onClick: () => {
         setActiveSidePannel(['chat']);
 
-        videoControls({ play: false });
+        if (!isInPiP) {
+          videoControls({ play: false });
+        }
       },
       tooltipContent: `${activeSidePannel.includes('chat') ? 'Hide' : 'Show'} chat`,
     },
@@ -44,7 +50,9 @@ const SidePanelIcons = () => {
       onClick: () => {
         setActiveSidePannel(['notes']);
 
-        videoControls({ play: false });
+        if (!isInPiP) {
+          videoControls({ play: false });
+        }
       },
       tooltipContent: `${activeSidePannel.includes('notes') ? 'Hide' : 'Show'} notes`,
     },
@@ -55,7 +63,9 @@ const SidePanelIcons = () => {
       onClick: () => {
         setActiveSidePannel(['transcript']);
 
-        videoControls({ play: false });
+        if (!isInPiP) {
+          videoControls({ play: false });
+        }
       },
       tooltipContent: `${activeSidePannel.includes('transcript') ? 'Hide' : 'Show'} transcript`,
 

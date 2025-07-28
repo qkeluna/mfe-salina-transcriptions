@@ -68,6 +68,7 @@ import {
   TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -92,6 +93,11 @@ import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from 'react-query';
+import {
+  createHtmlPortalNode,
+  InPortal,
+  OutPortal,
+} from 'react-reverse-portal';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
@@ -173,6 +179,7 @@ const VideoTranscription = () => {
 
   const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
   const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
+  const videoPortalNode = useMemo(() => createHtmlPortalNode(), []);
 
   const { jumpTime } = useMoveTime();
 
@@ -1182,7 +1189,29 @@ const VideoTranscription = () => {
 
   return (
     <div className="w-full h-full pt-1" ref={parentRef}>
-      {/* <TranscriptionsHeader /> */}
+      {/* Video Portal 'this will always be rendered behind the scene of react but not in the dom "FIND OUTPORTAL" that is where it will be rendered in the dom, this is helpful for video player so you can scrub the scrubber since it is bind in the video player if the video player is not rendered anywhere scrubber will not work'  
+      
+      ps: you can use it in other components if you want it re be rendered in different place and this will not rerender the whole component
+      */}
+      <InPortal node={videoPortalNode}>
+        <>
+          <SideBarHeahder>
+            <div className="flex w-full items-center p-1">
+              <TrancriptionDownloadButton />
+              <div className="w-full flex justify-end">
+                <HighlightSelection />
+              </div>
+              <Button
+                onClick={() => setActiveSidePannel([])}
+                className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
+                variant="ghost"
+                icon={<Icon.Close className="w-5 h-5" />}
+              />
+            </div>
+          </SideBarHeahder>
+          <TranscriptVideoUpload />
+        </>
+      </InPortal>
       <div className="flex flex-col h-[calc(100svh-(.7rem))]">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50} className="w-full">
@@ -1205,23 +1234,7 @@ const VideoTranscription = () => {
                 <SidebarComponent className="w-full h-full overflow-hidden rounded-lg">
                   {/* CONTENT PANEL */}
                   {activeSidePannel.includes('video') && (
-                    <>
-                      <SideBarHeahder>
-                        <div className="flex w-full items-center p-1">
-                          <TrancriptionDownloadButton />
-                          <div className="w-full flex justify-end">
-                            <HighlightSelection />
-                          </div>
-                          <Button
-                            onClick={() => setActiveSidePannel([])}
-                            className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
-                            variant="ghost"
-                            icon={<Icon.Close className="w-5 h-5" />}
-                          />
-                        </div>
-                      </SideBarHeahder>
-                      <TranscriptVideoUpload />
-                    </>
+                    <OutPortal node={videoPortalNode} />
                   )}
                   {activeSidePannel.includes('chat') && (
                     <>

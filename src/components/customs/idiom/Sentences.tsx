@@ -3,20 +3,19 @@
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
-import { useSearchParams } from 'react-router-dom';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 type SentencesProps = {
@@ -33,10 +32,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
-  const [searchParams] = useSearchParams();
-  const translationLanguageFromParams = searchParams.get('translationLanguage');
-
-  const { showTimeline } = useTimelineStore(['showTimeline']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { setTranscription, transcription } = useVideoStore([
     'setTranscription',
@@ -374,13 +370,6 @@ const Sentences = ({ active }: SentencesProps) => {
       };
     }
   }, [isTranscriptEditing, isTranslationsEditing]);
-
-  const calculateAutoSizerHeight = () => {
-    if (translationLanguageFromParams) {
-      return window.innerHeight - (showTimeline ? 280 : 150);
-    }
-    return window.innerHeight - (showTimeline ? 240 : 110);
-  };
 
   return (
     <AutoSizer disableHeight>
