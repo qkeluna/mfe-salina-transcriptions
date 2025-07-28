@@ -1231,7 +1231,7 @@ const VideoTranscription = () => {
                 minSize={resizablePanelWidth({ sizeContainer: 'min' })}
                 maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
               >
-                <SidebarComponent className="w-full h-full overflow-hidden rounded-lg">
+                <SidebarComponent className="w-full h-full overflow-hidden rounded-lg [&>div]:h-full">
                   {/* CONTENT PANEL */}
                   {activeSidePannel.includes('video') && (
                     <OutPortal node={videoPortalNode} />
