@@ -24,7 +24,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { hasLink, isDLPLinkOnHold } from '@/lib/helpers/hasLink';
 import { errorLang } from '@/lib/lang/errorLang';
@@ -62,7 +61,6 @@ import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 // import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import MicButton from '@/components/customs/Mic/MicButton';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiX } from 'react-icons/fi';
 // import AddMyFilesModal from '@/components/customs/MyFiles/AddMyFilesModal';
@@ -117,14 +115,11 @@ const MessageBar = ({
   progressLoading,
   chatHistoryLength,
   isBotTyping,
-  showPdfViewer,
   messages,
-  botResponse,
   setClientHeight,
   disableMessageBar,
   hasFiles,
   filesData,
-  initialTheme,
   isRequestPending,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
@@ -238,27 +233,18 @@ const MessageBar = ({
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
 
   const { theme } = useTheme();
-  const [gradientStyle, setGradientStyle] = useState({
-    background:
-      initialTheme === 'light'
-        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-    backgroundSize: 'cover',
-  });
+  // const [gradientStyle, setGradientStyle] = useState({
+  //   background:
+  //     initialTheme === 'light'
+  //       ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //       : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //   backgroundSize: 'cover',
+  // });
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
 
-  const isPortrait = useMediaQuery('(orientation: portrait');
-
-  const {
-    isAudioRecording,
-    isSTTLoading,
-    transcription,
-    handleRecord,
-    handleStopRecord,
-    setTranscription,
-  } = useAudioRecorder();
+  // const isPortrait = useMediaQuery('(orientation: portrait');
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -384,18 +370,18 @@ const MessageBar = ({
     }));
   }, [filesData]);
 
-  useEffect(() => {
-    const currentTheme = initialTheme || theme;
+  // useEffect(() => {
+  //   const currentTheme = initialTheme || theme;
 
-    // blurring effect at the bottom while bot is typing
-    setGradientStyle({
-      background:
-        currentTheme === 'light'
-          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-      backgroundSize: 'cover',
-    });
-  }, [theme, initialTheme]);
+  //   // blurring effect at the bottom while bot is typing
+  //   setGradientStyle({
+  //     background:
+  //       currentTheme === 'light'
+  //         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //     backgroundSize: 'cover',
+  //   });
+  // }, [theme, initialTheme]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -487,13 +473,6 @@ const MessageBar = ({
   }, [userQuery]);
 
   useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
-
-  useEffect(() => {
     const containerWidth = containerRef.current?.offsetWidth || 0;
     const totalFilesWidth = getFilesData.length * 250; // Assumes each card is this width
 
@@ -519,26 +498,18 @@ const MessageBar = ({
       }
     }
   }, [selectedFocus]);
-
-  useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
-
   return (
-    <div className="flex items-center justify-center ml-0 md:ml-8">
+    <div className="flex items-center justify-center ml-0 bg">
       <div
         className={cn(
-          'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
-          showChatroom &&
-            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
-          isPortrait && 'max-[770px]:mr-0',
-          hasFiles && 'bg-transparent bottom-7',
+          'fixed p-4 pt-1 rounded-none w-full bg-card-main bottom-0',
+          // showChatroom &&
+          //   '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
+          // isPortrait && 'max-[770px]:mr-0',
+          // hasFiles && 'bg-transparent bottom-7',
         )}
       >
-        {isBotTyping &&
+        {/* {isBotTyping &&
           botResponse !== '' &&
           !generateImage &&
           !useImageGenerator && (
@@ -551,7 +522,7 @@ const MessageBar = ({
               )}
               style={gradientStyle}
             />
-          )}
+          )} */}
 
         {hasFiles && (
           <div
@@ -784,10 +755,10 @@ const MessageBar = ({
               playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/10 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
               height={24}
               width={24}
-              stopOnClick={handleStopRecord}
-              playOnClick={handleRecord}
-              isRecording={isAudioRecording}
-              isLoading={isSTTLoading}
+              handleMessageComplete={(message) => {
+                console.log('message props in mic', message);
+                // handleSetUserMessageFromMic?.(message);
+              }}
               isDisabled={
                 !activeChatroomId ||
                 isBotTyping ||
@@ -815,7 +786,7 @@ const MessageBar = ({
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
-                (userQuery === '' && !isBotTyping && transcription === '') ||
+                (userQuery === '' && !isBotTyping) ||
                 !!(
                   fileProgress &&
                   fileProgress <= 100 &&

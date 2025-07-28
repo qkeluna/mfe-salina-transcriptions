@@ -122,8 +122,13 @@ import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
 import FolderLibrary from './FolderLibrary';
+import SidebarToggle from './SidebarToggle';
+import SalinaLogoWIthName from './SalinaLogoWIthName';
+import PlusWithCircle from './PlusWithCircle';
 
 const Icon = {
+  PlusWithCircle,
+  SalinaLogoWIthName,
   AddWithCircle,
   AgentDefaultIcon,
   ArrowDataTransfer,
@@ -248,6 +253,7 @@ const Icon = {
   YouTubeCartoon,
   YoutubeNew,
   FolderLibrary,
+  SidebarToggle,
 } as const;
 
 export default Icon;

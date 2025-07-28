@@ -23,17 +23,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
+import useResetEdits from '@/hooks/useResetEdits';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
+import { populateWords } from '@/lib/helpers/stringHelpers';
+import { SyncingStatus } from '@/lib/typings/ICommon';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -49,18 +54,13 @@ import {
   useState,
 } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { useQueryClient } from 'react-query';
 import {
   useLocation,
   useOutletContext,
   useSearchParams,
 } from 'react-router-dom';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
-import useResetEdits from '@/hooks/useResetEdits';
-import { useQueryClient } from 'react-query';
-import { populateWords } from '@/lib/helpers/stringHelpers';
-import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
-import { SyncingStatus } from '@/lib/typings/ICommon';
 import VideoCaptionContainer from './VideoCaptionContainer';
 
 const ClosedCaptionContext: any = createContext(null);
@@ -116,7 +116,8 @@ const ClosedCaptionList = ({
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
-  const { showTimeline } = useTimelineStore(['showTimeline']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
+
   const { isTranscriptEditing, isTranslationsEditing } = transcribeStore([
     'isTranscriptEditing',
     'isTranslationsEditing',
@@ -335,11 +336,12 @@ const ClosedCaptionList = ({
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={
-              window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) +
-              21
-            } // Set the height of the list
+            height={calculateAutoSizerHeight()}
+            // height={
+            //   window.innerHeight -
+            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+            //   21
+            // } // Set the height of the list
             rowCount={filteredcloseCaptionDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row

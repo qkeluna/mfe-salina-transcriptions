@@ -70,7 +70,7 @@ const SentencesHeader = ({
               id="more-button-videotranslated"
               className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
               variant="ghost"
-              icon={<Icon.ThreeVerticalDots className="w-4" />}
+              icon={<Icon.ThreeVerticalDots className="w-4 text-icon-main" />}
               childClass="flex-row-reverse"
             />
           </div>

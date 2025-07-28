@@ -350,7 +350,7 @@ const TranscriptDescription = ({
         const a = parentRef.current;
         if (a) {
           const domHeight = +a.offsetHeight;
-          const totalLines = domHeight / 30;
+          const totalLines = domHeight / 35;
           setLines(Math.floor(totalLines) - 3);
         }
       }

@@ -52,7 +52,7 @@ const MakeWithAIContent = ({
   return (
     <div
       className={cn(
-        'bg-background-main rounded-lg',
+        'bg-background-main',
         showPdfViewer && 'border-l-[2px] border-stroke-card',
       )}
       style={{
@@ -60,7 +60,7 @@ const MakeWithAIContent = ({
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex items-center justify-between bg-input-and-foreground-main rounded-lg">
+      <div className="flex items-center justify-between bg-input-and-foreground-main">
         <Tabs defaultValue="results" value={activeTab} className="w-full">
           <div className="flex items-center justify-between border-b border-stroke-card">
             <TabsList className="bg-transparent h-fit px-4 m-0">

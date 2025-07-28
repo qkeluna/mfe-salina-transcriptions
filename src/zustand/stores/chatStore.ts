@@ -69,6 +69,9 @@ export interface ChatStore {
 
   isDoneGeneratingActivity: boolean;
   setIsDoneGeneratingActivity: (value: boolean) => void;
+
+  isMessageBarFocused: boolean;
+  setIsMessageBarFocused: (value: boolean) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -149,6 +152,10 @@ const chatStore = create<ChatStore>()((set) => {
     isDoneGeneratingActivity: false,
     setIsDoneGeneratingActivity: (value: boolean) =>
       set({ isDoneGeneratingActivity: value }),
+
+    isMessageBarFocused: false,
+    setIsMessageBarFocused: (value: boolean) =>
+      set({ isMessageBarFocused: value }),
   };
 });
 

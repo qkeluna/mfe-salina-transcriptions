@@ -12,9 +12,6 @@ import { cn } from '@/lib/utils';
 import TooltipWrapper from '../customs/Wrappers/TooltipWrapper';
 
 export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
-  const { setTheme } = useTheme();
-  const currentTheme = localStorage.getItem('vite-ui-theme');
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center">
@@ -36,34 +33,55 @@ export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
         </TooltipWrapper>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'light' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('light')}
-        >
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'dark' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('dark')}
-        >
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'system' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('system')}
-        >
-          System
-        </DropdownMenuItem>
+        <ModeToggleItems />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+};
+
+export const ModeToggleIcon = () => {
+  return (
+    <div className="h-5 w-5">
+      <Sun className="absolute h-5 w-5 transition-transform duration-300 text-text-paragraph dark:rotate-90 dark:scale-0" />
+      <Moon className="absolute h-5 w-5 transition-transform duration-300 text-text-paragraph scale-0 dark:rotate-0 dark:scale-100" />
+      <span className="sr-only">Toggle theme</span>
+    </div>
+  );
+};
+
+export const ModeToggleItems = () => {
+  const { setTheme } = useTheme();
+  const currentTheme = localStorage.getItem('vite-ui-theme');
+
+  return (
+    <>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'light' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('light')}
+      >
+        Light
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'dark' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('dark')}
+      >
+        Dark
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'system' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('system')}
+      >
+        System
+      </DropdownMenuItem>
+    </>
   );
 };

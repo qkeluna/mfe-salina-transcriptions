@@ -104,9 +104,10 @@ const UserChat = ({
 
   return (
     <div
-      className={`flex items-center mb-4 gap-10 ${
-        share.isShareMode ? 'justify-between' : 'justify-end'
-      }`}
+      className={cn(
+        'flex items-center mb-4 gap-10 justify-end',
+        share.isShareMode && 'justify-between',
+      )}
     >
       {share.isShareMode && (
         <Checkbox
@@ -133,7 +134,8 @@ const UserChat = ({
       )}
       <div
         className={cn(
-          'flex flex-col items-end gap-2 w-[24rem] min-[1190px]:w-[33rem]',
+          //w-[24rem] min-[1190px]:w-[33rem]
+          'flex flex-col items-end gap-2 ',
           isInDocument && 'w-full min-[1190px]:w-[24rem]',
         )}
       >

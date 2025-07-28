@@ -5,6 +5,7 @@ import { addNumberPadding } from '@/lib/helpers/addNumberPadding';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { TranscriptionType } from '@/zustand/stores/videoStore';
@@ -71,6 +72,9 @@ const VideoTimeline = forwardRef(
     const { setShowTimeline: setShowTimelineInStore } = useTimelineStore([
       'setShowTimeline',
     ]);
+
+    const { isSidebarOpen } = useMainStore(['isSidebarOpen']);
+
     const { pathname } = useLocation();
     const isInChapter = pathname.includes('chapter');
 
@@ -360,8 +364,8 @@ const VideoTimeline = forwardRef(
     return (
       <div
         className={cn(
-          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg pb-2 border-t border-solid border-stroke-card',
-          showTimeline && 'rounded-lg pb-0 border-t-0',
+          'bg-input-and-foreground-main text-text-paragraph w-full relative rounded-b-lg mt-1 rounded-md',
+          // showTimeline && 'rounded-lg pb-0 border-t-0',
         )}
       >
         <div className="flex items-center justify-start w-full">
@@ -378,11 +382,13 @@ const VideoTimeline = forwardRef(
           </Button>
           {showTimeline && !isInChapter && MemoizedTimelineControls}
         </div>
+
         <motion.div
           className={cn(
-            // w-[calc(100vw-80px)]
+            // w-[calc(100vw-72px)]
             'group relative flex flex-col overflow-hidden w-[calc(100vw-72px)]',
             user.token === '' && 'w-screen',
+            isSidebarOpen && 'w-[calc(100vw-220px)]',
             isInChapter && `w-[${pixelValue}]`,
           )}
           initial={{ height: 0 }}

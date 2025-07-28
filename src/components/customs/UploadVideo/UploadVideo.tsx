@@ -15,6 +15,7 @@ interface Props {
   canUploadDocuments?: boolean;
   canUploadVideos?: boolean;
   multipleFiles?: boolean;
+  uploadFrom?: 'chat' | 'project';
 }
 
 const UploadVideo = ({

@@ -117,7 +117,12 @@ const TrancriptionDownloadButton = ({
           disableClick && 'pointer-events-none',
         )}
       >
-        <TooltipWrapper content="Download">
+        <TooltipWrapper
+          content="Download"
+          tooltipContentProps={{
+            align: 'start',
+          }}
+        >
           <Button
             id="transcription-salina-download-transcript"
             icon={<Download className="w-5 h-5 text-icon-main" />}

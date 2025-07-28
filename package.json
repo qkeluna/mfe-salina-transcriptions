@@ -114,6 +114,7 @@
     "react-query": "^3.39.3",
     "react-resizable-panels": "^2.0.16",
     "react-responsive-masonry": "^2.2.0",
+    "react-reverse-portal": "^2.3.0",
     "react-router-dom": "^6.16.0",
     "react-scan": "^0.3.3",
     "react-share": "^5.1.0",

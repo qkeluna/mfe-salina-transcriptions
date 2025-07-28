@@ -196,6 +196,17 @@ export const BEBOT = {
     DOWNLOAD_AS_DOC: `${CONFIG.BEBOT_API_URL}/document/download_as_doc`,
     DOWNLOAD_AS_TEXT: `${CONFIG.BEBOT_API_URL}/document/download_as_text`,
   },
+
+  PROJECTS: {
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/project/create`,
+    GET: `${CONFIG.BEBOT_API_URL_V2}/project/`,
+    GET_SINGLE_PROJECT: (projectId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/project/${projectId}`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
+    PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
+    UPDATE_FILES: `${CONFIG.BEBOT_API_URL_V2}/project/update/files`,
+    UPDATE_ROOMS: `${CONFIG.BEBOT_API_URL_V2}/project/update/chat-rooms`,
+  },
 };
 
 export const SALINA = {

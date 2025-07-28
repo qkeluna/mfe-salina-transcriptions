@@ -9477,6 +9477,11 @@ react-responsive-masonry@^2.2.0:
   resolved "https://registry.npmjs.org/react-responsive-masonry/-/react-responsive-masonry-2.2.0.tgz"
   integrity sha512-IYbnfe2tWCZ3pvyTLyBWPj7uv5ZmNOULYMcAZi5a47ZLhSotOck1vkkISq6gP2qiyWdMvPfeMhjvYzUYGw9BOQ==
 
+react-reverse-portal@^2.3.0:
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/react-reverse-portal/-/react-reverse-portal-2.3.0.tgz#ab926f551082a1ca3a0e0d7e2ed53cae1b43f23b"
+  integrity sha512-kvbPfLPKg6Y3S6tVq83us2RghvDpOS4GcJxbI7cZ0V0tuzUaSzblRIhVnKLOucfqF4lN/i9oWvEmpEi6bAOYlQ==
+
 react-router-dom@^6.16.0:
   version "6.23.0"
   resolved "https://registry.npmjs.org/react-router-dom/-/react-router-dom-6.23.0.tgz"

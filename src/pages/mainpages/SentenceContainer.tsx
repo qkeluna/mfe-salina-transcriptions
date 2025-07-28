@@ -294,7 +294,7 @@ const SentenceContainer = () => {
   };
 
   return (
-    <div className="h-[100%] bg-red-500/0 transcript-content pt-1">
+    <div className="h-[100%] bg-red-500/0 transcript-content">
       <SentenceProvider>
         <Sentences active={sentenceActiveKey} />
       </SentenceProvider>

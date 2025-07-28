@@ -57,7 +57,7 @@ const TranscriptVideoUpload = () => {
       <div className="flex flex-col h-full">
         <div
           className={cn(
-            'bg-background-main w-full rounded-t-lg',
+            'bg-background-main w-full',
             videoDetails?.file_type === TRANSCRIPT_YT && '',
           )}
         >

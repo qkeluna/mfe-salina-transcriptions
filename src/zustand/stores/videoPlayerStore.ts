@@ -188,6 +188,9 @@ export interface VideoPlayerState {
 
   insideModal: boolean;
   setInsideModal: (value: boolean) => void;
+
+  isInPiP: boolean;
+  setIsInPiP: (value: boolean) => void;
 }
 
 const zustandVideoPlayerStore = (set: SetState<VideoPlayerState>) => ({
@@ -240,6 +243,9 @@ const zustandVideoPlayerStore = (set: SetState<VideoPlayerState>) => ({
 
   insideModal: false,
   setInsideModal: (value: boolean) => set({ insideModal: value }),
+
+  isInPiP: false,
+  setIsInPiP: (value: boolean) => set({ isInPiP: value }),
 
   setResetPlayerState: () => set({ videoPlayer: videoPlayerDefault }),
 });

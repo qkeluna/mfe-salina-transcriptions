@@ -113,7 +113,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
         </Button>
 
         {isTranslatingTranscript && !hideTranslatedData && (
-          <div className="flex items-center gap-2 whitespace-nowrap">
+          <div className="flex items-center gap-2 whitespace-nowrap text-text-paragraph">
             <AnimatedLoader className="text-text-paragraph" />
             <span>{translatedProgress} %</span>
           </div>

@@ -3,13 +3,13 @@
 /* eslint-disable react/no-unknown-property */
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -32,7 +32,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
-  const { showTimeline } = useTimelineStore(['showTimeline']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { setTranscription, transcription } = useVideoStore([
     'setTranscription',
@@ -379,7 +379,8 @@ const Sentences = ({ active }: SentencesProps) => {
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            height={calculateAutoSizerHeight()}
             rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={

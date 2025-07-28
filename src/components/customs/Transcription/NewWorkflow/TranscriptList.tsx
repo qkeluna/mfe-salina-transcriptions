@@ -4,12 +4,12 @@
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -48,17 +48,14 @@ const TranscriptList = ({
   active: string;
   isTranscriptEditing: boolean;
 }) => {
-  //   const context: any = useTranscriptContext(); // Access the context
-  //   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
-
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
 
   const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { addPendingEdit } = transcribeStore(['addPendingEdit']);
 
@@ -358,7 +355,7 @@ const TranscriptList = ({
     ] as TranscriptByParagraphs;
 
     const translatedItem = showTranslatedData.find(
-      (translatedItem) => translatedItem.paragraph_id === paragraphsData._id,
+      (item) => item.paragraph_id === paragraphsData._id,
     );
 
     return (
@@ -385,9 +382,9 @@ const TranscriptList = ({
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
-              isTranscriptEditing &&
-                index === transcriptByParagraphsMemo.length - 1 &&
-                'pb-20',
+              // isTranscriptEditing &&
+              //   index === transcriptByParagraphsMemo.length - 1 &&
+              //   'pb-20',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&
@@ -572,11 +569,12 @@ const TranscriptList = ({
             ref={listRef}
             className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
             width={width} // Set the width of the list
-            height={
-              window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) +
-              +21
-            } // Set the height of the list
+            // height={
+            //   window.innerHeight -
+            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+            //   +21
+            // } // Set the height of the list
+            height={calculateAutoSizerHeight()}
             rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
