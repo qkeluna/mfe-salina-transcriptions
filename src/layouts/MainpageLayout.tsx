@@ -137,7 +137,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                       <Icon.SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0 " />
                     </a>
                     <p className="text-xxs text-icon-main/40">
-                      {CONFIG.APP_VERSION}
+                      {CONFIG.APP_VERSION.replace('-alpha', '')}
                     </p>
                   </div>
                 )}
