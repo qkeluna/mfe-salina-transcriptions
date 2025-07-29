@@ -2,11 +2,18 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import useMoveTime from '@/hooks/useMoveTime';
 import { cn } from '@/lib/utils';
-import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import {
+  transcribeStore,
+  useVideoStore,
+  videoPlayerStore,
+} from '@/zustand/stores';
 import { cloneElement } from 'react';
+import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const SidePanelIcons = () => {
+  // ********************* HOOKS *********************
+
   const { videoControls } = useMoveTime();
 
   const { setActiveSidePannel, activeSidePannel } = transcribeStore([
@@ -14,7 +21,14 @@ const SidePanelIcons = () => {
     'activeSidePannel',
   ]);
 
+  const { status } = useVideoStore(['status']);
+
+  const { pathname } = useLocation();
+  const makewithsalina = pathname.includes('makewithsalina');
+
   const { isInPiP } = videoPlayerStore(['isInPiP']);
+
+  // ********************* HOOKS *********************
 
   const sidePanelIcons = [
     {
@@ -42,6 +56,7 @@ const SidePanelIcons = () => {
         }
       },
       tooltipContent: `${activeSidePannel.includes('chat') ? 'Hide' : 'Show'} chat`,
+      disabled: status !== 'complete',
     },
     {
       id: 'notes',
@@ -69,7 +84,7 @@ const SidePanelIcons = () => {
       },
       tooltipContent: `${activeSidePannel.includes('transcript') ? 'Hide' : 'Show'} transcript`,
 
-      disabled: true,
+      disabled: !makewithsalina,
     },
   ];
 

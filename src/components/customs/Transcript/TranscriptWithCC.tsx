@@ -24,7 +24,11 @@ import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import VideoLanguageDropdown from '../Translate/VideoLanguageDropdown';
 import { Flex } from '../Wrappers';
 
-const TranscriptWithCC = () => {
+type Props = {
+  hideHeader?: boolean;
+};
+
+const TranscriptWithCC = ({ hideHeader }: Props) => {
   const [isCCSelected, setIsCCSelected] = useState(true);
 
   const { pathname } = useLocation();
@@ -53,7 +57,12 @@ const TranscriptWithCC = () => {
         isInChapter && 'border-l-2 mt-0 py-4',
       )}
     >
-      <div className="flex justify-between w-full px-4 items-center ">
+      <div
+        className={cn(
+          'flex justify-between w-full px-4 items-center',
+          hideHeader && 'hidden',
+        )}
+      >
         <Flex className="gap-2 w-fit">
           <Select
             defaultValue="closed_caption"
@@ -79,6 +88,7 @@ const TranscriptWithCC = () => {
                 !hideTranslatedData &&
                 'bg-transparent',
               isInChapter && 'hidden',
+              'hidden',
             )}
           >
             <DropdownMenu>
