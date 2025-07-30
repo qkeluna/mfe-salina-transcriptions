@@ -861,10 +861,7 @@ const VideoCloseCaption = () => {
       )}
     >
       <div
-        className={cn(
-          ' h-full',
-          (isSharedVideo || makewithsalinaroute || isInChapter) && 'scrollbar',
-        )}
+        className={cn(' h-full', (isSharedVideo || isInChapter) && 'scrollbar')}
       >
         <div className="flex gap flex-1">
           <div

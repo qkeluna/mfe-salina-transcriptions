@@ -101,6 +101,7 @@ import {
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
+import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -1254,6 +1255,10 @@ const VideoTranscription = () => {
                   )}
 
                   {activeSidePannel.includes('notes') && <TranscriptNotes />}
+
+                  {activeSidePannel.includes('transcript') && (
+                    <TranscriptWithCC />
+                  )}
                 </SidebarComponent>
               </ResizablePanel>
             </>
@@ -1389,8 +1394,8 @@ export default memo(VideoTranscription);
 
 const SideBarHeahder = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="w-full items-center rounded-t-md bg-background-main relative">
+    <header className="w-full items-center rounded-t-md bg-background-main relative">
       {children}
-    </div>
+    </header>
   );
 };
