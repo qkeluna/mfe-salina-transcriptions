@@ -8,7 +8,6 @@ import {
   videoPlayerStore,
 } from '@/zustand/stores';
 import { cloneElement } from 'react';
-import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const SidePanelIcons = () => {
@@ -23,8 +22,8 @@ const SidePanelIcons = () => {
 
   const { status } = useVideoStore(['status']);
 
-  const { pathname } = useLocation();
-  const makewithsalina = pathname.includes('makewithsalina');
+  // const { pathname } = useLocation();
+  // const makewithsalina = pathname.includes('makewithsalina');
 
   const { isInPiP } = videoPlayerStore(['isInPiP']);
 
@@ -84,7 +83,8 @@ const SidePanelIcons = () => {
       },
       tooltipContent: `${activeSidePannel.includes('transcript') ? 'Hide' : 'Show'} transcript`,
 
-      disabled: !makewithsalina,
+      // disabled: !makewithsalina,
+      disabled: true,
     },
   ];
 
