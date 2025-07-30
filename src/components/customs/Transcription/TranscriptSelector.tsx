@@ -28,7 +28,7 @@ const TranscriptSelector = () => {
     'setSelectedTranscriptView',
   ]);
 
-  const { search } = useLocation();
+  const { search, pathname: pathnameFromLocation } = useLocation();
   const navigate = useNavigate();
 
   /**  ******************* HOOKS ******************* */
@@ -53,7 +53,7 @@ const TranscriptSelector = () => {
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
         >
-          <p>{getLabelFromPath(location.pathname)}</p>
+          <p>{getLabelFromPath(pathnameFromLocation)}</p>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

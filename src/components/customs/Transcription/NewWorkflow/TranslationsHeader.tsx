@@ -55,7 +55,6 @@ import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
-import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
 
 export type Language = {
@@ -93,12 +92,8 @@ const TranslationsHeader = () => {
     'videoCurrentTime',
   ]);
 
-  const {
-    setStepIndex,
-    stepIndex,
-    transcriptTypeDropdownOpen,
-    setTranscriptTypeDropdownOpen,
-  } = useOnboardingStore();
+  const { setStepIndex, stepIndex, setTranscriptTypeDropdownOpen } =
+    useOnboardingStore();
   const { user } = useAuthStore();
   // const { getUserTranslateBySegment } = useTranslateQuery();
   const { isTourOpen, setIsTourOpen } = useJoyride();
@@ -671,7 +666,7 @@ const TranslationsHeader = () => {
         )}
       >
         <DropdownMenu
-          open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
+        // open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
         >
           <DropdownMenuTrigger className="hidden">
             <Button
@@ -779,11 +774,11 @@ const TranslationsHeader = () => {
             'pl-6 border-l border-stroke-card',
         )}
       >
-        <div className="hidden">
+        {/* <div className="hidden">
           <VideoTranslateButton
             combinedSupportedLanguage={combinedSupportedLanguage}
           />
-        </div>
+        </div> */}
 
         {!hideTranslatedData && (
           <TooltipWrapper side="bottom" content="Reprocess">

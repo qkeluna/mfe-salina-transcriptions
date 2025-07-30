@@ -73,6 +73,8 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
   return (
     <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
       <DropdownMenuTrigger
+        id="target-language-button-videotranslated-trigger"
+        data-tour-element="language-dropdown-trigger"
         disabled={
           isTranslatingTranscript ||
           isReprocessingChunk ||

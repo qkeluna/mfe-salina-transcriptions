@@ -2,17 +2,49 @@
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { cloneElement } from 'react';
+import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
+import { cloneElement, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const HeaderLink = () => {
   //* *  ******************* HOOKS ******************* */
 
   const { state, search, pathname } = useLocation();
-  //   const { activeNavLink } = useOnboardingStore();
+  const { activeNavLink, setActiveNavLink } = useOnboardingStore();
   //   const { setModalConfig } = useMainStore(['setModalConfig']);
 
   //* *  ******************* HOOKS ******************* */
+
+  //* *  ******************* STATES ******************* */
+
+  const transcriptionNavLinkRef = useRef<HTMLAnchorElement>(null);
+
+  //* *  ******************* STATES ******************* */
+
+  useEffect(() => {
+    console.log({ activeNavLink });
+
+    if (activeNavLink === 'transcription') {
+      (
+        document.querySelector(
+          '#transcription-navlink-transcription',
+        ) as HTMLElement
+      )?.click();
+      setActiveNavLink(null); // Reset after clicking
+    } else if (activeNavLink === 'chapter') {
+      (
+        document.querySelector('#transcription-navlink-chapter') as HTMLElement
+      )?.click();
+      setActiveNavLink(null);
+    } else if (activeNavLink === 'makewithsalina') {
+      (
+        document.querySelector(
+          '#transcription-navlink-makewithsalina',
+        ) as HTMLElement
+      )?.click();
+      setActiveNavLink(null);
+    }
+  }, [activeNavLink]);
 
   return (
     <div className="flex">
@@ -30,6 +62,8 @@ const HeaderLink = () => {
               className="text-text-transcript-header relative whitespace-nowrap text-[.9rem]"
             >
               <NavLink
+                id={`transcription-navlink-${link.path}`}
+                ref={transcriptionNavLinkRef}
                 className={({ isActive }) => {
                   // Check if current pathname starts with the link path to handle parent-child relationships
                   // Only keep transcription link active for closecaption and sentence routes

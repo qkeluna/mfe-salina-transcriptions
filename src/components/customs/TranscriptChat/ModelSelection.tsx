@@ -89,7 +89,11 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
       <div className="flex items-center gap-2">
         <span className="rounded-full bg-single-folder group-hover:bg-hover-card-main flex items-center justify-center">
           {modelIcon ? (
-            <img src={modelIcon} alt={item.name} className="size-5" />
+            <img
+              src={modelIcon}
+              alt={item.name}
+              className="size-[1.4rem] flex-shrink-0 object-cover"
+            />
           ) : (
             <AiFillThunderbolt className="text-primary-500 size-full" />
           )}

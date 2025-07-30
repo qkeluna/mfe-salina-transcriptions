@@ -89,7 +89,7 @@ const SidePanelIcons = () => {
   ];
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" id="transcription-sidepanel-tab">
       {sidePanelIcons.map((icon) => {
         const isActive = activeSidePannel.includes(icon.id);
 

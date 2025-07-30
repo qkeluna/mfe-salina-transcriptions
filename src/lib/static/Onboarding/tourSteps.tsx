@@ -296,7 +296,7 @@ export const defaultTourSteps: Step[] = [
   },
   // Step 12: Make With Salina Sub-screens View
   {
-    target: '#transcription-header-route-makewithsalina',
+    target: '#transcription-sidepanel-tab',
     title: 'Sub-screens',
     content: 'Multitask your creation!',
     data: {
