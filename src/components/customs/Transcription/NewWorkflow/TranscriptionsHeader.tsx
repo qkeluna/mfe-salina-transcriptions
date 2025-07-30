@@ -279,7 +279,7 @@ const TranscriptionsHeader = () => {
 
       <div className="flex items-center h-full gap-6 bg-red-500/0">
         <p
-          id="transcription-header-route-makewithsalina"
+          // id="transcription-header-route-makewithsalina"
           key="transcription-header-key-makewithsalina"
           className={cn(
             'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap text-text-transcript-header',
