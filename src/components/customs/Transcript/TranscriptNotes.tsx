@@ -12,6 +12,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { ArrowUpWideNarrow } from 'lucide-react';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -116,9 +117,8 @@ const TranscriptNotes = () => {
   return (
     <div
       className={cn(
-        'h-full mt-4 bg-background-main text-text-paragraph',
-        (isInDocument || isInChat || isInTranscriptions) &&
-          'mt-0 pt-6 rounded-lg relative',
+        'h-full mt-4 bg-background-main text-text-paragraph pt-1',
+        (isInDocument || isInChat || isInTranscriptions) && 'mt-0 relative',
         isNotesClicked && 'pt-0',
       )}
     >
@@ -139,8 +139,8 @@ const TranscriptNotes = () => {
         </div>
       ) : (
         <div className="h-full">
-          <div className="space-y-3 mb-4 w-full">
-            <Flex className="items-center justify-between px-6">
+          <div className="mb-4 w-full px-3">
+            <Flex className="items-center justify-between px-6 hidden">
               <h3 className="font-semibold text-xl">Notes</h3>
               <p
                 onClick={() => {
@@ -164,22 +164,11 @@ const TranscriptNotes = () => {
               </p>
             </Flex>
 
-            <div className="flex px-6 items-center justify-between w-full gap-2">
+            <div className="flex items-center justify-between w-full gap-2">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
               <div className="items-center flex">
-                <DropdownSort
-                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main hover:text-text-main bg-transparent text-icon-main p-2"
-                  buttonChildClass="justify-start"
-                  iconClassName={cn(
-                    'w-6 h-6',
-                    (isInDocument || isInChat) && 'w-5 h-5',
-                  )}
-                  // @ts-ignore
-                  sortChildren={<NoteSortComponent />}
-                />
-
                 <TooltipWrapper side="bottom" content="New Note">
                   <div className="p-2 hover:bg-hover-main rounded-md">
                     <p
@@ -193,6 +182,18 @@ const TranscriptNotes = () => {
                     </p>
                   </div>
                 </TooltipWrapper>
+
+                <DropdownSort
+                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main hover:text-text-main bg-transparent text-icon-main p-2"
+                  buttonChildClass="justify-start"
+                  iconClassName={cn(
+                    'w-6 h-6',
+                    (isInDocument || isInChat) && 'w-5 h-5',
+                  )}
+                  icon={<ArrowUpWideNarrow className="size-5" />}
+                  // @ts-ignore
+                  sortChildren={<NoteSortComponent />}
+                />
               </div>
             </div>
           </div>

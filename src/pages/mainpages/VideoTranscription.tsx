@@ -69,6 +69,7 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
+import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -101,7 +102,6 @@ import {
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
-import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -169,6 +169,7 @@ const VideoTranscription = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
+  const chatRoomIdParam = searchParams.get('rid');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
@@ -1241,7 +1242,9 @@ const VideoTranscription = () => {
                     <>
                       <SideBarHeahder>
                         <div className="flex w-full items-center p-1 px-3">
-                          <p className="text-text-paragraph">Chat</p>
+                          <p className="text-text-paragraph text-[1.2rem] font-semibold">
+                            Chat
+                          </p>
                           <Button
                             onClick={() => setActiveSidePannel([])}
                             className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
@@ -1254,7 +1257,24 @@ const VideoTranscription = () => {
                     </>
                   )}
 
-                  {activeSidePannel.includes('notes') && <TranscriptNotes />}
+                  {activeSidePannel.includes('notes') && (
+                    <>
+                      <SideBarHeahder>
+                        <div className="flex w-full items-center p-1 px-3">
+                          <p className="text-text-paragraph text-[1.2rem] font-semibold">
+                            Notes
+                          </p>
+                          <Button
+                            onClick={() => setActiveSidePannel([])}
+                            className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
+                            variant="ghost"
+                            icon={<Icon.Close className="w-5 h-5" />}
+                          />
+                        </div>
+                      </SideBarHeahder>
+                      <TranscriptNotes />
+                    </>
+                  )}
 
                   {activeSidePannel.includes('transcript') && (
                     <TranscriptWithCC />

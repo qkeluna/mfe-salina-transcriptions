@@ -20,7 +20,7 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import {    
+import {
   IShareChatRequestPayload,
   IShareChatResponsePayload,
 } from '@/lib/typings/IBebotChatHistory';
@@ -28,40 +28,32 @@ import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
+import { ContentItem, useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-// import UploadFile from '../Chat/UploadFile';
-// import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
-// import SearchContent from '../Searchbar/SearchContent';
 import SearchContent from '../TranscriptChat/SearchContent';
+import UploadFile from '../TranscriptChat/UploadFile';
 import UploadVideo from '../UploadVideo/UploadVideo';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-
-export interface ContentItem {
-  key: string;
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}
 
 interface Props {
   selectedSearchSource: ContentItem | undefined;
   fileList: File[];
   disableMessageBar: boolean;
   chatroomIdFromParams?: string | null;
-  refetchChatroom?: () => void;
-  handleFileAttachment?: () => void;
+  // refetchChatroom?: () => void;
+  handleFileAttachment?: (uploadType?: 'video' | 'file') => void;
 }
 
 const SourceButtonGroup = ({
   selectedSearchSource,
   fileList,
   chatroomIdFromParams,
+  // refetchChatroom,
   disableMessageBar,
   handleFileAttachment,
 }: Props) => {
@@ -86,9 +78,6 @@ const SourceButtonGroup = ({
       'setShare',
       'share',
     ]);
-
-  // Hooks
-  //   const { jumpTime } = useMoveTime();
 
   const { pathname } = useLocation();
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
@@ -164,7 +153,7 @@ const SourceButtonGroup = ({
               }
               size="sm"
               variant="ghost"
-              className="text-text-paragraph rounded-lg px-2 hover:bg-hover-button-chat"
+              className="text-text-paragraph rounded-lg h-8 w-8 p-0 hover:bg-hover-button-chat flex-shrink-0"
             />
           </PopoverTrigger>
         </TooltipWrapper>
@@ -180,14 +169,11 @@ const SourceButtonGroup = ({
             data-testid="add-agents-button-chatroom"
             id="add-agents-button-chatroom"
             variant="ghost"
-            icon={<Icon.Astronaut className="h-full" />}
-            className={cn(
-              'text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph',
-            )}
+            icon={<Icon.Astronaut className="aspect-square" />}
+            className="text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph"
             disabled={disableMessageBar}
             onClick={() => {
               setShowAgentSidebar(!showAgentSidebar);
-              //   setActiveIcon(showAgentSidebar ? ['agents'] : []);
             }}
           />
         </TooltipWrapper>
@@ -195,15 +181,18 @@ const SourceButtonGroup = ({
 
       {/* File Attachment Button */}
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger className="ml-auto">
+        <DropdownMenuTrigger
+          className="ml-auto"
+          disabled={fileList.length > 3 || disableMessageBar}
+        >
           <TooltipWrapper side="top" content="Select attachment">
             <Button
               id="attachments-button-chat"
               variant="ghost"
               icon={<Icon.Plus className="text-text-paragraph size-[18px]" />}
               size="sm"
-              className="text-text-paragraph rounded-lg px-[6px] hover:bg-hover-button-chat focus-visible:ring-0 focus-visible:ring-transparent focus-visible:outline-none focus:ring-0 focus:outline-none"
-              disabled={fileList.length > 3}
+              className="text-text-paragraph rounded-lg px-[6px] hover:bg-hover-button-chat flex-shrink-0 focus-visible:ring-0 focus-visible:ring-transparent focus-visible:outline-none focus:ring-0 focus:outline-none"
+              disabled={fileList.length > 3 || disableMessageBar}
             />
           </TooltipWrapper>
         </DropdownMenuTrigger>
@@ -214,19 +203,21 @@ const SourceButtonGroup = ({
               id="my-files-button-chatroom"
               onClick={() => {
                 setAddMyFilesModalOpen(true);
-                // jumpTime({ pauseVideo: false });
               }}
               disabled={fileList.length > 3}
-              className="gap-2 cursor-pointer"
+              className={cn(
+                'gap-2 cursor-pointer hidden',
+                isInProjectRoute && 'hidden',
+              )}
             >
-              <Icon.File className="size-5" />
+              <Icon.Folder2 className="size-5" />
               {homeLang.searchBar.myFilesLabel}
             </DropdownMenuItem>
             <DropdownMenuItem
               id="add-file-button-chat"
               onClick={() => {
                 if (isInProjectRoute) {
-                  handleFileAttachment?.();
+                  handleFileAttachment?.('file');
                 } else {
                   setUploadFileModalOpen(true);
                 }
@@ -241,7 +232,7 @@ const SourceButtonGroup = ({
               id="upload-video-button-chat"
               onClick={() => {
                 if (isInProjectRoute) {
-                  handleFileAttachment?.();
+                  handleFileAttachment?.('video');
                 } else {
                   setUploadVideoModalOpen(true);
                 }
@@ -258,7 +249,7 @@ const SourceButtonGroup = ({
       {/* More Options Button */}
       {!isInProjectRoute && (
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger disabled={disableMessageBar}>
             <TooltipWrapper side="top" content="Select Menu">
               <Button
                 data-testid="open-menu-button-chatroom"
@@ -266,7 +257,7 @@ const SourceButtonGroup = ({
                 variant="ghost"
                 icon={<Icon.ThreeVerticalDots className="w-[1rem] rotate-90" />}
                 size="sm"
-                className="h-full p-2 text-text-paragraph rounded-md hover:bg-hover-button-chat hover:text-text-paragraph"
+                className="h-full p-2 text-text-paragraph rounded-md hover:bg-hover-button-chat hover:text-text-paragraph flex-shrink-0"
                 disabled={disableMessageBar}
               />
             </TooltipWrapper>
@@ -274,7 +265,6 @@ const SourceButtonGroup = ({
           <DropdownMenuContent
             id="more-options-dropdown-menu-chat"
             align="start"
-            //   className={cn('', isInDocumentTranslateAI && 'mr-3')}
           >
             <DropdownMenuGroup>
               <DropdownMenuItem
@@ -349,7 +339,7 @@ const SourceButtonGroup = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          {/* <UploadFile /> */}
+          <UploadFile />
         </DialogContent>
       </Dialog>
 

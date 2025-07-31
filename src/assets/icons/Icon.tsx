@@ -50,6 +50,7 @@ import Feedback from './Feedback';
 import File from './File';
 import File2 from './File2';
 import Folder from './Folder';
+import Folder2 from './Folder2';
 import Google from './Google';
 import Headphones from './Headphones';
 import History from './History';
@@ -181,6 +182,7 @@ const Icon = {
   File,
   File2,
   Folder,
+  Folder2,
   Google,
   Headphones,
   History,

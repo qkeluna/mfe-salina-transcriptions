@@ -26,6 +26,8 @@ export interface FileItem {
   publisher?: string;
   date_published?: string;
   image_link?: string;
+  status?: string;
+  score?: string;
 }
 
 // const sourcesSchema = z.array(

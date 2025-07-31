@@ -18,25 +18,25 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { useMutation, useQueryClient } from 'react-query';
-import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useEffect } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   useLocation,
   useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
-import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toastLang } from '@/lib/lang/toastLang';
-import { toast } from '@/components/ui/use-toast';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from './SingleNoteChip';
-import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 
 interface Props {
   isPasteToNotes?: boolean;
@@ -64,22 +64,9 @@ const AllNotes = ({
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
+  const sortQuery = searchParams.get('sort');
 
   const { ref, inView } = useInView();
-
-  /**
-   * Retrieves the sort title from session storage.
-   * @returns {string|null} The sort title or null if not found.
-   */
-  const getSortTitle = () => {
-    const item = sessionStorage.getItem('sort-params');
-    if (item) {
-      return JSON.parse(item);
-    }
-    return null;
-  };
-
-  const sortTitle = getSortTitle();
 
   const {
     data: infiniteNotesData,
@@ -91,8 +78,8 @@ const AllNotes = ({
   } = getInfiniteNotes({
     keyName: 'all_notes',
     payload: {
-      ...(searchQuery && { search: searchQuery }),
-      ...(sortTitle && { sort: sortTitle }),
+      ...(searchQuery && { search: searchQuery || 'date-updated-desc' }),
+      ...(sortQuery && { sort: sortQuery }),
       limit: 12,
     },
     isEnabled: !noteId,
