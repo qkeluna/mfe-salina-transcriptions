@@ -54,10 +54,12 @@ const VideoHighlightedTranscript = ({
     height: 25,
   });
 
-  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
-    'selectedHighlightOption',
-    'isWordConfidenceOn',
-  ]);
+  const { selectedHighlightOption, isWordConfidenceOn, isTranscriptEditing } =
+    transcribeStore([
+      'selectedHighlightOption',
+      'isWordConfidenceOn',
+      'isTranscriptEditing',
+    ]);
   const {
     original: { positions: originalHighlightPositions, currentIndex },
   } = useHighlightSearchStore(['original']);
@@ -123,7 +125,9 @@ const VideoHighlightedTranscript = ({
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               'inline-flex items-center justify-center break-words min-w-0',
-              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+              isHighlightedForOption3 &&
+                !isTranscriptEditing &&
+                'text-white bg-[#E05044]',
               // isSaving && 'opacity-[0.5]',
             )}
             onClick={() => {
@@ -145,6 +149,7 @@ const VideoHighlightedTranscript = ({
                     isHighlightedForOption3,
                   ),
                 selectedHighlightOption === 'option1' &&
+                  !isTranscriptEditing &&
                   ActiveWord &&
                   timestampToSeconds(textData.timestamp_start) >= start &&
                   timestampToSeconds(textData.timestamp_end) <= end &&
@@ -196,7 +201,7 @@ const VideoHighlightedTranscript = ({
   return (
     <div ref={wordsParentRef}>
       {renderWords}
-      {selectedHighlightOption === 'option2' && (
+      {selectedHighlightOption === 'option2' && !isTranscriptEditing && (
         <motion.span
           animate={motionStyle}
           className={cn(
