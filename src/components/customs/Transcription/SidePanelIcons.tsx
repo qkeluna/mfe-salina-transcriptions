@@ -1,5 +1,6 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import useMoveTime from '@/hooks/useMoveTime';
 import { cn } from '@/lib/utils';
 import {
@@ -14,6 +15,7 @@ const SidePanelIcons = () => {
   // ********************* HOOKS *********************
 
   const { videoControls } = useMoveTime();
+  const { theme } = useTheme();
 
   const { setActiveSidePannel, activeSidePannel } = transcribeStore([
     'setActiveSidePannel',
@@ -89,7 +91,7 @@ const SidePanelIcons = () => {
   ];
 
   return (
-    <div className="flex flex-col gap-1" id="transcription-sidepanel-tab">
+    <div className="flex flex-col gap-1 pt-3" id="transcription-sidepanel-tab">
       {sidePanelIcons.map((icon) => {
         const isActive = activeSidePannel.includes(icon.id);
 
@@ -109,6 +111,9 @@ const SidePanelIcons = () => {
               className={cn(
                 'hover:bg-hover-icon p-2',
                 isActive && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                isActive &&
+                  theme !== 'light' &&
+                  'bg-card-main hover:bg-card-main',
               )}
               icon={iconWithColor}
               disabled={icon.disabled}

@@ -2,6 +2,11 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable no-underscore-dangle */
+import SortData from '@/components/customs/DropdownSort/SortData';
+import Searchbar from '@/components/customs/Searchbar/Searchbar';
+import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
+import ItemCard from '@/components/customs/TranscriptChat/ItemCard';
+import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
 import { Button } from '@/components/ui';
 import {
   AlertDialog,
@@ -15,6 +20,7 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { FILES_LIMIT, SortChatroom } from '@/lib/constants';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
@@ -29,11 +35,6 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import SortData from '@/components/customs/DropdownSort/SortData';
-import ItemCard from '@/components/customs/TranscriptChat/ItemCard';
-import Searchbar from '@/components/customs/Searchbar/Searchbar';
-import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
-import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
 
 type Props = {
   chatDrawer?: boolean;
@@ -72,11 +73,13 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
   const { setCurrentFileId } = useFileStore();
   const { setCurrentRoomId } = useChatroomStore();
-  const { setVideoLink, setShowChatroom, showChatroom } = transcribeStore([
-    'setVideoLink',
-    'setShowChatroom',
-    'showChatroom',
-  ]);
+  const { setVideoLink, setShowChatroom, showChatroom, setActiveSidePannel } =
+    transcribeStore([
+      'setVideoLink',
+      'setShowChatroom',
+      'showChatroom',
+      'setActiveSidePannel',
+    ]);
   const { createChatRoom, deleteChatRoom } = bebotChatroomService();
   const {
     mutateAsync: createChatroomMutation,
@@ -193,59 +196,63 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
+        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main px-6 py-4 text-text-paragraph',
         showChatroom && 'w-full p-0 pt-2 space-y-[0.8rem]',
       )}
     >
-      <div className="flex items-center min-w-0 w-full px-3">
-        <div className="flex items-center justify-between gap-2 w-full">
-          <p className="font-semibold text-sm">
-            Chats with {fileName || activePdfID?.file?.file_name}
-          </p>
+      <div className="flex w-full min-w-0 items-center px-6">
+        <div className="flex w-full items-center justify-between gap-2">
+          <h3
+            className="text-xl font-semibold"
+            title={fileName || activePdfID?.file?.file_name}
+          >
+            Chats with{' '}
+            {ellipseText(fileName || activePdfID?.file?.file_name, 15)}
+          </h3>
           <FiX
             className="cursor-pointer"
             size={24}
             onClick={() => {
               setShowDocumentChat(false);
               setShowChatroom(false);
-
+              setActiveSidePannel([]);
               window.dispatchEvent(new Event('closeChatDrawer'));
             }}
           />
         </div>
       </div>
 
-      <div className="flex items-start justify-between w-full gap-2 px-3">
-        <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3 items-center pb-1">
+      <div className="flex w-full items-start justify-between gap-2 px-6">
+        <div className="flex w-full justify-between max-[615px]:flex-wrap max-[615px]:gap-3">
           <div className="w-full">
-            <Searchbar className="w-full" />
+            <Searchbar className="w-[95%]" />
           </div>
-        </div>
-        <div className="flex items-center justify-end gap-2">
-          <SortData
-            selectTriggerClassName="min-w-0 bg-background-main text-text-paragraph border-none shadow-none p-0"
-            setSort={setSort}
-            sortItems={SortChatroom}
-            isInChat
-            refetch={chatRoomRefetch}
-          />
-          <Button
-            id="add-chatroom-button-document"
-            variant="ghost"
-            className="text-xs font-medium p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
-            disabled={isCreateChatroomLoading}
-            loading={isCreateChatroomLoading}
-            onClick={() => createChatRoomFn({ file_id: fileIdFromParams! })}
-            icon={
-              <PlusIcon width={24} height={24} className="text-icon-main" />
-            }
-          />
+          <div className="flex items-center justify-end gap-2">
+            <SortData
+              selectTriggerClassName="min-w-0 bg-background-main text-text-paragraph border-none shadow-none h-6 p-1"
+              setSort={setSort}
+              sortItems={SortChatroom}
+              isInChat
+              refetch={chatRoomRefetch}
+            />
+            <Button
+              id="add-chatroom-button-document"
+              variant="ghost"
+              className="flex h-6 items-center gap-1 p-1 text-xs font-medium hover:bg-hover-main hover:text-text-paragraph"
+              disabled={isCreateChatroomLoading}
+              loading={isCreateChatroomLoading}
+              onClick={() => createChatRoomFn({ file_id: fileIdFromParams! })}
+              icon={
+                <PlusIcon width={24} height={24} className="text-icon-main" />
+              }
+            />
+          </div>
         </div>
       </div>
 
       {isLoadingChatroom || (isRefetching && !isFetchingNextPage) ? (
         <ResponsiveMasonry
-          className="w-full"
+          className="w-full px-6"
           columnsCountBreakPoints={{
             350: 1,
             750: 1,
@@ -264,7 +271,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                     height: `${Math.floor(Math.random() * 6) + 5}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -281,7 +288,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
               1240: 1,
             }}
           >
-            <Masonry gutter="1rem" className="px-3 py-2">
+            <Masonry gutter="1rem" className="px-6 py-2">
               {chatRoomMemo.map((item) => {
                 return (
                   <div
@@ -313,7 +320,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <MyChatsSkeleton />
+                      <MyChatsSkeleton delay={idx * 100} />
                     </div>
                   );
                 })}
@@ -361,7 +368,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {!isRefetching && <div ref={bottomRef} className="h-5" />}
+      {!isRefetching && <div ref={bottomRef} className="h-5 " />}
     </div>
   );
 };

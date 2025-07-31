@@ -169,6 +169,7 @@ const VideoTranscription = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
+  const chatRoomIdParam = searchParams.get('rid');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');

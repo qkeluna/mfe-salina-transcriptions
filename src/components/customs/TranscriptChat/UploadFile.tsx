@@ -24,7 +24,7 @@ const UploadFile = () => {
         <FromComputer
           canUploadDocuments
           setActiveMode={setActiveMode}
-          uploadFrom="/chat"
+          uploadFrom="chat"
         />
       )}
     </div>

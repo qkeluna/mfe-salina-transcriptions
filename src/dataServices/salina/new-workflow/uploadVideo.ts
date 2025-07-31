@@ -75,6 +75,12 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  const createProcessIdMutation = () => {
+    return useMutation({
+      mutationFn: createProcessId,
+    });
+  };
+
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
     // const transformedPayload = transformPayload(payload);
     const response = await GET<ICreateUploadLinksResponse>({
@@ -278,5 +284,6 @@ export const useUploadVideo = () => {
     useUploadVideoThumbnail,
     promisedUploadRequest,
     uploadVideoFileMutaion,
+    createProcessIdMutation,
   };
 };
