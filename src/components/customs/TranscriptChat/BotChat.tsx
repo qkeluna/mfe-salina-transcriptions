@@ -7,13 +7,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
-import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import Icon from '@/assets/icons/Icon';
-import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { Button, Checkbox } from '@/components/ui';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getInitials } from '@/lib/helpers/getInitials';
 import {
   IChatFeedbackRequestPayload,
   IDeleteChatRequestPayload,
@@ -22,8 +17,8 @@ import {
 import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/CustomTable.css';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { EyeIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
@@ -31,39 +26,36 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { z } from 'zod';
 // import { URLSearchParams } from 'url';
+import ImagePulseLoader from '@/components/customs/AnimatedLoader/ImagePulseLoader';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { ChildrenProps } from '@/hooks/useMarkDown';
 import useMoveTime from '@/hooks/useMoveTime';
 import useUploadFile from '@/hooks/useUploadFile';
 import { FOOTNOTES_REGEX, MARKDOWN_CLEANUP_REGEX } from '@/lib/constants';
+import { renderAvatar } from '@/lib/helpers/renderAvatar';
 import {
   displayFootNote,
   extractTimestampStart,
 } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { HandleQueryType } from '@/lib/typings/ISalina';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { errorLang } from '@/lib/lang/errorLang';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import { renderAvatar } from '@/lib/helpers/renderAvatar';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import LottieReact from '@/components/customs/AnimatedLoader/LottieReact';
-import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
-import ImagePulseLoader from '@/components/customs/AnimatedLoader/ImagePulseLoader';
+import LazyLoader from '../AnimatedLoader/LazyLoader';
 import CustomCode from '../CustomElements/CustomCode';
-import Heading from '../Typography/Heading';
-import AnimatedButton from './AnimatedButton';
 import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
 import MessageActions from './MessageActions';
@@ -127,12 +119,12 @@ interface Props {
     assistant: MessageType[];
   }[];
   isRequestPending?: boolean;
+  isFetchingChatHistory?: boolean;
 }
 
 const BotChat = ({
   isShare,
   message,
-  suggestedReplies,
   setMessages,
   handleQuery,
   handleDeleteChat,
@@ -152,18 +144,26 @@ const BotChat = ({
   clientHeight,
   sourceContent,
   isLoadingFeedback,
-  botResponse,
   isLastMessage,
   isDeleting,
   messagePair,
   isRequestPending,
+  isFetchingChatHistory,
 }: Props) => {
   const { toast } = useToast();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const fileIdFromParams = searchParams.get('fileId');
-  const chatroomIdFromParams = searchParams.get('rid');
   const selectedMode = searchParams.get('mode');
+
+  const { theme } = useTheme();
+
+  const [gradientStyle, setGradientStyle] = useState({
+    background:
+      theme === 'light'
+        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+    backgroundSize: 'cover',
+  });
 
   const {
     generateImage,
@@ -199,15 +199,11 @@ const BotChat = ({
     'activePdfTab',
   ]);
 
-  const { uploadToApp } = useUploadStore();
   const { salinaToken } = useAuthStore();
-
-  const { multipleFileId } = useFileStore();
 
   const {
     currentRoomId,
     isSuggestReply,
-    selectedAgent,
     selectedChatIds,
     setSelectedChatIds,
     setReferenceClick,
@@ -225,12 +221,14 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const { isImageExpired } = useChatStore(['isImageExpired']);
+  const { isImageExpired, isBotTyping: isChatStoreBotTyping } = useChatStore([
+    'isImageExpired',
+    'isBotTyping',
+  ]);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
 
   const { pathname } = useLocation();
-  const isInDocumentView = pathname.includes('/document');
   const isInTranscriptView = pathname.includes('/transcriptions');
 
   const handleImageLoad = () => {
@@ -247,7 +245,7 @@ const BotChat = ({
     document.body.removeChild(a);
   };
 
-  const relativeDateCreated = getRelativeDate(createdDate || '');
+  const relativeDateCreated = formatTimeAgoCompact(createdDate || '');
 
   const duration = DateTime.now().diff(
     DateTime.fromISO(createdDate || '').plus({
@@ -280,9 +278,7 @@ const BotChat = ({
       if (source) {
         return {
           title: source.title,
-          content: (
-            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
-          ),
+          content: <p className="text-xs leading-5">{source.content}</p>,
           websiteName: source.website_name,
           href,
         };
@@ -302,13 +298,15 @@ const BotChat = ({
     return {
       title: footnoteContent.title,
       content: (
-        <p className="text-xs leading-5">
-          {footnoteContent.cleaned_sentence[0]
-            .replace(MARKDOWN_CLEANUP_REGEX, '')
-            .replace(/  +/g, ' ')
-            .trim()
-            .slice(0, 190)}
-          ...
+        <p className="flex flex-col gap-1 text-xs leading-5">
+          {footnoteContent.cleaned_sentence.map((sentence: string) => (
+            <span className="text-xs leading-5">
+              {sentence
+                .replace(MARKDOWN_CLEANUP_REGEX, '')
+                .replace(/  +/g, ' ')
+                .trim()}
+            </span>
+          ))}
         </p>
       ),
     };
@@ -324,7 +322,7 @@ const BotChat = ({
     children,
   }: ReferenceProps) => {
     const commonClassName =
-      'text-[#27286D] hover:text-white ml-1.5 font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full';
+      'text-[#1462EC] ml-1.5 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-[#DFDFDF]/80 px-1 rounded-full';
 
     return isExternalLink ? (
       <a
@@ -361,28 +359,33 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard>
+        <HoverCard openDelay={1} closeDelay={1}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
-            <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs font-semibold leading-5">
-                {content.title}
-              </h3>
+            <HoverCardContent
+              className="flex flex-col gap-2 p-4 px-2"
+              align="start"
+            >
+              <div className="flex flex-col gap-2 px-1">
+                <h3 className="truncate text-sm font-bold leading-5">
+                  {content.title}
+                </h3>
 
-              {content.websiteName && (
-                <div className="flex items-center gap-1">
-                  {renderAvatar(
-                    content.href || '',
-                    content.websiteName,
-                    salinaToken.access_token,
-                  )}
-                  <span className="mx-1 text-xs font-normal">
-                    {content.websiteName}
-                  </span>
-                </div>
-              )}
+                {content.websiteName && (
+                  <div className="flex items-center gap-1">
+                    {renderAvatar(
+                      content.href || '',
+                      content.websiteName,
+                      salinaToken.access_token,
+                    )}
+                    <span className="text-xs font-normal">
+                      {content.websiteName}
+                    </span>
+                  </div>
+                )}
+              </div>
 
-              <p className="flex flex-col max-h-[250px] overflow-y-auto scrollbar">
+              <p className="scrollbar flex max-h-[120px] w-full flex-col overflow-y-auto">
                 {content.content}
               </p>
             </HoverCardContent>
@@ -409,12 +412,25 @@ const BotChat = ({
     }
   }, [isImageLoaded, chatRef]);
 
+  useEffect(() => {
+    const currentTheme = theme;
+
+    // blurring effect at the bottom while bot is typing
+    setGradientStyle({
+      background:
+        currentTheme === 'light'
+          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+      backgroundSize: 'cover',
+    });
+  }, [theme]);
+
   return (
-    <div className="flex items-center justify-center gap-4">
+    <div className="relative flex items-start justify-center gap-4 my-4">
       {share.isShareMode && (
         <Checkbox
           checked={selectedChatIds.includes(id)}
-          className="mt-2"
+          className="absolute -left-10 top-2"
           disabled={isDeleting}
           onCheckedChange={(checked) => {
             if (checked) {
@@ -434,34 +450,9 @@ const BotChat = ({
           }}
         />
       )}
-      <div
-        className={cn(
-          'flex flex-col items-start w-full gap-2',
-          isInDocumentView && 'px-4',
-        )}
-      >
-        <div className="flex items-center gap-2">
-          {botResponse && isLastMessage ? (
-            <div className="w-8 aspect-square">
-              <LottieReact animationData={LogoLoader} />
-            </div>
-          ) : (
-            <Avatar className="h-8 w-8 !border-0">
-              <AvatarImage src={SalinaLogo} />
-
-              <AvatarFallback className="flex items-center justify-center bg-[#E05044] text-white w-full border">
-                {getInitials('Salina')}
-              </AvatarFallback>
-            </Avatar>
-          )}
-
-          <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium ">
-            Salina
-          </span>
-        </div>
-
+      <div className="flex w-full flex-col items-start gap-2">
         <motion.div
-          className="bg-input-and-foreground-main w-full text-left rounded-lg text-[0.968rem] leading-7"
+          className="w-full rounded-lg bg-background-main text-left text-[0.968rem] leading-7"
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           animate={{
             paddingBottom:
@@ -476,12 +467,16 @@ const BotChat = ({
             useImageGenerator || generateImage || selectedMode === 'image' ? (
               <ImagePulseLoader />
             ) : (
-              <div className="pb-6" id="lazy-loader-text-chatroom">
+              <div
+                className="pb-6" // lazy loader only for document translate AI chat
+                id="lazy-loader-text-chatroom"
+                data-testid="lazy-loader"
+              >
                 <LazyLoader parentClassName="bg-transparent" />
               </div>
             )
           ) : imageUrl === '' && imageErrorMsg ? (
-            <p className="text-xs px-4 py-2 rounded-md bg-red-100 mb-4">
+            <p className="mb-4 rounded-md bg-red-100 px-4 py-2 text-xs">
               {errorLang.generateImageError}
             </p>
           ) : imageUrl !== '' && imageErrorMsg === '' ? (
@@ -521,9 +516,9 @@ const BotChat = ({
                     onLoad={handleImageLoad}
                   />
 
-                  <div className="h-[450px] w-[450px] flex items-center justify-center absolute top-0 gap-2 opacity-0 group-hover:opacity-100">
-                    <EyeIcon className="text-white text-xs" />
-                    <span className="text-white text-xs">Preview</span>
+                  <div className="absolute top-0 flex h-[450px] w-[450px] items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                    <EyeIcon className="text-xs text-white" />
+                    <span className="text-xs text-white">Preview</span>
                   </div>
                 </div>
               )}
@@ -580,21 +575,20 @@ const BotChat = ({
             </>
           ) : (
             <div className="relative">
-              <div id={`bot-message-${index}`}>
+              <div className="space-y-2" id={`bot-message-${index}`}>
                 <ReactMarkdown
                   children={displayFootNote({
                     content: message
                       .replace(FOOTNOTES_REGEX, '')
                       .replace(/\s*"marker":\s*"End of Sources"*/, ''),
                     sources: recoverFootNotes(),
-
                     isSharedInPublic: isShare,
                   })}
                   remarkPlugins={[remarkGfm]}
                   components={{
                     h1: ({ children, ...props }) => (
                       <h1
-                        className="text-4xl font-extrabold tracking-tight lg:text-5xl text-text-paragraph"
+                        className="text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl"
                         {...props}
                       >
                         {children}
@@ -602,7 +596,7 @@ const BotChat = ({
                     ),
                     h2: ({ children, ...props }) => (
                       <h2
-                        className="pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0 text-text-paragraph"
+                        className="text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0"
                         {...props}
                       >
                         {children}
@@ -610,7 +604,7 @@ const BotChat = ({
                     ),
                     h3: ({ children, ...props }) => (
                       <h3
-                        className="text-2xl font-semibold tracking-tight text-text-paragraph"
+                        className="text-xl font-semibold tracking-tight text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -618,7 +612,7 @@ const BotChat = ({
                     ),
                     h4: ({ children, ...props }) => (
                       <h4
-                        className="text-xl font-semibold tracking-tight text-text-paragraph"
+                        className="text-lg font-semibold tracking-tight text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -641,32 +635,36 @@ const BotChat = ({
                       </h6>
                     ),
                     ul: ({ children, ...props }) => (
-                      <ul
-                        className="list-disc ml-5 mt-1 mb-2 text-text-paragraph"
-                        {...props}
-                      >
+                      <ul className="text-default ml-5 list-disc" {...props}>
                         {children}
                       </ul>
                     ),
                     ol: ({ children, ...props }) => (
-                      <ol
-                        className="list-decimal ml-5 mt-1 mb-2 text-text-paragraph"
-                        {...props}
-                      >
+                      <ol className="text-default ml-5 list-decimal" {...props}>
                         {children}
                       </ol>
                     ),
+                    li: ({ children, ...props }) => (
+                      <li className="text-default ml-5 list-disc" {...props}>
+                        {children}
+                      </li>
+                    ),
                     blockquote: ({ children, ...props }) => (
                       <blockquote
-                        className="mt-6 border-l-2 pl-6 italic text-text-paragraph"
+                        className="text-default mt-6 border-l-2 pl-6 italic"
                         {...props}
                       >
                         {children}
                       </blockquote>
                     ),
+                    strong: ({ children, ...props }) => (
+                      <strong className="text-default font-semibold" {...props}>
+                        {children}
+                      </strong>
+                    ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="mb-4 whitespace-pre-line break-words text-[0.968rem] leading-7 text-text-paragraph"
+                        className="text-default whitespace-pre-line break-words"
                         {...props}
                       >
                         {children}
@@ -688,7 +686,7 @@ const BotChat = ({
                         return (
                           <div className="inline-block" id="footnote-file">
                             <div
-                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                              className="ml-1.5 flex w-fit cursor-pointer items-center justify-center rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
                               onClick={() => {
                                 setShowNotes(true);
                                 setShowPip(false);
@@ -860,7 +858,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
+                              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {
@@ -908,7 +906,7 @@ const BotChat = ({
                     },
                     sub: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
                         {...props}
                       >
                         {children}
@@ -916,7 +914,7 @@ const BotChat = ({
                     ),
                     sup: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
                         {...props}
                       >
                         {children}
@@ -930,7 +928,7 @@ const BotChat = ({
                     ),
                     th: ({ node, ...props }) => (
                       <th
-                        className="custom-table min-w-[100px] th"
+                        className="custom-table th min-w-[100px]"
                         {...props}
                       />
                     ),
@@ -950,7 +948,7 @@ const BotChat = ({
                         <CustomCode
                           inline={isInline}
                           chatId={id}
-                          className="scrollbar border-none bg-[#e7ebef] custom-code"
+                          className="scrollbar custom-code border-none bg-[#e7ebef]"
                           {...props}
                         >
                           {children}
@@ -988,7 +986,7 @@ const BotChat = ({
                   />
                 )}
               {!isBotTyping && (
-                <span className="text-left text-xxs opacity-40 text-text-paragraph">
+                <span className="text-small text-left">
                   {duration > 7
                     ? DateTime.fromISO(createdDate || '')
                         .plus({ hour: 8 })
@@ -996,85 +994,88 @@ const BotChat = ({
                     : relativeDateCreated}
                 </span>
               )}
+
+              {isLastMessage &&
+                isChatStoreBotTyping &&
+                !isFetchingChatHistory && (
+                  <div
+                    className="absolute bottom-0 h-[100px] w-full"
+                    style={{
+                      background: gradientStyle.background,
+                      backgroundSize: 'cover',
+                    }}
+                  />
+                )}
             </div>
           )}
-          {/* <Sources /> */}
 
-          {/* https://www.google.com/s2/favicons?sz=128&domain=cnbc.com */}
-          {/* {scrapedLinks && !isLastMessage && (
-            <>
-              <br />
-              <hr />
-
-              <ChatScrapedLinks scrapedLinks={scrapedLinks} />
-            </>
-          )} */}
-
-          {!isBotTyping &&
-            !isShare &&
-            !share.isShareMode &&
-            suggestedReplies &&
-            suggestedReplies.length > 0 &&
-            isSuggestReply &&
-            uploadToApp.UploadedFiles &&
-            uploadToApp.UploadedFiles.length === 0 &&
-            (!useImageGenerator || !generateImage) && (
-              <motion.div
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                draggable={false}
-                dragTransition={{ power: 0.2 }}
-                className="my-4"
-              >
-                <Heading className="font-semibold mb-4" level={6}>
-                  Related
-                </Heading>
-                <div className="flex flex-col items-start justify-evenly gap-2">
-                  {suggestedReplies.map((item, idx) => (
-                    <AnimatedButton
-                      key={`suggested-reply-main-chat-route-${idx}`}
-                      id={`suggested-reply-main-chat-route-${idx}`}
-                      item={item}
-                      onClick={() => {
-                        if (setMessages && handleQuery) {
-                          setMessages((prev) => [
-                            ...prev,
-                            {
-                              id: prev.length.toString(),
-                              message: item,
-                              type: 'user',
-                              feedback: null,
-                            },
-                          ]);
-
-                          handleQuery({
-                            file_id:
-                              (multipleFileId as string) || fileIdFromParams!,
-                            chat_room_id:
-                              (currentRoomId as string) ||
-                              chatroomIdFromParams!,
-                            isGenerateImage: generateImage as boolean,
-                            mode: item.includes(
-                              'Can you give me a comprehensive overview of the',
-                            )
-                              ? 'summarize'
-                              : item ===
-                                  'Could you provide a high-level outline with brief summaries?'
-                                ? 'outline'
-                                : item.includes('Can I ask for the premise')
-                                  ? 'premise'
-                                  : undefined,
+          {/* {suggestedReplies && suggestedReplies.length > 0 && (
+            <motion.div
+              initial={{ x: -100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              draggable={false}
+              dragTransition={{ power: 0.2 }}
+              className="my-4"
+            >
+              <Heading className="mb-4 font-semibold" level={6}>
+                Related
+              </Heading>
+              <div className="flex flex-col items-start justify-evenly gap-2">
+                {suggestedReplies.map((item, idx) => (
+                  <AnimatedButton
+                    disabled={
+                      !(
+                        !isBotTyping &&
+                        !isShare &&
+                        !share.isShareMode &&
+                        isSuggestReply &&
+                        uploadToApp.UploadedFiles &&
+                        uploadToApp.UploadedFiles.length === 0 &&
+                        (!useImageGenerator || !generateImage)
+                      )
+                    }
+                    key={`suggested-reply-main-chat-route-${idx}`}
+                    id={`suggested-reply-main-chat-route-${idx}`}
+                    item={item}
+                    onClick={() => {
+                      if (setMessages && handleQuery) {
+                        setMessages((prev) => [
+                          ...prev,
+                          {
+                            id: prev.length.toString(),
                             message: item,
-                            agent_name: selectedAgent,
-                            is_suggest_reply: isSuggestReply,
-                          });
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                            type: 'user',
+                            feedback: null,
+                          },
+                        ]);
+
+                        handleQuery({
+                          file_id:
+                            (multipleFileId as string) || fileIdFromParams!,
+                          chat_room_id:
+                            (currentRoomId as string) || chatroomIdFromParams!,
+                          isGenerateImage: generateImage as boolean,
+                          mode: item.includes(
+                            'Can you give me a comprehensive overview of the',
+                          )
+                            ? 'summarize'
+                            : item ===
+                                'Could you provide a high-level outline with brief summaries?'
+                              ? 'outline'
+                              : item.includes('Can I ask for the premise')
+                                ? 'premise'
+                                : undefined,
+                          message: item,
+                          agent_name: selectedAgent,
+                          is_suggest_reply: isSuggestReply,
+                        });
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )} */}
         </motion.div>
       </div>
     </div>

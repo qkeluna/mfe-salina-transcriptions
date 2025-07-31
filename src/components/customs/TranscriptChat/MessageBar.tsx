@@ -750,6 +750,7 @@ const MessageBar = ({
             />
 
             <MicButton
+              id="mic-button-chatroom"
               loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
               stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
               playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/10 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"

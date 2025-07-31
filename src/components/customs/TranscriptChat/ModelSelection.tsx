@@ -1,5 +1,7 @@
-/* eslint-disable no-underscore-dangle */
+/* eslint-disable react/jsx-no-useless-fragment */
+/* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable @typescript-eslint/no-use-before-define */
+/* eslint-disable no-underscore-dangle */
 import {
   Select,
   SelectContent,
@@ -9,11 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useTheme } from '@/components/ui/theme-provider';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
-import { getImageUrl } from '@/lib/utils';
-import { useAuthStore } from '@/zustand/stores/authStore';
+import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import DOMPurify from 'dompurify';
+import parse, { domToReact } from 'html-react-parser';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -45,18 +49,22 @@ const ModelSelection = () => {
         );
       }}
     >
-      <TooltipWrapper side="top" content="Select Model">
+      <TooltipWrapper
+        side="top"
+        content="Select Model"
+        // disableTooltip={!isInDocumentTranslateAI}
+      >
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
-          id="select-model-home"
-          className="w-fit h-8 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
+          id="select-model-chat"
+          className="h-8 w-fit border-none bg-message-bar-main px-1 text-xs leading-[1.6] text-text-paragraph shadow-none hover:bg-hover-button-chat focus:ring-0"
           disabled={!!generateImage}
         >
           <SelectValue />
         </SelectTrigger>
       </TooltipWrapper>
 
-      <SelectContent className="">
+      <SelectContent id="select-model-content-chat" className="max-h-[250px]">
         <SelectGroup className="group">
           <SelectLabel>
             {selectedModelObject?.name || 'Select Model'}
@@ -73,11 +81,11 @@ const ModelSelection = () => {
 export default ModelSelection;
 
 export const ModelItem = ({ item }: { item: ChatModel }) => {
-  const { salinaToken } = useAuthStore();
+  const { theme } = useTheme();
 
-  const modelIcon = item.provider_image_url
-    ? getImageUrl(item.provider_image_url, salinaToken.access_token || '')
-    : null;
+  const isSvgString = (url: string) => {
+    return /<svg/.test(url);
+  };
 
   return (
     <SelectItem
@@ -86,21 +94,60 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
       value={item.model}
       key={item.model}
     >
-      <div className="flex items-center gap-2">
-        <span className="rounded-full bg-single-folder group-hover:bg-hover-card-main flex items-center justify-center">
-          {modelIcon ? (
-            <img
-              src={modelIcon}
-              alt={item.name}
-              className="size-[1.4rem] flex-shrink-0 object-cover"
+      <div className="flex items-center gap-2 text-xs">
+        <p
+          className={cn(
+            'group-hover:bg-hover-card-main flex flex-shrink-0 items-center justify-center rounded-full bg-single-folder p-0',
+          )}
+        >
+          {item.provider_image_url && isSvgString(item.provider_image_url) ? (
+            <SvgFromDatabase
+              svgString={item.provider_image_url}
+              className={cn(
+                'size-[1.4rem] flex-shrink-0 rounded-full bg-single-folder p-1 text-text-paragraph',
+                theme === 'light' && 'bg-[#F7F7F7]',
+              )}
             />
           ) : (
-            <AiFillThunderbolt className="text-primary-500 size-full" />
+            <AiFillThunderbolt
+              className={cn(
+                'size-[1.4rem] flex-shrink-0 rounded-full bg-single-folder p-1 text-primary-500',
+                theme === 'light' && 'bg-[#F7F7F7]',
+              )}
+            />
           )}
-        </span>
+        </p>
 
-        <span className="mr-1">{item.name}</span>
+        <p className="mr-1">{item.name}</p>
       </div>
     </SelectItem>
   );
+};
+
+type Props = {
+  svgString: string;
+  className?: string;
+};
+
+export const SvgFromDatabase = ({ svgString, className }: Props) => {
+  const clean = DOMPurify.sanitize(svgString, { USE_PROFILES: { svg: true } });
+
+  const parsed = parse(clean, {
+    replace: (domNode: any) => {
+      // Only modify the <svg> tag to inject className and fix style
+      if (domNode.name === 'svg') {
+        const props = {
+          ...domNode.attribs,
+          // className: [domNode.attribs?.class || '', className].join(' ').trim(),
+          className: cn(domNode.attribs?.class, className),
+          style: {},
+        };
+        return <svg {...props}>{domToReact(domNode.children)}</svg>;
+      }
+
+      return null;
+    },
+  });
+
+  return <>{parsed}</>;
 };

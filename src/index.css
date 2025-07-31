@@ -194,6 +194,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* Default text style for chat */
+  .text-default {
+    font-size: 16px;
+    line-height: 26px;
+    font-weight: 400;
+    color: rgb(var(--color-text-paragraph));
+  }
+
+  .text-small {
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 400;
+    color: rgb(var(--color-placeholder-dark));
+  }
 }
 
 @keyframes gradient {
