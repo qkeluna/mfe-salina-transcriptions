@@ -100,9 +100,9 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
             'group-hover:bg-hover-card-main flex flex-shrink-0 items-center justify-center rounded-full bg-single-folder p-0',
           )}
         >
-          {item.provider_image_url && isSvgString(item.provider_image_url) ? (
+          {item.svg_text && isSvgString(item.svg_text) ? (
             <SvgFromDatabase
-              svgString={item.provider_image_url}
+              svgString={item.svg_text}
               className={cn(
                 'size-[1.4rem] flex-shrink-0 rounded-full bg-single-folder p-1 text-text-paragraph',
                 theme === 'light' && 'bg-[#F7F7F7]',
