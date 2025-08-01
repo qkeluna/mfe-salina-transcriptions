@@ -173,6 +173,7 @@ const VideoTranscription = () => {
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
+  const projectId = searchParams.get('projectId');
   // const roomId = searchParams.get('roomId');
   const translationLanguage = searchParams.get('translationLanguage');
 
@@ -725,6 +726,11 @@ const VideoTranscription = () => {
       prev.delete('tmpFileId');
       prev.delete('fileSize');
       prev.delete('fileType');
+
+      if (!projectId) {
+        prev.delete('projectId');
+      }
+
       return prev;
     });
 
