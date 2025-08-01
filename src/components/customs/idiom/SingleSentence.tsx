@@ -56,6 +56,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useTranslateService } from '@/dataServices/salina/translateService';
+import useTranslate from '@/hooks/useTranslate';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { IoMdSync } from 'react-icons/io';
@@ -66,7 +67,6 @@ import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
-import useTranslate from '@/hooks/useTranslate';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;

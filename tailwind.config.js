@@ -93,6 +93,11 @@ module.exports = {
           500: '#7B7B80',
         },
 
+        'salina-green': {
+          400: '#D9FFD4',
+          500: '#32D291',
+        },
+
         // background
         'background-main': 'rgb(var(--color-background-main) / <alpha-value>)',
         'background-home-agents':
