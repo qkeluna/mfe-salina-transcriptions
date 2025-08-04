@@ -13,6 +13,7 @@ import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { ArrowUpWideNarrow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AddAgentsModal from './AddAgentsModal';
 import MakeWithAiAgents from './MakeWithAiAgents';
@@ -123,7 +124,7 @@ const MakeWithAiSidebar = ({
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   disabled={botResponse.isTyping}
                 >
-                  <Icon.SortIcon className="w-6 h-6 text-icon-main" />
+                  <ArrowUpWideNarrow className="size-5 text-icon-main hover:text-icon-main" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">

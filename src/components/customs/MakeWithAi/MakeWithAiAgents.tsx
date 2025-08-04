@@ -79,11 +79,11 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
   const mainApiPayload = useMemo(
     () => ({
       type: isVideo ? 'video' : 'documents',
-      limit: 5,
+      limit: isFavorite ? 20 : 5,
       sort: sort || 'agent-name-asc',
       ...(searchQuery && { search: searchQuery }),
     }),
-    [isVideo, searchQuery, sort],
+    [isVideo, searchQuery, sort, isFavorite],
   );
 
   // Main infinite query for initial load and tab switching
@@ -324,7 +324,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                       type="single"
                       collapsible
                       key={agent?._id}
-                      value={openAccordionId!}
+                      value={openAccordionId || ''}
                     >
                       <AccordionItem className="!border-0 " value={agent._id}>
                         <AccordionTrigger className="p-0">

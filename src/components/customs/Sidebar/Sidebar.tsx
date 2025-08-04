@@ -177,7 +177,11 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                           )}
                         >
                           {item.child.dropdownTrigger}
-                          {isSidebarOpen && item.label}
+                          {isSidebarOpen && (
+                            <span className="ml-1 text-xs font-normal text-icon-main">
+                              {item.label}
+                            </span>
+                          )}
                         </p>
                       }
                       dropdownContent={item.child.dropdownContent}
