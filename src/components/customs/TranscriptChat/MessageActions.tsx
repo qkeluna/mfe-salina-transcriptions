@@ -34,7 +34,7 @@ interface Props {
   index?: number;
   isBotTyping?: boolean;
   isSummary?: boolean;
-  isLoadingAction?: boolean;
+  isLoadingFeedback?: boolean;
   isDeleting?: boolean;
   messagePair?: {
     user: MessageType[];
@@ -53,7 +53,7 @@ const MessageActions = ({
   index,
   isBotTyping,
   isSummary,
-  isLoadingAction,
+  isLoadingFeedback,
   isDeleting,
   messagePair,
 }: Props) => {
@@ -110,16 +110,15 @@ const MessageActions = ({
               className={cn(
                 'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
                 agent && 'hidden',
-                isLoadingAction && 'pointer-events-none',
+                isLoadingFeedback && 'pointer-events-none',
               )}
               onClick={() => {
-                if (!feedback) {
-                  handleChatFeedback({ chat_id: chatId, feedback: true });
-                } else {
-                  handleChatFeedback({ chat_id: chatId, feedback: null });
-                }
+                handleChatFeedback({
+                  chat_id: chatId,
+                  feedback: feedback === true ? null : true,
+                });
               }}
-              disabled={isLoading}
+              disabled={isLoading || isLoadingFeedback}
             >
               <Icon.Like
                 isLiked={feedback!}
@@ -138,16 +137,15 @@ const MessageActions = ({
               className={cn(
                 'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
                 agent && 'hidden',
-                isLoadingAction && 'pointer-events-none',
+                isLoadingFeedback && 'pointer-events-none',
               )}
               onClick={() => {
-                if (feedback === null || feedback) {
-                  handleChatFeedback({ chat_id: chatId, feedback: false });
-                } else {
-                  handleChatFeedback({ chat_id: chatId, feedback: null });
-                }
+                handleChatFeedback({
+                  chat_id: chatId,
+                  feedback: feedback === false ? null : false,
+                });
               }}
-              disabled={isLoading}
+              disabled={isLoading || isLoadingFeedback}
             >
               <Icon.Dislike
                 className={cn(

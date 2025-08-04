@@ -70,6 +70,9 @@ export interface ChatStore {
   isDoneGeneratingActivity: boolean;
   setIsDoneGeneratingActivity: (value: boolean) => void;
 
+  updatingChatId: string | null;
+  setUpdatingChatId: (value: string | null) => void;
+
   // Activity Card States
 
   activityHeaderTitle: string;
@@ -163,6 +166,9 @@ const chatStore = create<ChatStore>()((set) => {
     isDoneGeneratingActivity: false,
     setIsDoneGeneratingActivity: (value: boolean) =>
       set({ isDoneGeneratingActivity: value }),
+
+    updatingChatId: null,
+    setUpdatingChatId: (value: string | null) => set({ updatingChatId: value }),
 
     activityHeaderTitle: '',
     setActivityHeader: (value: string) => set({ activityHeaderTitle: value }),

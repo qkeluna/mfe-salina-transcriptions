@@ -221,10 +221,11 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const { isImageExpired, isBotTyping: isChatStoreBotTyping } = useChatStore([
-    'isImageExpired',
-    'isBotTyping',
-  ]);
+  const {
+    isImageExpired,
+    isBotTyping: isChatStoreBotTyping,
+    updatingChatId,
+  } = useChatStore(['isImageExpired', 'isBotTyping', 'updatingChatId']);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
 
@@ -980,7 +981,9 @@ const BotChat = ({
                     handleChatFeedback={handleChatFeedback}
                     index={index}
                     isSummary={isSummary}
-                    isLoadingAction={isLoadingFeedback}
+                    isLoadingFeedback={
+                      isLoadingFeedback && updatingChatId === id
+                    }
                     isDeleting={isDeleting}
                     messagePair={messagePair}
                   />
