@@ -13,6 +13,7 @@ import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { ArrowUpWideNarrow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AddAgentsModal from './AddAgentsModal';
 import MakeWithAiAgents from './MakeWithAiAgents';
@@ -48,6 +49,7 @@ const MakeWithAiSidebar = ({
     setMessages,
     setSources,
     isAgentsLoading,
+    currentTab,
   } = useMakeWithAiStore();
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
@@ -68,7 +70,7 @@ const MakeWithAiSidebar = ({
         </h1>
 
         <Tabs
-          defaultValue="all"
+          value={currentTab || 'all'}
           className="w-full flex flex-col gap-4"
           onValueChange={setCurrentTab}
         >
@@ -122,7 +124,7 @@ const MakeWithAiSidebar = ({
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   disabled={botResponse.isTyping}
                 >
-                  <Icon.SortIcon className="w-6 h-6 text-icon-main" />
+                  <ArrowUpWideNarrow className="size-5 text-icon-main hover:text-icon-main" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">
@@ -131,9 +133,10 @@ const MakeWithAiSidebar = ({
                     id="agent-name-asc-item-makewithai"
                     key="agent-name-asc"
                     textValue="agent-name-asc"
-                    className={`cursor-pointer flex items-center gap-1 ${
-                      sort === 'agent-name-asc' ? 'bg-slate-100' : ''
-                    }`}
+                    className={cn(
+                      'cursor-pointer flex items-center gap-1',
+                      sort === 'agent-name-asc' && 'bg-hover-main',
+                    )}
                     onClick={() => setSort('agent-name-asc')}
                   >
                     A - Z
@@ -142,9 +145,10 @@ const MakeWithAiSidebar = ({
                     id="agent-name-desc-item-makewithai"
                     key="agent-name-desc"
                     textValue="agent-name-desc"
-                    className={`cursor-pointer flex items-center gap-1 ${
-                      sort === 'agent-name-desc' ? 'bg-slate-100' : ''
-                    }`}
+                    className={cn(
+                      'cursor-pointer flex items-center gap-1',
+                      sort === 'agent-name-desc' && 'bg-hover-main',
+                    )}
                     onClick={() => setSort('agent-name-desc')}
                   >
                     Z - A
@@ -156,7 +160,7 @@ const MakeWithAiSidebar = ({
 
           <TabsContent
             value="all"
-            className="h-[calc(100vh-225px)] scrollbar px-6 pb-6"
+            className="h-[calc(100vh-270px)] scrollbar px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}
@@ -165,7 +169,7 @@ const MakeWithAiSidebar = ({
           </TabsContent>
           <TabsContent
             value="favorites"
-            className=" h-[calc(100vh-220px)] scrollbar px-6 pb-6"
+            className="h-[calc(100vh-270px)] scrollbar px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}

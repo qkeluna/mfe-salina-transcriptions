@@ -4,17 +4,22 @@ import Icon from '@/assets/icons/Icon';
 import { emptyDashboardLang } from '@/lib/lang/emptyDashboardLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 interface Props {
   create?: () => void;
   isLoading?: boolean;
+  className?: string;
 }
 
-const EmptyDashboard = ({ create, isLoading }: Props) => {
+const EmptyDashboard = ({ create, isLoading, className }: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+
+  const { setCurrentTab } = useMakeWithAiStore();
+
   const getEmptyMessage = () => {
     switch (currentPath) {
       case '/chats/home':
@@ -23,6 +28,8 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
         return emptyDashboardLang.Page.Notes;
       case '/files':
         return emptyDashboardLang.Page.Files;
+      case '/transcriptions/makewithsalina':
+        return emptyDashboardLang.Page.MakeWithAi;
       default:
         return {
           heading: 'No items found',
@@ -35,7 +42,12 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
 
   const emptyMessage = getEmptyMessage();
   return (
-    <div className="flex items-center justify-center flex-col gap-4 w-full h-full mt-16 text-text-paragraph">
+    <div
+      className={cn(
+        'flex items-center justify-center flex-col gap-4 w-full h-full mt-16 text-text-paragraph',
+        className,
+      )}
+    >
       <div className="p-7 rounded-full bg-[#ECECEC]">{emptyMessage.icon}</div>
       <div className="flex flex-col gap-2 items-center">
         <p className="font-semibold">{emptyMessage.heading}</p>
@@ -45,6 +57,8 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
             onClick={() => {
               if (currentPath === '/notes' && typeof create === 'function') {
                 create();
+              } else if (currentPath === '/transcriptions/makewithsalina') {
+                setCurrentTab('all');
               } else {
                 navigate(MAIN_ROUTES.HOME);
               }

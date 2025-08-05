@@ -4,6 +4,7 @@
 import Icon from '@/assets/icons/Icon';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -12,7 +13,6 @@ import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import ErrorPage from '../errors/ErrorPage';
 import MakeWithAIContent from './MakeWithAIContent';
 import MakeWithAiSidebar from './MakeWithAiSidebar';
@@ -115,7 +115,7 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph gap-2',
+        'grid h-full grid-cols-[300px_minmax(0px,_1fr)] text-text-paragraph',
         isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)]',
         showPdfViewer && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
         isDesktop && showPdfViewer && 'grid-cols-[30px_minmax(0px,_1fr)_0px]',
@@ -123,7 +123,7 @@ const MakeWithAiDashboard = () => {
     >
       <div
         className={cn(
-          'relative w-[300px] bg-background-main',
+          'relative h-full w-[300px] rounded-bl-lg border-r border-hover-main bg-background-main',
           showPdfViewer && 'bg-hover-icon/50',
           isDesktop && 'w-[350px]',
         )}
@@ -136,11 +136,10 @@ const MakeWithAiDashboard = () => {
 
         {showPdfViewer && (
           <div
-            className="absolute top-[4.5rem] left-6 cursor-pointer w-fit rounded-full bg-input-and-foreground-main border border-stroke-card hover:shadow-md p-2 z-50"
+            className="absolute left-6 top-[4.5rem] z-50 w-fit cursor-pointer rounded-full border border-hover-main bg-input-and-foreground-main p-2 hover:shadow-md"
             onClick={() => {
               setShowMakeWithAiContent(true);
               setShowPdfViewer(false);
-
               setSearchParams(
                 (prev) => {
                   prev.delete('showPdfViewer');
@@ -150,14 +149,14 @@ const MakeWithAiDashboard = () => {
               );
             }}
           >
-            <Icon.Back className="w-4 h-4 rotate-180" />
+            <Icon.Back className="h-4 w-4 rotate-180" />
           </div>
         )}
       </div>
       <div
         className={cn(
           'z-0',
-          showPdfViewer && 'z-10 relative bg-input-and-foreground-main',
+          showPdfViewer && 'relative z-10 bg-input-and-foreground-main',
         )}
       >
         <MakeWithAIContent

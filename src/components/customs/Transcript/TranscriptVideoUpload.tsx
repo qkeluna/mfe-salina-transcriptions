@@ -102,18 +102,6 @@ const TranscriptVideoUpload = () => {
             'p-4 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
           )}
         >
-          {/* <div>
-            <Heading
-              title={transcriptName}
-              level={6}
-              className="font-semibold line-clamp-1"
-            >
-              {transcriptName}
-            </Heading>
-          </div>
-
-          <ProofreadProgress /> */}
-
           <TranscriptDescription transcriptName={transcriptName} />
         </div>
       </div>

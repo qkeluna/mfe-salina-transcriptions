@@ -25,5 +25,12 @@ export const emptyDashboardLang = {
       cta: 'uploading a file.',
       link: '',
     },
+    MakeWithAi: {
+      icon: <Icon.Astronaut className="text-[#050505] size-6" />,
+      heading: 'No agents found',
+      label: 'You don’t have any favorite agents yet, start',
+      cta: 'exploring agents here.',
+      link: '',
+    },
   },
 };

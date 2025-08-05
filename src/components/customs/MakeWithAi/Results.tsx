@@ -156,7 +156,7 @@ const Results = ({
   return (
     <div
       ref={parentRef}
-      className="h-[calc(100vh-108px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
+      className="h-[calc(100vh-140px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
     >
       <div className={cn('w-full max-w-[600px] mx-auto h-full items-start')}>
         {botResponse.botJoinedTextResponse.length > 0 ||

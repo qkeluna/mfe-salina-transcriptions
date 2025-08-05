@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 
 type Props = {
   parentClassName?: string;
+  loaderDivClassName?: string;
 };
 
-const LazyLoader = ({ parentClassName }: Props) => {
+const LazyLoader = ({ parentClassName, loaderDivClassName }: Props) => {
   return (
     <div
       className={cn(
@@ -13,7 +14,12 @@ const LazyLoader = ({ parentClassName }: Props) => {
         parentClassName,
       )}
     >
-      <div className="w-full flex flex-row p-[10px] gap-[0px]">
+      <div
+        className={cn(
+          'w-full flex flex-row p-[10px] gap-[0px]',
+          loaderDivClassName,
+        )}
+      >
         <div className="flex flex-1 flex-col items-start gap-[5px]">
           <div className="w-full flex flex-1 items-center justify-between">
             {/* <span className="text-[14px] text-left font-semibold font-inter select-none cursor-pointer">

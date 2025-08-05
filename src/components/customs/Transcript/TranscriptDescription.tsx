@@ -7,6 +7,7 @@ import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { EXTENSION_NAME_REGEX } from '@/lib/constants';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -15,6 +16,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,12 +24,10 @@ import ReactMarkdown from 'react-markdown';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { EXTENSION_NAME_REGEX } from '@/lib/constants';
 import LazyLoader from '../LazyLoader/LazyLoader';
-import VideoTagButton from './VideoTagButton';
 import Heading from '../Typography/Heading';
 import ProofreadProgress from './ProofreadProgress';
+import VideoTagButton from './VideoTagButton';
 
 const TranscriptDescription = ({
   transcriptName,
@@ -134,8 +134,6 @@ const TranscriptDescription = ({
     const xhr = new XMLHttpRequest();
 
     isFetchingSummary.current = true;
-
-    // setRefetch(false);
 
     const endingResponseRegex = /"data": \[.*/g;
 
@@ -256,26 +254,6 @@ const TranscriptDescription = ({
     });
   };
 
-  const handleCreateChatroom = async (transcriptText?: string) => {
-    // const storedRoomId = chatroomIdFromParams;
-
-    handleSetRoomId(chatroomIdFromParams!, transcriptText);
-
-    // if (!storedRoomId) {
-    //   try {
-    //     const response = await createChatroomMutation({ is_ai_search: true });
-    //     const roomId = response.data;
-
-    //     handleSetRoomId(roomId, transcriptText);
-    //   } catch (e) {
-    //     // eslint-disable-next-line no-console
-    //     console.error(e);
-    //   }
-    // } else {
-    //   handleSetRoomId(storedRoomId!, transcriptText);
-    // }
-  };
-
   const videoDescriptionMemo = useMemo(() => {
     return botResponse || videoDetails?.description;
   }, [botResponse, videoDetails?.description]);
@@ -333,7 +311,7 @@ const TranscriptDescription = ({
       if (botResponse === '' && videoDetails && !videoDetails.description) {
         isFetchingSummary.current = true;
         setBotResponse('123');
-        handleCreateChatroom(transcriptTexts);
+        handleSetRoomId(chatroomIdFromParams!, transcriptTexts);
       }
     }
   }, [transcriptDetails, videoDetails, transcriptByParagraphs]);
@@ -345,7 +323,7 @@ const TranscriptDescription = ({
           descriptionRef.current.scrollHeight;
         const height = parentRef.current.clientHeight;
 
-        setHasOverflow(height - 100 < descriptionContainerScrollHeight);
+        setHasOverflow(height - 200 < descriptionContainerScrollHeight);
 
         const a = parentRef.current;
         if (a) {
@@ -373,7 +351,7 @@ const TranscriptDescription = ({
   return (
     <div
       ref={parentRef}
-      className="relative rounded-md h-[100%] verflow-hidden mt-1.5 text-text-paragraph"
+      className="relative rounded-md h-[100%] overflow-hidden mt-1.5 text-text-paragraph"
     >
       <div className="h-full bg-red-500/0 relative">
         <div className="bg-red-500/0 flex items-center justify-between mb-3">
@@ -400,17 +378,24 @@ const TranscriptDescription = ({
         </div>
 
         {isFetchingSummary.current ? (
-          <LazyLoader parentClassName="h-min bg-transparent mt-4" />
+          <LazyLoader
+            parentClassName="h-min bg-transparent mt-4"
+            loaderDivClassName="px-0"
+          />
         ) : (
           <div className="h-min bg-transparent mt-4">
             {!processedContent.briefContent && (
-              <p className="text-center">No Description Available</p>
+              <LazyLoader
+                parentClassName="h-min bg-transparent mt-4 p-0"
+                loaderDivClassName="px-0"
+              />
             )}
             {processedContent.briefContent && (
               <div className="bg-red-500/0 h-full">
                 <h3 className="font-semibold text-[14px] mb-1 text-text-paragraph">
                   {processedContent.briefTitle}
                 </h3>
+
                 <div
                   className="bg-red-500/0 h-full"
                   ref={descriptionRef}
