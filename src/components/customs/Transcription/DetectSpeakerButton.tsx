@@ -1,11 +1,13 @@
 import { Button } from '@/components/ui';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import {
   transcribeStore,
   useTranslatedStore,
   videoPlayerStore,
 } from '@/zustand/stores';
+import { ScanFace } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 const DetectSpeakerButton = () => {
   /**  ******************* HOOKS ******************* */
@@ -21,6 +23,9 @@ const DetectSpeakerButton = () => {
 
   const [searchParams] = useSearchParams();
   const processIdFromParams = searchParams.get('processId');
+
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
 
   /**  ******************* HOOKS ******************* */
 
@@ -59,14 +64,22 @@ const DetectSpeakerButton = () => {
     <Button
       variant="secondary"
       onClick={() => {
+        if (
+          pathname.includes(MAIN_ROUTES.CHAPTER) ||
+          pathname.includes(MAIN_ROUTES.MAKE_WITH_AI)
+        ) {
+          navigate(
+            `${MAIN_ROUTES.VIDEO_UPLOAD}/${MAIN_ROUTES.VIDEO_CLOSEDCAPTION}${search}`,
+          );
+        }
+
         setSpeakerModalOpen(true);
         setInsideModal(true);
       }}
       disabled={!isDataLoadingComplete || isTranscriptEditing}
-      className="font-medium text-sm r-0 select-none bg-[#343434] hover:bg-[#343434]/80"
-    >
-      Detect Speaker
-    </Button>
+      className="select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80"
+      icon={<ScanFace className="size-6" />}
+    />
   );
 };
 

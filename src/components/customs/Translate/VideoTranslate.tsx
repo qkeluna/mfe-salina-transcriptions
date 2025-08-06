@@ -5,6 +5,8 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   calculateCpl,
   calculateCpm,
@@ -13,12 +15,10 @@ import {
   calculateWps,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react';
-import { useHighlightSearch } from '@/hooks/useHighlightSearch';
-import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IoCloudDoneOutline } from 'react-icons/io5';
 import CaptionSmallPills from '../CloseCaption/CaptionSmallPills';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
@@ -466,28 +466,28 @@ const VideoSingleTranslate = ({
   return (
     <div
       className={cn(
-        'flex items-start py-[8px] px-5 h-full w-full min-w-0 pt-3 bg-background-translated',
+        'flex h-full w-full min-w-0 items-start bg-background-translated px-5 py-[8px] pt-3',
         makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
       key={contentKey}
     >
-      <div className="h-full items-start gap-2 w-full bg-green-500/0">
-        <div className="w-full h-full bg-red-500/0">
-          <div className="h-[2.75rem] invisible" />
-          <div className="bg-blue-500/0 w-full flex flex-col min-w-0">
-            <div className="w-full flex justify-between items-center">
+      <div className="h-full w-full items-start gap-2 bg-green-500/0">
+        <div className="h-full w-full bg-red-500/0">
+          <div className="invisible h-[2.75rem]" />
+          <div className="flex w-full min-w-0 flex-col bg-blue-500/0">
+            <div className="flex w-full items-center justify-between">
               <p
                 className={cn(
-                  'font-normal !text-transcript text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer text-text-paragraph',
+                  'w-full cursor-pointer break-words bg-red-500/0 p-1 text-left !text-transcript font-normal text-text-paragraph outline-none',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',
                   (isEditing || isTranslationsEditing) &&
-                    'outline-none cursor-text',
-                  wordsArray.length === 0 && 'cursor-default',
+                    'cursor-text outline-none',
+                  (wordsArray?.length ?? 0) === 0 && 'cursor-default',
                   (data.isTemp || data.timestamp_text === '') &&
                     !isTranslationsEditing &&
-                    'border outline-1 outline-black rounded-sm py-0',
+                    'rounded-sm border py-0 outline-1 outline-black',
                 )}
                 onClick={() => {
                   resetReactVirtualized({
@@ -507,18 +507,20 @@ const VideoSingleTranslate = ({
 
             <div
               className={cn(
-                'flex gap-1 items-center text-[10px] text-[#64748b] pl-1',
+                'flex items-center gap-1 pl-1 text-[10px] text-[#64748b]',
                 isTranslationsEditing && 'invisible',
               )}
             >
               {data.syncing_status === 'synced' && (
                 <>
-                  <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-                  <p className="text-salina-green-500">Saved to cloud</p>
+                  <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
+                  <p className="text-xxs text-salina-green-500">
+                    Saved to cloud
+                  </p>
                 </>
               )}
               {data.syncing_status === 'pending' && (
-                <p className="animate-pulse">Saving...</p>
+                <p className="animate-pulse text-xxs">Saving...</p>
               )}
             </div>
 

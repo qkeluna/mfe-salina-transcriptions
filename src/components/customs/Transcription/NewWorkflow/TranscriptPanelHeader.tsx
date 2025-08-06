@@ -9,8 +9,8 @@ import {
   useTranslatedStore,
   useVideoStore,
 } from '@/zustand/stores';
-import { memo, useMemo } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { memo, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import DetectSpeakerButton from '../DetectSpeakerButton';
 import HeaderLink from '../HeaderLink';
@@ -24,12 +24,19 @@ import VersionHistoryDropdown from './VersionHistoryDropdown';
 const TranscriptPanelHeader = () => {
   /**  ******************* HOOKS ******************* */
 
-  const { setIsTranscriptEditing, isTranscriptEditing, isTranslationsEditing } =
-    transcribeStore([
-      'setIsTranscriptEditing',
-      'isTranscriptEditing',
-      'isTranslationsEditing',
-    ]);
+  const {
+    setIsTranscriptEditing,
+    isTranscriptEditing,
+    isTranslationsEditing,
+    setActiveSidePannel,
+    activeSidePannel,
+  } = transcribeStore([
+    'setIsTranscriptEditing',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+    'setActiveSidePannel',
+    'activeSidePannel',
+  ]);
 
   const { status } = useVideoStore(['status']);
 
@@ -41,17 +48,25 @@ const TranscriptPanelHeader = () => {
   const processIdFromParams = searchParams.get('processId');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
 
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
 
   /**  ******************* HOOKS ******************* */
 
+  useEffect(() => {
+    if (
+      !pathname.includes(MAIN_ROUTES.MAKE_WITH_AI) &&
+      activeSidePannel.includes('transcript')
+    ) {
+      setActiveSidePannel(['video']);
+    }
+  }, [pathname, activeSidePannel, setActiveSidePannel]);
   return (
     <div
-      className="py-2 px-4 flex justify-between !overflow-x-auto scrollbar bg-background-main border-b-[1px] border-gray-500/50"
+      className="scrollbar flex justify-between !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4 py-2"
       style={
         {
-          '--customPaddingX': '15px', // 👈 works fine
-          //   overflow: 'auto',
+          '--customPaddingX': '15px',
         } as React.CSSProperties
       }
     >
@@ -59,7 +74,7 @@ const TranscriptPanelHeader = () => {
         <HeaderLink />
       </div>
 
-      <div className="flex  justify-center items-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]">
+      <div className="flex items-center justify-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]">
         {!(
           pathname.includes(MAIN_ROUTES.MAKE_WITH_AI) ||
           pathname.includes(MAIN_ROUTES.CHAPTER)
@@ -76,20 +91,31 @@ const TranscriptPanelHeader = () => {
           isTranslatingTranscript={isTranslatingTranscript}
           isTranscriptEditing={isTranscriptEditing}
           isTranslationsEditing={isTranslationsEditing}
+          isInPanelHeader
+          disabled={translationLanguageFromParams !== null}
         />
       </div>
 
-      <div className="flex items-center gap-2 px-[var(--customPaddingX)]">
+      <div className="flex items-center gap-4 px-[var(--customPaddingX)] max-[1820px]:gap-1">
         {!translationLanguageFromParams && (
           <TooltipWrapper side="bottom" content="Edit Transcript">
             <Button
               id="transcript-edit-button"
               icon={
-                <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
               }
               variant="ghost"
-              className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
+              className="cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown"
               onClick={() => {
+                if (
+                  pathname.includes(MAIN_ROUTES.CHAPTER) ||
+                  pathname.includes(MAIN_ROUTES.MAKE_WITH_AI)
+                ) {
+                  navigate(
+                    `${MAIN_ROUTES.VIDEO_UPLOAD}${MAIN_ROUTES.TRANSCRIPTION}${search}`,
+                  );
+                }
+
                 setIsTranscriptEditing(true);
               }}
             />
@@ -101,6 +127,7 @@ const TranscriptPanelHeader = () => {
           isTranslatingTranscript={false}
           hideTranslatedData={false}
         />
+
         <DetectSpeakerButton />
       </div>
     </div>

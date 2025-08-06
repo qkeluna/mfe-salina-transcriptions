@@ -1,23 +1,25 @@
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { SearchIcon } from 'lucide-react';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const SearchButtonForTranscript = () => {
   const { isFindAndReplaceModalOpen, setIsFindAndReplaceModalOpen } =
     useMainStore(['isFindAndReplaceModalOpen', 'setIsFindAndReplaceModalOpen']);
 
   return (
-    <div className="flex items-center h-full">
+    <div className="flex h-full items-center">
       <TooltipWrapper side="bottom" content="Search">
         <div
-          className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300"
+          className="cursor-pointer rounded-md duration-300 hover:bg-hover-dropdown"
           onClick={() =>
             setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
           }
         >
           <SearchIcon
             size={20}
-            className="aspect-square text-[#7B7B80] cursor-pointer m-1"
+            className="m-1 aspect-square cursor-pointer text-[#C4C4C4]"
           />
         </div>
       </TooltipWrapper>

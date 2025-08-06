@@ -6,11 +6,11 @@ import { extractTimestampStart } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import '@/styles/CustomTable.css';
 
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import useMoveTime from './useMoveTime';
 
 interface Props {
@@ -23,6 +23,8 @@ interface Props {
   customH2?: any;
   customH3?: any;
   customH4?: any;
+  customH5?: any;
+  customH6?: any;
   customTable?: any;
   customTh?: any;
   customTd?: any;
@@ -30,6 +32,7 @@ interface Props {
   customCode?: string;
   customPre?: string;
   customUl?: string;
+  customStrong?: string;
 }
 
 export type ChildrenProps = {
@@ -52,12 +55,15 @@ export type ChildrenProps = {
  * @param {string} [params.customH2] - Custom styles for H2 elements.
  * @param {string} [params.customH3] - Custom styles for H3 elements.
  * @param {string} [params.customH4] - Custom styles for H4 elements.
+ * @param {string} [params.customH5] - Custom styles for H5 elements.
+ * @param {string} [params.customH6] - Custom styles for H6 elements.
  * @param {string} [params.customPre] - Custom styles for preformatted text.
  * @param {string} [params.customCode] - Custom styles for code elements.
  * @param {string} [params.customUl] - Custom styles for unordered lists.
  * @param {string} [params.customTable] - Custom styles for tables.
  * @param {string} [params.customTh] - Custom styles for table header cells.
  * @param {string} [params.customTd] - Custom styles for table data cells.
+ * @param {string} [params.customStrong] - Custom styles for strong elements.
  */
 export const markDownElements: any = ({
   id,
@@ -69,12 +75,15 @@ export const markDownElements: any = ({
   customH2,
   customH3,
   customH4,
+  customH5,
+  customH6,
   customPre,
   customCode,
   customUl,
   customTable,
   customTh,
   customTd,
+  customStrong,
 }: Props) => {
   return {
     pre: ({ children, ...props }: ChildrenProps) => {
@@ -91,7 +100,7 @@ export const markDownElements: any = ({
       return (
         <p
           className={cn(
-            'whitespace-pre-line break-words text-sm leading-[22px] mt-2 mb-2 text-text-paragraph',
+            'text-default whitespace-pre-line break-words',
             customP,
           )}
           {...props}
@@ -104,7 +113,7 @@ export const markDownElements: any = ({
       return (
         <li
           className={cn(
-            'ml-3 text-[14px] whitespace-normal mt-4 text-text-paragraph',
+            'text-default ml-5 list-disc whitespace-normal',
             customLi,
           )}
           {...props}
@@ -115,7 +124,10 @@ export const markDownElements: any = ({
     },
     ul: ({ children, ...props }: ChildrenProps) => (
       <ul
-        className={cn('list-disc ml-5 mt-4 mb-2 text-text-paragraph', customUl)}
+        className={cn(
+          'text-default ml-5 list-disc whitespace-normal',
+          customUl,
+        )}
         {...props}
       >
         {children}
@@ -124,7 +136,7 @@ export const markDownElements: any = ({
     ol: ({ children, ...props }: ChildrenProps) => (
       <ol
         className={cn(
-          'list-decimal ml-5 mt-4 mb-2 text-text-paragraph',
+          'text-default ml-5 list-decimal whitespace-normal',
           customeOl,
         )}
         {...props}
@@ -136,7 +148,7 @@ export const markDownElements: any = ({
       return (
         <h1
           className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
+            'text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl',
             customH1,
           )}
           {...props}
@@ -149,7 +161,7 @@ export const markDownElements: any = ({
       return (
         <h2
           className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
+            'text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0',
             customH2,
           )}
           {...props}
@@ -162,7 +174,7 @@ export const markDownElements: any = ({
       return (
         <h3
           className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
+            'text-xl font-semibold tracking-tight text-text-paragraph',
             customH3,
           )}
           {...props}
@@ -174,13 +186,38 @@ export const markDownElements: any = ({
     h4: ({ children, ...props }: ChildrenProps) => {
       return (
         <h4
-          className={cn('mb-6 leading-[1.5rem] text-text-paragraph', customH4)}
+          className={cn(
+            'text-lg font-semibold tracking-tight text-text-paragraph',
+            customH4,
+          )}
           {...props}
         >
           {children}
         </h4>
       );
     },
+    h5: ({ children, ...props }: ChildrenProps) => (
+      <h5
+        className={cn(
+          'text-lg font-semibold tracking-tight text-text-paragraph',
+          customH5,
+        )}
+        {...props}
+      >
+        {children}
+      </h5>
+    ),
+    h6: ({ children, ...props }: ChildrenProps) => (
+      <h6
+        className={cn(
+          'text-base font-semibold tracking-tight text-text-paragraph',
+          customH6,
+        )}
+        {...props}
+      >
+        {children}
+      </h6>
+    ),
     a: ({ children, ...props }: ChildrenProps) => {
       const { href } = props;
       const { jumpTime } = useMoveTime();
@@ -201,7 +238,7 @@ export const markDownElements: any = ({
         return (
           <div
             className={cn(
-              'ml-1 mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
+              'mb-2 ml-1 inline-block w-fit cursor-pointer rounded-full bg-gray-500 px-1 text-xs font-medium text-[#27286D] hover:bg-primary-500/60 hover:text-white',
             )}
             id="footnote-video"
             onMouseDown={() => {
@@ -267,7 +304,7 @@ export const markDownElements: any = ({
         return (
           <div className="inline-block" id="footnote-file">
             <div
-              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+              className="ml-1.5 cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#DFDFDF]/80"
               onMouseDown={() => {
                 setIsVideoPlaying(false);
               }}
@@ -281,10 +318,40 @@ export const markDownElements: any = ({
         );
       }
 
+      if (href?.includes('salina')) {
+        const timeStart = extractTimestampStart([href]);
+        return (
+          <div
+            className={cn(
+              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
+            )}
+            id="footnote-video"
+            onMouseDown={() => {
+              setIsVideoPlaying(false);
+            }}
+            onMouseUp={async () => {
+              setTimeout(() => {
+                setShowPip(true);
+                setShowPdfViewer(false);
+                setIsVideoPlaying(true);
+
+                jumpTime({
+                  time: Number(timeStart[0]),
+                  playVideo: true,
+                });
+              }, 200);
+            }}
+            {...props}
+          >
+            {children}
+          </div>
+        );
+      }
+
       return (
         <a
           className={cn(
-            'mb-2 text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full',
+            'ml-1.5 cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#DFDFDF]/80',
             customA,
           )}
           target="_blank"
@@ -294,9 +361,17 @@ export const markDownElements: any = ({
         </a>
       );
     },
+    strong: ({ children, ...props }: ChildrenProps) => (
+      <strong
+        className={cn('text-default !font-semibold', customStrong)}
+        {...props}
+      >
+        {children}
+      </strong>
+    ),
     sup: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#e8f1ff] hover:bg-[#27286D] px-1 rounded-full"
+        className="cursor-pointer rounded-full bg-[#e8f1ff] px-1 text-xs font-medium text-[#27286D] hover:bg-[#27286D] hover:text-white"
         {...props}
       >
         {children}
@@ -304,7 +379,7 @@ export const markDownElements: any = ({
     ),
     sub: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#e8f1ff] hover:bg-[#27286D] px-1 rounded-full"
+        className="cursor-pointer rounded-full bg-[#e8f1ff] px-1 text-xs font-medium text-[#27286D] hover:bg-[#27286D] hover:text-white"
         {...props}
       >
         {children}
@@ -315,7 +390,7 @@ export const markDownElements: any = ({
         chatId={id}
         inline={false}
         className={`${
-          customCode || 'scrollbar border-none bg-[#e7ebef] custom-code'
+          customCode || 'scrollbar custom-code border-none bg-[#e7ebef]'
         }`}
         {...props}
       >
@@ -323,7 +398,10 @@ export const markDownElements: any = ({
       </CustomCode>
     ),
     blockquote: ({ children, ...props }: ChildrenProps) => (
-      <blockquote className="pl-6 mt-6 italic border-l-2 " {...props}>
+      <blockquote
+        className="text-default mt-6 border-l-2 pl-6 italic"
+        {...props}
+      >
         {children}
       </blockquote>
     ),

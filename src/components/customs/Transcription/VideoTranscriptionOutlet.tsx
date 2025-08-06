@@ -12,8 +12,8 @@ import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 // import VideoTranslatedTo from './VideoTranslatedTo';
-import TranslationsHeader from './NewWorkflow/TranslationsHeader';
 import TranscriptPanelHeader from './NewWorkflow/TranscriptPanelHeader';
+import TranslationsHeader from './NewWorkflow/TranslationsHeader';
 
 type ActiveKeyInformation = {
   proofread: boolean;
@@ -246,7 +246,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
       id="transcript-scrollable-outlet-parent"
       ref={transcriptRef}
       className={cn(
-        'h-[calc(100svh-1rem)] top-0 isolate relative transition-all ease-in-out duration-500 rounded-lg', // add scrollbar if needed
+        'relative top-0 isolate h-[calc(100svh-1rem)] rounded-lg transition-all duration-500 ease-in-out', // add scrollbar if needed
         showTimeline && 'h-full',
         isInChapter && 'h-full overflow-hidden',
       )}
@@ -263,7 +263,7 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
 
       <div
         className={cn(
-          'absolute top-0 -z-10 h-full w-full ',
+          'absolute top-0 -z-10 h-full w-full',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'grid grid-cols-2',

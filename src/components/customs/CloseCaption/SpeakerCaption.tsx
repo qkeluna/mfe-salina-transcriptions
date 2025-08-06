@@ -10,25 +10,25 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
-import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
-import { Check } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CiMicrophoneOn } from 'react-icons/ci';
-import { IoMdClose } from 'react-icons/io';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
-import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import { cn } from '@/lib/utils';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { Check } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CiMicrophoneOn } from 'react-icons/ci';
+import { IoMdClose } from 'react-icons/io';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -545,7 +545,7 @@ const SpeakerCaption = ({
                     type="button"
                     onClick={handleRemoveSpeaker}
                     variant="ghost"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 hover:bg-transparent 
                    duration-200"
                     disabled={!isDataLoadingComplete}
                   >
@@ -561,7 +561,9 @@ const SpeakerCaption = ({
           <PopoverContent className="w-[200px] p-0" align="start">
             <Command>
               <CommandInput placeholder="Search speaker..." />
-              <CommandEmpty>No speaker found.</CommandEmpty>
+              {uniqueSpeakers().length === 0 && (
+                <CommandEmpty>No speaker found.</CommandEmpty>
+              )}
               <div className="max-h-[150px] h-auto overflow-y-auto scrollbar">
                 <CommandGroup>
                   {uniqueSpeakers().map((speaker) => (

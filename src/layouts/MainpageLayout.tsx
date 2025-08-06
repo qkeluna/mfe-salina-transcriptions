@@ -77,6 +77,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   useIdleTimeout(milliseconds, () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     setIsInactiveModalOpen(true);
+    window.postMessage({ event: 'logout', reason: 'idle_timeout' }, '*');
   });
 
   return (
@@ -153,7 +154,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <div
                 className={cn(
                   'bg-nav-main rounded-none overflow-hidden h-[calc(100svh)] pt-[.2rem] pr-[.3rem]',
-
                   isSidebarOpen && 'w-[calc(100vw-200px)]',
                 )}
               >

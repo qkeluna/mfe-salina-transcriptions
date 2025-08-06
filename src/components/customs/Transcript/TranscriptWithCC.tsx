@@ -138,13 +138,11 @@ const TranscriptWithCC = ({ hideHeader }: Props) => {
       </div>
 
       {isCCSelected ? (
-        <div className={cn('h-[calc(100vh-126px)]', isInChapter && 'py-4')}>
+        <div className={cn('h-full', isInChapter && 'py-4')}>
           <VideoCloseCaption />
         </div>
       ) : (
-        <div
-          className={cn('h-[calc(100vh-126px)] pl-6', isInChapter && 'pl-0')}
-        >
+        <div className={cn('h-full pl-6', isInChapter && 'pl-0')}>
           <VideoTranscript />
         </div>
       )}

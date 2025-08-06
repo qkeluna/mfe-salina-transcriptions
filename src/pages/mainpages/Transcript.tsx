@@ -296,7 +296,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
       className={cn(
         'bg-red-400/0 h-[75%]',
         makewithairoute && 'h-full',
-        isInChapter && 'h-[93%]',
+        isInChapter && 'h-[97%]',
         className,
       )}
     >
@@ -327,7 +327,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
                   <div
                     key={`chapter-item-key-${chapterId}`}
                     id={chapterItem.timestamp_start}
-                    className="bg-red-500/0 grid pt-1 pb-5"
+                    className="bg-red-500/0 grid pt-1 pb-3"
                   >
                     {!hideTranslatedData ? null : (
                       <SingleTranscriptChapter
