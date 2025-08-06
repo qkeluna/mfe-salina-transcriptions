@@ -867,7 +867,7 @@ export const VideoTimelineCard = memo(
 
     return (
       <div
-        className="absolute flex rounded-[4px] py-1 cursor-pointer z-10"
+        className="absolute z-10 flex cursor-pointer rounded-[4px] py-1"
         style={{
           left: cardAlignmentStart,
           right: cardAlignmentEnd,
@@ -892,15 +892,11 @@ export const VideoTimelineCard = memo(
         }}
       >
         {/* Transcript Card */}
-        <div className="relative rounded-[4px] py-1 px-2">
-          <div
-            className={`card-container select-none flex h-[38px] w-full items-center 
-             rounded-[4px]  bg-background-main hover:bg-hover-main text-xs
-             text-text-paragraph leading-[14.52px] active-container`}
-          >
+        <div className="relative rounded-[4px] px-2 py-1">
+          <div className="card-container active-container flex h-[38px] w-full select-none items-center rounded-[4px] bg-background-main text-xs leading-[14.52px] text-text-paragraph hover:bg-hover-main">
             {/* thumb left for adjusting the width from the left side */}
             <div
-              className={`thumb absolute left-1 h-[38px] w-2 `}
+              className="thumb absolute left-1 h-[38px] w-2"
               style={{
                 borderTopLeftRadius: '4px',
                 borderBottomLeftRadius: '4px',
@@ -914,7 +910,7 @@ export const VideoTimelineCard = memo(
               }}
             />
             <div
-              className={`mx-4 active:cursor-grabbing `}
+              className="mx-4 active:cursor-grabbing"
               onMouseDown={(e) => {
                 handleDrag({
                   event: e,
@@ -926,7 +922,7 @@ export const VideoTimelineCard = memo(
             >
               {/* Caption */}
               <div
-                className="ellipsisText  p-0 text-xs text-ellipsis"
+                className="ellipsisText text-ellipsis p-0 text-xs"
                 style={{
                   width: cardParagraphWidth,
                 }}
@@ -935,16 +931,14 @@ export const VideoTimelineCard = memo(
                 {transcript.timestamp_text}
                 {!transcript.timestamp_text?.length && (
                   <div className="align-center flex h-full w-full">
-                    <div
-                      className={` w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]`}
-                    />
+                    <div className="w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]" />
                   </div>
                 )}
               </div>
             </div>
             {/* thumb right for adjusting the width from the right side */}
             <div
-              className="thumb absolute right-[8px] h-[38px] w-2 "
+              className="thumb absolute right-[8px] h-[38px] w-2"
               style={{
                 borderTopRightRadius: '4px',
                 borderBottomRightRadius: '4px',

@@ -334,7 +334,10 @@ const ClosedCaptionList = ({
         return (
           <List
             ref={listRef}
-            className="scrollbar"
+            className={cn(
+              'scrollbar',
+              makewithsalinaroute && '!h-[calc(100vh-105px)]',
+            )}
             width={width} // Set the width of the list
             height={calculateAutoSizerHeight()}
             // height={
@@ -648,8 +651,6 @@ const VideoCloseCaption = () => {
                 item.syncing_status === 'synced' ? '' : item.syncing_status,
             }));
 
-            console.log({ closeCaptionStatus });
-
             setCloseCaptionDetails(closeCaptionStatus);
             persistVideoTranscriptCloseCaptionIDB(
               processId || '',
@@ -861,7 +862,7 @@ const VideoCloseCaption = () => {
       )}
     >
       <div
-        className={cn(' h-full', (isSharedVideo || isInChapter) && 'scrollbar')}
+        className={cn('h-full', (isSharedVideo || isInChapter) && 'scrollbar')}
       >
         <div className="flex gap flex-1">
           <div

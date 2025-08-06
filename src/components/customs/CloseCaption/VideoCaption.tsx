@@ -836,13 +836,13 @@ const VideoCaption = ({
                 {syncing_status === 'synced' && (
                   <>
                     <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-                    <p className="text-salina-green-500">Saved to cloud</p>
+                    <p className="text-salina-green-500 text-xxs">Saved to cloud</p>
                   </>
                 )}
                 {syncing_status === 'pending' && (
                   <>
                     <IoMdSync className="w-4 h-4 animate-pulse" />
-                    <p className="animate-pulse">Saving...</p>
+                    <p className="animate-pulse text-xxs">Saving...</p>
                   </>
                 )}
               </div>

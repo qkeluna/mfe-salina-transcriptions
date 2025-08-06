@@ -68,7 +68,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
     'initialVideoLanguage',
   ]);
 
-  const shouldTruncateHeader = useMediaQuery('(max-width: 1211px)');
+  const shouldTruncateHeader = useMediaQuery('(max-width: 1820px)');
 
   return (
     <DropdownMenu open={isTourOpen ? languageDropdownOpen : undefined}>
@@ -81,11 +81,11 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
           isReprocessingTranslation ||
           status !== 'complete'
         }
-        className="flex items-center gap-2 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
+        className="flex items-center gap-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
       >
         <Button
           id="target-language-button-videotranslated"
-          className="translate-button bg-background-main text-text-paragraph border-stroke-main hover:bg-hover-main hover:text-text-paragraph"
+          className="translate-button border-stroke-main bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
@@ -104,13 +104,15 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
                   'English'}
             </span>
             <span>
-              <Icon.ArrowDataTransfer className="w-6 h-6 text-icon-main" />
+              <Icon.ArrowDataTransfer className="h-6 w-6 text-icon-main" />
             </span>
             {language?.label && !hideTranslatedData
               ? shouldTruncateHeader
                 ? ellipseText(language?.label, 4)
                 : language?.label
-              : 'Translate To'}
+              : shouldTruncateHeader
+                ? ellipseText('Translate To', 4)
+                : 'Translate To'}
           </div>
         </Button>
 
@@ -125,7 +127,7 @@ const VideoTranslateButton = ({ combinedSupportedLanguage }: Props) => {
         id="language-dropdown"
         align="start"
         alignOffset={-15}
-        className="translate-x-4 language-dropdown p-0"
+        className="language-dropdown translate-x-4 p-0"
         data-tour-element="language-dropdown"
       >
         <VideoLanguageDropdown isVideo languageOptions={allLanguage} />

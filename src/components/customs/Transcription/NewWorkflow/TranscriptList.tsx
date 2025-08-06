@@ -567,7 +567,11 @@ const TranscriptList = ({
           <List
             id="transcript-list-parent"
             ref={listRef}
-            className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
+            className={cn(
+              'scrollbar',
+              isTranscriptEditing && 'z-[1000]',
+              makewithsalinaroute && '!h-[calc(100vh-105px)]',
+            )}
             width={width} // Set the width of the list
             // height={
             //   window.innerHeight -

@@ -87,10 +87,10 @@ export const BUBOY = {
   },
 
   FILES: {
-    UPLOAD_URL: `${CONFIG.BUBOY_API_URL}/file/upload_url`,
-    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/complete_upload`,
-    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL}/file/get_file_presigned_url`,
-    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/abort_upload`,
+    UPLOAD_URL: `${CONFIG.BUBOY_API_URL_V2}/files/upload_url`,
+    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/complete-upload`,
+    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL_V2}/files/presigned-url`,
+    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/abort-upload`,
   },
 
   MAKEWITHAI: {

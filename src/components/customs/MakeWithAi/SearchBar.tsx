@@ -2,8 +2,8 @@ import Icon from '@/assets/icons/Icon';
 import { Input } from '@/components/ui';
 import { useSearchParams } from 'react-router-dom';
 
-import _ from 'lodash';
 import { cn } from '@/lib/utils';
+import _ from 'lodash';
 import { useEffect } from 'react';
 
 interface SearchbarProps {
@@ -50,12 +50,12 @@ const SearchBar = ({ className }: SearchbarProps) => {
     <Input
       id="search-input-search-bar"
       icon={
-        <Icon.SearchThinIcon className="w-[1.5rem] aspect-square text-placeholder-main" />
+        <Icon.SearchThinIcon className="aspect-square w-[1.5rem] text-placeholder-main" />
       }
       searchTextOffset="pl-[2.5rem]"
-      defaultValue={queryValue!}
+      defaultValue={queryValue ?? ''}
       placeholder="Search"
-      className={cn('w-[320px] truncate', className)}
+      className={cn('w-[320px] truncate bg-input-field', className)}
       onChange={debounceHandler}
     />
   );

@@ -9,6 +9,7 @@ import {
   videoPlayerStore,
 } from '@/zustand/stores';
 import { cloneElement } from 'react';
+import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const SidePanelIcons = () => {
@@ -24,8 +25,8 @@ const SidePanelIcons = () => {
 
   const { status } = useVideoStore(['status']);
 
-  // const { pathname } = useLocation();
-  // const makewithsalina = pathname.includes('makewithsalina');
+  const { pathname } = useLocation();
+  const makewithsalina = pathname.includes('makewithsalina');
 
   const { isInPiP } = videoPlayerStore(['isInPiP']);
 
@@ -34,7 +35,7 @@ const SidePanelIcons = () => {
   const sidePanelIcons = [
     {
       id: 'video',
-      icon: <Icon.VideoToggle className="w-5 h-5 text-icon-main" />,
+      icon: <Icon.VideoToggle className="h-5 w-5 text-icon-main" />,
       content: 'Show video',
       onClick: () => {
         setActiveSidePannel(['video']);
@@ -47,7 +48,7 @@ const SidePanelIcons = () => {
     },
     {
       id: 'chat',
-      icon: <Icon.ChatBubbleIcon className="w-5 h-5 text-icon-main" />,
+      icon: <Icon.ChatBubbleIcon className="h-5 w-5 text-icon-main" />,
       content: 'Show chat',
       onClick: () => {
         setActiveSidePannel(['chat']);
@@ -61,7 +62,7 @@ const SidePanelIcons = () => {
     },
     {
       id: 'notes',
-      icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
+      icon: <Icon.Note className="h-5 w-5 text-icon-main" />,
       content: 'Show notes',
       onClick: () => {
         setActiveSidePannel(['notes']);
@@ -74,7 +75,7 @@ const SidePanelIcons = () => {
     },
     {
       id: 'transcript',
-      icon: <Icon.SpeechToText className="w-5 h-5 text-icon-main" />,
+      icon: <Icon.SpeechToText className="h-5 w-5 text-icon-main" />,
       content: 'Show transcript',
       onClick: () => {
         setActiveSidePannel(['transcript']);
@@ -85,8 +86,7 @@ const SidePanelIcons = () => {
       },
       tooltipContent: `${activeSidePannel.includes('transcript') ? 'Hide' : 'Show'} transcript`,
 
-      // disabled: !makewithsalina,
-      disabled: true,
+      disabled: !makewithsalina,
     },
   ];
 
@@ -109,7 +109,7 @@ const SidePanelIcons = () => {
               onClick={icon.onClick}
               variant="ghost"
               className={cn(
-                'hover:bg-hover-icon p-2',
+                'p-2 hover:bg-hover-icon',
                 isActive && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
                 isActive &&
                   theme !== 'light' &&

@@ -98,7 +98,7 @@ export const TimelineCardChapter = ({
         index +
         timestampToWidth(chapters.timestamp_start!, chapters.timestamp_end!)
       }
-      className="absolute flex rounded-[4px] py-1 cursor-pointer z-10 px-[0.75px]"
+      className="absolute z-10 flex cursor-pointer rounded-[4px] px-[0.75px] py-1"
       style={{
         left: `${startPercentage}%`,
         width: `${cardWidth}%`,
@@ -109,19 +109,19 @@ export const TimelineCardChapter = ({
       }}
     >
       {/* Transcript Card */}
-      <div className="w-full relative rounded-[4px] py-1">
+      <div className="relative w-full rounded-[4px] py-1">
         <div
           className={cn(
-            'card-container select-none flex h-[60px] w-full items-center rounded-[4px] bg-background-main hover:bg-hover-main text-xs text-text-paragraph leading-[14.52px] active-container',
+            'card-container active-container flex h-[60px] w-full select-none items-center rounded-[4px] bg-background-main text-xs leading-[14.52px] text-text-paragraph hover:bg-hover-main',
             isInCurrentChapter && 'bg-primary-500 hover:bg-[#FE5E5D]',
           )}
         >
           {/* Caption */}
-          <div className="w-full flex items-center justify-between px-2 overflow-hidden">
-            <div className="flex items-center gap-4 w-full">
+          <div className="flex w-full items-center justify-between overflow-hidden px-2">
+            <div className="flex w-full items-center gap-4">
               <p
                 className={cn(
-                  'font-semibold text-[0.938rem] text-primary-500 bg-neutral-100 px-2 py-1 rounded-full',
+                  'rounded-full bg-neutral-100 px-2 py-1 text-[0.938rem] font-semibold text-primary-500',
                   isInCurrentChapter && 'bg-white',
                 )}
               >
@@ -135,7 +135,7 @@ export const TimelineCardChapter = ({
                   h3: ({ children, ...props }) => (
                     <h3
                       className={cn(
-                        'text-xs text-neutral-300 font-semibold whitespace-break-spaces break-words text-left line-clamp-2',
+                        'line-clamp-2 whitespace-break-spaces break-words text-left text-xs font-semibold text-neutral-300',
                         isInCurrentChapter && 'text-white',
                       )}
                       {...props}
@@ -146,7 +146,7 @@ export const TimelineCardChapter = ({
                   p: ({ children, ...props }) => (
                     <p
                       className={cn(
-                        'text-xs text-neutral-300 font-semibold whitespace-break-spaces break-words text-left line-clamp-2',
+                        'line-clamp-2 whitespace-break-spaces break-words text-left text-xs font-semibold text-neutral-300',
                         isInCurrentChapter && 'text-white',
                       )}
                       {...props}
@@ -159,16 +159,14 @@ export const TimelineCardChapter = ({
             </div>
 
             {isInCurrentChapter ? (
-              <Icon.Audio4 className="w-5 ml-3 flex-shrink-0 text-white" />
+              <Icon.Audio4 className="ml-3 w-5 flex-shrink-0 text-white" />
             ) : (
-              <Icon.PlayIcon className="w-5 ml-3 flex-shrink-0 text-neutral-300" />
+              <Icon.PlayIcon className="ml-3 w-5 flex-shrink-0 text-neutral-300" />
             )}
 
             {!chapters.title?.length && (
               <div className="align-center flex h-full w-full">
-                <div
-                  className={` w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]`}
-                />
+                <div className="w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]" />
               </div>
             )}
           </div>

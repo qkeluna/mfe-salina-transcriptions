@@ -153,7 +153,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <div
                 className={cn(
                   'bg-nav-main rounded-none overflow-hidden h-[calc(100svh)] pt-[.2rem] pr-[.3rem]',
-
                   isSidebarOpen && 'w-[calc(100vw-200px)]',
                 )}
               >

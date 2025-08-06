@@ -282,7 +282,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center">
-        <p className="text-red-500 mb-4">Failed to load agents</p>
+        <p className="mb-4 text-red-500">Failed to load agents</p>
         <Button
           onClick={() => window.location.reload()}
           variant="outline"
@@ -317,7 +317,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
 
                 {category?.category_name || 'All'}
               </AccordionTrigger>
-              <AccordionContent className="flex flex-col pl-4 pr-2.5 gap-[10px]">
+              <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
                 <AnimatePresence>
                   {category?.agents.map((agent: IAgent) => (
                     <Accordion
@@ -326,7 +326,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                       key={agent?._id}
                       value={openAccordionId || ''}
                     >
-                      <AccordionItem className="!border-0 " value={agent._id}>
+                      <AccordionItem className="!border-0" value={agent._id}>
                         <AccordionTrigger className="p-0">
                           <motion.div
                             key={agent?._id}
@@ -347,7 +347,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                           </motion.div>
                         </AccordionTrigger>
 
-                        <AccordionContent className="flex flex-col gap-y-4 pl-4 pr-2.5 mt-4">
+                        <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
                           <InstructBotObjectives
                             objectiveInput={
                               getMappedPromptVariables(agent) || []
@@ -407,7 +407,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                         onClick={() => handleLoadMore(category.category_name)}
                         variant="ghost"
                         disabled={isCategoryLoading}
-                        className="px-1.5 duration-500 transition-all"
+                        className="px-1.5 transition-all duration-500"
                       >
                         <span className="flex items-center gap-1">
                           Show more

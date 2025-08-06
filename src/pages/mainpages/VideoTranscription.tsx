@@ -1196,7 +1196,7 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full pt-1" ref={parentRef}>
+    <div className="h-full w-full pt-1" ref={parentRef}>
       {/* Video Portal 'this will always be rendered behind the scene of react but not in the dom "FIND OUTPORTAL" that is where it will be rendered in the dom, this is helpful for video player so you can scrub the scrubber since it is bind in the video player if the video player is not rendered anywhere scrubber will not work'  
       
       ps: you can use it in other components if you want it re be rendered in different place and this will not rerender the whole component
@@ -1206,21 +1206,21 @@ const VideoTranscription = () => {
           <SideBarHeahder>
             <div className="flex w-full items-center p-1">
               <TrancriptionDownloadButton />
-              <div className="w-full flex justify-end">
+              <div className="flex w-full justify-end">
                 <HighlightSelection />
               </div>
               <Button
                 onClick={() => setActiveSidePannel([])}
-                className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
+                className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
                 variant="ghost"
-                icon={<Icon.Close className="w-5 h-5" />}
+                icon={<Icon.Close className="h-5 w-5" />}
               />
             </div>
           </SideBarHeahder>
           <TranscriptVideoUpload />
         </>
       </InPortal>
-      <div className="flex flex-col h-[calc(100svh-(.7rem))]">
+      <div className="flex h-[calc(100svh-(.7rem))] flex-col">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50} className="w-full">
             <VideoTranscriptionContainer
@@ -1232,14 +1232,14 @@ const VideoTranscription = () => {
 
           {activeSidePannel.length !== 0 && (
             <>
-              <div className="bg-nav-main mx-1" />
+              <div className="mx-1 bg-nav-main" />
               <ResizablePanel
                 className={cn('', !showVideo && 'sr-only')}
                 defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
                 minSize={resizablePanelWidth({ sizeContainer: 'min' })}
                 maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
               >
-                <SidebarComponent className="w-full h-full overflow-hidden rounded-lg [&>div]:h-full">
+                <SidebarComponent className="h-full w-full overflow-hidden rounded-lg [&>div]:h-full">
                   {/* CONTENT PANEL */}
                   {activeSidePannel.includes('video') && (
                     <OutPortal node={videoPortalNode} />
@@ -1249,14 +1249,14 @@ const VideoTranscription = () => {
                       {chatRoomIdParam && (
                         <SideBarHeahder>
                           <div className="flex w-full items-center p-1 px-3">
-                            <p className="text-text-paragraph text-[1.2rem] font-semibold">
+                            <p className="text-[1.2rem] font-semibold text-text-paragraph">
                               Chat
                             </p>
                             <Button
                               onClick={() => setActiveSidePannel([])}
-                              className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
+                              className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
                               variant="ghost"
-                              icon={<Icon.Close className="w-5 h-5" />}
+                              icon={<Icon.Close className="h-5 w-5" />}
                             />
                           </div>
                         </SideBarHeahder>
@@ -1269,14 +1269,14 @@ const VideoTranscription = () => {
                     <>
                       <SideBarHeahder>
                         <div className="flex w-full items-center p-1 px-3">
-                          <p className="text-text-paragraph text-[1.2rem] font-semibold">
+                          <p className="text-[1.2rem] font-semibold text-text-paragraph">
                             Notes
                           </p>
                           <Button
                             onClick={() => setActiveSidePannel([])}
-                            className="m-0 p-2 ml-auto text-text-paragraph hover:text-text-paragraph hover:bg-transparent"
+                            className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
                             variant="ghost"
-                            icon={<Icon.Close className="w-5 h-5" />}
+                            icon={<Icon.Close className="h-5 w-5" />}
                           />
                         </div>
                       </SideBarHeahder>
@@ -1292,7 +1292,7 @@ const VideoTranscription = () => {
             </>
           )}
 
-          <div className="bg-background-main rounded-md ml-2 flex-shrink-0 p-2 pt-3">
+          <div className="ml-2 flex-shrink-0 rounded-md bg-background-main p-2 pt-3">
             <SidePanelIcons />
           </div>
         </ResizablePanelGroup>
@@ -1329,19 +1329,19 @@ const VideoTranscription = () => {
       {showShareModal && (
         <Modal
           open={showShareModal}
-          className="w-[35dvw] h-fit !p-0"
+          className="h-fit w-[35dvw] !p-0"
           onClose={() => setShowShareModal(false)}
           children={
-            <div className="flex flex-col w-full gap-3 px-8 py-6">
+            <div className="flex w-full flex-col gap-3 px-8 py-6">
               <Heading
                 title={transcodedData?.file_name}
                 level={5}
-                className="font-semibold break-words line-clamp-3"
+                className="line-clamp-3 break-words font-semibold"
               >
                 Share {`"${transcodedData?.file_name}"`}
               </Heading>
               <hr />
-              <div className="flex flex-col w-full">
+              <div className="flex w-full flex-col">
                 <span className="text-base font-semibold">Public Access</span>
                 <span className="text-sm opacity-30">
                   Anyone with the link can view
@@ -1360,7 +1360,7 @@ const VideoTranscription = () => {
                 </div>
                 <Button
                   id="copy-link-button-video-transcription"
-                  className="flex-1 max-w-[6rem]"
+                  className="max-w-[6rem] flex-1"
                   onClick={() => {
                     setShowShareModal(false);
                     copyText(
@@ -1398,8 +1398,8 @@ const VideoTranscription = () => {
               {noSpeechDetected.message}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex !justify-between items-center">
-            <p className="text-xxs text-text-paragraph/80 italic">
+          <AlertDialogFooter className="flex items-center !justify-between">
+            <p className="text-xxs italic text-text-paragraph/80">
               Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
             </p>
 
@@ -1422,7 +1422,7 @@ export default memo(VideoTranscription);
 
 const SideBarHeahder = ({ children }: { children: React.ReactNode }) => {
   return (
-    <header className="w-full items-center rounded-t-md bg-background-main relative">
+    <header className="relative w-full items-center rounded-t-md bg-background-main">
       {children}
     </header>
   );
