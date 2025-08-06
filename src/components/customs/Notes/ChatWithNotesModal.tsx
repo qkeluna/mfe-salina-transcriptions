@@ -265,7 +265,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
               <p className="text-xs font-semibold">
                 {item.title || 'New Chat'}{' '}
               </p>
-              <p className="text-xxs">
+              <p className="text-xxs space-y-2">
                 <ReactMarkdown
                   className="line-clamp-2"
                   children={item.description || ''}

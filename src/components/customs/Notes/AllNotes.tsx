@@ -118,15 +118,8 @@ const AllNotes = ({
     });
   };
 
-  // useEffect(() => {
-  //   if (!noteId) {
-  //     fetchNextPage();
-  //   }
-  // }, [searchQuery, sortQuery, pageQuery, sortTitle]);
-
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
-      // console.log('fetch');
       fetchNextPage();
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
@@ -151,7 +144,7 @@ const AllNotes = ({
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithsalinaroute && isPasteToNotes && (
           <div className="flex flex-col gap-2 w-full -mt-6">
-            {Array.from({ length: notes.length }, (_, index) => (
+            {Array.from({ length: 5 }, (_, index) => (
               <Skeleton
                 progressAnimate
                 className="h-10 w-full"
@@ -168,7 +161,7 @@ const AllNotes = ({
               'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
           )}
         >
-          {Array.from({ length: 9 }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <NotesCardSkeleton key={`skeleton-${index}`} />
           ))}
         </div>

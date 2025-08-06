@@ -92,7 +92,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
             onClick={() => {
               handleCreateNewNote();
             }}
-            className="bg-gray-200 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+            className="mx-2 text-xs font-medium bg-nav-main hover:bg-hover-main rounded-md cursor-pointer text-text-paragraph"
           >
             <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
           </ContextMenuItem>
@@ -121,13 +121,12 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
             onClick={() => {
               handleCreateNewNote();
             }}
-            className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+            className="mx-2 text-xs font-medium bg-nav-main hover:bg-hover-main rounded-md cursor-pointer text-text-paragraph"
           >
-            {' '}
             <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
           </div>
         </div>
-        <hr className="bg-gray-500" />
+        <hr className="bg-stroke-card" />
         <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
           <AllNotes
             isPasteToNotes
@@ -150,13 +149,12 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
           onClick={() => {
             handleCreateNewNote();
           }}
-          className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+          className="mx-2 text-xs font-medium bg-nav-main hover:bg-hover-main rounded-md cursor-pointer text-text-paragraph"
         >
-          {' '}
           <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
         </DropdownMenuItem>
       </DropdownMenuGroup>
-      <DropdownMenuSeparator className="bg-gray-500" />
+      <DropdownMenuSeparator className="bg-stroke-card" />
       <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
         <AllNotes isPasteToNotes contents={md.render(content)} />
       </div>

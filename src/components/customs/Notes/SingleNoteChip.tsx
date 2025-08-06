@@ -39,19 +39,6 @@ const SingleNoteChip = ({
   const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setContent } = useMakeWithAiStore();
 
-  //   const { folderIdPath } = useParams();
-  //   const navigate = useNavigate();
-  // console.log(item);
-  //   const handleSelected = () => {
-  //     setSelectedNote(item);
-  //     if (folderIdPath) {
-  //       navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
-  //     } else {
-  //       navigate(`/notes/${item?._id}`);
-  //     }
-  //     toggle(true);
-  //   };
-
   if (!item) {
     return null;
   }
@@ -64,7 +51,7 @@ const SingleNoteChip = ({
     return (
       <ContextMenuItem
         id="note-chip-item-context"
-        className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md"
+        className="hover:cursor-pointer p-0 hover:bg-hover-card duration-300 w-full relative rounded-md"
       >
         <div className="" key={item._id}>
           <div
@@ -88,7 +75,7 @@ const SingleNoteChip = ({
                 }}
               />
               <span
-                className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+                className="text-xxs text-placeholder-dark text-left overflow-y-hidden line-clamp-1 break-words"
                 dangerouslySetInnerHTML={{
                   __html: content,
                 }}
@@ -104,7 +91,7 @@ const SingleNoteChip = ({
     return (
       <div
         id="note-chip-item-context"
-        className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md"
+        className="hover:cursor-pointer p-0 hover:bg-hover-card duration-300 w-full relative rounded-md"
       >
         <div className="" key={item._id}>
           <div
@@ -128,7 +115,7 @@ const SingleNoteChip = ({
                 }}
               />
               <span
-                className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+                className="text-xxs text-placeholder-dark text-left overflow-y-hidden line-clamp-1 break-words"
                 dangerouslySetInnerHTML={{
                   __html: content,
                 }}
@@ -143,7 +130,7 @@ const SingleNoteChip = ({
   return (
     <DropdownMenuItem
       id="note-chip-item"
-      className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md overflow-hidden"
+      className="hover:cursor-pointer p-0 hover:bg-hover-card duration-300 w-full relative rounded-md overflow-hidden"
     >
       <div key={item._id}>
         <div
@@ -167,7 +154,7 @@ const SingleNoteChip = ({
               }}
             />
             <span
-              className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+              className="text-xxs text-placeholder-dark text-left overflow-y-hidden line-clamp-1 break-words"
               dangerouslySetInnerHTML={{
                 __html: content,
               }}

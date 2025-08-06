@@ -65,13 +65,13 @@ const MakeWithAiSidebar = ({
   return (
     <div className={cn('pt-6', showPdfViewer && 'z-0 opacity-10')}>
       <div className="flex flex-col gap-4">
-        <h1 className="font-semibold text-xl px-6">
+        <h1 className="px-6 text-xl font-semibold">
           What do you want to make?
         </h1>
 
         <Tabs
           value={currentTab || 'all'}
-          className="w-full flex flex-col gap-4"
+          className="flex w-full flex-col gap-4"
           onValueChange={setCurrentTab}
         >
           <div className="flex items-center justify-between px-6">
@@ -97,7 +97,7 @@ const MakeWithAiSidebar = ({
             <Button
               icon={<Icon.Plus className="size-4" color="white" />}
               size="sm"
-              className="h-9 hidden"
+              className="hidden h-9"
               onClick={() =>
                 setModalConfig({
                   modalOpen: true,
@@ -120,7 +120,7 @@ const MakeWithAiSidebar = ({
                 <Button
                   id="dropdown-button-makewithai"
                   variant="ghost"
-                  className="text-xs font-medium p-2 flex items-center gap-1 ml-2 hover:bg-hover-main"
+                  className="ml-2 flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   disabled={botResponse.isTyping}
                 >
@@ -134,7 +134,7 @@ const MakeWithAiSidebar = ({
                     key="agent-name-asc"
                     textValue="agent-name-asc"
                     className={cn(
-                      'cursor-pointer flex items-center gap-1',
+                      'flex cursor-pointer items-center gap-1',
                       sort === 'agent-name-asc' && 'bg-hover-main',
                     )}
                     onClick={() => setSort('agent-name-asc')}
@@ -146,7 +146,7 @@ const MakeWithAiSidebar = ({
                     key="agent-name-desc"
                     textValue="agent-name-desc"
                     className={cn(
-                      'cursor-pointer flex items-center gap-1',
+                      'flex cursor-pointer items-center gap-1',
                       sort === 'agent-name-desc' && 'bg-hover-main',
                     )}
                     onClick={() => setSort('agent-name-desc')}
@@ -160,7 +160,7 @@ const MakeWithAiSidebar = ({
 
           <TabsContent
             value="all"
-            className="h-[calc(100vh-270px)] scrollbar px-6 pb-6"
+            className="scrollbar h-[calc(100vh-270px)] px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}
@@ -169,7 +169,7 @@ const MakeWithAiSidebar = ({
           </TabsContent>
           <TabsContent
             value="favorites"
-            className="h-[calc(100vh-270px)] scrollbar px-6 pb-6"
+            className="scrollbar h-[calc(100vh-270px)] px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}

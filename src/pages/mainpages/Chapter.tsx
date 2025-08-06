@@ -379,7 +379,7 @@ const Chapter = () => {
     <div
       className={cn(
         'h-[calc(100vh-80px)] bg-red-300/0 overflow-hidden',
-        showTimeline && 'h-[calc(100vh-11rem)]',
+        showTimeline && 'h-[calc(100vh-13rem)]',
       )}
     >
       <Grid colsStart={2} className="h-full">

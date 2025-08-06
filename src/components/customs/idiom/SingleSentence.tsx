@@ -588,7 +588,7 @@ const SingleSentence = (props: Props) => {
                 >
                   <ContextMenuTrigger
                     className={cn(
-                      'data-[state=open]:bg-[#FBD0D0] bg-primary-100 cursor-pointer px-1 hover:bg-[#FBD0D0] text-black rounded-md',
+                      'cursor-pointer rounded-md bg-primary-100 px-1 text-black hover:bg-[#FBD0D0] data-[state=open]:bg-[#FBD0D0]',
                       isTranslated &&
                         'bg-salina-green-400 hover:bg-[#C0E9CF] data-[state=open]:bg-[#C0E9CF]',
                     )}
@@ -651,10 +651,10 @@ const SingleSentence = (props: Props) => {
                           }
                         }}
                         className={cn(
-                          'cursor-pointer flex items-center gap-2',
+                          'flex cursor-pointer items-center gap-2',
                           idiomMenu.id === idiomsLang.idiomsMenus[1].id &&
                             isBotTyping &&
-                            'opacity-30 pointer-events-none',
+                            'pointer-events-none opacity-30',
                         )}
                       >
                         <p>{idiomMenu.label}</p>
@@ -666,7 +666,7 @@ const SingleSentence = (props: Props) => {
 
                 <DropdownMenuContent
                   className={cn(
-                    'bg-background-main shadow-lg rounded-md w-fit max-w-[30rem] p-0 ml-5 mb-5 min-w-[15rem]',
+                    'mb-5 ml-5 w-fit min-w-[15rem] max-w-[30rem] rounded-md bg-background-main p-0 shadow-lg',
 
                     determineModalWidth({
                       status: status!,
@@ -702,14 +702,14 @@ const SingleSentence = (props: Props) => {
                     >
                       {fos && (
                         <div
-                          className="py-2 "
+                          className="py-2"
                           style={{ paddingInline: paddingXandY }}
                         >
-                          <div className="flex justify-between items-center text-[.8rem] mb-2">
-                            <p className="uppercase text-[1em] font-semibold ">
+                          <div className="mb-2 flex items-center justify-between text-[.8rem]">
+                            <p className="text-[1em] font-semibold uppercase">
                               {sentenceLanguage}
                             </p>
-                            <p className="border border-[#1462EC] bg-[#E6ECFC] text-[#1462EC] text-[.9em] px-[.7rem] py-[.1rem] rounded-md">
+                            <p className="rounded-md border border-[#1462EC] bg-[#E6ECFC] px-[.7rem] py-[.1rem] text-[.9em] text-[#1462EC]">
                               {figure_of_speech_type}
                             </p>
                           </div>
@@ -727,24 +727,24 @@ const SingleSentence = (props: Props) => {
                         status !== 'applied' &&
                         translated_fos && (
                           <div
-                            className="py-2 border-l border-stroke-card"
+                            className="border-l border-stroke-card py-2"
                             style={{ paddingInline: paddingXandY }}
                           >
-                            <div className="flex justify-between items-center text-[.8rem] mb-2 ">
-                              <p className="uppercase text-[1em] font-semibold ">
+                            <div className="mb-2 flex items-center justify-between text-[.8rem]">
+                              <p className="text-[1em] font-semibold uppercase">
                                 {translationTargetLanguage.label}
                               </p>
 
                               <p
                                 className={cn(
-                                  'hidden border border-[#1462EC] bg-[#E6ECFC] text-[#1462EC] text-[.9em] px-[.7rem] py-[.1rem] rounded-md',
+                                  'hidden rounded-md border border-[#1462EC] bg-[#E6ECFC] px-[.7rem] py-[.1rem] text-[.9em] text-[#1462EC]',
                                 )}
                               >
                                 {figure_of_speech_type}
                               </p>
                             </div>
 
-                            <p className="font-medium break-words text-salina-green-500">
+                            <p className="break-words font-medium text-salina-green-500">
                               {translated_fos}
                             </p>
                           </div>
@@ -766,7 +766,7 @@ const SingleSentence = (props: Props) => {
                       {fos && (
                         <div
                           className={cn(
-                            'pt-2 pb-2 bg-home-card border-stroke-card border-t ',
+                            'border-t border-stroke-card bg-home-card pb-2 pt-2',
                             translationTargetLanguage.label &&
                               !hideTranslatedData &&
                               translated_fos &&
@@ -784,14 +784,14 @@ const SingleSentence = (props: Props) => {
                         status !== 'applied' &&
                         translated_fos && (
                           <div
-                            className="flex flex-col h-full gap-3 pt-3 border-t border-l border-stroke-card bg-home-card"
+                            className="flex h-full flex-col gap-3 border-l border-t border-stroke-card bg-home-card pt-3"
                             style={{ paddingInline: paddingXandY }}
                           >
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-[.5rem] bg-input-and-foreground-main py-[.1rem] px-[.4rem] rounded-md">
-                                  <span className="bg-salina-green-500 aspect-square w-[.45rem] rounded-full" />
-                                  <p className="uppercase text-[14px] font-bold ">
+                                <div className="flex items-center gap-[.5rem] rounded-md bg-input-and-foreground-main px-[.4rem] py-[.1rem]">
+                                  <span className="aspect-square w-[.45rem] rounded-full bg-salina-green-500" />
+                                  <p className="text-[14px] font-bold uppercase">
                                     suggested change
                                   </p>
                                 </div>
@@ -812,7 +812,7 @@ const SingleSentence = (props: Props) => {
 
                             <div
                               className={cn(
-                                'flex items-center justify-between pb-2 mt-auto',
+                                'mt-auto flex items-center justify-between pb-2',
                                 reprocess && 'pointer-events-none opacity-30',
                               )}
                             >
@@ -820,7 +820,7 @@ const SingleSentence = (props: Props) => {
                                 <Button
                                   id="copy-button-sentence"
                                   variant="ghost"
-                                  className="flex items-center justify-center w-5 h-5 p-0"
+                                  className="flex h-5 w-5 items-center justify-center p-0"
                                   onClick={() => {
                                     copyText(suggested_correction!);
                                   }}
@@ -833,8 +833,8 @@ const SingleSentence = (props: Props) => {
                                   disabled={isLoadingApplyAllSuggestionsApi}
                                   id="reload-button-sentence"
                                   variant="ghost"
-                                  className="flex items-center justify-center w-5 h-5 p-0"
-                                  icon={<Reload className="w-4 h-4" />}
+                                  className="flex h-5 w-5 items-center justify-center p-0"
+                                  icon={<Reload className="h-4 w-4" />}
                                   onClick={async () => {
                                     setReprocess(true);
                                     try {
@@ -870,7 +870,7 @@ const SingleSentence = (props: Props) => {
                               <DropdownMenuItem
                                 disabled={isLoadingApplyAllSuggestionsApi}
                                 id="apply-button-sentence"
-                                className="cursor-pointer bg-black rounded-md text-white focus:bg-black/80 focus:text-white text-[.8rem] px-2.5 py-1"
+                                className="cursor-pointer rounded-md bg-black px-2.5 py-1 text-[.8rem] text-white focus:bg-black/80 focus:text-white"
                                 onSelect={(e) => {
                                   if (isTranslated) {
                                     e.preventDefault();
@@ -956,9 +956,9 @@ const SingleSentence = (props: Props) => {
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center text-transcript',
+                'relative z-10 ml-1 inline-flex h-[1.2rem] items-center justify-center break-words rounded-[4px] text-transcript',
                 !isTranscriptEditing &&
-                  'hover:bg-accent-main hover:text-white cursor-pointer',
+                  'cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
                   confidenceColor(textData?.confidence || 100, theme),
                 // selectedHighlightOption === 'option1' &&
@@ -988,7 +988,7 @@ const SingleSentence = (props: Props) => {
         '';
 
       return (
-        <span className="break-words text-text-paragraph w-full">
+        <span className="w-full break-words text-text-paragraph">
           <EditableContent
             id={`editable-sentence-${_id}`}
             content={htmlContent}
@@ -1019,7 +1019,7 @@ const SingleSentence = (props: Props) => {
         const wordsText = words.map((word) => word.timestamp_text).join(' ');
 
         return (
-          <span className="break-words text-text-paragraph w-full">
+          <span className="w-full break-words text-text-paragraph">
             <EditableContent
               id={`editable-sentence-${_id}`}
               content={
@@ -1062,7 +1062,7 @@ const SingleSentence = (props: Props) => {
     return idiomDetection.map((partOfSentence, index) => (
       <span
         key={index}
-        className="break-words text-[15px] text-text-paragraph min-w-0"
+        className="min-w-0 break-words text-[15px] text-text-paragraph"
         // onBlur={() => {
         //   if (selectedMenu !== 'off') return;
 
@@ -1264,13 +1264,13 @@ const SingleSentence = (props: Props) => {
         <p className="tabular-nums">
           {(mappedIndex! + 1).toString().padStart(3, '0')}
         </p>
-        <Icon.ArrowLeftTriangle className="flex-shrink-0 w-3" />
+        <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0" />
       </div>
 
       <div className="flex flex-col gap-1">
         <p
           className={cn(
-            'flex-1 min-w-0 break-words text-text-paragraph',
+            'min-w-0 flex-1 break-words text-text-paragraph',
             isActive &&
               (selectedHighlightOption === 'off' || !selectedHighlightOption) &&
               'font-semibold',
@@ -1289,20 +1289,20 @@ const SingleSentence = (props: Props) => {
 
         <div
           className={cn(
-            'flex gap-1 items-center text-[10px] text-[#64748b]',
+            'flex items-center gap-1 text-[10px] text-[#64748b]',
             (isTranscriptEditing || isTranslationsEditing) && 'hidden',
           )}
         >
           {syncing_status === 'synced' && (
             <>
-              <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-              <p className="text-salina-green-500">Saved to cloud</p>
+              <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
+              <p className="text-xxs text-salina-green-500">Saved to cloud</p>
             </>
           )}
           {syncing_status === 'pending' && (
             <>
-              <IoMdSync className="w-4 h-4 animate-pulse" />
-              <p className="animate-pulse">Saving...</p>
+              <IoMdSync className="h-4 w-4 animate-pulse" />
+              <p className="animate-pulse text-xxs">Saving...</p>
             </>
           )}
         </div>

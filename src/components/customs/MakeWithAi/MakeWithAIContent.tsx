@@ -123,7 +123,7 @@ const MakeWithAIContent = ({
               {getChatHistoryData.length === 0 &&
                 !getChatHistoryDataLoading && (
                   <div className="w-full flex justify-center items-center">
-                    <p className="text-textPrimary-400 text-sm">
+                    <p className="text-placeholder-dark text-sm">
                       No History Available
                     </p>
                   </div>

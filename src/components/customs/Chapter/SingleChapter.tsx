@@ -74,7 +74,7 @@ const SingleChapter = ({
         </p>
 
         <div className="space-y-3 w-full">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center space-y-2">
             <ReactMarkdown
               children={title}
               remarkPlugins={[remarkGfm]}
