@@ -109,11 +109,6 @@ export const SpeakerAssignmentModal = ({
   const { setCurrentProcessId } = useSpeakerStore();
   const { toast } = useToast();
 
-  // track if names have been manually changed
-  const [manuallyChangedNames, setManuallyChangedNames] = useState<Set<number>>(
-    new Set(),
-  );
-
   // Changes
   const { isTranscriptionComplete, currentTranscriptPage } = useVideoStore([
     'isTranscriptionComplete',
@@ -126,7 +121,6 @@ export const SpeakerAssignmentModal = ({
   ]);
 
   const handleClose = () => {
-    setManuallyChangedNames(new Set());
     setSpeakerModalOpen(false);
 
     // Reset the video to the start
@@ -176,27 +170,30 @@ export const SpeakerAssignmentModal = ({
           handleClose();
           return;
         }
-        // console.log('SpeakersData', speakersData);
+        // console.log(speakerGroups.map((group) => group.newName));
+
         // Group speakers by their original names
         const groups = speakersData.reduce<Record<string, SpeakerGroup>>(
           (acc, speaker) => {
             // Extract original speaker name if it exists
             let originalName = speaker.speaker || 'Unknown';
-            let displayName = originalName;
 
             // Check if the speaker name has an original name in brackets
             const origMatch = originalName.match(/^(.*?)\s*\[orig:\s*(.*?)\]$/);
             if (origMatch) {
-              const [, extractedDisplayName, extractedOriginalName] = origMatch;
-              // Use the original name for grouping but keep display name
+              const [, , extractedOriginalName] = origMatch;
+              // Use the original name for grouping
               originalName = extractedOriginalName;
-              displayName = extractedDisplayName.trim();
             }
 
             if (!acc[originalName]) {
+              // Get the current count of unique speakers to generate the index
+              const speakerIndex = Object.keys(acc).length + 1;
               acc[originalName] = {
                 originalName,
-                newName: displayName, // Use the display name instead of original name
+                newName:
+                  speakerGroups.find((g) => g.originalName === originalName)
+                    ?.newName || `Speaker ${speakerIndex}`,
                 segments: [],
               };
             }
@@ -223,14 +220,15 @@ export const SpeakerAssignmentModal = ({
         const initialManuallyChanged = new Set<number>();
         groupsArray.forEach((group, index) => {
           // If the name is not in the format "Speaker X" or is not the original name, mark as manually changed
+          // Only consider it manually changed if it's different from both the original name
+          // and our default Speaker X format
           if (
             group.newName !== group.originalName &&
-            !group.newName.match(/^Speaker\s+\d+$/)
+            group.newName !== `Speaker ${index + 1}`
           ) {
             initialManuallyChanged.add(index);
           }
         });
-        setManuallyChangedNames(initialManuallyChanged);
 
         setCurrentSpeakerIndex(0);
       } catch (error) {
@@ -268,6 +266,12 @@ export const SpeakerAssignmentModal = ({
       }
     }
   }, [isOpen]);
+  // useEffect(() => {
+  //   console.log(
+  //     'speakerGroups updated:',
+  //     speakerGroups.map((g) => g.newName),
+  //   );
+  // }, [speakerGroups]);
 
   const handleJumpTime = () => {
     /* jumpTime({
@@ -277,7 +281,12 @@ export const SpeakerAssignmentModal = ({
   };
 
   const handleNameChange = (newName: string) => {
-    setManuallyChangedNames((prev) => new Set([...prev, currentSpeakerIndex]));
+    // console.log(
+    //   'Updating speaker name at index',
+    //   currentSpeakerIndex,
+    //   'to',
+    //   newName,
+    // );
     setSpeakerGroups((groups) =>
       groups.map((group, index) =>
         index === currentSpeakerIndex ? { ...group, newName } : group,
@@ -517,18 +526,15 @@ export const SpeakerAssignmentModal = ({
     }, 0);
   }, [speakerModalOpen]);
 
-  // console.log('currentSpeaker', currentSpeaker);
+  // console.log('currentSpeaker', currentSpeaker.newName);
 
   const getSpeakerDisplayName = () => {
-    if (!currentSpeaker) return '';
+    // Do NOT rely on `currentSpeaker`, use the current state directly
+    const currentGroup = speakerGroups[currentSpeakerIndex];
+    if (!currentGroup) return '';
 
-    // If the user has manually changed the name, use that
-    if (manuallyChangedNames.has(currentSpeakerIndex)) {
-      return currentSpeaker.newName;
-    }
-
-    // Always use the default Speaker X format if not manually changed
-    return `Speaker ${currentSpeakerIndex + 1}`;
+    const trimmed = currentGroup.newName?.trim();
+    return trimmed || `Speaker ${currentSpeakerIndex + 1}`;
   };
 
   return (

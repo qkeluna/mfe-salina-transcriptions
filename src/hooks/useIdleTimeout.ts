@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
  * @param {number} idleTimeoutDuration - The duration in milliseconds before the timeout is triggered.
  * @param {function} onTimeout - The callback function to execute when the timeout occurs.
  */
+
 const useIdleTimeout = (
   idleTimeoutDuration: number,
   onTimeout: () => void,
@@ -13,11 +14,18 @@ const useIdleTimeout = (
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    const handleTimeout = () => {
+      // Send logout message before executing the timeout callback
+      // console.log('⏰ Idle timeout triggered');
+      window.postMessage({ event: 'logout', reason: 'idle_timeout' }, '*');
+      onTimeout();
+    };
+
     const resetIdleTimer = (): void => {
       if (idleTimer.current) {
         clearTimeout(idleTimer.current);
       }
-      idleTimer.current = setTimeout(onTimeout, idleTimeoutDuration);
+      idleTimer.current = setTimeout(handleTimeout, idleTimeoutDuration);
     };
 
     const clearIdleTimer = (): void => {
