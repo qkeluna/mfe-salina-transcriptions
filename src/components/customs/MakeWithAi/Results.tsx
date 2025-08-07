@@ -2,21 +2,14 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
-import {
-  displayFootNote,
-  getCleanInnerText,
-} from '@/lib/helpers/stringHelpers';
+import { copyCleanInnerText } from '@/lib/helpers/copyText';
+import { displayFootNote } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IChat } from '@/lib/typings/IBebotChatHistory';
@@ -32,6 +25,7 @@ import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { Flex } from '../Wrappers';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import PasteNotesModal from './PasteNotesModal';
 
@@ -149,7 +143,7 @@ const Results = ({
 
   if (botResponse.isFetching) {
     return (
-      <div className="scrollbar mx-auto flex h-[calc(100vh-108px)] w-full max-w-[600px] flex-col gap-2 overflow-auto px-4">
+      <div className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-2 overflow-auto px-4">
         <LazyLoader parentClassName="bg-input-and-foreground-main" />
       </div>
     );
@@ -184,88 +178,69 @@ const Results = ({
               </div>
             </Flex>
             <div className="mb-6 flex gap-4">
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Button
-                    id="regenerate-button-results"
-                    className="rounded-full p-0 px-2 hover:bg-hover-main"
-                    onClick={() => {
-                      handleClearContext({
-                        file_id: fileId!,
-                        chat_room_id: chatRoomId as string,
-                        user_id: user?._id,
-                        message: '',
-                      });
-                      setIsGenerateClicked(true);
-                    }}
-                    variant="ghost"
-                    icon={
-                      <Icon.Reload
-                        className={cn(
-                          'h-5 w-5',
-                          theme === 'light'
-                            ? 'text-[#01010B]'
-                            : 'text-icon-main',
-                        )}
-                      />
-                    }
-                    disabled={
-                      botResponse.isTyping ||
-                      isChatHistoryRefetching ||
-                      isClearingContext ||
-                      inputValues.some((value) => !value)
-                    }
-                  />
-                </HoverCardTrigger>
-                <HoverCardContent className="w-fit px-2 py-1" align="center">
-                  <p>Regenerate</p>
-                </HoverCardContent>
-              </HoverCard>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Button
-                    id="copy-button-results"
-                    className="rounded-full p-0 px-2 hover:bg-hover-main"
-                    variant="ghost"
-                    icon={
-                      <Icon.CopyWithAi
-                        className={cn(
-                          'h-5 w-5',
-                          theme === 'light'
-                            ? 'text-[#01010B]'
-                            : 'text-icon-main',
-                        )}
-                      />
-                    }
-                    onClick={() => getCleanInnerText(parentRef)}
-                    disabled={
-                      botResponse.isTyping ||
-                      isChatHistoryRefetching ||
-                      isClearingContext
-                    }
-                  />
-                </HoverCardTrigger>
-                <HoverCardContent className="w-fit px-2 py-1" align="center">
-                  <p>Copy</p>
-                </HoverCardContent>
-              </HoverCard>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <div>
-                    <PasteNotesModal
-                      content={messages || botResponse.botJoinedTextResponse}
-                      refetching={isChatHistoryRefetching}
-                      isClearingContext={isClearingContext}
-                      iconColor={
-                        theme === 'light' ? '#01010B' : 'text-icon-main'
-                      }
+              <TooltipWrapper content="Regenerate" side="top">
+                <Button
+                  id="regenerate-button-results"
+                  className="rounded-full p-0 px-2 hover:bg-hover-main"
+                  onClick={() => {
+                    handleClearContext({
+                      file_id: fileId!,
+                      chat_room_id: chatRoomId as string,
+                      user_id: user?._id,
+                      message: '',
+                    });
+                    setIsGenerateClicked(true);
+                  }}
+                  variant="ghost"
+                  icon={
+                    <Icon.Reload
+                      className={cn(
+                        'h-5 w-5',
+                        theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
+                      )}
                     />
-                  </div>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-fit px-2 py-1" align="center">
-                  Paste to note
-                </HoverCardContent>
-              </HoverCard>
+                  }
+                  disabled={
+                    botResponse.isTyping ||
+                    isChatHistoryRefetching ||
+                    isClearingContext ||
+                    inputValues.some((value) => !value)
+                  }
+                />
+              </TooltipWrapper>
+
+              <TooltipWrapper content="Copy" side="top">
+                <Button
+                  id="copy-button-results"
+                  className="rounded-full p-0 px-2 hover:bg-hover-main"
+                  variant="ghost"
+                  icon={
+                    <Icon.CopyWithAi
+                      className={cn(
+                        'h-5 w-5',
+                        theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
+                      )}
+                    />
+                  }
+                  onClick={() => copyCleanInnerText(parentRef)}
+                  disabled={
+                    botResponse.isTyping ||
+                    isChatHistoryRefetching ||
+                    isClearingContext
+                  }
+                />
+              </TooltipWrapper>
+
+              <TooltipWrapper content="Paste to note" side="top">
+                <div>
+                  <PasteNotesModal
+                    content={messages || botResponse.botJoinedTextResponse}
+                    refetching={isChatHistoryRefetching}
+                    isClearingContext={isClearingContext}
+                    iconColor={theme === 'light' ? '#01010B' : 'text-icon-main'}
+                  />
+                </div>
+              </TooltipWrapper>
             </div>
           </div>
         ) : (

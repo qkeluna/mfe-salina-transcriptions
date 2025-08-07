@@ -3,10 +3,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { markDownElements } from '@/hooks/useMarkDown';
-import {
-  displayFootNote,
-  getCleanInnerText,
-} from '@/lib/helpers/stringHelpers';
+import { displayFootNote } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -68,7 +65,7 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
         chat={chat}
         onClickEditButton={handleOnClickEditButton}
         refetch={refetch}
-        innerText={getCleanInnerText(parentRef)}
+        parentRef={parentRef}
         cardContent={cardContent}
       />
       <div

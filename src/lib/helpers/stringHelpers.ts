@@ -1371,7 +1371,11 @@ export const getCleanInnerText = (
   parentRef: React.RefObject<HTMLDivElement>,
 ) => {
   const original = parentRef?.current;
-  if (!original) return '';
+  if (!original)
+    return {
+      content: '',
+      status: false,
+    };
 
   const clone = original.cloneNode(true) as HTMLElement;
 
@@ -1382,5 +1386,8 @@ export const getCleanInnerText = (
     }
   });
 
-  return clone.innerText;
+  return {
+    content: clone.innerText,
+    status: true,
+  };
 };

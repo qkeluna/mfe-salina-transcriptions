@@ -41,7 +41,7 @@ const PasteNotesModal = ({
           icon={<Icon.NoteWithAi className={cn('h-5 w-5', iconColor)} />}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="h-8 w-36 items-center">
+      <DropdownMenuContent className="h-8 w-36 items-center" side="top">
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="relative h-full rounded-md text-sm font-medium">
             Paste to note
