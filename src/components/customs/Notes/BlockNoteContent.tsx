@@ -17,19 +17,13 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import '@blocknote/core/fonts/inter.css';
-import {
-  AddBlockButton,
-  BlockNoteView,
-  DragHandleButton,
-  SideMenu,
-  SideMenuController,
-  useCreateBlockNote,
-} from '@blocknote/react';
-import '@blocknote/react/style.css';
+import { BlockNoteView } from '@blocknote/mantine';
+import '@blocknote/mantine/style.css';
+import { useCreateBlockNote } from '@blocknote/react';
+// import '@blocknote/react/style.css';
 import { debounce } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
-import '@/styles/CustomBlockNoteStyle.css';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
+// import '@/styles/CustomBlockNoteStyle.css';
 
 const BlockNoteContent = ({
   // contentArray,
@@ -47,8 +41,8 @@ const BlockNoteContent = ({
 
   const [isFloaterInDOM, setisFloaterInDOM] = useState<boolean>(false);
   const lastSavedContentRef = useRef<string>('');
-  const addButtonRef = useRef<HTMLDivElement | null>(null);
-  const dragHandleButtonRef = useRef<HTMLDivElement | null>(null);
+  // const addButtonRef = useRef<HTMLDivElement | null>(null);
+  // const dragHandleButtonRef = useRef<HTMLDivElement | null>(null);
   const clickedAddButton = useRef(false);
   const clickedDragHandleButton = useRef(false);
   const { theme } = useTheme();
@@ -57,47 +51,58 @@ const BlockNoteContent = ({
    * Handles mouse down event on the add button.
    * Ensures the button and its parent elements are visible.
    */
-  const handleAddButtonMouseDown = () => {
-    if (addButtonRef.current) {
-      addButtonRef.current.removeAttribute('aria-hidden');
-      let parent = addButtonRef.current.parentElement;
-      while (parent) {
-        parent.removeAttribute('aria-hidden');
-        parent = parent.parentElement;
-      }
-    }
-    clickedAddButton.current = true;
-  };
+  // const handleAddButtonMouseDown = () => {
+  //   if (addButtonRef.current) {
+  //     addButtonRef.current.removeAttribute('aria-hidden');
+  //     let parent = addButtonRef.current.parentElement;
+  //     while (parent) {
+  //       parent.removeAttribute('aria-hidden');
+  //       parent = parent.parentElement;
+  //     }
+  //   }
+  //   clickedAddButton.current = true;
+  // };
 
   /**
    * Handles mouse down event on the drag handle button.
    * Ensures the button and its parent elements are visible.
    */
-  const handleDragHandleButtonMouseDown = () => {
-    if (dragHandleButtonRef.current) {
-      dragHandleButtonRef.current.removeAttribute('aria-hidden');
-      let parent = dragHandleButtonRef.current.parentElement;
-      while (parent) {
-        parent.removeAttribute('aria-hidden');
-        parent = parent.parentElement;
-      }
-    }
-    clickedDragHandleButton.current = true;
-  };
+  // const handleDragHandleButtonMouseDown = () => {
+  //   if (dragHandleButtonRef.current) {
+  //     dragHandleButtonRef.current.removeAttribute('aria-hidden');
+  //     let parent = dragHandleButtonRef.current.parentElement;
+  //     while (parent) {
+  //       parent.removeAttribute('aria-hidden');
+  //       parent = parent.parentElement;
+  //     }
+  //   }
+  //   clickedDragHandleButton.current = true;
+  // };
 
   /**
    * For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content.
    */
   useEffect(() => {
-    async function loadInitialHTML() {
-      const text =
+    async function loadInitialContent() {
+      const content =
         selectedNoteContent === 'Write Something Here '
           ? ''
           : selectedNoteContent;
-      const blocks = await editor.tryParseHTMLToBlocks(text);
-      editor.replaceBlocks(editor.document, blocks);
+      try {
+        // Try parsing as JSON first
+        // console.log('Loading content:', content);
+        const blocks = JSON.parse(content);
+        // console.log('Parsed blocks:', blocks);
+        editor.replaceBlocks(editor.document, blocks);
+      } catch (e) {
+        // console.log('JSON parsing failed, falling back to HTML:', e);
+        // Fallback to HTML parsing if JSON parsing fails
+        const blocks = await editor.tryParseHTMLToBlocks(content);
+        // console.log('HTML parsed blocks:', blocks);
+        editor.replaceBlocks(editor.document, blocks);
+      }
     }
-    loadInitialHTML();
+    loadInitialContent();
   }, [editor, selectedNoteContent]);
 
   const onBlur = async () => {
@@ -107,17 +112,23 @@ const BlockNoteContent = ({
       return;
     }
 
-    const html = await editor.blocksToHTMLLossy(editor.document);
-    if (html !== lastSavedContentRef.current) {
-      handleSave(selectedNoteTitle || '', html);
-      lastSavedContentRef.current = html;
+    const blocks = editor.document;
+    // console.log('Editor blocks on blur:', blocks);
+    const content = JSON.stringify(blocks);
+    // console.log('Stringified content on blur:', content);
+    if (content !== lastSavedContentRef.current) {
+      handleSave(selectedNoteTitle || '', content);
+      lastSavedContentRef.current = content;
     }
   };
 
   const onChange = async () => {
-    const html = await editor.blocksToHTMLLossy(editor.document);
-    setCurrentNote(html);
-    handleContentChange(html);
+    const blocks = editor.document;
+    // console.log('Editor blocks on change:', blocks);
+    const content = JSON.stringify(blocks);
+    // console.log('Stringified content on change:', content);
+    setCurrentNote(content);
+    handleContentChange(content);
   };
 
   const modalFloaterChecker = () => {
@@ -150,11 +161,7 @@ const BlockNoteContent = ({
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light'
-          ? pathname.includes('chat') || pathname.includes('document')
-            ? '#202020'
-            : '#2B2A27'
-          : 'white';
+        theme !== 'light' ? '#2B2A27' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',
@@ -171,10 +178,10 @@ const BlockNoteContent = ({
       theme={theme === 'light' ? 'light' : 'dark'}
       onBlur={toggleOnBlur}
       onChange={onChange}
-      className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
-      sideMenu={false}
+      className={cn('h-full w-full', isTagsModalOpen && 'hidden')}
+      sideMenu
     >
-      <SideMenuController
+      {/* <SideMenuController
         sideMenu={(props) => (
           <SideMenu {...props}>
             <TooltipWrapper side="right" content="Click to open menu">
@@ -200,7 +207,7 @@ const BlockNoteContent = ({
             </TooltipWrapper>
           </SideMenu>
         )}
-      />
+      /> */}
     </BlockNoteView>
   );
 };

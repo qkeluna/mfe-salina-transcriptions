@@ -252,6 +252,25 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         const pipSvg = pip.el().childNodes[1];
         const svg = captionsButton.el().childNodes[0].childNodes[1];
 
+        // Attach a click event to .vjs-default-button to mimic .vjs-close-button behavior
+        const defaultButton = document.querySelector('.vjs-default-button');
+        const closeButton = document.querySelector('.vjs-close-button');
+
+        if (defaultButton && closeButton) {
+          defaultButton.addEventListener('click', () => {
+            // Trigger the existing close button click
+            (closeButton as HTMLElement).click();
+          });
+        }
+
+        const subtitleSettingsButton = document.querySelector(
+          '.vjs-menu-item-text',
+        );
+
+        if (subtitleSettingsButton) {
+          subtitleSettingsButton.textContent = 'CC';
+        }
+
         if (bigPlayButtonIcon) {
           bigPlayButtonIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M17.8749 10.9024C17.4709 12.3349 15.5619 13.3472 11.7436 15.3718C8.05256 17.3289 6.20708 18.3076 4.7198 17.9142C4.10491 17.7515 3.54467 17.4427 3.09284 17.0173C2 15.9881 2 13.9921 2 9.99999C2 6.00789 2 4.01184 3.09284 2.98274C3.54467 2.55728 4.10491 2.24841 4.7198 2.08578C6.20708 1.69243 8.05256 2.67101 11.7436 4.62819C15.5619 6.65276 17.4709 7.66506 17.8749 9.09759C18.0417 9.68895 18.0417 10.311 17.8749 10.9024Z" fill="white"/>
@@ -581,8 +600,8 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   }, []);
 
   return (
-    <div data-vjs-player className="size-full ">
-      <div ref={videoRef} className="size-full video-container" />
+    <div data-vjs-player className="size-full">
+      <div ref={videoRef} className="video-container size-full" />
     </div>
   );
 };

@@ -66,9 +66,20 @@ const AllNotes = ({
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
-  const sortQuery = searchParams.get('sort');
+  // const sortQuery = searchParams.get('sort');
 
   const { ref, inView } = useInView();
+
+  const getSortTitle = () => {
+    const item = sessionStorage.getItem('sort-params');
+    if (item) {
+      const parsedItem = JSON.parse(item);
+      return parsedItem || 'date-updated-desc';
+    }
+    return 'date-updated-desc';
+  };
+
+  const sortTitle = getSortTitle();
 
   const {
     data: infiniteNotesData,
@@ -80,8 +91,9 @@ const AllNotes = ({
   } = getInfiniteNotes({
     keyName: 'all_notes',
     payload: {
-      ...(searchQuery && { search: searchQuery || 'date-updated-desc' }),
-      ...(sortQuery && { sort: sortQuery }),
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
+      sort: sortTitle || 'date-updated-desc',
       limit: 12,
     },
     isEnabled: !noteId,
@@ -119,6 +131,15 @@ const AllNotes = ({
       },
     });
   };
+
+  useEffect(() => {
+    if (searchQuery || sortTitle) {
+      refetch();
+    }
+    if (!searchQuery) {
+      refetch();
+    }
+  }, [searchQuery, sortTitle]);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
