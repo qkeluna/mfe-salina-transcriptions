@@ -8,6 +8,7 @@ import {
 import { ScanFace } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const DetectSpeakerButton = () => {
   /**  ******************* HOOKS ******************* */
@@ -61,25 +62,27 @@ const DetectSpeakerButton = () => {
   /**  ******************* USE EFFECTS ******************* */
 
   return (
-    <Button
-      variant="secondary"
-      onClick={() => {
-        if (
-          pathname.includes(MAIN_ROUTES.CHAPTER) ||
-          pathname.includes(MAIN_ROUTES.MAKE_WITH_AI)
-        ) {
-          navigate(
-            `${MAIN_ROUTES.VIDEO_UPLOAD}/${MAIN_ROUTES.VIDEO_CLOSEDCAPTION}${search}`,
-          );
-        }
+    <TooltipWrapper content="Detect Speaker" side="bottom">
+      <Button
+        variant="secondary"
+        onClick={() => {
+          if (
+            pathname.includes(MAIN_ROUTES.CHAPTER) ||
+            pathname.includes(MAIN_ROUTES.MAKE_WITH_AI)
+          ) {
+            navigate(
+              `${MAIN_ROUTES.VIDEO_UPLOAD}/${MAIN_ROUTES.VIDEO_CLOSEDCAPTION}${search}`,
+            );
+          }
 
-        setSpeakerModalOpen(true);
-        setInsideModal(true);
-      }}
-      disabled={!isDataLoadingComplete || isTranscriptEditing}
-      className="select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80"
-      icon={<ScanFace className="size-6" />}
-    />
+          setSpeakerModalOpen(true);
+          setInsideModal(true);
+        }}
+        disabled={!isDataLoadingComplete || isTranscriptEditing}
+        className="select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80"
+        icon={<ScanFace className="size-6" />}
+      />
+    </TooltipWrapper>
   );
 };
 

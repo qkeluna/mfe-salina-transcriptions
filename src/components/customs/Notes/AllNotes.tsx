@@ -43,6 +43,7 @@ interface Props {
   contents?: string;
   isContextMenu?: boolean;
   isTranslate?: boolean;
+  disabled?: boolean;
 }
 
 const AllNotes = ({
@@ -50,6 +51,7 @@ const AllNotes = ({
   contents,
   isContextMenu,
   isTranslate,
+  disabled,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
@@ -162,7 +164,7 @@ const AllNotes = ({
 
   if (isLoading) {
     return (
-      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+      <div className="h-full">
         {makewithsalinaroute && isPasteToNotes && (
           <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
@@ -191,12 +193,7 @@ const AllNotes = ({
   }
 
   return (
-    <div
-      className={cn(
-        'flex h-full w-full flex-col gap-4',
-        isPasteToNotes && 'h-[30rem]',
-      )}
-    >
+    <div className="flex h-full w-full flex-col gap-4">
       {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
@@ -212,6 +209,7 @@ const AllNotes = ({
                 ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
+              isPasteToNotes && disabled && 'pointer-events-none opacity-50',
             )}
           >
             {/* @ts-ignore */}
