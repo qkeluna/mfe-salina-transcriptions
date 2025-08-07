@@ -43,6 +43,7 @@ interface Props {
   contents?: string;
   isContextMenu?: boolean;
   isTranslate?: boolean;
+  disabled?: boolean;
 }
 
 const AllNotes = ({
@@ -50,6 +51,7 @@ const AllNotes = ({
   contents,
   isContextMenu,
   isTranslate,
+  disabled,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
@@ -141,9 +143,9 @@ const AllNotes = ({
 
   if (isLoading) {
     return (
-      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+      <div className="h-full">
         {makewithsalinaroute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full -mt-6">
+          <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
               <Skeleton
                 progressAnimate
@@ -156,7 +158,7 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(300px,1fr))] grid gap-4',
+            'grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4',
             (chatroute || documentroute) &&
               'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
           )}
@@ -170,12 +172,7 @@ const AllNotes = ({
   }
 
   return (
-    <div
-      className={cn(
-        'w-full h-full flex flex-col gap-4',
-        isPasteToNotes && 'h-[30rem]',
-      )}
-    >
+    <div className="flex h-full w-full flex-col gap-4">
       {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
@@ -188,9 +185,10 @@ const AllNotes = ({
             className={cn(
               'grid gap-4 pb-8',
               noteId || makewithsalinaroute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
+                ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
+              isPasteToNotes && disabled && 'pointer-events-none opacity-50',
             )}
           >
             {/* @ts-ignore */}
@@ -221,7 +219,7 @@ const AllNotes = ({
                 {isFetchingNextPage && (
                   <div
                     className={cn(
-                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                      'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}

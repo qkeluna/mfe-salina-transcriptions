@@ -5,7 +5,7 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { copyText } from '@/lib/helpers/copyText';
+import { copyCleanInnerText } from '@/lib/helpers/copyText';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -25,7 +25,7 @@ interface Props {
   chat: IChat;
   onClickEditButton: () => void;
   refetch?: () => void;
-  innerText: string;
+  parentRef: React.RefObject<HTMLDivElement>;
   cardContent: string;
 }
 
@@ -33,7 +33,7 @@ const HistoryChatCardHeader = ({
   chat,
   onClickEditButton,
   refetch,
-  innerText,
+  parentRef,
   cardContent,
 }: Props) => {
   const { deleteChat } = chatHistoryService();
@@ -74,7 +74,7 @@ const HistoryChatCardHeader = ({
 
   return (
     <Flex variant="betweenCentered">
-      <Flex className="gap-2 items-center">
+      <Flex className="items-center gap-2">
         <LuClock className="size-3" />
         <p className="text-xxs leading-[1.6]">
           {getRelativeDate(chat.date_created)}
@@ -85,7 +85,7 @@ const HistoryChatCardHeader = ({
           <Button
             id="edit-button-historychat"
             variant="ghost"
-            className="rounded-full py-0 px-2.5"
+            className="rounded-full px-2.5 py-0"
             onClick={onClickEdit}
             icon={
               isEditClicked ? (
@@ -103,12 +103,10 @@ const HistoryChatCardHeader = ({
         <TooltipWrapper content="Copy" side="bottom">
           <Button
             id="copy-button-historychat"
-            onClick={() =>
-              copyText(isEditClicked ? cardContent : innerText || '')
-            }
+            onClick={() => copyCleanInnerText(parentRef)}
             variant="ghost"
-            className="rounded-full py-0 px-2.5"
-            icon={<Icon.CopyWithAi className="w-4 h-4" />}
+            className="rounded-full px-2.5 py-0"
+            icon={<Icon.CopyWithAi className="h-4 w-4" />}
           />
         </TooltipWrapper>
 
@@ -117,8 +115,8 @@ const HistoryChatCardHeader = ({
             id="delete-button-historychat"
             variant="ghost"
             disabled={isDeleteLoading}
-            className="rounded-full py-0 px-2.5"
-            icon={<Icon.DeleteOutlined className="w-4 h-4" />}
+            className="rounded-full px-2.5 py-0"
+            icon={<Icon.DeleteOutlined className="h-4 w-4" />}
             onClick={() => {
               handleDeleteChat({ chat_id: chat._id });
             }}
