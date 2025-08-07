@@ -64,9 +64,20 @@ const AllNotes = ({
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
-  const sortQuery = searchParams.get('sort');
+  // const sortQuery = searchParams.get('sort');
 
   const { ref, inView } = useInView();
+
+  const getSortTitle = () => {
+    const item = sessionStorage.getItem('sort-params');
+    if (item) {
+      const parsedItem = JSON.parse(item);
+      return parsedItem || 'date-updated-desc';
+    }
+    return 'date-updated-desc';
+  };
+
+  const sortTitle = getSortTitle();
 
   const {
     data: infiniteNotesData,
@@ -78,8 +89,9 @@ const AllNotes = ({
   } = getInfiniteNotes({
     keyName: 'all_notes',
     payload: {
-      ...(searchQuery && { search: searchQuery || 'date-updated-desc' }),
-      ...(sortQuery && { sort: sortQuery }),
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
+      sort: sortTitle || 'date-updated-desc',
       limit: 12,
     },
     isEnabled: !noteId,
@@ -119,6 +131,15 @@ const AllNotes = ({
   };
 
   useEffect(() => {
+    if (searchQuery || sortTitle) {
+      refetch();
+    }
+    if (!searchQuery) {
+      refetch();
+    }
+  }, [searchQuery, sortTitle]);
+
+  useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
       fetchNextPage();
     }
@@ -143,7 +164,7 @@ const AllNotes = ({
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithsalinaroute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full -mt-6">
+          <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
               <Skeleton
                 progressAnimate
@@ -156,7 +177,7 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(300px,1fr))] grid gap-4',
+            'grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4',
             (chatroute || documentroute) &&
               'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
           )}
@@ -172,7 +193,7 @@ const AllNotes = ({
   return (
     <div
       className={cn(
-        'w-full h-full flex flex-col gap-4',
+        'flex h-full w-full flex-col gap-4',
         isPasteToNotes && 'h-[30rem]',
       )}
     >
@@ -188,7 +209,7 @@ const AllNotes = ({
             className={cn(
               'grid gap-4 pb-8',
               noteId || makewithsalinaroute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
+                ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
@@ -221,7 +242,7 @@ const AllNotes = ({
                 {isFetchingNextPage && (
                   <div
                     className={cn(
-                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                      'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}

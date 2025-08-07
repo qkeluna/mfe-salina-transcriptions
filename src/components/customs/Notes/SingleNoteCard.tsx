@@ -103,25 +103,23 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   }
 
   const title = item?.title?.split('***')[0] || 'Untitled Note'; // Handle empty or missing title
-  const content =
-    item?.content?.split('***').join("</p><p style='padding-top: 0px'>") || '';
 
   return (
     <div
-      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300 ${
+      className={`group/parent duration-300 hover:cursor-pointer hover:bg-hover-card hover:shadow-lg ${
         selectedNote?._id === item._id &&
         !transcriptionsroute &&
         !documentroute &&
         noteId
           ? 'bg-hover-card shadow-shadow-main/15'
           : 'bg-input-and-foreground-main'
-      } rounded-md `}
+      } rounded-md`}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex justify-between rounded-t-md border border-stroke-card w-full h-[100px] p-4 overflow-hidden gap-[10px]"
+        className="flex h-[100px] w-full justify-between gap-[10px] overflow-hidden rounded-t-md border border-stroke-card p-4"
         onClick={() => {
           if (transcriptionsroute || documentroute) {
             setIsNotesClicked(true);
@@ -132,41 +130,79 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         }}
       >
         <div
-          className={`${item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'}`}
+          className={`${item?.images?.length !== 0 ? 'max-w-[300px]' : 'w-full'}`}
         >
           <p
-            className="font-semibold break-all line-clamp-1 text-start text-sm"
+            className="line-clamp-1 break-all text-start text-sm font-semibold"
             title={title}
             dangerouslySetInnerHTML={{
               __html: title,
             }}
           />
           <span
-            className="text-xs text-left overflow-y-hidden line-clamp-3 break-words"
+            className="line-clamp-3 overflow-y-hidden break-words text-left text-xs"
             dangerouslySetInnerHTML={{
-              __html: content,
+              __html: (() => {
+                try {
+                  // Try parsing as JSON first
+                  let parsedContent;
+                  try {
+                    parsedContent = JSON.parse(item.content);
+                  } catch {
+                    // If JSON parsing fails, try legacy HTML/string format
+                    return (
+                      item.content
+                        ?.split('***')
+                        .join("</p><p style='padding-top: 15px'>") ||
+                      'Empty note'
+                    );
+                  }
+
+                  // Extract text content from BlockNote JSON structure
+                  if (Array.isArray(parsedContent)) {
+                    return parsedContent
+                      .map((block: any) => {
+                        if (!block.content) return '';
+                        return block.content
+                          .map((contentItem: any) => contentItem.text || '')
+                          .join(' ');
+                      })
+                      .filter(Boolean)
+                      .join(' ');
+                  }
+
+                  return 'Empty note';
+                } catch (error) {
+                  // Fallback to original content with basic formatting
+                  return (
+                    item.content
+                      ?.split('***')
+                      .join("</p><p style='padding-top: 15px'>") || 'Empty note'
+                  );
+                }
+              })(),
             }}
           ></span>
         </div>
 
         {item?.images?.length !== 0 && (
-          <div className="flex items-center justify-center rounded-md border border-stroke-card min-w-[100px]">
+          <div className="flex min-w-[100px] items-center justify-center rounded-md border border-stroke-card">
             <img
               // src={item?.images[0]}
               src={getImageUrl(`${item?.images[0]}`, salinaToken.access_token)}
               alt="Article Logo"
-              className="w-full h-20 rounded-md object-cover"
+              className="h-20 w-full rounded-md object-cover"
             />
           </div>
         )}
       </div>
-      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 px-4 bg-note-card">
+      <div className="flex min-h-[33px] items-center justify-between rounded-b-md border-x border-b border-stroke-card bg-note-card p-2 px-4">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
-            <Icon.SalinaFavicon className="w-5 h-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
+            <Icon.SalinaFavicon className="h-5 w-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
           ) : (
             <img
-              className="w-5 h-5 rounded-full"
+              className="h-5 w-5 rounded-full"
               src={getImageUrl(
                 // `https://www.google.com/s2/favicons?domain=${item?.website?.url}`,
                 `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${item?.website?.url}`,
@@ -207,7 +243,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             )}
           </p>
           <div
-            className={`flex gap-3 items-center ${isHover && !noteId ? '' : 'hidden'}`}
+            className={`flex items-center gap-3 ${isHover && !noteId ? '' : 'hidden'}`}
           >
             {/* <TooltipWrapper side="bottom" content="Tags">
                 <div
@@ -229,7 +265,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
             <TooltipWrapper side="bottom" content="Edit">
               <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                 onClick={() => {
                   if (!isDeletingNote) {
                     if (transcriptionsroute || documentroute) {
@@ -241,13 +277,13 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   }
                 }}
               >
-                <Icon.PencilOutlined className="w-4 h-4 text-icon-main" />
+                <Icon.PencilOutlined className="h-4 w-4 text-icon-main" />
               </div>
             </TooltipWrapper>
 
             <TooltipWrapper side="bottom" content="Move to Folder">
               <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (!isDeletingNote) {
@@ -266,7 +302,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   }
                 }}
               >
-                <Icon.Move className="w-4 h-4 text-icon-main" />
+                <Icon.Move className="h-4 w-4 text-icon-main" />
               </div>
             </TooltipWrapper>
 
@@ -276,7 +312,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 id="delete-button-singlenote"
                 disabled={isDeletingNote}
                 onClick={() => handleDeleteNote(item?._id)}
-                className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
+                className="h-fit cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
               >
                 {isDeletingNote ? (
                   <motion.div
@@ -288,10 +324,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       repeat: Infinity,
                     }}
                   >
-                    <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
+                    <AiOutlineLoading3Quarters className="h-4 w-4 text-icon-main" />
                   </motion.div>
                 ) : (
-                  <Icon.DeleteOutlined className="w-4 h-4 text-icon-main" />
+                  <Icon.DeleteOutlined className="h-4 w-4 text-icon-main" />
                 )}
               </Button>
             </TooltipWrapper>

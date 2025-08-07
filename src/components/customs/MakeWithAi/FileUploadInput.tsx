@@ -2,13 +2,13 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import useUpload from '@/hooks/useUpload';
-import { useRef, useState } from 'react';
-import { Input } from '@/components/ui';
 import UploadCircle from '@/assets/icons/UploadCircle';
+import { Input } from '@/components/ui';
+import useUpload from '@/hooks/useUpload';
 import { cn } from '@/lib/utils';
-import useInstructBotStore from '@/zustand/stores/instructBotStore';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
+import useInstructBotStore from '@/zustand/stores/instructBotStore';
+import { useRef, useState } from 'react';
 import FileUploadInputCards from './FileUploadInputCards';
 
 interface FileUploadInputProps {
@@ -58,30 +58,30 @@ const FileUploadInput = ({ index }: FileUploadInputProps) => {
       {!fileAttachment[index] || fileAttachment[index]?.deleted ? (
         <>
           <div
-            className={`${isDragging && 'opacity-50 border border-primary-500 '} p-3 w-auto duration-300 transition-all flex flex-col gap-2 border h-fit hover:border-primary-500 border-dashed border-stroke-card rounded-md justify-center items-center`}
+            className={`${isDragging && 'border border-primary-500 opacity-50'} flex h-fit w-auto cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-stroke-card p-3 transition-all duration-300 hover:border-primary-500`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
+            onClick={() => handleClick()}
           >
-            <div className="flex flex-col items-center w-full gap-3">
+            <div className="flex w-full flex-col items-center gap-3">
               <div>
                 <UploadCircle />
               </div>
-              <p className="text-sm font-medium text-center">
+              <p className="text-center text-sm font-medium">
                 <span
                   className={cn(
-                    'underline cursor-pointer',
+                    'cursor-pointer',
                     fileAttachment[index] &&
                       fileAttachment[index].deleted === false &&
                       'pointer-events-none opacity-50',
                   )}
-                  onClick={() => handleClick()}
                 >
                   Click to upload
                 </span>{' '}
                 or Drop files here
               </p>
-              <p className="text-xs text-center text-textPrimary-400/60 max-w-96">
+              <p className="max-w-96 text-center text-xs text-textPrimary-400/60">
                 AAC, AVI, FLAC, FLV, M4A, M4V, MOV, MP3, MP4, OGG, OGV, WAV,
                 WEBM, WMV, PDF, DOCX, XLSX, PPTX, TXT
               </p>
