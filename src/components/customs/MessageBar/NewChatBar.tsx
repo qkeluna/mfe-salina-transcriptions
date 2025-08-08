@@ -282,8 +282,8 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative w-full min-w-full overflow-hidden rounded-2xl border border-stroke-main bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
-        isMessageBarFocused && 'max-h-[10rem] shadow-messageBarFocused',
+        'bg-message-bar-main shadow-messageBar relative w-full min-w-full overflow-hidden rounded-2xl border border-stroke-main transition-all duration-300 ease-in-out',
+        isMessageBarFocused && 'shadow-messageBarFocused max-h-[10rem]',
       )}
     >
       <div

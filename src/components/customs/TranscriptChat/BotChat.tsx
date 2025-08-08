@@ -427,7 +427,7 @@ const BotChat = ({
   }, [theme]);
 
   return (
-    <div className="relative flex items-start justify-center gap-4 my-4">
+    <div className="relative my-4 flex items-start justify-center gap-4">
       {share.isShareMode && (
         <Checkbox
           checked={selectedChatIds.includes(id)}

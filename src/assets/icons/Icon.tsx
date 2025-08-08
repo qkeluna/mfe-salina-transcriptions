@@ -49,6 +49,7 @@ import Facebook from './Facebook';
 import Feedback from './Feedback';
 import File from './File';
 import File2 from './File2';
+import FullscreenIcon from './FullscreenIcon';
 import Folder from './Folder';
 import Folder2 from './Folder2';
 import Google from './Google';
@@ -183,6 +184,7 @@ const Icon = {
   File2,
   Folder,
   Folder2,
+  FullscreenIcon,
   Google,
   Headphones,
   History,

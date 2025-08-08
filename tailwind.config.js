@@ -117,6 +117,8 @@ module.exports = {
         'home-card': 'rgb(var(--color-home-card) / <alpha-value>)',
         'message-bar-files':
           'rgb(var(--color-message-bar-files) / <alpha-value>)',
+        'message-bar-main':
+          'rgb(var(--color-message-bar-main) / <alpha-value>)',
         'language-dropdown-nav':
           'rgb(var(--color-language-dropdown-nav) / <alpha-value>)',
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
@@ -158,6 +160,8 @@ module.exports = {
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
         'hover-collection-modal':
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
+        'hover-button-chat':
+          'rgb(var(--color-hover-button-chat) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',

@@ -73,6 +73,7 @@
     --color-background-translated: 251 250 248;
     --color-button-new-chat: var(--color-button-secondary);
     --color-message-bar-files: var(--color-lighter-gray);
+    --color-message-bar-main: var(--color-neutral-cream);
     --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 228 228 231;
     --color-card-main: var(--color-neutral-card);
@@ -115,6 +116,7 @@
     --color-hover-suggested-replies: 15 23 43;
     --color-hover-card: var(--color-neutral-white);
     --color-hover-collection-modal: 246 248 252;
+    --color-hover-button-chat: var(--color-lighter-gray);
 
     /* shadow */
     --color-shadow-main: 0 0 0;
@@ -129,6 +131,7 @@
     --color-background-translated: 57 57 55;
     --color-button-new-chat: var(--color-brand-primary);
     --color-message-bar-files: 57 57 55;
+    --color-message-bar-main: 57 57 55;
     --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 57 57 55;
     --color-card-main: 32 32 32; /* 57 57 55 */
@@ -170,6 +173,7 @@
     --color-hover-suggested-replies: 108 106 96;
     --color-hover-card: 44 44 43;
     --color-hover-collection-modal: 45 45 45;
+    --color-hover-button-chat: 43 42 39;
 
     /* shadow */
     --color-shadow-main: 0 0 0;

@@ -1,16 +1,16 @@
-import { cn } from '@/lib/utils';
-import { motion, useDragControls } from 'framer-motion';
-import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { Button } from '@/components/ui';
 import Icon from '@/assets/icons/Icon';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useChatStore } from '@/zustand/stores/chatStore';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
-import { Flex } from '../Wrappers';
+import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { motion, useDragControls } from 'framer-motion';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
+import { Flex } from '../Wrappers';
 
 type Props = {
   parentRef?: any;
@@ -53,7 +53,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
       dragConstraints={parentRef}
       dragMomentum={false}
       className={cn(
-        'absolute z-[999] bg-black rounded-md min-w-[24rem] aspect-video group bottom-5 right-5 border border-stroke-card',
+        'group absolute bottom-5 right-5 z-[999] aspect-video min-w-[24rem] rounded-md border border-stroke-card bg-black',
         uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
           'bg-white shadow-2xl',
         theme !== 'light' && 'bg-black',
@@ -69,7 +69,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
         onPointerDown={(e) => dragControls.start(e)}
         variant="betweenCentered"
         className={cn(
-          'w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50',
+          'invisible absolute top-0 z-10 w-full bg-black/50 px-2 transition-all duration-150 group-hover:visible',
         )}
       >
         <Button
@@ -82,17 +82,17 @@ const PictureInPicture = ({ parentRef }: Props) => {
             setShowTranscriptWithCC(false);
           }}
           variant="ghost"
-          className="h-fit p-0 hover:bg-tranparent"
+          className="hover:bg-tranparent h-fit p-0"
           icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
         />
 
         <Button
-          className="h-fit p-0 hover:bg-tranparent"
+          className="hover:bg-tranparent h-fit p-0"
           variant="ghost"
           icon={
             <Icon.Drag
               className={cn(
-                'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
+                'h-8 w-8 cursor-grab fill-white active:cursor-grabbing',
               )}
             />
           }
