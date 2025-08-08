@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
@@ -56,6 +57,7 @@ const SendButtonGroup = ({
   // Hooks
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
+  const { theme } = useTheme();
 
   const { pathname } = useLocation();
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
@@ -147,9 +149,9 @@ const SendButtonGroup = ({
   return (
     <div id="send-button-group-chat" className="flex items-center">
       {currentProject && isExpanded && (
-        <div className="mr-2 flex items-center gap-2 rounded-lg border-2 border-icon-library bg-icon-project px-3 py-1">
-          <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
-          <span className="text-sm text-icon-library">
+        <div className="border-icon-library bg-icon-project mr-2 flex items-center gap-2 rounded-lg border-2 px-3 py-1">
+          <Icon.FolderLibrary className="text-icon-library h-4 w-4" />
+          <span className="text-icon-library text-sm">
             {currentProject?.name}
           </span>
         </div>
@@ -177,7 +179,7 @@ const SendButtonGroup = ({
             data-testid="context-clear-button-chatroom"
             id="context-clear-button-chatroom"
             className={cn(
-              'w-fit rounded-md border-0 bg-transparent px-2 hover:bg-hover-button-chat',
+              'hover:bg-hover-button-chat w-fit rounded-md border-0 bg-transparent px-2',
               !isExpanded && 'hidden',
             )}
             variant="ghost"
@@ -197,6 +199,7 @@ const SendButtonGroup = ({
               width={16}
               className={cn(
                 'text-placeholder-dark',
+                theme !== 'light' && 'text-[#FFFFFF]',
                 isClearingContext && 'hidden',
               )}
             />

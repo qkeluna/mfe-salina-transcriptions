@@ -137,7 +137,6 @@ const TranscriptChat = () => {
     defaultQuery,
     setDefaultQuery,
     setIsUploadingFile,
-    setIsDoneGeneratingActivity,
     isMessageBarFocused,
     setUpdatingChatId,
   } = useChatStore([
@@ -152,7 +151,6 @@ const TranscriptChat = () => {
     'setIsVideoAttaching',
     'chat',
     'setChat',
-    'setIsDoneGeneratingActivity',
     'isMessageBarFocused',
     'setUpdatingChatId',
   ]);
@@ -591,7 +589,6 @@ const TranscriptChat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
-        setIsDoneGeneratingActivity(true);
 
         chatHistoryRefresh();
 
@@ -1195,7 +1192,7 @@ const TranscriptChat = () => {
             </div>
             <div
               className={cn(
-                'scrollbar relative mb-[110px] flex h-full w-full flex-col overflow-y-auto overflow-x-hidden px-8 py-4',
+                'scrollbar relative mb-[100px] flex h-full w-full flex-col justify-end overflow-y-auto overflow-x-hidden px-8 py-4',
                 isInSentenceRoute && 'h-[81%] pb-[3.5rem]',
                 showTimeline && 'h-[75%]',
                 share.isShareMode && 'pb-32 xl:pb-20',
