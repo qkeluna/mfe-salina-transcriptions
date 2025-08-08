@@ -8,6 +8,7 @@ import {
   useVideoStore,
   videoPlayerStore,
 } from '@/zustand/stores';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { cloneElement } from 'react';
 import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
@@ -21,6 +22,11 @@ const SidePanelIcons = () => {
   const { setActiveSidePannel, activeSidePannel } = transcribeStore([
     'setActiveSidePannel',
     'activeSidePannel',
+  ]);
+
+  const { setShowPdfViewer, showPdfViewer } = useMainStore([
+    'setShowPdfViewer',
+    'showPdfViewer',
   ]);
 
   const { status } = useVideoStore(['status']);
@@ -106,7 +112,13 @@ const SidePanelIcons = () => {
           <TooltipWrapper side="left" content={icon.tooltipContent}>
             <Button
               key={icon.id}
-              onClick={icon.onClick}
+              onClick={() => {
+                if (showPdfViewer) {
+                  setShowPdfViewer(false);
+                }
+
+                icon.onClick();
+              }}
               variant="ghost"
               className={cn(
                 'p-2 hover:bg-hover-icon',

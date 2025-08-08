@@ -60,7 +60,6 @@ import TrancriptionDownloadButton from '@/components/customs/Transcription/Trans
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   decompressBase64,
-  // populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
@@ -69,6 +68,7 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
+import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
@@ -109,22 +109,6 @@ export type QueryPayloadType = {
   chat_room_id: string;
   message: string;
 };
-
-// type TranscriptionTranscriptResponseType = {
-//   segments: {
-//     _id: string;
-//     segment_idx: number;
-//     timestamp_end: string;
-//     timestamp_start: string;
-//     timestamp_text: string;
-//     words: IWordSegments[];
-//   }[];
-//   status: string;
-//   timestamp_end: string;
-//   timestamp_start: string;
-//   timestamp_text: string;
-//   _id: string;
-// };
 
 const SidebarComponent = ({
   children,
@@ -174,11 +158,7 @@ const VideoTranscription = () => {
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   const projectId = searchParams.get('projectId');
-  // const roomId = searchParams.get('roomId');
   const translationLanguage = searchParams.get('translationLanguage');
-
-  // const [callParagraph, setCallParagraph] = useState(false);
-  // const cachePage = useRef<number | null>(null);
 
   const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
   const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
@@ -200,8 +180,9 @@ const VideoTranscription = () => {
     'setSentencesDetails',
   ]);
 
-  const { isFindAndReplaceModalOpen } = useMainStore([
+  const { isFindAndReplaceModalOpen, showPdfViewer } = useMainStore([
     'isFindAndReplaceModalOpen',
+    'showPdfViewer',
   ]);
 
   const { handleGetVttLink } = getFileLinksService();
@@ -1225,12 +1206,17 @@ const VideoTranscription = () => {
           <ResizablePanel minSize={50} className="w-full">
             <VideoTranscriptionContainer
               transcription={transcription}
-              // parsedCloseCaption={parsedCloseCaption}
               key="transcript-key"
             />
           </ResizablePanel>
 
-          {activeSidePannel.length !== 0 && (
+          {showPdfViewer && (
+            <div className="ml-1 w-[30%] bg-nav-main">
+              <PdfViewer width="w-full" />
+            </div>
+          )}
+
+          {activeSidePannel.length !== 0 && !showPdfViewer && (
             <>
               <div className="mx-1 bg-nav-main" />
               <ResizablePanel
@@ -1292,7 +1278,12 @@ const VideoTranscription = () => {
             </>
           )}
 
-          <div className="ml-2 flex-shrink-0 rounded-md bg-background-main p-2 pt-3">
+          <div
+            className={cn(
+              'ml-2 flex-shrink-0 rounded-md bg-background-main p-2 pt-3',
+              showPdfViewer && 'ml-0',
+            )}
+          >
             <SidePanelIcons />
           </div>
         </ResizablePanelGroup>

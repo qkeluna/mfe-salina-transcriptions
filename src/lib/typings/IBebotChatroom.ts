@@ -71,6 +71,13 @@ export interface IReferenceClickPayload {
   query_sentence: string[];
 }
 
+export interface IQueryParams {
+  chat_room_id: string;
+  query: string;
+  mode: string;
+  source: string;
+}
+
 export type ChatModel = z.infer<typeof chatroomModelSchema>;
 
 export interface IChatModelsResponse {
