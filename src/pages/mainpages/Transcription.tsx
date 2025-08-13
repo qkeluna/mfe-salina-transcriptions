@@ -1,10 +1,20 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
+import Timeline from '@/components/customs/Timeline/Timeline';
+import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideo from '@/components/customs/Transcript/TranscriptVideo';
+import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
+import TranscriptChat from '@/components/customs/TranscriptChat/TranscriptChat';
 import TranscriptionContainer from '@/components/customs/Transcription/TranscriptionContainer';
+import TranscriptionHeader from '@/components/customs/Transcription/TranscriptionHeader';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
 import { useAudioStreamService } from '@/dataServices/salina/audioStream';
 import { useVideo } from '@/hooks/useVideo';
 import { copyText } from '@/lib/helpers/copyText';
@@ -17,22 +27,12 @@ import {
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { formatDistanceStrict } from 'date-fns';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import WaveSurfer from 'wavesurfer.js';
-import Timeline from '@/components/customs/Timeline/Timeline';
-import TranscriptChat from '@/components/customs/TranscriptChat/TranscriptChat';
-import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
-import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
-import TranscriptionHeader from '@/components/customs/Transcription/TranscriptionHeader';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 
 /**
  * This component manages the transcription process for videos, including uploading, displaying transcripts,
@@ -346,9 +346,9 @@ const Transcription = () => {
   }, [videoPlayer]);
 
   return (
-    <div className=" bg-red-500/0 w-full h-full">
+    <div className="h-full w-full bg-red-500/0">
       <TranscriptionHeader />
-      <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
+      <div className="flex h-[calc(100svh-3rem)] flex-col bg-red-500/0">
         <ResizablePanelGroup direction="horizontal" className="">
           <ResizablePanel minSize={50}>
             <TranscriptionContainer />
@@ -364,28 +364,28 @@ const Transcription = () => {
               minSize={resizablePanelWidth({ sizeContainer: 'min' })}
               maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
             >
-              <div className="w-full h-full">
+              <div className="h-full w-full">
                 <TranscriptVideo />
               </div>
             </ResizablePanel>
           )}
           {showChatroom && (makewithairoute || isInSentenceRoute) && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div className="w-full h-full">
+              <div className="h-full w-full">
                 <TranscriptChat />
               </div>
             </ResizablePanel>
           )}
           {showNotes && (makewithairoute || isInSentenceRoute) && (
             <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div className="w-full h-full">
+              <div className="h-full w-full">
                 <TranscriptNotes />
               </div>
             </ResizablePanel>
           )}
           {showTranscriptWithCC && makewithairoute && (
             <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <div className="w-full h-full">
+              <div className="h-full w-full">
                 <TranscriptWithCC />
               </div>
             </ResizablePanel>
@@ -409,20 +409,20 @@ const Transcription = () => {
       {showShareModal && (
         <Modal
           open={showShareModal}
-          className="w-[35dvw] h-fit !p-0"
+          className="h-fit w-[35dvw] !p-0"
           onClose={() => setShowShareModal(false)}
           children={
-            <div className="flex flex-col py-6 px-8 gap-3 w-full">
+            <div className="flex w-full flex-col gap-3 px-8 py-6">
               <Heading
                 title={videoDetails?.transcription_name}
                 level={5}
-                className="font-semibold break-words line-clamp-3"
+                className="line-clamp-3 break-words font-semibold"
               >
                 Share {`"${videoDetails?.transcription_name}"`}
               </Heading>
               <hr />
-              <div className="flex flex-col w-full">
-                <span className="font-semibold text-base">Public Access</span>
+              <div className="flex w-full flex-col">
+                <span className="text-base font-semibold">Public Access</span>
                 <span className="text-sm opacity-30">
                   Anyone with the link can view
                 </span>
@@ -440,7 +440,7 @@ const Transcription = () => {
                 </div>
                 <Button
                   id="copy-link-button-transcription"
-                  className="flex-1 max-w-[6rem]"
+                  className="max-w-[6rem] flex-1"
                   onClick={() => {
                     setShowShareModal(false);
                     copyText(

@@ -17,9 +17,9 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
+import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
@@ -238,14 +238,14 @@ const ClosedCaptionList = ({
         {({ measure }) => (
           <div
             className={cn(
-              'grid border-b-[2px] border-stroke-card group min-w-0 w-full h-[10rem]',
+              'group grid h-[10rem] w-full min-w-0 border-b-[2px] border-stroke-card',
               (theme !== 'light' || makewithsalinaroute) &&
                 'border-b-[1px] border-stroke-card',
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 !makewithsalinaroute &&
                 !isInChapter &&
-                'grid-cols-2 ',
+                'grid-cols-2',
               (isTranscriptEditing || isTranslationsEditing) &&
                 index === filteredcloseCaptionDetails.length - 1 &&
                 'pb-20',
@@ -257,7 +257,7 @@ const ClosedCaptionList = ({
           >
             <div
               className={cn(
-                'w-full flex min-w-0 pt-2',
+                'flex w-full min-w-0 pt-2',
                 (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
@@ -271,7 +271,7 @@ const ClosedCaptionList = ({
                   `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                 isTranscriptEditing &&
                   !hideTranslatedData &&
-                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
               )}
             >
               <VideoCaptionContainer
@@ -295,15 +295,14 @@ const ClosedCaptionList = ({
                   isTranslationsEditing &&
                   `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                 isTranslationsEditing &&
-                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
               )}
             >
               {translationTargetLanguage.label && !hideTranslatedData && (
                 <div className="h-full min-w-0">
                   {!translatedItem && (
-                    <div className="space-y-2 mt-5 px-2">
-                      <Skeleton className="h-[1rem] w-full" />
-                      <Skeleton className="h-[1rem] w-full" />
+                    <div className="mt-5 space-y-2 px-2">
+                      <SkeletonComponent height={16} width="100%" count={2} />
                     </div>
                   )}
 
@@ -483,13 +482,13 @@ const VideoCloseCaption = () => {
 
   if (processStatus?.statusInPercentage !== '') {
     return (
-      <div className="w-[75%] mx-auto mt-10 space-y-[1.5rem] bg-red-500/0 h-[4rem]">
-        {Array.from({ length: 10 }).map((_, idx) => {
+      <div className="mx-auto mt-10 h-[4rem] w-[75%] space-y-[1.5rem] bg-red-500/0">
+        {Array.from({ length: 8 }).map((_, idx) => {
           return (
             <LearnComponentSkeleton
               key={`learn-transcript-key-${Math.random() + idx}`}
               skeletonNumber={2}
-              parentClassName="p-0 flex flex-col gap-4"
+              parentClassName="p-0 flex flex-col gap-2"
               skeletonClassName="mt-0 w-full"
             />
           );
@@ -515,8 +514,8 @@ const VideoCloseCaption = () => {
   const ClosedCaptionMemo = useMemo(
     () =>
       filteredcloseCaptionDetails?.length === 0 ? (
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="text-2xl font-bold text-text-paragraph invisible">
+        <div className="flex h-full w-full items-center justify-center">
+          <div className="invisible text-2xl font-bold text-text-paragraph">
             No Close Caption Found
           </div>
         </div>
@@ -857,22 +856,22 @@ const VideoCloseCaption = () => {
   return (
     <div
       className={cn(
-        'bg-red-400/0 h-[78%]',
+        'h-[78%] bg-red-400/0',
         (isSharedVideo || makewithsalinaroute || isInChapter) && 'h-full',
       )}
     >
       <div
         className={cn('h-full', (isSharedVideo || isInChapter) && 'scrollbar')}
       >
-        <div className="flex gap flex-1">
+        <div className="gap flex flex-1">
           <div
             ref={transcriptRef}
             className={cn(
-              'flex-grow grid transcript-content',
+              'transcript-content grid flex-grow',
               isTranscriptEditing &&
                 !isSavingEdits &&
                 hideTranslatedData &&
-                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md transcript-container-editable`,
+                `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable rounded-md`,
             )}
           >
             {ClosedCaptionMemo}

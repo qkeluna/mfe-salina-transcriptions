@@ -472,7 +472,7 @@ const TranscriptList = ({
                   // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   className={cn(
-                    'w-[75%] relative',
+                    'relative w-[75%]',
                     !hideTranslatedData && 'w-full',
                     index === 0 &&
                       isTranscriptEditing &&
@@ -481,7 +481,7 @@ const TranscriptList = ({
                       isTranscriptEditing &&
                       `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                     isTranscriptEditing &&
-                      `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                      `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
                     getIndicatorClass(paragraphsData._id),
                   )}
                 >
@@ -497,14 +497,14 @@ const TranscriptList = ({
                   <div
                     draggable
                     className={cn(
-                      'absolute top-0 left-[5%] w-[1px] h-full',
+                      'absolute left-[5%] top-0 h-full w-[1px]',
                       getIndicatorClass(paragraphsData._id),
                     )}
                   />
                 </div>
                 <div
                   ref={dragImageRef}
-                  className="p-4 bg-purple-800 text-white rounded-lg font-bold shadow-lg"
+                  className="rounded-lg bg-purple-800 p-4 font-bold text-white shadow-lg"
                   style={{
                     position: 'absolute',
                     top: '-1000px',
@@ -528,10 +528,10 @@ const TranscriptList = ({
 
             {((!translatedItem && !hideTranslatedData) ||
               (translatedItem?.is_reprocess && !hideTranslatedData)) && (
-              <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
+              <div className="h-full w-full overflow-hidden bg-background-translated px-5 pt-6">
                 <LearnComponentSkeleton
                   skeletonNumber={7}
-                  parentClassName="p-0 flex flex-col gap-4"
+                  parentClassName="p-0 flex flex-col gap-2"
                   skeletonClassName="mt-0 w-full"
                 />
               </div>

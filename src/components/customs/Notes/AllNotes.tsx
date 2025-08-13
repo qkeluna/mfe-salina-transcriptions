@@ -18,7 +18,6 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -35,6 +34,7 @@ import {
 } from 'react-router-dom';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from './SingleNoteChip';
 
@@ -168,9 +168,9 @@ const AllNotes = ({
         {makewithsalinaroute && isPasteToNotes && (
           <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
-              <Skeleton
-                progressAnimate
-                className="h-10 w-full"
+              <SkeletonComponent
+                height={40}
+                width="100%"
                 key={`skeleton-${index}`}
               />
             ))}

@@ -220,13 +220,13 @@ const SingleTranscriptChapter = ({
                 <span
                   id={`text-id-${textData?.timestamp_start}`}
                   className={cn(
-                    'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
+                    'cursor-pointer rounded-[2px] px-[1px] hover:bg-accent-main hover:text-white',
                     isHighlightedText &&
                       activeWordKey?.timestamp_start ===
                         textData?.timestamp_start &&
                       activeWordKey?.timestamp_text ===
                         textData?.timestamp_text &&
-                      'text-white bg-[#E05044]',
+                      'bg-[#E05044] text-white',
                     isWordConfidenceOn &&
                       confidenceColor(textData?.confidence || 100, theme),
                   )}
@@ -360,15 +360,15 @@ const SingleTranscriptChapter = ({
   return (
     <div
       className={cn(
-        'pb-4 flex items-start px-5 bg-input-and-foreground-main/0 min-w-0',
+        'flex min-w-0 items-start bg-input-and-foreground-main/0 px-5 pb-4',
         selectedLanguageValue && 'w-[100%]',
         isInCurrentChapter && 'bg-card-main',
       )}
     >
-      <div className={cn('bg-red-500/0 w-full flex gap-4')}>
+      <div className={cn('flex w-full gap-4 bg-red-500/0')}>
         <p
           className={cn(
-            'font-semibold text-[15px] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
+            'mt-1 flex h-fit cursor-pointer items-center justify-center rounded-full bg-home-card px-2 text-[15px] font-semibold text-text-paragraph',
             isInCurrentChapter && 'bg-primary-500 text-white',
           )}
         >
@@ -378,7 +378,7 @@ const SingleTranscriptChapter = ({
         <div>
           <p
             className={cn(
-              'font-normal !text-transcript bg-blue-500/0 w-full break-words isolate relative text-text-paragraph',
+              'relative isolate w-full break-words bg-blue-500/0 !text-transcript font-normal text-text-paragraph',
               isInCurrentChapter && !isHighlightedText && 'font-semibold',
             )}
             onBlur={handleSubmit}
@@ -389,7 +389,7 @@ const SingleTranscriptChapter = ({
             ) : (
               <ContentEditable
                 id="editable-transcript"
-                className="outline-none min-h-[2rem]"
+                className="min-h-[2rem] outline-none"
                 html={editInfo}
                 onChange={handleOnInputChange}
                 onKeyDown={handleEditMode}
@@ -400,14 +400,14 @@ const SingleTranscriptChapter = ({
               <motion.span
                 ref={animationRef}
                 className={cn(
-                  'absolute bg-red-500 -z-10 h-8 transition-all ease-out duration-300 shadow-sm',
+                  'absolute -z-10 h-8 bg-red-500 shadow-sm transition-all duration-300 ease-out',
                 )}
               />
             )}
           </p>
 
           {chapterWords && chapterWords.length > 0 && (
-            <div className={cn('flex items-center mt-4 gap-2 bg-red-400/0')}>
+            <div className={cn('mt-4 flex items-center gap-2 bg-red-400/0')}>
               <Icon.ArrowLeftTriangle className="w-3 text-text-paragraph" />
               <p className={cn('text-[0.75rem] text-text-paragraph')}>
                 {timestamp_end}

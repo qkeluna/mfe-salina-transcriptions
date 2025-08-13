@@ -2,11 +2,11 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import { useLocation } from 'react-router-dom';
-import { cn } from '@/lib/utils';
 import useMoveTime from '@/hooks/useMoveTime';
+import { textAreaValue, timestampToSeconds } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useLocation } from 'react-router-dom';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 
 interface SingleTranscriptTranslatedProps {
@@ -41,15 +41,15 @@ const SingleTranslatedTranscript = ({
   return (
     <div
       className={cn(
-        'pt-8 flex px-5 items-start gap-1 bg-background-500 min-w-0',
-        makewithairoute && 'bg-background-100 px-0 pt-0 pb-6',
+        'flex min-w-0 items-start gap-1 bg-background-500 px-5 pt-8',
+        makewithairoute && 'bg-background-100 px-0 pb-6 pt-0',
       )}
     >
       {isTranslatingTranscript && (
-        <div className=" h-full w-full overflow-hidden">
+        <div className="h-full w-full overflow-hidden">
           <LearnComponentSkeleton
             skeletonNumber={7}
-            parentClassName="p-0 flex flex-col gap-4"
+            parentClassName="p-0 flex flex-col gap-2"
             skeletonClassName="mt-0 w-full"
           />
         </div>
@@ -64,7 +64,7 @@ const SingleTranslatedTranscript = ({
           return (
             <p
               key={`transciption-translated-key${translated.segment_idx}`}
-              className="text-[0.938rem] leading-[1.75rem] w-full break-words bg-red-500/0 cursor-pointer"
+              className="w-full cursor-pointer break-words bg-red-500/0 text-[0.938rem] leading-[1.75rem]"
               onClick={() => {
                 handleMoveTime({
                   time: timestampToSeconds(data.timestamp_start),
