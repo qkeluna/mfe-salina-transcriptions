@@ -760,7 +760,7 @@ const TranslationsHeader = () => {
           'flex flex-1 items-center gap-2 py-1',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
-            'bg-background-translated px-4',
+            'ml-1 bg-background-translated px-4',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             isInChapterRoute &&

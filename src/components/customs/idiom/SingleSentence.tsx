@@ -29,7 +29,6 @@ import {
 
 import Reload from '@/assets/icons/Reload';
 import { Button } from '@/components/ui';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
@@ -63,6 +62,7 @@ import { IoMdSync } from 'react-icons/io';
 import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useSearchParams } from 'react-router-dom';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
@@ -800,9 +800,9 @@ const SingleSentence = (props: Props) => {
                               <div className="">
                                 <p className="break-words">
                                   {reprocess && (
-                                    <Skeleton
+                                    <SkeletonComponent
                                       key={`seuggestedChange-skeleton-key-${suggested_correction}`}
-                                      className={cn('h-[5rem]')}
+                                      height={50}
                                     />
                                   )}
                                   {!reprocess && suggested_correction}
@@ -1238,9 +1238,9 @@ const SingleSentence = (props: Props) => {
       <div className={cn('h-[100%] space-y-[1rem]')}>
         {Array.from({ length: 1 }).map((_, idx) => {
           return (
-            <Skeleton
+            <SkeletonComponent
               key={`learn-skeleton-key-${Math.random() + idx}`}
-              className={cn('h-[100%]')}
+              height="100%"
             />
           );
         })}

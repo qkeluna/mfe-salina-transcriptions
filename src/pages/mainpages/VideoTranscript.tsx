@@ -653,13 +653,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   if (processStatus?.statusInPercentage !== '') {
     return (
-      <div className="w-[75%] mx-auto mt-10 space-y-[1.5rem] bg-red-500/0 h-[10rem]">
+      <div className="mx-auto mt-10 h-[10rem] w-[75%] space-y-[1.5rem] bg-red-500/0">
         {Array.from({ length: 3 }).map((_, idx) => {
           return (
             <LearnComponentSkeleton
               key={`learn-transcript-key-${Math.random() + idx}`}
               skeletonNumber={5}
-              parentClassName="p-0 flex flex-col gap-4"
+              parentClassName="p-0 flex flex-col gap-2"
               skeletonClassName="mt-0 w-full"
             />
           );
@@ -671,7 +671,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
   return (
     <div
       className={cn(
-        'bg-red-400/0 h-full',
+        'h-full bg-red-400/0',
         makewithsalinaroute && 'h-full',
         className,
       )}
@@ -680,10 +680,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
         <div
           ref={transcriptRef}
           className={cn(
-            'w-[100%] mx-auto bg-red-500/0 transcript-content relative', // w-[75%]
+            'transcript-content relative mx-auto w-[100%] bg-red-500/0', // w-[75%]
             translationTargetLanguage.label &&
               !hideTranslatedData &&
-              'w-[100%] bg-red-500/0 mx-0',
+              'mx-0 w-[100%] bg-red-500/0',
             (makewithsalinaroute || isInChapter) && 'w-[100%]',
             // isBatchUpdateParagraphLoading && 'opacity-80 pointer-events-none',
           )}

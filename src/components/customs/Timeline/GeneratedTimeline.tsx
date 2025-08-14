@@ -1,7 +1,6 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-plusplus */
 /* eslint-disable react/jsx-no-useless-fragment */
-import { useLocation } from 'react-router-dom';
 import {
   Tooltip,
   TooltipContent,
@@ -10,12 +9,13 @@ import {
 } from '@/components/ui/tooltip';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { formatDistanceStrict } from 'date-fns';
 import { useEffect, useMemo, useRef } from 'react';
-import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+import { useLocation } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import { TimelineAddCard } from './TimelineAddCard';
 import { TimelineCard } from './TimelineCard';
 import { TimelineCardChapter } from './TimelineCardChapter';
@@ -233,12 +233,14 @@ const GeneratedTimeline = ({
     <>
       {(processStatus?.statusInPercentage !== '' ||
         (isInChapter && !chapter.isDone)) && (
-        <div className=" h-full w-full overflow-hidden">
-          <LearnComponentSkeleton
-            skeletonNumber={isInChapter ? 8 : 20}
-            parentClassName="p-0 flex items-center gap-4 my-2 h-[38px]"
-            skeletonClassName="mt-0 w-full h-[38px] rounded-md"
-          />
+        <div className="h-full w-full overflow-hidden">
+          <div className="flex flex-row gap-2">
+            {Array.from({ length: 20 }).map((_, index) => (
+              <div key={`skeleton-key-${index}`} className="flex-1">
+                <SkeletonComponent height={38} width="100%" />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

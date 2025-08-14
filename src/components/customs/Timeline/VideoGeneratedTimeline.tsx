@@ -19,7 +19,7 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import { TimelineCardChapter } from './TimelineCardChapter';
 import { VideoTimelineAddCard } from './VideoTimelineAddCard';
 import { VideoTimelineCard } from './VideoTimelineCard';
@@ -315,11 +315,13 @@ const VideoGeneratedTimeline = memo(
         {processStatus?.statusInPercentage !== '' ||
           (isInChapter && !chapter.isDone && (
             <div className="h-full w-full overflow-hidden">
-              <LearnComponentSkeleton
-                skeletonNumber={20}
-                parentClassName="p-0 flex items-center gap-4 my-2 h-[38px]"
-                skeletonClassName="mt-0 w-full h-[38px] rounded-md"
-              />
+              <div className="flex flex-row gap-2">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div key={`skeleton-key-${index}`} className="flex-1">
+                    <SkeletonComponent height={38} width="100%" />
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
 
