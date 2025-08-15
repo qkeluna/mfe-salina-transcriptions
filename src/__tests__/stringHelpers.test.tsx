@@ -10,7 +10,7 @@ import {
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
 import Pako from 'pako';
-import { it, describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('hostUrlName', () => {
   it("returns the 'youtube' when passing a youtube URL", () => {
@@ -161,7 +161,7 @@ describe('checkWordInTranscript', () => {
       timestamp_start: '00:00:03',
       timestamp_text: 'Foo',
     });
-    expect(result.itemToUpdate._id).toBe('2');
+    expect(result.itemToUpdate?._id).toBe('2');
     expect(result.wordTimestamp).toBe('00:00:03');
   });
 
