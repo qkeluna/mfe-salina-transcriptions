@@ -470,24 +470,22 @@ const SingleSentence = (props: Props) => {
     if (!words || words.length === 0) return sentence;
 
     return words
-      .map((textData, index) => {
+      .map((textData) => {
         const wordText = textData?.word || textData?.timestamp_text;
-        let wordSpan = '';
 
         if (isEditing && isWordConfidenceOn) {
           if (textData?.confidence && textData.confidence < 0.8) {
-            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
-          } else {
-            wordSpan = `<span>${wordText}</span>`;
+            const markStyle = confidenceColorForTiptap(
+              textData?.confidence || 100,
+              theme,
+            );
+            return `<mark ${markStyle}>${wordText}</mark>`;
           }
-        } else {
-          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)} rounded-[4px] px-[1px]">${wordText}</span>`;
+          return wordText;
         }
-
-        const spaceSpan = index < words.length - 1 ? '<span> </span>' : '';
-        return wordSpan + spaceSpan;
+        return wordText;
       })
-      .join('');
+      .join(' ');
   };
 
   const handleOnInputChange = (text: string, htmlContent: string) => {
