@@ -370,24 +370,22 @@ const VideoCaption = ({
     if (!wordsArray || wordsArray.length === 0) return timestamp_text;
 
     return wordsArray
-      .map((textData, index) => {
+      .map((textData) => {
         const wordText = textData?.timestamp_text;
-        let wordSpan = '';
 
         if (isEditing && isWordConfidenceOn) {
           if (textData?.confidence && textData.confidence < 0.8) {
-            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
-          } else {
-            wordSpan = `<span>${wordText}</span>`;
+            const markStyle = confidenceColorForTiptap(
+              textData?.confidence || 100,
+              theme,
+            );
+            return `<mark ${markStyle}>${wordText}</mark>`;
           }
-        } else {
-          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+          return wordText;
         }
-
-        const spaceSpan = index < wordsArray.length - 1 ? '<span> </span>' : '';
-        return wordSpan + spaceSpan;
+        return wordText;
       })
-      .join('');
+      .join(' ');
   };
 
   /**
