@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { useVideoStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 const highlightOptions = [
@@ -47,6 +48,7 @@ const HighlightSelection = () => {
     'isTranscriptEditing',
     'isTranslationsEditing',
   ]);
+  const { status } = useVideoStore(['status']);
 
   return (
     <Select
@@ -55,9 +57,10 @@ const HighlightSelection = () => {
     >
       <SelectTrigger
         className={cn(
-          'w-[125px] bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph text-text-paragraph select-none',
+          'w-[125px] select-none border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
+          status !== 'complete' && 'pointer-events-none opacity-50',
         )}
       >
         <SelectValue placeholder="Highlight" />

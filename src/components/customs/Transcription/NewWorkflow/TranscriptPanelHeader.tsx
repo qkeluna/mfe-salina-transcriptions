@@ -3,6 +3,7 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import {
   transcribeStore,
@@ -105,7 +106,10 @@ const TranscriptPanelHeader = () => {
                 <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
               }
               variant="ghost"
-              className="cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown"
+              className={cn(
+                'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown',
+                status !== 'complete' && 'pointer-events-none opacity-50',
+              )}
               onClick={() => {
                 if (
                   pathname.includes(MAIN_ROUTES.CHAPTER) ||

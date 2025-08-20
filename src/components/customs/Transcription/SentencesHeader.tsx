@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
@@ -12,18 +11,20 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/components/ui/switch';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
+import { cn } from '@/lib/utils';
+import { useVideoStore } from '@/zustand/stores';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Switch } from '@/components/ui/switch';
-import WordMatchButton from '../Translate/WordMatchButton';
-import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ApplyAllButton from '../Translate/ApplyAllButton';
+import WordMatchButton from '../Translate/WordMatchButton';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
 interface HeaderProps {
   processIdFromParams: string | null;
@@ -47,6 +48,7 @@ const SentencesHeader = ({
     'setSelectedMenu',
     'hasDataSentence',
   ]);
+  const { status } = useVideoStore(['status']);
 
   const { processStatus, isWordConfidenceOn, setIsWordConfidenceOn } =
     transcribeStore([
@@ -64,11 +66,19 @@ const SentencesHeader = ({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <TooltipWrapper side="bottom" content="More">
-        <PopoverTrigger className="flex items-center focus-visible:outline-none">
+        <PopoverTrigger
+          className={cn(
+            'flex items-center focus-visible:outline-none',
+            status !== 'complete' && 'pointer-events-none opacity-50',
+          )}
+        >
           <div className="relative">
             <Button
               id="more-button-videotranslated"
-              className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph"
+              className={cn(
+                'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown hover:text-text-paragraph',
+                status !== 'complete' && 'pointer-events-none opacity-50',
+              )}
               variant="ghost"
               icon={<Icon.ThreeVerticalDots className="w-4 text-icon-main" />}
               childClass="flex-row-reverse"
@@ -78,7 +88,7 @@ const SentencesHeader = ({
       </TooltipWrapper>
 
       <PopoverContent
-        className="flex gap-3 w-full items-center"
+        className="flex w-full items-center gap-3"
         onMouseLeave={() => setIsOpen(false)}
         onPointerLeave={() => setIsOpen(false)}
       >
@@ -93,7 +103,7 @@ const SentencesHeader = ({
             >
               <Button
                 id="selected-menu-button-videotranslated"
-                className="capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph min-w-[12rem]"
+                className="min-w-[12rem] border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph"
                 variant="outline"
                 icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
                 childClass="flex-row-reverse justify-between"
@@ -113,7 +123,7 @@ const SentencesHeader = ({
                     id={`${itemMenu.label}-item-translatedTo`}
                     key={`${itemMenu.label}-key-translatedTo`}
                     className={cn(
-                      'capitalize cursor-pointer',
+                      'cursor-pointer capitalize',
                       itemMenu.disable && 'pointer-events-none opacity-50',
                       hideFOSHeader &&
                         itemMenu.label === selectedMenu &&
@@ -147,7 +157,7 @@ const SentencesHeader = ({
             checked={isWordConfidenceOn}
             onCheckedChange={(value) => setIsWordConfidenceOn(value)}
           />
-          <p className="text-[.85rem] whitespace-nowrap">Word Confidence</p>
+          <p className="whitespace-nowrap text-[.85rem]">Word Confidence</p>
         </div>
       </PopoverContent>
     </Popover>
