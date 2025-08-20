@@ -254,7 +254,7 @@ export const SALINA = {
       TRANSCRIPT_ANALYZER: `${CONFIG.API_URL}/transcript/transcript_analyzer`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/update_segment`,
       ADD_SEGMENT: `${CONFIG.API_URL}/transcript/add_segment`,
-      REPROCESS_SUGGETED_CORRECTION: `${CONFIG.API_URL}/transcript/reprocess`,
+      REPROCESS_SUGGETED_CORRECTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence/reprocess`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/sentence/update`,
     },
 

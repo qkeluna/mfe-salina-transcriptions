@@ -56,9 +56,10 @@ const HeaderLink = () => {
             className: cn(link?.icon?.props?.className),
           });
 
-          // Check if this is the makewithsalina link and status is not complete
+          // Check if this is the makewithsalina or chapter link and status is not complete
           const isDisabled =
-            link.path === 'makewithsalina' && status !== 'complete';
+            (link.path === 'makewithsalina' || link.path === 'chapter') &&
+            status !== 'complete';
 
           return (
             <p

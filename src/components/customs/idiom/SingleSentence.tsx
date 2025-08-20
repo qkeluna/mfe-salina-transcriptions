@@ -32,8 +32,10 @@ import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   confidenceColor,
@@ -52,8 +54,6 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useTranslateService } from '@/dataServices/salina/translateService';
-import useTranslate from '@/hooks/useTranslate';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { IoMdSync } from 'react-icons/io';
@@ -65,6 +65,7 @@ import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -88,7 +89,6 @@ const SingleSentence = (props: Props) => {
   const { socket } = useWebSocket();
 
   const processIdFromParams = searchParams.get('processId');
-  const translationServiceFromParams = searchParams.get('translationService');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const [inProgress, setInProgress] = useState(false);
   const [reprocess, setReprocess] = useState(false);
@@ -111,6 +111,7 @@ const SingleSentence = (props: Props) => {
     _id,
     setIsTyping,
     syncing_status,
+    version,
   } = props;
 
   const [editInfo, setEditInfo] = useState({
@@ -829,55 +830,64 @@ const SingleSentence = (props: Props) => {
                               )}
                             >
                               <div className="flex items-center gap-3">
-                                <Button
-                                  id="copy-button-sentence"
-                                  variant="ghost"
-                                  className="flex h-5 w-5 items-center justify-center p-0"
-                                  onClick={() => {
-                                    copyText(suggested_correction!);
-                                  }}
-                                  icon={
-                                    <AiOutlineCopy className="text-base text-black dark:text-white dark:hover:text-black" />
-                                  }
-                                />
-
-                                <Button
-                                  disabled={isLoadingApplyAllSuggestionsApi}
-                                  id="reload-button-sentence"
-                                  variant="ghost"
-                                  className="flex h-5 w-5 items-center justify-center p-0"
-                                  icon={<Reload className="h-4 w-4" />}
-                                  onClick={async () => {
-                                    setReprocess(true);
-                                    try {
-                                      await reprocessSuggestedCorrection({
-                                        idiom_idx: idiomIndex,
-                                        language_code:
-                                          translationLanguageFromParams!,
-                                        model: translationServiceFromParams!,
-                                        sentence_idx,
-                                        process_id: processIdFromParams!,
-                                      });
-                                      socket.emit(
-                                        'join_room',
-                                        processIdFromParams!,
-                                      );
-                                      setIsReprocessCalled(true);
-                                    } catch (error) {
-                                      const { message, serverResponse } =
-                                        extractServerErrorMessage(error);
-
-                                      toast({
-                                        variant: 'destructive',
-                                        title: toastLang.error,
-                                        description:
-                                          message ||
-                                          serverResponse ||
-                                          'try again',
-                                      });
+                                <TooltipWrapper content="Copy" side="top">
+                                  <Button
+                                    id="copy-button-sentence"
+                                    variant="ghost"
+                                    className="flex h-5 w-5 items-center justify-center p-0"
+                                    onClick={() => {
+                                      copyText(suggested_correction!);
+                                    }}
+                                    icon={
+                                      <AiOutlineCopy className="text-base text-black dark:text-white dark:hover:text-black" />
                                     }
-                                  }}
-                                />
+                                  />
+                                </TooltipWrapper>
+
+                                <TooltipWrapper content="Reprocess" side="top">
+                                  <Button
+                                    disabled={isLoadingApplyAllSuggestionsApi}
+                                    id="reload-button-sentence"
+                                    variant="ghost"
+                                    className="flex h-5 w-5 items-center justify-center p-0"
+                                    icon={<Reload className="h-4 w-4" />}
+                                    onClick={async () => {
+                                      setReprocess(true);
+                                      try {
+                                        await reprocessSuggestedCorrection({
+                                          idioms_index: idiomIndex,
+                                          language_code:
+                                            translationLanguageFromParams!,
+                                          model:
+                                            getTranslationService(
+                                              isWordCountMatch,
+                                            ),
+                                          sentence_id: _id,
+                                          process_id: processIdFromParams!,
+                                          version: version || 1,
+                                          translated_by: 'gpt', // fixed gpt for now
+                                        });
+                                        socket.emit(
+                                          'join_room',
+                                          processIdFromParams!,
+                                        );
+                                        setIsReprocessCalled(true);
+                                      } catch (error) {
+                                        const { message, serverResponse } =
+                                          extractServerErrorMessage(error);
+
+                                        toast({
+                                          variant: 'destructive',
+                                          title: toastLang.error,
+                                          description:
+                                            message ||
+                                            serverResponse ||
+                                            'try again',
+                                        });
+                                      }
+                                    }}
+                                  />
+                                </TooltipWrapper>
                               </div>
                               <DropdownMenuItem
                                 disabled={isLoadingApplyAllSuggestionsApi}

@@ -39,8 +39,10 @@ type ReprocessSuggestedCorrectionPayload = {
   process_id: string;
   language_code: string;
   model: string;
-  sentence_idx: number;
-  idiom_idx: number;
+  sentence_id: string;
+  idioms_index: number;
+  version: number;
+  translated_by: string;
 };
 
 type SentenceWord = {
@@ -211,13 +213,9 @@ export const useIdiomServices = () => {
   const reprocessSuggestedCorrection = async (
     payload: ReprocessSuggestedCorrectionPayload,
   ) => {
-    const parsedToken = transformPayload(payload);
-
     const response = await POST<ICommonServerResponseSchema>({
       url: SALINA.TRANSCRIPT.POST.REPROCESS_SUGGETED_CORRECTION,
-      data: {
-        token: parsedToken,
-      },
+      data: payload,
     });
 
     return response.data;
