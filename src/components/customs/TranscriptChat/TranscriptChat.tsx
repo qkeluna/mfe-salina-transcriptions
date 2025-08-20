@@ -1050,12 +1050,7 @@ const TranscriptChat = () => {
   }, []);
 
   useEffect(() => {
-    if (
-      getChatHistoryData.length >= 2 &&
-      defaultQuery.aiSearch &&
-      chatRoomId &&
-      defaultQuery.query
-    ) {
+    if (getChatHistoryData.length >= 2 && chatRoomId && defaultQuery.query) {
       setMessages((prev) => [
         ...prev,
         {
@@ -1071,8 +1066,8 @@ const TranscriptChat = () => {
         chat_room_id: chatRoomId!,
         message: defaultQuery.query,
         isGenerateImage: generateImage || false,
-        mode: 'search',
         is_suggest_reply: isSuggestReply,
+        ...(defaultQuery.aiSearch && { mode: 'search' }),
       });
 
       setDefaultQuery({ query: '' });
@@ -1192,8 +1187,8 @@ const TranscriptChat = () => {
             </div>
             <div
               className={cn(
-                'scrollbar relative mb-[100px] flex h-full w-full flex-col justify-end overflow-y-auto overflow-x-hidden px-8 py-4',
-                isInSentenceRoute && 'h-[81%] pb-[3.5rem]',
+                'relative mb-[100px] flex h-full w-full flex-col justify-end overflow-x-hidden',
+                isInSentenceRoute && 'h-[82%]',
                 showTimeline && 'h-[75%]',
                 share.isShareMode && 'pb-32 xl:pb-20',
                 isMessageBarFocused && 'mb-[175px]',
@@ -1204,7 +1199,7 @@ const TranscriptChat = () => {
                 <div ref={topRef} />
               ) : null}
 
-              <div className="space-y-4">
+              <div className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4">
                 {messages.filter((item) => item.id !== '').length > 0 ? (
                   messages.map((message, index) => (
                     <div key={index}>

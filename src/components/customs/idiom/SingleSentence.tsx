@@ -52,8 +52,6 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-// import { TranscriptionType } from '@/zustand/stores/videoStore';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import useTranslate from '@/hooks/useTranslate';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -73,10 +71,6 @@ type Props = TranscribeSentence & {
   isTranslated?: boolean;
   sentenceAdded?: TranscribeSentence;
   sentenceLanguage: string;
-  // setTranscription?: React.Dispatch<
-  //   React.SetStateAction<TranscriptionType[] | undefined>
-  // >;
-  // transcription?: TranscriptionType[];
   sortedSentences?: any[];
   translatedSentencesDetails?: TranscribeSentence[];
   mappedIndex?: number;
@@ -90,7 +84,7 @@ type Props = TranscribeSentence & {
  * @param {Props} props - The properties for the single sentence component.
  */
 const SingleSentence = (props: Props) => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
 
   const processIdFromParams = searchParams.get('processId');
@@ -100,14 +94,7 @@ const SingleSentence = (props: Props) => {
   const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { theme } = useTheme();
-  // const { isTranscriptionComplete, numberpagescached } = useVideoStore([
-  //   'isTranscriptionComplete',
-  //   'numberpagescached',
-  // ]);
-
   const {
-    // setTranscription,
-    // transcription,
     mappedIndex,
     sentence,
     sentence_idx,
@@ -174,27 +161,26 @@ const SingleSentence = (props: Props) => {
   const {
     setShowNotes,
     setShowChatroom,
-    setShowTranscriptWithCC,
-    // closeCaptionDetails,
     selectedHighlightOption,
     isWordConfidenceOn,
     addPendingEdit,
     pendingEdits,
     isTranscriptEditing,
     isTranslationsEditing,
+    setActiveSidePannel,
+    activeSidePannel,
   } = transcribeStore([
     'setShowNotes',
     'setShowChatroom',
-    'setShowTranscriptWithCC',
-    'closeCaptionDetails',
     'selectedHighlightOption',
     'isWordConfidenceOn',
     'addPendingEdit',
     'pendingEdits',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'setActiveSidePannel',
+    'activeSidePannel',
   ]);
-  const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setDefaultQuery, isBotTyping } = useChatStore([
     'setDefaultQuery',
     'isBotTyping',
@@ -603,7 +589,7 @@ const SingleSentence = (props: Props) => {
                           <ContextMenuSubTrigger
                             hasChevron={false}
                             className={cn(
-                              '',
+                              'cursor-pointer',
                               isBotTyping && 'pointer-events-none opacity-50',
                             )}
                           >
@@ -626,26 +612,54 @@ const SingleSentence = (props: Props) => {
                           setDefaultQuery({ query: '', aiSearch: false });
                         }}
                         onClick={() => {
-                          setShowVideo(false);
-                          setShowTranscriptWithCC(false);
+                          const fosQuery = `Discuss this figure of speech: ${detectedFigureOfSpeech}`;
+
                           if (idiomMenu.id === idiomsLang.idiomsMenus[0].id) {
-                            setShowChatroom(true);
-                            setShowNotes(false);
-                            setDefaultQuery({
-                              query: detectedFigureOfSpeech,
-                              aiSearch: false,
-                            });
+                            setSearchParams(
+                              (prev) => {
+                                prev.set('source', 'salina');
+                                return prev;
+                              },
+                              { replace: true },
+                            );
+
+                            if (!activeSidePannel.includes('chat')) {
+                              setActiveSidePannel(['chat']);
+                              setShowChatroom(true);
+                            }
+
+                            setTimeout(() => {
+                              setShowNotes(false);
+                              setDefaultQuery({
+                                query: fosQuery,
+                                aiSearch: false,
+                              });
+                            }, 1000);
 
                             return;
                           }
 
                           if (idiomMenu.id === idiomsLang.idiomsMenus[1].id) {
-                            setShowChatroom(true);
-                            setShowNotes(false);
-                            setDefaultQuery({
-                              query: detectedFigureOfSpeech,
-                              aiSearch: true,
-                            });
+                            setSearchParams(
+                              (prev) => {
+                                prev.set('source', 'any');
+                                return prev;
+                              },
+                              { replace: true },
+                            );
+
+                            if (!activeSidePannel.includes('chat')) {
+                              setActiveSidePannel(['chat']);
+                              setShowChatroom(true);
+                            }
+
+                            setTimeout(() => {
+                              setShowNotes(false);
+                              setDefaultQuery({
+                                query: fosQuery,
+                                aiSearch: true,
+                              });
+                            }, 1000);
                           }
                         }}
                         className={cn(
