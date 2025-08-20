@@ -3,6 +3,7 @@ import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { cloneElement, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
@@ -11,6 +12,7 @@ const HeaderLink = () => {
 
   const { state, search, pathname } = useLocation();
   const { activeNavLink, setActiveNavLink } = useOnboardingStore();
+  const { status } = useVideoStore(['status']);
   //   const { setModalConfig } = useMainStore(['setModalConfig']);
 
   //* *  ******************* HOOKS ******************* */
@@ -22,8 +24,6 @@ const HeaderLink = () => {
   //* *  ******************* STATES ******************* */
 
   useEffect(() => {
-    console.log({ activeNavLink });
-
     if (activeNavLink === 'transcription') {
       (
         document.querySelector(
@@ -56,10 +56,14 @@ const HeaderLink = () => {
             className: cn(link?.icon?.props?.className),
           });
 
+          // Check if this is the makewithsalina link and status is not complete
+          const isDisabled =
+            link.path === 'makewithsalina' && status !== 'complete';
+
           return (
             <p
               key={link.label}
-              className="text-text-transcript-header relative whitespace-nowrap text-[.9rem]"
+              className="relative whitespace-nowrap text-[.9rem] text-text-transcript-header"
             >
               <NavLink
                 id={`transcription-navlink-${link.path}`}
@@ -78,13 +82,22 @@ const HeaderLink = () => {
 
                   const active =
                     isActive || isParentActive
-                      ? `transcription-navlink-${link.path}  after:content-[""] after:w-full after:h-[.1rem] after:bg-accent-main after:absolute after:-bottom-[6px] after:left-[0] z-[50] after:rounded-full font-semibold text-accent-main`
+                      ? `transcription-navlink-${link.path} z-[50] font-semibold text-accent-main after:absolute after:-bottom-[6px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-accent-main after:content-[""]`
                       : '';
 
-                  return `${active} block hover:text-accent-main`; // style for active
+                  const disabledStyles = isDisabled
+                    ? 'pointer-events-none opacity-50'
+                    : '';
+
+                  return `${active} ${disabledStyles} block hover:text-accent-main`; // style for active
                 }}
                 state={{ ...state }}
                 to={`${link.path}${search}`}
+                onClick={(e) => {
+                  if (isDisabled) {
+                    e.preventDefault();
+                  }
+                }}
               >
                 <span className="flex gap-1">
                   {icon}

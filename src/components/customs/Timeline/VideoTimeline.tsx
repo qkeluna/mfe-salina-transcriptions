@@ -8,7 +8,7 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { TranscriptionType } from '@/zustand/stores/videoStore';
+import { TranscriptionType, useVideoStore } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict, intervalToDuration } from 'date-fns';
 import { motion } from 'framer-motion';
 import {
@@ -72,6 +72,7 @@ const VideoTimeline = forwardRef(
     const { setShowTimeline: setShowTimelineInStore } = useTimelineStore([
       'setShowTimeline',
     ]);
+    const { status } = useVideoStore(['status']);
 
     const { isSidebarOpen } = useMainStore(['isSidebarOpen']);
 
@@ -375,7 +376,10 @@ const VideoTimeline = forwardRef(
             onClick={() => {
               setShowTimelineInStore(!showTimeline);
             }}
-            className="ml-4 h-6 text-xs font-medium underline hover:bg-hover-icon hover:text-text-paragraph"
+            className={cn(
+              'ml-4 h-6 text-xs font-medium underline hover:bg-hover-icon hover:text-text-paragraph',
+              status !== 'complete' && 'pointer-events-none opacity-50',
+            )}
             size="sm"
           >
             {showTimeline ? 'Hide' : 'Show'} Timeline

@@ -161,7 +161,7 @@ const SendButtonGroup = ({
         <Button
           id="clear-agents-button-chatroom"
           variant="outline"
-          className="focus:stroke-main mr-1 h-8 rounded-md border-stroke-main bg-input-and-foreground-main text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
+          className="focus:stroke-main mr-1 h-8 !border-none bg-transparent text-xs font-medium text-text-paragraph shadow-none hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
           size="sm"
           onClick={() => handleClearAgent()}
           disabled={isClearingAgent || disableMessageBar}
@@ -179,7 +179,7 @@ const SendButtonGroup = ({
             data-testid="context-clear-button-chatroom"
             id="context-clear-button-chatroom"
             className={cn(
-              'hover:bg-hover-button-chat w-fit rounded-md border-0 bg-transparent px-2',
+              'w-fit rounded-md border-0 bg-transparent px-2 hover:bg-hover-button-chat',
               !isExpanded && 'hidden',
             )}
             variant="ghost"

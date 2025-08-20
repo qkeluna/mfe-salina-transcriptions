@@ -1,4 +1,4 @@
-import Icon from "@/assets/icons/Icon";
+import Icon from '@/assets/icons/Icon';
 
 export const transcriptionLang = {
   button: {
@@ -38,7 +38,7 @@ export const transcriptionLang = {
       path: 'makewithsalina',
       disabled: false,
       hide: false,
-      icon: <Icon.MagicWand className="w-4 h-4" />,
+      icon: <Icon.MagicWand className="h-4 w-4" />,
     },
   ],
 

@@ -165,7 +165,7 @@ const AllNotes = ({
   if (isLoading) {
     return (
       <div className="h-full">
-        {makewithsalinaroute && isPasteToNotes && (
+        {isPasteToNotes ? (
           <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: 5 }, (_, index) => (
               <SkeletonComponent
@@ -175,19 +175,19 @@ const AllNotes = ({
               />
             ))}
           </div>
+        ) : (
+          <div
+            className={cn(
+              'grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4',
+              (chatroute || documentroute) &&
+                'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+            )}
+          >
+            {Array.from({ length: 5 }, (_, index) => (
+              <NotesCardSkeleton key={`skeleton-${index}`} />
+            ))}
+          </div>
         )}
-
-        <div
-          className={cn(
-            'grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4',
-            (chatroute || documentroute) &&
-              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
-          )}
-        >
-          {Array.from({ length: 5 }, (_, index) => (
-            <NotesCardSkeleton key={`skeleton-${index}`} />
-          ))}
-        </div>
       </div>
     );
   }

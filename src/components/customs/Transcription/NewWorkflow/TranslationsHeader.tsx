@@ -735,7 +735,10 @@ const TranslationsHeader = () => {
                   <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown"
+                className={cn(
+                  'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown',
+                  status !== 'complete' && 'hidden',
+                )}
                 onClick={() => {
                   setIsTranscriptEditing(true);
                 }}
@@ -896,7 +899,8 @@ const TranslationsHeader = () => {
                 variant="ghost"
                 className={cn(
                   'ml-auto flex cursor-pointer items-center rounded-md px-2 duration-300 hover:bg-hover-dropdown',
-                  isTranslatingTranscript && 'pointer-events-none opacity-50',
+                  (isTranslatingTranscript || status !== 'complete') &&
+                    'pointer-events-none opacity-50',
                 )}
                 onClick={() => {
                   setIsTranslationsEditing(true);

@@ -101,7 +101,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
-        <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md px-2 focus:bg-transparent">
+        <div className="scrollbar h-full max-h-[250px] overflow-y-auto overflow-x-hidden rounded-md focus:bg-transparent">
           <AllNotes
             isContextMenu
             isPasteToNotes

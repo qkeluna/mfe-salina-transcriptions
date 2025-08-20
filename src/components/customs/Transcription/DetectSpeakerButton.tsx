@@ -1,8 +1,10 @@
 import { Button } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import {
   transcribeStore,
   useTranslatedStore,
+  useVideoStore,
   videoPlayerStore,
 } from '@/zustand/stores';
 import { ScanFace } from 'lucide-react';
@@ -21,6 +23,7 @@ const DetectSpeakerButton = () => {
   ]);
 
   const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+  const { status } = useVideoStore(['status']);
 
   const [searchParams] = useSearchParams();
   const processIdFromParams = searchParams.get('processId');
@@ -79,7 +82,10 @@ const DetectSpeakerButton = () => {
           setInsideModal(true);
         }}
         disabled={!isDataLoadingComplete || isTranscriptEditing}
-        className="select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80"
+        className={cn(
+          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80',
+          status !== 'complete' && 'pointer-events-none opacity-50',
+        )}
         icon={<ScanFace className="size-6" />}
       />
     </TooltipWrapper>
