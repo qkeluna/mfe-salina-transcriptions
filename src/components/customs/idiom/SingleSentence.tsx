@@ -63,9 +63,9 @@ import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import WordsSentence from './WordsSentence';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 type Props = TranscribeSentence & {
   isActive?: boolean;
@@ -615,6 +615,15 @@ const SingleSentence = (props: Props) => {
                         onClick={() => {
                           const fosQuery = `Discuss this figure of speech: ${detectedFigureOfSpeech}`;
 
+                          if (
+                            !activeSidePannel.includes('chat') &&
+                            (idiomsLang.idiomsMenus[0].id === idiomMenu.id ||
+                              idiomsLang.idiomsMenus[1].id === idiomMenu.id)
+                          ) {
+                            setActiveSidePannel(['chat']);
+                            setShowChatroom(true);
+                          }
+
                           if (idiomMenu.id === idiomsLang.idiomsMenus[0].id) {
                             setSearchParams(
                               (prev) => {
@@ -624,18 +633,13 @@ const SingleSentence = (props: Props) => {
                               { replace: true },
                             );
 
-                            if (!activeSidePannel.includes('chat')) {
-                              setActiveSidePannel(['chat']);
-                              setShowChatroom(true);
-                            }
-
                             setTimeout(() => {
                               setShowNotes(false);
                               setDefaultQuery({
                                 query: fosQuery,
                                 aiSearch: false,
                               });
-                            }, 1000);
+                            }, 500);
 
                             return;
                           }
@@ -649,18 +653,13 @@ const SingleSentence = (props: Props) => {
                               { replace: true },
                             );
 
-                            if (!activeSidePannel.includes('chat')) {
-                              setActiveSidePannel(['chat']);
-                              setShowChatroom(true);
-                            }
-
                             setTimeout(() => {
                               setShowNotes(false);
                               setDefaultQuery({
                                 query: fosQuery,
                                 aiSearch: true,
                               });
-                            }, 1000);
+                            }, 500);
                           }
                         }}
                         className={cn(
@@ -862,10 +861,14 @@ const SingleSentence = (props: Props) => {
                                             getTranslationService(
                                               isWordCountMatch,
                                             ),
-                                          sentence_id: _id,
+                                          sentence_id:
+                                            sentenceAdded?._id || _id,
                                           process_id: processIdFromParams!,
                                           version: version || 1,
-                                          translated_by: 'gpt', // fixed gpt for now
+                                          translated_by:
+                                            getTranslationService(
+                                              isWordCountMatch,
+                                            ),
                                         });
                                         socket.emit(
                                           'join_room',
