@@ -91,7 +91,7 @@ const SingleSentence = (props: Props) => {
   const processIdFromParams = searchParams.get('processId');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const [inProgress, setInProgress] = useState(false);
-  const [reprocess, setReprocess] = useState(false);
+  // const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { theme } = useTheme();
   const {
@@ -189,11 +189,13 @@ const SingleSentence = (props: Props) => {
 
   const {
     selectedMenu,
+    isReprocessCalled,
     setIsReprocessCalled,
     addTranslatedSentencesDetails,
     setTranslatedSentencesDetails,
   } = useIdiomsStore([
     'selectedMenu',
+    'isReprocessCalled',
     'setIsReprocessCalled',
     'addTranslatedSentencesDetails',
     'setTranslatedSentencesDetails',
@@ -811,13 +813,13 @@ const SingleSentence = (props: Props) => {
 
                               <div className="">
                                 <p className="break-words">
-                                  {reprocess && (
+                                  {isReprocessCalled && (
                                     <SkeletonComponent
                                       key={`seuggestedChange-skeleton-key-${suggested_correction}`}
                                       height={50}
                                     />
                                   )}
-                                  {!reprocess && suggested_correction}
+                                  {!isReprocessCalled && suggested_correction}
                                 </p>
                               </div>
                             </div>
@@ -825,7 +827,8 @@ const SingleSentence = (props: Props) => {
                             <div
                               className={cn(
                                 'mt-auto flex items-center justify-between pb-2',
-                                reprocess && 'pointer-events-none opacity-30',
+                                isReprocessCalled &&
+                                  'pointer-events-none opacity-30',
                               )}
                             >
                               <div className="flex items-center gap-3">
@@ -851,7 +854,7 @@ const SingleSentence = (props: Props) => {
                                     className="flex h-5 w-5 items-center justify-center p-0"
                                     icon={<Reload className="h-4 w-4" />}
                                     onClick={async () => {
-                                      setReprocess(true);
+                                      setIsReprocessCalled(true);
                                       try {
                                         await reprocessSuggestedCorrection({
                                           idioms_index: idiomIndex,
@@ -874,7 +877,7 @@ const SingleSentence = (props: Props) => {
                                           'join_room',
                                           processIdFromParams!,
                                         );
-                                        setIsReprocessCalled(true);
+                                        // setIsReprocessCalled(true);
                                       } catch (error) {
                                         const { message, serverResponse } =
                                           extractServerErrorMessage(error);
@@ -944,7 +947,7 @@ const SingleSentence = (props: Props) => {
     combinedIdioms,
     isTranslated,
     sentence,
-    reprocess,
+    isReprocessCalled,
     translatedSentencesDetails,
   ]);
 
