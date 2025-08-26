@@ -584,7 +584,8 @@ const SingleSentence = (props: Props) => {
                   </ContextMenuTrigger>
                 </DropdownMenuTrigger>
 
-                <ContextMenuContent className="flex">
+                <ContextMenuContent className="hidden">
+                  {/* TODO: remove hidden class when the context menu is enabled */}
                   {idiomsLang.idiomsMenus.map((idiomMenu) => {
                     if (idiomMenu.hasSubMenu) {
                       return (
