@@ -80,7 +80,10 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import {
+  transcriptionStore,
+  useTranscriptionStore,
+} from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
@@ -888,6 +891,14 @@ const VideoTranscription = () => {
 
       if (parseData.status === 'done') {
         setStatus('complete');
+
+        // store updated transcript immediately after transcription is complete
+        const updatedTranscript =
+          useTranscriptionStore.getState().transcriptByParagraphs;
+
+        if (updatedTranscript.length > 0) {
+          persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
+        }
       }
     });
   }, []);

@@ -123,7 +123,7 @@ export const useUploadVideo = () => {
     retry?: number;
   }) => {
     return useQuery<IGetLinksResponse, Error>(
-      ['chatrooms', payload],
+      ['video-links', payload],
       () => getVideoLinksDao(payload),
       {
         cacheTime: Infinity,
