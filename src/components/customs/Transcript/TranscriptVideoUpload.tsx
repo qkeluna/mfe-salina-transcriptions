@@ -1,15 +1,15 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-named-as-default */
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { EXTENSION_NAME_REGEX, TRANSCRIPT_YT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useRef } from 'react';
 import screenfull from 'screenfull';
-import { EXTENSION_NAME_REGEX, TRANSCRIPT_YT } from '@/lib/constants';
-import { useVideoStore } from '@/zustand/stores/videoStore';
 import VideoUploadController from '../Video/VideoUploadController';
-import VideoUploadPlayer from './VideoUploadPlayer';
 import TranscriptDescription from './TranscriptDescription';
+import VideoUploadPlayer from './VideoUploadPlayer';
 
 /**
  * Memoizes the component to optimize performance.
@@ -53,11 +53,11 @@ const TranscriptVideoUpload = () => {
     transcodedData.default_title;
 
   return (
-    <div className="bg-nav-main h-full">
-      <div className="flex flex-col h-full">
+    <div className="h-full bg-nav-main">
+      <div className="flex h-full flex-col">
         <div
           className={cn(
-            'bg-background-main w-full',
+            'w-full bg-background-main',
             videoDetails?.file_type === TRANSCRIPT_YT && '',
           )}
         >
@@ -65,21 +65,21 @@ const TranscriptVideoUpload = () => {
             id="video-parent-container"
             ref={videoContainerRef}
             className={cn(
-              'w-full relative h-full bg-red-500/0 ',
+              'relative h-full w-full bg-red-500/0',
               videoDetails?.file_type !== TRANSCRIPT_YT && 'h-full',
             )}
           >
             <div
               className={cn(
-                'w-full relative aspect-video',
+                'relative aspect-video w-full',
                 isFullscreen && 'h-[100%]',
               )}
             >
               {!insideModal && !showPip && <VideoUploadPlayer />}
 
-              <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
+              <div className="absolute bottom-1 right-1/2 w-full translate-x-1/2 bg-black/70 text-center">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (
-                  <p className="text-white break-words w-[80%] mx-auto">
+                  <p className="mx-auto w-[80%] break-words text-white">
                     {currentCloseCaption}
                   </p>
                 )}
@@ -88,7 +88,7 @@ const TranscriptVideoUpload = () => {
 
             <div
               className={cn(
-                'w-full border-b border-stroke-card pt-2 bg-red-500/0 hidden',
+                'hidden w-full border-b border-stroke-card bg-red-500/0 pt-2',
                 isFullscreen && 'bg-black/50',
               )}
             >
@@ -99,7 +99,7 @@ const TranscriptVideoUpload = () => {
 
         <div
           className={cn(
-            'p-4 border-t border-borderColor-400  flex flex-col gap-2 w-full flex-1 h-[10%]',
+            'flex h-[10%] w-full flex-1 flex-col gap-2 border-t border-borderColor-400 p-4',
           )}
         >
           <TranscriptDescription transcriptName={transcriptName} />

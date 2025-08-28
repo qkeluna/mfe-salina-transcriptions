@@ -267,39 +267,69 @@ const VideoTranscript = ({ className = '' }: Props) => {
       (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
     );
 
+    // separate missing transcript edits from regular edits
+    const missingTranscriptEdits: typeof filteredPayload = [];
+    const regularEdits: typeof filteredPayload = [];
+
+    filteredPayload.forEach((edit) => {
+      const paragraph = transcriptByParagraphs.find(
+        (p) => p._id === edit.paragraph_id,
+      );
+
+      if (paragraph?.is_missing_transcript) {
+        missingTranscriptEdits.push(edit);
+      } else {
+        regularEdits.push(edit);
+      }
+    });
+
     try {
       const clonedTranscript = [...transcriptByParagraphs];
 
       let updatedCaptionIds: string[] = [];
       let updatedSentenceIds: string[] = [];
 
+      // handle all edits (both missing and regular) for local state updates
       latestEdits.forEach((edit) => {
         const index = clonedTranscript.findIndex(
           (item) => item._id === edit.paragraph_id,
         );
 
         if (index !== -1) {
+          const paragraph = clonedTranscript[index];
+
           clonedTranscript[index] = {
             ...clonedTranscript[index],
+            text: edit.paragraph_text,
             timestamp_text: edit.paragraph_text,
             timestamp_start: edit.paragraph_start,
             timestamp_end: edit.paragraph_end,
             words: populateWords(edit.paragraph_text),
-            syncing_status: 'pending',
+            // for missing transcripts, mark as edited since we only update locally
+            // for regular transcripts, mark as pending until API call completes
+            syncing_status: paragraph.is_missing_transcript
+              ? 'edited'
+              : 'pending',
           };
         }
 
-        // Check for any overlap between the time ranges of the captions and paragraph
-        updatedCaptionIds = getOverlappingTranscripts({
-          edit,
-          type: 'close_caption',
-        });
+        if (
+          !missingTranscriptEdits.some(
+            (missing) => missing.paragraph_id === edit.paragraph_id,
+          )
+        ) {
+          // Check for any overlap between the time ranges of the captions and paragraph
+          updatedCaptionIds = getOverlappingTranscripts({
+            edit,
+            type: 'close_caption',
+          });
 
-        // Check for any overlap between the time ranges of the sentences and paragraph
-        updatedSentenceIds = getOverlappingTranscripts({
-          edit,
-          type: 'sentence',
-        });
+          // Check for any overlap between the time ranges of the sentences and paragraph
+          updatedSentenceIds = getOverlappingTranscripts({
+            edit,
+            type: 'sentence',
+          });
+        }
       });
 
       setTranscriptByParagraphs(clonedTranscript);
@@ -314,142 +344,145 @@ const VideoTranscript = ({ className = '' }: Props) => {
         resetReactVirtualized();
       });
 
-      // make the function async promise
-      await new Promise<void>((resolve, reject) => {
-        batchUpdateParagraphMute(
-          {
-            process_id: processId || '',
-            paragraph_updates: filteredPayload as PendingParagraphEdits[],
-          },
-          {
-            onSuccess: async (response) => {
-              const responseData = response.data;
+      // only call API for regular edits then skip missing transcript edits
+      if (regularEdits.length > 0) {
+        // make the function async promise
+        await new Promise<void>((resolve, reject) => {
+          batchUpdateParagraphMute(
+            {
+              process_id: processId || '',
+              paragraph_updates: regularEdits as PendingParagraphEdits[],
+            },
+            {
+              onSuccess: async (response) => {
+                const responseData = response.data;
 
-              if (responseData && responseData.paragraph_timestamps) {
-                const transformedResponse =
-                  responseData.paragraph_timestamps.map((item) => ({
-                    ...item,
-                    timestamp_text: item.paragraph_text,
-                    words: item.words.map((word) => ({
-                      ...word,
-                      timestamp_text: word.word || word.timestamp_text,
-                    })),
-                  }));
+                if (responseData && responseData.paragraph_timestamps) {
+                  const transformedResponse =
+                    responseData.paragraph_timestamps.map((item) => ({
+                      ...item,
+                      timestamp_text: item.paragraph_text,
+                      words: item.words.map((word) => ({
+                        ...word,
+                        timestamp_text: word.word || word.timestamp_text,
+                      })),
+                    }));
 
-                const updatedTranscript = clonedTranscript.map(
-                  (clonedParagraph) => {
-                    const matchedParagraph = transformedResponse.find(
-                      (apiParagraph) =>
-                        apiParagraph.paragraph_id === clonedParagraph._id,
-                    );
+                  const updatedTranscript = clonedTranscript.map(
+                    (clonedParagraph) => {
+                      const matchedParagraph = transformedResponse.find(
+                        (apiParagraph) =>
+                          apiParagraph.paragraph_id === clonedParagraph._id,
+                      );
 
-                    const matchOldParagraph = transformedResponse.find(
-                      (apiParagraph) =>
-                        apiParagraph.paragraph_old_id === clonedParagraph._id,
-                    );
+                      const matchOldParagraph = transformedResponse.find(
+                        (apiParagraph) =>
+                          apiParagraph.paragraph_old_id === clonedParagraph._id,
+                      );
 
-                    if (matchOldParagraph) {
-                      return {
-                        ...clonedParagraph,
-                        _id: matchOldParagraph.paragraph_id,
-                        timestamp_text: matchOldParagraph.paragraph_text,
-                        words: matchOldParagraph.words,
-                        syncing_status: 'synced' as SyncingStatus,
-                      };
+                      if (matchOldParagraph) {
+                        return {
+                          ...clonedParagraph,
+                          _id: matchOldParagraph.paragraph_id,
+                          timestamp_text: matchOldParagraph.paragraph_text,
+                          words: matchOldParagraph.words,
+                          syncing_status: 'synced' as SyncingStatus,
+                        };
+                      }
+
+                      if (matchedParagraph) {
+                        return {
+                          ...clonedParagraph,
+                          timestamp_text: matchedParagraph.paragraph_text,
+                          words: matchedParagraph.words.map((word) => ({
+                            ...word,
+                            timestamp_text: word.word || word.timestamp_text,
+                          })),
+                          syncing_status: 'synced' as SyncingStatus,
+                        };
+                      }
+
+                      return clonedParagraph;
+                    },
+                  );
+
+                  // only process merge operations for regular edits
+                  regularEdits.forEach((edit) => {
+                    if (edit.type === 'merge' && edit.paragraph_text === '') {
+                      const paragraphIndex = updatedTranscript.findIndex(
+                        (p) => p._id === edit.paragraph_id,
+                      );
+
+                      if (paragraphIndex !== -1) {
+                        updatedTranscript[paragraphIndex] = {
+                          ...updatedTranscript[paragraphIndex],
+                          timestamp_text: '',
+                          words: [],
+                          syncing_status: 'synced' as SyncingStatus,
+                        };
+                      }
                     }
-
-                    if (matchedParagraph) {
-                      return {
-                        ...clonedParagraph,
-                        timestamp_text: matchedParagraph.paragraph_text,
-                        words: matchedParagraph.words.map((word) => ({
-                          ...word,
-                          timestamp_text: word.word || word.timestamp_text,
-                        })),
-                        syncing_status: 'synced' as SyncingStatus,
-                      };
-                    }
-
-                    return clonedParagraph;
-                  },
-                );
-
-                latestEdits.forEach((edit) => {
-                  if (edit.type === 'merge' && edit.paragraph_text === '') {
-                    const paragraphIndex = updatedTranscript.findIndex(
-                      (p) => p._id === edit.paragraph_id,
-                    );
-
-                    if (paragraphIndex !== -1) {
-                      updatedTranscript[paragraphIndex] = {
-                        ...updatedTranscript[paragraphIndex],
-                        timestamp_text: '',
-                        words: [],
-                        syncing_status: 'synced' as SyncingStatus,
-                      };
-                    }
-                  }
-                });
-
-                const filteredMergeParagraphs = updatedTranscript
-                  .filter((paragraph) => paragraph.timestamp_text !== '')
-                  .map((paragraph) => ({
-                    ...paragraph,
-                    syncing_status: paragraph.syncing_status
-                      ? ('synced' as SyncingStatus)
-                      : paragraph.syncing_status,
-                  }));
-
-                setTranscriptByParagraphs(filteredMergeParagraphs);
-
-                resetReactVirtualized();
-
-                await mergeCorrespondingTranslations();
-
-                setTimeout(async () => {
-                  const transcriptStatus = updatedTranscript.map((item) => ({
-                    ...item,
-                    syncing_status:
-                      item.syncing_status === 'synced'
-                        ? ''
-                        : item.syncing_status,
-                  }));
-
-                  setTranscriptByParagraphs(transcriptStatus);
-                  persistVideoTranscriptParagraphsIDB(
-                    processId || '',
-                    true,
-                    0,
-                    transcriptStatus,
-                  ).then(() => {
-                    resetReactVirtualized();
                   });
-                }, 3000);
 
-                await refetchAllOriginalTranscripts({
-                  processId: processId || '',
-                  // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
-                  segment_ids: updatedCaptionIds,
-                  sentence_ids: updatedSentenceIds,
-                });
+                  const filteredMergeParagraphs = updatedTranscript
+                    .filter((paragraph) => paragraph.timestamp_text !== '')
+                    .map((paragraph) => ({
+                      ...paragraph,
+                      syncing_status: paragraph.syncing_status
+                        ? ('synced' as SyncingStatus)
+                        : paragraph.syncing_status,
+                    }));
 
-                queryClient.invalidateQueries({
-                  queryKey: ['version-history'],
-                });
+                  setTranscriptByParagraphs(filteredMergeParagraphs);
 
-                resolve();
-              } else {
-                reject(new Error('No paragraph timestamps in response'));
-              }
+                  resetReactVirtualized();
+
+                  await mergeCorrespondingTranslations();
+
+                  setTimeout(async () => {
+                    const transcriptStatus = updatedTranscript.map((item) => ({
+                      ...item,
+                      syncing_status:
+                        item.syncing_status === 'synced'
+                          ? ''
+                          : item.syncing_status,
+                    }));
+
+                    setTranscriptByParagraphs(transcriptStatus);
+                    persistVideoTranscriptParagraphsIDB(
+                      processId || '',
+                      true,
+                      0,
+                      transcriptStatus,
+                    ).then(() => {
+                      resetReactVirtualized();
+                    });
+                  }, 3000);
+
+                  await refetchAllOriginalTranscripts({
+                    processId: processId || '',
+                    // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+                    segment_ids: updatedCaptionIds,
+                    sentence_ids: updatedSentenceIds,
+                  });
+
+                  queryClient.invalidateQueries({
+                    queryKey: ['version-history'],
+                  });
+
+                  resolve();
+                } else {
+                  reject(new Error('No paragraph timestamps in response'));
+                }
+              },
+              onError: (error) => {
+                setIsSavingEdits(false);
+                reject(error);
+              },
             },
-            onError: (error) => {
-              console.error('mutation error', error);
-              setIsSavingEdits(false);
-              reject(error);
-            },
-          },
-        );
-      });
+          );
+        });
+      }
 
       setIsSavingEdits(false);
     } catch (err) {
@@ -458,7 +491,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       const failedTranscript = transcriptByParagraphs.map((item) => ({
         ...item,
         syncing_status:
-          item.syncing_status === 'pending'
+          item.syncing_status === 'pending' && !item.is_missing_transcript
             ? ('failed' as SyncingStatus)
             : item.syncing_status,
       }));

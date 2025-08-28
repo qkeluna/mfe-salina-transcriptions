@@ -274,7 +274,8 @@ const VideoGeneratedTimeline = memo(
           const segmentBefore = findPreviousWithId(index);
           const segmentAfter = findNextWithId(index);
 
-          if (!transcript._id) {
+          // if (!transcript._id) {
+          if (!transcript._id || transcript.is_missing_transcript) {
             return (
               <VideoTimelineAddCard
                 endTime={endTime}

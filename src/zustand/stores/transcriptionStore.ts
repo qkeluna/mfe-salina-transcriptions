@@ -1,3 +1,10 @@
+/* eslint-disable no-underscore-dangle */
+import {
+  removeDuplicateObjectBaseOnTimestamp,
+  sortByTimestampEnd,
+  sortByTimestampStart,
+} from '@/lib/helpers/stringHelpers';
+import { ReprocessStatus } from '@/lib/typings/ICommon';
 import {
   TranscribeSegment,
   TranscribeSentence,
@@ -5,10 +12,6 @@ import {
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
-import {
-  removeDuplicateObjectBaseOnTimestamp,
-  sortByTimestampStart,
-} from '@/lib/helpers/stringHelpers';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface TranscribeState {
@@ -21,6 +24,12 @@ interface TranscribeState {
 
   addTranscriptByParagraphs: (
     transcriptByParagraphs: TranscriptByParagraphs,
+    sortBy?: 'timestamp_start' | 'timestamp_end',
+  ) => void;
+
+  updateParagraphReprocessStatus: (
+    paragraphId: string,
+    reprocessStatus: ReprocessStatus,
   ) => void;
 
   // transcript by sentences
@@ -75,7 +84,10 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
       };
     }),
 
-  addTranscriptByParagraphs: (transcriptByParagraphs: TranscriptByParagraphs) =>
+  addTranscriptByParagraphs: (
+    transcriptByParagraphs: TranscriptByParagraphs,
+    sortBy: 'timestamp_start' | 'timestamp_end' = 'timestamp_start',
+  ) =>
     set((state) => {
       const combinedData = [
         ...state.transcriptByParagraphs,
@@ -90,12 +102,30 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
       });
 
       const uniqueData = removeDuplicateObjectBaseOnTimestamp(reformattedData);
-      const sortedData = sortByTimestampStart(uniqueData);
+
+      let sortedData = [];
+      if (sortBy === 'timestamp_end') {
+        sortedData = sortByTimestampEnd(uniqueData);
+      } else {
+        sortedData = sortByTimestampStart(uniqueData);
+      }
 
       return {
         transcriptByParagraphs: sortedData,
       };
     }),
+
+  updateParagraphReprocessStatus: (
+    paragraphId: string,
+    reprocessStatus: ReprocessStatus,
+  ) =>
+    set((state) => ({
+      transcriptByParagraphs: state.transcriptByParagraphs.map((paragraph) =>
+        paragraph._id === paragraphId
+          ? { ...paragraph, reprocess_status: reprocessStatus }
+          : paragraph,
+      ),
+    })),
 
   // transcript by sentences
   transcriptBySentences: [],

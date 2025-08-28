@@ -93,8 +93,8 @@ const TranslateVideoButton = ({
   };
 
   return (
-    <div className="flex justify-end items-center gap-[2rem] bg-card-main p-2">
-      <div className="flex items-center gap-2 m-0 p-0">
+    <div className="flex items-center justify-end gap-[2rem] bg-card-main p-2">
+      <div className="m-0 flex items-center gap-2 p-0">
         <Checkbox
           checked={wordMatch}
           onCheckedChange={handleWordMatch}
@@ -102,14 +102,14 @@ const TranslateVideoButton = ({
         />
         <label
           htmlFor="match-word-count-checkbox"
-          className="text-sm font-medium cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 m-0 pt-[0.1rem]"
+          className="m-0 cursor-pointer pt-[0.1rem] text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
         >
           Match Word Count
         </label>
       </div>
       <DropdownMenuItem
         asChild
-        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90 focus:text-white focus-visible:ring-0"
+        className="cursor-pointer rounded-[.3rem] focus:bg-primary-500/90 focus:text-white focus-visible:ring-0"
       >
         <Button className="" disabled={!language} onClick={clickTranslate}>
           Translate

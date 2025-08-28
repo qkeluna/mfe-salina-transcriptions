@@ -113,7 +113,7 @@ const TrancriptionDownloadButton = ({
       <DropdownMenuTrigger
         disabled={!!processStatus?.statusInPercentage || status !== 'complete'}
         className={cn(
-          'disabled:opacity-50 disabled:pointer-events-none',
+          'disabled:pointer-events-none disabled:opacity-50',
           disableClick && 'pointer-events-none',
         )}
       >
@@ -125,9 +125,9 @@ const TrancriptionDownloadButton = ({
         >
           <Button
             id="transcription-salina-download-transcript"
-            icon={<Download className="w-5 h-5 text-icon-main" />}
+            icon={<Download className="h-5 w-5 text-icon-main" />}
             variant="ghost"
-            className="!text-[14px] hover:bg-hover-icon p-2"
+            className="p-2 !text-[14px] hover:bg-hover-icon"
             childClass={cn(
               'capitalize font-semibold flex-row-reverse !text-[14px]',
             )}
@@ -136,12 +136,12 @@ const TrancriptionDownloadButton = ({
           </Button>
         </TooltipWrapper>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="px-2 ">
+      <DropdownMenuContent className="px-2">
         <DropdownMenuItem
           id="transcription-salina-download-transcript-srt"
           key="srt"
           textValue="srt"
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={() => {
             handleDownloadTranscript('srt', false);
           }}
@@ -156,7 +156,7 @@ const TrancriptionDownloadButton = ({
           id="transcription-salina-download-transcript-vvt"
           key="vtt"
           textValue="vtt"
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={() => {
             handleDownloadTranscript('vtt', false);
           }}
@@ -171,7 +171,7 @@ const TrancriptionDownloadButton = ({
           id="transcription-salina-download-transcript-txt"
           key="txt"
           textValue="txt"
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={() => {
             handleDownloadTranscript('txt', false);
           }}
@@ -188,7 +188,7 @@ const TrancriptionDownloadButton = ({
               id="translation-salina-download-transcript-srt"
               key="srt"
               textValue="srt"
-              className={`cursor-pointer `}
+              className="cursor-pointer"
               onClick={() => {
                 handleDownloadTranscript('srt', true);
               }}
@@ -199,7 +199,7 @@ const TrancriptionDownloadButton = ({
               id="translation-salina-download-transcript-vtt"
               key="vtt"
               textValue="vtt"
-              className={`cursor-pointer `}
+              className="cursor-pointer"
               onClick={() => {
                 handleDownloadTranscript('vtt', true);
               }}
@@ -210,7 +210,7 @@ const TrancriptionDownloadButton = ({
               id="translation-salina-download-transcript-txt"
               key="txt"
               textValue="txt"
-              className={`cursor-pointer `}
+              className="cursor-pointer"
               onClick={() => {
                 handleDownloadTranscript('txt', true);
               }}

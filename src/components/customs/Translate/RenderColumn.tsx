@@ -28,6 +28,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 type RenderLanguageProps = {
   index: number;
   firstLetter?: string;
+  isInReprocessModal?: boolean;
 } & LanguageProps;
 
 const RenderColumn: React.FC<{
@@ -37,6 +38,8 @@ const RenderColumn: React.FC<{
   handleLanguageSelect: (language: LanguageProps) => void;
   isFor?: 'docs' | 'video';
   hasJoyride?: boolean;
+  isInReprocessModal?: boolean;
+  onCloseDropdown?: () => void;
 }> = ({
   languageOptions,
   handleLanguageSelect,
@@ -44,10 +47,15 @@ const RenderColumn: React.FC<{
   isVideo,
   isFor,
   hasJoyride = false,
+  isInReprocessModal = false,
+  onCloseDropdown,
 }) => {
   const { pathname } = useLocation();
   const makewithsalina = pathname.includes('makewithai');
-  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { videoDetails, setReprocessLanguage } = transcribeStore([
+    'videoDetails',
+    'setReprocessLanguage',
+  ]);
   const [searchParams, setSearchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
@@ -93,6 +101,12 @@ const RenderColumn: React.FC<{
     () => [],
   );
 
+  // Calculate languages per column - use MAX_LANG_PER_COL if not in reprocess modal
+  const totalLanguages = sortedLanguages.length;
+  const languagesPerColumn = isInReprocessModal
+    ? Math.ceil(totalLanguages / columns)
+    : MAX_LANG_PER_COL;
+
   let columnIndex = 0;
   let languagesAdded = 0;
 
@@ -107,7 +121,8 @@ const RenderColumn: React.FC<{
       columnsArray[columnIndex].push(languageWithIndex);
       languagesAdded++;
 
-      if (languagesAdded === MAX_LANG_PER_COL) {
+      // Use dynamic languagesPerColumn (which could be MAX_LANG_PER_COL or calculated value)
+      if (languagesAdded === languagesPerColumn && columnIndex < columns - 1) {
         languagesAdded = 0;
         columnIndex++;
       }
@@ -132,28 +147,6 @@ const RenderColumn: React.FC<{
     if (!allTranslatedLanguages) return false;
 
     if (Object.keys(allTranslatedLanguages).length === 0) return false;
-
-    // if (isVideo) {
-    //   const reducer = Object.entries(allTranslatedLanguages!).reduce(
-    //     (acc, [key, value]) => {
-    //       // Extract keys of the nested object
-    //       const nestedKeys = Object.keys(value as { [key: string]: string });
-
-    //       // Assign these keys to the current key in the accumulator object
-    //       return { ...acc, [key]: nestedKeys };
-    //     },
-    //     {},
-    //   ) as { [key: string]: [] };
-
-    //   const FilterByModel = reducer[`${selectedPlatform}`] as String[];
-    //   // console.log(FilterByModel);
-    //   // console.log(language.value);
-    //   // console.log(FilterByModel.includes(language.value));
-
-    //   if (!FilterByModel) return undefined;
-
-    //   return FilterByModel.includes(language.value);
-    // }
 
     const translatedLanguageCode = videoDetails?.translations
       // uncomment this to filter by model
@@ -187,17 +180,17 @@ const RenderColumn: React.FC<{
   if (isFor === 'docs') {
     return columnsArray.map((column, columnIndex) => (
       <div key={columnIndex} className="flex w-full">
-        <div className="flex flex-col w-full">
+        <div className="flex w-full flex-col">
           {column.map((language) => {
             return (
               <div
                 id={`${language.value}-item-column`}
                 key={language.value}
                 className={cn(
-                  'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main hover:bg-hover-main',
+                  'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm hover:bg-hover-main focus:bg-hover-main',
                   videoDetails?.transcribe_language === language.label &&
                     !makewithsalina &&
-                    'opacity-50 pointer-events-none', // disable
+                    'pointer-events-none opacity-50', // disable
                   renderTranslatedLanguage({ language }) &&
                     'bg-background-main focus:bg-background-main',
                   selectedTranslatedOption({ language }) &&
@@ -234,7 +227,7 @@ const RenderColumn: React.FC<{
                 {language.index === 0 && (
                   <span
                     className={cn(
-                      'pr-3 text-text-[#A4A39F] items-center font-bold w-[20px]',
+                      'text-text-[#A4A39F] w-[20px] items-center pr-3 font-bold',
                       theme === 'light' && 'text-[#27286D]',
                     )}
                   >
@@ -242,17 +235,17 @@ const RenderColumn: React.FC<{
                   </span>
                 )}
                 {language.index > 0 && (
-                  <span className="pr-3 invisible font-bold w-[20px]">
+                  <span className="invisible w-[20px] pr-3 font-bold">
                     {language.firstLetter}
                   </span>
                 )}
-                <div className="flex items-center justify-between w-[90px]">
+                <div className="flex w-[90px] items-center justify-between">
                   <span className="truncate">{language.label}</span>
                   {selectedTranslatedOption({ language }) && (
                     <div className="items-end">
                       <Icon.CheckCircle
                         checkColor="rgb(34 197 94)"
-                        className="w-4 text-green-500 ml-2 h-full"
+                        className="ml-2 h-full w-4 text-green-500"
                       />
                     </div>
                   )}
@@ -277,34 +270,42 @@ const RenderColumn: React.FC<{
 
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex px-1">
-      <div className="flex flex-col gap-1">
+      <div
+        className={cn('flex flex-col gap-1', isInReprocessModal && 'gap-[2px]')}
+      >
         {column.map((language) => {
           return (
             <DropdownMenuItem
               id={`${language.value}-item-column`}
               key={language.value}
               className={cn(
-                'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main',
+                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm focus:bg-hover-main',
 
                 videoDetails?.transcribe_language === language.label &&
                   !makewithsalina &&
-                  'opacity-50 pointer-events-none bg-[#F5F5F5] focus:[#F5F5F5]', // disable
+                  'focus:[#F5F5F5] pointer-events-none bg-[#F5F5F5] opacity-50', // disable
 
                 renderTranslatedLanguage({ language }) &&
-                  'bg-[#F0FFF2] focus:bg-[#F0FFF2] text-black focus:text-black',
+                  'bg-[#F0FFF2] text-black focus:bg-[#F0FFF2] focus:text-black',
 
                 videoDetails?.transcribe_language === language.label &&
                   makewithsalina &&
-                  'bg-[#F5F5F5] focus:bg-[#F5F5F5] text-black focus:text-black',
+                  'bg-[#F5F5F5] text-black focus:bg-[#F5F5F5] focus:text-black',
 
                 selectedTranslatedOption({ language }) &&
-                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
+                  'bg-[#BEFFC6] text-black focus:bg-[#BEFFC6] focus:text-black',
 
                 selectedLanguage?.value === language.value &&
-                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
+                  'bg-[#E8F3FF] text-black focus:bg-[#E8F3FF] focus:text-black',
               )}
               onSelect={(e) => {
                 e.preventDefault();
+
+                if (isInReprocessModal) {
+                  setReprocessLanguage(language);
+                  onCloseDropdown?.();
+                  return;
+                }
 
                 if (hasJoyride && isTourOpen && !user?.salina_walkthrough) {
                   setLanguageDropdownOpen(false);
@@ -337,16 +338,16 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span className="pr-3 w-[20px] items-center font-medium text-base text-[#1462EC]">
+                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#1462EC]">
                   {language.firstLetter}
                 </span>
               )}
               {language.index > 0 && (
-                <span className="pr-3 invisible font-bold w-[20px]">
+                <span className="invisible w-[20px] pr-3 font-bold">
                   {language.firstLetter}
                 </span>
               )}
-              <div className="flex items-center justify-between w-[90px]">
+              <div className="flex w-[90px] items-center justify-between">
                 <span
                   className={cn(
                     'truncate',
@@ -361,7 +362,7 @@ const RenderColumn: React.FC<{
                   <div className="items-end">
                     <Icon.CheckCircle
                       checkColor="rgb(34 197 94)"
-                      className="w-4 text-green-500 ml-2 h-full"
+                      className="ml-2 h-full w-4 text-green-500"
                     />
                   </div>
                 )}

@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { allLanguage } from '@/lib/static/languages/Languages';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import {
@@ -10,7 +9,7 @@ import {
   useTranslatedStore,
   useVideoStore,
 } from '@/zustand/stores';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import DetectSpeakerButton from '../DetectSpeakerButton';
@@ -19,7 +18,6 @@ import SearchButtonForTranscript from '../SearchButtonForTranscript';
 import SentencesHeader from '../SentencesHeader';
 import TranscriptSelector from '../TranscriptSelector';
 import VideoTranslateButton from '../VideoTranslateButton';
-import { Language } from './TranslationsHeader';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
 
 const TranscriptPanelHeader = () => {
@@ -40,6 +38,7 @@ const TranscriptPanelHeader = () => {
   ]);
 
   const { status } = useVideoStore(['status']);
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { isTranslatingTranscript } = useTranslatedStore([
     'isTranslatingTranscript',
@@ -62,6 +61,7 @@ const TranscriptPanelHeader = () => {
       setActiveSidePannel(['video']);
     }
   }, [pathname, activeSidePannel, setActiveSidePannel]);
+
   return (
     <div
       className="scrollbar flex justify-between !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4 py-2"
@@ -121,6 +121,7 @@ const TranscriptPanelHeader = () => {
                 }
 
                 setIsTranscriptEditing(true);
+                resetReactVirtualized();
               }}
             />
           </TooltipWrapper>
@@ -141,44 +142,5 @@ const TranscriptPanelHeader = () => {
 export default memo(TranscriptPanelHeader);
 
 const VideoTranslateButtonParent = () => {
-  const googleLanguagesMemo = useMemo(() => {
-    if (allLanguage && allLanguage.length > 0) {
-      const transformedData = allLanguage
-        .map((item: SelectedLanguage) => ({
-          label: item.label,
-          value: item.value,
-        }))
-        .sort((a: SelectedLanguage, b: SelectedLanguage) => {
-          if (a.label < b.label) return -1;
-          if (a.label > b.label) return 1;
-          return 0;
-        });
-
-      return transformedData;
-    }
-    return [];
-  }, [allLanguage]);
-
-  const combinedSupportedLanguage: Language[] = useMemo(() => {
-    const combined = [
-      // ...sieveLanguagesMemo,
-      // ...yandexLanguagesMemo,
-      ...googleLanguagesMemo,
-    ];
-    const uniqueLanguages = new Map();
-
-    combined.forEach((language) => {
-      uniqueLanguages.set(language.value, language);
-    });
-
-    return Array.from(uniqueLanguages.values()).sort((a, b) =>
-      a.label.localeCompare(b.label),
-    );
-  }, [allLanguage]);
-
-  return (
-    <VideoTranslateButton
-      combinedSupportedLanguage={combinedSupportedLanguage}
-    />
-  );
+  return <VideoTranslateButton />;
 };

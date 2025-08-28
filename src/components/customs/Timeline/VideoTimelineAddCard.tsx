@@ -4,21 +4,13 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
-import {
-  convertSecondsToTimestamp,
-  timestampToSeconds,
-} from '@/lib/helpers/stringHelpers';
-import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { cn, getTranslationService } from '@/lib/utils';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import ObjectID from 'bson-objectid';
-import { PlusCircle } from 'lucide-react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import useTranslate from '@/hooks/useTranslate';
 import {
   getVideoTranslationsIDB,
   persistVideoTranscriptCloseCaptionIDB,
@@ -26,19 +18,30 @@ import {
   removeVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
+  convertSecondsToTimestamp,
+  timestampToSeconds,
+} from '@/lib/helpers/stringHelpers';
+import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
+import {
   TranscribeSegment,
   TranscribeWord,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useState } from 'react';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useQueryClient } from 'react-query';
 import {
   AddNewTranslatedSegmentPayload,
   TranslatedCloseCaption,
 } from '@/lib/typings/salinaV2/ISalinaTranslated';
-import { useTranslateService } from '@/dataServices/salina/translateService';
-import useTranslate from '@/hooks/useTranslate';
+import { cn, getTranslationService } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import ObjectID from 'bson-objectid';
+import { PlusCircle } from 'lucide-react';
+import { useState } from 'react';
+import { useQueryClient } from 'react-query';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 interface SegmentType {
   _id: string;
@@ -63,7 +66,7 @@ export const VideoTimelineAddCard = ({
 }: Props) => {
   const queryClient = useQueryClient();
 
-  const { timestamp_end, timestamp_start } = transcript;
+  const { timestamp_end, timestamp_start, is_missing_transcript } = transcript;
   const [isLoading, setIsLoading] = useState(false);
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
@@ -90,9 +93,14 @@ export const VideoTimelineAddCard = ({
   const { showTranslatedSentences, handleGetTranslationTranscript } =
     useTranslate();
 
-  const { closeCaptionDetails, setCloseCaptionDetails } = transcribeStore([
+  const {
+    closeCaptionDetails,
+    setCloseCaptionDetails,
+    setOpenReprocessModalData,
+  } = transcribeStore([
     'closeCaptionDetails',
     'setCloseCaptionDetails',
+    'setOpenReprocessModalData',
   ]);
 
   const { setSentencesDetails, setTranslatedSentencesDetails } = useIdiomsStore(
@@ -147,173 +155,12 @@ export const VideoTimelineAddCard = ({
     return convertSecondsToTimestamp(adjustedSeconds);
   };
 
+  const startSeconds = timestampToSeconds(timestamp_start!);
+  const endSeconds = timestampToSeconds(timestamp_end!);
+  const duration = endSeconds - startSeconds;
+
   // add card right alignment
   const right = endTimeToWidth - cardAlignmentEnd;
-
-  // // Update translatedSentencesDetails with the new translated sentence
-  // const updateTranslatedSentences = (
-  //   translationResponse: AddTranslatedSegmentResponse,
-  //   startTimestamp: string,
-  //   endTimestamp: string,
-  // ) => {
-  //   let updatedTranslatedSentences = [...translatedSentencesDetails];
-
-  //   try {
-  //     if (translationResponse && translationResponse.data.translated_sentence) {
-  //       const newTranslatedSentence: TranscribeSentence = {
-  //         _id: translationResponse.data.translated_sentence,
-  //         timestamp_start: startTimestamp,
-  //         timestamp_end: endTimestamp,
-  //         timestamp_text: '',
-  //         sentence: '',
-  //         sentence_idx: updatedTranslatedSentences.length,
-  //         words: translationResponse.data.translated_words.map((word) => ({
-  //           ...word,
-  //           _id: word._id || `word-${Math.random()}`,
-  //           timestamp_text: word.timestamp_text || '',
-  //           timestamp_start: word.timestamp_start || '',
-  //           timestamp_end: word.timestamp_end || '',
-  //           speaker: word.speaker || 'etc',
-  //           version: 0,
-  //         })),
-  //       };
-
-  //       const insertIndex = updatedTranslatedSentences.findIndex(
-  //         (sentence) =>
-  //           timestampToSeconds(sentence.timestamp_start) >
-  //           timestampToSeconds(startTimestamp),
-  //       );
-
-  //       if (insertIndex !== -1) {
-  //         updatedTranslatedSentences.splice(
-  //           insertIndex,
-  //           0,
-  //           newTranslatedSentence,
-  //         );
-  //       } else {
-  //         updatedTranslatedSentences.push(newTranslatedSentence);
-  //       }
-
-  //       updatedTranslatedSentences = updatedTranslatedSentences.map(
-  //         (sentence, idx) => ({
-  //           ...sentence,
-  //           sentence_idx: idx,
-  //         }),
-  //       );
-  //     }
-
-  //     return updatedTranslatedSentences;
-  //   } catch (error) {
-  //     console.error(error);
-  //     return updatedTranslatedSentences;
-  //   }
-  // };
-
-  // Update showTranslatedData with the new translated segment
-  // const updateTranslatedData = (
-  //   translationResponse: AddTranslatedSegmentResponse,
-  //   startTimestamp: string,
-  //   endTimestamp: string,
-  // ) => {
-  //   let updatedTranslatedData = [...showTranslatedData];
-
-  //   try {
-  //     if (!translationResponse.data.translated_paragraph) {
-  //       const newSegment: Segment = {
-  //         _id: translationResponse.data.translated_segment,
-  //         segment_idx: 0,
-  //         timestamp_text: '',
-  //         timestamp_start: startTimestamp,
-  //         timestamp_end: endTimestamp,
-  //         speaker: 'etc',
-  //         words: translationResponse.data.translated_words,
-  //       };
-
-  //       const newParagraph = {
-  //         _id: `${Math.random()}-${new Date().getTime()}`, // temp only need id from BE
-  //         timestamp_start: startTimestamp,
-  //         timestamp_end: endTimestamp,
-  //         timestamp_text: '',
-  //         segments: [newSegment],
-  //         index_item: 0,
-  //         transcription_segment: 0,
-  //       };
-
-  //       const insertIndex = updatedTranslatedData.findIndex(
-  //         (paragraph) =>
-  //           timestampToSeconds(paragraph.timestamp_start) >
-  //           timestampToSeconds(startTimestamp),
-  //       );
-
-  //       if (insertIndex !== -1) {
-  //         updatedTranslatedData.splice(insertIndex, 0, newParagraph);
-  //       } else {
-  //         updatedTranslatedData.push(newParagraph);
-  //       }
-
-  //       updatedTranslatedData = updatedTranslatedData.map((paragraph, idx) => ({
-  //         ...paragraph,
-  //         index_item: idx,
-  //         transcription_segment: idx,
-  //       }));
-  //     } else {
-  //       for (let i = 0; i < updatedTranslatedData.length; i++) {
-  //         const transcriptData = updatedTranslatedData[i];
-
-  //         const insertIndex = transcriptData.segments.findIndex(
-  //           (segment) =>
-  //             timestampToSeconds(segment.timestamp_start) >
-  //             timestampToSeconds(startTimestamp),
-  //         );
-
-  //         if (insertIndex !== -1) {
-  //           const newSegment: Segment = {
-  //             _id: translationResponse.data.translated_segment,
-  //             segment_idx: insertIndex,
-  //             timestamp_text: '',
-  //             timestamp_start: startTimestamp,
-  //             timestamp_end: endTimestamp,
-  //             speaker: 'etc',
-  //             words: translationResponse.data.translated_words,
-  //           };
-
-  //           transcriptData.segments.splice(insertIndex, 0, newSegment);
-
-  //           transcriptData.segments = transcriptData.segments.map(
-  //             (segment, idx) => ({
-  //               ...segment,
-  //               segment_idx: idx,
-  //             }),
-  //           );
-
-  //           updatedTranslatedData[i] = {
-  //             ...transcriptData,
-  //             timestamp_text: transcriptData.segments
-  //               .map((s) => s.timestamp_text)
-  //               .join(' '),
-  //             timestamp_start:
-  //               transcriptData.segments[0]?.timestamp_start || '',
-  //             timestamp_end:
-  //               transcriptData.segments[transcriptData.segments.length - 1]
-  //                 ?.timestamp_end || '',
-  //             paragraph_id: translationResponse.data.translated_paragraph,
-  //             index_item: i,
-  //             transcription_segment: i,
-  //           };
-
-  //           break;
-  //         }
-  //       }
-  //     }
-
-  //     return updatedTranslatedData;
-  //   } catch (error) {
-  //     console.error(error);
-  //     return updatedTranslatedData;
-  //   }
-  // };
-
-  // Handle call to add translated segment to create a new permanent translated segment and update the ID with the response
 
   // fetches all persisted translated close caption
   const getAllTranslatedCloseCaption = async () => {
@@ -873,7 +720,7 @@ export const VideoTimelineAddCard = ({
     <div
       className={cn(
         'absolute overflow-hidden rounded-xl',
-        (isLoading || isAddingSegment) && 'opacity-50 pointer-events-none',
+        (isLoading || isAddingSegment) && 'pointer-events-none opacity-50',
       )}
       style={{
         left: cardAlignmentStart + 7,
@@ -887,19 +734,46 @@ export const VideoTimelineAddCard = ({
       }
     >
       {/* Transcript Card */}
-      <div
-        onClick={() => {
-          if (!isInShareVideo) {
-            handleAddTimestamps();
-          }
-        }}
-        className={`flex h-[38px] w-full items-center justify-center rounded-[4px]
-             bg-[#717171]/20 text-sm text-gray-700
-             outline outline-2 outline-transparent hover:cursor-pointer my-2`}
-        title={user.token === '' ? 'Sign in to add timestamp' : undefined}
-      >
-        <PlusCircle className=" text-white" />
-      </div>
+      {is_missing_transcript ? (
+        <div className="my-2 flex h-[38px] w-full items-center justify-between rounded-[4px] bg-[#F9DCDA] px-2 py-[13px] text-sm text-[#DD2026] outline outline-2 outline-transparent hover:cursor-pointer">
+          {duration >= 1 ? (
+            <p
+              className="truncate text-xs text-[#DD2026]"
+              title="Missing Transcription"
+            >
+              Missing Transcription
+            </p>
+          ) : null}
+
+          <TooltipWrapper side="right" content="Reprocess">
+            <Button
+              className="flex h-8 cursor-pointer items-center rounded-md bg-[#DD2026] px-2 text-white duration-300 hover:bg-[#DD2026]/60 hover:text-white"
+              size="icon"
+              variant="ghost"
+              icon={<Icon.Reload className="size-4" />}
+              onClick={() => {
+                setOpenReprocessModalData({
+                  reprocessData: transcript,
+                  missing_transcript_duration: duration,
+                  openReprocessModal: true,
+                });
+              }}
+            />
+          </TooltipWrapper>
+        </div>
+      ) : (
+        <div
+          onClick={() => {
+            if (!isInShareVideo) {
+              handleAddTimestamps();
+            }
+          }}
+          className="my-2 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#717171]/20 text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer"
+          title={user.token === '' ? 'Sign in to add timestamp' : undefined}
+        >
+          <PlusCircle className="text-white" />
+        </div>
+      )}
     </div>
   );
 };

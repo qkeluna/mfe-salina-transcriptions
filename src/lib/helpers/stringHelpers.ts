@@ -1132,6 +1132,17 @@ export function sortByTimestampStart<
   );
 }
 
+export function sortByTimestampEnd<
+  T extends {
+    timestamp_end: string;
+  },
+>(array: T[]): T[] {
+  return [...array].sort(
+    (a, b) =>
+      timestampToSeconds(a.timestamp_end) - timestampToSeconds(b.timestamp_end),
+  );
+}
+
 export function sortTranscriptData(
   data: TranscriptByParagraphsWithoutSentences[],
 ): TranscriptByParagraphsWithoutSentences[] {

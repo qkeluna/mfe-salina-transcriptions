@@ -153,10 +153,16 @@ export interface IVideoDataDB {
   video_source?: File;
   language?: string;
   language_code?: string;
+  missing_transcript_check?: {
+    hasChecked: boolean;
+    lastCheckedAt: string;
+    hasMissingTranscripts: boolean;
+  };
 }
 
 export interface IVideoTranscriptionDB {
   isComplete: boolean;
+  isMissingTranscriptFetched: boolean;
   numberpagescached: number;
   data: TranscriptionType[];
 }
