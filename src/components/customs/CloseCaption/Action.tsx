@@ -254,7 +254,7 @@ const Action = ({ captionDetails, TranslatedSegmentId }: ActionProps) => {
             id="follow-up-button-action"
             variant="outline"
             onClick={() => handleMultipleProofRead()}
-            className="absolute top-0 -translate-y-[100%] -translate-x-[90%] left-0 bg-white z-10 shadow-md"
+            className="absolute left-0 top-0 z-10 -translate-x-[90%] -translate-y-[100%] bg-white shadow-md"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);
               setFollowUpButton(true);

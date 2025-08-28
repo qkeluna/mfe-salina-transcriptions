@@ -46,11 +46,11 @@ const TranscriptVideo = () => {
   };
 
   return (
-    <div className="bg-background-main h-full">
-      <div className="flex flex-col h-full">
+    <div className="h-full bg-background-main">
+      <div className="flex h-full flex-col">
         <div
           className={cn(
-            'bg-green-500/0 w-full',
+            'w-full bg-green-500/0',
             videoDetails?.file_type === TRANSCRIPT_YT && '',
           )}
         >
@@ -58,20 +58,20 @@ const TranscriptVideo = () => {
             id="video-parent-container"
             ref={videoContainerRef}
             className={cn(
-              'w-full relative h-full bg-red-500/0 ',
+              'relative h-full w-full bg-red-500/0',
               videoDetails?.file_type !== TRANSCRIPT_YT && 'h-fit',
             )}
           >
             <div
               className={cn(
-                'w-full relative aspect-video',
+                'relative aspect-video w-full',
                 isFullscreen && 'h-[90%]',
               )}
             >
               <VideoPlayer />
-              <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-full">
+              <div className="absolute bottom-1 right-1/2 w-full translate-x-1/2 bg-black/70 text-center">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (
-                  <p className="text-white break-words w-[80%] mx-auto">
+                  <p className="mx-auto w-[80%] break-words text-white">
                     {currentCloseCaption}
                   </p>
                 )}
@@ -80,7 +80,7 @@ const TranscriptVideo = () => {
 
             <div
               className={cn(
-                'w-full border-b border-stroke-card pt-2 bg-red-500/0',
+                'w-full border-b border-stroke-card bg-red-500/0 pt-2',
                 isFullscreen && 'bg-black/50',
               )}
             >
@@ -91,14 +91,14 @@ const TranscriptVideo = () => {
 
         <div
           className={cn(
-            'p-5 pt-3 pb-3 bg-red-500/0 flex flex-col gap-2 w-full flex-1 h-[10%]',
+            'flex h-[10%] w-full flex-1 flex-col gap-2 bg-red-500/0 p-5 pb-3 pt-3',
           )}
         >
           <div className="max-w-[50rem] bg-red-500/0">
             <Heading
               title={videoDetails?.transcription_name}
               level={6}
-              className="font-semibold truncate w-full"
+              className="w-full truncate font-semibold"
             >
               {videoDetails?.transcription_name || 'No Name'}
             </Heading>

@@ -37,6 +37,8 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { IoMdSync } from 'react-icons/io';
 import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
+import MissingTranscriptButton from '../Transcript/MissingTranscriptButton';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import CaptionSmallPills from './CaptionSmallPills';
 import SpeakerCaption from './SpeakerCaption';
@@ -81,6 +83,8 @@ const VideoCaption = ({
     timestamp_text,
     words: wordsArray,
     syncing_status,
+    is_missing_transcript,
+    reprocess_status,
   } = captionDetails;
 
   const { pathname } = useLocation();
@@ -507,10 +511,10 @@ const VideoCaption = ({
         return (
           <span
             className={cn(
-              'break-words min-w-0 pb-1',
+              'min-w-0 break-words pb-1',
               activeWordKey?.word_segment_idx! >= textData.word_segment_idx! &&
                 selectedHighlightOption === 'option3' &&
-                'text-white bg-[#E05044]',
+                'bg-[#E05044] text-white',
             )}
           >
             <span className=""> </span>
@@ -518,10 +522,10 @@ const VideoCaption = ({
               key={`text-${textData.word_segment_idx}`}
               id={`text-id-${textData.word_segment_idx}`}
               className={cn(
-                'rounded-[4px] px-[1px] break-words min-w-0 text-transcript',
+                'min-w-0 break-words rounded-[4px] px-[1px] text-transcript',
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
-                  'hover:bg-accent-main hover:text-white cursor-pointer',
+                  'cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
                   confidenceColor(textData?.confidence || 100, theme),
               )}
@@ -734,75 +738,93 @@ const VideoCaption = ({
   return (
     <div
       className={cn(
-        'py-[8px] w-full relative min-w-0 px-10',
+        'relative w-full min-w-0 px-10 py-[8px]',
         (makewithsalinaroute || isInChapter) && 'px-6',
       )}
     >
       <div
         className={cn(
-          'flex flex-col gap-2 w-full bg-blue-500/0 h-full min-w-0 ',
+          'flex h-full w-full min-w-0 flex-col gap-2 bg-blue-500/0',
           hideTranslatedData && 'px-[7.5rem]',
           makewithsalinaroute && 'px-0',
         )}
       >
-        <SpeakerCaption
-          timestamp_start={timestamp_start}
-          timestamp_end={timestamp_end}
-          processId={processId || undefined}
-          segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
-          segment_id={captionDetails._id || '0'}
-          // transcription_segment={captionDetails.transcription_segment}
-        />
+        {!is_missing_transcript && (
+          <SpeakerCaption
+            timestamp_start={timestamp_start}
+            timestamp_end={timestamp_end}
+            processId={processId || undefined}
+            segment_idx={segment_idx !== null ? segment_idx : -1} // Provide a default value if null
+            segment_id={captionDetails._id || '0'}
+            // transcription_segment={captionDetails.transcription_segment}
+          />
+        )}
 
-        <div className="flex items-center gap-4 bg-blue-500/0 w-[100%] break-words min-w-0">
-          <p className="font-[600] text-[14px] text-text-paragraph">
+        <div className="flex w-[100%] min-w-0 items-center gap-4 break-words bg-blue-500/0">
+          <p className="text-[14px] font-[600] text-text-paragraph">
             {segment_idx !== null && (mapedIdx + 1).toString().padStart(3, '0')}
           </p>
           <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
 
-          <p
-            id={`close-caption-text-parent-id-${mapedIdx + 1}`}
-            className={cn(
-              'font-normal text-transcript h-full py-0 bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph relative min-w-0  w-full',
-              active &&
-                (selectedHighlightOption === 'off' ||
-                  !selectedHighlightOption) &&
-                'font-semibold',
-              (isEditing || isTranscriptEditing || isTranslationsEditing) &&
-                'outline-none cursor-text',
-              captionDetails.isTemp &&
-                'border outline-1 outline-black rounded-sm',
-            )}
-            onClick={() => {
-              resetReactVirtualized({
-                rowIndex: mapedIdx,
-              });
+          {is_missing_transcript && reprocess_status === 'processing' && (
+            <div className="flex w-full flex-col">
+              <SkeletonComponent width="100%" height={16} />
+              <SkeletonComponent width="80%" height={16} />
+            </div>
+          )}
 
-              if (isSharedVideo) return;
-              if (isEditing) return;
-
-              if (isTranscriptEditing) {
-                setIsEditing(true);
+          {is_missing_transcript ? (
+            <MissingTranscriptButton
+              paragraphData={captionDetails}
+              missing_transcript_duration={
+                captionDetails.missing_transcript_duration || 0
               }
+            />
+          ) : (
+            <p
+              id={`close-caption-text-parent-id-${mapedIdx + 1}`}
+              className={cn(
+                'relative h-full w-full min-w-0 break-words bg-green-500/0 py-0 text-transcript font-normal text-text-paragraph outline-none focus-visible:bg-transparent',
+                active &&
+                  (selectedHighlightOption === 'off' ||
+                    !selectedHighlightOption) &&
+                  'font-semibold',
+                (isEditing || isTranscriptEditing || isTranslationsEditing) &&
+                  'cursor-text outline-none',
+                captionDetails.isTemp &&
+                  'rounded-sm border outline-1 outline-black',
+              )}
+              onClick={() => {
+                resetReactVirtualized({
+                  rowIndex: mapedIdx,
+                });
 
-              if (videoJSPlayerRef) {
-                videoJSPlayerRef.pause();
-              }
+                if (isSharedVideo) return;
+                if (isEditing) return;
 
-              setEditInfo((prev) => ({
-                ...prev,
-                text: timestamp_text,
-                htmlContent: generateHighlightedHtml(),
-              }));
-            }}
-            // onBlur={handleSubmit}
-            // onKeyDown={handleKeyEvent}
-          >
-            {renderCaption()}
-          </p>
+                if (isTranscriptEditing) {
+                  setIsEditing(true);
+                }
+
+                if (videoJSPlayerRef) {
+                  videoJSPlayerRef.pause();
+                }
+
+                setEditInfo((prev) => ({
+                  ...prev,
+                  text: timestamp_text,
+                  htmlContent: generateHighlightedHtml(),
+                }));
+              }}
+              // onBlur={handleSubmit}
+              // onKeyDown={handleKeyEvent}
+            >
+              {renderCaption()}
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-[1fr,5rem] gap-3 min-h-[2.3rem] mt-auto">
+        <div className="mt-auto grid min-h-[2.3rem] grid-cols-[1fr,5rem] gap-3">
           <div className="flex flex-wrap items-center gap-5">
             <div className={cn('')}>
               <TimeStamps
@@ -819,38 +841,43 @@ const VideoCaption = ({
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <CaptionSmallPills
-                cpl={editInfo.cpl || timestamp_cpl}
-                wps={editInfo.wps || timestamp_wps}
-                wpm={editInfo.wpm || timestamp_wpm}
-              />
-              <div
-                className={cn(
-                  'flex gap-1 items-center text-[10px] text-[#64748b]',
-                  isTranscriptEditing && 'hidden',
-                )}
-              >
-                {syncing_status === 'synced' && (
-                  <>
-                    <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-                    <p className="text-salina-green-500 text-xxs">Saved to cloud</p>
-                  </>
-                )}
-                {syncing_status === 'pending' && (
-                  <>
-                    <IoMdSync className="w-4 h-4 animate-pulse" />
-                    <p className="animate-pulse text-xxs">Saving...</p>
-                  </>
-                )}
+            {!is_missing_transcript && (
+              <div className="flex items-center gap-2">
+                <CaptionSmallPills
+                  cpl={editInfo.cpl || timestamp_cpl}
+                  wps={editInfo.wps || timestamp_wps}
+                  wpm={editInfo.wpm || timestamp_wpm}
+                />
+                <div
+                  className={cn(
+                    'flex items-center gap-1 text-[10px] text-[#64748b]',
+                    isTranscriptEditing && 'hidden',
+                  )}
+                >
+                  {syncing_status === 'synced' && (
+                    <>
+                      <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
+                      <p className="text-xxs text-salina-green-500">
+                        Saved to cloud
+                      </p>
+                    </>
+                  )}
+                  {syncing_status === 'pending' && (
+                    <>
+                      <IoMdSync className="h-4 w-4 animate-pulse" />
+                      <p className="animate-pulse text-xxs">Saving...</p>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div
             className={cn(
               'hidden self-center group-hover:block',
               isEditing && 'group-hover:hidden',
+              is_missing_transcript && 'hidden group-hover:hidden',
             )}
           >
             <VideoAction

@@ -1,6 +1,6 @@
 import { TranscribeTimestampIdiom } from '@/schema/salina';
 import { z } from 'zod';
-import { SyncingStatus } from '../ICommon';
+import { ReprocessStatus, SyncingStatus } from '../ICommon';
 
 export interface TranscribeMetadata {
   total: number;
@@ -55,6 +55,9 @@ export interface TranscribeSegment {
   isTemp?: boolean;
   original_segment_id?: string;
   syncing_status?: SyncingStatus;
+  is_missing_transcript?: boolean;
+  missing_transcript_duration?: number;
+  reprocess_status?: ReprocessStatus;
 }
 
 export interface TranscribeSentence {
@@ -72,6 +75,9 @@ export interface TranscribeSentence {
   words: TranscribeWord[];
   syncing_status?: SyncingStatus;
   refetching?: boolean;
+  is_missing_transcript?: boolean;
+  missing_transcript_duration?: number;
+  reprocess_status?: ReprocessStatus;
 }
 
 export type ApplyFosSuggestionResponse = {
@@ -144,6 +150,9 @@ export interface TranscriptByParagraphs {
   // sentences: TranscribeSentence[];
   words: TranscribeWord[];
   syncing_status?: SyncingStatus;
+  is_missing_transcript?: boolean;
+  missing_transcript_duration?: number;
+  reprocess_status?: ReprocessStatus;
 }
 
 export interface TranscriptByParagraphsResponse {
@@ -331,3 +340,74 @@ export interface WebsocketWord {
 }
 
 /** WEBSOCKET RESPONSE TYPES */
+
+// Missing Transcript
+export interface MissingTranscript {
+  failed: boolean;
+  audiO_file: string;
+  language_code: string;
+  text: string;
+  confidence: number;
+  language_confidence: number;
+  transcription_backend: string;
+  start: number;
+  end: number;
+  duration: number;
+  type:
+    | 'missing transcription'
+    | 'missing transcription_merged'
+    | 'missing_start'
+    | 'missing_end';
+}
+
+export interface IMissingTranscriptResponse {
+  data: MissingTranscript[];
+  success: boolean;
+}
+
+export type IMergedMappings = {
+  confidence: number;
+  language_confidence: number;
+  language_code: string;
+  start: number;
+  end: number;
+};
+
+export type IVADAnalysisData = {
+  language_stats: {
+    major_language_percentage: number;
+    language_breakdown: {
+      counts: {
+        [key: string]: number;
+      };
+      durations: {
+        [key: string]: number;
+      };
+      percentages: {
+        [key: string]: number;
+      };
+    };
+  };
+  language_code: string;
+  merged_mappings: IMergedMappings[];
+};
+
+export type IVADAnalysisResponse = {
+  success: boolean;
+  server_response: string;
+  message: string;
+  data: IVADAnalysisData;
+};
+
+export type IReprocessTranscriptPayload = {
+  process_id: string;
+  transcriber?: string;
+  url?: string;
+  diarized?: boolean;
+  file_size?: number;
+  file_type?: string;
+  project_id?: string;
+  target_language_iso?: string;
+  timestamp_start?: string;
+  timestamp_end?: string;
+};

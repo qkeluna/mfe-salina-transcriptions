@@ -1,11 +1,12 @@
-import * as React from 'react';
 import { cn } from '@/lib/utils';
+import * as React from 'react';
 
 type CommandProps = React.HTMLAttributes<HTMLDivElement> & {
   className?: string;
 };
 type CommandInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   className?: string;
+  onValueChange?: (value: string) => void;
 };
 
 const Command = React.forwardRef<HTMLDivElement, CommandProps>(
@@ -23,14 +24,15 @@ const Command = React.forwardRef<HTMLDivElement, CommandProps>(
 Command.displayName = 'Command';
 
 const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
-  ({ className, ...props }, ref) => (
+  ({ className, onValueChange, ...props }, ref) => (
     <div className="flex items-center border-b border-stroke-card px-3">
       <input
         ref={ref}
         className={cn(
-          'flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50 text-text-paragraph',
+          'flex h-10 w-full rounded-md bg-transparent py-3 text-sm text-text-paragraph outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
+        onChange={(e) => onValueChange?.(e.target.value)}
         {...props}
       />
     </div>
@@ -80,15 +82,17 @@ CommandGroup.displayName = 'CommandGroup';
 type CommandItemProps = CommandProps & {
   value?: string;
   onSelect?: () => void;
+  disabled?: boolean;
 };
 
 const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(
-  ({ className, value, onSelect, ...props }, ref) => (
+  ({ className, value, onSelect, disabled, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-hover-icon text-text-paragraph',
+        'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm text-text-paragraph outline-none hover:bg-hover-icon',
         className,
+        disabled && 'pointer-events-none opacity-50',
       )}
       role="option"
       aria-selected={false}
@@ -107,9 +111,9 @@ CommandItem.displayName = 'CommandItem';
 
 export {
   Command,
-  CommandInput,
-  CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandInput,
   CommandItem,
+  CommandList,
 };

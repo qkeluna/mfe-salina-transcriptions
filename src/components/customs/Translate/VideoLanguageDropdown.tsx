@@ -16,12 +16,16 @@ interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
   isVideo?: boolean;
   onLanguageSelect?: () => void;
+  isInReprocessModal?: boolean;
+  onCloseDropdown?: () => void;
 }
 
 const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   languageOptions,
   isVideo,
   onLanguageSelect,
+  isInReprocessModal,
+  onCloseDropdown,
 }) => {
   const { supportedLanguages } = useSupportedLanguageStore();
 
@@ -49,7 +53,6 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         }
 
         return supportedLanguages.sieve;
-        break;
       case 'yandex':
         if (supportedLanguages.yandex.length === 0) {
           toast({
@@ -61,10 +64,8 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         }
 
         return supportedLanguages.yandex;
-        break;
       default:
         return languageOptions;
-        break;
     }
   };
 
@@ -74,7 +75,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 seletTranslationsLanguageDropdown">
+    <div className="seletTranslationsLanguageDropdown flex flex-col gap-3">
       {/* <div className="flex">
         <TranslateTopNav />
       </div> */}
@@ -84,12 +85,16 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
           languageOptions={renderLanguages(selectedPlatform)}
           // selectedLanguage1={selectedLanguage}
           handleLanguageSelect={handleLanguageSelectWrapper}
-          columns={calculateColumns()}
+          columns={isInReprocessModal ? 10 : calculateColumns()}
+          isInReprocessModal={isInReprocessModal}
+          onCloseDropdown={onCloseDropdown}
           // handleOpenDropdown={handleOpenDropdown}
         />
       </div>
 
-      <TranslateVideoButton language={selectedLanguage} />
+      {!isInReprocessModal && (
+        <TranslateVideoButton language={selectedLanguage} />
+      )}
     </div>
   );
 };

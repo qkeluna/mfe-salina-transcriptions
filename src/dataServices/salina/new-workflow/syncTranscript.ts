@@ -7,7 +7,12 @@ import {
   IUpdateSentenceRequest,
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
-import { GetSegmentsUpdatedTimestampResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  GetSegmentsUpdatedTimestampResponse,
+  IMissingTranscriptResponse,
+  IReprocessTranscriptPayload,
+  IVADAnalysisResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
 import { useInfiniteQuery, useQuery } from 'react-query';
@@ -364,6 +369,33 @@ const syncTranscript = () => {
     return response;
   };
 
+  // New Workflow for VAD Analysis and Missing Transcripts
+  const getMissingTranscript = async (payload: { process_id: string }) => {
+    const response = await GET<IMissingTranscriptResponse>({
+      url: SALINA.TRANSCRIBE.GET.MISSING_TRANSCRIPT,
+      params: payload,
+    });
+    return response.data;
+  };
+
+  const getVADAnalysis = async ({ process_id }: { process_id: string }) => {
+    const response = await GET<IVADAnalysisResponse>({
+      url: SALINA.VAD.ANALYSIS,
+      params: {
+        process_id,
+      },
+    });
+    return response.data;
+  };
+
+  const reprocessTranscript = async (payload: IReprocessTranscriptPayload) => {
+    const response = await POST({
+      url: SALINA.VAD.REPROCESS_TRANSCRIPT,
+      params: payload,
+    });
+    return response.data;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -379,6 +411,9 @@ const syncTranscript = () => {
     findAndReplaceAllTranslated,
     proofreadSegment,
     getInfiniteSegmentsUpdatedTimestamp,
+    getMissingTranscript,
+    getVADAnalysis,
+    reprocessTranscript,
   };
 };
 

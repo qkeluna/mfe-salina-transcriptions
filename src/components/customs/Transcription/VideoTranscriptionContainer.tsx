@@ -132,6 +132,11 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const extractedTranscriptByParagraphs =
         removeDuplicateObjectBaseOnTimestamp(transcriptByParagraphs);
 
+      console.log(
+        'extractedTranscriptByParagraphs',
+        extractedTranscriptByParagraphs,
+      );
+
       setTranscriptByParagraphs(extractedTranscriptByParagraphs);
     }
   }, [transcription, transcriptionAndSegments]);
@@ -218,7 +223,7 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
   }, [parsedTranslatedParagraphs]);
 
   return (
-    <div className="bg-input-and-foreground-main rounded-lg h-full overflow-hidden">
+    <div className="h-full overflow-hidden rounded-lg bg-input-and-foreground-main">
       <VideoTranscriptionOutlet
         transcription={transcription}
         key="transcript-key-outlet"
