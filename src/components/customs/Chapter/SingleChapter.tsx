@@ -3,13 +3,13 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-array-index-key */
+import Icon from '@/assets/icons/Icon';
+import useMoveTime from '@/hooks/useMoveTime';
+import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
-import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
-import Icon from '@/assets/icons/Icon';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import useMoveTime from '@/hooks/useMoveTime';
 import TimeStamps from '../CloseCaption/TimeStamps';
 import CustomCode from '../CustomElements/CustomCode';
 
@@ -59,11 +59,11 @@ const SingleChapter = ({
   };
 
   return (
-    <div className="grid gap-4 group min-w-0 w-full">
-      <div className="flex items-start gap-4 w-full">
+    <div className="group grid w-full min-w-0 gap-4">
+      <div className="flex w-full items-start gap-4">
         <p
           className={cn(
-            'font-semibold text-[15px] text-text-paragraph bg-home-card px-2 h-fit rounded-full flex items-center justify-center cursor-pointer',
+            'flex h-fit cursor-pointer items-center justify-center rounded-full bg-home-card px-2 text-[15px] font-semibold text-text-paragraph',
             active?.title === title && 'bg-primary-500 text-white',
           )}
           onClick={() => {
@@ -73,8 +73,8 @@ const SingleChapter = ({
           {chapterNumber}
         </p>
 
-        <div className="space-y-3 w-full">
-          <div className="flex justify-between items-center">
+        <div className="w-full space-y-3">
+          <div className="flex items-center justify-between space-y-2">
             <ReactMarkdown
               children={title}
               remarkPlugins={[remarkGfm]}
@@ -82,7 +82,7 @@ const SingleChapter = ({
                 h3: ({ children, ...props }) => (
                   <h3
                     className={cn(
-                      'font-semibold text-[15px] text-text-paragraph cursor-pointer',
+                      'cursor-pointer text-[15px] font-semibold text-text-paragraph',
                       active?.title === title && 'text-primary-500',
                     )}
                     onClick={() => {
@@ -96,7 +96,7 @@ const SingleChapter = ({
                 p: ({ children, ...props }) => (
                   <p
                     className={cn(
-                      'font-semibold text-transcript text-text-paragraph cursor-pointer',
+                      'cursor-pointer text-transcript font-semibold text-text-paragraph',
                       active?.title === title && 'text-primary-500',
                     )}
                     onClick={() => {
@@ -118,11 +118,11 @@ const SingleChapter = ({
             >
               {active?.title === title ? (
                 <Icon.Audio4
-                  className="w-5 ml-3 flex-shrink-0"
+                  className="ml-3 w-5 flex-shrink-0"
                   strokeColors={strokeColors}
                 />
               ) : (
-                <Icon.PlayIcon className="w-5 ml-3 flex-shrink-0 text-icon-main" />
+                <Icon.PlayIcon className="ml-3 w-5 flex-shrink-0 text-icon-main" />
               )}
             </div>
           </div>
@@ -136,7 +136,7 @@ const SingleChapter = ({
                 h3: ({ children, ...props }) => (
                   <h3
                     key={`chap-${chapterNumber}-heading-${index}`}
-                    className="font-semibold text-transcript text-text-paragraph"
+                    className="text-transcript font-semibold text-text-paragraph"
                     {...props}
                   >
                     {children}
@@ -145,7 +145,7 @@ const SingleChapter = ({
                 p: ({ children, ...props }) => (
                   <p
                     key={`chap-${chapterNumber}-paragraph-${index}`}
-                    className="font-normal text-transcript w-full break-words pr-6 mb-6 text-text-paragraph"
+                    className="mb-6 w-full break-words pr-6 text-transcript font-normal text-text-paragraph"
                     {...props}
                   >
                     {children}
@@ -161,7 +161,7 @@ const SingleChapter = ({
                     <CustomCode
                       inline={isInline}
                       chatId=""
-                      className="scrollbar border-none bg-[#e7ebef] custom-code"
+                      className="scrollbar custom-code border-none bg-[#e7ebef]"
                       {...props}
                     >
                       {children}

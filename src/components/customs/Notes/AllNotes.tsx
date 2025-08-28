@@ -18,31 +18,32 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { useMutation, useQueryClient } from 'react-query';
-import { useEffect } from 'react';
+import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useEffect } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   useLocation,
   useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
-import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toastLang } from '@/lib/lang/toastLang';
-import { toast } from '@/components/ui/use-toast';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from './SingleNoteChip';
-import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 
 interface Props {
   isPasteToNotes?: boolean;
   contents?: string;
   isContextMenu?: boolean;
   isTranslate?: boolean;
+  disabled?: boolean;
 }
 
 const AllNotes = ({
@@ -50,6 +51,7 @@ const AllNotes = ({
   contents,
   isContextMenu,
   isTranslate,
+  disabled,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
@@ -64,19 +66,17 @@ const AllNotes = ({
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
+  // const sortQuery = searchParams.get('sort');
 
   const { ref, inView } = useInView();
 
-  /**
-   * Retrieves the sort title from session storage.
-   * @returns {string|null} The sort title or null if not found.
-   */
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
-      return JSON.parse(item);
+      const parsedItem = JSON.parse(item);
+      return parsedItem || 'date-updated-desc';
     }
-    return null;
+    return 'date-updated-desc';
   };
 
   const sortTitle = getSortTitle();
@@ -93,6 +93,7 @@ const AllNotes = ({
     payload: {
       ...(searchQuery && { search: searchQuery }),
       ...(sortTitle && { sort: sortTitle }),
+      sort: sortTitle || 'date-updated-desc',
       limit: 12,
     },
     isEnabled: !noteId,
@@ -131,15 +132,17 @@ const AllNotes = ({
     });
   };
 
-  // useEffect(() => {
-  //   if (!noteId) {
-  //     fetchNextPage();
-  //   }
-  // }, [searchQuery, sortQuery, pageQuery, sortTitle]);
+  useEffect(() => {
+    if (searchQuery || sortTitle) {
+      refetch();
+    }
+    if (!searchQuery) {
+      refetch();
+    }
+  }, [searchQuery, sortTitle]);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
-      // console.log('fetch');
       fetchNextPage();
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
@@ -161,41 +164,36 @@ const AllNotes = ({
 
   if (isLoading) {
     return (
-      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
-        {makewithsalinaroute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full -mt-6">
-            {Array.from({ length: notes.length }, (_, index) => (
-              <Skeleton
-                progressAnimate
-                className="h-10 w-full"
+      <div className="h-full">
+        {isPasteToNotes ? (
+          <div className="-mt-6 flex w-full flex-col gap-2">
+            {Array.from({ length: 5 }, (_, index) => (
+              <SkeletonComponent
+                height={40}
+                width="100%"
                 key={`skeleton-${index}`}
               />
             ))}
           </div>
+        ) : (
+          <div
+            className={cn(
+              'grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4',
+              (chatroute || documentroute) &&
+                'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+            )}
+          >
+            {Array.from({ length: 5 }, (_, index) => (
+              <NotesCardSkeleton key={`skeleton-${index}`} />
+            ))}
+          </div>
         )}
-
-        <div
-          className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
-            (chatroute || documentroute) &&
-              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
-          )}
-        >
-          {Array.from({ length: 9 }, (_, index) => (
-            <NotesCardSkeleton key={`skeleton-${index}`} />
-          ))}
-        </div>
       </div>
     );
   }
 
   return (
-    <div
-      className={cn(
-        'w-full h-full flex flex-col gap-4',
-        isPasteToNotes && 'h-[30rem]',
-      )}
-    >
+    <div className="flex h-full w-full flex-col gap-4">
       {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
@@ -208,9 +206,10 @@ const AllNotes = ({
             className={cn(
               'grid gap-4 pb-8',
               noteId || makewithsalinaroute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
+                ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
+              isPasteToNotes && disabled && 'pointer-events-none opacity-50',
             )}
           >
             {/* @ts-ignore */}
@@ -241,7 +240,7 @@ const AllNotes = ({
                 {isFetchingNextPage && (
                   <div
                     className={cn(
-                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                      'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}

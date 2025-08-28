@@ -273,7 +273,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
     return (
       <div
         className={cn(
-          'w-[75%] mx-auto mt-2 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
+          'mx-auto mt-2 h-[10rem] w-[75%] space-y-[1.5rem] bg-red-500/0',
           isInChapter && 'w-[90%]',
         )}
       >
@@ -282,7 +282,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
             <LearnComponentSkeleton
               key={`learn-transcript-key-${Math.random() + idx}`}
               skeletonNumber={5}
-              parentClassName="p-0 flex flex-col gap-4"
+              parentClassName="p-0 flex flex-col gap-2"
               skeletonClassName="mt-0 w-full"
             />
           );
@@ -294,9 +294,9 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
   return (
     <div
       className={cn(
-        'bg-red-400/0 h-[75%]',
+        'h-[75%] bg-red-400/0',
         makewithairoute && 'h-full',
-        isInChapter && 'h-[93%]',
+        isInChapter && 'h-[97%]',
         className,
       )}
     >
@@ -309,10 +309,10 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
         <div
           ref={transcriptRef}
           className={cn(
-            'w-[75%] mx-auto bg-red-500/0',
+            'mx-auto w-[75%] bg-red-500/0',
             translationTargetLanguage.label &&
               !hideTranslatedData &&
-              'w-[100%] bg-red-500/0 mx-0',
+              'mx-0 w-[100%] bg-red-500/0',
             (makewithairoute || isInChapter) && 'w-[100%]',
           )}
         >
@@ -327,7 +327,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
                   <div
                     key={`chapter-item-key-${chapterId}`}
                     id={chapterItem.timestamp_start}
-                    className="bg-red-500/0 grid pt-1 pb-5"
+                    className="grid bg-red-500/0 pb-3 pt-1"
                   >
                     {!hideTranslatedData ? null : (
                       <SingleTranscriptChapter
@@ -352,7 +352,7 @@ const Transcript = ({ className = '', type = 'original' }: Props) => {
                   key={`transcript-key-${item.segment_idx}`}
                   id={item.timestamp_start}
                   className={cn(
-                    'bg-red-500/0 grid',
+                    'grid bg-red-500/0',
                     translationTargetLanguage.label &&
                       !hideTranslatedData &&
                       !makewithairoute &&

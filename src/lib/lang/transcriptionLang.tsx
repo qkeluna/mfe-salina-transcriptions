@@ -1,3 +1,5 @@
+import Icon from '@/assets/icons/Icon';
+
 export const transcriptionLang = {
   button: {
     share: 'Share',
@@ -31,6 +33,13 @@ export const transcriptionLang = {
   newVideoLinks: [
     { label: 'Transcript', path: 'transcription' },
     { label: 'Chapters', path: 'chapter', disabled: false, hide: false },
+    {
+      label: 'Make with Salina',
+      path: 'makewithsalina',
+      disabled: false,
+      hide: false,
+      icon: <Icon.MagicWand className="h-4 w-4" />,
+    },
   ],
 
   hover: {

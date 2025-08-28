@@ -1,0 +1,95 @@
+import { Button } from '@/components/ui';
+import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import {
+  transcribeStore,
+  useTranslatedStore,
+  useVideoStore,
+  videoPlayerStore,
+} from '@/zustand/stores';
+import { ScanFace } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
+
+const DetectSpeakerButton = () => {
+  /**  ******************* HOOKS ******************* */
+
+  const { setSpeakerModalOpen } = useTranslatedStore(['setSpeakerModalOpen']);
+
+  const { isTranscriptEditing, closeCaptionDetails } = transcribeStore([
+    'isTranscriptEditing',
+    'closeCaptionDetails',
+  ]);
+
+  const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+  const { status } = useVideoStore(['status']);
+
+  const [searchParams] = useSearchParams();
+  const processIdFromParams = searchParams.get('processId');
+
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+
+  /**  ******************* HOOKS ******************* */
+
+  /**  ******************* STATES ******************* */
+
+  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
+
+  /**  ******************* STATES ******************* */
+
+  /**  ******************* USE FFECTS ******************* */
+
+  // Listen for the closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      // Check if this is the correct process ID before enabling
+      if (event.detail?.id === processIdFromParams) {
+        setIsDataLoadingComplete(true);
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [processIdFromParams, closeCaptionDetails]);
+
+  /**  ******************* USE EFFECTS ******************* */
+
+  return (
+    <TooltipWrapper content="Detect Speaker" side="bottom">
+      <Button
+        variant="secondary"
+        onClick={() => {
+          if (
+            pathname.includes(MAIN_ROUTES.CHAPTER) ||
+            pathname.includes(MAIN_ROUTES.MAKE_WITH_AI)
+          ) {
+            navigate(
+              `${MAIN_ROUTES.VIDEO_UPLOAD}/${MAIN_ROUTES.VIDEO_CLOSEDCAPTION}${search}`,
+            );
+          }
+
+          setSpeakerModalOpen(true);
+          setInsideModal(true);
+        }}
+        disabled={!isDataLoadingComplete || isTranscriptEditing}
+        className={cn(
+          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80',
+          status !== 'complete' && 'pointer-events-none opacity-50',
+        )}
+        icon={<ScanFace className="size-6" />}
+      />
+    </TooltipWrapper>
+  );
+};
+
+export default DetectSpeakerButton;

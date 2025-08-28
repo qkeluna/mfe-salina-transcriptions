@@ -74,7 +74,11 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
   return (
     <div
       {...tooltipProps}
-      className="bg-background-main text-text-paragraph p-4 rounded-lg shadow-lg w-[400px]"
+      className={cn(
+        'bg-background-main text-text-paragraph p-4 rounded-lg shadow-lg w-[400px] translate-y-[130%]',
+        (step.title === 'Closed Captions' || step.title === 'Sentences') &&
+          'translate-y-[0%]',
+      )}
       style={{ zIndex: 9999999 }}
     >
       <h2 className="text-base font-medium">{step.content || step.title}</h2>
@@ -90,7 +94,7 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
           onClick={handleSkipClick}
           {...rest}
           variant="ghost"
-          className="text-text-paragraph border-none p-2 hover:bg-hover-main focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
+          className="text-text-paragraph hover:text-text-paragraph border-none p-2 hover:bg-hover-main focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
         >
           Skip
         </Button>
@@ -98,7 +102,7 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
           <Button
             {...primaryProps}
             variant="ghost"
-            className="text-text-paragraph border-none p-2 hover:bg-hover-main"
+            className="text-text-paragraph border-none p-2 hover:bg-hover-main hover:text-text-paragraph"
           >
             {index === 0 ? 'Yes' : 'Continue'}
           </Button>

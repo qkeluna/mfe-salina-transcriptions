@@ -1,27 +1,21 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 import ErrorPage from '@/components/customs/errors/ErrorPage';
-import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import VideoTimeline from '@/components/customs/Timeline/VideoTimeline';
 import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
 import TranscriptVideoUpload from '@/components/customs/Transcript/TranscriptVideoUpload';
-import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TranscriptChatParent from '@/components/customs/TranscriptChat/TranscriptChatParent';
 import FindAndReplaceModal from '@/components/customs/Transcription/NewWorkflow/FindAndReplaceModal';
-import TranscriptionsHeader from '@/components/customs/Transcription/NewWorkflow/TranscriptionsHeader';
 import VideoTranscriptionContainer from '@/components/customs/Transcription/VideoTranscriptionContainer';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { Button, Input } from '@/components/ui';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
+import { ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import videoService from '@/dataServices/salina/new-workflow/videoService';
@@ -59,9 +53,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+import Icon from '@/assets/icons/Icon';
+import HighlightSelection from '@/components/customs/Transcription/HighlightSelection';
+import SidePanelIcons from '@/components/customs/Transcription/SidePanelIcons';
+import TrancriptionDownloadButton from '@/components/customs/Transcription/TranscriptionDownloadButton';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
   decompressBase64,
-  // populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
@@ -69,18 +67,23 @@ import {
   TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+
+import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
+import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import {
+  transcriptionStore,
+  useTranscriptionStore,
+} from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import {
@@ -93,10 +96,15 @@ import {
 import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from 'react-query';
+import {
+  createHtmlPortalNode,
+  InPortal,
+  OutPortal,
+} from 'react-reverse-portal';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import WaveSurfer from 'wavesurfer.js';
-import { useQueryClient } from 'react-query';
 
 export type QueryPayloadType = {
   transcribed_id: string;
@@ -104,22 +112,6 @@ export type QueryPayloadType = {
   chat_room_id: string;
   message: string;
 };
-
-// type TranscriptionTranscriptResponseType = {
-//   segments: {
-//     _id: string;
-//     segment_idx: number;
-//     timestamp_end: string;
-//     timestamp_start: string;
-//     timestamp_text: string;
-//     words: IWordSegments[];
-//   }[];
-//   status: string;
-//   timestamp_end: string;
-//   timestamp_start: string;
-//   timestamp_text: string;
-//   _id: string;
-// };
 
 const SidebarComponent = ({
   children,
@@ -164,24 +156,20 @@ const VideoTranscription = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
+  const chatRoomIdParam = searchParams.get('rid');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
-  // const roomId = searchParams.get('roomId');
-  const chatroomIdFromParams = searchParams.get('rid');
-  const showPdfViewer = searchParams.get('showPdfViewer');
+  const projectId = searchParams.get('projectId');
   const translationLanguage = searchParams.get('translationLanguage');
-
-  // const [callParagraph, setCallParagraph] = useState(false);
-  // const cachePage = useRef<number | null>(null);
 
   const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
   const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
+  const videoPortalNode = useMemo(() => createHtmlPortalNode(), []);
 
   const { jumpTime } = useMoveTime();
 
   const { pathname } = useLocation();
-  const makewithsalinaroute = pathname.includes('makewithsalina');
   const isInTranscriptionRoute =
     pathname.includes('transcription') || pathname.includes('closecaption');
   const { resetTranslatedData, isTranslatingTranscript, hideTranslatedData } =
@@ -195,8 +183,9 @@ const VideoTranscription = () => {
     'setSentencesDetails',
   ]);
 
-  const { isFindAndReplaceModalOpen } = useMainStore([
+  const { isFindAndReplaceModalOpen, showPdfViewer } = useMainStore([
     'isFindAndReplaceModalOpen',
+    'showPdfViewer',
   ]);
 
   const { handleGetVttLink } = getFileLinksService();
@@ -214,16 +203,14 @@ const VideoTranscription = () => {
     setShowShareModal,
     generatedShareToken,
     setVideoLink,
-    showTranscriptWithCC,
-    showNotes,
-    showChatroom,
     setCurrentCloseCaption,
-    isNotesClicked,
     setCloseCaptionDetails,
     addCloseCaptionDetails,
     setIsSavingEdits,
     setIsTranscriptEditing,
     setPendingEdits,
+    setActiveSidePannel,
+    activeSidePannel,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -235,13 +222,17 @@ const VideoTranscription = () => {
     'showNotes',
     'showChatroom',
     'setCurrentCloseCaption',
-    'isNotesClicked',
     'setCloseCaptionDetails',
     'addCloseCaptionDetails',
     'setIsSavingEdits',
     'setIsTranscriptEditing',
     'setPendingEdits',
+    'activeSidePannel',
+    'setActiveSidePannel',
   ]);
+
+  const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
   const {
     transcodedData,
     setTranscodedData,
@@ -691,7 +682,7 @@ const VideoTranscription = () => {
     }
   };
 
-  const { referenceClick } = useChatroomStore();
+  // const { referenceClick } = useChatroomStore();
 
   const pushed = useRef<boolean>(false);
 
@@ -719,6 +710,11 @@ const VideoTranscription = () => {
       prev.delete('tmpFileId');
       prev.delete('fileSize');
       prev.delete('fileType');
+
+      if (!projectId) {
+        prev.delete('projectId');
+      }
+
       return prev;
     });
 
@@ -895,7 +891,14 @@ const VideoTranscription = () => {
 
       if (parseData.status === 'done') {
         setStatus('complete');
-        return;
+
+        // store updated transcript immediately after transcription is complete
+        const updatedTranscript =
+          useTranscriptionStore.getState().transcriptByParagraphs;
+
+        if (updatedTranscript.length > 0) {
+          persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
+        }
       }
     });
   }, []);
@@ -905,6 +908,8 @@ const VideoTranscription = () => {
 
     socket.on('transcription_transcript_response', (data: string) => {
       if (status === 'complete') return;
+
+      resetReactVirtualized();
 
       const parseData = JSON.parse(data) as string;
 
@@ -1026,8 +1031,6 @@ const VideoTranscription = () => {
         });
 
         addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
-
-        return;
       }
 
       // const decompressedData = decompressBase64(
@@ -1185,99 +1188,115 @@ const VideoTranscription = () => {
   }
 
   return (
-    <div className="w-full h-full bg-red-500/0" ref={parentRef}>
-      <TranscriptionsHeader />
-      <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3rem)]">
+    <div className="h-full w-full pt-1" ref={parentRef}>
+      {/* Video Portal 'this will always be rendered behind the scene of react but not in the dom "FIND OUTPORTAL" that is where it will be rendered in the dom, this is helpful for video player so you can scrub the scrubber since it is bind in the video player if the video player is not rendered anywhere scrubber will not work'  
+      
+      ps: you can use it in other components if you want it re be rendered in different place and this will not rerender the whole component
+      */}
+      <InPortal node={videoPortalNode}>
+        <>
+          <SideBarHeahder>
+            <div className="flex w-full items-center p-1">
+              <TrancriptionDownloadButton />
+              <div className="flex w-full justify-end">
+                <HighlightSelection />
+              </div>
+              <Button
+                onClick={() => setActiveSidePannel([])}
+                className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                variant="ghost"
+                icon={<Icon.Close className="h-5 w-5" />}
+              />
+            </div>
+          </SideBarHeahder>
+          <TranscriptVideoUpload />
+        </>
+      </InPortal>
+      <div className="flex h-[calc(100svh-(.7rem))] flex-col">
         <ResizablePanelGroup direction="horizontal" className="">
-          <ResizablePanel minSize={50}>
+          <ResizablePanel minSize={50} className="w-full">
             <VideoTranscriptionContainer
               transcription={transcription}
-              // parsedCloseCaption={parsedCloseCaption}
               key="transcript-key"
             />
           </ResizablePanel>
 
-          {(showVideo ||
-            (showChatroom && chatroomIdFromParams) ||
-            (showNotes && isNotesClicked) ||
-            showTranscriptWithCC) && (
-            <ResizableHandle
-              withHandle
-              handleParentClassName="translate-y-[3rem]"
-              className={cn(
-                'bg-stroke-card z-50',
-                // !showVideo &&
-                //   !showChatroom &&
-                //   !showNotes &&
-                //   !showTranscriptWithCC &&
-                //   'sr-only',
-              )}
-            />
-          )}
-
-          {showVideo ? (
-            <ResizablePanel
-              className={cn('', !showVideo && 'sr-only')}
-              defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
-              minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-              maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-            >
-              <SidebarComponent className="w-full h-full" isVisible={showVideo}>
-                <TranscriptVideoUpload />
-              </SidebarComponent>
-            </ResizablePanel>
-          ) : (
-            <div className="w-full h-full sr-only">
-              <TranscriptVideoUpload />
+          {showPdfViewer && (
+            <div className="ml-1 w-[30%] bg-nav-main">
+              <PdfViewer width="w-full" />
             </div>
           )}
 
-          {showChatroom && (
-            <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div
-                className={cn(
-                  'w-full h-full',
-                  !chatroomIdFromParams && 'border-l border-stroke-card',
-                )}
+          {activeSidePannel.length !== 0 && !showPdfViewer && (
+            <>
+              <div className="mx-1 bg-nav-main" />
+              <ResizablePanel
+                className={cn('', !showVideo && 'sr-only')}
+                defaultSize={resizablePanelWidth({ sizeContainer: 'default' })}
+                minSize={resizablePanelWidth({ sizeContainer: 'min' })}
+                maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
               >
-                <SidebarComponent>
-                  <TranscriptChatParent />
+                <SidebarComponent className="h-full w-full overflow-hidden rounded-lg [&>div]:h-full">
+                  {/* CONTENT PANEL */}
+                  {activeSidePannel.includes('video') && (
+                    <OutPortal node={videoPortalNode} />
+                  )}
+                  {activeSidePannel.includes('chat') && (
+                    <>
+                      {chatRoomIdParam && (
+                        <SideBarHeahder>
+                          <div className="flex w-full items-center p-1 px-3">
+                            <p className="text-[1.2rem] font-semibold text-text-paragraph">
+                              Chat
+                            </p>
+                            <Button
+                              onClick={() => setActiveSidePannel([])}
+                              className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                              variant="ghost"
+                              icon={<Icon.Close className="h-5 w-5" />}
+                            />
+                          </div>
+                        </SideBarHeahder>
+                      )}
+                      <TranscriptChatParent />
+                    </>
+                  )}
+
+                  {activeSidePannel.includes('notes') && (
+                    <>
+                      <SideBarHeahder>
+                        <div className="flex w-full items-center p-1 px-3">
+                          <p className="text-[1.2rem] font-semibold text-text-paragraph">
+                            Notes
+                          </p>
+                          <Button
+                            onClick={() => setActiveSidePannel([])}
+                            className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                            variant="ghost"
+                            icon={<Icon.Close className="h-5 w-5" />}
+                          />
+                        </div>
+                      </SideBarHeahder>
+                      <TranscriptNotes />
+                    </>
+                  )}
+
+                  {activeSidePannel.includes('transcript') && (
+                    <TranscriptWithCC />
+                  )}
                 </SidebarComponent>
-              </div>
-            </ResizablePanel>
+              </ResizablePanel>
+            </>
           )}
-          {showNotes && (
-            <ResizablePanel defaultSize={30} minSize={30} maxSize={40}>
-              <div
-                className={cn(
-                  'w-full h-full',
-                  !isNotesClicked && 'border-l border-stroke-card',
-                )}
-              >
-                <SidebarComponent>
-                  <TranscriptNotes />
-                </SidebarComponent>
-              </div>
-            </ResizablePanel>
-          )}
-          {showTranscriptWithCC && makewithsalinaroute && (
-            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <SidebarComponent className="w-full h-full">
-                <TranscriptWithCC />
-              </SidebarComponent>
-            </ResizablePanel>
-          )}
-          {showPdfViewer === 'true' && showChatroom && chatroomIdFromParams && (
-            <ResizablePanel defaultSize={30} minSize={33} maxSize={40}>
-              <SidebarComponent>
-                <PdfViewer
-                  width="w-full"
-                  showPdfViewer={showPdfViewer === 'true'}
-                  referenceClickProps={referenceClick}
-                />
-              </SidebarComponent>
-            </ResizablePanel>
-          )}
+
+          <div
+            className={cn(
+              'ml-2 flex-shrink-0 rounded-md bg-background-main p-2 pt-3',
+              showPdfViewer && 'ml-0',
+            )}
+          >
+            <SidePanelIcons />
+          </div>
         </ResizablePanelGroup>
 
         <VideoTimeline
@@ -1312,19 +1331,19 @@ const VideoTranscription = () => {
       {showShareModal && (
         <Modal
           open={showShareModal}
-          className="w-[35dvw] h-fit !p-0"
+          className="h-fit w-[35dvw] !p-0"
           onClose={() => setShowShareModal(false)}
           children={
-            <div className="flex flex-col w-full gap-3 px-8 py-6">
+            <div className="flex w-full flex-col gap-3 px-8 py-6">
               <Heading
                 title={transcodedData?.file_name}
                 level={5}
-                className="font-semibold break-words line-clamp-3"
+                className="line-clamp-3 break-words font-semibold"
               >
                 Share {`"${transcodedData?.file_name}"`}
               </Heading>
               <hr />
-              <div className="flex flex-col w-full">
+              <div className="flex w-full flex-col">
                 <span className="text-base font-semibold">Public Access</span>
                 <span className="text-sm opacity-30">
                   Anyone with the link can view
@@ -1343,7 +1362,7 @@ const VideoTranscription = () => {
                 </div>
                 <Button
                   id="copy-link-button-video-transcription"
-                  className="flex-1 max-w-[6rem]"
+                  className="max-w-[6rem] flex-1"
                   onClick={() => {
                     setShowShareModal(false);
                     copyText(
@@ -1381,8 +1400,8 @@ const VideoTranscription = () => {
               {noSpeechDetected.message}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex !justify-between items-center">
-            <p className="text-xxs text-text-paragraph/80 italic">
+          <AlertDialogFooter className="flex items-center !justify-between">
+            <p className="text-xxs italic text-text-paragraph/80">
               Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
             </p>
 
@@ -1402,3 +1421,11 @@ const VideoTranscription = () => {
 };
 
 export default memo(VideoTranscription);
+
+const SideBarHeahder = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <header className="relative w-full items-center rounded-t-md bg-background-main">
+      {children}
+    </header>
+  );
+};

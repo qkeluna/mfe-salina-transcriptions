@@ -1,19 +1,19 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable react/no-unknown-property */
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -32,7 +32,7 @@ const Sentences = ({ active }: SentencesProps) => {
   const { sentencesDetails, language } = useSentenceProvider() as any;
   // const { language } = useSentenceProvider() as any;
 
-  const { showTimeline } = useTimelineStore(['showTimeline']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { setTranscription, transcription } = useVideoStore([
     'setTranscription',
@@ -183,7 +183,7 @@ const Sentences = ({ active }: SentencesProps) => {
           >
             <div
               className={cn(
-                'pb-[2rem] pt-[1rem] px-[1rem]',
+                'px-[1rem] pb-[2rem] pt-[1rem]',
                 index === 0 &&
                   isTranscriptEditing &&
                   `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
@@ -191,7 +191,7 @@ const Sentences = ({ active }: SentencesProps) => {
                   isTranscriptEditing &&
                   `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                 isTranscriptEditing &&
-                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
               )}
             >
               <SingleSentence
@@ -211,7 +211,7 @@ const Sentences = ({ active }: SentencesProps) => {
             {translationTargetLanguage.label && !hideTranslatedData && (
               <div
                 className={cn(
-                  'bg-background-translated pt-[1rem] px-[1rem]',
+                  'bg-background-translated px-[1rem] pt-[1rem]',
                   index === 0 &&
                     isTranslationsEditing &&
                     `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
@@ -219,7 +219,7 @@ const Sentences = ({ active }: SentencesProps) => {
                     isTranslationsEditing &&
                     `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                   isTranslationsEditing &&
-                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                    `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
                 )}
               >
                 {translatedItem && !translatedItem.refetching ? (
@@ -240,7 +240,7 @@ const Sentences = ({ active }: SentencesProps) => {
                   >
                     {Array.from({ length: 1 }).map((_, idx) => {
                       return (
-                        <Skeleton
+                        <SkeletonComponent
                           key={`learn-skeleton-key-${Math.random() + idx}`}
                           className={cn('h-[100%]')}
                         />
@@ -379,7 +379,8 @@ const Sentences = ({ active }: SentencesProps) => {
             ref={listRef}
             className="scrollbar"
             width={width} // Set the width of the list
-            height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+            height={calculateAutoSizerHeight()}
             rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={

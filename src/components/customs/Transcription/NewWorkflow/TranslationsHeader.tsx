@@ -55,10 +55,9 @@ import { SpeakerAssignmentModal } from '../../CloseCaption/SpeakerModal';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../../Wrappers/WebsocketProvider';
 import SentencesHeader from '../SentencesHeader';
-import VideoTranslateButton from '../VideoTranslateButton';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
 
-type Language = {
+export type Language = {
   label: string;
   value: string;
 };
@@ -93,12 +92,8 @@ const TranslationsHeader = () => {
     'videoCurrentTime',
   ]);
 
-  const {
-    setStepIndex,
-    stepIndex,
-    transcriptTypeDropdownOpen,
-    setTranscriptTypeDropdownOpen,
-  } = useOnboardingStore();
+  const { setStepIndex, stepIndex, setTranscriptTypeDropdownOpen } =
+    useOnboardingStore();
   const { user } = useAuthStore();
   // const { getUserTranslateBySegment } = useTranslateQuery();
   const { isTourOpen, setIsTourOpen } = useJoyride();
@@ -652,18 +647,18 @@ const TranslationsHeader = () => {
   return (
     <div
       className={cn(
-        'flex relative bg-input-and-foreground-main items-center text-text-paragraph border-b border-stroke-card px-4',
+        'relative flex items-center px-4 text-text-paragraph',
         isMakeWithAi && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
-          'grid grid-cols-2 px-0 mr-[6px]',
+          'mr-[6px] grid grid-cols-2 px-0',
         isInChapterRoute && 'flex-1 border-b-0',
         isInChapterRoute && hideTranslatedData && 'grid grid-cols-2 px-0',
       )}
     >
       <div
         className={cn(
-          'relative py-2 px-2 bg-input-and-foreground-main flex gap-2',
+          'relative flex gap-2 bg-input-and-foreground-main px-2 py-1',
           !hideTranslatedData && 'px-4',
           isInChapterRoute && 'invisible',
           (isTranscriptEditing || isTranslationsEditing) &&
@@ -671,12 +666,12 @@ const TranslationsHeader = () => {
         )}
       >
         <DropdownMenu
-          open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
+        // open={isTourOpen ? transcriptTypeDropdownOpen : undefined}
         >
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger className="hidden">
             <Button
               id="transcript-type-dropdown-button"
-              className="transcript-type-dropdown-button capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+              className="transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph"
               variant="outline"
               icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
@@ -693,7 +688,7 @@ const TranslationsHeader = () => {
                 <DropdownMenuItem
                   id={`${itemMenu.path}-view`}
                   key={`${itemMenu.path}-view`}
-                  className={`${itemMenu.path}-view capitalize cursor-pointer`}
+                  className={`${itemMenu.path}-view cursor-pointer capitalize`}
                   onClick={() => {
                     setSelectedTranscriptView(itemMenu.label as TranscriptView);
                     navigate(`${itemMenu.path}${search}`);
@@ -729,16 +724,21 @@ const TranslationsHeader = () => {
                 status !== 'complete' && !translationTargetLanguage.label
               }
               state="original"
+              isTranscriptEditing={isTranscriptEditing}
+              isTranslationsEditing={isTranslationsEditing}
             />
 
             <TooltipWrapper side="bottom" content="Edit Transcript">
               <Button
                 id="transcript-edit-button"
                 icon={
-                  <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                  <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2"
+                className={cn(
+                  'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown',
+                  status !== 'complete' && 'hidden',
+                )}
                 onClick={() => {
                   setIsTranscriptEditing(true);
                 }}
@@ -746,7 +746,7 @@ const TranslationsHeader = () => {
             </TooltipWrapper>
 
             {!hideTranslatedData && (
-              <div className="ml-auto">
+              <div className="ml-auto hidden">
                 <SentencesHeader
                   processIdFromParams={processIdFromParams}
                   isTranslatingTranscript={isTranslatingTranscript}
@@ -760,31 +760,29 @@ const TranslationsHeader = () => {
 
       <div
         className={cn(
-          'flex gap-2 py-2 items-center flex-1',
+          'flex flex-1 items-center gap-2 py-1',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
-            'bg-background-translated px-4',
+            'ml-1 bg-background-translated px-4',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             isInChapterRoute &&
-            'bg-transparent px-0 ml-[3px] pl-6 border-l-2',
+            'ml-[3px] border-l border-stroke-card bg-transparent px-0 pl-6',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           shouldTruncateHeader && !hideTranslatedData && 'gap-0',
-          isInChapterRoute && hideTranslatedData && 'pl-6 border-l-2',
+          isInChapterRoute &&
+            hideTranslatedData &&
+            'border-l border-stroke-card pl-6',
         )}
       >
-        <VideoTranslateButton
-          combinedSupportedLanguage={combinedSupportedLanguage}
-        />
-
         {!hideTranslatedData && (
           <TooltipWrapper side="bottom" content="Reprocess">
             <Button
-              className="bg-transparent cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 hover:text-text-paragraph flex items-center"
+              className="flex cursor-pointer items-center rounded-md bg-transparent px-2 duration-300 hover:bg-hover-dropdown hover:text-text-paragraph"
               size="icon"
               variant="ghost"
-              icon={<Icon.Reload className="w-5 h-5" />}
+              icon={<Icon.Reload className="h-5 w-5" />}
               disabled={
                 isTranslatingTranscript ||
                 isReprocessingChunk ||
@@ -808,12 +806,15 @@ const TranslationsHeader = () => {
           }
           state={hideTranslatedData ? 'original' : 'translated'}
           isTranslatingTranscript={isTranslatingTranscript}
+          isTranscriptEditing={isTranscriptEditing}
+          isTranslationsEditing={isTranslationsEditing}
+          hidden={hideTranslatedData}
         />
 
         {status === 'complete' && hideTranslatedData && (
           <div
             className={cn(
-              'flex gap-2 ml-auto w-fit',
+              'ml-auto flex w-fit gap-2',
               isInChapterRoute && 'hidden',
             )}
           >
@@ -821,21 +822,26 @@ const TranslationsHeader = () => {
               <Button
                 id="transcript-edit-button"
                 icon={
-                  <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                  <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
                 }
                 variant="ghost"
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 flex items-center"
+                className={cn(
+                  'flex cursor-pointer items-center rounded-md px-2 duration-300 hover:bg-hover-dropdown',
+                  'hidden',
+                )}
                 onClick={() => {
                   setIsTranscriptEditing(true);
                 }}
               />
             </TooltipWrapper>
 
-            <SentencesHeader
-              processIdFromParams={processIdFromParams}
-              isTranslatingTranscript={isTranslatingTranscript}
-              hideTranslatedData={hideTranslatedData}
-            />
+            <div className="hidden">
+              <SentencesHeader
+                processIdFromParams={processIdFromParams}
+                isTranslatingTranscript={isTranslatingTranscript}
+                hideTranslatedData={hideTranslatedData}
+              />
+            </div>
 
             <HoverCard>
               <HoverCardTrigger asChild>
@@ -846,8 +852,8 @@ const TranslationsHeader = () => {
                       setSpeakerModalOpen(true);
                       setInsideModal(true);
                     }}
-                    disabled={!isDataLoadingComplete}
-                    className="font-semibold r-0 select-none"
+                    disabled={!isDataLoadingComplete || isTranscriptEditing}
+                    className="r-0 hidden select-none bg-[#343434] text-sm font-medium hover:bg-[#343434]/80"
                   >
                     Detect Speaker
                   </Button>
@@ -883,17 +889,18 @@ const TranslationsHeader = () => {
         )}
 
         {!hideTranslatedData && translationTargetLanguage.label && (
-          <div className="ml-auto flex items-center w-fit gap-2">
+          <div className="ml-auto flex w-fit items-center gap-2">
             <TooltipWrapper side="bottom" content="Edit Transcript">
               <Button
                 id="translate-edit-button"
                 icon={
-                  <Icon.Edit className="aspect-square text-icon-main cursor-pointer w-5 h-5" />
+                  <Icon.Edit className="aspect-square h-5 w-5 cursor-pointer text-icon-main" />
                 }
                 variant="ghost"
                 className={cn(
-                  'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 px-2 ml-auto flex items-center',
-                  isTranslatingTranscript && 'pointer-events-none opacity-50',
+                  'ml-auto flex cursor-pointer items-center rounded-md px-2 duration-300 hover:bg-hover-dropdown',
+                  (isTranslatingTranscript || status !== 'complete') &&
+                    'pointer-events-none opacity-50',
                 )}
                 onClick={() => {
                   setIsTranslationsEditing(true);
@@ -903,7 +910,7 @@ const TranslationsHeader = () => {
 
             <TooltipWrapper side="bottom" content="Close">
               <Button
-                className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 hover:text-text-paragraph flex items-center"
+                className="flex cursor-pointer items-center rounded-md duration-300 hover:bg-hover-dropdown hover:text-text-paragraph"
                 id="close-menu-button-videotranslated"
                 icon={<FiX size={24} />}
                 size="icon"

@@ -9,20 +9,20 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { filterTimestamps } from '@/lib/helpers/chunkTimestamps';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
+import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { useChapterStore } from '@/zustand/stores/chapterStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useChapterStore } from '@/zustand/stores/chapterStore';
-import { useLocation } from 'react-router-dom';
 import { formatDistanceStrict } from 'date-fns';
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { filterTimestamps } from '@/lib/helpers/chunkTimestamps';
-import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+import { useLocation } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
+import { TimelineCardChapter } from './TimelineCardChapter';
 import { VideoTimelineAddCard } from './VideoTimelineAddCard';
 import { VideoTimelineCard } from './VideoTimelineCard';
-import { TimelineCardChapter } from './TimelineCardChapter';
 
 interface Props {
   endTime: string;
@@ -314,12 +314,14 @@ const VideoGeneratedTimeline = memo(
       <>
         {processStatus?.statusInPercentage !== '' ||
           (isInChapter && !chapter.isDone && (
-            <div className=" h-full w-full overflow-hidden">
-              <LearnComponentSkeleton
-                skeletonNumber={20}
-                parentClassName="p-0 flex items-center gap-4 my-2 h-[38px]"
-                skeletonClassName="mt-0 w-full h-[38px] rounded-md"
-              />
+            <div className="h-full w-full overflow-hidden">
+              <div className="flex flex-row gap-2">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div key={`skeleton-key-${index}`} className="flex-1">
+                    <SkeletonComponent height={38} width="100%" />
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
 

@@ -4,6 +4,14 @@ export const MAIN_ROUTES = {
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
 
+  CHAT_HOMEPAGE: '/chats/home',
+
+  // Projects
+  PROJECTS: {
+    DASHBOARD: '/chats/projects',
+    WORKSPACE: ':id',
+  },
+
   // Main Page Routes
   CHAT: '/chats/chat',
   CHAT_COLLECTION: '/chats',
@@ -23,4 +31,9 @@ export const MAIN_ROUTES = {
   MAKE_WITH_AI: 'makewithsalina',
   SENTENCE: 'sentence',
   CHAPTER: 'chapter',
+
+  CONNECT: '/connect',
+  ACCOUNT_SETTINGS: '/home/account/settings',
+  PRIVACY_POLICY: '/home/privacy-policy',
+  TERMS_OF_SERVICE: '/home/terms-of-service',
 };

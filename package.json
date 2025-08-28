@@ -18,8 +18,9 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "@blocknote/core": "^0.12.4",
-    "@blocknote/react": "^0.12.4",
+    "@blocknote/core": "^0.35.0",
+    "@blocknote/mantine": "^0.35.0",
+    "@blocknote/react": "^0.35.0",
     "@ffmpeg/ffmpeg": "^0.12.10",
     "@ffmpeg/util": "^0.12.1",
     "@hookform/resolvers": "^3.4.2",
@@ -76,11 +77,13 @@
     "bson-objectid": "^2.0.4",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
-    "date-fns": "^2.30.0",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
     "dompurify": "^3.0.6",
     "embla-carousel-react": "^8.0.0-rc18",
     "framer-motion": "^11.0.8",
     "gsap": "^3.12.2",
+    "html-react-parser": "^5.2.6",
     "idb-keyval": "^6.2.1",
     "jwt-decode": "^4.0.0",
     "jwt-encode": "^1.0.1",
@@ -109,11 +112,13 @@
     "react-image": "^4.1.0",
     "react-intersection-observer": "^9.5.3",
     "react-joyride": "^2.9.2",
+    "react-loading-skeleton": "^3.5.0",
     "react-markdown": "^9.0.1",
     "react-player": "^2.14.1",
     "react-query": "^3.39.3",
     "react-resizable-panels": "^2.0.16",
     "react-responsive-masonry": "^2.2.0",
+    "react-reverse-portal": "^2.3.0",
     "react-router-dom": "^6.16.0",
     "react-scan": "^0.3.3",
     "react-share": "^5.1.0",
@@ -180,6 +185,7 @@
     "jsdom": "^24.0.0",
     "postcss": "^8.4.31",
     "prettier": "^3.1.0",
+    "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^3.3.5",
     "typescript": "^5.0.2",
     "uuid": "^10.0.0",
@@ -190,7 +196,11 @@
   },
   "resolutions": {
     "styled-components": "^5",
-    "react-virtualized": "patch:react-virtualized@9.22.3#./path/to/react-virtualized-9.22.3.patch"
+    "react-virtualized": "patch:react-virtualized@9.22.3#./path/to/react-virtualized-9.22.3.patch",
+    "prosemirror-model": "^1.19.3",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-view": "^1.31.7",
+    "prosemirror-transform": "^1.7.3"
   },
   "babelMacros": {
     "twin": {

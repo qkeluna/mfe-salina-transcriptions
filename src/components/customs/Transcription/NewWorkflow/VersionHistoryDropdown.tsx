@@ -1,10 +1,10 @@
-import { cn } from '@/lib/utils';
 import Icon from '@/assets/icons/Icon';
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 import VersionHistoryContent from './VersionHistoryContent';
 
@@ -13,6 +13,11 @@ interface VersionHistoryProps {
   isTranscribing: boolean;
   state: 'original' | 'translated';
   isTranslatingTranscript?: boolean;
+  isTranscriptEditing?: boolean;
+  isTranslationsEditing?: boolean;
+  hidden?: boolean;
+  disabled?: boolean;
+  isInPanelHeader?: boolean;
 }
 
 const VersionHistoryDropdown = ({
@@ -20,6 +25,11 @@ const VersionHistoryDropdown = ({
   processId,
   state,
   isTranslatingTranscript,
+  isTranscriptEditing,
+  isTranslationsEditing,
+  hidden,
+  disabled,
+  isInPanelHeader,
 }: VersionHistoryProps) => {
   return (
     <DropdownMenu>
@@ -27,14 +37,23 @@ const VersionHistoryDropdown = ({
         <DropdownMenuTrigger
           id="version-history-original-button"
           className={cn(
-            'cursor-pointer rounded-md hover:bg-hover-dropdown duration-300 p-2 flex items-center',
+            'flex cursor-pointer items-center rounded-md p-2 duration-300 hover:bg-hover-dropdown',
+            hidden && 'hidden',
             // (isTranscribing || state === 'translated') &&
             (isTranscribing ||
+              (state === 'original' && isTranscriptEditing) ||
+              (state === 'translated' && isTranslationsEditing) ||
               (isTranslatingTranscript && state === 'translated')) &&
               'pointer-events-none opacity-50',
+            disabled && 'pointer-events-none opacity-50',
           )}
         >
-          <Icon.History className="text-icon-main w-5 h-5" />
+          <Icon.History
+            className={cn(
+              'h-5 w-5 text-icon-main',
+              isInPanelHeader && 'text-[#C4C4C4]',
+            )}
+          />
         </DropdownMenuTrigger>
       </TooltipWrapper>
 

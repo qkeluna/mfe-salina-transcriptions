@@ -1,9 +1,9 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable no-underscore-dangle */
-import { useRef } from 'react';
+import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
 import { IChat } from '@/lib/typings/IBebotChatHistory';
+import { useRef } from 'react';
 import { Flex } from '../Wrappers';
-import LazyLoader from '../LazyLoader/LazyLoader';
 import HistoryChatCard from './HistoryChatCard';
 
 interface Props {
@@ -25,7 +25,7 @@ const History = ({ chat, isChatHistoryLoading, chatHistoryRefetch }: Props) => {
   return (
     <Flex ref={containerRef} className="break-words pl-4 pr-3">
       {isChatHistoryLoading ? (
-        <div className="h-[10rem] bg-red-500/0 w-full">
+        <div className="w-full bg-red-500/0">
           <LazyLoader />
         </div>
       ) : (

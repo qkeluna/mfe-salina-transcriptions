@@ -60,7 +60,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     <div
       ref={videoContainerRef}
       className={cn(
-        'video-container relative isolate rounded-md h-full w-full bg-red-500/0',
+        'video-container relative isolate h-full w-full bg-red-500/0',
       )}
     >
       {(videoDetails?.transcription_name?.includes('.mp3') ||

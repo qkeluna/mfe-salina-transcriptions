@@ -4,12 +4,12 @@
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
+import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -48,17 +48,14 @@ const TranscriptList = ({
   active: string;
   isTranscriptEditing: boolean;
 }) => {
-  //   const context: any = useTranscriptContext(); // Access the context
-  //   const { transcriptByParagraphsMemo } = context; // Destructure to get transcriptDetails
-
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
   ]);
 
   const { showTranslatedData } = useTranslatedStore(['showTranslatedData']);
+  const { calculateAutoSizerHeight } = useCaclulateAutoSizerHieght();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { addPendingEdit } = transcribeStore(['addPendingEdit']);
 
@@ -358,7 +355,7 @@ const TranscriptList = ({
     ] as TranscriptByParagraphs;
 
     const translatedItem = showTranslatedData.find(
-      (translatedItem) => translatedItem.paragraph_id === paragraphsData._id,
+      (item) => item.paragraph_id === paragraphsData._id,
     );
 
     return (
@@ -385,9 +382,9 @@ const TranscriptList = ({
                 !isInChapter &&
                 'grid-cols-2',
               hideTranslatedData && 'flex justify-center',
-              isTranscriptEditing &&
-                index === transcriptByParagraphsMemo.length - 1 &&
-                'pb-20',
+              // isTranscriptEditing &&
+              //   index === transcriptByParagraphsMemo.length - 1 &&
+              //   'pb-20',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&
@@ -475,7 +472,7 @@ const TranscriptList = ({
                   // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   className={cn(
-                    'w-[75%] relative',
+                    'relative w-[75%]',
                     !hideTranslatedData && 'w-full',
                     index === 0 &&
                       isTranscriptEditing &&
@@ -484,7 +481,7 @@ const TranscriptList = ({
                       isTranscriptEditing &&
                       `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                     isTranscriptEditing &&
-                      `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} z-[101] transcript-container-editable`,
+                      `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
                     getIndicatorClass(paragraphsData._id),
                   )}
                 >
@@ -500,14 +497,14 @@ const TranscriptList = ({
                   <div
                     draggable
                     className={cn(
-                      'absolute top-0 left-[5%] w-[1px] h-full',
+                      'absolute left-[5%] top-0 h-full w-[1px]',
                       getIndicatorClass(paragraphsData._id),
                     )}
                   />
                 </div>
                 <div
                   ref={dragImageRef}
-                  className="p-4 bg-purple-800 text-white rounded-lg font-bold shadow-lg"
+                  className="rounded-lg bg-purple-800 p-4 font-bold text-white shadow-lg"
                   style={{
                     position: 'absolute',
                     top: '-1000px',
@@ -531,10 +528,10 @@ const TranscriptList = ({
 
             {((!translatedItem && !hideTranslatedData) ||
               (translatedItem?.is_reprocess && !hideTranslatedData)) && (
-              <div className=" h-full w-full overflow-hidden pt-6 px-5 bg-background-translated">
+              <div className="h-full w-full overflow-hidden bg-background-translated px-5 pt-6">
                 <LearnComponentSkeleton
                   skeletonNumber={7}
-                  parentClassName="p-0 flex flex-col gap-4"
+                  parentClassName="p-0 flex flex-col gap-2"
                   skeletonClassName="mt-0 w-full"
                 />
               </div>
@@ -570,13 +567,18 @@ const TranscriptList = ({
           <List
             id="transcript-list-parent"
             ref={listRef}
-            className={cn('scrollbar', isTranscriptEditing && 'z-[1000]')}
+            className={cn(
+              'scrollbar',
+              isTranscriptEditing && 'z-[1000]',
+              makewithsalinaroute && '!h-[calc(100vh-105px)]',
+            )}
             width={width} // Set the width of the list
-            height={
-              window.innerHeight -
-              (showTimeline && !makewithsalinaroute ? 286 : 150) +
-              +21
-            } // Set the height of the list
+            // height={
+            //   window.innerHeight -
+            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+            //   +21
+            // } // Set the height of the list
+            height={calculateAutoSizerHeight()}
             rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row

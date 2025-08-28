@@ -7,6 +7,7 @@ import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { baseQueryKeyVideoDetails } from '@/dataServices/salina/videoServices';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { EXTENSION_NAME_REGEX } from '@/lib/constants';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -15,6 +16,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,12 +24,10 @@ import ReactMarkdown from 'react-markdown';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { EXTENSION_NAME_REGEX } from '@/lib/constants';
 import LazyLoader from '../LazyLoader/LazyLoader';
-import VideoTagButton from './VideoTagButton';
 import Heading from '../Typography/Heading';
 import ProofreadProgress from './ProofreadProgress';
+import VideoTagButton from './VideoTagButton';
 
 const TranscriptDescription = ({
   transcriptName,
@@ -134,8 +134,6 @@ const TranscriptDescription = ({
     const xhr = new XMLHttpRequest();
 
     isFetchingSummary.current = true;
-
-    // setRefetch(false);
 
     const endingResponseRegex = /"data": \[.*/g;
 
@@ -256,26 +254,6 @@ const TranscriptDescription = ({
     });
   };
 
-  const handleCreateChatroom = async (transcriptText?: string) => {
-    // const storedRoomId = chatroomIdFromParams;
-
-    handleSetRoomId(chatroomIdFromParams!, transcriptText);
-
-    // if (!storedRoomId) {
-    //   try {
-    //     const response = await createChatroomMutation({ is_ai_search: true });
-    //     const roomId = response.data;
-
-    //     handleSetRoomId(roomId, transcriptText);
-    //   } catch (e) {
-    //     // eslint-disable-next-line no-console
-    //     console.error(e);
-    //   }
-    // } else {
-    //   handleSetRoomId(storedRoomId!, transcriptText);
-    // }
-  };
-
   const videoDescriptionMemo = useMemo(() => {
     return botResponse || videoDetails?.description;
   }, [botResponse, videoDetails?.description]);
@@ -333,7 +311,7 @@ const TranscriptDescription = ({
       if (botResponse === '' && videoDetails && !videoDetails.description) {
         isFetchingSummary.current = true;
         setBotResponse('123');
-        handleCreateChatroom(transcriptTexts);
+        handleSetRoomId(chatroomIdFromParams!, transcriptTexts);
       }
     }
   }, [transcriptDetails, videoDetails, transcriptByParagraphs]);
@@ -345,12 +323,12 @@ const TranscriptDescription = ({
           descriptionRef.current.scrollHeight;
         const height = parentRef.current.clientHeight;
 
-        setHasOverflow(height - 100 < descriptionContainerScrollHeight);
+        setHasOverflow(height - 200 < descriptionContainerScrollHeight);
 
         const a = parentRef.current;
         if (a) {
           const domHeight = +a.offsetHeight;
-          const totalLines = domHeight / 30;
+          const totalLines = domHeight / 35;
           setLines(Math.floor(totalLines) - 3);
         }
       }
@@ -373,14 +351,14 @@ const TranscriptDescription = ({
   return (
     <div
       ref={parentRef}
-      className="relative rounded-md h-[100%] verflow-hidden mt-1.5 text-text-paragraph"
+      className="relative mt-1.5 h-[100%] overflow-hidden rounded-md text-text-paragraph"
     >
-      <div className="h-full bg-red-500/0 relative">
-        <div className="bg-red-500/0 flex items-center justify-between mb-3">
+      <div className="relative h-full bg-red-500/0">
+        <div className="mb-3 flex items-center justify-between bg-red-500/0">
           <Heading
             title={transcriptName}
             level={6}
-            className="font-bold line-clamp-1"
+            className="line-clamp-1 font-bold"
           >
             {transcriptName}
           </Heading>
@@ -390,7 +368,7 @@ const TranscriptDescription = ({
         </div>
 
         <ProofreadProgress />
-        <div className="bg-red-500/0 flex items-center justify-between my-2 font-normal">
+        <div className="my-2 flex items-center justify-between bg-red-500/0 font-normal">
           <p className="flex items-center gap-4 text-[12px] leading-[20px]">
             Uploaded {formattedDate}
           </p>
@@ -400,19 +378,26 @@ const TranscriptDescription = ({
         </div>
 
         {isFetchingSummary.current ? (
-          <LazyLoader parentClassName="h-min bg-transparent mt-4" />
+          <LazyLoader
+            parentClassName="h-min bg-transparent mt-4"
+            loaderDivClassName="px-0"
+          />
         ) : (
-          <div className="h-min bg-transparent mt-4">
+          <div className="mt-4 h-min bg-transparent">
             {!processedContent.briefContent && (
-              <p className="text-center">No Description Available</p>
+              <LazyLoader
+                parentClassName="h-min bg-transparent mt-4 p-0"
+                loaderDivClassName="px-0"
+              />
             )}
             {processedContent.briefContent && (
-              <div className="bg-red-500/0 h-full">
-                <h3 className="font-semibold text-[14px] mb-1 text-text-paragraph">
+              <div className="h-full bg-red-500/0">
+                <h3 className="mb-1 text-[14px] font-semibold text-text-paragraph">
                   {processedContent.briefTitle}
                 </h3>
+
                 <div
-                  className="bg-red-500/0 h-full"
+                  className="h-full space-y-1 bg-red-500/0"
                   ref={descriptionRef}
                   id="description"
                   style={{
@@ -425,24 +410,24 @@ const TranscriptDescription = ({
                   }}
                 >
                   <ReactMarkdown
-                    className=""
                     children={processedContent.briefContent}
                     remarkPlugins={[remarkGfm]}
                     components={markDownElements({
                       customA:
                         'mb-6 text-[12px] leading-[20px] underline break-words',
+                      customP: '!text-[14px] !leading-[24px]',
                     })}
                   />
                 </div>
               </div>
             )}
             {hasOverflow && (
-              <div className="bg-blue-500/0 mt-auto flex justify-start relative">
+              <div className="relative mt-auto flex justify-start bg-blue-500/0">
                 <Button
                   id="see-more-button-transcript"
                   onClick={viewDescription}
                   variant="link"
-                  className="text-text-paragraph p-0 font-semibold"
+                  className="p-0 font-semibold text-text-paragraph"
                 >
                   See More
                 </Button>
@@ -475,43 +460,43 @@ const DescriptionInModal = ({
   const transcriptName = fileName?.replace(EXTENSION_NAME_REGEX, '');
 
   return (
-    <div className="flex gap-4 flex-col max-h-full bg-red-500/0 overflow-hidden">
-      <div className="break-words w-[95%]">
-        <p className="line-clamp-5 font-semibold text-xl">{transcriptName}</p>
+    <div className="flex max-h-full flex-col gap-4 overflow-hidden bg-red-500/0">
+      <div className="w-[95%] break-words">
+        <p className="line-clamp-5 text-xl font-semibold">{transcriptName}</p>
       </div>
-      <div className="bg-blue-100/0 max-h-[30rem] scrollbar">
+      <div className="scrollbar max-h-[30rem] bg-blue-100/0">
         <div className="flex items-center gap-6 border-b border-stroke-card pb-4">
           <div className="flex flex-col items-start gap-1">
-            <p className="font-medium text-[14px] leading-[22px]">Uploaded</p>
+            <p className="text-[14px] font-medium leading-[22px]">Uploaded</p>
             <p className="text-[14px] leading-[22px]">{formattedDate}</p>
           </div>
           <div className="flex flex-col items-start gap-1">
-            <p className="font-medium text-[14px] leading-[22px]">Duration</p>
+            <p className="text-[14px] font-medium leading-[22px]">Duration</p>
             <p className="text-[14px] leading-[22px]">
               {processedContent.duration}
             </p>
           </div>
         </div>
 
-        <div className="bg-red-500/0 mt-4">
+        <div className="mt-4 bg-red-500/0">
           <div className="flex flex-col items-start gap-1">
-            <p className="font-semibold text-[14px] leading-[22px]">
+            <p className="text-[14px] font-semibold leading-[22px]">
               {processedContent.briefTitle}
             </p>
             <ReactMarkdown
-              className=""
               children={processedContent.briefContent}
               remarkPlugins={[remarkGfm]}
               components={markDownElements({
                 customP:
-                  'line whitespace-wrap mb-6 break-words text-[14px] leading-[24px]',
+                  'mb-6 break-words !text-[14px] !leading-[24px] whitespace-wrap',
                 customA:
-                  'mb-6 text-[14px] leading-[24px] underline break-words',
-                customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
+                  'mb-6 !text-[14px] !leading-[24px] underline break-words',
+                customH1:
+                  'mb-7 mt-10 !leading-[1.5rem] !text-[1.5rem] font-bold',
                 customH2:
-                  'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
+                  'mb-5 mt-10 !leading-[1.5rem] !text-[1.3rem] font-semibold',
                 customH3:
-                  'mb-2 mt-10 leading-[1.5rem] text-[1.2rem] font-semibold',
+                  'mb-2 mt-10 !leading-[1.5rem] !text-[1.2rem] font-semibold',
                 customPre: 'auto w-max-[5rem]',
               })}
             />

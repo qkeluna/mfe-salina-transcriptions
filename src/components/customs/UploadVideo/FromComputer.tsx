@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable consistent-return */
@@ -5,184 +6,125 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import Icon from '@/assets/icons/Icon';
+import Upload from '@/assets/icons/Upload';
 import SelectedVideo from '@/components/customs/UploadVideo/SelectedVideo';
 import { Button } from '@/components/ui';
-import { MAXIMUM_UPLOADS } from '@/lib/constants';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import { MINIMUM_DURATION } from '@/lib/constants';
+import { convertFilesToUploadedFileProps } from '@/lib/helpers/fileConverter';
+import {
+  fileTypeChecker,
+  secondsToDuration,
+  uploadFileTypeChecker,
+  videoFileTypeChecker,
+} from '@/lib/helpers/stringHelpers';
 import { modalLang } from '@/lib/lang/modalLang';
 import { IVid } from '@/lib/typings/ILinkUpload';
+import { UploadCardProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
-import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { CaretRightIcon } from '@radix-ui/react-icons';
-import { ChangeEvent, useEffect, useState } from 'react';
-import { useMutation } from 'react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { CONFIG } from '@/config/config';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { fileTypeChecker } from '@/lib/helpers/stringHelpers';
-import { ICreateChatRoomResponsePayload } from '@/lib/typings/IBebotChatroom';
-import { UploadedFileProps } from '@/lib/typings/IUpload';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import sign from 'jwt-encode';
-import BodyText from '@/components/customs/Typography/BodyText';
-import Flex from '@/components/customs/Wrappers/Flex';
+import { ChangeEvent, DragEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import BodyText from '../Typography/BodyText';
+import Flex from '../Wrappers/Flex';
 
 interface Props {
   setActiveMode: (mode: 'none' | 'upload' | 'link') => void;
-  isInHomeCard?: boolean;
-  // setMessages?: React.Dispatch<React.SetStateAction<MessageType[]>>;
   canUploadDocuments?: boolean;
   canUploadVideos?: boolean;
-  multipleFiles?: boolean;
-  uploadFrom?: '/chat';
+  maxFilesCanUpload?: number;
+  uploadFrom?: 'chat' | 'project' | 'myFiles';
 }
 
+// * just add multipleFiles in props of this component to accept multiple files
 const FromComputer = ({
+  maxFilesCanUpload = 1,
   setActiveMode,
-  isInHomeCard,
   canUploadDocuments,
   canUploadVideos,
-  multipleFiles,
   uploadFrom,
 }: Props) => {
-  const {
-    closeModal,
-    setSelectedPlatform,
-    setOpenUploadVideoModal,
-    setSelectedSearchSource,
-  } = useMainStore([
-    'closeModal',
-    'setSelectedPlatform',
-    'setOpenUploadVideoModal',
-    'setSelectedSearchSource',
-    'setShowFilesSidebar',
-    'setIsFileUploadLoading',
-  ]);
-  const { setCurrentRoomId, currentRoomId } = useChatroomStore();
-  const {
-    uploadVideoModalOpen,
-    setUploadVideoModalOpen,
-    setIsVideoAttaching,
-    setIsFileAttaching,
-    uploadFileModalOpen,
-    setUploadFileModalOpen,
-    setIsUploadingFile,
-    isUploadingFile,
-    isInModal,
-  } = useChatStore([
-    'setIsVideoAttaching',
-    'setIsFileAttaching',
-    'isUploadingFile',
-    'uploadVideoModalOpen',
-    'setUploadVideoModalOpen',
-    'uploadFileModalOpen',
-    'setUploadFileModalOpen',
-    'setIsUploadingFile',
-    'isInModal',
-  ]);
-  const { resetChatWithVideo } = useChatWithVideo();
-  const { resetState, setUploadToApp, isVerifyingLink } = useUploadStore();
-  const { setVideoLink } = transcribeStore(['setVideoLink']);
+  const { createProcessIdMutation } = useUploadVideo();
+
+  const { mutate: createProcessIdMutate, isLoading: isCreatingProcessId } =
+    createProcessIdMutation();
+  // const { setIsUploadToManifest, isUploadToManifest } = useFileStore();
+
   const { user } = useAuthStore();
-  // const { mutateAsync } = useMutation(useUploadVideoFile);
-  const { reset: resetZustandBotResponseValue, setBotResponse } =
-    useChatBotResponseStore();
-  // const { videoUpload } = useUploadFile();
-  const { createChatRoom } = bebotChatroomService();
-  const { mutateAsync: createChatroomMutation } = useMutation(createChatRoom);
 
-  const { setShowPip, setIsVideoPlaying } = videoPlayerStore([
-    'setShowPip',
-    'setIsVideoPlaying',
+  const { closeModal } = useMainStore(['closeModal']);
+  const {
+    setUploadFileModalOpen,
+    setUploadVideoModalOpen,
+    setIsMessageBarFocused,
+  } = useChatStore([
+    'setUploadFileModalOpen',
+    'setUploadVideoModalOpen',
+    'setIsMessageBarFocused',
   ]);
 
-  const navigate = useNavigate();
+  const {
+    resetState,
+    isVerifyingLink,
+    setUploadToApp,
+    addUploadFile,
+    uploadToApp,
+    addUploadedFile,
+  } = useUploadStore();
+
   const [files, setFiles] = useState<Array<UploadedFileProps>>([]);
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [dragging] = useState<boolean>(false);
+  const [dragging, setDragging] = useState<boolean>(false);
 
-  const location = useLocation();
-  const { pathname } = location;
-  const isInMyFiles = pathname === '/files';
-  const isInHome = pathname.includes('/home');
+  const [searchParams] = useSearchParams();
+  const chatroomIdFromParams = searchParams.get('rid');
 
-  const handleCreateChatroom = () => {
-    createChatroomMutation(
-      { is_ai_search: true },
-      {
-        onSuccess: (response: ICreateChatRoomResponsePayload) => {
-          setSelectedPlatform('salina');
-          setCurrentRoomId(response.data);
-          if (files[0].type === 'video') {
-            closeModal();
-            navigate(`/chat?rid=${response.data}`, {
-              state: { file: files[0].file, type: 'video' },
-              replace: true,
-            });
-            setUploadToApp({
-              UploadedFiles: files,
-              currentChatRoomId: response.data,
-              uploadedTo: 'chat',
-            });
-          }
-          // navigate(
-          //   `${MAIN_ROUTES.CHAT}?query=${query}&search=true&rid=${response.chat_room_id}`,
-          // );
-          // setSearchParams({
-          //   query: query || '',
-          //   search: 'true',
-          //   rid: response.chat_room_id,
-          // });
-          // setIsSuggestReply(false);
-          // setCurrentRoomId(response.chat_room_id);
-          // queryClient.invalidateQueries(['chatrooms']);
-        },
-        onError: (err: any) => {
-          console.error(err);
-        },
-      },
-    );
-  };
+  /**
+   * Checks if a file can be uploaded based on various conditions.
+   *
+   * @param {File} file - The file to be checked for upload.
+   * @returns {void} This function does not return a value. It either sets an error message or initiates the upload process.
+   */
 
-  const uploadChecker = (file: any) => {
-    // * when mutiple uploads just return immediately to dont accept new files when reached the limit
-    // * change the max upload size to your desire
-
-    if (files.length >= MAXIMUM_UPLOADS) {
-      // setError(modalLang.uploadVideo.err.upload.limit);
-      return;
-    }
-
-    if (!multipleFiles) {
-      setFiles([]);
+  const uploadChecker = (file: File) => {
+    if (files.length >= maxFilesCanUpload && maxFilesCanUpload !== 1) {
+      return; // add some error message if necessary
     }
 
     const isAlreadyUploaded = files.filter(
       (uploaded: IVid) => uploaded.title === file.name,
     ).length;
 
-    if (isAlreadyUploaded)
-      return setError(modalLang.uploadVideo.err.upload.exist);
+    if (isAlreadyUploaded) {
+      setError(modalLang.uploadVideo.err.upload.exist);
+      return;
+    }
 
-    // if (videoFileTypeChecker(file.name) && canUploadVideos) {
-    //   handleVideoFileUpload(file);
-    //   setError('');
-    //   return;
-    // }
+    // Reset files if not allowing multiple files
+    if (maxFilesCanUpload === 1) {
+      setFiles([]);
+    }
 
-    if (fileTypeChecker(file.name) && canUploadDocuments) {
-      handleFileUpload(file);
+    // Check if the file is a video and video uploads are allowed
+    if (videoFileTypeChecker(file.name) && canUploadVideos) {
+      handleVideoFileUpload(file);
       setError('');
       return;
     }
+
+    // Check if the file is a document and document uploads are allowed
+    if (fileTypeChecker(file.name) && canUploadDocuments) {
+      handleFileUpload(file); // Upload the document file
+      setError('');
+      return;
+    }
+
+    // If none of the above conditions are met, set an error for invalid file type
     setError(modalLang.uploadVideo.err.upload.fileType);
   };
 
@@ -195,29 +137,103 @@ const FromComputer = ({
       file,
     };
 
-    if (isInMyFiles || isInHomeCard) {
-      newFile.to_be_summarized = true;
-    }
+    newFile.to_be_summarized = true;
 
-    // setFiles([newFile]);
-    // * uncomment the bottom line and comment the top line if you want to
-    // * make multiple upload.
     setFiles((prev) => [...prev, newFile]);
   };
 
+  /**
+   * Video file that can be uploaded will be handled here. this will set the video file to be pushed to the state.
+   *
+   * @param {File} file
+   * @returns {void} This function does not return a value. It either sets an error message or initiates the upload process.
+   */
+
+  const handleVideoFileUpload = (file: File) => {
+    // * this file extention does not have a metadata as of 2024 of coding
+    if (
+      file.name.includes('.flv') ||
+      file.name.includes('.avi') ||
+      file.name.includes('.wmv')
+    ) {
+      const newVid: UploadedFileProps = {
+        title: file.name,
+        id: Math.random() * 999,
+        blobLink: '',
+        duration: '',
+        durationInSec: 0,
+        type: 'video',
+        file,
+        to_be_summarized: true,
+      };
+
+      setFiles((prev) => [...prev, newVid]);
+      return;
+    }
+
+    const videoUrl = URL.createObjectURL(file);
+
+    const video = document.createElement('video');
+    video.src = videoUrl;
+
+    video.onloadedmetadata = () => {
+      const duration = video.duration;
+
+      if (video.duration < MINIMUM_DURATION) {
+        return setError(modalLang.uploadVideo.err.upload.duration);
+      }
+
+      const newVid: UploadedFileProps = {
+        title: file.name,
+        id: Math.random() * 999,
+        blobLink: videoUrl,
+        duration: secondsToDuration(duration),
+        durationInSec: duration,
+        file,
+        type: 'video',
+        to_be_summarized: true,
+      };
+
+      setFiles((prev) => [...prev, newVid]);
+    };
+  };
+
+  /**
+   * This will handle the drop event of the file.
+   *
+   * @param {DragEvent<HTMLDivElement>} e - accept the drag event
+   * @returns {void} This function does not return a value. It either sets an error message or initiates the upload process.
+   */
+  const dropHandler = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const filesFromDrop = Array.from(e.dataTransfer.files);
+
+    filesFromDrop
+      .slice(0, maxFilesCanUpload)
+      .map((file: any) => uploadChecker(file));
+  };
+
+  const dragOver = (e: DragEvent<HTMLDivElement>, isOver: boolean) => {
+    e.preventDefault();
+    setDragging(isOver);
+  };
+
+  /**
+   * This will handle the change event of the file.
+   *
+   * @param {ChangeEvent<HTMLInputElement>} e - accept the change event
+   * @returns {void} This function does not return a value. It either sets an error message or initiates the upload process.
+   */
   const changeEvent = (e: ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
 
     const filesFromInput: any = e.target.files;
     const arrayOfFiles = Array.from(filesFromInput);
 
-    // handleVideoFileUpload(arrayOfFiles[0]);
-    // uploadChecker(arrayOfFiles[0]);
-
     // * uncomment the bottom line and comment the top line if you want to
     // * make multiple upload.
     arrayOfFiles
-      .slice(0, multipleFiles ? MAXIMUM_UPLOADS : 1)
+      .slice(0, maxFilesCanUpload)
       ?.map((file: any) => uploadChecker(file));
   };
 
@@ -227,70 +243,86 @@ const FromComputer = ({
     setError('');
   };
 
-  const submitHandler = (e: any) => {
+  const submitHandler = async (e: any) => {
     e.preventDefault();
-    setLoading(false);
-    resetChatWithVideo();
-    resetState();
-    resetZustandBotResponseValue();
-    // setDownloadInProgress(true);
-    setShowPip(false);
 
-    setSelectedSearchSource(undefined);
-    setIsVideoPlaying(false);
-
-    if (isInHome && !isInHomeCard) {
-      setBotResponse({ isDone: false });
-      setIsVideoAttaching(true);
-      handleCreateChatroom();
-      setIsUploadingFile(true);
-      setVideoLink('');
-    }
-
-    if (isInHomeCard) {
-      if (files[0].type === 'link') return;
-
-      setUploadToApp({ UploadedFiles: files, uploadedTo: 'chat' });
-      closeModal();
-      setOpenUploadVideoModal(true);
-      setIsUploadingFile(true);
-    }
-
-    if (isInMyFiles) {
-      setUploadToApp({ UploadedFiles: files, uploadedTo: 'files' });
-      closeModal();
-    }
-
-    if (uploadFileModalOpen) {
-      if (files[0].type === 'video') return;
-
-      setIsFileAttaching(true);
-      setUploadFileModalOpen(false);
-      setUploadToApp({
-        UploadedFiles: files,
-        uploadedTo: 'chat',
-      });
-
-      if (!isInModal) {
-        closeModal();
+    if (files[0].type === 'file') {
+      if (uploadToApp.UploadedFiles.length > 0) {
+        files.forEach((file) => {
+          addUploadedFile(file);
+        });
+      } else {
+        setUploadToApp({
+          UploadedFiles: files,
+          uploadedTo: uploadFrom || 'chat',
+        });
       }
-    }
 
-    if (uploadVideoModalOpen) {
-      if (files[0].type === 'file') return;
-
-      setSelectedPlatform('salina');
-      setUploadToApp({
-        UploadedFiles: files,
-        uploadedTo: 'chat',
-      });
-      setUploadVideoModalOpen(false);
-      setIsUploadingFile(true);
-      setIsVideoAttaching(true);
+      setUploadFileModalOpen(false);
+      setIsMessageBarFocused(false);
       closeModal();
+      return;
     }
 
-    setLoading(true);
+    if (files[0].type === 'video') {
+      const file = files[0].file;
+
+      const isVideo =
+        uploadFileTypeChecker(
+          files[0].file?.name.toLowerCase() || '',
+        ).toLowerCase() === 'video';
+
+      createProcessIdMutate(
+        {
+          duration_in_seconds: files[0].durationInSec || 0,
+          file_size: file?.size || 0,
+          transcription_name: file?.name || '',
+        },
+        {
+          onSuccess: async (response) => {
+            let upload: UploadCardProps;
+
+            if (isVideo) {
+              upload = {
+                id: response.process_id,
+                user_id: user._id,
+                type: 'video',
+                upload: { file: file as File },
+                status: 'PROCESSING' as const,
+              };
+            } else {
+              upload = {
+                id: response.process_id,
+                user_id: user._id,
+                type: 'audio',
+                upload: { file: file as File },
+                status: 'PROCESSING' as const,
+              };
+            }
+
+            if (uploadFrom === 'myFiles') {
+              addUploadFile(upload);
+              resetState();
+              closeModal();
+              setLoading(true);
+            } else {
+              const uploadedFileProps = await convertFilesToUploadedFileProps([
+                upload.upload.file,
+              ]);
+
+              setUploadToApp({
+                UploadedFiles: uploadedFileProps,
+                uploadedTo: 'chat',
+                currentChatRoomId: chatroomIdFromParams || '',
+              });
+
+              setUploadVideoModalOpen(false);
+              setIsMessageBarFocused(false);
+            }
+          },
+        },
+      );
+    }
   };
 
   const acceptedInputFiles = () => {
@@ -312,7 +344,7 @@ const FromComputer = ({
   useEffect(() => {
     setActiveMode(!files.length ? 'none' : 'upload');
 
-    if (files.length >= MAXIMUM_UPLOADS && multipleFiles) {
+    if (files.length >= maxFilesCanUpload && maxFilesCanUpload !== 1) {
       setError(modalLang.uploadVideo.err.upload.limit);
     }
   }, [files.length]);
@@ -325,37 +357,22 @@ const FromComputer = ({
           className={cn(
             'w-full mb-2 cursor-pointer rounded-lg border p-4 transition-colors hover:border-primary-500 border-stroke-card group',
             dragging && 'border-primary-500',
-            uploadFrom === '/chat' && 'p-1',
+            uploadFrom === 'chat' && 'p-1',
           )}
-          onClick={() => {
-            if (canUploadDocuments) {
-              return;
-            }
-
-            const signedToken = sign(
-              { access_token: user.token },
-              CONFIG.ACCESS_SECRET,
-            );
-
-            if (CONFIG.SALINA_TRANSCODER_URL) {
-              window.location.href = `${
-                CONFIG.SALINA_TRANSCODER_URL
-              }?token=${signedToken}${
-                pathname === '/chat' ? `&from=chat&rid=${currentRoomId}` : ''
-              }`;
-            }
-          }}
+          onDragOver={(e) => dragOver(e, true)}
+          onDragLeave={(e) => dragOver(e, false)}
+          onDrop={dropHandler}
         >
           <Flex variant="startCentered" className="w-full gap-2">
-            <Icon.Upload
+            <Upload
               className={cn(
                 'w-[5rem] [&>path]:fill-icon-main',
-                uploadFrom === '/chat' && '[&>path]:fill-primary-500',
-              )}
+                uploadFrom === 'chat' && '[&>path]:fill-primary-500',
+              )} // [&>path]:fill-primary-500
             />
             <div>
               <p className="text-base font-semibold text-text-paragraph">
-                {uploadFrom === '/chat'
+                {uploadFrom === 'chat'
                   ? 'Supported Files'
                   : 'From your local device'}
               </p>
@@ -373,12 +390,8 @@ const FromComputer = ({
           <input
             type="file"
             name="file"
-            {...(canUploadDocuments && {
-              accept:
-                'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain',
-            })}
             accept={acceptedInputFiles()}
-            multiple={multipleFiles}
+            multiple={maxFilesCanUpload !== 1}
             onChange={changeEvent}
             hidden
             value=""
@@ -387,12 +400,7 @@ const FromComputer = ({
       </label>
 
       {files?.map((file: IVid, ind) => (
-        <SelectedVideo
-          key={`file-${ind}`}
-          vidInfo={file}
-          remove={removeFile}
-          isUploadingFile={isUploadingFile}
-        />
+        <SelectedVideo key={`file-${ind}`} vidInfo={file} remove={removeFile} />
       ))}
 
       {!!error.length && (
@@ -408,11 +416,11 @@ const FromComputer = ({
           disabled={
             // (!!error.length &&
             //   error === modalLang.uploadVideo.err.upload.exist) ||
-            loading
+            loading || isCreatingProcessId
           }
           className="w-full"
           type="submit"
-          loading={loading}
+          loading={loading || isCreatingProcessId}
         >
           {modalLang.uploadVideo.btn}
         </Button>

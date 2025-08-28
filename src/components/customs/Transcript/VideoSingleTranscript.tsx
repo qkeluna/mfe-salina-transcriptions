@@ -21,13 +21,13 @@ import {
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { IoMdSync } from 'react-icons/io';
+import { IoCloudDoneOutline } from 'react-icons/io5';
+import { useLocation } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
@@ -157,8 +157,8 @@ const VideoSingleTranscript = ({
           <span
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
-              ' px-[1px] break-words min-w-0',
-              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+              'min-w-0 break-words px-[1px]',
+              isHighlightedForOption3 && 'bg-[#E05044] text-white',
             )}
           >
             <span className=""> </span>
@@ -169,7 +169,7 @@ const VideoSingleTranscript = ({
               className={cn(
                 'rounded-[4px] px-[1px] text-transcript',
                 !isTranscriptEditing &&
-                  'cursor-pointer relative hover:bg-accent-main hover:text-white',
+                  'relative cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
                   confidenceColor(
                     textData?.confidence || 100,
@@ -211,25 +211,22 @@ const VideoSingleTranscript = ({
     if (!getWordsArray || getWordsArray.length === 0) return timestamp_text;
 
     return getWordsArray
-      .map((textData, index) => {
+      .map((textData) => {
         const wordText = textData?.word || textData?.timestamp_text;
-        let wordSpan = '';
 
         if (isWordConfidenceOn) {
           if (textData?.confidence && textData.confidence < 0.8) {
-            wordSpan = `<mark ${confidenceColorForTiptap(textData?.confidence || 100, theme)}>${wordText}</mark>`;
-          } else {
-            wordSpan = `<span>${wordText}</span>`;
+            const markStyle = confidenceColorForTiptap(
+              textData?.confidence || 100,
+              theme,
+            );
+            return `<mark ${markStyle}>${wordText}</mark>`;
           }
-        } else {
-          wordSpan = `<span class="${isWordConfidenceOn && confidenceColor(textData?.confidence || 100, theme)}">${wordText}</span>`;
+          return wordText;
         }
-
-        const spaceSpan =
-          index < getWordsArray.length - 1 ? '<span> </span>' : '';
-        return wordSpan + spaceSpan;
+        return wordText;
       })
-      .join('');
+      .join(' ');
   };
 
   // Handles the input change event for the editable content
@@ -318,7 +315,7 @@ const VideoSingleTranscript = ({
     return (
       <div
         id={`draggable-transcript-item-${paragraphsData._id}`}
-        className="w-full flex flex-row flex-wrap"
+        className="flex w-full flex-row flex-wrap"
       >
         {getGroupTranscription}
       </div>
@@ -431,19 +428,19 @@ const VideoSingleTranscript = ({
   return (
     <div
       className={cn(
-        'pt-4 pb-4 flex items-start px-10 bg-blue-500/0 min-w-0',
+        'flex min-w-0 items-start bg-blue-500/0 px-10 pb-4 pt-4',
         selectedLanguageValue && 'w-[100%]',
         makewithsalinaroute && 'px-0 pt-0',
         (latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
           'hidden',
       )}
     >
-      <div className="bg-red-500/0 w-full">
+      <div className="w-full bg-red-500/0">
         <div>
           <p
             id={`single-paragraph-container-${paragraphsData._id}`}
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative text-text-paragraph min-w-0',
+              'relative isolate w-full min-w-0 break-words bg-blue-500/0 text-[0.938rem] font-normal leading-[1.75rem] text-text-paragraph',
               active === timestamp_start &&
                 (!selectedHighlightOption ||
                   selectedHighlightOption === 'off') &&
@@ -467,7 +464,7 @@ const VideoSingleTranscript = ({
           </p>
 
           <div className="flex items-center justify-between">
-            <div className="flex items-center mt-4 gap-2">
+            <div className="mt-4 flex items-center gap-2">
               <Icon.ArrowLeftTriangle
                 className={cn(
                   'w-3 text-black',
@@ -494,8 +491,8 @@ const VideoSingleTranscript = ({
               </p>
             </div>
 
-            <div className={cn('flex items-center mt-4 gap-2')}>
-              <p className="font-[400] text-[10px] text-[#64748b]">
+            <div className={cn('mt-4 flex items-center gap-2')}>
+              <p className="text-xxs text-placeholder-main">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')
                     .length
@@ -504,20 +501,22 @@ const VideoSingleTranscript = ({
               </p>
               <div
                 className={cn(
-                  'flex gap-1 items-center text-[10px] text-[#64748b]',
+                  'flex items-center gap-1 text-xxs text-placeholder-main',
                   isTranscriptEditing && 'hidden',
                 )}
               >
                 {paragraphsData.syncing_status === 'synced' && (
                   <>
-                    <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-                    <p className="text-salina-green-500">Saved to cloud</p>
+                    <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
+                    <p className="text-xxs text-salina-green-500">
+                      Saved to cloud
+                    </p>
                   </>
                 )}
                 {paragraphsData.syncing_status === 'pending' && (
                   <>
-                    <IoMdSync className="w-4 h-4 animate-pulse" />
-                    <p className="animate-pulse">Saving...</p>
+                    <IoMdSync className="h-4 w-4 animate-pulse" />
+                    <p className="animate-pulse text-xxs">Saving...</p>
                   </>
                 )}
               </div>

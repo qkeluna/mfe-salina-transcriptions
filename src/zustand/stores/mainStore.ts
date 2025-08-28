@@ -1,12 +1,12 @@
 import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
+import { ChatModel } from '@/lib/typings/IBebotChatroom';
 import React from 'react';
 import { create, StateCreator } from 'zustand';
-import { createStoreWithSelectors } from './createStoreWithSelectors';
-import { ChatModel } from '@/lib/typings/IBebotChatroom';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { createStoreWithSelectors } from './createStoreWithSelectors';
 
-interface ContentItem {
+export interface ContentItem {
   key: string;
   icon: React.ReactNode;
   title: string;
@@ -119,6 +119,9 @@ export interface MainStoreState {
 
   isFindAndReplaceModalOpen: boolean;
   setIsFindAndReplaceModalOpen: (value: boolean) => void;
+
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (value: boolean) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -229,6 +232,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   selectedModelObject: undefined,
   setSelectedModelObject: (value: ChatModel | undefined) =>
     set({ selectedModelObject: value }),
+
+  isSidebarOpen: false,
+  setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
 });
 
 export const mainStore = create<MainStoreState>()(

@@ -1,71 +1,92 @@
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-lonely-if */
 /* eslint-disable no-else-return */
+import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
+import { cn } from '@/lib/utils';
 import { Icon } from '@iconify/react';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import BlinkingMic from './BlinkingMic';
 
 type MicButtonProps = {
-  loaderClassName: string;
-  stopClassName: string;
-  playClassName: string;
+  id: string;
   height: number;
   width: number;
-  stopOnClick: () => void;
-  playOnClick: () => void;
-  isRecording: boolean;
-  isLoading: boolean;
   isDisabled: boolean | undefined;
+  loaderClassName?: string;
+  stopClassName?: string;
+  playClassName?: string;
+  handleMessageComplete?: (message: string) => void;
 };
 
 const MicButton = ({
+  id,
+  height,
+  width,
+  isDisabled,
   loaderClassName,
   stopClassName,
   playClassName,
-  height,
-  width,
-  stopOnClick,
-  playOnClick,
-  isRecording,
-  isLoading,
-  isDisabled,
+  handleMessageComplete,
 }: MicButtonProps) => {
-  if (isLoading) {
+  const { isAudioRecording, isSTTLoading, handleRecord, handleStopRecord } =
+    useAudioRecorder({ onMessageComplete: handleMessageComplete });
+
+  const { theme } = useTheme();
+
+  if (isSTTLoading) {
     return (
-      <div className={loaderClassName}>
+      <div
+        id={id}
+        className={cn(
+          'pointer-events-none rounded-full border-0 p-1 transition duration-200 md:p-2',
+          loaderClassName,
+        )}
+      >
         <AnimatedLoader
-          className="!me-0 flex-shrink-0"
-          color="#C4C4C4"
-          height={24}
-          width={24}
+          className="!me-0 flex-shrink-0 text-text-paragraph"
+          height={20}
+          width={20}
         />
       </div>
     );
   } else {
-    if (isRecording) {
+    if (isAudioRecording) {
       return (
         <BlinkingMic
-          className={stopClassName}
+          id={id}
+          className={cn(
+            'rounded-full border-0 bg-accent-main p-1 transition duration-200 hover:bg-accent-main/80 md:p-2',
+            stopClassName,
+          )}
           height={height}
           width={width}
-          onClick={stopOnClick}
+          onClick={handleStopRecord}
         />
       );
     } else {
       return (
-        <button
-          className={playClassName}
-          type="button"
-          onClick={playOnClick}
+        <Button
+          id={id}
+          className={cn(
+            'hover:bg-hover-button-chat px-2 transition duration-200',
+            playClassName,
+          )}
+          variant="ghost"
+          onClick={handleRecord}
           disabled={isDisabled}
         >
           <Icon
             icon="material-symbols:mic"
-            className="text-card-main"
-            height={24}
-            width={24}
+            className={cn(
+              'text-placeholder-dark',
+              theme !== 'light' && 'text-[#FFFFFF]',
+            )}
+            height={height}
+            width={width}
           />
-        </button>
+        </Button>
       );
     }
   }

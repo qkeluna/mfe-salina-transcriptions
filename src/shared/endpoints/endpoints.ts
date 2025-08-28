@@ -87,10 +87,10 @@ export const BUBOY = {
   },
 
   FILES: {
-    UPLOAD_URL: `${CONFIG.BUBOY_API_URL}/file/upload_url`,
-    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/complete_upload`,
-    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL}/file/get_file_presigned_url`,
-    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/abort_upload`,
+    UPLOAD_URL: `${CONFIG.BUBOY_API_URL_V2}/files/upload_url`,
+    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/complete-upload`,
+    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL_V2}/files/presigned-url`,
+    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/abort-upload`,
   },
 
   MAKEWITHAI: {
@@ -196,6 +196,17 @@ export const BEBOT = {
     DOWNLOAD_AS_DOC: `${CONFIG.BEBOT_API_URL}/document/download_as_doc`,
     DOWNLOAD_AS_TEXT: `${CONFIG.BEBOT_API_URL}/document/download_as_text`,
   },
+
+  PROJECTS: {
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/project/create`,
+    GET: `${CONFIG.BEBOT_API_URL_V2}/project/`,
+    GET_SINGLE_PROJECT: (projectId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/project/${projectId}`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
+    PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
+    UPDATE_FILES: `${CONFIG.BEBOT_API_URL_V2}/project/update/files`,
+    UPDATE_ROOMS: `${CONFIG.BEBOT_API_URL_V2}/project/update/chat-rooms`,
+  },
 };
 
 export const SALINA = {
@@ -243,7 +254,7 @@ export const SALINA = {
       TRANSCRIPT_ANALYZER: `${CONFIG.API_URL}/transcript/transcript_analyzer`,
       UPDATE_SEGMENT: `${CONFIG.API_URL}/transcript/update_segment`,
       ADD_SEGMENT: `${CONFIG.API_URL}/transcript/add_segment`,
-      REPROCESS_SUGGETED_CORRECTION: `${CONFIG.API_URL}/transcript/reprocess`,
+      REPROCESS_SUGGETED_CORRECTION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/sentence/reprocess`,
       UPDATE_SENTENCE: `${CONFIG.API_URL}/transcript/sentence/update`,
     },
 

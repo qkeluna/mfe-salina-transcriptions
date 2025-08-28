@@ -5,7 +5,7 @@ export const emptyDashboardLang = {
   Page: {
     Chats: {
       icon: (
-        <Icon.ChatBubbleIcon className="size-6 text-[#050505] stroke-[#050505]" />
+        <Icon.ChatBubbleIcon className="size-6 stroke-[#050505] text-[#050505]" />
       ),
       heading: 'No chats created',
       label: 'You don’t have any chats yet, start a',
@@ -23,6 +23,13 @@ export const emptyDashboardLang = {
       heading: 'No files uploaded',
       label: 'It looks like you don’t have any files yet, start',
       cta: 'uploading a file.',
+      link: '',
+    },
+    MakeWithAi: {
+      icon: <Icon.Astronaut className="size-6 text-[#050505]" />,
+      heading: 'No agents found',
+      label: 'You don’t have any favorite agents yet, start',
+      cta: 'exploring agents here.',
       link: '',
     },
   },

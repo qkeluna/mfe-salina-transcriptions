@@ -1,5 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
@@ -12,8 +14,6 @@ import { createContext, memo, useContext, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
-import { toast } from '@/components/ui/use-toast';
-import { Button } from '@/components/ui';
 
 const SentenceContextProvider: any = createContext(null);
 
@@ -29,6 +29,7 @@ const SentenceProvider = ({ children }: any) => {
     setSentenceActiveKey,
     sentencesDetails,
     setSentencesDetails,
+    setIsReprocessCalled,
   } = useIdiomsStore([
     'refetchApi',
     'setHasDataSentence',
@@ -36,6 +37,7 @@ const SentenceProvider = ({ children }: any) => {
     'setSentenceActiveKey',
     'sentencesDetails',
     'setSentencesDetails',
+    'setIsReprocessCalled',
   ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
@@ -135,6 +137,7 @@ const SentenceProvider = ({ children }: any) => {
 
       if (parseData.status === 'done') {
         refetchSentenceApi();
+        setIsReprocessCalled(false);
       }
     });
   }, []);
@@ -162,8 +165,6 @@ const SentenceProvider = ({ children }: any) => {
 
   useEffect(() => {
     const handleRefetchSentences = async () => {
-      console.log('refetching sentences');
-
       await refetchSentenceApi();
 
       if (!isRefetchingSentences) {
@@ -199,7 +200,7 @@ const SentenceProvider = ({ children }: any) => {
       duration: Infinity,
     });
 
-    return <div className="text-center text-red-500"></div>;
+    return <div className="text-center text-red-500" />;
   }
 
   return (
@@ -214,7 +215,7 @@ const SentenceProvider = ({ children }: any) => {
               'grid grid-cols-2',
           )}
         >
-          <div className="h-full scrollbar">
+          <div className="scrollbar h-full">
             {progressiveSentence.map((sentence, idx) => {
               return (
                 <div

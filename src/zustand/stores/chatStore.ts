@@ -1,9 +1,9 @@
 /* eslint-disable import/no-cycle */
 import {
-  initialChatPayloads,
   chatInitialValues,
+  initialChatPayloads,
 } from '@/lib/static/defaultValues';
-import { ChatPayloads, Chat } from '@/lib/typings/IAgentChatThread';
+import { Chat, ChatPayloads } from '@/lib/typings/IAgentChatThread';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
@@ -69,6 +69,23 @@ export interface ChatStore {
 
   isDoneGeneratingActivity: boolean;
   setIsDoneGeneratingActivity: (value: boolean) => void;
+
+  updatingChatId: string | null;
+  setUpdatingChatId: (value: string | null) => void;
+
+  // Activity Card States
+
+  activityHeaderTitle: string;
+  setActivityHeader: (value: string) => void;
+
+  activityProgress: number;
+  setActivityProgress: (value: number) => void;
+
+  activityDuration: string;
+  setActivityDuration: (value: string) => void;
+
+  isMessageBarFocused: boolean;
+  setIsMessageBarFocused: (value: boolean) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -149,6 +166,22 @@ const chatStore = create<ChatStore>()((set) => {
     isDoneGeneratingActivity: false,
     setIsDoneGeneratingActivity: (value: boolean) =>
       set({ isDoneGeneratingActivity: value }),
+
+    updatingChatId: null,
+    setUpdatingChatId: (value: string | null) => set({ updatingChatId: value }),
+
+    activityHeaderTitle: '',
+    setActivityHeader: (value: string) => set({ activityHeaderTitle: value }),
+
+    activityProgress: 0,
+    setActivityProgress: (value: number) => set({ activityProgress: value }),
+
+    activityDuration: '0.00',
+    setActivityDuration: (value: string) => set({ activityDuration: value }),
+
+    isMessageBarFocused: false,
+    setIsMessageBarFocused: (value: boolean) =>
+      set({ isMessageBarFocused: value }),
   };
 });
 

@@ -1,10 +1,10 @@
+/* eslint-disable consistent-return */
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
 import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
@@ -38,13 +38,14 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
+import NewChatBar from '../MessageBar/NewChatBar';
+import ScrollToElement from '../ScrollToBottom/ScrollToElement';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import ErrorPage from '../errors/ErrorPage';
 import AgentSelected from './AgentSelected';
 import BotChat from './BotChat';
 import ContextCleared from './ContextCleared';
-import MessageBar from './MessageBar';
 import ShareButton from './ShareButton';
 import UploadCard from './UploadCard';
 import UserChat from './UserChat';
@@ -81,21 +82,26 @@ const TranscriptChat = () => {
 
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
-  const [clientHeight, setClientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
   const { showTimeline } = useTimelineStore(['showTimeline']);
+
+  // Track user scroll actions
+  const [hasUserScrolled, setHasUserScrolled] = useState(false);
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
 
   const { ref: topRef, inView: topInview } = useInView({
     threshold: 0,
   });
 
-  const { ref: bottomRef, inView: bottomInView } = useInView({
+  const { ref: bottomRef } = useInView({
     threshold: 0,
   });
 
   const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
-  const { mutateAsync: chatFeedbackMutation } = useMutation(chatFeedback);
+  const { mutateAsync: chatFeedbackMutation, isLoading: isLoadingFeedback } =
+    useMutation(chatFeedback);
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const {
     mutateAsync: autoGenerateChatroomNameMutation,
@@ -131,6 +137,8 @@ const TranscriptChat = () => {
     defaultQuery,
     setDefaultQuery,
     setIsUploadingFile,
+    isMessageBarFocused,
+    setUpdatingChatId,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -143,8 +151,11 @@ const TranscriptChat = () => {
     'setIsVideoAttaching',
     'chat',
     'setChat',
+    'isMessageBarFocused',
+    'setUpdatingChatId',
   ]);
   const { showChatroom } = transcribeStore(['showChatroom']);
+
   const {
     selectedModel,
     generateImage,
@@ -170,16 +181,14 @@ const TranscriptChat = () => {
   ]);
   const {
     fileList,
-    setFileList,
     currentFileId,
+    setFileList,
     setCurrentFileId,
     setMultipleFileId,
   } = useFileStore();
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
   const { logsParameter } = useLogStore();
-
-  const { theme } = useTheme();
 
   const {
     data: chatRoomData,
@@ -206,7 +215,7 @@ const TranscriptChat = () => {
       chatRoomData?.data?.[0]?.files?.length &&
       chatRoomData?.data?.[0]?.files?.length > 0
         ? chatRoomData?.data?.[0]?.files?.filter(
-            (file) => file.file_type !== 'note',
+            (file: any) => file.file_type !== 'note',
           )?.[0]?._id
         : currentFileId,
     refetch,
@@ -218,6 +227,7 @@ const TranscriptChat = () => {
     isLoading,
     fetchNextPage,
     hasNextPage,
+    isFetching: isFetchingChatHistory,
     isRefetching: isRefetchingChatHistory,
     refetch: chatHistoryRefresh,
     isError: chatHistoryError,
@@ -469,11 +479,9 @@ const TranscriptChat = () => {
       `Bearer ${access_token || salinaToken.access_token}`,
     );
     xhr.timeout = 300000;
-
     xhr.onloadend = () => {
       setIsRequestPending(false);
     };
-
     xhr.onerror = () => {
       window.location.reload();
       setIsBotTyping(false);
@@ -581,6 +589,7 @@ const TranscriptChat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
+
         chatHistoryRefresh();
 
         if (mode === 'short_summarize') {
@@ -665,12 +674,39 @@ const TranscriptChat = () => {
   };
 
   const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
+    setUpdatingChatId(payload.chat_id);
+
+    setMessages((prev) =>
+      prev.map((message) =>
+        message.id === payload.chat_id
+          ? { ...message, feedback: payload.feedback }
+          : message,
+      ),
+    );
+
     chatFeedbackMutation(payload, {
       onSuccess: () => {
-        queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
+        // Skipping chat history refetch to avoid duplicate network calls
+        // queryClient.invalidateQueries(['chat_history']);
+        // chatHistoryRefresh();
+        setUpdatingChatId(null);
       },
       onError: (error: any) => {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === payload.chat_id
+              ? {
+                  ...message,
+                  feedback:
+                    message.feedback === payload.feedback
+                      ? null
+                      : message.feedback,
+                }
+              : message,
+          ),
+        );
+        setUpdatingChatId(null);
+
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -808,14 +844,7 @@ const TranscriptChat = () => {
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
       setSelectedPlatform(getChatHistoryData[0].platform);
-      // setCurrentFileId(
-      //   getChatHistoryData[0].file_id &&
-      //     getChatHistoryData[0].file_id.length > 0
-      //     ? getChatHistoryData[0].file_id[0]
-      //     : '',
-      // );
     }
-
     handleShortSummarize({});
   }, [getChatHistoryData]);
 
@@ -838,6 +867,7 @@ const TranscriptChat = () => {
       setRefetch(false);
       setFileList([]);
     } else if (isError && progressError) {
+      setRefetch(false);
       toast({
         variant: 'destructive',
         title: toastLang.error,
@@ -960,7 +990,6 @@ const TranscriptChat = () => {
     isBotTyping,
     chatHistory,
     uploadToApp.UploadedFiles.length,
-    clientHeight,
   ]);
 
   useEffect(() => {
@@ -976,6 +1005,33 @@ const TranscriptChat = () => {
       }
     }
   }, [topInview, chatRef, hasNextPage]);
+
+  // Track user scroll
+  useEffect(() => {
+    const chatContainer = chatRef.current;
+    if (!chatContainer) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+
+      setHasUserScrolled(true);
+
+      // Show scroll to top if scrolled more than 100px from top
+      setShowScrollToTop(scrollTop > 100);
+
+      // Show scroll to bottom if more than 100px from bottom
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
+      setShowScrollToBottom(!isNearBottom);
+    };
+
+    chatContainer.addEventListener('scroll', handleScroll, { passive: true });
+
+    handleScroll();
+
+    return () => {
+      chatContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     socket.emit('join_room', chatRoomId || '');
@@ -994,12 +1050,7 @@ const TranscriptChat = () => {
   }, []);
 
   useEffect(() => {
-    if (
-      getChatHistoryData.length >= 2 &&
-      defaultQuery.aiSearch &&
-      chatRoomId &&
-      defaultQuery.query
-    ) {
+    if (getChatHistoryData.length >= 2 && chatRoomId && defaultQuery.query) {
       setMessages((prev) => [
         ...prev,
         {
@@ -1015,8 +1066,8 @@ const TranscriptChat = () => {
         chat_room_id: chatRoomId!,
         message: defaultQuery.query,
         isGenerateImage: generateImage || false,
-        mode: 'search',
         is_suggest_reply: isSuggestReply,
+        ...(defaultQuery.aiSearch && { mode: 'search' }),
       });
 
       setDefaultQuery({ query: '' });
@@ -1081,9 +1132,7 @@ const TranscriptChat = () => {
       createChatroomLoading ? (
         <div
           className={cn(
-            'h-full flex justify-center items-center',
-            (isInDocumentTranslateAI || showChatroom) &&
-              'pt-5 h-[calc(100vh-56px)]',
+            'flex h-[calc(100vh-85px)] items-center justify-center bg-background-main',
           )}
         >
           <AnimatedLoader
@@ -1093,50 +1142,56 @@ const TranscriptChat = () => {
           />
         </div>
       ) : (
-        <div className="relative flex flex-col w-full">
-          <div
-            className={cn(
-              'bg-input-and-foreground-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
-              showChatroom && 'h-[calc(100vh-75px)]',
-              showTimeline && showChatroom && 'h-[calc(100vh-210px)]',
-            )}
-            style={{ paddingBottom: `${clientHeight}px` }}
-          >
-            <div className="sticky top-0 w-full -ml-6 z-[1]">
+        <div className="relative flex h-full w-full flex-col overflow-hidden">
+          {hasUserScrolled && showScrollToTop && (
+            <ScrollToElement
+              scrollType="top"
+              scrollToElement={() => {
+                if (chatRef && chatRef.current) {
+                  chatRef.current.scrollTop = 0;
+                }
+              }}
+              classname="right-2"
+            />
+          )}
+
+          <div className="relative flex h-full flex-col items-center justify-start rounded-b-lg bg-background-main">
+            <div className="sticky top-0 z-[1] -ml-6 w-full">
               {(isInDocumentTranslateAI || showChatroom) && (
-                <div className="py-1 pl-4">
-                  <Button
-                    variant="ghost"
-                    icon={
-                      <Icon.Back className="size-[1.5rem] text-icon-main" />
-                    }
-                    id="back-button-chatroom"
-                    className="hover:bg-hover-main"
-                    size="sm"
-                    disabled={isBotTyping}
-                    onClick={() => {
-                      if (isInDocumentTranslateAI && showPdfViewer) {
-                        setShowPdfViewer(false);
-                        setShowMakeWithAiContent(true);
-                      }
-                      setSearchParams(
-                        (prev) => {
-                          prev.delete('rid');
-                          return prev;
-                        },
-                        { replace: true },
-                      );
-                    }}
-                  />
+                <div className="pl-4">
+                  <TooltipWrapper content="Back" side="bottom">
+                    <Button
+                      variant="ghost"
+                      icon={<Icon.Back className="size-4 text-icon-main" />}
+                      id="back-button-chatroom"
+                      className="my-1 w-fit hover:bg-hover-main"
+                      size="sm"
+                      disabled={isBotTyping}
+                      onClick={() => {
+                        if (isInDocumentTranslateAI && showPdfViewer) {
+                          setShowPdfViewer(false);
+                          setShowMakeWithAiContent(true);
+                        }
+                        setSearchParams(
+                          (prev) => {
+                            prev.delete('rid');
+                            return prev;
+                          },
+                          { replace: true },
+                        );
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
               )}
             </div>
             <div
               className={cn(
-                'w-full flex flex-col py-4 px-8 mb-[130px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
-                isInSentenceRoute && 'h-[81%] pb-[3.5rem]',
-                showTimeline && 'h-[75%] ',
-                share.isShareMode && 'xl:pb-20 pb-32',
+                'relative mb-[100px] flex h-full w-full flex-col justify-end overflow-x-hidden',
+                isInSentenceRoute && 'h-[82%]',
+                showTimeline && 'h-[75%]',
+                share.isShareMode && 'pb-32 xl:pb-20',
+                isMessageBarFocused && 'mb-[175px]',
               )}
               ref={chatRef}
             >
@@ -1144,7 +1199,7 @@ const TranscriptChat = () => {
                 <div ref={topRef} />
               ) : null}
 
-              <div>
+              <div className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4">
                 {messages.filter((item) => item.id !== '').length > 0 ? (
                   messages.map((message, index) => (
                     <div key={index}>
@@ -1166,7 +1221,9 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
-                              progressData={progressData}
+                              isLoadingFeedback={
+                                isLoadingFeedback || isFetchingChatHistory
+                              }
                             />
                           )}
                         </div>
@@ -1207,6 +1264,10 @@ const TranscriptChat = () => {
                           isLastMessage={index === messages.length - 1}
                           botResponse={botResponse}
                           initialFootnotes={initialFootnotes}
+                          isFetchingChatHistory={isFetchingChatHistory}
+                          isLoadingFeedback={
+                            isLoadingFeedback || isFetchingChatHistory
+                          }
                         />
                       )}
 
@@ -1231,7 +1292,7 @@ const TranscriptChat = () => {
                 ) : !isLoading &&
                   getChatHistoryData.length === 0 &&
                   chatRoomData ? (
-                  <p className="px-4 py-2 mt-2 text-xs text-center bg-red-100 border border-red-200 border-solid rounded-md text-black/70">
+                  <p className="mt-2 rounded-md border border-solid border-red-200 bg-red-100 px-4 py-2 text-center text-xs text-black/70">
                     Your action was interrupted, please try again.
                   </p>
                 ) : null}
@@ -1278,55 +1339,50 @@ const TranscriptChat = () => {
               <div ref={bottomRef} />
             </div>
           </div>
-          {!bottomInView && (
-            <ScrollToBottom
-              scrollToBottom={() => {
+
+          {hasUserScrolled && showScrollToBottom && (
+            <ScrollToElement
+              scrollType="bottom"
+              scrollToElement={() => {
                 if (chatRef && chatRef.current) {
                   chatRef.current.scrollTop = chatRef.current.scrollHeight;
                 }
               }}
               classname={cn(
-                'right-2 bottom-28 absolute',
-                !share.isShareMode && 'xl:bottom-[150px] bottom-40 absolute',
+                'right-2 bottom-[120px] absolute',
+                isMessageBarFocused && 'bottom-44',
               )}
             />
           )}
           {share.isShareMode ? (
             <ShareButton isDeleting={isDeletingChat} />
           ) : (
-            <MessageBar
-              // refetchChatroom={chatRoomRefetch}
-              id={
-                getChatHistoryData && getChatHistoryData.length > 0
-                  ? getChatHistoryData[0]._id
-                  : ''
-              }
-              handleQuery={handleQuery}
-              setMessages={setMessages}
-              refetch={chatHistoryRefresh}
-              fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data.progress}
-              progressLoading={refetch}
-              chatHistoryLength={getChatHistoryData.length > 2}
-              isBotTyping={isBotTyping}
-              messages={messages}
-              botResponse={botResponse}
-              setClientHeight={setClientHeight}
-              disableMessageBar={
-                (chatRoomData &&
-                  chatRoomData.data.length !== 0 &&
-                  chatRoomData.data[0].files &&
-                  chatRoomData.data[0].files.length !== 0 &&
-                  !chatRoomData?.data?.[0].files?.some(
-                    (fileItem) => fileItem.progress_bar === 100,
-                  )) ||
-                isRefetchingChatHistory ||
-                isRefetchingChatroom ||
-                chatroomIsLoading
-              }
-              initialTheme={theme}
-              isRequestPending={isRequestPending}
-            />
+            <div className="fixed bottom-0 z-[5] w-full rounded-lg bg-background-main px-2 pb-2">
+              <NewChatBar
+                id={
+                  getChatHistoryData && getChatHistoryData.length > 0
+                    ? getChatHistoryData[0]._id
+                    : ''
+                }
+                handleQuery={handleQuery}
+                setMessages={setMessages}
+                refetch={chatHistoryRefresh}
+                // refetchChatroom={chatRoomRefetch}
+                messages={messages}
+                disableMessageBar={
+                  (chatRoomData &&
+                    chatRoomData.data.length !== 0 &&
+                    chatRoomData.data[0].files &&
+                    chatRoomData.data[0].files.length !== 0 &&
+                    !chatRoomData?.data?.[0].files?.some(
+                      (fileItem: any) => fileItem.progress_bar === 100,
+                    )) ||
+                  isRefetchingChatHistory ||
+                  isRefetchingChatroom ||
+                  chatroomIsLoading
+                }
+              />
+            </div>
           )}
         </div>
       )}

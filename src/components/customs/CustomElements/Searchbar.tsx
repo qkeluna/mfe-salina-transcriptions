@@ -1,10 +1,10 @@
 import { Input } from '@/components/ui';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
-import _ from 'lodash';
 import { cn } from '@/lib/utils';
-import { useCallback, useEffect } from 'react';
+import _ from 'lodash';
 import { SearchIcon } from 'lucide-react';
+import { useCallback, useEffect } from 'react';
 
 interface SearchbarProps {
   className?: string;
@@ -55,11 +55,13 @@ const Searchbar = ({ className }: SearchbarProps) => {
   return (
     <Input
       id="search-input-searchbar"
-      icon={<SearchIcon size={20} className="aspect-square text-[#7B7B80]" />}
+      icon={
+        <SearchIcon size={20} className="aspect-square text-placeholder-main" />
+      }
       searchTextOffset="pl-[2.5rem]"
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'w-[320px] truncate bg-background-main text-text-paragraph',
+        'w-[320px] truncate bg-input-field text-text-paragraph',
         className,
       )}
       onChange={debounceHandler}

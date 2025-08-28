@@ -110,7 +110,10 @@ const TranscriptionsHeader = () => {
   const transcriptionNavLinkRef = useRef<HTMLAnchorElement>(null);
   const { activeNavLink, setActiveNavLink } = useOnboardingStore();
 
-  const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
+  const { setIsVideoAttaching, uploadFileModalOpen } = useChatStore([
+    'setIsVideoAttaching',
+    'uploadFileModalOpen',
+  ]);
   const { reset: resetChatroom } = useChatroomStore();
   const { resetValues: resetFiles } = useFileStore();
   const { reset } = useAppEvents(['reset']);
@@ -159,37 +162,38 @@ const TranscriptionsHeader = () => {
   return (
     <div
       className={cn(
-        'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
+        'mb-2 flex h-[48px] items-center justify-between bg-nav-main text-text-paragraph',
         !isApplyModalOpen &&
           !isInactiveModalOpen &&
           !modalConfig.modalOpen &&
           !speakerModalOpen &&
           !makewithsalinaroute &&
           !transcriptionNoData &&
+          !uploadFileModalOpen &&
           'relative z-[60]',
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="pl-3">
+        <div className="flex items-center pl-3">
           <TooltipWrapper side="bottom" content="Back">
             <Button
               variant="ghost"
-              icon={<Icon.Back className="w-5 h-5" />}
+              icon={<Icon.Back className="mt-1 size-4" />}
               id="transcript-back-button"
-              className="hover:bg-hover-dropdown hover:text-icon-main px-2"
+              className="px-2 hover:bg-hover-dropdown hover:text-icon-main"
               size="sm"
               onClick={handleNavigatePage}
             />
           </TooltipWrapper>
         </div>
-        <div className="flex items-center h-full gap-6 bg-red-500/0">
+        <div className="flex h-full items-center gap-6 bg-red-500/0">
           {transcriptionLang.newVideoLinks.map((link) => {
             return (
               <p
                 id={`transcription-header-route-${link.label}`}
                 key={`transcription-header-key-${link.label}`}
                 className={cn(
-                  'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap text-text-transcript-header',
+                  'relative flex h-full items-center whitespace-nowrap text-[.9rem] text-sm text-text-transcript-header',
                   link.disabled && 'pointer-events-none opacity-50',
                   link.hide && 'hidden',
                 )}
@@ -207,7 +211,7 @@ const TranscriptionsHeader = () => {
 
                     const active =
                       isActive || isDefaultActive
-                        ? `transcription-navlink-${link.path} text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[14px] after:left-[0] z-[50] after:rounded-full font-semibold`
+                        ? `transcription-navlink-${link.path} z-[50] font-semibold text-text-transcript-header-active after:absolute after:-bottom-[14px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-text-transcript-header-active after:content-[""]`
                         : '';
 
                     return `${active} block hover:text-accent-main`; // style for active route
@@ -244,7 +248,7 @@ const TranscriptionsHeader = () => {
                 >
                   {link.path === 'makewithsalina' ? (
                     <span className="flex gap-1">
-                      <Icon.MagicWand className="w-4 h-4" />
+                      <Icon.MagicWand className="h-4 w-4" />
                       {link.label}
                     </span>
                   ) : (
@@ -257,28 +261,28 @@ const TranscriptionsHeader = () => {
         </div>
       </div>
 
-      <div className="flex items-center w-[25rem] h-full border-x border-stroke-card px-6">
+      <div className="flex h-full w-[25rem] items-center border-x border-stroke-card px-6">
         <TooltipWrapper side="bottom" content="Search">
           <div
-            className="cursor-pointer rounded-md hover:bg-hover-dropdown duration-300"
+            className="cursor-pointer rounded-md duration-300 hover:bg-hover-dropdown"
             onClick={() =>
               setIsFindAndReplaceModalOpen(!isFindAndReplaceModalOpen)
             }
           >
             <SearchIcon
               size={20}
-              className="aspect-square text-[#7B7B80] cursor-pointer m-1"
+              className="m-1 aspect-square cursor-pointer text-[#7B7B80]"
             />
           </div>
         </TooltipWrapper>
       </div>
 
-      <div className="flex items-center h-full gap-6 bg-red-500/0">
+      <div className="flex h-full items-center gap-6 bg-red-500/0">
         <p
-          id="transcription-header-route-makewithsalina"
+          // id="transcription-header-route-makewithsalina"
           key="transcription-header-key-makewithsalina"
           className={cn(
-            'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap text-text-transcript-header',
+            'relative flex h-full items-center whitespace-nowrap text-[.9rem] text-sm text-text-transcript-header',
           )}
         >
           <NavLink
@@ -287,7 +291,7 @@ const TranscriptionsHeader = () => {
             id="transcription-navlink-makewithsalina"
             className={({ isActive }) => {
               const active = isActive
-                ? `transcription-navlink-makewithsalina text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold`
+                ? `transcription-navlink-makewithsalina z-[50] font-semibold text-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-text-transcript-header-active after:content-[""]`
                 : '';
 
               return `${active} block hover:text-accent-main`; // style for active route
@@ -310,22 +314,25 @@ const TranscriptionsHeader = () => {
               }
             }}
           >
-            <span className="flex gap-1 select-none">
-              <Icon.MagicWand className="w-4 h-4" />
+            <span className="flex select-none gap-1">
+              <Icon.MagicWand className="h-4 w-4" />
               Make With Salina
             </span>
           </NavLink>
         </p>
       </div>
 
-      <div className="border-x border-stroke-card px-4 xl:px-10 h-full items-center justify-center mx-2">
-        <Flex className="gap-6 h-full items-center">
+      <div className="mx-2 h-full items-center justify-center border-x border-stroke-card px-4 xl:px-10">
+        <Flex className="h-full items-center gap-6">
           <TooltipWrapper
             side="bottom"
             content={!showChatroom ? 'Show chat' : 'Hide chat'}
           >
             <div
-              className="cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300"
+              className={cn(
+                'cursor-pointer rounded-md p-0.5 duration-300 hover:bg-hover-dropdown',
+                showChatroom && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               onClick={() => {
                 setShowVideo(false);
                 setShowTranscriptWithCC(false);
@@ -339,7 +346,7 @@ const TranscriptionsHeader = () => {
               }}
             >
               <Icon.ChatBubbleIcon
-                className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                className={`h-5 w-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
               />
             </div>
           </TooltipWrapper>
@@ -349,7 +356,10 @@ const TranscriptionsHeader = () => {
             content={!showNotes ? 'Show notes' : 'Hide notes'}
           >
             <div
-              className="p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+              className={cn(
+                'cursor-pointer rounded-md p-0.5 duration-300 hover:bg-hover-dropdown',
+                showNotes && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               onClick={() => {
                 setShowVideo(false);
                 setShowTranscriptWithCC(false);
@@ -366,7 +376,7 @@ const TranscriptionsHeader = () => {
             >
               <Icon.Note
                 className={cn(
-                  'w-5 h-5 text-icon-main',
+                  'h-5 w-5 text-icon-main',
                   showNotes && 'text-[#E05044]',
                 )}
               />
@@ -381,8 +391,9 @@ const TranscriptionsHeader = () => {
           >
             <div
               className={cn(
-                'p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300',
+                'cursor-pointer rounded-md p-0.5 duration-300 hover:bg-hover-dropdown',
                 !makewithsalinaroute && 'pointer-events-none opacity-50',
+                showTranscriptWithCC && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
               )}
               onClick={() => {
                 setShowNotes(false);
@@ -392,14 +403,14 @@ const TranscriptionsHeader = () => {
               }}
             >
               <Icon.SpeechToText
-                className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                className={`h-5 w-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
               />
             </div>
           </TooltipWrapper>
         </Flex>
       </div>
 
-      <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
+      <div className="flex h-full items-center justify-end gap-2 bg-red-500/0">
         <HighlightSelection />
 
         <div className="flex items-center justify-center gap-2">
@@ -414,11 +425,14 @@ const TranscriptionsHeader = () => {
             <Button
               id="transcription-hide-unhide-video"
               variant="ghost"
-              className="bg-red-500/0 hover:bg-hover-icon p-2"
+              className={cn(
+                'bg-red-500/0 p-2 hover:bg-hover-icon',
+                showVideo && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+              )}
               icon={
                 <Icon.VideoToggle
                   className={cn(
-                    'w-5 h-5 text-icon-main',
+                    'h-5 w-5 text-icon-main',
                     showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
                   )}
                 />

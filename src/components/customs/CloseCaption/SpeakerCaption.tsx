@@ -1,5 +1,3 @@
-// Speaker caption
-
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-underscore-dangle */
@@ -12,28 +10,25 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
-import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
-import { Check } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CiMicrophoneOn } from 'react-icons/ci';
-import { IoMdClose } from 'react-icons/io';
-
-import { useVideoStore } from '@/zustand/stores/videoStore';
-// import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
-import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { debounce } from 'lodash';
-import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { updateSpeakerNameInBatches } from '@/dataServices/salina/speakerServices';
+import { persistVideoTranscriptCloseCaptionIDB } from '@/lib/helpers/localforagehelper';
+import { cn } from '@/lib/utils';
+import { useSpeakerStore } from '@/zustand/stores/SpeakerStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { Check } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CiMicrophoneOn } from 'react-icons/ci';
+import { IoMdClose } from 'react-icons/io';
 
 interface SpeakerCaptionProps {
   timestamp_start: string;
@@ -98,7 +93,6 @@ const SpeakerCaption = ({
   processId,
   segment_idx,
   segment_id,
-  // transcription_segment,
   onSpeakerChange,
 }: SpeakerCaptionProps) => {
   const { speakers, updateSpeaker, currentProcessId } = useSpeakerStore();
@@ -125,7 +119,6 @@ const SpeakerCaption = ({
     ]);
 
   const previousSpeakerNameRef = useRef<string | null>(null);
-  // const { updateTranscript } = syncTranscript();
 
   // Memoize segment data lookup using closeCaptionDetails
   const segmentData = useMemo(() => {
@@ -153,56 +146,7 @@ const SpeakerCaption = ({
     // Filter out empty speakers and return unique values
     return Array.from(new Set(allSpeakers)).filter(Boolean);
   }, [closeCaptionDetails]);
-  /*
-  // Clean, simple version of updateAllMatchingSpeakers
-  const updateAllMatchingSpeakers = (newName: string, oldName: string) => {
-    if (!processId || !oldName) return;
-    // Skip the update if the names are the same
-    if (newName === getUserSpeakerName(oldName)) return;
 
-    // Get the original name
-    const oldOriginalName = getOriginalSpeakerName(oldName);
-    // Format the new name
-    const formattedNewName =
-      oldOriginalName !== oldName && oldOriginalName !== newName
-        ? `${newName} [orig: ${oldOriginalName}]`
-        : newName;
-
-    // Update the current segment
-    updateSpeaker(processId, {
-      speaker: formattedNewName,
-      timestamp_start,
-      timestamp_end,
-      segment_idx,
-      segment_id,
-    });
-
-    // Update all other segments with matching speaker names
-    // Skip this if the old name is just the original speaker name
-    if (speakers[processId] && !shouldDisplayAsEmpty(oldName)) {
-      const userOldName = getUserSpeakerName(oldName);
-
-      Object.values(speakers[processId]).forEach((segment) => {
-        const segmentSpeakerName = getUserSpeakerName(segment.speaker);
-
-        // Skip the current segment, non-matching speakers, and speakers that are just original names
-        if (
-          segment.segment_id === segment_id ||
-          segmentSpeakerName !== userOldName ||
-          shouldDisplayAsEmpty(segment.speaker)
-        ) {
-          return;
-        }
-
-        // Update the matching segment
-        updateSpeaker(processId, {
-          ...segment,
-          speaker: formattedNewName,
-        });
-      });
-    }
-  };
-*/
   const handleRemoveSpeaker = () => {
     if (!processId) return;
 
@@ -303,64 +247,7 @@ const SpeakerCaption = ({
       inputValue: getDisplayName(state.speakerName),
     }));
   }, [state.speakerName]);
-  /*
-  // Update closeCaptionDetails and API
-  const updateCloseCaptionsAndAPI = (
-    currentCloseCaptions: any[],
-    oldSpeakerName: string,
-    newFormattedName: string,
-  ) => {
-    // Get the user part of the old speaker name
-    const userOldName = getUserSpeakerName(oldSpeakerName);
 
-    // Create a copy of the closeCaptionDetails array
-    const updatedCloseCaptions = [...currentCloseCaptions];
-
-    // Track all segments that were updated for API call
-    const updatedSegments: any[] = [];
-
-    // Update matching segments
-    updatedCloseCaptions.forEach((segment, index) => {
-      // Always update the current segment
-      if (segment._id === segment_id) {
-        const updatedSegment = { ...segment, speaker: newFormattedName };
-        updatedCloseCaptions[index] = updatedSegment;
-        updatedSegments.push(updatedSegment);
-        return;
-      }
-
-      // For other segments, only update if they have exactly the same user name
-      const segmentUserName = getUserSpeakerName(segment.speaker || '');
-      if (
-        segmentUserName === userOldName &&
-        !shouldDisplayAsEmpty(segment.speaker || '')
-      ) {
-        const updatedSegment = { ...segment, speaker: newFormattedName };
-        updatedCloseCaptions[index] = updatedSegment;
-        updatedSegments.push(updatedSegment);
-      }
-    });
-
-    // Update the closeCaptionDetails state
-    setCloseCaptionDetails(updatedCloseCaptions);
-
-    if (updatedSegments.length > 0 && processId) {
-      // First persist to IndexedDB
-      persistVideoTranscriptCloseCaptionIDB(
-        processId,
-        isTranscriptionComplete,
-        currentTranscriptPage,
-        updatedCloseCaptions,
-      ).then(() => {
-        // Then update the API with all updated segments
-        updateTranscript({
-          process_id: processId,
-          transcribe_timestamps: updatedSegments,
-        });
-      });
-    }
-  };
-*/
   const handleInputBlur = async () => {
     const newName = state.inputValue.trim();
     const oldName = state.speakerName;
@@ -630,7 +517,7 @@ const SpeakerCaption = ({
                 <Input
                   type="text"
                   placeholder="Add Speaker"
-                  icon={<CiMicrophoneOn color="grey" size={18} />}
+                  icon={<CiMicrophoneOn className="text-icon-main" size={18} />}
                   searchTextOffset="pl-7"
                   iconPosition="-left-1"
                   className={cn(
@@ -658,7 +545,7 @@ const SpeakerCaption = ({
                     type="button"
                     onClick={handleRemoveSpeaker}
                     variant="ghost"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 hover:bg-transparent 
                    duration-200"
                     disabled={!isDataLoadingComplete}
                   >
@@ -674,7 +561,9 @@ const SpeakerCaption = ({
           <PopoverContent className="w-[200px] p-0" align="start">
             <Command>
               <CommandInput placeholder="Search speaker..." />
-              <CommandEmpty>No speaker found.</CommandEmpty>
+              {uniqueSpeakers().length === 0 && (
+                <CommandEmpty>No speaker found.</CommandEmpty>
+              )}
               <div className="max-h-[150px] h-auto overflow-y-auto scrollbar">
                 <CommandGroup>
                   {uniqueSpeakers().map((speaker) => (

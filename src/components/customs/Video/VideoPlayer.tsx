@@ -148,7 +148,11 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   const playerRef = useRef<any>(null);
   const animationFrameId = useRef<number>();
 
-  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { videoDetails, setActiveSidePannel } = transcribeStore([
+    'videoDetails',
+    'setActiveSidePannel',
+  ]);
+
   const {
     setVideoCurrentTime,
     setVideoDuration,
@@ -156,6 +160,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     setVideoPlayer,
     setIsVideoPlaying,
     setVideoJSPlayerRef,
+    setIsInPiP,
   } = videoPlayerStore([
     'setVideoCurrentTime',
     'setVideoDuration',
@@ -163,6 +168,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     'videoPlayer',
     'setIsVideoPlaying',
     'setVideoJSPlayerRef',
+    'setIsInPiP',
   ]);
 
   useEffect(() => {
@@ -204,6 +210,16 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       //   console.log(event);
       // });
 
+      player.on('enterpictureinpicture', () => {
+        setActiveSidePannel(['video']);
+        setIsInPiP(true);
+      });
+
+      player.on('leavepictureinpicture', () => {
+        setActiveSidePannel(['video']);
+        setIsInPiP(false);
+      });
+
       player.on('ready', () => {
         // Change the SVG of the existing play button
 
@@ -235,6 +251,25 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
         const pipSvg = pip.el().childNodes[1];
         const svg = captionsButton.el().childNodes[0].childNodes[1];
+
+        // Attach a click event to .vjs-default-button to mimic .vjs-close-button behavior
+        const defaultButton = document.querySelector('.vjs-default-button');
+        const closeButton = document.querySelector('.vjs-close-button');
+
+        if (defaultButton && closeButton) {
+          defaultButton.addEventListener('click', () => {
+            // Trigger the existing close button click
+            (closeButton as HTMLElement).click();
+          });
+        }
+
+        const subtitleSettingsButton = document.querySelector(
+          '.vjs-menu-item-text',
+        );
+
+        if (subtitleSettingsButton) {
+          subtitleSettingsButton.textContent = 'CC';
+        }
 
         if (bigPlayButtonIcon) {
           bigPlayButtonIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -565,8 +600,8 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   }, []);
 
   return (
-    <div data-vjs-player className="size-full ">
-      <div ref={videoRef} className="size-full video-container" />
+    <div data-vjs-player className="size-full">
+      <div ref={videoRef} className="video-container size-full" />
     </div>
   );
 };

@@ -5,9 +5,10 @@ import { addNumberPadding } from '@/lib/helpers/addNumberPadding';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { TranscriptionType } from '@/zustand/stores/videoStore';
+import { TranscriptionType, useVideoStore } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict, intervalToDuration } from 'date-fns';
 import { motion } from 'framer-motion';
 import {
@@ -20,10 +21,10 @@ import {
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import { TimelineControls } from './TimelineControls';
 import TimelineIndicator from './TimelineIndicator';
 import TimelineStick from './TimelineStick';
+import VideoGeneratedTimeline from './VideoGeneratedTimeline';
 import VideoTimelineTimestamps from './VideoTimelineTimestamps';
 
 interface Props {
@@ -71,6 +72,10 @@ const VideoTimeline = forwardRef(
     const { setShowTimeline: setShowTimelineInStore } = useTimelineStore([
       'setShowTimeline',
     ]);
+    const { status } = useVideoStore(['status']);
+
+    const { isSidebarOpen } = useMainStore(['isSidebarOpen']);
+
     const { pathname } = useLocation();
     const isInChapter = pathname.includes('chapter');
 
@@ -326,7 +331,7 @@ const VideoTimeline = forwardRef(
     const MemoizedTimelineControls = useMemo(
       () => (
         <TimelineControls
-          className="flex items-center justify-end "
+          className="flex items-center justify-end"
           onZoomIn={() => handleOnZoom('in')}
           onZoomOut={() => handleOnZoom('out')}
           //   onReset={() => handleOnZoom('reset')}
@@ -338,7 +343,7 @@ const VideoTimeline = forwardRef(
     const MemoizedWaveform = useMemo(
       () => (
         <div
-          className="bg-input-custom-textarea h-[54px] pl-[4px] pr-[20px]"
+          className="h-[54px] bg-input-custom-textarea pl-[4px] pr-[20px]"
           ref={ref as React.MutableRefObject<null>}
           id="waveform"
         />
@@ -349,7 +354,7 @@ const VideoTimeline = forwardRef(
     const MemoizedWaveformInChapter = useMemo(
       () => (
         <div
-          className="bg-input-custom-textarea h-[18px] pl-1 py-2"
+          className="h-[18px] bg-input-custom-textarea py-2 pl-1"
           ref={ref as React.MutableRefObject<null>}
           id="waveform"
         />
@@ -358,26 +363,36 @@ const VideoTimeline = forwardRef(
     );
 
     return (
-      <div className="bg-background-main text-text-paragraph w-full relative">
-        <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
+      <div
+        className={cn(
+          'relative mt-1 w-full rounded-md rounded-b-lg bg-input-and-foreground-main text-text-paragraph',
+          // showTimeline && 'rounded-lg pb-0 border-t-0',
+        )}
+      >
+        <div className="flex w-full items-center justify-start">
           <Button
             id="toggle-timeline-button"
             variant="ghost"
             onClick={() => {
               setShowTimelineInStore(!showTimeline);
             }}
-            className="underline text-xs font-medium h-6 ml-4 hover:bg-hover-icon hover:text-text-paragraph"
+            className={cn(
+              'ml-4 h-6 text-xs font-medium underline hover:bg-hover-icon hover:text-text-paragraph',
+              status !== 'complete' && 'pointer-events-none opacity-50',
+            )}
             size="sm"
           >
             {showTimeline ? 'Hide' : 'Show'} Timeline
           </Button>
           {showTimeline && !isInChapter && MemoizedTimelineControls}
         </div>
+
         <motion.div
           className={cn(
-            // w-[calc(100vw-80px)]
-            'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
+            // w-[calc(100vw-72px)]
+            'group relative flex w-[calc(100vw-72px)] flex-col overflow-hidden',
             user.token === '' && 'w-screen',
+            isSidebarOpen && 'w-[calc(100vw-220px)]',
             isInChapter && `w-[${pixelValue}]`,
           )}
           initial={{ height: 0 }}
@@ -404,12 +419,12 @@ const VideoTimeline = forwardRef(
                   >
                     <TimelineIndicator />
                   </div>
-                  <div className="flex h-full w-full shrink flex-col justify-end bg-background-main ">
+                  <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className="relative w-full bg-input-and-foreground-main h-[74px]">
+                  <div className="relative h-[74px] w-full bg-input-and-foreground-main">
                     <div
-                      className={` absolute left-0 right-[-100px] z-0 ${
+                      className={`absolute left-0 right-[-100px] z-0 ${
                         videoDuration === 0 && 'hidden'
                       }`}
                     >
@@ -417,7 +432,7 @@ const VideoTimeline = forwardRef(
                     </div>
                   </div>
 
-                  <div className="relative pointer-events-none">
+                  <div className="pointer-events-none relative">
                     {MemoizedWaveformInChapter}
                   </div>
 
@@ -435,18 +450,18 @@ const VideoTimeline = forwardRef(
                 <section className="min-w-[48%] bg-input-custom-textarea" />
                 <section
                   ref={timelineCardSectionRef}
-                  className=" grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
+                  className="grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
                   style={{
                     width: timelineWidth,
                   }}
                 >
                   <TimelineIndicator />
-                  <div className=" flex h-full w-full shrink flex-col justify-end bg-background-main">
+                  <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className=" relative w-full justify-items-stretch bg-input-custom-textarea h-[54px]">
+                  <div className="relative h-[54px] w-full justify-items-stretch bg-input-custom-textarea">
                     <div
-                      className={` absolute left-0 right-[-100px] z-0 ${
+                      className={`absolute left-0 right-[-100px] z-0 ${
                         videoDuration === 0 && 'hidden'
                       }`}
                     >
@@ -462,7 +477,7 @@ const VideoTimeline = forwardRef(
                     onRelease={onRelease}
                     onDrag={handleOnTimelineDrag}
                     onGrab={onGrab}
-                    className="active:cursor-grabbing absolute bottom-0 z-[11] h-14  cursor-grabbing rounded-lg bg-transparent hover:cursor-grab"
+                    className="absolute bottom-0 z-[11] h-14 cursor-grabbing rounded-lg bg-transparent hover:cursor-grab active:cursor-grabbing"
                   />
                 </section>
                 <section className="min-w-[50%] bg-input-custom-textarea" />

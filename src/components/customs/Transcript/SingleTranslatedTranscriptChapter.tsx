@@ -168,7 +168,7 @@ const SingleTranslatedTranscriptChapter = ({
                 <span
                   id={`text-id-${textData?.timestamp_start}`}
                   className={cn(
-                    'rounded-[2px] px-[1px] cursor-pointer hover:bg-accent-main hover:text-white',
+                    'cursor-pointer rounded-[2px] px-[1px] hover:bg-accent-main hover:text-white',
                   )}
                   onClick={() => {
                     jumpTime({
@@ -196,12 +196,12 @@ const SingleTranslatedTranscriptChapter = ({
     return (
       <div
         className={cn(
-          'w-[90%] mx-auto mt-4 space-y-[1.5rem] bg-red-500/0 h-[10rem]',
+          'mx-auto mt-4 h-[10rem] w-[90%] space-y-[1.5rem] bg-red-500/0',
         )}
       >
         <LearnComponentSkeleton
           skeletonNumber={5}
-          parentClassName="p-0 flex flex-col gap-4"
+          parentClassName="p-0 flex flex-col gap-2"
           skeletonClassName="mt-0 w-full"
         />
       </div>
@@ -224,13 +224,13 @@ const SingleTranslatedTranscriptChapter = ({
   return (
     <div
       className={cn(
-        'flex px-5 items-start gap-4 min-w-0 bg-input-and-foreground-main',
+        'flex min-w-0 items-start gap-4 bg-input-and-foreground-main px-5',
         isInCurrentChapter && !isTranslatingTranscript && 'bg-card-main',
       )}
     >
       <p
         className={cn(
-          'font-semibold text-[0.938rem] text-text-paragraph bg-home-card px-2 h-fit rounded-full mt-1 flex items-center justify-center cursor-pointer',
+          'mt-1 flex h-fit cursor-pointer items-center justify-center rounded-full bg-home-card px-2 text-[0.938rem] font-semibold text-text-paragraph',
           isInCurrentChapter && 'bg-primary-500 text-white',
           isTranslatingTranscript && 'hidden',
         )}
@@ -240,11 +240,11 @@ const SingleTranslatedTranscriptChapter = ({
       </p>
 
       {chapterWordsTranslated && chapterWordsTranslated.length > 0 ? (
-        <p className="!text-transcript w-full break-words bg-red-500/0 text-text-paragraph">
+        <p className="w-full break-words bg-red-500/0 !text-transcript text-text-paragraph">
           {getGroupTranscription()}
         </p>
       ) : (
-        <div className={cn('w-[90%] mx-auto my-2 bg-red-500/0 h-fit')}>
+        <div className={cn('mx-auto my-2 h-fit w-[90%] bg-red-500/0')}>
           <LearnComponentSkeleton
             skeletonNumber={2}
             parentClassName="p-0 flex flex-col gap-4"

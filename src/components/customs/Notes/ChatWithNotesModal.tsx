@@ -35,7 +35,6 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
@@ -52,6 +51,7 @@ import { useMutation } from 'react-query';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import SearchBar from '../MakeWithAi/SearchBar';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 
 interface ChatwithNotesModalProps {
   notedIdProp?: string;
@@ -197,9 +197,9 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
               variant="secondary"
               size="sm"
               className={cn(
-                'px-2 py-1.5 bg-black border-none',
+                'border-none bg-black px-2 py-1.5',
                 theme !== 'light' &&
-                  'bg-background-main border-stroke-card hover:bg-hover-card',
+                  'border-stroke-card bg-background-main hover:bg-hover-card',
                 theme !== 'light' &&
                   (isInDocument || IsInChat) &&
                   'bg-home-card',
@@ -212,18 +212,18 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
           </DropdownMenuTrigger>
         </HoverCardTrigger>
         {isButtonDisabled && (
-          <HoverCardContent className="px-2 py-1 w-fit" align="center">
+          <HoverCardContent className="w-fit px-2 py-1" align="center">
             <p>Your note must be greater than 500 characters.</p>
           </HoverCardContent>
         )}
       </HoverCard>
       <DropdownMenuContent
-        className="w-52 ml-4 px-0 overflow-hidden"
+        className="ml-4 w-52 overflow-hidden px-0"
         align="start"
       >
-        <DropdownMenuGroup className="space-y-3.5 mb-2">
+        <DropdownMenuGroup className="mb-2 space-y-3.5">
           <DropdownMenuLabel>
-            <SearchBar className="w-full relative font-normal" />
+            <SearchBar className="relative w-full font-normal" />
           </DropdownMenuLabel>
           <HoverCard>
             <HoverCardTrigger>
@@ -233,14 +233,14 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
                 onClick={() => {
                   handleCreateChatroom();
                 }}
-                className="bg-home-card cursor-pointer mx-2 text-xs rounded-md font-medium text-text-paragraph"
+                className="mx-2 cursor-pointer rounded-md bg-home-card text-xs font-medium text-text-paragraph"
               >
                 {' '}
-                <Icon.Plus className="w-4 h-4 mr-2" /> New Chat
+                <Icon.Plus className="mr-2 h-4 w-4" /> New Chat
               </DropdownMenuItem>
             </HoverCardTrigger>
             <HoverCardContent
-              className="px-2 py-1 w-fit -mt-[20px]"
+              className="-mt-[20px] w-fit px-2 py-1"
               align="center"
             >
               <p>Coming soon!.</p>
@@ -248,15 +248,15 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
           </HoverCard>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="bg-gray-500" />
-        <div className="pt-3 max-h-[260px] min-h-fit scrollbar rounded-md focus:bg-transparent px-2 space-y-3 flex flex-col ">
+        <div className="scrollbar flex max-h-[260px] min-h-fit flex-col space-y-3 rounded-md px-2 pt-3 focus:bg-transparent">
           {chatRoomMemo?.length === 0 && (
-            <p className="text-xs text-textPrimary-400 text-center pb-2">
+            <p className="pb-2 text-center text-xs text-textPrimary-400">
               Nothing to see here.
             </p>
           )}
           {chatRoomMemo?.map((item) => (
             <div
-              className="w-full hover:bg-home-card duration-300 rounded-md cursor-pointer px-2 py-0.5"
+              className="w-full cursor-pointer rounded-md px-2 py-0.5 duration-300 hover:bg-home-card"
               key={`room-${item._id}`}
               onClick={() => {
                 handleAddNotesToChatroom(item._id);
@@ -265,7 +265,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
               <p className="text-xs font-semibold">
                 {item.title || 'New Chat'}{' '}
               </p>
-              <p className="text-xxs">
+              <p className="space-y-2 text-xxs">
                 <ReactMarkdown
                   className="line-clamp-2"
                   children={item.description || ''}
@@ -280,8 +280,8 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
             </div>
           ))}
           {hasNextPage && (
-            <div ref={bottomRef} className="pb-2 h-10">
-              <Skeleton className="h-8 w-full" key="skeleton" />
+            <div ref={bottomRef} className="h-10 w-full pb-2">
+              <SkeletonComponent height={32} width="100%" key="skeleton" />
             </div>
           )}
         </div>

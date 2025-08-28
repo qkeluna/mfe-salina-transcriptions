@@ -19,10 +19,9 @@ import {
   TranslatedData,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
-import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { IoCloudDoneOutline } from 'react-icons/io5';
+import { useLocation } from 'react-router-dom';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 
@@ -222,7 +221,7 @@ const VideoSingleTranslatedTranscript = ({
 
     if (data.timestamp_text === '') {
       return (
-        <span className="text-xs opacity-40 cursor-default">
+        <span className="cursor-default text-xs opacity-40">
           [add translated transcript here]
         </span>
       );
@@ -338,7 +337,7 @@ const VideoSingleTranslatedTranscript = ({
   return (
     <div
       className={cn(
-        'pt-4 px-5 pb-3 bg-background-translated min-w-0 flex flex-col',
+        'flex min-w-0 flex-col bg-background-translated px-5 pb-3 pt-4 italic',
         makewithsalinaroute && 'bg-input-and-foreground-main',
         index_item === 0 &&
           isTranslationsEditing &&
@@ -347,19 +346,19 @@ const VideoSingleTranslatedTranscript = ({
           isTranslationsEditing &&
           `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
         isTranslationsEditing &&
-          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} bg-background-translated z-[101] transcript-container-editable`,
+          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101] bg-background-translated`,
       )}
     >
       <div
         className={cn(
-          'flex items-start gap-1 ',
-          makewithsalinaroute && 'bg-input-and-foreground-main px-0 pt-0 pb-6',
+          'flex items-start gap-1',
+          makewithsalinaroute && 'bg-input-and-foreground-main px-0 pb-6 pt-0',
           isInChapter && 'bg-input-and-foreground-main pt-6',
         )}
       >
         <p
           className={cn(
-            '!text-transcript w-full break-words bg-red-500/0 cursor-pointer text-text-paragraph',
+            'w-full cursor-pointer break-words bg-red-500/0 !text-transcript text-text-paragraph',
             isTranslationsEditing && 'cursor-text',
           )}
           onClick={() => {
@@ -383,26 +382,26 @@ const VideoSingleTranslatedTranscript = ({
 
       {/* {words.length !== 0 && <TranslatedWordRender words={words} />} */}
 
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div
           className={cn(
-            'flex gap-1 items-center text-[10px] text-[#64748b]',
+            'flex items-center gap-1 text-[10px] text-[#64748b]',
             isTranslationsEditing && 'invisible',
           )}
         >
           {data.syncing_status === 'synced' && (
             <>
-              <IoCloudDoneOutline className="w-4 h-4 text-salina-green-500" />
-              <p className="text-salina-green-500">Saved to cloud</p>
+              <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
+              <p className="text-xxs text-salina-green-500">Saved to cloud</p>
             </>
           )}
           {data.syncing_status === 'pending' && (
-            <p className="animate-pulse">Saving...</p>
+            <p className="animate-pulse text-xxs">Saving...</p>
           )}
         </div>
-        <div className="flex justify-end items-center mt-auto">
+        <div className="mt-auto flex items-center justify-end">
           <Button
-            className="hover:bg-transparent hover:text-[#64748b] text-[#64748b]"
+            className="text-[#64748b] hover:bg-transparent hover:text-[#64748b]"
             size="icon"
             variant="ghost"
             icon={<Icon.Reload className="w-4" />}

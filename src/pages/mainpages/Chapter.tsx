@@ -378,14 +378,14 @@ const Chapter = () => {
   return (
     <div
       className={cn(
-        'h-[calc(100vh-48px)] bg-red-300/0 overflow-hidden',
-        showTimeline && 'h-[calc(100vh-11rem)]',
+        'h-[calc(100vh-80px)] overflow-hidden bg-red-300/0',
+        showTimeline && 'h-[calc(100vh-13rem)]',
       )}
     >
       <Grid colsStart={2} className="h-full">
         <div
           className={cn(
-            'space-y-10 mt-[22px] min-w-0 overflow-y-auto scrollbar pb-6',
+            'scrollbar mt-[22px] min-w-0 space-y-10 overflow-y-auto pb-6',
             displayChapters.length > 0 && 'px-4 pb-14',
           )}
         >
@@ -424,7 +424,7 @@ const Chapter = () => {
           ) : (
             <div
               ref={chapterListRef}
-              className="space-y-8 min-w-0 overflow-y-auto scrollbar h-full pb-4 px-4"
+              className="scrollbar h-full min-w-0 space-y-8 overflow-y-auto px-4 pb-4"
             >
               {allChapters.map((chap, index) => (
                 <div
@@ -457,14 +457,14 @@ const Chapter = () => {
 
         <div
           className={cn(
-            'h-full flex flex-col border-l-2 overflow-hidden',
+            'flex h-full flex-col overflow-hidden border-l-2',
             theme !== 'light' && 'border-l-[1px] border-stroke-card',
           )}
         >
           <div className="min-w-0">
             <div
               className={cn(
-                'flex gap-2 px-4 sticky top-0 z-10',
+                'sticky top-0 z-10 flex gap-2 px-4',
                 translationTargetLanguage.label &&
                   !hideTranslatedData &&
                   'bg-input-and-foreground-main',
@@ -475,7 +475,7 @@ const Chapter = () => {
             </div>
           </div>
           <div
-            className="flex-1 overflow-y-auto scrollbar mt-[14px]"
+            className="mt-[14px] flex-1 overflow-y-auto"
             data-transcript-container
           >
             <Transcript type={hideTranslatedData ? 'original' : 'translated'} />

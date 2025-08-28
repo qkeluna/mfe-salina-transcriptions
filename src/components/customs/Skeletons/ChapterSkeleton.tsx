@@ -1,23 +1,27 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import Skeleton from 'react-loading-skeleton';
+import SkeletonThemeProvider from './SkeletonThemeProvider';
 
 const ChapterSkeleton = () => {
   return (
-    <div className="w-auto relative cursor-pointer flex items-start justify-start gap-3 mx-4">
-      <Skeleton progressAnimate className="h-5 w-5 rounded-full" />
-      <div className="flex flex-col items-start justify-start w-full gap-4">
-        <Skeleton progressAnimate className="h-4 w-[90%]" />
-        <div className="flex flex-col items-start justify-start w-full gap-2">
-          <Skeleton progressAnimate className="h-4 w-[80%]" />
-          <Skeleton progressAnimate className="h-4 w-[80%]" />
-          <Skeleton progressAnimate className="h-4 w-[80%]" />
-          <Skeleton progressAnimate className="h-4 w-[80%]" />
-        </div>
-        <div className="flex items-start justify-start gap-5 w-full">
-          <Skeleton progressAnimate className="h-4 w-[20%]" />
-          <Skeleton progressAnimate className="h-4 w-[20%]" />
+    <SkeletonThemeProvider>
+      <div className="relative mx-4 flex w-auto cursor-pointer items-start justify-start gap-3">
+        <Skeleton circle width={20} height={20} />
+
+        <div className="flex w-full items-start justify-start gap-3">
+          <div className="w-full">
+            <Skeleton height={16} width="40%" style={{ marginBottom: '8px' }} />
+            <Skeleton
+              height={16}
+              width="100%"
+              count={4}
+              style={{ margin: '8px 0' }}
+            />
+          </div>
+
+          <Skeleton circle width={20} height={20} />
         </div>
       </div>
-    </div>
+    </SkeletonThemeProvider>
   );
 };
 

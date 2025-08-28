@@ -49,7 +49,9 @@ import Facebook from './Facebook';
 import Feedback from './Feedback';
 import File from './File';
 import File2 from './File2';
+import FullscreenIcon from './FullscreenIcon';
 import Folder from './Folder';
+import Folder2 from './Folder2';
 import Google from './Google';
 import Headphones from './Headphones';
 import History from './History';
@@ -121,8 +123,14 @@ import X from './X';
 import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
+import FolderLibrary from './FolderLibrary';
+import SidebarToggle from './SidebarToggle';
+import SalinaLogoWIthName from './SalinaLogoWIthName';
+import PlusWithCircle from './PlusWithCircle';
 
 const Icon = {
+  PlusWithCircle,
+  SalinaLogoWIthName,
   AddWithCircle,
   AgentDefaultIcon,
   ArrowDataTransfer,
@@ -175,6 +183,8 @@ const Icon = {
   File,
   File2,
   Folder,
+  Folder2,
+  FullscreenIcon,
   Google,
   Headphones,
   History,
@@ -246,6 +256,8 @@ const Icon = {
   YouTube,
   YouTubeCartoon,
   YoutubeNew,
+  FolderLibrary,
+  SidebarToggle,
 } as const;
 
 export default Icon;

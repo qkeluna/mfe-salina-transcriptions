@@ -294,7 +294,9 @@ const EditingToolbar = ({
   return (
     <motion.div
       className={cn(
-        'absolute bottom-4 z-[9999] px-4',
+        'absolute bottom-[1rem] z-[9999] px-4',
+        // isTranscriptEditing && 'bottom-[1rem]',
+        // isTranslationsEditing && 'bottom-[1rem]',
         positionClass,
         className,
         location === 'sentence' && 'bottom-[8rem]',

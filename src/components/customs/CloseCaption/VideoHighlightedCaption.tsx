@@ -48,10 +48,12 @@ const VideoHighlightedCaption = ({
     original: { positions: originalHighlightPositions, currentIndex, query },
   } = useHighlightSearchStore(['original']);
 
-  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
-    'selectedHighlightOption',
-    'isWordConfidenceOn',
-  ]);
+  const { selectedHighlightOption, isWordConfidenceOn, isTranscriptEditing } =
+    transcribeStore([
+      'selectedHighlightOption',
+      'isWordConfidenceOn',
+      'isTranscriptEditing',
+    ]);
 
   // const activeWordKey = useMemo(() => {
   //   const item = wordsArray?.find(({ timestamp_end, timestamp_start }) =>
@@ -112,7 +114,9 @@ const VideoHighlightedCaption = ({
                   theme,
                   isHighlightedForOption3,
                 ),
-              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+              isHighlightedForOption3 &&
+                !isTranscriptEditing &&
+                'text-white bg-[#E05044]',
             )}
             onClick={() => {
               jumpTime({
@@ -127,7 +131,9 @@ const VideoHighlightedCaption = ({
             <p
               className={cn(
                 'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                isHighlightedForOption1 && 'text-white bg-[#E05044]',
+                isHighlightedForOption1 &&
+                  !isTranscriptEditing &&
+                  'text-white bg-[#E05044]',
                 isWordConfidenceOn &&
                   confidenceColor(
                     textData?.confidence || 100,
@@ -147,7 +153,14 @@ const VideoHighlightedCaption = ({
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
-  }, [activeWordKey, isWordConfidenceOn, theme, currentIndex, query]);
+  }, [
+    activeWordKey,
+    isWordConfidenceOn,
+    theme,
+    currentIndex,
+    query,
+    isTranscriptEditing,
+  ]);
 
   useEffect(() => {
     const activeIndex = wordsArray?.findIndex(
@@ -182,7 +195,7 @@ const VideoHighlightedCaption = ({
     <div ref={wordsParentRef}>
       {renderWords}
 
-      {selectedHighlightOption === 'option2' && (
+      {selectedHighlightOption === 'option2' && !isTranscriptEditing && (
         <motion.span
           animate={motionStyle}
           className={cn(

@@ -3,23 +3,24 @@ import { motion } from 'framer-motion';
 
 type Props = {
   parentClassName?: string;
+  loaderDivClassName?: string;
 };
 
-const LazyLoader = ({ parentClassName }: Props) => {
+const LazyLoader = ({ parentClassName, loaderDivClassName }: Props) => {
   return (
     <div
       className={cn(
-        'w-full bg-background-main rounded-[7px] flex flex-col',
+        'flex w-full flex-col rounded-[7px] bg-transparent',
         parentClassName,
       )}
     >
-      <div className="w-full flex flex-row p-[10px] gap-[0px]">
+      <div
+        className={cn(
+          'flex w-full flex-row gap-[0px] p-[10px]',
+          loaderDivClassName,
+        )}
+      >
         <div className="flex flex-1 flex-col items-start gap-[5px]">
-          <div className="w-full flex flex-1 items-center justify-between">
-            {/* <span className="text-[14px] text-left font-semibold font-inter select-none cursor-pointer">
-              Reading...
-            </span> */}
-          </div>
           <motion.div
             animate={{
               height: '55px',
@@ -27,7 +28,7 @@ const LazyLoader = ({ parentClassName }: Props) => {
             transition={{
               delay: 2,
             }}
-            className="text-[12px] text-left font-inter overflow-y-hidden break-all hyphens-auto w-full flex flex-col gap-[10px]"
+            className="font-inter flex w-full flex-col gap-[10px] overflow-y-hidden hyphens-auto break-all text-left text-[12px]"
           >
             <motion.div
               initial={{ width: '40%' }}
@@ -36,8 +37,8 @@ const LazyLoader = ({ parentClassName }: Props) => {
                 duration: 1.5,
                 repeat: Infinity,
                 repeatType: 'reverse',
+                ease: 'easeInOut',
               }}
-              // className="bg-[#F5F5F5] h-[5px] rounded-[7px]"
               className="gradient h-[5px] rounded-[7px]"
             />
             <motion.div
@@ -47,8 +48,8 @@ const LazyLoader = ({ parentClassName }: Props) => {
                 duration: 1.8,
                 repeat: Infinity,
                 repeatType: 'reverse',
+                ease: 'easeInOut',
               }}
-              // className="bg-[#F5F5F5] h-[5px] rounded-[7px]"
               className="gradient h-[5px] rounded-[7px]"
             />
             <motion.div
@@ -58,8 +59,8 @@ const LazyLoader = ({ parentClassName }: Props) => {
                 duration: 1.2,
                 repeat: Infinity,
                 repeatType: 'reverse',
+                ease: 'easeInOut',
               }}
-              // className="bg-[#F5F5F5] h-[5px] rounded-[7px]"
               className="gradient h-[5px] rounded-[7px]"
             />
             <motion.div
@@ -69,17 +70,13 @@ const LazyLoader = ({ parentClassName }: Props) => {
                 duration: 1.8,
                 repeat: Infinity,
                 repeatType: 'reverse',
+                ease: 'easeInOut',
               }}
-              // className="bg-[#F5F5F5] h-[5px] rounded-[7px]"
               className="gradient h-[5px] rounded-[7px]"
             />
           </motion.div>
         </div>
       </div>
-      {/* <div className="bg-[#f2f6fc] border-t-[1px] rounded-b-[7px] flex flex-row p-[5px] pl-[10px] pr-[10px]">
-        <div className="flex flex-1 h-[18px] flex-row items-center gap-[5px]" />
-        <div className="flex flex-row items-center gap-[5px]" />
-      </div> */}
     </div>
   );
 };
