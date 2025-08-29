@@ -71,6 +71,7 @@ import {
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
+import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
@@ -1180,18 +1181,22 @@ const VideoTranscription = () => {
       */}
       <InPortal node={videoPortalNode}>
         <>
-          <SideBarHeahder>
+          <SideBarHeahder className="bg-nav-main">
             <div className="flex w-full items-center p-1">
-              <TrancriptionDownloadButton />
-              <div className="flex w-full justify-end">
-                <HighlightSelection />
+              <HighlightSelection />
+
+              <div className="ml-auto flex justify-end">
+                <TrancriptionDownloadButton />
+
+                <TooltipWrapper content="Close" side="bottom">
+                  <Button
+                    onClick={() => setActiveSidePannel([])}
+                    className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                    variant="ghost"
+                    icon={<Icon.Close className="h-5 w-5" />}
+                  />
+                </TooltipWrapper>
               </div>
-              <Button
-                onClick={() => setActiveSidePannel([])}
-                className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
-                variant="ghost"
-                icon={<Icon.Close className="h-5 w-5" />}
-              />
             </div>
           </SideBarHeahder>
           <TranscriptVideoUpload />
@@ -1407,9 +1412,20 @@ const VideoTranscription = () => {
 
 export default memo(VideoTranscription);
 
-const SideBarHeahder = ({ children }: { children: React.ReactNode }) => {
+const SideBarHeahder = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
   return (
-    <header className="relative w-full items-center rounded-t-md bg-background-main">
+    <header
+      className={cn(
+        'relative w-full items-center rounded-t-md bg-background-main',
+        className,
+      )}
+    >
       {children}
     </header>
   );

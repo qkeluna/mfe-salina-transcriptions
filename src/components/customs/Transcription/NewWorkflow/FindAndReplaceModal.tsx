@@ -587,7 +587,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   return (
     <motion.div
-      className="find-and-replace-modal scale scale-0 w-[30rem] bg-input-and-foreground-main h-fit z-[999] absolute top-[40%] left-[35%] rounded-md border border-stroke-card shadow-2xl space-y-4 cursor-move text-text-paragraph"
+      className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move space-y-4 rounded-md border border-stroke-card bg-input-and-foreground-main text-text-paragraph shadow-2xl"
       drag
       dragControls={controls}
       dragMomentum={false}
@@ -608,7 +608,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           id="modal-close-button"
           variant="ghost"
           onClick={resetState}
-          className="cursor-pointer hover:bg-transparent ml-auto p-0"
+          className="ml-auto cursor-pointer p-0 hover:bg-transparent"
           icon={<Icon.Close className="w-4 text-icon-main" />}
         />
       </div>
@@ -633,7 +633,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             />
 
             {findQuery.trim() !== '' && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1">
                 <span className="text-xs font-medium text-text-main">
                   {`${totalHighlights > 0 ? currentPosition + 1 : 0}/${totalHighlights}`}
                 </span>
@@ -678,7 +678,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           onValueChange={handleTranscriptTypeChange}
           value={activeTranscriptType}
         >
-          <div className="flex items-center space-x-2 relative group">
+          <div className="group relative flex items-center space-x-2">
             <RadioGroupItem
               value="both"
               id="both"
@@ -687,7 +687,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             />
             <Label htmlFor="both">Both</Label>
             {hideTranslatedData && (
-              <div className="absolute left-0 -top-8 w-48 bg-background-translated text-text-paragraph text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
+              <div className="pointer-events-none absolute -top-8 left-0 z-50 w-48 rounded bg-background-translated p-2 text-xs text-text-paragraph opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 Translate the content to enable this option.
               </div>
             )}
@@ -700,7 +700,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             />
             <Label htmlFor="original">Transcript</Label>
           </div>
-          <div className="flex items-center space-x-2 relative group">
+          <div className="group relative flex items-center space-x-2">
             <RadioGroupItem
               value="translated"
               id="translated"
@@ -709,15 +709,15 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             />
             <Label htmlFor="translated">Translated</Label>
             {hideTranslatedData && (
-              <div className="absolute left-0 -top-8 w-48 bg-background-translated text-text-paragraph text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
+              <div className="pointer-events-none absolute -top-8 left-0 z-50 w-48 rounded bg-background-translated p-2 text-xs text-text-paragraph opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 Translate the content to enable this option.
               </div>
             )}
           </div>
         </RadioGroup>
 
-        <div className="flex justify-between items-center gap-2 bg-home-card p-2">
-          <div className="flex gap-2 items-center">
+        <div className="flex items-center justify-between gap-2 bg-home-card p-2">
+          <div className="flex items-center gap-2">
             <Button
               variant="default"
               className="w-fit bg-black text-white hover:bg-black/60"
@@ -730,7 +730,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
+              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isReplaceDisabled('replaceAll')}
               loading={isLoading && isReplaceAll}
@@ -743,7 +743,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex gap-2">
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
+              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('prev')}
@@ -752,7 +752,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit bg-transparent border border-stroke-card text-text-paragraph hover:bg-hover-card"
+              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('next')}
