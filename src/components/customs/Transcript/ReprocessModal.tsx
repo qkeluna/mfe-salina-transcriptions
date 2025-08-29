@@ -6,6 +6,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import useReprocessTranscript from '@/hooks/useReprocessTranscript';
 import { persistVideoTranscriptParagraphsIDB } from '@/lib/helpers/localforagehelper';
 import {
   decompressBase64,
@@ -27,7 +28,7 @@ import {
   useTranscriptionStore,
 } from '@/zustand/stores/transcriptionStore';
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
 const ReprocessModal = ({
@@ -42,12 +43,14 @@ const ReprocessModal = ({
   missing_transcript_duration: number;
 }) => {
   const { socket } = useWebSocket();
+  const queryClient = useQueryClient();
   const { reprocessTranscript } = syncTranscript();
   const {
     mutateAsync: reprocessTranscriptMutation,
     isLoading: isLoadingReprocessTranscript,
   } = useMutation(reprocessTranscript);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+  const { updateReprocessStatus } = useReprocessTranscript();
 
   const { videoDetails, setReprocessLanguage, reprocessLanguage } =
     transcribeStore([
@@ -56,11 +59,8 @@ const ReprocessModal = ({
       'reprocessLanguage',
     ]);
 
-  const { addTranscriptByParagraphs, updateParagraphReprocessStatus } =
-    transcriptionStore([
-      'addTranscriptByParagraphs',
-      'updateParagraphReprocessStatus',
-    ]);
+  const { addTranscriptByParagraphs, transcriptByParagraphs } =
+    transcriptionStore(['addTranscriptByParagraphs', 'transcriptByParagraphs']);
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
   const [refetch, setRefetch] = useState(false);
@@ -87,6 +87,61 @@ const ReprocessModal = ({
     return foundLang?.value || 'en';
   }, [reprocessLanguage, videoDetails?.transcribe_language, languageOptions]);
 
+  // Helper function to find paragraph by timestamp range when data comes from VideoTimelineAddCard
+  const findParagraphByTimestamp = useMemo(() => {
+    if (paragraphData && 'text' in paragraphData) {
+      return paragraphData;
+    }
+
+    // find the corresponding paragraph in transcriptByParagraphs using timestamp range
+    if (
+      paragraphData &&
+      paragraphData.timestamp_start &&
+      paragraphData.timestamp_end
+    ) {
+      const targetStartSeconds = timestampToSeconds(
+        paragraphData.timestamp_start,
+      );
+      const targetEndSeconds = timestampToSeconds(paragraphData.timestamp_end);
+
+      // Find paragraph that overlaps with or contains the target timestamp range
+      const matchingParagraph = transcriptByParagraphs.find((paragraph) => {
+        const paragraphStartSeconds = timestampToSeconds(
+          paragraph.timestamp_start,
+        );
+        const paragraphEndSeconds = timestampToSeconds(paragraph.timestamp_end);
+
+        // Check if there's any overlap between the ranges
+        return (
+          (targetStartSeconds >= paragraphStartSeconds &&
+            targetStartSeconds <= paragraphEndSeconds) ||
+          (targetEndSeconds >= paragraphStartSeconds &&
+            targetEndSeconds <= paragraphEndSeconds) ||
+          (targetStartSeconds <= paragraphStartSeconds &&
+            targetEndSeconds >= paragraphEndSeconds)
+        );
+      });
+
+      if (matchingParagraph) {
+        return matchingParagraph;
+      }
+
+      return {
+        _id: paragraphData._id || `temp-${Date.now()}`,
+        timestamp_start: paragraphData.timestamp_start,
+        timestamp_end: paragraphData.timestamp_end,
+        text: '',
+        timestamp_text: '',
+        words: [],
+        is_missing_transcript: true,
+        version: 0,
+        speaker: 'etc',
+      } as TranscriptByParagraphs;
+    }
+
+    return paragraphData;
+  }, [paragraphData, transcriptByParagraphs]);
+
   // Handle language change event
   const handleLanguageChange = (value: string) => {
     setSelectedLanguage(value);
@@ -100,18 +155,23 @@ const ReprocessModal = ({
   const handleReprocess = async () => {
     if (!videoDetails || !currentLanguageValue) return;
 
-    if (paragraphData) {
-      updateParagraphReprocessStatus(paragraphData._id, 'processing');
+    const targetParagraph = findParagraphByTimestamp;
+
+    if (targetParagraph) {
+      updateReprocessStatus({
+        dataID: targetParagraph._id,
+        status: 'processing',
+        type: 'paragraph',
+      });
+
       resetReactVirtualized();
     }
 
     try {
       await reprocessTranscriptMutation({
         process_id: videoDetails?._id || '',
-        timestamp_start: paragraphData.timestamp_start,
-        timestamp_end: paragraphData.timestamp_end,
-        // timestamp_start: '00:01:02.200',
-        // timestamp_end: '00:01:24.400',
+        timestamp_start: targetParagraph.timestamp_start,
+        timestamp_end: targetParagraph.timestamp_end,
         url: videoDetails?.file_url?.converted,
         target_language_iso: currentLanguageValue,
         file_type: videoDetails?.file_type,
@@ -123,8 +183,12 @@ const ReprocessModal = ({
 
       socket.emit('join_room', videoDetails?._id);
     } catch (error: any) {
-      if (paragraphData) {
-        updateParagraphReprocessStatus(paragraphData._id, 'failed');
+      if (targetParagraph) {
+        updateReprocessStatus({
+          dataID: targetParagraph._id,
+          status: 'failed',
+          type: 'paragraph',
+        });
       }
 
       toast({
@@ -194,6 +258,54 @@ const ReprocessModal = ({
       transcriptByParagraphs: updatedTranscripts,
     });
     return targetTranscript._id;
+  };
+
+  // Handles saving the new transcript data to the store and indexed db after reprocessing
+  const handleParagraphUpdate = async (
+    newTranscript: TranscriptByParagraphs | null,
+  ) => {
+    if (!newTranscript) return;
+
+    const replacedTranscriptId =
+      replaceTranscriptByTimestampRange(newTranscript);
+
+    if (replacedTranscriptId) {
+      updateReprocessStatus({
+        dataID: replacedTranscriptId,
+        status: 'completed',
+        type: 'paragraph',
+      });
+    }
+
+    const latestTranscripts =
+      useTranscriptionStore.getState().transcriptByParagraphs;
+
+    try {
+      document.dispatchEvent(new CustomEvent('refetch-segments'));
+
+      // Invalidate queries to refetch data
+      await queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
+
+      await persistVideoTranscriptParagraphsIDB(
+        videoDetails?._id || '',
+        true,
+        0,
+        latestTranscripts,
+      );
+    } catch (persistError) {
+      toast({
+        title: toastLang.error,
+        description: 'Failed to save transcript data',
+        variant: 'destructive',
+        duration: 3000,
+      });
+    }
+
+    resetReactVirtualized();
+    setPendingTranscriptData(null);
+    setRefetch(false);
   };
 
   // Websocket listener for transcript data from reprocessing
@@ -285,41 +397,13 @@ const ReprocessModal = ({
         const statusData = JSON.parse(data) as { status: string };
 
         if (statusData.status === 'done' && pendingTranscriptData) {
-          const replacedTranscriptId = replaceTranscriptByTimestampRange(
-            pendingTranscriptData,
-          );
-
-          if (replacedTranscriptId) {
-            // Update the original paragraph status to completed
-            updateParagraphReprocessStatus(replacedTranscriptId, 'completed');
-          }
-
-          // TODO: add the new data to close caption and sentences
-          const latestTranscripts =
-            useTranscriptionStore.getState().transcriptByParagraphs;
-          console.log('Updated transcripts:', latestTranscripts);
-
-          try {
-            await persistVideoTranscriptParagraphsIDB(
-              videoDetails?._id || '',
-              true,
-              0,
-              latestTranscripts,
-            );
-          } catch (persistError) {
-            toast({
-              title: toastLang.error,
-              description: 'Failed to save transcript data',
-              variant: 'destructive',
-              duration: 3000,
-            });
-          }
-
-          resetReactVirtualized();
-          setPendingTranscriptData(null);
-          setRefetch(false);
+          await handleParagraphUpdate(pendingTranscriptData);
         } else if (statusData.status === 'error') {
-          updateParagraphReprocessStatus(paragraphData._id, 'failed');
+          updateReprocessStatus({
+            dataID: findParagraphByTimestamp._id,
+            status: 'failed',
+            type: 'paragraph',
+          });
           setPendingTranscriptData(null);
           setRefetch(false);
         }
@@ -340,11 +424,11 @@ const ReprocessModal = ({
   }, [
     refetch,
     pendingTranscriptData,
-    paragraphData._id,
+    findParagraphByTimestamp._id,
     videoDetails?._id,
     resetReactVirtualized,
     addTranscriptByParagraphs,
-    updateParagraphReprocessStatus,
+    findParagraphByTimestamp,
   ]);
 
   return (
@@ -369,7 +453,8 @@ const ReprocessModal = ({
           <div className="flex w-full justify-between">
             <p className="text-sm font-medium">Language</p>
             <p className="text-xs text-placeholder-dark">
-              {paragraphData.timestamp_start} - {paragraphData.timestamp_end}
+              {findParagraphByTimestamp.timestamp_start} -{' '}
+              {findParagraphByTimestamp.timestamp_end}
               {missing_transcript_duration !== 0 && (
                 <span className="ml-1 text-xs text-placeholder-dark">
                   ({missing_transcript_duration.toFixed(5)}s)
@@ -406,6 +491,7 @@ const ReprocessModal = ({
           <Button
             variant="outline"
             className="rounded-md"
+            disabled={isLoadingReprocessTranscript}
             onClick={() => onOpenChange(false)}
           >
             Cancel

@@ -132,11 +132,6 @@ const VideoTranscriptionContainer = ({ transcription }: Props) => {
       const extractedTranscriptByParagraphs =
         removeDuplicateObjectBaseOnTimestamp(transcriptByParagraphs);
 
-      console.log(
-        'extractedTranscriptByParagraphs',
-        extractedTranscriptByParagraphs,
-      );
-
       setTranscriptByParagraphs(extractedTranscriptByParagraphs);
     }
   }, [transcription, transcriptionAndSegments]);

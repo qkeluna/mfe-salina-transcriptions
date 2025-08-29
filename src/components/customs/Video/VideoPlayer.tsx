@@ -173,11 +173,10 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
+    const mediaType =
+      uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
 
     if (!playerRef.current) {
-      const mediaType =
-        uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
-
       const videoElement = document.createElement('video-js');
       // const videoElement = document.createElement(
       //   options.sources[0].type.includes('audio') ? 'audio' : 'video-js',
@@ -351,15 +350,18 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       });
 
       player.on('pause', () => {
+        setIsVideoPlaying(false);
+
         if (animationFrameId.current) {
           cancelAnimationFrame(animationFrameId.current);
         }
 
-        player.bigPlayButton.show();
-        // controlbarChildren[1].show();
-        // controlbarChildren[2].hide();
-
-        // console.log(controlbarChildren);
+        // Only show big play button for video files, hide it for audio files
+        if (mediaType) {
+          player.bigPlayButton.hide();
+        } else {
+          player.bigPlayButton.show();
+        }
 
         const pausedButton = controlbarChildren.filter(
           (button: any) => button.options_.name_ === 'customPausedButton',

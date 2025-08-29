@@ -9,17 +9,13 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import AudioVisualizer from '../Video/AudioVisualizer';
 import VideoJSContainer from '../Video/VideoJSContainer';
 
-interface Props {
-  isPip?: boolean;
-}
-
 /**
  * Render a video upload player that handles audio and video playback.
  * Accepts an optional parameter to enable Picture-in-Picture mode.
  *
  * @param {boolean} isPip - Indicates whether to enable Picture-in-Picture mode.
  */
-const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
+const VideoUploadPlayer = memo(() => {
   const { transcodedData } = useVideoStore(['transcodedData']);
 
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
@@ -69,12 +65,7 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
       )}
     >
       {isAudioFile && (
-        <AudioVisualizer
-          className={cn(
-            'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[70%]',
-            isPip && '-translate-y-1/2',
-          )}
-        />
+        <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       )}
 
       {memoizedVideoLink}

@@ -135,7 +135,7 @@ const SalinaTranscribeButton = () => {
       disabled={
         !videoDetails?.is_youtube_cc || !!processStatus?.statusInPercentage
       }
-      className="!text-[14px] hidden"
+      className="hidden !text-[14px]"
       childClass="capitalize font-semibold !text-[14px]"
       onClick={handleUseSalinaVideo}
     >
