@@ -1224,6 +1224,7 @@ const TranscriptChat = () => {
                               isLoadingFeedback={
                                 isLoadingFeedback || isFetchingChatHistory
                               }
+                              isDeleting={isDeletingChat}
                             />
                           )}
                         </div>
@@ -1268,6 +1269,7 @@ const TranscriptChat = () => {
                           isLoadingFeedback={
                             isLoadingFeedback || isFetchingChatHistory
                           }
+                          isDeleting={isDeletingChat}
                         />
                       )}
 

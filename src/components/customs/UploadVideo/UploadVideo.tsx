@@ -29,17 +29,25 @@ const UploadVideo = ({
   }, []);
 
   return (
-    <div className="w-full py-4 px-4 pb-6 sm:px-6 xs:px-10 min-w-0">
+    <div className="xs:px-10 w-full min-w-0 px-4 py-4 pb-6 sm:px-6">
       {/* HEADINGS */}
       <div className="text-center">
-        <Heading level={3} className="text-center font-bold mb-2 text-[#000]">
+        <Heading
+          level={2}
+          className="!lg:text-2xl mb-2 text-center !text-2xl font-semibold leading-[1.4]"
+        >
           {modalLang.uploadFiles.heading}
         </Heading>
-        <div className="mt-4 mb-6">
-          <p className="text-sm text-[#697586CC] font-normal !m-0">
-            {modalLang.uploadFiles.subHeading}
+
+        <div className="flex flex-col items-center justify-center">
+          <p className="text-xs font-normal text-placeholder-dark">
+            {modalLang.uploadVideo.subSubHeading1}
+          </p>
+          <p className="text-xs font-normal text-placeholder-dark">
+            {modalLang.uploadVideo.subSubHeading2}
           </p>
         </div>
+        <br />
       </div>
 
       {/* UPLOAD FROM COMPUTER */}
