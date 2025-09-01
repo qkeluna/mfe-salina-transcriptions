@@ -17,6 +17,7 @@ import Provider from './Provider';
 import { Modal } from './components/customs/Wrappers';
 import { Button } from './components/ui';
 import { useTheme } from './components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from './hooks/useReactVirtualizeHelpers';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
 import { IIPInfoResponse } from './lib/typings/IGeolocation';
@@ -27,7 +28,6 @@ import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
-import { useReactVirtualizeHelpers } from './hooks/useReactVirtualizeHelpers';
 
 const App = () => {
   const { modalConfig, closeModal, share, setShare } = useMainStore([
@@ -109,7 +109,7 @@ const App = () => {
         {modalConfig.modalOpen && (
           <Modal
             open={modalConfig.modalOpen}
-            className={modalConfig.modalClass || 'w-[46rem] pt-4 px-6 pb-8'}
+            className={modalConfig.modalClass || 'w-[46rem] px-6 pb-8 pt-4'}
             onClose={() => closeModal(modalConfig)}
             children={modalConfig.modalChildren}
             closeButtonClassName={modalConfig.modalButtonClassName}
@@ -125,7 +125,7 @@ const App = () => {
                   theme !== 'light' && 'text-text-paragraph',
                 )}
               >
-                <AiFillInfoCircle className="flex text-[#faad14] text-[50px] -mt-3.5" />
+                <AiFillInfoCircle className="-mt-3.5 flex text-[50px] text-[#faad14]" />
                 {chatLang.share}
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -143,7 +143,9 @@ const App = () => {
                   const param =
                     window.location.pathname.includes('/agents') ||
                     window.location.pathname.includes('/shared');
-                  const basePath = param ? 'messages/shared' : 'chat/shared';
+                  const basePath = param
+                    ? 'messages/shared'
+                    : 'chats/chat/shared';
                   const agentIdParam = param ? `&agentId=${agentId}` : '';
                   copyText(
                     `${window.location.origin}/${basePath}?shareid=${share.shareLink}${agentIdParam}`,
