@@ -31,7 +31,6 @@ import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import SearchContent from '../TranscriptChat/SearchContent';
-import UploadFile from '../TranscriptChat/UploadFile';
 import UploadVideo from '../UploadVideo/UploadVideo';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -270,8 +269,8 @@ const SourceButtonGroup = ({
         open={uploadFileModalOpen}
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
-        <DialogContent className="border-stroke-card">
-          <UploadFile />
+        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
+          <UploadVideo canUploadDocuments uploadFrom="chat" />
         </DialogContent>
       </Dialog>
 
@@ -280,11 +279,8 @@ const SourceButtonGroup = ({
         open={uploadVideoModalOpen}
         onOpenChange={(open) => setUploadVideoModalOpen(open)}
       >
-        <DialogContent className="border-stroke-card">
-          <UploadVideo
-            canUploadVideos
-            uploadFrom={isInProjectRoute ? 'project' : 'chat'}
-          />
+        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
+          <UploadVideo canUploadVideos uploadFrom="chat" />
         </DialogContent>
       </Dialog>
     </div>
