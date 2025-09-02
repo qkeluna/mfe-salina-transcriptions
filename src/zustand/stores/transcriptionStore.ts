@@ -62,6 +62,16 @@ interface TranscribeState {
   // addTranscriptMergeState: (
   //   transcriptMergeState: TranscriptByParagraphs[],
   // ) => void;
+
+  // Activity Card States
+  activityHeaderTitle: string;
+  setActivityHeader: (value: string) => void;
+
+  activityProgress: number;
+  setActivityProgress: (value: number) => void;
+
+  activityDuration: string;
+  setActivityDuration: (value: string) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -163,6 +173,16 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
         transcriptionAndSegments,
       ],
     })),
+
+  // Activity Card States
+  activityHeaderTitle: '',
+  setActivityHeader: (value: string) => set({ activityHeaderTitle: value }),
+
+  activityProgress: 0,
+  setActivityProgress: (value: number) => set({ activityProgress: value }),
+
+  activityDuration: '0.00',
+  setActivityDuration: (value: string) => set({ activityDuration: value }),
 });
 
 export const useTranscriptionStore = create<TranscribeState>()(

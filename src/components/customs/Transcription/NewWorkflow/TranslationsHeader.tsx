@@ -46,7 +46,6 @@ import {
 } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
@@ -948,23 +947,6 @@ const TranslationsHeader = () => {
           </div>
         )}
       </div>
-
-      {status !== 'complete' && !translationTargetLanguage.label && (
-        <div className="text-[1.2rem] font-semibold">
-          <motion.span>Transcribing</motion.span>
-          {[0, 0.3, 0.6].map((delay) => (
-            <motion.span
-              className="text-[1.5rem]"
-              key={`motion-transcribing-animation-${delay}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 1, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, delay }}
-            >
-              .
-            </motion.span>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
