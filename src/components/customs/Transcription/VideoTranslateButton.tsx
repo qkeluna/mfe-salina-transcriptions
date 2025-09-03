@@ -213,7 +213,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         id="language-dropdown"
-        align={isInReprocessModal ? 'center' : 'start'}
+        align="center"
         alignOffset={isInReprocessModal ? undefined : -15}
         className="language-dropdown translate-x-4 p-0"
         data-tour-element="language-dropdown"

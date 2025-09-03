@@ -1,16 +1,15 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
-import { Button } from '@/components/ui';
+import { Button, Checkbox } from '@/components/ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import {
   TranscribeSentence,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { transcribeStore } from '@/zustand/stores';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import ReprocessModal from './ReprocessModal';
 
@@ -40,6 +39,86 @@ const getReprocessStatus = (data: ParagraphDataUnion) => {
   return undefined;
 };
 
+const AdditionalPromptModal = ({
+  open,
+  onOpenChange,
+  setOpenReprocessModal,
+  setSkipAdditionalPrompt,
+  skipAdditionalPrompt,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  setOpenReprocessModal: (open: boolean) => void;
+  setSkipAdditionalPrompt: (skip: boolean) => void;
+  skipAdditionalPrompt: boolean;
+}) => {
+  const { setIsTranscriptEditing } = transcribeStore([
+    'setIsTranscriptEditing',
+  ]);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(openModal) => {
+        onOpenChange(openModal);
+      }}
+    >
+      <DialogContent className="flex max-h-[90vh] max-w-xs flex-col gap-6 border-stroke-card p-8">
+        <div className="flex w-full flex-col text-center text-text-paragraph">
+          <h2 className="text-2xl font-semibold leading-[1.4]">Reprocess</h2>
+          <p className="text-balance text-sm text-placeholder-dark">
+            Token usage will be reduced;
+          </p>
+          <p className="text-balance text-sm text-placeholder-dark">
+            it&apos;s advised to use the edit feature.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-center gap-2">
+          <Checkbox
+            checked={skipAdditionalPrompt}
+            onCheckedChange={(checked) => {
+              setSkipAdditionalPrompt(checked as boolean);
+              localStorage.setItem(
+                'skipAdditionalPromptModal',
+                checked.toString(),
+              );
+            }}
+          />
+          <p className="text-sm text-placeholder-dark">
+            Don&apos;t show this message again
+          </p>
+        </div>
+
+        <div className="flex justify-center gap-2">
+          <Button
+            variant="outline"
+            className="rounded-md"
+            icon={<Icon.Reload className="size-4" />}
+            onClick={() => {
+              onOpenChange(false);
+              setOpenReprocessModal(true);
+            }}
+          >
+            Reprocess
+          </Button>
+          <Button
+            variant="default"
+            className="rounded-md"
+            icon={<Icon.Edit className="size-4" />}
+            onClick={() => {
+              onOpenChange(false);
+              setIsTranscriptEditing(true);
+            }}
+          >
+            Edit
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const MissingTranscriptButton = ({
   paragraphData,
   missing_transcript_duration,
@@ -47,13 +126,12 @@ const MissingTranscriptButton = ({
   paragraphData: ParagraphDataUnion;
   missing_transcript_duration: number;
 }) => {
-  const { pathname } = useLocation();
-  // TODO: allow reprocess in closecaption and sentences
-  const isInTranscription = pathname.includes(
-    `${MAIN_ROUTES.VIDEO_UPLOAD}/${MAIN_ROUTES.VIDEO_TRANSCRIPTION}`,
-  );
-
   const [openReprocessModal, setOpenReprocessModal] = useState(false);
+  const [openAdditionalPromptModal, setOpenAdditionalPromptModal] =
+    useState(false);
+  const [skipAdditionalPrompt, setSkipAdditionalPrompt] = useState(
+    localStorage.getItem('skipAdditionalPromptModal') === 'true',
+  );
 
   const { openReprocessModalData, setOpenReprocessModalData } = transcribeStore(
     ['openReprocessModalData', 'setOpenReprocessModalData'],
@@ -77,19 +155,23 @@ const MissingTranscriptButton = ({
           </div>
         )}
 
-        {reprocessStatus !== 'processing' &&
-          canShowReprocessModal &&
-          isInTranscription && (
-            <TooltipWrapper side="right" content="Reprocess">
-              <Button
-                className="flex cursor-pointer items-center rounded-md bg-transparent px-2 text-text-paragraph duration-300 hover:bg-hover-dropdown hover:text-text-paragraph"
-                size="icon"
-                variant="ghost"
-                icon={<Icon.Reload className="size-4" />}
-                onClick={() => setOpenReprocessModal(true)}
-              />
-            </TooltipWrapper>
-          )}
+        {reprocessStatus !== 'processing' && canShowReprocessModal && (
+          <TooltipWrapper side="right" content="Reprocess">
+            <Button
+              className="flex cursor-pointer items-center rounded-md bg-transparent px-2 text-text-paragraph duration-300 hover:bg-hover-dropdown hover:text-text-paragraph"
+              size="icon"
+              variant="ghost"
+              icon={<Icon.Reload className="size-4" />}
+              onClick={() => {
+                if (skipAdditionalPrompt) {
+                  setOpenReprocessModal(true);
+                } else {
+                  setOpenAdditionalPromptModal(true);
+                }
+              }}
+            />
+          </TooltipWrapper>
+        )}
       </div>
 
       {canShowReprocessModal && (
@@ -105,17 +187,32 @@ const MissingTranscriptButton = ({
               setOpenReprocessModal(openModal);
             }
           }}
-          paragraphData={
+          timestamp_start={
             openReprocessModalData.openReprocessModal
-              ? openReprocessModalData.reprocessData
-              : paragraphData
+              ? openReprocessModalData.reprocessData.timestamp_start
+              : paragraphData.timestamp_start
+          }
+          timestamp_end={
+            openReprocessModalData.openReprocessModal
+              ? openReprocessModalData.reprocessData.timestamp_end
+              : paragraphData.timestamp_end
           }
           missing_transcript_duration={
             openReprocessModalData.missing_transcript_duration ||
             missing_transcript_duration
           }
+          skipAdditionalPrompt={skipAdditionalPrompt}
+          setOpenAdditionalPromptModal={setOpenAdditionalPromptModal}
         />
       )}
+
+      <AdditionalPromptModal
+        open={openAdditionalPromptModal}
+        onOpenChange={setOpenAdditionalPromptModal}
+        setOpenReprocessModal={setOpenReprocessModal}
+        setSkipAdditionalPrompt={setSkipAdditionalPrompt}
+        skipAdditionalPrompt={skipAdditionalPrompt}
+      />
     </>
   );
 };

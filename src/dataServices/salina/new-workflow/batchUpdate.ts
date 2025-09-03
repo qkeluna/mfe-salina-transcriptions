@@ -51,6 +51,7 @@ const batchUpdate = () => {
 
     return mutate;
   };
+
   // New Workflow for Batch Update Sentence
   const batchUpdateSentence = async (payload: BatchUpdateSentencePayload) => {
     const response = await POST<BatchUpdateSentenceResponse>({

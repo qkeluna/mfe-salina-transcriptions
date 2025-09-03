@@ -23,6 +23,7 @@ import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/Editi
 import TranscriptList from '@/components/customs/Transcription/NewWorkflow/TranscriptList';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
@@ -32,12 +33,16 @@ import {
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
+  getLanguageISOCode,
   populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import {
+  transcriptionStore,
+  useTranscriptionStore,
+} from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -62,6 +67,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
     processStatus,
     isSavingEdits,
     setIsSavingEdits,
+    videoDetails,
+    reprocessLanguage,
   } = transcribeStore([
     'isTranscriptEditing',
     'isTranslationsEditing',
@@ -69,13 +76,17 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'processStatus',
     'setIsSavingEdits',
     'isSavingEdits',
+    'videoDetails',
+    'reprocessLanguage',
   ]);
   const { batchUpdateParagraphMutation, batchUpdateTranslatedParagraph } =
     batchUpdate();
+  const { editMissingTranscriptMutation } = syncTranscript();
 
   const { resetEdits } = useResetEdits();
 
   const { mutate: batchUpdateParagraphMute } = batchUpdateParagraphMutation();
+  const { mutate: editMissingTranscriptMute } = editMissingTranscriptMutation();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -87,8 +98,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
   } = useRefetchTranscriptById();
-
-  // const { mergeTranslatedParagraphs } = useTranslateService();
 
   const {
     translationTargetLanguage,
@@ -236,6 +245,213 @@ const VideoTranscript = ({ className = '' }: Props) => {
     }
   };
 
+  // Handle update for missing transcript
+  const handleMissingTranscriptEdits = async (
+    missingTranscriptEdits: any[],
+  ) => {
+    if (missingTranscriptEdits.length > 0) {
+      let completedCount = 0;
+
+      await new Promise<void>((resolve, reject) => {
+        missingTranscriptEdits.forEach((edit) => {
+          editMissingTranscriptMute(
+            {
+              process_id: processId || '',
+              language_code_iso:
+                reprocessLanguage.value ||
+                getLanguageISOCode(videoDetails?.transcribe_language),
+              timestamp_text: edit.paragraph_text,
+              timestamp_start: edit.paragraph_start,
+              timestamp_end: edit.paragraph_end,
+            },
+            {
+              onSuccess: () => {
+                // update syncing status from 'edited' to 'synced' for this specific edit
+                const updatedTranscript = transcriptByParagraphs.map(
+                  (paragraph) => {
+                    if (paragraph._id === edit.paragraph_id) {
+                      return {
+                        ...paragraph,
+                        syncing_status: 'synced' as const,
+                      };
+                    }
+                    return paragraph;
+                  },
+                );
+
+                setTranscriptByParagraphs(updatedTranscript);
+
+                persistVideoTranscriptParagraphsIDB(
+                  processId || '',
+                  true,
+                  0,
+                  updatedTranscript,
+                );
+
+                completedCount += 1;
+                if (completedCount === missingTranscriptEdits.length) {
+                  resolve();
+                }
+              },
+              onError: (error) => {
+                reject(error);
+              },
+            },
+          );
+        });
+      });
+    }
+  };
+
+  // Handle batch update for original transcript with regular edits
+  const handleOriginalTranscriptEdits = async (
+    regularEdits: any[],
+    updatedCaptionIds: string[],
+    updatedSentenceIds: string[],
+  ) => {
+    const clonedTranscript =
+      useTranscriptionStore.getState().transcriptByParagraphs;
+
+    if (regularEdits.length > 0) {
+      await new Promise<void>((resolve, reject) => {
+        batchUpdateParagraphMute(
+          {
+            process_id: processId || '',
+            paragraph_updates: regularEdits as PendingParagraphEdits[],
+          },
+          {
+            onSuccess: async (response) => {
+              const responseData = response.data;
+
+              if (responseData && responseData.paragraph_timestamps) {
+                const transformedResponse =
+                  responseData.paragraph_timestamps.map((item) => ({
+                    ...item,
+                    timestamp_text: item.paragraph_text,
+                    words: item.words.map((word) => ({
+                      ...word,
+                      timestamp_text: word.word || word.timestamp_text,
+                    })),
+                  }));
+
+                const updatedTranscript = clonedTranscript.map(
+                  (clonedParagraph) => {
+                    const matchedParagraph = transformedResponse.find(
+                      (apiParagraph) =>
+                        apiParagraph.paragraph_id === clonedParagraph._id,
+                    );
+
+                    const matchOldParagraph = transformedResponse.find(
+                      (apiParagraph) =>
+                        apiParagraph.paragraph_old_id === clonedParagraph._id,
+                    );
+
+                    if (matchOldParagraph) {
+                      return {
+                        ...clonedParagraph,
+                        _id: matchOldParagraph.paragraph_id,
+                        timestamp_text: matchOldParagraph.paragraph_text,
+                        words: matchOldParagraph.words,
+                        syncing_status: 'synced' as SyncingStatus,
+                      };
+                    }
+
+                    if (matchedParagraph) {
+                      return {
+                        ...clonedParagraph,
+                        timestamp_text: matchedParagraph.paragraph_text,
+                        words: matchedParagraph.words.map((word) => ({
+                          ...word,
+                          timestamp_text: word.word || word.timestamp_text,
+                        })),
+                        syncing_status: 'synced' as SyncingStatus,
+                      };
+                    }
+
+                    return clonedParagraph;
+                  },
+                );
+
+                // only process merge operations for regular edits
+                regularEdits.forEach((edit) => {
+                  if (edit.type === 'merge' && edit.paragraph_text === '') {
+                    const paragraphIndex = updatedTranscript.findIndex(
+                      (p) => p._id === edit.paragraph_id,
+                    );
+
+                    if (paragraphIndex !== -1) {
+                      updatedTranscript[paragraphIndex] = {
+                        ...updatedTranscript[paragraphIndex],
+                        timestamp_text: '',
+                        words: [],
+                        syncing_status: 'synced' as SyncingStatus,
+                      };
+                    }
+                  }
+                });
+
+                const filteredMergeParagraphs = updatedTranscript
+                  .filter((paragraph) => paragraph.timestamp_text !== '')
+                  .map((paragraph) => ({
+                    ...paragraph,
+                    syncing_status: paragraph.syncing_status
+                      ? ('synced' as SyncingStatus)
+                      : paragraph.syncing_status,
+                  }));
+
+                setTranscriptByParagraphs(filteredMergeParagraphs);
+
+                resetReactVirtualized();
+
+                await mergeCorrespondingTranslations();
+
+                setTimeout(async () => {
+                  const transcriptStatus = updatedTranscript.map((item) => ({
+                    ...item,
+                    syncing_status:
+                      item.syncing_status === 'synced'
+                        ? ''
+                        : item.syncing_status,
+                  }));
+
+                  setTranscriptByParagraphs(transcriptStatus);
+                  persistVideoTranscriptParagraphsIDB(
+                    processId || '',
+                    true,
+                    0,
+                    transcriptStatus,
+                  ).then(() => {
+                    resetReactVirtualized();
+                  });
+                }, 3000);
+
+                await refetchAllOriginalTranscripts({
+                  processId: processId || '',
+                  // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+                  segment_ids: updatedCaptionIds,
+                  sentence_ids: updatedSentenceIds,
+                });
+
+                queryClient.invalidateQueries({
+                  queryKey: ['version-history'],
+                });
+
+                resolve();
+              } else {
+                reject(new Error('No paragraph timestamps in response'));
+              }
+            },
+            onError: (error) => {
+              setIsSavingEdits(false);
+              reject(error);
+            },
+          },
+        );
+      });
+    }
+  };
+
+  // main handler for updating original transcript
   const handleUpdateParagraph = async () => {
     // setIsSavingEdits(true);
     const paragraphIds = Object.keys(pendingEdits);
@@ -305,7 +521,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             timestamp_start: edit.paragraph_start,
             timestamp_end: edit.paragraph_end,
             words: populateWords(edit.paragraph_text),
-            // for missing transcripts, mark as edited since we only update locally
+            // for missing transcripts, mark as edited
             // for regular transcripts, mark as pending until API call completes
             syncing_status: paragraph.is_missing_transcript
               ? 'edited'
@@ -344,145 +560,13 @@ const VideoTranscript = ({ className = '' }: Props) => {
         resetReactVirtualized();
       });
 
-      // only call API for regular edits then skip missing transcript edits
-      if (regularEdits.length > 0) {
-        // make the function async promise
-        await new Promise<void>((resolve, reject) => {
-          batchUpdateParagraphMute(
-            {
-              process_id: processId || '',
-              paragraph_updates: regularEdits as PendingParagraphEdits[],
-            },
-            {
-              onSuccess: async (response) => {
-                const responseData = response.data;
+      await handleMissingTranscriptEdits(missingTranscriptEdits);
 
-                if (responseData && responseData.paragraph_timestamps) {
-                  const transformedResponse =
-                    responseData.paragraph_timestamps.map((item) => ({
-                      ...item,
-                      timestamp_text: item.paragraph_text,
-                      words: item.words.map((word) => ({
-                        ...word,
-                        timestamp_text: word.word || word.timestamp_text,
-                      })),
-                    }));
-
-                  const updatedTranscript = clonedTranscript.map(
-                    (clonedParagraph) => {
-                      const matchedParagraph = transformedResponse.find(
-                        (apiParagraph) =>
-                          apiParagraph.paragraph_id === clonedParagraph._id,
-                      );
-
-                      const matchOldParagraph = transformedResponse.find(
-                        (apiParagraph) =>
-                          apiParagraph.paragraph_old_id === clonedParagraph._id,
-                      );
-
-                      if (matchOldParagraph) {
-                        return {
-                          ...clonedParagraph,
-                          _id: matchOldParagraph.paragraph_id,
-                          timestamp_text: matchOldParagraph.paragraph_text,
-                          words: matchOldParagraph.words,
-                          syncing_status: 'synced' as SyncingStatus,
-                        };
-                      }
-
-                      if (matchedParagraph) {
-                        return {
-                          ...clonedParagraph,
-                          timestamp_text: matchedParagraph.paragraph_text,
-                          words: matchedParagraph.words.map((word) => ({
-                            ...word,
-                            timestamp_text: word.word || word.timestamp_text,
-                          })),
-                          syncing_status: 'synced' as SyncingStatus,
-                        };
-                      }
-
-                      return clonedParagraph;
-                    },
-                  );
-
-                  // only process merge operations for regular edits
-                  regularEdits.forEach((edit) => {
-                    if (edit.type === 'merge' && edit.paragraph_text === '') {
-                      const paragraphIndex = updatedTranscript.findIndex(
-                        (p) => p._id === edit.paragraph_id,
-                      );
-
-                      if (paragraphIndex !== -1) {
-                        updatedTranscript[paragraphIndex] = {
-                          ...updatedTranscript[paragraphIndex],
-                          timestamp_text: '',
-                          words: [],
-                          syncing_status: 'synced' as SyncingStatus,
-                        };
-                      }
-                    }
-                  });
-
-                  const filteredMergeParagraphs = updatedTranscript
-                    .filter((paragraph) => paragraph.timestamp_text !== '')
-                    .map((paragraph) => ({
-                      ...paragraph,
-                      syncing_status: paragraph.syncing_status
-                        ? ('synced' as SyncingStatus)
-                        : paragraph.syncing_status,
-                    }));
-
-                  setTranscriptByParagraphs(filteredMergeParagraphs);
-
-                  resetReactVirtualized();
-
-                  await mergeCorrespondingTranslations();
-
-                  setTimeout(async () => {
-                    const transcriptStatus = updatedTranscript.map((item) => ({
-                      ...item,
-                      syncing_status:
-                        item.syncing_status === 'synced'
-                          ? ''
-                          : item.syncing_status,
-                    }));
-
-                    setTranscriptByParagraphs(transcriptStatus);
-                    persistVideoTranscriptParagraphsIDB(
-                      processId || '',
-                      true,
-                      0,
-                      transcriptStatus,
-                    ).then(() => {
-                      resetReactVirtualized();
-                    });
-                  }, 3000);
-
-                  await refetchAllOriginalTranscripts({
-                    processId: processId || '',
-                    // paragraph_ids: latestEdits.map((item) => item.paragraph_id),
-                    segment_ids: updatedCaptionIds,
-                    sentence_ids: updatedSentenceIds,
-                  });
-
-                  queryClient.invalidateQueries({
-                    queryKey: ['version-history'],
-                  });
-
-                  resolve();
-                } else {
-                  reject(new Error('No paragraph timestamps in response'));
-                }
-              },
-              onError: (error) => {
-                setIsSavingEdits(false);
-                reject(error);
-              },
-            },
-          );
-        });
-      }
+      await handleOriginalTranscriptEdits(
+        regularEdits,
+        updatedCaptionIds,
+        updatedSentenceIds,
+      );
 
       setIsSavingEdits(false);
     } catch (err) {

@@ -16,6 +16,7 @@ import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
   addWhiteSpaces,
@@ -34,8 +35,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { IoMdSync } from 'react-icons/io';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import MissingTranscriptButton from '../Transcript/MissingTranscriptButton';
@@ -114,11 +113,8 @@ const VideoCaption = ({
   ]);
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
+  const { renderSyncingStatus } = useRenderSyncingStatus();
 
-  // const { transcription, setTranscription } = useVideoStore([
-  //   'transcription',
-  //   'setTranscription',
-  // ]);
   const {
     closeCaptionDetails,
     selectedHighlightOption,
@@ -195,6 +191,10 @@ const VideoCaption = ({
     ...captionDetails,
   };
 
+  // track if the missing transcript is edited manually but not synced to the cloud
+  const isMissingAndNotSynced =
+    is_missing_transcript && syncing_status !== 'edited';
+
   const activeWordKey = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return getActiveWordSegment({
@@ -269,108 +269,23 @@ const VideoCaption = ({
     setCloseCaptionDetails(updatedCloseCaption as any);
 
     try {
-      const response = await updateSegmentTimestamp({
+      await updateSegmentTimestamp({
         process_id: processId!,
         segment_id: captionDetails._id!,
         timestamp_start: payload.timestamp_start,
         timestamp_end: payload.timestamp_end,
       });
-
-      console.log(response);
     } catch (error) {
       setCloseCaptionDetails(clonedCloseCaption as any);
       console.log(error);
     }
-
-    // setEditInfo((prev) => ({
-    //   ...prev,
-    //   wps: 0,
-    //   wpm: 0,
-    //   cps: 0,
-    //   cpm: 0,
-    //   cpl: 0,
-    // }));
-
-    // const segmentToBeUpdated = transcription
-    //   ? transcription
-    //       // eslint-disable-next-line @typescript-eslint/no-shadow
-    //       .filter((_, index) => index === payload.transcription_segment)
-    //       .map((item) => item.segments)
-    //       .flat(1)
-    //   : [];
-
-    // const updatedSegmentIndex = segmentToBeUpdated.map((item) => {
-    //   if (item._id === payload._id) {
-    //     const words = payload.timestamp_text.split(' ');
-    //     const start = timestampToSeconds(payload.timestamp_start);
-    //     const end = timestampToSeconds(payload.timestamp_end);
-    //     const totalDuration = end - start;
-    //     const wordDuration = totalDuration / words.length;
-    //     const wordSegments: IWordSegments[] = words.map((word, idx) => {
-    //       const segmentStart = start + idx * wordDuration;
-    //       const segmentEnd = segmentStart + wordDuration;
-
-    //       return {
-    //         timestamp_end: convertSecondsToTimestamp(segmentEnd),
-    //         timestamp_start: convertSecondsToTimestamp(segmentStart),
-    //         confidence: 1.0, // example value
-    //         timestamp_text: word,
-    //         word_segment_idx: idx,
-    //       };
-    //     });
-
-    //     return {
-    //       ...item,
-    //       proofread: true,
-    //       timestamp_start: payload.timestamp_start,
-    //       timestamp_end: payload.timestamp_end,
-    //       timestamp_text: payload.timestamp_text,
-    //       words: wordSegments,
-    //     };
-    //   }
-
-    //   return item;
-    // });
-
-    // const updatedTranscript = transcription
-    //   ? transcription.map((item, index) => {
-    //       if (index === payload.transcription_segment) {
-    //         return {
-    //           ...item,
-    //           segments: updatedSegmentIndex,
-    //         };
-    //       }
-    //       return item;
-    //     })
-    //   : [];
-
-    // setTranscription(updatedTranscript);
-
-    // const updatedSegmentIndexToPersist = updatedSegmentIndex.find(
-    //   (item) => item._id === payload._id,
-    // );
-    // persistVideoTranscriptIDB(
-    //   processId || '',
-    //   isTranscriptionComplete,
-    //   currentTranscriptPage,
-    //   updatedTranscript,
-    // ).then(() => {
-    //   if (processId) {
-    //     updateTranscript({
-    //       process_id: processId,
-    //       transcribe_timestamps: [updatedSegmentIndexToPersist!],
-    //     });
-    //   }
-    // });
-
-    // setTranscodedData({
-    //   ...transcodedData,
-
-    //   transcript: updatedTranscript,
-    // });
   };
 
   const generateHighlightedHtml = () => {
+    if (isTranscriptEditing && isMissingAndNotSynced) {
+      return ' ';
+    }
+
     if (!wordsArray || wordsArray.length === 0) return timestamp_text;
 
     return wordsArray
@@ -506,7 +421,7 @@ const VideoCaption = ({
   };
 
   const getGroupTranscription = useMemo(() => {
-    if (wordsArray && wordsArray.length > 0) {
+    if (wordsArray && wordsArray.length > 0 && !is_missing_transcript) {
       return wordsArray.map((textData) => {
         return (
           <span
@@ -528,6 +443,7 @@ const VideoCaption = ({
                   'cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
                   confidenceColor(textData?.confidence || 100, theme),
+                !isTranscriptEditing && isMissingAndNotSynced && 'hidden',
               )}
               onClick={() => {
                 if (!isTranscriptEditing) {
@@ -546,6 +462,14 @@ const VideoCaption = ({
           </span>
         );
       });
+    }
+
+    if (isTranscriptEditing && isMissingAndNotSynced) {
+      return (
+        <span className="text-xs italic opacity-40">
+          insert missing caption
+        </span>
+      );
     }
 
     return <span className="text-xs opacity-40">[add caption here]</span>;
@@ -773,7 +697,7 @@ const VideoCaption = ({
             </div>
           )}
 
-          {is_missing_transcript ? (
+          {is_missing_transcript && !isTranscriptEditing ? (
             <MissingTranscriptButton
               paragraphData={captionDetails}
               missing_transcript_duration={
@@ -826,7 +750,7 @@ const VideoCaption = ({
 
         <div className="mt-auto grid min-h-[2.3rem] grid-cols-[1fr,5rem] gap-3">
           <div className="flex flex-wrap items-center gap-5">
-            <div className={cn('')}>
+            <div className="flex gap-2">
               <TimeStamps
                 nextStart={nextTimeStart}
                 prevEnd={previousTimeEnd}
@@ -839,9 +763,18 @@ const VideoCaption = ({
                 start={timestamp_start}
                 end={timestamp_end}
               />
+
+              {is_missing_transcript && isTranscriptEditing && (
+                <MissingTranscriptButton
+                  paragraphData={captionDetails}
+                  missing_transcript_duration={
+                    captionDetails.missing_transcript_duration || 0
+                  }
+                />
+              )}
             </div>
 
-            {!is_missing_transcript && (
+            {!isMissingAndNotSynced && (
               <div className="flex items-center gap-2">
                 <CaptionSmallPills
                   cpl={editInfo.cpl || timestamp_cpl}
@@ -854,20 +787,7 @@ const VideoCaption = ({
                     isTranscriptEditing && 'hidden',
                   )}
                 >
-                  {syncing_status === 'synced' && (
-                    <>
-                      <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
-                      <p className="text-xxs text-salina-green-500">
-                        Saved to cloud
-                      </p>
-                    </>
-                  )}
-                  {syncing_status === 'pending' && (
-                    <>
-                      <IoMdSync className="h-4 w-4 animate-pulse" />
-                      <p className="animate-pulse text-xxs">Saving...</p>
-                    </>
-                  )}
+                  {renderSyncingStatus(syncing_status)}
                 </div>
               </div>
             )}

@@ -572,10 +572,6 @@ const VideoTranscription = () => {
         if (transcript.isComplete) {
           setisTranscriptionComplete(true);
           setStatus('complete');
-          // Check if there are any missing transcripts
-          if (!isLoadingMissingTranscripts) {
-            getMissingTranscripts(id);
-          }
         }
       }
     }
@@ -796,6 +792,11 @@ const VideoTranscription = () => {
               (transcript && transcript?.isComplete)
             ) {
               setStatus('complete');
+
+              // Check if there are any missing transcripts
+              if (!isLoadingMissingTranscripts) {
+                getMissingTranscripts(id);
+              }
             }
           }
         })
@@ -1063,12 +1064,14 @@ const VideoTranscription = () => {
     setStatus('complete');
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
-        // Check if there are any missing transcripts
-        getMissingTranscripts(id || '', true);
-      });
-
       setisTranscriptionComplete(true);
+
+      persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
+        setTimeout(() => {
+          // Check if there are any missing transcripts
+          getMissingTranscripts(id || '', true);
+        }, 5000);
+      });
       return;
     }
 
@@ -1097,7 +1100,6 @@ const VideoTranscription = () => {
 
     if (currentPage && Number(currentPage!) === totalPage) {
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, reformedData);
-
       setisTranscriptionComplete(true);
 
       // Dispatch custom event when all close caption data is loaded
@@ -1120,6 +1122,8 @@ const VideoTranscription = () => {
       setPendingEdits({});
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
+
+      getMissingTranscripts(id || '', true);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);

@@ -9,13 +9,15 @@ import {
 } from '@/lib/typings/ISalina';
 import {
   GetSegmentsUpdatedTimestampResponse,
+  IEditMissingTranscriptPayload,
+  IEditMissingTranscriptResponse,
   IMissingTranscriptResponse,
   IReprocessTranscriptPayload,
   IVADAnalysisResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
-import { useInfiniteQuery, useQuery } from 'react-query';
+import { useInfiniteQuery, useMutation, useQuery } from 'react-query';
 
 const { GET, POST, PUT } = useAxios();
 
@@ -378,6 +380,29 @@ const syncTranscript = () => {
     return response.data;
   };
 
+  const editMissingTranscript = async (
+    payload: IEditMissingTranscriptPayload,
+  ): Promise<IEditMissingTranscriptResponse> => {
+    const response = await POST<IEditMissingTranscriptResponse>({
+      url: SALINA.TRANSCRIBE.POST.EDIT_MISSING_TRANSCRIPT,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const editMissingTranscriptMutation = () => {
+    const mutate = useMutation<
+      IEditMissingTranscriptResponse,
+      Error,
+      IEditMissingTranscriptPayload
+    >({
+      mutationFn: editMissingTranscript,
+    });
+
+    return mutate;
+  };
+
   const getVADAnalysis = async ({ process_id }: { process_id: string }) => {
     const response = await GET<IVADAnalysisResponse>({
       url: SALINA.VAD.ANALYSIS,
@@ -414,6 +439,8 @@ const syncTranscript = () => {
     getMissingTranscript,
     getVADAnalysis,
     reprocessTranscript,
+    editMissingTranscript,
+    editMissingTranscriptMutation,
   };
 };
 

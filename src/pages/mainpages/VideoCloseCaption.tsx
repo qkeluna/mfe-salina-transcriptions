@@ -23,6 +23,7 @@ import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate'
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
@@ -32,7 +33,7 @@ import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
-import { populateWords } from '@/lib/helpers/stringHelpers';
+import { getLanguageISOCode, populateWords } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
 import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -380,6 +381,8 @@ const VideoCloseCaption = () => {
     setIsSavingEdits,
     setCloseCaptionDetails,
     isTranslationsEditing,
+    videoDetails,
+    reprocessLanguage,
   } = transcribeStore([
     'processStatus',
     'closeCaptionDetails',
@@ -389,12 +392,17 @@ const VideoCloseCaption = () => {
     'setIsSavingEdits',
     'setCloseCaptionDetails',
     'isTranslationsEditing',
+    'videoDetails',
+    'reprocessLanguage',
   ]);
 
   const { resetEdits } = useResetEdits();
 
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
+  const { editMissingTranscriptMutation } = syncTranscript();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const { mutate: editMissingSegmentMute } = editMissingTranscriptMutation();
 
   const {
     refetchAllTranslatedTranscripts,
@@ -511,6 +519,62 @@ const VideoCloseCaption = () => {
     return item?.timestamp_start;
   }, [videoCurrentTime]);
 
+  // Handle update for missing segment
+  const handleMissingSegmentEdits = async (missingSegmentEdits: any[]) => {
+    if (missingSegmentEdits.length > 0) {
+      let completedCount = 0;
+
+      await new Promise<void>((resolve, reject) => {
+        missingSegmentEdits.forEach((edit) => {
+          editMissingSegmentMute(
+            {
+              process_id: processId || '',
+              language_code_iso:
+                reprocessLanguage.value ||
+                getLanguageISOCode(videoDetails?.transcribe_language),
+              timestamp_text: edit.timestamp_text,
+              timestamp_start: edit.timestamp_start,
+              timestamp_end: edit.timestamp_end,
+            },
+            {
+              onSuccess: () => {
+                // update syncing status from 'edited' to 'synced' for this specific edit
+                const updatedCloseCaption = closeCaptionDetails.map(
+                  (segment) => {
+                    if (segment._id === edit.segment_id) {
+                      return {
+                        ...segment,
+                        syncing_status: 'synced' as const,
+                      };
+                    }
+                    return segment;
+                  },
+                );
+
+                setCloseCaptionDetails(updatedCloseCaption);
+
+                persistVideoTranscriptCloseCaptionIDB(
+                  processId || '',
+                  true,
+                  0,
+                  updatedCloseCaption,
+                );
+
+                completedCount += 1;
+                if (completedCount === missingSegmentEdits.length) {
+                  resolve();
+                }
+              },
+              onError: (error) => {
+                reject(error);
+              },
+            },
+          );
+        });
+      });
+    }
+  };
+
   const ClosedCaptionMemo = useMemo(
     () =>
       filteredcloseCaptionDetails?.length === 0 ? (
@@ -562,39 +626,68 @@ const VideoCloseCaption = () => {
       };
     });
 
+    // separate missing segment edits from regular edits
+    const missingSegmentEdits: typeof latestEdits = [];
+    const regularEdits: typeof latestEdits = [];
+
+    latestEdits.forEach((edit) => {
+      const segment = closeCaptionDetails.find(
+        (s) => s._id === edit.segment_id,
+      );
+
+      if (segment?.is_missing_transcript) {
+        missingSegmentEdits.push(edit);
+      } else {
+        regularEdits.push(edit);
+      }
+    });
+
     try {
       const updatedCloseCaption = [...closeCaptionDetails];
 
       let updatedParagraphIds: string[] = [];
       let updatedSentenceIds: string[] = [];
 
+      // handle all edits (both missing and regular) for local state updates
       latestEdits.forEach((edit) => {
         const index = updatedCloseCaption.findIndex(
           (item) => item._id === edit.segment_id,
         );
 
         if (index !== -1) {
+          const segment = updatedCloseCaption[index];
+
           updatedCloseCaption[index] = {
             ...updatedCloseCaption[index],
             timestamp_text: edit.timestamp_text,
             timestamp_start: edit.timestamp_start,
             timestamp_end: edit.timestamp_end,
             words: populateWords(edit.timestamp_text),
-            syncing_status: 'pending',
+            // for missing segments, mark as edited
+            // for regular segments, mark as pending until API call completes
+            syncing_status: segment.is_missing_transcript
+              ? 'edited'
+              : 'pending',
           };
         }
 
-        // Check for any overlap between the time ranges of the captions and paragraph
-        updatedParagraphIds = getOverlappingTranscripts({
-          edit,
-          type: 'paragraph',
-        });
+        if (
+          !missingSegmentEdits.some(
+            (missing) => missing.segment_id === edit.segment_id,
+          )
+        ) {
+          // Check for any overlap between the time ranges of the captions and paragraph
+          updatedParagraphIds = getOverlappingTranscripts({
+            edit,
+            type: 'paragraph',
+          });
 
-        // Check for any overlap between the time ranges of the sentences and captions
-        updatedSentenceIds = getOverlappingTranscripts({
-          edit,
-          type: 'sentence',
-        });
+          // Check for any overlap between the time ranges of the sentences and captions
+          updatedSentenceIds = getOverlappingTranscripts({
+            edit,
+            type: 'sentence',
+          });
+        }
       });
 
       setCloseCaptionDetails(updatedCloseCaption);
@@ -609,9 +702,11 @@ const VideoCloseCaption = () => {
         resetReactVirtualized();
       });
 
+      await handleMissingSegmentEdits(missingSegmentEdits);
+
       await batchUpdateSegment({
         process_id: processId || '',
-        segment_updates: latestEdits as PendingSegmentEdits[],
+        segment_updates: regularEdits as PendingSegmentEdits[],
       }).then(async (response) => {
         const responseData = response.data;
 
@@ -676,7 +771,7 @@ const VideoCloseCaption = () => {
       const failedTranscript = closeCaptionDetails.map((item) => ({
         ...item,
         syncing_status:
-          item.syncing_status === 'pending'
+          item.syncing_status === 'pending' && !item.is_missing_transcript
             ? ('failed' as SyncingStatus)
             : item.syncing_status,
       }));

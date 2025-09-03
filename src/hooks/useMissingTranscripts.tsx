@@ -140,7 +140,7 @@ const useMissingTranscripts = () => {
         await persistVideoDataIDB(processId, updatedData);
       }
     } catch (error) {
-      console.error('Failed to update missing transcript check status:', error);
+      // Failed to update missing transcript check status
     }
   };
 
@@ -171,11 +171,19 @@ const useMissingTranscripts = () => {
       return;
     }
 
+    // Generate same IDs for each missing transcript gap
+    const missingTranscriptIds = mergedMissingTranscripts.map(() => ({
+      gapId: generateRandomId(),
+      wordId: generateRandomId(),
+    }));
+
     // convert missing transcripts to TranscriptByParagraphs format
     const newMissingParagraphs: TranscriptByParagraphs[] =
-      mergedMissingTranscripts.map((missingTranscript) => {
+      mergedMissingTranscripts.map((missingTranscript, index) => {
+        const { gapId, wordId } = missingTranscriptIds[index];
+
         const missingParagraph: TranscriptByParagraphs = {
-          _id: generateRandomId(),
+          _id: gapId,
           timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
           timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
           version: 1,
@@ -183,7 +191,7 @@ const useMissingTranscripts = () => {
           text: missingTranscript.text || 'Missing Transcript',
           words: [
             {
-              _id: generateRandomId(),
+              _id: wordId,
               timestamp_text: missingTranscript.text || 'Missing Transcript',
               timestamp_start: convertSecondsToTimestamp(
                 missingTranscript.start,
@@ -194,7 +202,7 @@ const useMissingTranscripts = () => {
               confidence: missingTranscript.confidence,
               word: missingTranscript.text || 'Missing',
               word_segment_idx: 0,
-              word_id: generateRandomId(),
+              word_id: wordId,
               is_deleted: false,
             },
           ],
@@ -208,9 +216,11 @@ const useMissingTranscripts = () => {
 
     // convert missing transcripts to TranscribeSegment format for close captions
     const newMissingSegments: TranscribeSegment[] =
-      mergedMissingTranscripts.map((missingTranscript) => {
+      mergedMissingTranscripts.map((missingTranscript, index) => {
+        const { gapId, wordId } = missingTranscriptIds[index];
+
         const missingSegment: TranscribeSegment = {
-          _id: generateRandomId(),
+          _id: gapId,
           timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
           timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
           timestamp_text: missingTranscript.text || 'Missing Transcript',
@@ -218,7 +228,7 @@ const useMissingTranscripts = () => {
           version: 1,
           words: [
             {
-              _id: generateRandomId(),
+              _id: wordId,
               timestamp_text: missingTranscript.text || 'Missing Transcript',
               timestamp_start: convertSecondsToTimestamp(
                 missingTranscript.start,
@@ -243,8 +253,10 @@ const useMissingTranscripts = () => {
     // convert missing transcripts to TranscribeSentence format for sentences
     const newMissingSentences: TranscribeSentence[] =
       mergedMissingTranscripts.map((missingTranscript, index) => {
+        const { gapId, wordId } = missingTranscriptIds[index];
+
         const missingSentence: TranscribeSentence = {
-          _id: generateRandomId(),
+          _id: gapId,
           timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
           timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
           version: 1,
@@ -253,7 +265,7 @@ const useMissingTranscripts = () => {
           sentence_idx: (sentencesIDB?.data?.length || 0) + index,
           words: [
             {
-              _id: generateRandomId(),
+              _id: wordId,
               timestamp_text: missingTranscript.text || 'Missing Transcript',
               timestamp_start: convertSecondsToTimestamp(
                 missingTranscript.start,
@@ -405,6 +417,67 @@ const useMissingTranscripts = () => {
       const response = await getMissingTranscript({
         process_id: processId,
       });
+
+      // Mock data for missing transcript gaps
+      // const mockMissingTranscripts: MissingTranscript[] = [
+      //   {
+      //     failed: false,
+      //     audiO_file: `${processId}_audio_gap_1.wav`,
+      //     language_code: 'en',
+      //     text: '[Missing Audio Segment]',
+      //     confidence: 0.0,
+      //     language_confidence: 0.95,
+      //     transcription_backend: 'whisper',
+      //     start: 45.2,
+      //     end: 48.7,
+      //     duration: 3.5,
+      //     type: 'missing transcription_merged',
+      //   },
+      //   {
+      //     failed: false,
+      //     audiO_file: `${processId}_audio_gap_2.wav`,
+      //     language_code: 'en',
+      //     text: '[Inaudible Speech]',
+      //     confidence: 0.1,
+      //     language_confidence: 0.92,
+      //     transcription_backend: 'whisper',
+      //     start: 125.8,
+      //     end: 130.3,
+      //     duration: 4.5,
+      //     type: 'missing transcription',
+      //   },
+      //   {
+      //     failed: true,
+      //     audiO_file: `${processId}_audio_gap_3.wav`,
+      //     language_code: 'en',
+      //     text: '[Audio Processing Failed]',
+      //     confidence: 0.0,
+      //     language_confidence: 0.88,
+      //     transcription_backend: 'whisper',
+      //     start: 267.1,
+      //     end: 271.9,
+      //     duration: 4.8,
+      //     type: 'missing_start',
+      //   },
+      //   {
+      //     failed: false,
+      //     audiO_file: `${processId}_audio_gap_4.wav`,
+      //     language_code: 'en',
+      //     text: '[Background Noise - No Speech Detected]',
+      //     confidence: 0.05,
+      //     language_confidence: 0.75,
+      //     transcription_backend: 'whisper',
+      //     start: 412.6,
+      //     end: 415.2,
+      //     duration: 2.6,
+      //     type: 'missing_end',
+      //   },
+      // ];
+
+      // const response: IMissingTranscriptResponse = {
+      //   data: mockMissingTranscripts,
+      //   success: true,
+      // };
 
       if (response.data && response.data.length > 0) {
         await insertMissingTranscripts(response.data, processId);
