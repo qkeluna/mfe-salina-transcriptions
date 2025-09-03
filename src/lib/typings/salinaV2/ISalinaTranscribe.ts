@@ -373,7 +373,7 @@ export type IMergedMappings = {
   end: number;
 };
 
-export type IVADAnalysisData = {
+export interface IVADAnalysisData {
   language_stats: {
     major_language_percentage: number;
     language_breakdown: {
@@ -390,16 +390,16 @@ export type IVADAnalysisData = {
   };
   language_code: string;
   merged_mappings: IMergedMappings[];
-};
+}
 
-export type IVADAnalysisResponse = {
+export interface IVADAnalysisResponse {
   success: boolean;
   server_response: string;
   message: string;
   data: IVADAnalysisData;
-};
+}
 
-export type IReprocessTranscriptPayload = {
+export interface IReprocessTranscriptPayload {
   process_id: string;
   transcriber?: string;
   url?: string;
@@ -410,4 +410,23 @@ export type IReprocessTranscriptPayload = {
   target_language_iso?: string;
   timestamp_start?: string;
   timestamp_end?: string;
-};
+}
+
+export interface IEditMissingTranscriptPayload {
+  process_id: string;
+  language_code_iso: string;
+  timestamp_text: string;
+  timestamp_start: string;
+  timestamp_end: string;
+}
+
+export interface IEditMissingTranscriptResponse {
+  success: boolean;
+  data: {
+    word_ids: string[];
+    paragraph_id: string;
+    words_count: number;
+    sentence_id: string;
+    segment_id: string;
+  };
+}

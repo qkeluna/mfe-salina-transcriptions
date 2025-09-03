@@ -548,7 +548,7 @@ const VideoSingleTranscript = ({
                 </p>
               </div>
 
-              {isMissingAndNotSynced && (
+              {paragraphsData.is_missing_transcript && (
                 <MissingTranscriptButton
                   paragraphData={paragraphsData}
                   missing_transcript_duration={

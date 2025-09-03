@@ -394,6 +394,9 @@ export const SALINA = {
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
 
+      // New Endpoints for Missing Transcript
+      EDIT_MISSING_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcript-gap/paragraph/edit`,
+
       // APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
       ADD_SEGMENT_TRANSLATION_V2: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/timestamps/`,

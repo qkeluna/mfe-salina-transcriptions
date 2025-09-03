@@ -22,7 +22,7 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Indicator
       className={cn('flex items-center justify-center text-current')}
     >
-      <CheckIcon className="h-4 w-4" />
+      <CheckIcon width={16} height={16} viewBox="0 0 16 16" />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
 ));

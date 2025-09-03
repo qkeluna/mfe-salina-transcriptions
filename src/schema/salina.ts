@@ -85,7 +85,9 @@ export const TranscriptTimestamps = z.object({
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
   isTemp: z.boolean().optional(),
-  syncing_status: z.enum(['synced', 'pending', 'failed', '']).optional(),
+  syncing_status: z
+    .enum(['synced', 'pending', 'failed', 'edited', ''])
+    .optional(),
   is_missing_transcript: z.boolean().optional(),
   missing_transcript_duration: z.number().optional(),
   reprocess_status: z.enum(['processing', 'completed', 'failed']).optional(),

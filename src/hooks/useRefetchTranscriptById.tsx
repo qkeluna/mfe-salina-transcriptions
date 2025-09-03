@@ -60,10 +60,12 @@ export const useRefetchTranscriptById = () => {
     edit,
     type,
     isTranslated = false,
+    updateStatus = true,
   }: {
     edit: any; // pending edits
     type: 'paragraph' | 'close_caption' | 'sentence';
     isTranslated?: boolean;
+    updateStatus?: boolean;
   }) => {
     const updatedTranscriptIds: string[] = [];
     let updatedData: any[] = [];
@@ -102,19 +104,21 @@ export const useRefetchTranscriptById = () => {
     });
 
     // update the data with the pending status to be updated when the refetch is done
-    overlappingTranscripts.forEach((dataItem: any) => {
-      const dataItemIndex = updatedData.findIndex(
-        (p: any) => p._id === dataItem._id,
-      );
+    if (updateStatus) {
+      overlappingTranscripts.forEach((dataItem: any) => {
+        const dataItemIndex = updatedData.findIndex(
+          (p: any) => p._id === dataItem._id,
+        );
 
-      if (dataItemIndex !== -1) {
-        updatedData[dataItemIndex] = {
-          ...updatedData[dataItemIndex],
-          syncing_status: 'pending',
-        };
-        updatedTranscriptIds.push(dataItem._id);
-      }
-    });
+        if (dataItemIndex !== -1) {
+          updatedData[dataItemIndex] = {
+            ...updatedData[dataItemIndex],
+            syncing_status: 'pending',
+          };
+          updatedTranscriptIds.push(dataItem._id);
+        }
+      });
+    }
 
     // update the data in the store depending on the transcript type and view type
     if (isTranslated) {
