@@ -862,9 +862,6 @@ const SingleSentence = (props: Props) => {
                                           ? _id
                                           : sentenceAdded?._id;
 
-                                        console.log(sentenceId);
-                                        console.log(sentenceAdded?._id, _id);
-
                                         if (!sentenceId) return;
 
                                         await reprocessSuggestedCorrection({
