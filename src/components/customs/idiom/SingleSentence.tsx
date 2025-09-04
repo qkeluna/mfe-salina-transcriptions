@@ -43,6 +43,7 @@ import {
   extractServerErrorMessage,
   timestampToSeconds,
 } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
 import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -855,7 +856,14 @@ const SingleSentence = (props: Props) => {
                                     icon={<Reload className="h-4 w-4" />}
                                     onClick={async () => {
                                       setIsReprocessCalled(true);
+
                                       try {
+                                        const sentenceId = isTranslated
+                                          ? _id
+                                          : sentenceAdded?._id;
+
+                                        if (!sentenceId) return;
+
                                         await reprocessSuggestedCorrection({
                                           idioms_index: idiomIndex,
                                           language_code:
@@ -864,8 +872,7 @@ const SingleSentence = (props: Props) => {
                                             getTranslationService(
                                               isWordCountMatch,
                                             ),
-                                          sentence_id:
-                                            sentenceAdded?._id || _id,
+                                          sentence_id: sentenceId,
                                           process_id: processIdFromParams!,
                                           version: version || 1,
                                           translated_by:
@@ -888,7 +895,8 @@ const SingleSentence = (props: Props) => {
                                           description:
                                             message ||
                                             serverResponse ||
-                                            'try again',
+                                            errorLang.tryAgain,
+                                          duration: 3000,
                                         });
                                       }
                                     }}
