@@ -6,14 +6,16 @@ import {
 } from '@/lib/typings/ISalina';
 // import { create } from 'zustand';
 
-import { SetState, create } from 'zustand';
 import { HighlightOptionValue } from '@/components/customs/Transcription/HighlightSelection';
+import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import {
+  IVADAnalysisData,
   TranscribeSegment,
   VersionHistory,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { IWordSegments } from './videoStore';
+import { SetState, create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
+import { IWordSegments } from './videoStore';
 
 export type TranscriptWordProps = IWordSegments;
 
@@ -150,6 +152,25 @@ interface TranscribeState {
   activeSidePannel: string[];
   setActiveSidePannel: (value: string[]) => void;
   addActiveSidePannel: (value: string) => void;
+
+  // missing transcript state
+  reprocessLanguage: LanguageProps;
+  setReprocessLanguage: (value: LanguageProps) => void;
+  // reprocess modal data from timeline add card
+  openReprocessModalData: {
+    reprocessData: any;
+    missing_transcript_duration: number;
+    openReprocessModal: boolean;
+  };
+  setOpenReprocessModalData: (value: {
+    reprocessData: any;
+    missing_transcript_duration: number;
+    openReprocessModal: boolean;
+  }) => void;
+
+  // vad analysis state
+  vadAnalysis: IVADAnalysisData;
+  setVADAnalysis: (value: IVADAnalysisData) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -302,6 +323,24 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
     set((state) => ({
       activeSidePannel: [...(state.activeSidePannel || []), value],
     })),
+
+  reprocessLanguage: {} as LanguageProps,
+  setReprocessLanguage: (value: LanguageProps) =>
+    set({ reprocessLanguage: value }),
+
+  openReprocessModalData: {
+    reprocessData: {} as any,
+    missing_transcript_duration: 0,
+    openReprocessModal: false,
+  },
+  setOpenReprocessModalData: (value: {
+    reprocessData: any;
+    missing_transcript_duration: number;
+    openReprocessModal: boolean;
+  }) => set({ openReprocessModalData: value }),
+
+  vadAnalysis: {} as IVADAnalysisData,
+  setVADAnalysis: (value: IVADAnalysisData) => set({ vadAnalysis: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

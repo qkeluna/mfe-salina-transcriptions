@@ -61,6 +61,7 @@ import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useSearchParams } from 'react-router-dom';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
+import MissingTranscriptButton from '../Transcript/MissingTranscriptButton';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import TranslatedWordRender from '../Translate/TranslatedWord';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
@@ -112,6 +113,9 @@ const SingleSentence = (props: Props) => {
     setIsTyping,
     syncing_status,
     version,
+    is_missing_transcript,
+    missing_transcript_duration,
+    reprocess_status,
   } = props;
 
   const [editInfo, setEditInfo] = useState({
@@ -119,7 +123,6 @@ const SingleSentence = (props: Props) => {
     htmlContent: '',
     isInProgress: false,
   });
-  // const queryClient = useQueryClient();
 
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
@@ -208,10 +211,6 @@ const SingleSentence = (props: Props) => {
     mutate: applyAllSuggestionsMutation,
     isLoading: isLoadingApplyAllSuggestionsApi,
   } = applyAllSuggestionsMutationFn();
-
-  // const { updateSentenceTranslation } = syncTranscript();
-
-  // const { updateTranscript } = syncTranscript();
 
   const determineModalWidth = useCallback(
     ({
@@ -1262,7 +1261,10 @@ const SingleSentence = (props: Props) => {
     }
   }, [isEditing]);
 
-  if (isTranslated && inProgress) {
+  if (
+    (isTranslated && inProgress) ||
+    (is_missing_transcript && reprocess_status === 'processing')
+  ) {
     return (
       <div className={cn('h-[100%] space-y-[1rem]')}>
         {Array.from({ length: 1 }).map((_, idx) => {
@@ -1315,6 +1317,13 @@ const SingleSentence = (props: Props) => {
         >
           {renderSingleSentence()}
         </p>
+
+        {is_missing_transcript && reprocess_status === 'processing' && (
+          <MissingTranscriptButton
+            paragraphData={props}
+            missing_transcript_duration={missing_transcript_duration || 0}
+          />
+        )}
 
         <div
           className={cn(

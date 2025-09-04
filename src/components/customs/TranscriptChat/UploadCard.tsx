@@ -1143,7 +1143,7 @@ const UploadCard = ({
 
   if (uploadFrom === 'chat') {
     return (
-      <div className="w-full">
+      <div className="w-full p-2 pb-4">
         <div className="flex items-center justify-between rounded-md border-2 border-stroke-main p-2">
           {getProgressBarPercentage() === 100 ? (
             <span className="m-2 flex items-center gap-2">

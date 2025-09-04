@@ -459,7 +459,7 @@ const VideoTimeline = forwardRef(
                   <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className="relative h-[54px] w-full justify-items-stretch bg-input-custom-textarea">
+                  <div className="relative h-[54px] w-full justify-items-stretch bg-background-translated">
                     <div
                       className={`absolute left-0 right-[-100px] z-0 ${
                         videoDuration === 0 && 'hidden'

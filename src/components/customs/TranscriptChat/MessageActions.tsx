@@ -18,7 +18,6 @@ import {
 import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
@@ -57,7 +56,6 @@ const MessageActions = ({
   isDeleting,
   messagePair,
 }: Props) => {
-  const { setShare, share } = useMainStore(['setShare', 'share']);
   const { isLoading, isSharing } = useChatStore(['isLoading', 'isSharing']);
   const [searchParams] = useSearchParams();
   const { selectedChatIds, setSelectedChatIds } = useChatroomStore();
@@ -100,7 +98,7 @@ const MessageActions = ({
   }, [openDeleteMessageDialog]);
 
   return (
-    <div className={`flex ${className} gap-1.5 items-center mt-4`}>
+    <div className={`flex ${className} mt-4 items-center gap-1.5`}>
       {isAssistant && (
         <>
           <TooltipWrapper side="bottom" content="Good response">
@@ -108,7 +106,7 @@ const MessageActions = ({
               id="like-chat-button-chatroute"
               variant="ghost"
               className={cn(
-                'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+                'flex size-5 items-center justify-center p-0 hover:bg-stroke-main',
                 agent && 'hidden',
                 isLoadingFeedback && 'pointer-events-none',
               )}
@@ -123,7 +121,7 @@ const MessageActions = ({
               <Icon.Like
                 isLiked={feedback!}
                 className={cn(
-                  'text-icon-main text-base size-full',
+                  'size-full text-base text-icon-main',
                   feedback && 'text-primary-500',
                 )}
               />
@@ -135,7 +133,7 @@ const MessageActions = ({
               id="unlike-chat-button-chatroute"
               variant="ghost"
               className={cn(
-                'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+                'flex size-5 items-center justify-center p-0 hover:bg-stroke-main',
                 agent && 'hidden',
                 isLoadingFeedback && 'pointer-events-none',
               )}
@@ -149,7 +147,7 @@ const MessageActions = ({
             >
               <Icon.Dislike
                 className={cn(
-                  'text-icon-main text-base size-full',
+                  'size-full text-base text-icon-main',
                   feedback === false && 'text-primary-500',
                 )}
               />
@@ -158,12 +156,13 @@ const MessageActions = ({
         </>
       )}
 
-      <TooltipWrapper side="bottom" content="Share">
+      {/* Remove Share button for individual messages as it is deprecated. We will use share button in the chat bar instead. */}
+      {/* <TooltipWrapper side="bottom" content="Share">
         <Button
           id="share-chat-button-chatroute"
           variant="ghost"
           className={cn(
-            'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+            'flex size-5 items-center justify-center p-0 hover:bg-stroke-main',
             agent && 'pointer-events-none opacity-40',
           )}
           onClick={() =>
@@ -171,21 +170,21 @@ const MessageActions = ({
           }
           disabled={isLoading || isBotTyping || isSharing}
         >
-          <Icon.Share className="text-icon-main text-base size-full" />
+          <Icon.Share className="size-full text-base text-icon-main" />
         </Button>
-      </TooltipWrapper>
+      </TooltipWrapper> */}
 
       <TooltipWrapper side="bottom" content="Copy">
         <Button
           id="copy-button-chatroute"
           variant="ghost"
-          className="size-5 p-0 flex items-center justify-center hover:bg-stroke-main"
+          className="flex size-5 items-center justify-center p-0 hover:bg-stroke-main"
           onClick={() => {
             copyText(innerText || '');
           }}
           disabled={isLoading || isBotTyping || isSharing}
         >
-          <Icon.Copy className="text-icon-main text-base size-full" />
+          <Icon.Copy className="size-full text-base text-icon-main" />
         </Button>
       </TooltipWrapper>
 
@@ -195,7 +194,7 @@ const MessageActions = ({
             id="trash-chat-button-chatroute"
             variant="ghost"
             className={cn(
-              'h-5 w-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+              'flex h-5 w-5 items-center justify-center p-0 hover:bg-stroke-main',
               agent && 'hidden',
             )}
             onClick={() => {
@@ -203,7 +202,7 @@ const MessageActions = ({
             }}
             disabled={isDeleting || isBotTyping || isSharing}
           >
-            <Icon.Trash className="text-icon-main text-base size-full" />
+            <Icon.Trash className="size-full text-base text-icon-main" />
           </Button>
         </TooltipWrapper>
       ) : null}

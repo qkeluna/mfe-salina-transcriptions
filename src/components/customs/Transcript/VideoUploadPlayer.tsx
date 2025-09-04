@@ -1,17 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable react/no-find-dom-node */
-import Icon from '@/assets/icons/Icon';
-import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
 import { useSetPlayerLink } from '@/hooks/useSetPlayerLink';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import AudioVisualizer from '../Video/AudioVisualizer';
 import VideoJSContainer from '../Video/VideoJSContainer';
-
-interface Props {
-  isPip?: boolean;
-}
 
 /**
  * Render a video upload player that handles audio and video playback.
@@ -19,7 +15,7 @@ interface Props {
  *
  * @param {boolean} isPip - Indicates whether to enable Picture-in-Picture mode.
  */
-const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
+const VideoUploadPlayer = memo(() => {
   const { transcodedData } = useVideoStore(['transcodedData']);
 
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
@@ -56,22 +52,20 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     videoDetails,
   ]);
 
+  const isAudioFile =
+    videoDetails?.transcription_name?.includes('.mp3') ||
+    uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
+
   return (
     <div
       ref={videoContainerRef}
       className={cn(
-        'video-container relative isolate h-full w-full bg-red-500/0',
+        'relative isolate h-full w-full rounded-lg bg-nav-main',
+        isAudioFile && 'rounded-none',
       )}
     >
-      {(videoDetails?.transcription_name?.includes('.mp3') ||
-        uploadFileTypeChecker(videoDetails?.transcription_name!) ===
-          'audio') && (
-        <Icon.AudioSound
-          className={cn(
-            'w-[5rem] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%]',
-            isPip && '-translate-y-1/2',
-          )}
-        />
+      {isAudioFile && (
+        <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       )}
 
       {memoizedVideoLink}

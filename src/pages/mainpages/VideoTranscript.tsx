@@ -23,6 +23,7 @@ import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/Editi
 import TranscriptList from '@/components/customs/Transcription/NewWorkflow/TranscriptList';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
@@ -32,12 +33,16 @@ import {
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
+  getLanguageISOCode,
   populateWords,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
 import { PendingParagraphEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import {
+  transcriptionStore,
+  useTranscriptionStore,
+} from '@/zustand/stores/transcriptionStore';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -62,6 +67,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
     processStatus,
     isSavingEdits,
     setIsSavingEdits,
+    videoDetails,
+    reprocessLanguage,
   } = transcribeStore([
     'isTranscriptEditing',
     'isTranslationsEditing',
@@ -69,13 +76,17 @@ const VideoTranscript = ({ className = '' }: Props) => {
     'processStatus',
     'setIsSavingEdits',
     'isSavingEdits',
+    'videoDetails',
+    'reprocessLanguage',
   ]);
   const { batchUpdateParagraphMutation, batchUpdateTranslatedParagraph } =
     batchUpdate();
+  const { editMissingTranscriptMutation } = syncTranscript();
 
   const { resetEdits } = useResetEdits();
 
   const { mutate: batchUpdateParagraphMute } = batchUpdateParagraphMutation();
+  const { mutate: editMissingTranscriptMute } = editMissingTranscriptMutation();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -87,8 +98,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
   } = useRefetchTranscriptById();
-
-  // const { mergeTranslatedParagraphs } = useTranslateService();
 
   const {
     translationTargetLanguage,
@@ -236,90 +245,79 @@ const VideoTranscript = ({ className = '' }: Props) => {
     }
   };
 
-  const handleUpdateParagraph = async () => {
-    // setIsSavingEdits(true);
-    const paragraphIds = Object.keys(pendingEdits);
+  // Handle update for missing transcript
+  const handleMissingTranscriptEdits = async (
+    missingTranscriptEdits: any[],
+  ) => {
+    if (missingTranscriptEdits.length > 0) {
+      let completedCount = 0;
 
-    const latestEdits = paragraphIds.map((paragraphId) => {
-      const editsForParagraph = pendingEdits[paragraphId];
-      const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+      await new Promise<void>((resolve, reject) => {
+        missingTranscriptEdits.forEach((edit) => {
+          editMissingTranscriptMute(
+            {
+              process_id: processId || '',
+              language_code_iso:
+                reprocessLanguage.value ||
+                getLanguageISOCode(videoDetails?.transcribe_language),
+              timestamp_text: edit.paragraph_text,
+              timestamp_start: edit.paragraph_start,
+              timestamp_end: edit.paragraph_end,
+            },
+            {
+              onSuccess: () => {
+                // update syncing status from 'edited' to 'synced' for this specific edit
+                const updatedTranscript = transcriptByParagraphs.map(
+                  (paragraph) => {
+                    if (paragraph._id === edit.paragraph_id) {
+                      return {
+                        ...paragraph,
+                        syncing_status: 'synced' as const,
+                      };
+                    }
+                    return paragraph;
+                  },
+                );
 
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = latestEdit.htmlContent;
+                setTranscriptByParagraphs(updatedTranscript);
 
-      // Extract text content
-      const extractedText = tempDiv.textContent || tempDiv.innerText || '';
+                persistVideoTranscriptParagraphsIDB(
+                  processId || '',
+                  true,
+                  0,
+                  updatedTranscript,
+                );
 
-      return {
-        type: latestEdit.type || 'edit',
-        paragraph_id: latestEdit.paragraph_id,
-        paragraph_text: extractedText,
-        ...(latestEdit.paragraph_start && {
-          paragraph_start: latestEdit.paragraph_start,
-        }),
-        ...(latestEdit.paragraph_end && {
-          paragraph_end: latestEdit.paragraph_end,
-        }),
-      };
-    });
-
-    const filteredPayload = latestEdits.filter(
-      (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
-    );
-
-    try {
-      const clonedTranscript = [...transcriptByParagraphs];
-
-      let updatedCaptionIds: string[] = [];
-      let updatedSentenceIds: string[] = [];
-
-      latestEdits.forEach((edit) => {
-        const index = clonedTranscript.findIndex(
-          (item) => item._id === edit.paragraph_id,
-        );
-
-        if (index !== -1) {
-          clonedTranscript[index] = {
-            ...clonedTranscript[index],
-            timestamp_text: edit.paragraph_text,
-            timestamp_start: edit.paragraph_start,
-            timestamp_end: edit.paragraph_end,
-            words: populateWords(edit.paragraph_text),
-            syncing_status: 'pending',
-          };
-        }
-
-        // Check for any overlap between the time ranges of the captions and paragraph
-        updatedCaptionIds = getOverlappingTranscripts({
-          edit,
-          type: 'close_caption',
-        });
-
-        // Check for any overlap between the time ranges of the sentences and paragraph
-        updatedSentenceIds = getOverlappingTranscripts({
-          edit,
-          type: 'sentence',
+                completedCount += 1;
+                if (completedCount === missingTranscriptEdits.length) {
+                  resolve();
+                }
+              },
+              onError: (error) => {
+                reject(error);
+              },
+            },
+          );
         });
       });
+    }
+  };
 
-      setTranscriptByParagraphs(clonedTranscript);
+  // Handle batch update for original transcript with regular edits
+  const handleOriginalTranscriptEdits = async (
+    regularEdits: any[],
+    updatedCaptionIds: string[],
+    updatedSentenceIds: string[],
+  ) => {
+    const clonedTranscript =
+      useTranscriptionStore.getState().transcriptByParagraphs;
 
-      persistVideoTranscriptParagraphsIDB(
-        processId || '',
-        true,
-        0,
-        clonedTranscript,
-      ).then(() => {
-        resetEdits();
-        resetReactVirtualized();
-      });
-
-      // make the function async promise
+    if (regularEdits.length > 0) {
       await new Promise<void>((resolve, reject) => {
         batchUpdateParagraphMute(
           {
             process_id: processId || '',
-            paragraph_updates: filteredPayload as PendingParagraphEdits[],
+            paragraph_updates: regularEdits as PendingParagraphEdits[],
           },
           {
             onSuccess: async (response) => {
@@ -374,7 +372,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
                   },
                 );
 
-                latestEdits.forEach((edit) => {
+                // only process merge operations for regular edits
+                regularEdits.forEach((edit) => {
                   if (edit.type === 'merge' && edit.paragraph_text === '') {
                     const paragraphIndex = updatedTranscript.findIndex(
                       (p) => p._id === edit.paragraph_id,
@@ -443,13 +442,131 @@ const VideoTranscript = ({ className = '' }: Props) => {
               }
             },
             onError: (error) => {
-              console.error('mutation error', error);
               setIsSavingEdits(false);
               reject(error);
             },
           },
         );
       });
+    }
+  };
+
+  // main handler for updating original transcript
+  const handleUpdateParagraph = async () => {
+    // setIsSavingEdits(true);
+    const paragraphIds = Object.keys(pendingEdits);
+
+    const latestEdits = paragraphIds.map((paragraphId) => {
+      const editsForParagraph = pendingEdits[paragraphId];
+      const latestEdit = editsForParagraph[editsForParagraph.length - 1];
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = latestEdit.htmlContent;
+
+      // Extract text content
+      const extractedText = tempDiv.textContent || tempDiv.innerText || '';
+
+      return {
+        type: latestEdit.type || 'edit',
+        paragraph_id: latestEdit.paragraph_id,
+        paragraph_text: extractedText,
+        ...(latestEdit.paragraph_start && {
+          paragraph_start: latestEdit.paragraph_start,
+        }),
+        ...(latestEdit.paragraph_end && {
+          paragraph_end: latestEdit.paragraph_end,
+        }),
+      };
+    });
+
+    const filteredPayload = latestEdits.filter(
+      (p) => !(p.type === 'merge' && p.paragraph_text.trim() === ''),
+    );
+
+    // separate missing transcript edits from regular edits
+    const missingTranscriptEdits: typeof filteredPayload = [];
+    const regularEdits: typeof filteredPayload = [];
+
+    filteredPayload.forEach((edit) => {
+      const paragraph = transcriptByParagraphs.find(
+        (p) => p._id === edit.paragraph_id,
+      );
+
+      if (paragraph?.is_missing_transcript) {
+        missingTranscriptEdits.push(edit);
+      } else {
+        regularEdits.push(edit);
+      }
+    });
+
+    try {
+      const clonedTranscript = [...transcriptByParagraphs];
+
+      let updatedCaptionIds: string[] = [];
+      let updatedSentenceIds: string[] = [];
+
+      // handle all edits (both missing and regular) for local state updates
+      latestEdits.forEach((edit) => {
+        const index = clonedTranscript.findIndex(
+          (item) => item._id === edit.paragraph_id,
+        );
+
+        if (index !== -1) {
+          const paragraph = clonedTranscript[index];
+
+          clonedTranscript[index] = {
+            ...clonedTranscript[index],
+            text: edit.paragraph_text,
+            timestamp_text: edit.paragraph_text,
+            timestamp_start: edit.paragraph_start,
+            timestamp_end: edit.paragraph_end,
+            words: populateWords(edit.paragraph_text),
+            // for missing transcripts, mark as edited
+            // for regular transcripts, mark as pending until API call completes
+            syncing_status: paragraph.is_missing_transcript
+              ? 'edited'
+              : 'pending',
+          };
+        }
+
+        if (
+          !missingTranscriptEdits.some(
+            (missing) => missing.paragraph_id === edit.paragraph_id,
+          )
+        ) {
+          // Check for any overlap between the time ranges of the captions and paragraph
+          updatedCaptionIds = getOverlappingTranscripts({
+            edit,
+            type: 'close_caption',
+          });
+
+          // Check for any overlap between the time ranges of the sentences and paragraph
+          updatedSentenceIds = getOverlappingTranscripts({
+            edit,
+            type: 'sentence',
+          });
+        }
+      });
+
+      setTranscriptByParagraphs(clonedTranscript);
+
+      persistVideoTranscriptParagraphsIDB(
+        processId || '',
+        true,
+        0,
+        clonedTranscript,
+      ).then(() => {
+        resetEdits();
+        resetReactVirtualized();
+      });
+
+      await handleMissingTranscriptEdits(missingTranscriptEdits);
+
+      await handleOriginalTranscriptEdits(
+        regularEdits,
+        updatedCaptionIds,
+        updatedSentenceIds,
+      );
 
       setIsSavingEdits(false);
     } catch (err) {
@@ -458,7 +575,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       const failedTranscript = transcriptByParagraphs.map((item) => ({
         ...item,
         syncing_status:
-          item.syncing_status === 'pending'
+          item.syncing_status === 'pending' && !item.is_missing_transcript
             ? ('failed' as SyncingStatus)
             : item.syncing_status,
       }));

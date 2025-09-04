@@ -1,18 +1,18 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-nested-ternary */
-import { FiCheck, FiX } from 'react-icons/fi';
-import { Redo2, Undo2 } from 'lucide-react';
-import { cn, getTranslationService } from '@/lib/utils';
-import { motion } from 'framer-motion';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { Button } from '@/components/ui';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useEffect, useState } from 'react';
-import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
-import { useQueryClient } from 'react-query';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
-import { useSearchParams } from 'react-router-dom';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { motion } from 'framer-motion';
+import { Redo2, Undo2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { FiCheck, FiX } from 'react-icons/fi';
+import { useQueryClient } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface EditingToolbarProps {
@@ -307,18 +307,18 @@ const EditingToolbar = ({
       transition={{ duration: 0.2, ease: 'easeInOut' }}
       data-editing-toolbar={editingMode}
     >
-      <div className="bg-background-main border border-stroke-card shadow-md rounded-md w-full p-4 flex items-center justify-between">
+      <div className="flex w-full items-center justify-between rounded-md border border-stroke-card bg-background-main p-4 shadow-md">
         <div className="flex items-center gap-4">
           <Redo2
             className={cn(
-              'w-5 h-5 text-icon-main transform rotate-180 cursor-pointer',
+              'h-5 w-5 rotate-180 transform cursor-pointer text-icon-main',
               !canUndo() && 'pointer-events-none opacity-50',
             )}
             onClick={handleUndo}
           />
           <Undo2
             className={cn(
-              'w-5 h-5 text-icon-main transform rotate-180 cursor-pointer',
+              'h-5 w-5 rotate-180 transform cursor-pointer text-icon-main',
               !canRedo() && 'pointer-events-none opacity-50',
             )}
             onClick={handleRedo}
@@ -330,7 +330,7 @@ const EditingToolbar = ({
             <Button
               variant="ghost"
               size="sm"
-              className="bg-transparent hover:bg-[#F7D6D3] text-icon-main hover:text-black p-[6px]"
+              className="bg-transparent p-[6px] text-icon-main hover:bg-[#F7D6D3] hover:text-black"
               icon={<FiX className="cursor-pointer" size={16} />}
               disabled={isSavingEdit}
               onClick={() => resetEditing(true)}
@@ -341,7 +341,7 @@ const EditingToolbar = ({
             <Button
               variant="ghost"
               size="sm"
-              className="bg-transparent hover:bg-[#DEFFEB] hover:stroke-[#32D291] text-icon-main hover:text-black p-[6px] h-fit select-none"
+              className="h-fit select-none bg-transparent p-[6px] text-icon-main hover:bg-[#DEFFEB] hover:stroke-[#32D291] hover:text-black"
               icon={<FiCheck size={16} />}
               loading={isSavingEdit}
               disabled={isSavingEdit || Object.keys(pendingEdits).length === 0}

@@ -64,12 +64,20 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import {
+  IVADAnalysisResponse,
   TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
+import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
+import { toast } from '@/components/ui/use-toast';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import useMissingTranscripts from '@/hooks/useMissingTranscripts';
+import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -96,7 +104,7 @@ import {
 import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   createHtmlPortalNode,
   InPortal,
@@ -190,6 +198,8 @@ const VideoTranscription = () => {
 
   const { handleGetVttLink } = getFileLinksService();
   const { setCurrentFileId } = useFileStore();
+  const { getMissingTranscripts, isLoadingMissingTranscripts } =
+    useMissingTranscripts();
 
   const [noSpeechDetected, setNoSpeechDetected] = useState({
     open: false,
@@ -211,6 +221,7 @@ const VideoTranscription = () => {
     setPendingEdits,
     setActiveSidePannel,
     activeSidePannel,
+    setVADAnalysis,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -229,6 +240,7 @@ const VideoTranscription = () => {
     'setPendingEdits',
     'activeSidePannel',
     'setActiveSidePannel',
+    'setVADAnalysis',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -279,6 +291,8 @@ const VideoTranscription = () => {
     ]);
 
   const { getVideoDetailsQuery } = videoServices();
+  const { getVADAnalysis } = syncTranscript();
+  const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis);
 
   const [callParagraphs, setCallParagraphs] = useState(false);
 
@@ -447,62 +461,15 @@ const VideoTranscription = () => {
     return +totalClipSeconds * zoomSize;
   }, [endTime, zoomSize]);
 
-  // useEffect(() => {
-  //   return () => {
-  //     setisTranscriptionComplete(false);
-  //     setStatus('');
-  //     setTranscription([]);
-  //     // setShowTranslatedData([]);
-  //     setShowTranslatedCloseCaption([]);
-  //     setcachedTranscriptions({});
-  //     setVideoCurrentTime(0);
-  //     setIsVideoPlaying(false);
-  //     setTranscodedData(
-  //       {
-  //         id: '',
-  //         video_url: '',
-  //         audio_url: '',
-  //         source_file_type: 'video/mp4',
-  //         created_at: '',
-  //         video_base64: '',
-  //         audio_base64: '',
-  //         thumbnail: '',
-  //         video_source: new File([], ''),
-  //         waveform: undefined,
-  //         file_name: '',
-  //       },
-  //       true,
-  //     );
-  //   };
-  // }, []);
-
   const fetchData = useCallback(async () => {
     if (audioVideoLinks) {
-      // console.log({ audioVideoLinks });
       const getAudio = await fetch(
         audioVideoLinks.data.presigned_urls.converted,
       );
       const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
 
-      // console.log('auiod', { getAudio });
-      // console.log('video', { getVideo });
-
-      // console.log(
-      //   'video content length:',
-      //   getVideo.headers.get('Content-Length'),
-      // );
-      // console.log('video content type', getVideo.headers.get('Content-Type'));
-
       const getAudioBlob = await getAudio.blob();
       const getVideoBlob = await getVideo.blob();
-
-      // console.log('videoBlob size:', getVideoBlob.size);
-
-      // console.log('audioBlob', { getAudioBlob });
-      // console.log('videoBlob', { getVideoBlob });
-
-      // const arrayBuffer = await getVideo.arrayBuffer();
-      // const getVideoBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
 
       const audioUrl = URL.createObjectURL(getAudioBlob);
       const videoUrl = URL.createObjectURL(getVideoBlob);
@@ -552,9 +519,6 @@ const VideoTranscription = () => {
       let audioUrl;
       let videoUrl;
 
-      // console.log('audioBase64', audioBase64);
-      // console.log('videoBase64', videoBase64);
-
       if (audioBase64) {
         audioBlob = audioBase64;
       }
@@ -570,13 +534,6 @@ const VideoTranscription = () => {
       if (videoBlob) {
         videoUrl = URL.createObjectURL(videoBlob);
       }
-
-      // const videoUrl = videoBase64
-      //   ? URL.createObjectURL(videoBase64 as Blob)
-      //   : '';
-      // const audioUrl = audioBase64
-      //   ? URL.createObjectURL(audioBase64 as Blob)
-      //   : '';
 
       const video_source = new File([new Blob([videoBase64])], 'input');
 
@@ -609,7 +566,6 @@ const VideoTranscription = () => {
       if (!transcript || !transcript.data || !transcript.isComplete) {
         setCallParagraphs(true);
         setTranscriptByParagraphs([]);
-        // cachePage.current = transcript.numberpagescached + 1 || 1;
         setInitialTranscript(transcript.data);
       } else {
         setTranscriptByParagraphs(transcript.data);
@@ -632,7 +588,6 @@ const VideoTranscription = () => {
       ) {
         setCallSegments(true);
         setCloseCaptionDetails([]);
-        // cachePage.current = transcript.numberpagescached + 1 || 1;
 
         setInitialCloseCaption(initialCloseCaption.data);
       } else {
@@ -682,9 +637,8 @@ const VideoTranscription = () => {
     }
   };
 
-  // const { referenceClick } = useChatroomStore();
-
   const pushed = useRef<boolean>(false);
+  const vadRetryCount = useRef<number>(0);
 
   const pushToSieve = async ({
     url,
@@ -766,18 +720,48 @@ const VideoTranscription = () => {
     if (
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
+      vadRetryCount.current < MAXIMUM_VAD_RETRIES &&
       tmpFileId &&
       fileSize &&
       fileType &&
       id
     ) {
       pushed.current = true;
-      pushToSieve({
-        url: audioVideoLinks.data.presigned_urls.converted,
-        processid: id,
-        fileSizeSieve: fileSize,
-        fileTypeSieve: fileType,
-      });
+      vadRetryCount.current += 1;
+
+      getVADAnalysisMutation({ process_id: id })
+        .then((response: IVADAnalysisResponse) => {
+          if (response.success && response.data) {
+            setVADAnalysis(response.data);
+            vadRetryCount.current = 0;
+
+            pushToSieve({
+              url: audioVideoLinks.data.presigned_urls.converted,
+              processid: id,
+              fileSizeSieve: fileSize,
+              fileTypeSieve: fileType,
+            });
+          }
+        })
+        .catch((err: any) => {
+          pushed.current = false;
+
+          if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
+              duration: 3000,
+            });
+          } else {
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: `${err.response?.data.message || errorLang.tryAgain} - Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES}`,
+              duration: 3000,
+            });
+          }
+        });
     }
   }, [audioVideoLinks, id]);
 
@@ -808,6 +792,11 @@ const VideoTranscription = () => {
               (transcript && transcript?.isComplete)
             ) {
               setStatus('complete');
+
+              // Check if there are any missing transcripts
+              if (!isLoadingMissingTranscripts) {
+                getMissingTranscripts(id);
+              }
             }
           }
         })
@@ -891,7 +880,6 @@ const VideoTranscription = () => {
 
       if (parseData.status === 'done') {
         setStatus('complete');
-
         // store updated transcript immediately after transcription is complete
         const updatedTranscript =
           useTranscriptionStore.getState().transcriptByParagraphs;
@@ -899,6 +887,10 @@ const VideoTranscription = () => {
         if (updatedTranscript.length > 0) {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
+
+        setTimeout(() => {
+          getMissingTranscripts(id || '');
+        }, 500);
       }
     });
   }, []);
@@ -1032,10 +1024,6 @@ const VideoTranscription = () => {
 
         addTranscriptByParagraphs(extractTranscritionByParagraphs[0]);
       }
-
-      // const decompressedData = decompressBase64(
-      //   parseData,
-      // ) as WebsocketTranscriptionResponse[];
     });
 
     return () => {
@@ -1072,15 +1060,18 @@ const VideoTranscription = () => {
 
     const totalPage = paragraphData.pages[0].metadata.total_pages;
 
-    // const populatedData = populateWords(data);
-
     setTranscriptByParagraphs(data);
     setStatus('complete');
 
     if (currentPage && Number(currentPage!) === totalPage) {
-      persistVideoTranscriptParagraphsIDB(id!, true, 0, data);
-
       setisTranscriptionComplete(true);
+
+      persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
+        setTimeout(() => {
+          // Check if there are any missing transcripts
+          getMissingTranscripts(id || '', true);
+        }, 5000);
+      });
       return;
     }
 
@@ -1109,7 +1100,6 @@ const VideoTranscription = () => {
 
     if (currentPage && Number(currentPage!) === totalPage) {
       persistVideoTranscriptCloseCaptionIDB(id!, true, 0, reformedData);
-
       setisTranscriptionComplete(true);
 
       // Dispatch custom event when all close caption data is loaded
@@ -1128,12 +1118,12 @@ const VideoTranscription = () => {
 
   useEffect(() => {
     const handleRefetchSegments = async () => {
-      // console.log('[Refetch] Segments triggered!');
       await refetchSegments();
-      // console.log('[Refetch] Segments done');
       setPendingEdits({});
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
+
+      getMissingTranscripts(id || '', true);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
@@ -1195,18 +1185,22 @@ const VideoTranscription = () => {
       */}
       <InPortal node={videoPortalNode}>
         <>
-          <SideBarHeahder>
+          <SideBarHeahder className="bg-nav-main">
             <div className="flex w-full items-center p-1">
-              <TrancriptionDownloadButton />
-              <div className="flex w-full justify-end">
-                <HighlightSelection />
+              <HighlightSelection />
+
+              <div className="ml-auto flex justify-end">
+                <TrancriptionDownloadButton />
+
+                <TooltipWrapper content="Close" side="bottom">
+                  <Button
+                    onClick={() => setActiveSidePannel([])}
+                    className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                    variant="ghost"
+                    icon={<Icon.Close className="h-5 w-5" />}
+                  />
+                </TooltipWrapper>
               </div>
-              <Button
-                onClick={() => setActiveSidePannel([])}
-                className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
-                variant="ghost"
-                icon={<Icon.Close className="h-5 w-5" />}
-              />
             </div>
           </SideBarHeahder>
           <TranscriptVideoUpload />
@@ -1422,9 +1416,20 @@ const VideoTranscription = () => {
 
 export default memo(VideoTranscription);
 
-const SideBarHeahder = ({ children }: { children: React.ReactNode }) => {
+const SideBarHeahder = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
   return (
-    <header className="relative w-full items-center rounded-t-md bg-background-main">
+    <header
+      className={cn(
+        'relative w-full items-center rounded-t-md bg-background-main',
+        className,
+      )}
+    >
       {children}
     </header>
   );

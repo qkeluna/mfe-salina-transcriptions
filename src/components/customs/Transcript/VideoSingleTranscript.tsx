@@ -8,10 +8,12 @@
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
 import {
   addWhiteSpaces,
   confidenceColor,
@@ -25,10 +27,10 @@ import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { IoMdSync } from 'react-icons/io';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useLocation } from 'react-router-dom';
+import LazyLoader from '../LazyLoader/LazyLoader';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
+import MissingTranscriptButton from './MissingTranscriptButton';
 import VideoHighlightedTranscript from './VideoHighlightedTranscript';
 
 interface SingleTranscriptProps {
@@ -75,10 +77,12 @@ const VideoSingleTranscript = ({
     isMatchCase,
   } = useHighlightSearch('original');
 
-  const { videoCurrentTime, videoJSPlayerRef } = videoPlayerStore([
-    'videoCurrentTime',
-    'videoJSPlayerRef',
-  ]);
+  const { videoCurrentTime, videoJSPlayerRef, isVideoPlaying } =
+    videoPlayerStore([
+      'videoCurrentTime',
+      'videoJSPlayerRef',
+      'isVideoPlaying',
+    ]);
   const {
     selectedHighlightOption,
     addPendingEdit,
@@ -100,9 +104,15 @@ const VideoSingleTranscript = ({
 
   const [isEditing, setIsEditing] = useState(false);
 
+  // track if the missing transcript is edited manually but not synced to the cloud
+  const isMissingAndNotSynced =
+    paragraphsData.is_missing_transcript &&
+    paragraphsData.syncing_status !== 'edited';
+
   const { getActiveWordSegment1 } = useActiveKeyWord();
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
+  const { renderSyncingStatus } = useRenderSyncingStatus();
 
   const getWordsArray = useMemo(() => {
     const wordsArray = paragraphsData.words || [];
@@ -134,6 +144,29 @@ const VideoSingleTranscript = ({
     htmlContent: '',
     isInProgress: false,
   });
+
+  // Add a simple state to track if this segment is actively playing
+  const [isSegmentPlaying, setIsSegmentPlaying] = useState(false);
+
+  // Monitor video time and auto-pause when segment ends
+  useEffect(() => {
+    if (isSegmentPlaying && isVideoPlaying) {
+      const endTime = timestampToSeconds(timestamp_end);
+
+      if (videoCurrentTime >= endTime) {
+        setIsSegmentPlaying(false);
+        videoControls({
+          play: false,
+        });
+      }
+    }
+  }, [
+    videoCurrentTime,
+    isSegmentPlaying,
+    isVideoPlaying,
+    timestamp_end,
+    videoControls,
+  ]);
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
@@ -176,6 +209,10 @@ const VideoSingleTranscript = ({
                     theme,
                     isHighlightedForOption3,
                   ),
+                !isTranscriptEditing && isMissingAndNotSynced && 'hidden',
+                isTranscriptEditing &&
+                  isMissingAndNotSynced &&
+                  'text-xs italic opacity-40',
               )}
               onClick={() => {
                 if (!isTranscriptEditing) {
@@ -188,7 +225,9 @@ const VideoSingleTranscript = ({
                 }
               }}
             >
-              {textData?.word || textData?.timestamp_text?.trim()}
+              {isTranscriptEditing && isMissingAndNotSynced
+                ? 'insert missing transcript'
+                : textData?.word || textData?.timestamp_text?.trim()}
             </span>
           </span>
         );
@@ -208,6 +247,10 @@ const VideoSingleTranscript = ({
 
   // Generates the highlighted HTML for the transcript
   const generateHighlightedHtml = () => {
+    if (isTranscriptEditing && isMissingAndNotSynced) {
+      return ' ';
+    }
+
     if (!getWordsArray || getWordsArray.length === 0) return timestamp_text;
 
     return getWordsArray
@@ -290,6 +333,7 @@ const VideoSingleTranscript = ({
           getWordsArray={getWordsArray}
           timestamp_end={timestamp_end}
           timestamp_start={timestamp_start}
+          isMissingTranscript={paragraphsData.is_missing_transcript || false}
         />
       );
     }
@@ -341,38 +385,6 @@ const VideoSingleTranscript = ({
       }));
     }
   }, [isEditing, getWordsArray]);
-
-  // Handles the saving of the edited transcript when the user is idle for 5 seconds
-  // useEffect(() => {
-  //   if (isEditing && editInfo.isInProgress) {
-  //     const currentText = editInfo.text;
-  //     const currentHtmlContent = editInfo.htmlContent;
-
-  //     const timeoutId = setTimeout(() => {
-  //       const currentPendingEdits = pendingEdits[paragraphsData._id];
-  //       const latestEdit = currentPendingEdits?.at(-1);
-
-  //       if (
-  //         !latestEdit ||
-  //         latestEdit.paragraph_text !== currentText ||
-  //         latestEdit.htmlContent !== currentHtmlContent
-  //       ) {
-  //         const paragraphUpdate = {
-  //           paragraph_id: paragraphsData._id,
-  //           paragraph_start: timestamp_start,
-  //           paragraph_end: timestamp_end,
-  //           paragraph_text: currentText,
-  //           isInProgress: true,
-  //           htmlContent: currentHtmlContent,
-  //         };
-
-  //         addPendingEdit(paragraphsData._id, paragraphUpdate);
-  //       }
-  //     }, 5000);
-
-  //     return () => clearTimeout(timeoutId);
-  //   }
-  // }, [editInfo, isEditing, paragraphsData._id, pendingEdits]);
 
   // Handles the setting of the edit info when the latest pending edit changes
   useEffect(() => {
@@ -432,11 +444,21 @@ const VideoSingleTranscript = ({
         selectedLanguageValue && 'w-[100%]',
         makewithsalinaroute && 'px-0 pt-0',
         (latestPendingEdit?.htmlContent === '' || timestamp_text === '') &&
+          !paragraphsData.is_missing_transcript &&
+          !latestPendingEdit &&
           'hidden',
       )}
     >
       <div className="w-full bg-red-500/0">
         <div>
+          {paragraphsData.is_missing_transcript &&
+            paragraphsData.reprocess_status === 'processing' && (
+              <LazyLoader
+                parentClassName="h-min bg-transparent"
+                loaderDivClassName="px-0"
+              />
+            )}
+
           <p
             id={`single-paragraph-container-${paragraphsData._id}`}
             className={cn(
@@ -465,21 +487,75 @@ const VideoSingleTranscript = ({
 
           <div className="flex items-center justify-between">
             <div className="mt-4 flex items-center gap-2">
-              <Icon.ArrowLeftTriangle
-                className={cn(
-                  'w-3 text-black',
-                  theme !== 'light' && 'text-[#C4C4C4]',
-                )}
-              />
-              <p
-                id={`${paragraphsData._id}-timestamp-end`}
-                className={cn(
-                  'text-[0.75rem] text-black',
-                  theme !== 'light' && 'text-[#C4C4C4]',
-                )}
-              >
-                {latestPendingEdit?.paragraph_end || timestamp_end}
-              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  id="play-control-transcript-button"
+                  icon={
+                    isSegmentPlaying ? (
+                      <Icon.PauseIcon
+                        className={cn(
+                          'w-4 cursor-pointer text-black',
+                          theme !== 'light' && 'text-[#C4C4C4]',
+                        )}
+                      />
+                    ) : (
+                      <Icon.PlayIcon
+                        className={cn(
+                          'w-4 cursor-pointer text-black',
+                          theme !== 'light' && 'text-[#C4C4C4]',
+                        )}
+                      />
+                    )
+                  }
+                  variant="ghost"
+                  className="h-fit w-fit p-0 !text-[14px] hover:bg-transparent"
+                  onClick={() => {
+                    if (isSegmentPlaying) {
+                      setIsSegmentPlaying(false);
+                      videoControls({
+                        play: false,
+                      });
+                      return;
+                    }
+
+                    setIsSegmentPlaying(true);
+                    jumpTime({
+                      time: timestampToSeconds(timestamp_start),
+                    });
+                    videoControls({
+                      play: true,
+                    });
+                  }}
+                />
+
+                <p
+                  id={`${paragraphsData._id}-timestamp-start`}
+                  className={cn(
+                    'hidden text-[0.75rem] text-black',
+                    theme !== 'light' && 'text-[#C4C4C4]',
+                  )}
+                >
+                  {latestPendingEdit?.paragraph_start || timestamp_start}
+                </p>
+                <p
+                  id={`${paragraphsData._id}-timestamp-end`}
+                  className={cn(
+                    'text-[0.75rem] text-black',
+                    theme !== 'light' && 'text-[#C4C4C4]',
+                  )}
+                >
+                  {latestPendingEdit?.paragraph_end || timestamp_end}
+                </p>
+              </div>
+
+              {paragraphsData.is_missing_transcript && (
+                <MissingTranscriptButton
+                  paragraphData={paragraphsData}
+                  missing_transcript_duration={
+                    paragraphsData.missing_transcript_duration || 0
+                  }
+                />
+              )}
             </div>
 
             <div>
@@ -491,7 +567,12 @@ const VideoSingleTranscript = ({
               </p>
             </div>
 
-            <div className={cn('mt-4 flex items-center gap-2')}>
+            <div
+              className={cn(
+                'mt-4 flex items-center gap-2',
+                isMissingAndNotSynced && 'hidden',
+              )}
+            >
               <p className="text-xxs text-placeholder-main">
                 {
                   timestamp_text?.split(' ').filter((item) => item !== '')
@@ -505,20 +586,7 @@ const VideoSingleTranscript = ({
                   isTranscriptEditing && 'hidden',
                 )}
               >
-                {paragraphsData.syncing_status === 'synced' && (
-                  <>
-                    <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
-                    <p className="text-xxs text-salina-green-500">
-                      Saved to cloud
-                    </p>
-                  </>
-                )}
-                {paragraphsData.syncing_status === 'pending' && (
-                  <>
-                    <IoMdSync className="h-4 w-4 animate-pulse" />
-                    <p className="animate-pulse text-xxs">Saving...</p>
-                  </>
-                )}
+                {renderSyncingStatus(paragraphsData.syncing_status)}
               </div>
             </div>
           </div>

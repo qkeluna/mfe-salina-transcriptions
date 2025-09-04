@@ -3,8 +3,10 @@ import { ILearnLayouts } from './typings/ILearnLayout';
 /* eslint-disable no-useless-escape */
 export const MAXIMUM_UPLOADS = 2;
 export const MAXIMUM_CHARACTERS_CLOSECAPTION = 120;
+export const MAXIMUM_FILES_UPLOADS = 1;
 export const MAXIMUM_FILES = 10;
 export const MAXIMUM_LINKS = 10;
+export const MAXIMUM_VAD_RETRIES = 5;
 export const MAX_FILE_SIZE_MB = 25; // file upload
 export const FOLDERS_LIMIT = 15; // * limit for infinite folders rendering (every page render)
 export const FILES_LIMIT = 12; // * limit for infinite files rendering (every page render )

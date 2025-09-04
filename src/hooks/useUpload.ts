@@ -17,24 +17,25 @@ const useUpload = () => {
   const { setFileErrorMessage } = useInstructBotFileStore();
   const { onInputValueChange } = useInstructBotStore();
 
-  const handleSelectFile = (e: any) => {
-    if (e.target.files.length > 3) {
-      const targetArray = Object.values(e.target.files);
-      const slicedArray = targetArray.slice(0, 3);
-      setFileList([...slicedArray] as File[]);
-    } else {
-      const files = Object.values(e.target.files);
+  const handleSelectFile = (e: any, filesLength: number) => {
+    const files = Object.values(e.target.files);
 
-      const updatedFileList = [
-        ...fileList,
-        ...files.filter((file: any) => {
-          return !fileList.some((existingFile) => {
-            return existingFile.name === file.name;
-          });
-        }),
-      ].slice(0, 3) as File[];
+    if (filesLength === 1) {
+      const updatedFileList = [...files] as File[];
       setFileList(updatedFileList);
+      return;
     }
+
+    const updatedFileList = [
+      ...fileList,
+      ...files.filter((file: any) => {
+        return !fileList.some((existingFile) => {
+          return existingFile.name === file.name;
+        });
+      }),
+    ].slice(0, filesLength) as File[];
+
+    setFileList(updatedFileList);
   };
 
   const createSyntheticChangeEvent = (

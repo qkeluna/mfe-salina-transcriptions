@@ -353,6 +353,9 @@ export const SALINA = {
       // TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/paragraphs`,
       TRANSRIPT_TRANSLATION_PARAGRAPH: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/v2/paragraphs`,
 
+      // Missing Transcript
+      MISSING_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcript-gap/`,
+
       // New Endpoints for Salina Transcribe V2
       TRANSRIPT_BY_PARAGRAPHS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_paragraphs`,
       TRANSCRIPT_BY_SEGMENTS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/by_segments`,
@@ -390,6 +393,9 @@ export const SALINA = {
       TRANSCRIPT_ANALYZER: `${CONFIG.SALINA_API_URL_V1}/transcript/transcript_analyzer`,
       UPDATE_SENTENCE: `${CONFIG.SALINA_API_URL_V1}/transcript/sentence/update`,
       UPDATE_SENTENCE_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/sentence/update`,
+
+      // New Endpoints for Missing Transcript
+      EDIT_MISSING_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcript-gap/paragraph/edit`,
 
       // APPLY_ALL_SUGGESTED_CHANGE: `${CONFIG.SALINA_API_URL_V1}/transcript/translation/apply_all`,
       ADD_SEGMENT_TRANSLATION: `${CONFIG.SALINA_API_URL_V1}/transcribe/translation/add_segment`,
@@ -452,6 +458,11 @@ export const SALINA = {
     GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/transcripts/summary/generate`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
     VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
+  },
+
+  VAD: {
+    ANALYSIS: `${CONFIG.API_URL}/salina_v2/transcriptions/vad-analysis`,
+    REPROCESS_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcriptions/reprocess-transcript`,
   },
 };
 

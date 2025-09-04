@@ -22,9 +22,10 @@ import LanguageDropdown from './LanguageDropdown';
 
 type Props = {
   isFor: 'docs' | 'video';
+  isInReprocessModal?: boolean;
 };
 
-const LanguageDropdownButton = ({ isFor }: Props) => {
+const LanguageDropdownButton = ({ isFor, isInReprocessModal }: Props) => {
   const [searchParams] = useSearchParams();
 
   const translationLanguage = searchParams.get('translationLanguage');
@@ -62,7 +63,10 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
 
   const { handleLanguageSelect } = useTranslate(); // showTranslatedTranscript
 
-  const { processStatus } = transcribeStore(['processStatus']);
+  const { processStatus, videoDetails } = transcribeStore([
+    'processStatus',
+    'videoDetails',
+  ]);
 
   const { getSieveSupportedLanguages } = useSieveSupportedLanguages();
   const { data: sieveSupportedLanguages } = getSieveSupportedLanguages();
@@ -139,33 +143,19 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
     );
   }, [sieveLanguagesMemo, yandexLanguagesMemo, allLanguage]);
 
-  // const handleTranslate = async ({
-  //   language,
-  // }: {
-  //   language: SelectedLanguage;
-  //   selectedPlatform?: string;
-  //   showTranslated?: boolean;
-  // }) => {
-  //   // setSelectedLanguage(language);
-
-  //   // const response = await postTranslate(selectedPlatform, language);
-  //   // let data = response[0];
-
-  //   // if (!data) {
-  //   //   data = response;
-  //   // }
-
-  //   setShowTranslatedData([]);
-  //   setShowTranslatedCloseCaption([]);
-  //   setTranslationTargetLanguage(language);
-  //   showTranslatedTranscript({
-  //     target_translation_iso_code: language.value,
-  //   });
-
-  //   setTranslatedProgress(0);
-  //   setHideTranslatedData(false);
-  //   setIsTranslatingTranscript(true);
-  // };
+  const renderLanguage = useMemo(() => {
+    if (isInReprocessModal) {
+      return videoDetails?.transcribe_language || 'English';
+    }
+    return translationTargetLanguage.label && !hideTranslatedData
+      ? `${translationTargetLanguage.label}`
+      : 'Translate To';
+  }, [
+    isInReprocessModal,
+    videoDetails?.transcribe_language,
+    translationTargetLanguage.label,
+    hideTranslatedData,
+  ]);
 
   useEffect(() => {
     setSelectedPlatform(translationService!);
@@ -192,11 +182,6 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
       value: filterCurrentSelectedLanguage[0]?.value,
     };
 
-    // handleTranslate({
-    //   language: filteredLanguage,
-    //   selectedPlatform: translationService!,
-    // });
-
     handleLanguageSelect({
       language: filteredLanguage,
       isWordCountMatchPayload: isWordCountMatch,
@@ -212,24 +197,25 @@ const LanguageDropdownButton = ({ isFor }: Props) => {
           supportedLanguages.sieve.length === 0 ||
           supportedLanguages.yandex.length === 0
         }
-        className={cn(
-          'flex items-center gap-2 focus-visible:outline-none',
-          // isInSentenceRoute && 'hidden',
-        )}
+        className="flex items-center gap-2 focus-visible:outline-none"
       >
         <Button
           id="target-language-button-dropdown"
-          className="bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-card"
+          className={cn(
+            'border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
+            isInReprocessModal && 'w-full',
+          )}
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
-          childClass="flex-row-reverse"
+          childClass={cn(
+            'flex-row-reverse',
+            isInReprocessModal && 'justify-between',
+          )}
           disabled={
             isTranslatingTranscript || processStatus?.statusInPercentage !== ''
           }
         >
-          {translationTargetLanguage.label && !hideTranslatedData
-            ? `${translationTargetLanguage.label}`
-            : 'Translate To'}
+          {renderLanguage}
         </Button>
         {isTranslatingTranscript && !hideTranslatedData && (
           <div className="flex items-center gap-2 text-text-paragraph">

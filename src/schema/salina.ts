@@ -85,7 +85,12 @@ export const TranscriptTimestamps = z.object({
   transcription_segment: z.number().optional(),
   words: z.array(TranscribeWordTimestamp).optional(),
   isTemp: z.boolean().optional(),
-  syncing_status: z.enum(['synced', 'pending', 'failed', '']).optional(),
+  syncing_status: z
+    .enum(['synced', 'pending', 'failed', 'edited', ''])
+    .optional(),
+  is_missing_transcript: z.boolean().optional(),
+  missing_transcript_duration: z.number().optional(),
+  reprocess_status: z.enum(['processing', 'completed', 'failed']).optional(),
 });
 
 export const TranslatedTranscriptTimestamps = z.object({
@@ -209,6 +214,10 @@ export const TranscribeSchema = z.object({
   _id: z.string(),
   video_source: z.string(),
   file_type: z.string(),
+  file_url: z.object({
+    converted: z.string(),
+    raw: z.string(),
+  }),
   upload_file_type: z.string().optional(),
   file_size_in_bytes: z.number().nullable(),
   length_duration: z.union([z.string().nullable(), z.number().nullable()]),
@@ -557,6 +566,7 @@ export const UpdateSentenceRequestSchema = z.object({
   sentence: z.string(),
   timestamp_start: z.string(),
 });
+
 export const UpdateSentenceResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),

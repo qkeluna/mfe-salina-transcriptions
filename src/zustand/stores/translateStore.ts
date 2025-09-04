@@ -56,7 +56,7 @@ export interface TranslatedData {
   is_reprocess?: boolean;
   version?: number;
   words?: TranslatedWord[];
-  syncing_status?: 'synced' | 'pending' | 'failed' | '';
+  syncing_status?: 'synced' | 'pending' | 'failed' | 'edited' | '';
 }
 
 export interface TranslatedWord {

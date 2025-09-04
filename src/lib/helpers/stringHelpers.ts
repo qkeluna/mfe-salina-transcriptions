@@ -16,6 +16,7 @@ import {
   TRANSCRIPT_YT,
 } from '../constants';
 import { modalLang } from '../lang/modalLang';
+import { allLanguage } from '../static/languages/Languages';
 import { IChapterInter } from '../typings/IChapterInter';
 import { CloseCaptionCounter } from '../typings/IProcessedVid';
 import { ITranscribeSchema } from '../typings/ISalina';
@@ -1132,6 +1133,17 @@ export function sortByTimestampStart<
   );
 }
 
+export function sortByTimestampEnd<
+  T extends {
+    timestamp_end: string;
+  },
+>(array: T[]): T[] {
+  return [...array].sort(
+    (a, b) =>
+      timestampToSeconds(a.timestamp_end) - timestampToSeconds(b.timestamp_end),
+  );
+}
+
 export function sortTranscriptData(
   data: TranscriptByParagraphsWithoutSentences[],
 ): TranscriptByParagraphsWithoutSentences[] {
@@ -1441,4 +1453,19 @@ export const getCleanInnerText = (
     content: clone.innerText,
     status: true,
   };
+};
+
+export const getLanguageISOCode = (
+  languageText: string | undefined | null,
+  fallbackIsoCode: string = 'en',
+): string => {
+  if (!languageText) {
+    return fallbackIsoCode;
+  }
+
+  const foundLanguage = allLanguage.find(
+    (lang) => lang.label.toLowerCase() === languageText.toLowerCase(),
+  );
+
+  return foundLanguage?.value || fallbackIsoCode;
 };
