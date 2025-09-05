@@ -74,7 +74,8 @@ import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
-import useMissingTranscripts from '@/hooks/useMissingTranscripts';
+// TODO: Uncomment this when VAD is integrated
+// import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -198,8 +199,9 @@ const VideoTranscription = () => {
 
   const { handleGetVttLink } = getFileLinksService();
   const { setCurrentFileId } = useFileStore();
-  const { getMissingTranscripts, isLoadingMissingTranscripts } =
-    useMissingTranscripts();
+  // TODO: Uncomment this when VAD is integrated
+  // const { getMissingTranscripts, isLoadingMissingTranscripts } =
+  //   useMissingTranscripts();
 
   const [noSpeechDetected, setNoSpeechDetected] = useState({
     open: false,
@@ -793,10 +795,11 @@ const VideoTranscription = () => {
             ) {
               setStatus('complete');
 
+              // TODO: Uncomment this when VAD is integrated
               // Check if there are any missing transcripts
-              if (!isLoadingMissingTranscripts) {
-                getMissingTranscripts(id);
-              }
+              // if (!isLoadingMissingTranscripts) {
+              //   getMissingTranscripts(id);
+              // }
             }
           }
         })
@@ -888,9 +891,10 @@ const VideoTranscription = () => {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
 
-        setTimeout(() => {
-          getMissingTranscripts(id || '');
-        }, 500);
+        // TODO: Uncomment this when VAD is integrated
+        // setTimeout(() => {
+        //   getMissingTranscripts(id || '');
+        // }, 500);
       }
     });
   }, []);
@@ -1067,10 +1071,11 @@ const VideoTranscription = () => {
       setisTranscriptionComplete(true);
 
       persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
-        setTimeout(() => {
-          // Check if there are any missing transcripts
-          getMissingTranscripts(id || '', true);
-        }, 5000);
+        // TODO: Uncomment this when VAD is integrated
+        // setTimeout(() => {
+        //   // Check if there are any missing transcripts
+        //   getMissingTranscripts(id || '', true);
+        // }, 5000);
       });
       return;
     }
@@ -1123,7 +1128,8 @@ const VideoTranscription = () => {
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
 
-      getMissingTranscripts(id || '', true);
+      // TODO: Uncomment this when VAD is integrated
+      // getMissingTranscripts(id || '', true);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
