@@ -694,12 +694,14 @@ const SingleSentence = (props: Props) => {
                   <div className="">
                     <div className="flex justify-end border-b border-b-borderColor-400">
                       <DropdownMenuItem className="p-0 focus:bg-transparent">
-                        <Button
-                          id="close-button-sentence"
-                          className=""
-                          variant="ghost"
-                          icon={<Icon.Close className={cn('w-4')} />}
-                        />
+                        <TooltipWrapper content="Close" side="bottom">
+                          <Button
+                            id="close-button-sentence"
+                            className="p-2 hover:bg-hover-icon hover:text-text-paragraph"
+                            variant="ghost"
+                            icon={<Icon.Close className="w-4" />}
+                          />
+                        </TooltipWrapper>
                       </DropdownMenuItem>
                     </div>
 
@@ -837,12 +839,12 @@ const SingleSentence = (props: Props) => {
                                   <Button
                                     id="copy-button-sentence"
                                     variant="ghost"
-                                    className="flex h-5 w-5 items-center justify-center p-0"
+                                    className="flex h-5 w-5 items-center justify-center p-0 hover:bg-hover-card"
                                     onClick={() => {
                                       copyText(suggested_correction!);
                                     }}
                                     icon={
-                                      <AiOutlineCopy className="text-base text-black dark:text-white dark:hover:text-black" />
+                                      <AiOutlineCopy className="text-base text-icon-main" />
                                     }
                                   />
                                 </TooltipWrapper>
@@ -852,8 +854,10 @@ const SingleSentence = (props: Props) => {
                                     disabled={isLoadingApplyAllSuggestionsApi}
                                     id="reload-button-sentence"
                                     variant="ghost"
-                                    className="flex h-5 w-5 items-center justify-center p-0"
-                                    icon={<Reload className="h-4 w-4" />}
+                                    className="flex h-5 w-5 items-center justify-center p-0 hover:bg-hover-card"
+                                    icon={
+                                      <Reload className="h-4 w-4 text-icon-main" />
+                                    }
                                     onClick={async () => {
                                       setIsReprocessCalled(true);
 
@@ -906,7 +910,7 @@ const SingleSentence = (props: Props) => {
                               <DropdownMenuItem
                                 disabled={isLoadingApplyAllSuggestionsApi}
                                 id="apply-button-sentence"
-                                className="cursor-pointer rounded-md bg-black px-2.5 py-1 text-[.8rem] text-white focus:bg-black/80 focus:text-white"
+                                className="cursor-pointer rounded-md bg-[#343434] px-2.5 py-1 text-[.8rem] text-white hover:bg-[#343434]/80 focus:bg-[#343434]/80 focus:text-white"
                                 onSelect={(e) => {
                                   if (isTranslated) {
                                     e.preventDefault();
