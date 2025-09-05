@@ -1172,7 +1172,7 @@ const VideoTranscription = () => {
                 <TooltipWrapper content="Close" side="bottom">
                   <Button
                     onClick={() => setActiveSidePannel([])}
-                    className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
+                    className="m-0 ml-auto p-2 text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                     variant="ghost"
                     icon={<Icon.Close className="h-5 w-5" />}
                   />
