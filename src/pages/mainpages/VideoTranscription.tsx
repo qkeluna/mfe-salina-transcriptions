@@ -64,7 +64,7 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import {
-  IVADAnalysisResponse,
+  // IVADAnalysisResponse, TODO: Uncomment this when VAD is integrated
   TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -72,13 +72,12 @@ import {
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
-import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 // TODO: Uncomment this when VAD is integrated
 // import useMissingTranscripts from '@/hooks/useMissingTranscripts';
-import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
+// import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
+// import { toast } from '@/components/ui/use-toast';
+// import { errorLang } from '@/lib/lang/errorLang';
+// import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -105,7 +104,7 @@ import {
 import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
+import { useQueryClient } from 'react-query';
 import {
   createHtmlPortalNode,
   InPortal,
@@ -223,7 +222,7 @@ const VideoTranscription = () => {
     setPendingEdits,
     setActiveSidePannel,
     activeSidePannel,
-    setVADAnalysis,
+    // setVADAnalysis,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -242,7 +241,7 @@ const VideoTranscription = () => {
     'setPendingEdits',
     'activeSidePannel',
     'setActiveSidePannel',
-    'setVADAnalysis',
+    // 'setVADAnalysis',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -293,8 +292,9 @@ const VideoTranscription = () => {
     ]);
 
   const { getVideoDetailsQuery } = videoServices();
-  const { getVADAnalysis } = syncTranscript();
-  const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis);
+  // TODO: Uncomment this when VAD is integrated
+  // const { getVADAnalysis } = syncTranscript();
+  // const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis);
 
   const [callParagraphs, setCallParagraphs] = useState(false);
 
@@ -640,7 +640,8 @@ const VideoTranscription = () => {
   };
 
   const pushed = useRef<boolean>(false);
-  const vadRetryCount = useRef<number>(0);
+  // TODO: Uncomment this when VAD is integrated
+  // const vadRetryCount = useRef<number>(0);
 
   const pushToSieve = async ({
     url,
@@ -722,48 +723,18 @@ const VideoTranscription = () => {
     if (
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
-      vadRetryCount.current < MAXIMUM_VAD_RETRIES &&
       tmpFileId &&
       fileSize &&
       fileType &&
       id
     ) {
       pushed.current = true;
-      vadRetryCount.current += 1;
-
-      getVADAnalysisMutation({ process_id: id })
-        .then((response: IVADAnalysisResponse) => {
-          if (response.success && response.data) {
-            setVADAnalysis(response.data);
-            vadRetryCount.current = 0;
-
-            pushToSieve({
-              url: audioVideoLinks.data.presigned_urls.converted,
-              processid: id,
-              fileSizeSieve: fileSize,
-              fileTypeSieve: fileType,
-            });
-          }
-        })
-        .catch((err: any) => {
-          pushed.current = false;
-
-          if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
-            toast({
-              variant: 'destructive',
-              title: toastLang.error,
-              description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
-              duration: 3000,
-            });
-          } else {
-            toast({
-              variant: 'destructive',
-              title: toastLang.error,
-              description: `${err.response?.data.message || errorLang.tryAgain} - Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES}`,
-              duration: 3000,
-            });
-          }
-        });
+      pushToSieve({
+        url: audioVideoLinks.data.presigned_urls.converted,
+        processid: id,
+        fileSizeSieve: fileSize,
+        fileTypeSieve: fileType,
+      });
     }
   }, [audioVideoLinks, id]);
 
