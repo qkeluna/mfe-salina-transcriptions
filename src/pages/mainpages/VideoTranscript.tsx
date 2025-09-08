@@ -97,6 +97,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     refetchAllTranslatedTranscripts,
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
+    refetchAllDataTypes,
   } = useRefetchTranscriptById();
 
   const {
@@ -567,6 +568,10 @@ const VideoTranscript = ({ className = '' }: Props) => {
         updatedCaptionIds,
         updatedSentenceIds,
       );
+
+      if (missingTranscriptEdits.length > 0) {
+        await refetchAllDataTypes();
+      }
 
       setIsSavingEdits(false);
     } catch (err) {

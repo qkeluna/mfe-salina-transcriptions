@@ -3,14 +3,23 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
+import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
+import { getVideoTranscriptSentencesIDB } from '@/lib/helpers/localforagehelper';
 import { cn } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { createContext, memo, useContext, useEffect, useMemo } from 'react';
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import { useWebSocket } from './WebsocketProvider';
@@ -23,6 +32,7 @@ const SentenceProvider = ({ children }: any) => {
   const processIdFromParams = searchParams.get('processId');
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const { getInfiniteSentences1 } = useIdiomServices();
+  const { getMissingSentenceTranscripts } = useMissingTranscripts();
   const {
     setHasDataSentence,
     progressiveSentence,
@@ -54,6 +64,8 @@ const SentenceProvider = ({ children }: any) => {
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
+  const [shouldFetchFromAPI, setShouldFetchFromAPI] = useState(false);
+
   // const { mutateAsync: postTranscriptAnalyzer } =
   //   useMutation(transcriptAnalyzer);
 
@@ -70,8 +82,7 @@ const SentenceProvider = ({ children }: any) => {
       process_id: processIdFromParams!,
       page: 1,
     },
-    // enabled: sentencesDetails.length === 0 && callSentences,
-    enabled: true,
+    enabled: shouldFetchFromAPI,
   });
 
   // const handlePostTranscriptAnalyzer = async () => {
@@ -131,6 +142,29 @@ const SentenceProvider = ({ children }: any) => {
     [sentencesMemo, infiniteSentencesData, sentencesDetails],
   );
 
+  // Check IndexedDB first on component mount to avoid multiple API calls
+  useEffect(() => {
+    const loadSentencesFromIDB = async () => {
+      if (!processIdFromParams) return;
+
+      try {
+        const sentencesIDB =
+          await getVideoTranscriptSentencesIDB(processIdFromParams);
+        if (sentencesIDB?.data && sentencesIDB.data.length > 0) {
+          setSentencesDetails(sentencesIDB.data);
+          setHasDataSentence(true);
+          setShouldFetchFromAPI(false);
+        } else {
+          setShouldFetchFromAPI(true);
+        }
+      } catch (error) {
+        setShouldFetchFromAPI(true);
+      }
+    };
+
+    loadSentencesFromIDB();
+  }, [processIdFromParams]);
+
   useEffect(() => {
     socket.on('fos_status', (data: string) => {
       const parseData = JSON.parse(data);
@@ -150,10 +184,17 @@ const SentenceProvider = ({ children }: any) => {
 
     if (isSentenceHasNextPage) {
       fetchNextPageSentence();
+    } else if (
+      sentencesMemo &&
+      sentencesMemo.length > 0 &&
+      processIdFromParams &&
+      shouldFetchFromAPI
+    ) {
+      getMissingSentenceTranscripts(processIdFromParams);
     }
 
     resetReactVirtualized();
-  }, [infiniteSentencesData]);
+  }, [infiniteSentencesData, shouldFetchFromAPI]);
 
   useEffect(() => {
     const item = sentencesDetails.find(({ timestamp_end, timestamp_start }) =>

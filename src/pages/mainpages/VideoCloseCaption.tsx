@@ -408,6 +408,7 @@ const VideoCloseCaption = () => {
     refetchAllTranslatedTranscripts,
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
+    refetchAllDataTypes,
   } = useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -763,6 +764,10 @@ const VideoCloseCaption = () => {
           queryClient.invalidateQueries({
             queryKey: ['version-history'],
           });
+
+          if (missingSegmentEdits.length > 0) {
+            await refetchAllDataTypes();
+          }
         }
       });
     } catch (error) {
