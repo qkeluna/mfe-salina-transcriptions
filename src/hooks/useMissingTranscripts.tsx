@@ -1,14 +1,15 @@
+/* eslint-disable no-underscore-dangle */
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import {
   getVideoDataIDB,
   getVideoTranscriptCloseCaptionIDB,
   getVideoTranscriptIDB,
-  // getVideoTranscriptSentencesIDB, // uncomment this when sentences are ready
+  getVideoTranscriptSentencesIDB,
   persistVideoDataIDB,
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
-  // persistVideoTranscriptSentencesIDB, // uncomment this when sentences are ready
+  persistVideoTranscriptSentencesIDB,
 } from '@/lib/helpers/localforagehelper';
 import {
   convertSecondsToTimestamp,
@@ -18,11 +19,10 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
   TranscribeSegment,
-  // TranscribeSentence, // uncomment this when sentences are ready
+  TranscribeSentence,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-// uncomment this when sentences are ready
-// import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { idiomsStore, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   transcriptionStore,
@@ -66,8 +66,7 @@ const useMissingTranscripts = () => {
     'setCloseCaptionDetails',
   ]);
 
-  // uncomment this when sentences are ready
-  // const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
+  const { setSentencesDetails } = useIdiomsStore(['setSentencesDetails']);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -154,13 +153,7 @@ const useMissingTranscripts = () => {
     const latestTranscripts =
       useTranscriptionStore.getState().transcriptByParagraphs;
     const closeCaptionIDB = await getVideoTranscriptCloseCaptionIDB(processId);
-    // uncomment this when sentences are ready
-    // const sentencesIDB = await getVideoTranscriptSentencesIDB(processId);
-
-    // const mergedMissingTranscripts = missingTranscriptData.filter(
-    //   (transcript) => transcript.type === 'missing transcription_merged',
-    // );
-    const mergedMissingTranscripts = missingTranscriptData; // get all for now
+    const mergedMissingTranscripts = missingTranscriptData;
 
     // update check status to indicate missing transcripts
     await updateMissingTranscriptCheckStatus(
@@ -253,60 +246,65 @@ const useMissingTranscripts = () => {
         return missingSegment;
       });
 
-    // convert missing transcripts to TranscribeSentence format for sentences
-    // uncomment this when sentences are ready
-    // const newMissingSentences: TranscribeSentence[] =
-    //   mergedMissingTranscripts.map((missingTranscript, index) => {
-    //     const { gapId, wordId } = missingTranscriptIds[index];
+    // combine existing data with new missing data for each type, filtering duplicates
+    const existingTranscripts = transcriptIDB?.data || latestTranscripts || [];
+    const existingSegments = closeCaptionIDB?.data || [];
 
-    //     const missingSentence: TranscribeSentence = {
-    //       _id: gapId,
-    //       timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
-    //       timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
-    //       version: 1,
-    //       timestamp_text: missingTranscript.text || 'Missing Transcript',
-    //       sentence: missingTranscript.text || 'Missing Transcript',
-    //       sentence_idx: (sentencesIDB?.data?.length || 0) + index,
-    //       words: [
-    //         {
-    //           _id: wordId,
-    //           timestamp_text: missingTranscript.text || 'Missing Transcript',
-    //           timestamp_start: convertSecondsToTimestamp(
-    //             missingTranscript.start,
-    //           ),
-    //           timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
-    //           speaker: 'missing',
-    //           version: 1,
-    //           confidence: missingTranscript.confidence,
-    //           word: missingTranscript.text || 'Missing',
-    //           word_segment_idx: 0,
-    //           is_deleted: false,
-    //         },
-    //       ],
-    //       syncing_status: undefined,
-    //       is_missing_transcript: true,
-    //       missing_transcript_duration: missingTranscript.duration,
-    //     };
+    // Filter out missing transcripts that already exist based on timestamp range
+    const filteredNewMissingParagraphs = newMissingParagraphs.filter(
+      (newParagraph) => {
+        return !existingTranscripts.some(
+          (existing: TranscriptByParagraphs) =>
+            existing.is_missing_transcript &&
+            existing.timestamp_start === newParagraph.timestamp_start &&
+            existing.timestamp_end === newParagraph.timestamp_end,
+        );
+      },
+    );
 
-    //     return missingSentence;
-    //   });
+    const filteredNewMissingSegments = newMissingSegments.filter(
+      (newSegment) => {
+        return !existingSegments.some(
+          (existing: TranscribeSegment) =>
+            existing.is_missing_transcript &&
+            existing.timestamp_start === newSegment.timestamp_start &&
+            existing.timestamp_end === newSegment.timestamp_end,
+        );
+      },
+    );
 
-    // combine existing data with new missing data for each type
     const combinedTranscripts = [
-      ...(transcriptIDB?.data || latestTranscripts || []),
-      ...newMissingParagraphs,
+      ...existingTranscripts,
+      ...filteredNewMissingParagraphs,
     ];
 
     const combinedSegments = [
-      ...(closeCaptionIDB?.data || []),
-      ...newMissingSegments,
+      ...existingSegments,
+      ...filteredNewMissingSegments,
     ];
 
-    // uncomment this when sentences are ready
-    // const combinedSentences = [
-    //   ...(sentencesIDB?.data || []),
-    //   ...newMissingSentences,
-    // ];
+    // Only proceed if there are new missing transcripts to add
+    if (
+      filteredNewMissingParagraphs.length === 0 &&
+      filteredNewMissingSegments.length === 0
+    ) {
+      // Check if there are any existing missing transcripts to show toast
+      const hasExistingMissing =
+        existingTranscripts.some(
+          (transcript: TranscriptByParagraphs) =>
+            transcript.is_missing_transcript,
+        ) ||
+        existingSegments.some(
+          (segment: TranscribeSegment) => segment.is_missing_transcript,
+        );
+
+      if (hasExistingMissing) {
+        returnToast({ type: 'missing' });
+      } else {
+        returnToast({ type: 'complete' });
+      }
+      return;
+    }
 
     // sort all data by timestamp_end
     const sortedTranscripts = combinedTranscripts.sort(
@@ -321,19 +319,9 @@ const useMissingTranscripts = () => {
         timestampToSeconds(b.timestamp_end),
     );
 
-    // uncomment this when sentences are ready
-    // const sortedSentences = combinedSentences.sort(
-    //   (a, b) =>
-    //     timestampToSeconds(a.timestamp_end) -
-    //     timestampToSeconds(b.timestamp_end),
-    // );
-
     // update stores
     setTranscriptByParagraphs(sortedTranscripts);
     setCloseCaptionDetails(sortedSegments);
-
-    // uncomment this when sentences are ready
-    // setSentencesDetails(sortedSentences);
 
     // persist all data to IndexedDB
     Promise.all([
@@ -349,13 +337,6 @@ const useMissingTranscripts = () => {
         0,
         sortedSegments,
       ),
-      // uncomment this when sentences are ready
-      // persistVideoTranscriptSentencesIDB(
-      //   processId || '',
-      //   true,
-      //   0,
-      //   sortedSentences,
-      // ),
     ]).then(() => {
       resetReactVirtualized();
       returnToast({ type: 'missing' });
@@ -445,6 +426,181 @@ const useMissingTranscripts = () => {
   };
 
   /**
+   * Insert missing transcripts specifically for sentences only
+   */
+  const insertMissingSentenceTranscripts = async (
+    missingTranscriptData: MissingTranscript[],
+    processId: string,
+  ) => {
+    const { sentencesDetails } = idiomsStore.getState();
+    const transcriptIDB = await getVideoTranscriptIDB(processId);
+    const closeCaptionIDB = await getVideoTranscriptCloseCaptionIDB(processId);
+    const mergedMissingTranscripts = missingTranscriptData;
+
+    if (mergedMissingTranscripts.length === 0) {
+      return;
+    }
+
+    // reuse existing IDs from transcript and close caption data or generate new ones
+    const missingTranscriptIds = mergedMissingTranscripts.map(
+      (missingTranscript) => {
+        const startTime = convertSecondsToTimestamp(missingTranscript.start);
+        const endTime = convertSecondsToTimestamp(missingTranscript.end);
+
+        const existingParagraph = transcriptIDB?.data?.find(
+          (paragraph: TranscriptByParagraphs) =>
+            paragraph.is_missing_transcript &&
+            paragraph.timestamp_start === startTime &&
+            paragraph.timestamp_end === endTime,
+        );
+
+        if (existingParagraph) {
+          return {
+            gapId: existingParagraph._id,
+            wordId: existingParagraph.words[0]?._id || generateRandomId(),
+          };
+        }
+
+        const existingSegment = closeCaptionIDB?.data?.find(
+          (segment: TranscribeSegment) =>
+            segment.is_missing_transcript &&
+            segment.timestamp_start === startTime &&
+            segment.timestamp_end === endTime,
+        );
+
+        if (existingSegment) {
+          return {
+            gapId: existingSegment._id,
+            wordId: existingSegment.words[0]?._id || generateRandomId(),
+          };
+        }
+
+        // Generate new IDs if no existing ones found
+        return {
+          gapId: generateRandomId(),
+          wordId: generateRandomId(),
+        };
+      },
+    );
+
+    // Convert missing transcripts to TranscribeSentence format for sentences
+    const newMissingSentences: TranscribeSentence[] =
+      mergedMissingTranscripts.map((missingTranscript, index) => {
+        const { gapId, wordId } = missingTranscriptIds[index];
+
+        const missingSentence: TranscribeSentence = {
+          _id: gapId,
+          timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
+          timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
+          version: 1,
+          timestamp_text: missingTranscript.text || 'Missing Transcript',
+          sentence: missingTranscript.text || 'Missing Transcript',
+          sentence_idx: 0,
+          words: [
+            {
+              _id: wordId,
+              timestamp_text: missingTranscript.text || 'Missing Transcript',
+              timestamp_start: convertSecondsToTimestamp(
+                missingTranscript.start,
+              ),
+              timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
+              speaker: 'missing',
+              version: 1,
+              confidence: missingTranscript.confidence,
+              word: missingTranscript.text || 'Missing',
+              word_segment_idx: 0,
+              is_deleted: false,
+            },
+          ],
+          syncing_status: undefined,
+          is_missing_transcript: true,
+          missing_transcript_duration: missingTranscript.duration,
+        };
+
+        return missingSentence;
+      });
+
+    // Combine existing data with new missing data for sentences
+    const combinedSentences = [
+      ...(sentencesDetails || []),
+      ...newMissingSentences,
+    ];
+
+    // Sort sentences by timestamp_start
+    const sortedSentences = combinedSentences.sort(
+      (a, b) =>
+        timestampToSeconds(a.timestamp_start) -
+        timestampToSeconds(b.timestamp_start),
+    );
+
+    const reindexedSentences = sortedSentences.map((sentence, index) => ({
+      ...sentence,
+      sentence_idx: index,
+    }));
+
+    setSentencesDetails(reindexedSentences);
+
+    await persistVideoTranscriptSentencesIDB(
+      processId || '',
+      true,
+      0,
+      reindexedSentences,
+    );
+
+    resetReactVirtualized();
+  };
+
+  /**
+   * Get missing transcripts specifically for sentences only
+   * This function only updates sentences and does not display any toasts
+   */
+  const getMissingSentenceTranscripts = async (processId: string) => {
+    if (isLoadingMissingTranscripts) return;
+
+    // Check if missing transcripts have already been processed for sentences
+    let hasMissingTranscripts = false;
+    try {
+      const sentencesIDB = await getVideoTranscriptSentencesIDB(processId);
+      hasMissingTranscripts =
+        sentencesIDB?.data?.some(
+          (sentence: TranscribeSentence) =>
+            sentence.is_missing_transcript === true,
+        ) || false;
+    } catch {
+      hasMissingTranscripts = false;
+    }
+
+    // If no missing transcripts found in IndexedDB, check current store
+    if (!hasMissingTranscripts) {
+      const { sentencesDetails } = idiomsStore.getState();
+      if (sentencesDetails && sentencesDetails.length > 0) {
+        hasMissingTranscripts = sentencesDetails.some(
+          (sentence) => sentence.is_missing_transcript === true,
+        );
+      }
+    }
+
+    if (hasMissingTranscripts) return;
+
+    try {
+      setIsLoadingMissingTranscripts(true);
+
+      // Call API to get missing transcripts
+      const response = await getMissingTranscript({
+        process_id: processId,
+      });
+
+      if (response.data && response.data.length > 0) {
+        await insertMissingSentenceTranscripts(response.data, processId);
+      }
+    } catch (error: any) {
+      // silently handle errors
+    } finally {
+      setIsLoadingMissingTranscripts(false);
+    }
+  };
+
+  /**
    * Clear the missing transcript check status for a process
    * Useful when transcription is reprocessed or updated
    */
@@ -454,6 +610,7 @@ const useMissingTranscripts = () => {
 
   return {
     getMissingTranscripts,
+    getMissingSentenceTranscripts,
     isLoadingMissingTranscripts,
     clearMissingTranscriptCheckStatus,
   };

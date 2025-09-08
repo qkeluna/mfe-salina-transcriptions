@@ -5,6 +5,7 @@ import Sentences from '@/components/customs/idiom/Sentences';
 import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
@@ -12,7 +13,7 @@ import {
   persistVideoTranscriptSentencesIDB,
   persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
-import { populateWords } from '@/lib/helpers/stringHelpers';
+import { getLanguageISOCode, populateWords } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
 import { PendingSentenceEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { getTranslationService } from '@/lib/utils';
@@ -31,7 +32,10 @@ import { useSearchParams } from 'react-router-dom';
 const SentenceContainer = () => {
   const queryClient = useQueryClient();
   const { batchUpdateSentence, batchUpdateTranslatedSentence } = batchUpdate();
+  const { editMissingTranscriptMutation } = syncTranscript();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const { mutate: editMissingSentenceMute } = editMissingTranscriptMutation();
 
   const {
     sentenceActiveKey,
@@ -52,12 +56,16 @@ const SentenceContainer = () => {
     setIsSavingEdits,
     pendingEdits,
     isTranslationsEditing,
+    videoDetails,
+    reprocessLanguage,
   } = transcribeStore([
     'isTranscriptEditing',
     'isSavingEdits',
     'setIsSavingEdits',
     'pendingEdits',
     'isTranslationsEditing',
+    'videoDetails',
+    'reprocessLanguage',
   ]);
   const { hideTranslatedData, isWordCountMatch, translationTargetLanguage } =
     useTranslatedStore([
@@ -69,6 +77,7 @@ const SentenceContainer = () => {
     refetchAllTranslatedTranscripts,
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
+    refetchAllDataTypes,
   } = useRefetchTranscriptById();
 
   const { resetEdits } = useResetEdits();
@@ -77,6 +86,60 @@ const SentenceContainer = () => {
   const processId = searchParams.get('processId');
   const translationService = searchParams.get('translationService');
   const targetTranslationISOCode = searchParams.get('translationLanguage');
+
+  // Handle update for missing sentence
+  const handleMissingSentenceEdits = async (missingSentenceEdits: any[]) => {
+    if (missingSentenceEdits.length > 0) {
+      let completedCount = 0;
+
+      await new Promise<void>((resolve, reject) => {
+        missingSentenceEdits.forEach((edit) => {
+          editMissingSentenceMute(
+            {
+              process_id: processId || '',
+              language_code_iso:
+                reprocessLanguage.value ||
+                getLanguageISOCode(videoDetails?.transcribe_language),
+              timestamp_text: edit.timestamp_text,
+              timestamp_start: edit.timestamp_start,
+              timestamp_end: edit.timestamp_end,
+            },
+            {
+              onSuccess: () => {
+                // update syncing status from 'edited' to 'synced' for this specific edit
+                const updatedSentences = sentencesDetails.map((sentence) => {
+                  if (sentence._id === edit.sentence_id) {
+                    return {
+                      ...sentence,
+                      syncing_status: 'synced' as const,
+                    };
+                  }
+                  return sentence;
+                });
+
+                setSentencesDetails(updatedSentences);
+
+                persistVideoTranscriptSentencesIDB(
+                  processId || '',
+                  true,
+                  0,
+                  updatedSentences,
+                );
+
+                completedCount += 1;
+                if (completedCount === missingSentenceEdits.length) {
+                  resolve();
+                }
+              },
+              onError: (error) => {
+                reject(error);
+              },
+            },
+          );
+        });
+      });
+    }
+  };
 
   const handleUpdateSentence = async () => {
     setIsSavingEdits(true);
@@ -96,39 +159,66 @@ const SentenceContainer = () => {
       };
     });
 
+    // separate missing sentence edits from regular edits
+    const missingSentenceEdits: typeof latestEdits = [];
+    const regularEdits: typeof latestEdits = [];
+
+    latestEdits.forEach((edit) => {
+      const sentence = sentencesDetails.find((s) => s._id === edit.sentence_id);
+
+      if (sentence?.is_missing_transcript) {
+        missingSentenceEdits.push(edit);
+      } else {
+        regularEdits.push(edit);
+      }
+    });
+
     try {
       const updatedSentences = [...sentencesDetails];
 
       let updatedParagraphIds: string[] = [];
       let updatedCaptionIds: string[] = [];
 
+      // handle all edits (both missing and regular) for local state updates
       latestEdits.forEach((edit) => {
         const index = updatedSentences.findIndex(
           (item) => item._id === edit.sentence_id,
         );
 
         if (index !== -1) {
+          const sentence = updatedSentences[index];
+
           updatedSentences[index] = {
             ...updatedSentences[index],
             sentence: edit.timestamp_text,
             timestamp_start: edit.timestamp_start,
             timestamp_end: edit.timestamp_end,
             words: populateWords(edit.timestamp_text),
-            syncing_status: 'pending',
+            // for missing sentences, mark as edited
+            // for regular sentences, mark as pending until API call completes
+            syncing_status: sentence.is_missing_transcript
+              ? 'edited'
+              : 'pending',
           };
         }
 
-        // Check for any overlap between the time ranges of the captions and paragraph
-        updatedParagraphIds = getOverlappingTranscripts({
-          edit,
-          type: 'paragraph',
-        });
+        if (
+          !missingSentenceEdits.some(
+            (missing) => missing.sentence_id === edit.sentence_id,
+          )
+        ) {
+          // Check for any overlap between the time ranges of the captions and paragraph
+          updatedParagraphIds = getOverlappingTranscripts({
+            edit,
+            type: 'paragraph',
+          });
 
-        // Check for any overlap between the time ranges of the sentences and captions
-        updatedCaptionIds = getOverlappingTranscripts({
-          edit,
-          type: 'close_caption',
-        });
+          // Check for any overlap between the time ranges of the sentences and captions
+          updatedCaptionIds = getOverlappingTranscripts({
+            edit,
+            type: 'close_caption',
+          });
+        }
       });
 
       setSentencesDetails(updatedSentences);
@@ -142,32 +232,74 @@ const SentenceContainer = () => {
         resetReactVirtualized();
       });
 
-      await batchUpdateSentence({
-        process_id: processId || '',
-        sentences: latestEdits as PendingSentenceEdits[],
-      }).then(async (response) => {
-        const responseData = response.data;
+      await handleMissingSentenceEdits(missingSentenceEdits);
 
-        if (responseData) {
-          await refetchAllOriginalTranscripts({
-            processId: processId || '',
-            paragraph_ids: updatedParagraphIds,
-            segment_ids: updatedCaptionIds,
-            sentence_ids: latestEdits.map((item) => item.sentence_id),
-          });
+      if (regularEdits.length > 0) {
+        await batchUpdateSentence({
+          process_id: processId || '',
+          sentences: regularEdits as PendingSentenceEdits[],
+        }).then(async (response) => {
+          const responseData = response.data;
 
-          queryClient.invalidateQueries({
-            queryKey: ['version-history'],
-          });
-        }
-      });
+          if (responseData) {
+            // Update syncing status to 'synced' for regular edits
+            const syncedSentences = updatedSentences.map((sentence) => {
+              const isRegularEdit = regularEdits.some(
+                (edit) => edit.sentence_id === sentence._id,
+              );
+              if (isRegularEdit && sentence.syncing_status === 'pending') {
+                return {
+                  ...sentence,
+                  syncing_status: 'synced' as const,
+                };
+              }
+              return sentence;
+            });
+
+            setSentencesDetails(syncedSentences);
+
+            setTimeout(() => {
+              const sentenceStatus = syncedSentences.map((item) => ({
+                ...item,
+                syncing_status:
+                  item.syncing_status === 'synced' ? '' : item.syncing_status,
+              }));
+
+              setSentencesDetails(sentenceStatus);
+              persistVideoTranscriptSentencesIDB(
+                processId || '',
+                true,
+                0,
+                sentenceStatus,
+              );
+            }, 3000);
+
+            await refetchAllOriginalTranscripts({
+              processId: processId || '',
+              paragraph_ids: updatedParagraphIds,
+              segment_ids: updatedCaptionIds,
+              sentence_ids: regularEdits.map((item) => item.sentence_id),
+            });
+
+            queryClient.invalidateQueries({
+              queryKey: ['version-history'],
+            });
+          }
+        });
+      }
+
+      if (missingSentenceEdits.length > 0) {
+        await refetchAllDataTypes();
+      }
+
+      setIsSavingEdits(false);
     } catch (error) {
-      console.log('error', error);
+      console.error('Failed to update sentence:', error);
 
       const failedTranscript = sentencesDetails.map((item) => ({
         ...item,
         syncing_status:
-          item.syncing_status === 'pending'
+          item.syncing_status === 'pending' && !item.is_missing_transcript
             ? ('failed' as SyncingStatus)
             : item.syncing_status,
       }));
@@ -269,7 +401,7 @@ const SentenceContainer = () => {
         }
       });
     } catch (error) {
-      console.log('error', error);
+      console.error('Error updating translated sentences:', error);
 
       const updatedTranslatedData = translatedSentencesDetails.map((item) => {
         const newStatus: SyncingStatus = item.syncing_status ? 'failed' : '';
@@ -294,7 +426,7 @@ const SentenceContainer = () => {
   };
 
   return (
-    <div className="h-[100%] bg-red-500/0 transcript-content">
+    <div className="transcript-content h-[100%] bg-red-500/0">
       <SentenceProvider>
         <Sentences active={sentenceActiveKey} />
       </SentenceProvider>
