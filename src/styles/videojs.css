@@ -6,22 +6,15 @@
   &.vjs-picture-in-picture {
     .pip-audio-visualizer-overlay {
       pointer-events: none;
+      z-index: -1 !important;
+    }
+
+    .vjs-text-track-display {
+      z-index: 2 !important;
     }
 
     .vjs-control-bar {
-      position: absolute !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 10 !important;
-      background: rgba(0, 0, 0, 0.9) !important;
-      backdrop-filter: blur(4px) !important;
-      border-radius: 0 0 8px 8px !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      display: flex !important;
-      transform: translateY(0) !important;
-      transition: none !important;
+      z-index: 3 !important;
     }
 
     /* Force control bar to always be visible regardless of user state */
@@ -32,17 +25,6 @@
       visibility: visible !important;
       display: flex !important;
       transform: translateY(0) !important;
-    }
-
-    .vjs-text-track-display {
-      background: transparent !important; /* Light theme background to match overlay */
-    }
-  }
-
-  /* Dark theme support for PiP */
-  &.vjs-picture-in-picture[data-theme='dark'] {
-    .vjs-text-track-display {
-      background: #1a1a1a !important; /* Dark theme background to match overlay */
     }
   }
 

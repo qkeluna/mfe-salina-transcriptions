@@ -98,7 +98,7 @@ const MessageActions = ({
   }, [openDeleteMessageDialog]);
 
   return (
-    <div className={`flex ${className} mt-4 items-center gap-1.5`}>
+    <div className={cn('flex items-center gap-[10px]', className)}>
       {isAssistant && (
         <>
           <TooltipWrapper side="bottom" content="Good response">

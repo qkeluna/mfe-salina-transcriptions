@@ -52,7 +52,7 @@ export const renderAvatar = (
           alt={`${website_name} favicon`}
         />
       </AvatarImage>
-      <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+      <AvatarFallback className="flex w-full items-center justify-center border bg-background-main">
         {getInitials(website_name || '')}
       </AvatarFallback>
     </Avatar>

@@ -240,12 +240,12 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
             top: 0;
             left: 0;
             width: 100%;
-            height: calc(100% - 50px);
+            height: 100%;
             background: ${backgroundColor};
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1;
+            z-index: -1;
             pointer-events: none;
             border-radius: 8px 8px 0 0;
           `;

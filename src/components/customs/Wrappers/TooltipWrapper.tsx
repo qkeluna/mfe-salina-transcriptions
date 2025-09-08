@@ -15,6 +15,7 @@ type Props = {
   hidden?: boolean;
   tooltipContentProps?: TooltipContentProps;
   hasTooltip?: boolean;
+  sideOffset?: number;
 } & PropsWithChildren;
 
 const TooltipWrapper = ({
