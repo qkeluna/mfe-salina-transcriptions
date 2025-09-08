@@ -29,7 +29,7 @@ const VideoJSContainer = ({ url }: VideoJSContainerProps) => {
   };
 
   return (
-    <div className="size-full ">
+    <div className="size-full">
       {/* <h1>My Video Player</h1> */}
       <VideoPlayer options={videoOptions} onReady={handlePlayerReady} />
     </div>
