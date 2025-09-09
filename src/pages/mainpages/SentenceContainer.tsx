@@ -78,6 +78,7 @@ const SentenceContainer = () => {
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
     refetchAllDataTypes,
+    clearSyncingStatus,
   } = useRefetchTranscriptById();
 
   const { resetEdits } = useResetEdits();
@@ -290,6 +291,8 @@ const SentenceContainer = () => {
 
       if (missingSentenceEdits.length > 0) {
         await refetchAllDataTypes();
+        await clearSyncingStatus();
+        resetReactVirtualized();
       }
 
       setIsSavingEdits(false);

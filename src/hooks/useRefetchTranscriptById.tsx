@@ -11,7 +11,6 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useReactVirtualizeHelpers } from './useReactVirtualizeHelpers';
 import { useTranscribe } from './useTranscribe';
 import useTranslate from './useTranslate';
 
@@ -19,7 +18,6 @@ export const useRefetchTranscriptById = () => {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { transcriptByParagraphs, setTranscriptByParagraphs } =
     transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
@@ -244,68 +242,64 @@ export const useRefetchTranscriptById = () => {
     }
   };
 
+  const clearSyncingStatus = async () => {
+    if (transcriptByParagraphs && transcriptByParagraphs.length > 0) {
+      const transcriptStatus = transcriptByParagraphs.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setTranscriptByParagraphs(transcriptStatus);
+      persistVideoTranscriptParagraphsIDB(
+        processId || '',
+        true,
+        0,
+        transcriptStatus,
+      );
+    }
+
+    // Clear close caption syncing statuses
+    if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+      const closeCaptionStatus = closeCaptionDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setCloseCaptionDetails(closeCaptionStatus);
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        closeCaptionStatus,
+      );
+    }
+
+    // Clear sentence syncing statuses
+    if (sentencesDetails && sentencesDetails.length > 0) {
+      const sentenceStatus = sentencesDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setSentencesDetails(sentenceStatus);
+      persistVideoTranscriptSentencesIDB(
+        processId || '',
+        true,
+        0,
+        sentenceStatus,
+      );
+    }
+  };
+
   const refetchAllDataTypes = async () => {
     document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
     document.dispatchEvent(new CustomEvent('refetch-segments'));
     await queryClient.invalidateQueries({
       queryKey: ['transcript-sentences-v1'],
     });
-
-    // Clear all 'synced' statuses after 3000ms for all data types
-    setTimeout(() => {
-      // Clear paragraph syncing statuses
-      if (transcriptByParagraphs && transcriptByParagraphs.length > 0) {
-        const transcriptStatus = transcriptByParagraphs.map((item) => ({
-          ...item,
-          syncing_status:
-            item.syncing_status === 'synced' ? '' : item.syncing_status,
-        }));
-
-        setTranscriptByParagraphs(transcriptStatus);
-        persistVideoTranscriptParagraphsIDB(
-          processId || '',
-          true,
-          0,
-          transcriptStatus,
-        );
-      }
-
-      // Clear close caption syncing statuses
-      if (closeCaptionDetails && closeCaptionDetails.length > 0) {
-        const closeCaptionStatus = closeCaptionDetails.map((item) => ({
-          ...item,
-          syncing_status:
-            item.syncing_status === 'synced' ? '' : item.syncing_status,
-        }));
-
-        setCloseCaptionDetails(closeCaptionStatus);
-        persistVideoTranscriptCloseCaptionIDB(
-          processId || '',
-          true,
-          0,
-          closeCaptionStatus,
-        );
-      }
-
-      // Clear sentence syncing statuses
-      if (sentencesDetails && sentencesDetails.length > 0) {
-        const sentenceStatus = sentencesDetails.map((item) => ({
-          ...item,
-          syncing_status:
-            item.syncing_status === 'synced' ? '' : item.syncing_status,
-        }));
-
-        setSentencesDetails(sentenceStatus);
-        persistVideoTranscriptSentencesIDB(
-          processId || '',
-          true,
-          0,
-          sentenceStatus,
-        );
-      }
-
-      resetReactVirtualized();
-    }, 3000);
   };
 
   return {
@@ -313,5 +307,6 @@ export const useRefetchTranscriptById = () => {
     refetchAllTranslatedTranscripts,
     refetchAllOriginalTranscripts,
     refetchAllDataTypes,
+    clearSyncingStatus,
   };
 };

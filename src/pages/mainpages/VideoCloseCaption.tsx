@@ -409,6 +409,7 @@ const VideoCloseCaption = () => {
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
     refetchAllDataTypes,
+    clearSyncingStatus,
   } = useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -767,6 +768,8 @@ const VideoCloseCaption = () => {
 
           if (missingSegmentEdits.length > 0) {
             await refetchAllDataTypes();
+            await clearSyncingStatus();
+            resetReactVirtualized();
           }
         }
       });
