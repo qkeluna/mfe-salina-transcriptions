@@ -222,6 +222,7 @@ const VideoTranscription = () => {
     setActiveSidePannel,
     activeSidePannel,
     setVADAnalysis,
+    isReprocessingEnabled,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -241,6 +242,7 @@ const VideoTranscription = () => {
     'activeSidePannel',
     'setActiveSidePannel',
     'setVADAnalysis',
+    'isReprocessingEnabled',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -888,9 +890,11 @@ const VideoTranscription = () => {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
 
-        setTimeout(() => {
-          getMissingTranscripts(id || '');
-        }, 500);
+        if (!isReprocessingEnabled) {
+          setTimeout(() => {
+            getMissingTranscripts(id || '');
+          }, 500);
+        }
       }
     });
   }, []);

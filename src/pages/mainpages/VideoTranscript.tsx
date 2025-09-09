@@ -98,6 +98,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
     refetchAllDataTypes,
+    clearSyncingStatus,
   } = useRefetchTranscriptById();
 
   const {
@@ -571,6 +572,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
       if (missingTranscriptEdits.length > 0) {
         await refetchAllDataTypes();
+        await clearSyncingStatus();
+        resetReactVirtualized();
       }
 
       setIsSavingEdits(false);

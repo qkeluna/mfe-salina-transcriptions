@@ -183,61 +183,49 @@ const ReprocessModal = ({
   const cleanupProcessedMissingTranscripts = async () => {
     if (!videoDetails?._id) return;
 
-    const targetTranscript = findMissingTranscriptByTimestamp;
-    if (!targetTranscript) return;
-
     try {
       if (transcriptByParagraphs && transcriptByParagraphs.length > 0) {
         const filteredParagraphs = transcriptByParagraphs.filter(
-          (item) =>
-            !(item._id === targetTranscript._id && item.is_missing_transcript),
+          (item) => !item.is_missing_transcript,
         );
 
-        if (filteredParagraphs.length !== transcriptByParagraphs.length) {
-          setTranscriptByParagraphs(filteredParagraphs);
-          await persistVideoTranscriptParagraphsIDB(
-            videoDetails._id,
-            true,
-            0,
-            filteredParagraphs,
-          );
-        }
+        setTranscriptByParagraphs(filteredParagraphs);
+        await persistVideoTranscriptParagraphsIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredParagraphs,
+        );
       }
 
       // Update close captions
       if (closeCaptionDetails && closeCaptionDetails.length > 0) {
         const filteredSegments = closeCaptionDetails.filter(
-          (item) =>
-            !(item._id === targetTranscript._id && item.is_missing_transcript),
+          (item) => !item.is_missing_transcript,
         );
 
-        if (filteredSegments.length !== closeCaptionDetails.length) {
-          setCloseCaptionDetails(filteredSegments);
-          await persistVideoTranscriptCloseCaptionIDB(
-            videoDetails._id,
-            true,
-            0,
-            filteredSegments,
-          );
-        }
+        setCloseCaptionDetails(filteredSegments);
+        await persistVideoTranscriptCloseCaptionIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredSegments,
+        );
       }
 
       // Update sentences
       if (sentencesDetails && sentencesDetails.length > 0) {
         const filteredSentences = sentencesDetails.filter(
-          (item) =>
-            !(item._id === targetTranscript._id && item.is_missing_transcript),
+          (item) => !item.is_missing_transcript,
         );
 
-        if (filteredSentences.length !== sentencesDetails.length) {
-          setSentencesDetails(filteredSentences);
-          await persistVideoTranscriptSentencesIDB(
-            videoDetails._id,
-            true,
-            0,
-            filteredSentences,
-          );
-        }
+        setSentencesDetails(filteredSentences);
+        await persistVideoTranscriptSentencesIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredSentences,
+        );
       }
     } catch (error) {
       // silent error handling
@@ -253,14 +241,10 @@ const ReprocessModal = ({
         resetReactVirtualized();
       }
 
+      await cleanupProcessedMissingTranscripts();
+
       // Trigger refetch events for all data types
       await refetchAllDataTypes();
-
-      // Clean up the processed missing transcript after a short delay to ensure refetch is complete
-      setTimeout(async () => {
-        await cleanupProcessedMissingTranscripts();
-        resetReactVirtualized();
-      }, 1000);
 
       setPendingTranscriptData(null);
       setRefetch(false);
