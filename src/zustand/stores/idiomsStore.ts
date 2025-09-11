@@ -47,6 +47,9 @@ type IdiomsStoreType = {
 
   callSentences: boolean;
   setCallSentences: (value: boolean) => void;
+
+  isTyping: boolean;
+  setIsTyping: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -115,6 +118,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
 
   callSentences: false,
   setCallSentences: (value) => set({ callSentences: value }),
+
+  isTyping: false,
+  setIsTyping: (value) => set({ isTyping: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

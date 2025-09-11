@@ -162,6 +162,7 @@ module.exports = {
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
         'hover-button-chat':
           'rgb(var(--color-hover-button-chat) / <alpha-value>)',
+        'hover-disabled': 'rgb(var(--color-hover-disabled) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',

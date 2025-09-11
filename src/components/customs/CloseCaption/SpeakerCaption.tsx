@@ -501,7 +501,7 @@ const SpeakerCaption = ({
   return (
     <div
       className={cn(
-        '!flex items-center !gap-2 relative',
+        'relative !flex items-center !gap-2',
         (isTranscriptEditing || !isDataLoadingComplete) &&
           'pointer-events-none',
       )}
@@ -513,7 +513,7 @@ const SpeakerCaption = ({
         >
           <PopoverTrigger asChild>
             <div className="relative w-fit">
-              <div className="relative w-fit group/input">
+              <div className="group/input relative w-fit">
                 <Input
                   type="text"
                   placeholder="Add Speaker"
@@ -521,7 +521,7 @@ const SpeakerCaption = ({
                   searchTextOffset="pl-7"
                   iconPosition="-left-1"
                   className={cn(
-                    'text-[0.855rem] p-1 !px-2 border-transparent bg-transparent shadow-none ml-4 text-text-paragraph',
+                    'ml-4 border-transparent bg-transparent p-1 !px-2 text-[0.855rem] text-text-paragraph shadow-none',
                     state.inputValue && 'pr-8',
                   )}
                   value={state.inputValue}
@@ -545,13 +545,12 @@ const SpeakerCaption = ({
                     type="button"
                     onClick={handleRemoveSpeaker}
                     variant="ghost"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-2 p-0 hover:bg-transparent 
-                   duration-200"
+                    className="absolute right-2 top-1/2 h-4 w-2 -translate-y-1/2 p-0 duration-200 hover:bg-transparent"
                     disabled={!isDataLoadingComplete}
                   >
                     <IoMdClose
                       size={16}
-                      className="hover:text-red-500/90 text-text-paragraph"
+                      className="text-text-paragraph hover:text-red-500/90"
                     />
                   </Button>
                 )}
@@ -564,7 +563,7 @@ const SpeakerCaption = ({
               {uniqueSpeakers().length === 0 && (
                 <CommandEmpty>No speaker found.</CommandEmpty>
               )}
-              <div className="max-h-[150px] h-auto overflow-y-auto scrollbar">
+              <div className="scrollbar h-auto max-h-[150px] overflow-y-auto">
                 <CommandGroup>
                   {uniqueSpeakers().map((speaker) => (
                     <CommandItem
@@ -592,7 +591,7 @@ const SpeakerCaption = ({
         <HoverCard>
           <HoverCardTrigger asChild>
             <div
-              className="absolute inset-0 z-999"
+              className="z-999 absolute inset-0"
               style={{ pointerEvents: 'all' }}
             />
           </HoverCardTrigger>
@@ -600,7 +599,7 @@ const SpeakerCaption = ({
             side="top"
             align="center"
             sideOffset={-22}
-            className="w-fit p-2 z-[999]"
+            className="z-[999] w-fit p-2"
             style={{
               backgroundColor: 'white',
               boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
