@@ -96,7 +96,12 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
     'isReprocessingChunk',
     'isReprocessingTranslation',
   ]);
-  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { videoDetails, isTranscriptEditing, isTranslationsEditing } =
+    transcribeStore([
+      'videoDetails',
+      'isTranscriptEditing',
+      'isTranslationsEditing',
+    ]);
 
   const { isTourOpen } = useJoyride();
   const { languageDropdownOpen } = useOnboardingStore();
@@ -184,15 +189,23 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
           isTranslatingTranscript ||
           isReprocessingChunk ||
           isReprocessingTranslation ||
-          status !== 'complete'
+          status !== 'complete' ||
+          isTranscriptEditing ||
+          isTranslationsEditing
         }
-        className="flex items-center gap-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+        className={cn(
+          'flex items-center gap-2 rounded-md focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+          (isTranslationsEditing || isTranscriptEditing) &&
+            'disabled:bg-hover-disabled bg-background-main disabled:opacity-100',
+        )}
       >
         <Button
           id="target-language-button-videotranslated"
           className={cn(
             'translate-button border-stroke-main bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
             isInReprocessModal && 'w-full',
+            (isTranslationsEditing || isTranscriptEditing) &&
+              'disabled:bg-hover-disabled bg-transparent',
           )}
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}

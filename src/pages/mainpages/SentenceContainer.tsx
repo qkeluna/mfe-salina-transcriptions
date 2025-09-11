@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Sentences from '@/components/customs/idiom/Sentences';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
 import SentenceProvider from '@/components/customs/Wrappers/SentenceProvider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
@@ -16,12 +16,11 @@ import {
 import { getLanguageISOCode, populateWords } from '@/lib/helpers/stringHelpers';
 import { SyncingStatus } from '@/lib/typings/ICommon';
 import { PendingSentenceEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { getTranslationService } from '@/lib/utils';
+import { cn, getTranslationService } from '@/lib/utils';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { AnimatePresence } from 'framer-motion';
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
@@ -43,19 +42,20 @@ const SentenceContainer = () => {
     setSentencesDetails,
     translatedSentencesDetails,
     setTranslatedSentencesDetails,
+    isTyping,
   } = useIdiomsStore([
     'sentenceActiveKey',
     'sentencesDetails',
     'setSentencesDetails',
     'translatedSentencesDetails',
     'setTranslatedSentencesDetails',
+    'isTyping',
   ]);
   const {
     isTranscriptEditing,
     isSavingEdits,
     setIsSavingEdits,
     pendingEdits,
-    isTranslationsEditing,
     videoDetails,
     reprocessLanguage,
   } = transcribeStore([
@@ -63,7 +63,6 @@ const SentenceContainer = () => {
     'isSavingEdits',
     'setIsSavingEdits',
     'pendingEdits',
-    'isTranslationsEditing',
     'videoDetails',
     'reprocessLanguage',
   ]);
@@ -82,6 +81,7 @@ const SentenceContainer = () => {
   } = useRefetchTranscriptById();
 
   const { resetEdits } = useResetEdits();
+  const { setEditingHandlers } = useEditingContext();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -428,35 +428,40 @@ const SentenceContainer = () => {
     }
   };
 
+  useEffect(() => {
+    setEditingHandlers({
+      onTranscriptEditingClose: async () => {
+        await handleUpdateSentence();
+      },
+      onTranslationsEditingClose: async () => {
+        await handleUpdateTranslatedSentence();
+      },
+      isSavingEdit: isSavingEdits,
+      location: 'sentence',
+    });
+  }, [setEditingHandlers, isSavingEdits, pendingEdits]);
+
   return (
-    <div className="transcript-content h-[100%] bg-red-500/0">
-      <SentenceProvider>
-        <Sentences active={sentenceActiveKey} />
-      </SentenceProvider>
-
-      <AnimatePresence>
-        {isTranscriptEditing && (
-          <EditingToolbar
-            isTranscriptEditing={isTranscriptEditing}
-            isTranslationsEditing={false}
-            onTranscriptEditingClose={handleUpdateSentence}
-            position={hideTranslatedData ? 'full' : 'left'}
-            isSavingEdit={isSavingEdits}
-            location="sentence"
-          />
+    <div
+      className={cn(
+        'transcript-content h-[100%] bg-red-500/0',
+        isTranscriptEditing &&
+          hideTranslatedData &&
+          'duration-250 pt-2 transition-all ease-in-out',
+      )}
+    >
+      <div
+        className={cn(
+          '',
+          isTranscriptEditing &&
+            hideTranslatedData &&
+            `border ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable rounded-md`,
         )}
-
-        {isTranslationsEditing && (
-          <EditingToolbar
-            isTranscriptEditing={false}
-            isTranslationsEditing={isTranslationsEditing}
-            onTranslationsEditingClose={handleUpdateTranslatedSentence}
-            position="right"
-            isSavingEdit={isSavingEdits}
-            location="sentence"
-          />
-        )}
-      </AnimatePresence>
+      >
+        <SentenceProvider>
+          <Sentences active={sentenceActiveKey} />
+        </SentenceProvider>
+      </div>
     </div>
   );
 };

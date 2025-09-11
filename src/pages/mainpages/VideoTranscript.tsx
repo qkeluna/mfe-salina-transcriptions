@@ -19,8 +19,8 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import TranscriptList from '@/components/customs/Transcription/NewWorkflow/TranscriptList';
+import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
@@ -43,7 +43,6 @@ import {
   transcriptionStore,
   useTranscriptionStore,
 } from '@/zustand/stores/transcriptionStore';
-import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import 'react-virtualized/styles.css';
@@ -128,6 +127,8 @@ const VideoTranscript = ({ className = '' }: Props) => {
 
   const { transcriptByParagraphs, setTranscriptByParagraphs } =
     transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
+
+  const { setEditingHandlers } = useEditingContext();
 
   const transcriptDetailsMemo = useMemo(() => {
     return transcriptByParagraphs || [];
@@ -776,6 +777,19 @@ const VideoTranscript = ({ className = '' }: Props) => {
     }
   }, [isTranslationsEditing]);
 
+  useEffect(() => {
+    setEditingHandlers({
+      onTranscriptEditingClose: async () => {
+        await handleUpdateParagraph();
+      },
+      onTranslationsEditingClose: async () => {
+        await handleUpdateTranslatedParagraph();
+      },
+      isSavingEdit: isSavingEdits,
+      location: 'transcript',
+    });
+  }, [setEditingHandlers, isSavingEdits, pendingEdits]);
+
   if (processStatus?.statusInPercentage !== '') {
     return (
       <div className="mx-auto mt-10 h-[10rem] w-[75%] space-y-[1.5rem] bg-red-500/0">
@@ -810,7 +824,9 @@ const VideoTranscript = ({ className = '' }: Props) => {
               !hideTranslatedData &&
               'mx-0 w-[100%] bg-red-500/0',
             (makewithsalinaroute || isInChapter) && 'w-[100%]',
-            // isBatchUpdateParagraphLoading && 'opacity-80 pointer-events-none',
+            isTranscriptEditing &&
+              hideTranslatedData &&
+              'duration-250 pt-2 transition-all ease-in-out',
           )}
         >
           <TranscriptList
@@ -822,30 +838,6 @@ const VideoTranscript = ({ className = '' }: Props) => {
             active={active}
             isTranscriptEditing={isTranscriptEditing}
           />
-
-          <AnimatePresence>
-            {isTranscriptEditing && (
-              <EditingToolbar
-                isTranscriptEditing={isTranscriptEditing}
-                isTranslationsEditing={false}
-                onTranscriptEditingClose={handleUpdateParagraph}
-                position={hideTranslatedData ? 'full' : 'left'}
-                isSavingEdit={isSavingEdits}
-                location="transcript"
-              />
-            )}
-
-            {isTranslationsEditing && !hideTranslatedData && (
-              <EditingToolbar
-                isTranscriptEditing={false}
-                isTranslationsEditing={isTranslationsEditing}
-                onTranslationsEditingClose={handleUpdateTranslatedParagraph}
-                position="right"
-                isSavingEdit={isSavingEdits}
-                location="transcript"
-              />
-            )}
-          </AnimatePresence>
         </div>
       </div>
     </div>

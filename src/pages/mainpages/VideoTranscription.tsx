@@ -223,6 +223,8 @@ const VideoTranscription = () => {
     activeSidePannel,
     setVADAnalysis,
     isReprocessingEnabled,
+    isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -243,6 +245,8 @@ const VideoTranscription = () => {
     'setActiveSidePannel',
     'setVADAnalysis',
     'isReprocessingEnabled',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -1190,7 +1194,13 @@ const VideoTranscription = () => {
       <InPortal node={videoPortalNode}>
         <>
           <SideBarHeahder className="bg-nav-main">
-            <div className="flex w-full items-center p-1">
+            <div
+              className={cn(
+                'flex w-full items-center p-1',
+                (isTranscriptEditing || isTranslationsEditing) &&
+                  'pointer-events-none opacity-50',
+              )}
+            >
               <HighlightSelection />
 
               <div className="ml-auto flex justify-end">

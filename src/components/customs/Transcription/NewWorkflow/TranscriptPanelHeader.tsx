@@ -18,6 +18,7 @@ import SearchButtonForTranscript from '../SearchButtonForTranscript';
 import SentencesHeader from '../SentencesHeader';
 import TranscriptSelector from '../TranscriptSelector';
 import VideoTranslateButton from '../VideoTranslateButton';
+import EditingToolbarHeader from './EditingToolbarHeader';
 import VersionHistoryDropdown from './VersionHistoryDropdown';
 
 const TranscriptPanelHeader = () => {
@@ -40,8 +41,9 @@ const TranscriptPanelHeader = () => {
   const { status } = useVideoStore(['status']);
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
-  const { isTranslatingTranscript } = useTranslatedStore([
+  const { isTranslatingTranscript, hideTranslatedData } = useTranslatedStore([
     'isTranslatingTranscript',
+    'hideTranslatedData',
   ]);
 
   const [searchParams] = useSearchParams();
@@ -62,6 +64,21 @@ const TranscriptPanelHeader = () => {
     }
   }, [pathname, activeSidePannel, setActiveSidePannel]);
 
+  if (isTranscriptEditing && hideTranslatedData) {
+    return (
+      <div
+        className="scrollbar flex h-[53px] items-center justify-center !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4"
+        style={
+          {
+            '--customPaddingX': '15px',
+          } as React.CSSProperties
+        }
+      >
+        <EditingToolbarHeader />
+      </div>
+    );
+  }
+
   return (
     <div
       className="scrollbar flex justify-between !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4 py-2"
@@ -71,11 +88,25 @@ const TranscriptPanelHeader = () => {
         } as React.CSSProperties
       }
     >
-      <div className="flex px-[var(--customPaddingX)]">
+      <div
+        className={cn(
+          'flex px-[var(--customPaddingX)]',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            !hideTranslatedData &&
+            'pointer-events-none opacity-50',
+        )}
+      >
         <HeaderLink />
       </div>
 
-      <div className="flex items-center justify-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]">
+      <div
+        className={cn(
+          'flex items-center justify-center gap-2 border-x-[1px] border-gray-500/40 px-[var(--customPaddingX)]',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            !hideTranslatedData &&
+            'pointer-events-none opacity-50',
+        )}
+      >
         {!(
           pathname.includes(MAIN_ROUTES.MAKE_WITH_AI) ||
           pathname.includes(MAIN_ROUTES.CHAPTER)
@@ -94,10 +125,18 @@ const TranscriptPanelHeader = () => {
           isTranslationsEditing={isTranslationsEditing}
           isInPanelHeader
           disabled={translationLanguageFromParams !== null}
+          hidden={translationLanguageFromParams !== null}
         />
       </div>
 
-      <div className="flex items-center gap-4 px-[var(--customPaddingX)] max-[1820px]:gap-1">
+      <div
+        className={cn(
+          'flex items-center gap-4 px-[var(--customPaddingX)] max-[1820px]:gap-1',
+          (isTranscriptEditing || isTranslationsEditing) &&
+            !hideTranslatedData &&
+            'pointer-events-none opacity-50',
+        )}
+      >
         {!translationLanguageFromParams && (
           <TooltipWrapper side="bottom" content="Edit Transcript">
             <Button
@@ -108,7 +147,10 @@ const TranscriptPanelHeader = () => {
               variant="ghost"
               className={cn(
                 'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown',
-                status !== 'complete' && 'pointer-events-none opacity-50',
+                (status !== 'complete' ||
+                  isTranscriptEditing ||
+                  isTranslationsEditing) &&
+                  'pointer-events-none opacity-50',
               )}
               onClick={() => {
                 if (

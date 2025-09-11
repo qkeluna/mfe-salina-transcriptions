@@ -52,7 +52,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/chats`;
       },
-      icon: <Icon.ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
+      icon: <Icon.ChatBubbleIcon className="stroke-icon-main text-icon-main" />,
       route: MAIN_ROUTES.CHAT_HOMEPAGE,
     },
     {
@@ -61,7 +61,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/files`;
       },
-      icon: <Icon.File className="size-5 text-icon-main stroke-icon-main" />,
+      icon: <Icon.File className="size-5 stroke-icon-main text-icon-main" />,
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
@@ -72,7 +72,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         window.location.href = `${window.location.origin}${MAIN_ROUTES.PROJECTS.DASHBOARD}`;
       },
       icon: (
-        <Icon.FolderLibrary className="size-5 text-icon-main stroke-icon-main" />
+        <Icon.FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
       ),
       disabled: false,
       route: MAIN_ROUTES.PROJECTS.DASHBOARD,
@@ -134,12 +134,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   return (
     <div
       className={cn(
-        'flex flex-col justify-between gap-4 mt-3 h-full cursor-default items-center px-2 flex-1 w-full',
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4 px-2',
       )}
     >
       <div
         className={cn(
-          'flex flex-col gap-2 w-full flex-1 ',
+          'flex w-full flex-1 flex-col gap-2',
           !isSidebarOpen && 'items-center',
         )}
       >
@@ -156,22 +156,22 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
               <div
                 id={`${item.key}-button-sidebar`}
                 className={cn(
-                  'flex items-center gap-2 cursor-pointer p-[.1rem]',
+                  'flex cursor-pointer items-center gap-2 p-[.1rem]',
                   item.disabled && 'pointer-events-none opacity-50',
                   pathname.includes(item?.route || '1111') && 'bg-hover-icon',
                   index === getIndexFromEnd(sidebarItems, 3) && 'mt-auto',
-                  isSidebarOpen && 'hover:bg-hover-icon  rounded-md',
+                  isSidebarOpen && 'rounded-md hover:bg-hover-icon',
                 )}
                 key={item.key}
                 onClick={item?.onClick}
               >
                 {item.type === 'custom' ? (
-                  <div className="p-1 flex items-center gap-3 w-full">
+                  <div className="flex w-full items-center gap-3 p-1">
                     <CustomDropDown
                       dropdownTrigger={
                         <p
                           className={cn(
-                            'text-xs font-normal text-icon-main flex items-center gap-2 w-full ',
+                            'flex w-full items-center gap-2 text-xs font-normal text-icon-main',
                             item.key.toLowerCase() !== 'profile' &&
                               'capitalize',
                           )}
@@ -193,7 +193,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
                     <span
                       className={cn(
-                        'text-xs font-normal text-icon-main capitalize',
+                        'text-xs font-normal capitalize text-icon-main',
                         !isSidebarOpen && 'hidden',
                       )}
                     >
@@ -207,15 +207,15 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         })}
       </div>
 
-      <div className="w-full hidden">
+      <div className="hidden w-full">
         <div
           className={cn(
-            'flex justify-center items-center ',
-            isSidebarOpen && 'justify-start ',
+            'flex items-center justify-center',
+            isSidebarOpen && 'justify-start',
           )}
         >
           <span
-            className={`text-xxs text-center text-icon-main/40 m-0 ${
+            className={`m-0 text-center text-xxs text-icon-main/40 ${
               isSidebarOpen ? 'mt-0 text-left' : ''
             }`}
             // className={cn(
@@ -242,7 +242,7 @@ const CustomDropDown = ({
 }) => {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className=" w-full focus-visible:outline-none focus-visible:ring-0">
+      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
         {dropdownTrigger}
       </DropdownMenuTrigger>
       <DropdownMenuContent>{dropdownContent}</DropdownMenuContent>

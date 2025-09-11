@@ -50,12 +50,19 @@ const SentencesHeader = ({
   ]);
   const { status } = useVideoStore(['status']);
 
-  const { processStatus, isWordConfidenceOn, setIsWordConfidenceOn } =
-    transcribeStore([
-      'processStatus',
-      'isWordConfidenceOn',
-      'setIsWordConfidenceOn',
-    ]);
+  const {
+    processStatus,
+    isWordConfidenceOn,
+    setIsWordConfidenceOn,
+    isTranscriptEditing,
+    isTranslationsEditing,
+  } = transcribeStore([
+    'processStatus',
+    'isWordConfidenceOn',
+    'setIsWordConfidenceOn',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
+  ]);
 
   // const { isReprocessingChunk } = useTranslatedStore(['isReprocessingChunk']);
 
@@ -69,7 +76,10 @@ const SentencesHeader = ({
         <PopoverTrigger
           className={cn(
             'flex items-center focus-visible:outline-none',
-            status !== 'complete' && 'pointer-events-none opacity-50',
+            (status !== 'complete' ||
+              isTranscriptEditing ||
+              isTranslationsEditing) &&
+              'pointer-events-none opacity-50',
           )}
         >
           <div className="relative">
@@ -77,7 +87,10 @@ const SentencesHeader = ({
               id="more-button-videotranslated"
               className={cn(
                 'cursor-pointer rounded-md px-2 duration-300 hover:bg-hover-dropdown hover:text-text-paragraph',
-                status !== 'complete' && 'pointer-events-none opacity-50',
+                (status !== 'complete' ||
+                  isTranscriptEditing ||
+                  isTranslationsEditing) &&
+                  'pointer-events-none opacity-50',
               )}
               variant="ghost"
               icon={<Icon.ThreeVerticalDots className="w-4 text-icon-main" />}

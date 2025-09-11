@@ -24,8 +24,14 @@ const TranscriptSelector = () => {
 
   const { isTourOpen } = useJoyride();
 
-  const { setSelectedTranscriptView } = transcribeStore([
+  const {
+    setSelectedTranscriptView,
+    isTranscriptEditing,
+    isTranslationsEditing,
+  } = transcribeStore([
     'setSelectedTranscriptView',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const { search, pathname: pathnameFromLocation } = useLocation();
@@ -48,10 +54,11 @@ const TranscriptSelector = () => {
       <DropdownMenuTrigger>
         <Button
           id="transcript-type-dropdown-button"
-          className="transcript-type-dropdown-button capitalize bg-background-main hover:bg-hover-main border-stroke-card hover:text-text-paragraph"
+          className="transcript-type-dropdown-button disabled:bg-hover-disabled border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:opacity-100"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
+          disabled={isTranscriptEditing || isTranslationsEditing}
         >
           <p>{getLabelFromPath(pathnameFromLocation)}</p>
         </Button>
@@ -65,7 +72,7 @@ const TranscriptSelector = () => {
             <DropdownMenuItem
               id={`${itemMenu.path}-view`}
               key={`${itemMenu.path}-view`}
-              className={`${itemMenu.path}-view capitalize cursor-pointer`}
+              className={`${itemMenu.path}-view cursor-pointer capitalize`}
               onClick={() => {
                 setSelectedTranscriptView(itemMenu.label as TranscriptView);
                 navigate(`${itemMenu.path}${search}`);

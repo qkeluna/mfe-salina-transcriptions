@@ -22,6 +22,7 @@ import CheckCircle from '@/assets/icons/CheckCircle';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 // import VideoTranslatedTo from './VideoTranslatedTo';
 import ActivityCardProgress from '../Sidebar/ActivityCardProgress';
+import { EditingProvider } from '../Wrappers/EditingContext';
 import TranscriptPanelHeader from './NewWorkflow/TranscriptPanelHeader';
 import TranslationsHeader from './NewWorkflow/TranslationsHeader';
 
@@ -410,68 +411,73 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
   }, [activeWordKey?.timestamp_start]);
 
   return (
-    <div
-      id="transcript-scrollable-outlet-parent"
-      ref={transcriptRef}
-      className={cn(
-        'relative top-0 isolate h-[calc(100svh-1rem)] rounded-lg transition-all duration-500 ease-in-out', // add scrollbar if needed
-        showTimeline && 'h-full',
-        isInChapter && 'h-full overflow-hidden',
-      )}
-    >
-      <TranscriptPanelHeader />
-      {!isInMakeWithSalina && (
-        <div>
-          <div className="sticky top-0 z-10">
-            {/* <VideoTranslatedTo /> */}
-            <TranslationsHeader />
-          </div>
-          {!isTranscriptionCompleted && !translationTargetLanguage.label && (
-            <div className="flex h-[calc(100vh-10rem)] items-center justify-center px-0">
-              <div className="w-full max-w-2xl">
-                {showCompletionMessage ? (
-                  <div className="flex w-full items-center justify-center gap-4 rounded-lg bg-transparent p-8 shadow-sm">
-                    <div className="text-center">
-                      <h2 className="text-[16px] font-semibold text-text-paragraph">
-                        Video Ready for Analysis
-                      </h2>
-                    </div>
-                    <CheckCircle
-                      className="h-[28px] w-[28px] text-[#E05044]"
-                      fillColor
-                      checkColor="white"
-                    />
-                  </div>
-                ) : (
-                  <ActivityCardProgress
-                    status={activityData.status || 'Processing your request...'}
-                    progress={activityData.progress || 0}
-                    duration={activityData.duration || 0}
-                    headerTitle={activityData.headerTitle}
-                  />
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Only render transcription content after completion message is done */}
-      {isTranscriptionCompleted && <Outlet />}
-
+    <EditingProvider>
       <div
+        id="transcript-scrollable-outlet-parent"
+        ref={transcriptRef}
         className={cn(
-          'absolute top-0 -z-10 h-full w-full',
-          translationTargetLanguage.label &&
-            !hideTranslatedData &&
-            'grid grid-cols-2',
-          (isInChapter || isInMakeWithSalina) && 'hidden',
+          'relative top-0 isolate h-[calc(100svh-1rem)] rounded-lg transition-all duration-500 ease-in-out', // add scrollbar if needed
+          showTimeline && 'h-full',
+          isInChapter && 'h-full overflow-hidden',
         )}
       >
-        <div />
-        <div className="bg-background-translated" />
+        <TranscriptPanelHeader />
+
+        {!isInMakeWithSalina && (
+          <div>
+            <div className="sticky top-0 z-10">
+              {/* <VideoTranslatedTo /> */}
+              <TranslationsHeader />
+            </div>
+            {!isTranscriptionCompleted && !translationTargetLanguage.label && (
+              <div className="flex h-[calc(100vh-10rem)] items-center justify-center px-0">
+                <div className="w-full max-w-2xl">
+                  {showCompletionMessage ? (
+                    <div className="flex w-full items-center justify-center gap-4 rounded-lg bg-transparent p-8 shadow-sm">
+                      <div className="text-center">
+                        <h2 className="text-[16px] font-semibold text-text-paragraph">
+                          Video Ready for Analysis
+                        </h2>
+                      </div>
+                      <CheckCircle
+                        className="h-[28px] w-[28px] text-[#E05044]"
+                        fillColor
+                        checkColor="white"
+                      />
+                    </div>
+                  ) : (
+                    <ActivityCardProgress
+                      status={
+                        activityData.status || 'Processing your request...'
+                      }
+                      progress={activityData.progress || 0}
+                      duration={activityData.duration || 0}
+                      headerTitle={activityData.headerTitle}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Only render transcription content after completion message is done */}
+        {isTranscriptionCompleted && <Outlet />}
+
+        <div
+          className={cn(
+            'absolute top-0 -z-10 h-full w-full',
+            translationTargetLanguage.label &&
+              !hideTranslatedData &&
+              'grid grid-cols-2',
+            (isInChapter || isInMakeWithSalina) && 'hidden',
+          )}
+        >
+          <div />
+          <div className="bg-background-translated" />
+        </div>
       </div>
-    </div>
+    </EditingProvider>
   );
 };
 

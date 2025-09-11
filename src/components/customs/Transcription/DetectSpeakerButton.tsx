@@ -83,8 +83,8 @@ const DetectSpeakerButton = () => {
         }}
         disabled={!isDataLoadingComplete || isTranscriptEditing}
         className={cn(
-          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80',
-          status !== 'complete' && 'pointer-events-none opacity-50',
+          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80 disabled:bg-[#343434] disabled:text-[#C4C4C4] disabled:opacity-75',
+          status !== 'complete' && 'pointer-events-none opacity-75',
         )}
         icon={<ScanFace className="size-6" />}
       />
