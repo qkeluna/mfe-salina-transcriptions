@@ -248,7 +248,7 @@ const ClosedCaptionList = ({
                 'grid-cols-2',
               (isTranscriptEditing || isTranslationsEditing) &&
                 index === filteredcloseCaptionDetails.length - 1 &&
-                'pb-6',
+                'pb-0',
             )}
             key={key}
             style={style}
@@ -338,7 +338,7 @@ const ClosedCaptionList = ({
               makewithsalinaroute && '!h-[calc(100vh-105px)]',
             )}
             width={width} // Set the width of the list
-            height={calculateAutoSizerHeight()}
+            height={calculateAutoSizerHeight({ customTimelineHeight: 285 })}
             // height={
             //   window.innerHeight -
             //   (showTimeline && !makewithsalinaroute ? 286 : 150) +

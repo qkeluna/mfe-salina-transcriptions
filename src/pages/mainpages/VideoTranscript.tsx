@@ -826,7 +826,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             (makewithsalinaroute || isInChapter) && 'w-[100%]',
             isTranscriptEditing &&
               hideTranslatedData &&
-              'duration-250 pt-2 transition-all ease-in-out',
+              'duration-250 py-2 transition-all ease-in-out',
           )}
         >
           <TranscriptList
