@@ -72,6 +72,13 @@ import {
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
@@ -225,6 +232,8 @@ const VideoTranscription = () => {
     isReprocessingEnabled,
     isTranscriptEditing,
     isTranslationsEditing,
+    selectedAnimation,
+    setSelectedAnimation,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -247,6 +256,8 @@ const VideoTranscription = () => {
     'isReprocessingEnabled',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'selectedAnimation',
+    'setSelectedAnimation',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -1197,11 +1208,47 @@ const VideoTranscription = () => {
             <div
               className={cn(
                 'flex w-full items-center p-1',
+                'gap-2', // remove
                 (isTranscriptEditing || isTranslationsEditing) &&
                   'pointer-events-none opacity-50',
               )}
             >
               <HighlightSelection />
+
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="outline"
+                    className="bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph"
+                  >
+                    {selectedAnimation}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('default')}
+                    >
+                      Default
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('organic')}
+                    >
+                      Organic
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('blob')}
+                    >
+                      Blob
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('smooth-blob')}
+                    >
+                      Smooth Blob
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <div className="ml-auto flex justify-end">
                 <TrancriptionDownloadButton />

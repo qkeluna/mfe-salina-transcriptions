@@ -7,7 +7,10 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import AudioVisualizer from '../Video/AudioVisualizer';
+import AudioVisualizerBlob from '../Video/AudioVisualizerBlob';
 import VideoJSContainer from '../Video/VideoJSContainer';
+import AudioVisualizerOrganic from '../Video/AudioVisualizerOrganic';
+import AudioVisualizerSmoothBlob from '../Video/AudioVisualizerSmoothBlob';
 
 /**
  * Render a video upload player that handles audio and video playback.
@@ -20,9 +23,10 @@ const VideoUploadPlayer = memo(() => {
 
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const { videoLink, videoDetails } = transcribeStore([
+  const { videoLink, videoDetails, selectedAnimation } = transcribeStore([
     'videoLink',
     'videoDetails',
+    'selectedAnimation',
   ]);
 
   const { setPlayerLink } = useSetPlayerLink();
@@ -56,6 +60,33 @@ const VideoUploadPlayer = memo(() => {
     videoDetails?.transcription_name?.includes('.mp3') ||
     uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
 
+  const renderAudioVisualizer = () => {
+    if (selectedAnimation === 'blob')
+      return (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <AudioVisualizerBlob />
+        </div>
+      );
+
+    if (selectedAnimation === 'organic')
+      return (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <AudioVisualizerOrganic />
+        </div>
+      );
+
+    if (selectedAnimation === 'smooth-blob')
+      return (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <AudioVisualizerSmoothBlob />
+        </div>
+      );
+
+    return (
+      <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+    );
+  };
+
   return (
     <div
       ref={videoContainerRef}
@@ -64,9 +95,9 @@ const VideoUploadPlayer = memo(() => {
         isAudioFile && 'rounded-none',
       )}
     >
-      {isAudioFile && (
-        <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
-      )}
+      {isAudioFile &&
+        // <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+        renderAudioVisualizer()}
 
       {memoizedVideoLink}
     </div>

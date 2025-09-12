@@ -252,7 +252,7 @@ const AudioVisualizer = ({ className }: AudioVisualizerProps) => {
       })}
 
       {/* Center audio icon */}
-      <div className="bg-[#D9D9D9]/59 relative z-10 flex size-8 items-center justify-center rounded-full p-1 drop-shadow-[0_0_4px_rgba(0,0,0,0.25)]">
+      {/* <div className="bg-[#D9D9D9]/59 relative z-10 flex size-8 items-center justify-center rounded-full p-1 drop-shadow-[0_0_4px_rgba(0,0,0,0.25)]">
         <svg
           width="49"
           height="33"
@@ -265,7 +265,7 @@ const AudioVisualizer = ({ className }: AudioVisualizerProps) => {
             fill="black"
           />
         </svg>
-      </div>
+      </div> */}
     </div>
   );
 };

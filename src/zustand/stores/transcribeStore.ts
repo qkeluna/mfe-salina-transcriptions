@@ -173,6 +173,10 @@ interface TranscribeState {
   setVADAnalysis: (value: IVADAnalysisData) => void;
   isReprocessingEnabled: boolean;
   setIsReprocessingEnabled: (value: boolean) => void;
+
+  // test audio player states
+  selectedAnimation: string;
+  setSelectedAnimation: (value: string) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -347,6 +351,9 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   isReprocessingEnabled: false,
   setIsReprocessingEnabled: (value: boolean) =>
     set({ isReprocessingEnabled: value }),
+
+  selectedAnimation: 'default',
+  setSelectedAnimation: (value: string) => set({ selectedAnimation: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(
