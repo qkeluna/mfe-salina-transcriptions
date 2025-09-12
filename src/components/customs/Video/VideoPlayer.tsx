@@ -189,6 +189,21 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     'setIsFullscreen',
   ]);
 
+  // update theme attribute on every theme chage
+  useEffect(() => {
+    const player = playerRef.current;
+
+    if (player && isInPiP && audioVisualizerRef.current) {
+      const playerEl = player.el();
+      const overlay = audioVisualizerRef.current;
+
+      playerEl.setAttribute('data-theme', theme);
+
+      const backgroundColor = theme === 'dark' ? '#1a1a1a' : 'transparent';
+      overlay.style.background = backgroundColor;
+    }
+  }, [theme, isInPiP]);
+
   useEffect(() => {
     // Make sure Video.js player is only initialized once
     const mediaType =

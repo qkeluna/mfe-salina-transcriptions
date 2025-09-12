@@ -384,7 +384,7 @@ const TranscriptList = ({
               hideTranslatedData && 'flex justify-center',
               isTranscriptEditing &&
                 index === transcriptByParagraphsMemo.length - 1 &&
-                'pb-0',
+                'pb-2',
             )}
           >
             {(makewithsalinaroute || isInChapter) &&
@@ -578,7 +578,10 @@ const TranscriptList = ({
             //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
             //   +21
             // } // Set the height of the list
-            height={calculateAutoSizerHeight()}
+            height={calculateAutoSizerHeight({
+              customDefaultHeight: 95,
+              customTimelineHeight: 285,
+            })} // 95 works for transcript
             rowCount={transcriptByParagraphsMemo.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             rowRenderer={rowRenderer} // Function to render each row
