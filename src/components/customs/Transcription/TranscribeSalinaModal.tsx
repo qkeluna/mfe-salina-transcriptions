@@ -42,15 +42,15 @@ const TranscribeSalinaModal = () => {
   };
 
   return (
-    <div className="w-[95%] mx-auto space-y-[.5rem] flex items-start gap-2">
-      <Icon.WarningIcon className="text-yellow-500 w-[1.3rem] flex-shrink-0 translate-y-[50%]" />
+    <div className="mx-auto flex w-[95%] items-start gap-2 space-y-[.5rem]">
+      <Icon.WarningIcon className="w-[1.3rem] flex-shrink-0 translate-y-[50%] text-yellow-500" />
 
       <div className="space-y-[.5rem]">
-        <h2 className="font-bold text-[1.1rem]">
+        <h2 className="text-[1.1rem] font-bold">
           {transcriptionLang.modal.useSalinaTranscript.heading}
         </h2>
 
-        <div className="space-y-[1rem] text-textPrimary-400 text-[.98rem] leading-[1.3rem]">
+        <div className="space-y-[1rem] text-[.98rem] leading-[1.3rem] text-textPrimary-400">
           <p>{transcriptionLang.modal.useSalinaTranscript.body1}</p>
           <p>{transcriptionLang.modal.useSalinaTranscript.body2}</p>
           <p>{transcriptionLang.modal.useSalinaTranscript.body3}</p>

@@ -6,7 +6,7 @@ import {
   persistVideoTranscriptSentencesIDB,
 } from '@/lib/helpers/localforagehelper';
 import { SyncingStatus } from '@/lib/typings/ICommon';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useSearchParams } from 'react-router-dom';

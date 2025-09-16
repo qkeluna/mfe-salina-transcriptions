@@ -1,12 +1,11 @@
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import {
-  transcribeStore,
-  useTranslatedStore,
-  useVideoStore,
-  videoPlayerStore,
-} from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+
 import { ScanFace } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';

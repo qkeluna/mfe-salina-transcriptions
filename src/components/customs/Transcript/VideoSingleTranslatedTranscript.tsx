@@ -14,7 +14,7 @@ import useTranslate from '@/hooks/useTranslate';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   TranslatedData,
   useTranslatedStore,

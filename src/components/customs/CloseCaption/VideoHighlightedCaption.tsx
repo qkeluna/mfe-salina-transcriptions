@@ -116,7 +116,7 @@ const VideoHighlightedCaption = ({
                 ),
               isHighlightedForOption3 &&
                 !isTranscriptEditing &&
-                'text-white bg-[#E05044]',
+                'bg-[#E05044] text-white',
             )}
             onClick={() => {
               jumpTime({
@@ -130,10 +130,10 @@ const VideoHighlightedCaption = ({
           >
             <p
               className={cn(
-                'inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 isHighlightedForOption1 &&
                   !isTranscriptEditing &&
-                  'text-white bg-[#E05044]',
+                  'bg-[#E05044] text-white',
                 isWordConfidenceOn &&
                   confidenceColor(
                     textData?.confidence || 100,
@@ -199,7 +199,7 @@ const VideoHighlightedCaption = ({
         <motion.span
           animate={motionStyle}
           className={cn(
-            'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',
+            'absolute -z-10 rounded-md bg-[#E05044] shadow-sm transition-all duration-100 ease-out',
           )}
         />
       )}

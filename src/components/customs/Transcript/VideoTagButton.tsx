@@ -19,7 +19,7 @@ const VideoTagButton = () => {
   return (
     <Button
       id="handle-tags-button-transcript"
-      className="font-semibold p-0 h-fit"
+      className="h-fit p-0 font-semibold"
       size="sm"
       variant="link"
       onClick={() => {

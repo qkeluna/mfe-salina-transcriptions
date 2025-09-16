@@ -6,7 +6,8 @@ import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';

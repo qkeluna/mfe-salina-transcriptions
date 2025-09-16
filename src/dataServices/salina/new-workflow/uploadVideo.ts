@@ -248,7 +248,7 @@ export const useUploadVideo = () => {
 
       return responseApi;
     } catch (error) {
-      console.log(error);
+      console.warn(error);
     }
   };
 

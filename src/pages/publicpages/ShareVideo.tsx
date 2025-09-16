@@ -307,7 +307,7 @@ const ShareVideo = () => {
 
   if (shareApiIsLoading) {
     return (
-      <div className="h-[40rem] flex justify-center items-center">
+      <div className="flex h-[40rem] items-center justify-center">
         <AnimatedLoader
           className="!me-0 aspect-square text-text-paragraph"
           height={25}
@@ -322,7 +322,7 @@ const ShareVideo = () => {
   }
 
   return (
-    <div className="flex flex-col bg-red-500/0 h-[calc(100svh-3.6rem)] border-t-2 border-stroke-card">
+    <div className="flex h-[calc(100svh-3.6rem)] flex-col border-t-2 border-stroke-card bg-red-500/0">
       <ResizablePanelGroup direction="horizontal" className="">
         <ResizablePanel minSize={50}>{/* <CloseCaption /> */}</ResizablePanel>
         <ResizableHandle
@@ -332,7 +332,7 @@ const ShareVideo = () => {
         />
 
         <ResizablePanel defaultSize={30} minSize={30}>
-          <div className="w-full h-full">
+          <div className="h-full w-full">
             <TranscriptVideo />
           </div>
         </ResizablePanel>

@@ -1,4 +1,4 @@
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEditingContext } from '../../Wrappers/EditingContext';
 import EditingToolbar from './EditingToolbar';
 

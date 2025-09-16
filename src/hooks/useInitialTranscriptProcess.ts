@@ -107,9 +107,7 @@ export const useInitialTranscriptProcess = ({
           if (value && value?.isComplete) return;
           setcachedTranscriptions(currentTranscription);
           setTranscription(
-            Object.values(
-              currentTranscription,
-            ).flat() as TranscriptionType[],
+            Object.values(currentTranscription).flat() as TranscriptionType[],
           );
           setTimeout(() => {
             getInitialTranscriptProcess(

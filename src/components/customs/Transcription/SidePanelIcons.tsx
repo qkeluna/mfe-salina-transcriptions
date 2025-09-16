@@ -3,12 +3,10 @@ import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import useMoveTime from '@/hooks/useMoveTime';
 import { cn } from '@/lib/utils';
-import {
-  transcribeStore,
-  useVideoStore,
-  videoPlayerStore,
-} from '@/zustand/stores';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { cloneElement } from 'react';
 import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';

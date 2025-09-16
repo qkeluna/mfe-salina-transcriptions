@@ -53,12 +53,12 @@ const ShareButton = ({ isDeleting }: Props) => {
   };
 
   return (
-    <div className="flex justify-center items-center">
-      <div className="fixed flex gap-3 bottom-16">
+    <div className="flex items-center justify-center">
+      <div className="fixed bottom-16 flex gap-3">
         <Button
           id="share-messages-button-chatroom"
           variant="secondary"
-          className="w-full md:w-full relative ml-6 mr-4"
+          className="relative ml-6 mr-4 w-full md:w-full"
           onClick={() => {
             handleShareChat({
               messages: selectedChatIds,

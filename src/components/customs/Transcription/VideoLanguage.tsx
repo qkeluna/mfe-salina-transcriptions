@@ -15,7 +15,7 @@ const VideoLanguage = () => {
     <Button
       id="transcribe-language-videotranslated"
       variant="outline"
-      className="pointer-events-none bg-background-main text-text-paragraph border-stroke-main"
+      className="pointer-events-none border-stroke-main bg-background-main text-text-paragraph"
     >
       {videoDetails?.transcribe_language || initialVideoLanguage || 'English'}
     </Button>

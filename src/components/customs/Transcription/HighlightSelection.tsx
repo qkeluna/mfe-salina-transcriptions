@@ -8,8 +8,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { useVideoStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 
 const highlightOptions = [
   {

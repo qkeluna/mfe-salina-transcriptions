@@ -3,20 +3,20 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
+import { useToast } from '@/components/ui/use-toast';
+import { useTranslateService } from '@/dataServices/salina/translateService';
+import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
+import useTranslate from '@/hooks/useTranslate';
+import { useVideo } from '@/hooks/useVideo';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
-import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
-import { PlusCircle } from 'lucide-react';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useMutation } from 'react-query';
-import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useVideo } from '@/hooks/useVideo';
-import { useToast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
-import { useTranslateService } from '@/dataServices/salina/translateService';
-import useTranslate from '@/hooks/useTranslate';
+import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { PlusCircle } from 'lucide-react';
+import { useMutation } from 'react-query';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 
 interface Props {
@@ -164,7 +164,7 @@ export const TimelineAddCard = ({
 
   return (
     <div
-      className={` absolute overflow-hidden rounded-xl `}
+      className="absolute overflow-hidden rounded-xl"
       style={{
         left: cardAlignmentStart + 7,
         right,
@@ -177,7 +177,7 @@ export const TimelineAddCard = ({
     >
       {/* Transcript Card */}
       {isAddTimestampLoading ? (
-        <div className="flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#d3d9e1] text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer my-2">
+        <div className="my-2 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#d3d9e1] text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer">
           <AnimatedLoader className="text-text-paragraph" />
         </div>
       ) : (
@@ -188,13 +188,13 @@ export const TimelineAddCard = ({
             }
           }}
           className={cn(
-            'flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#717171]/20 text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer my-2',
+            'my-2 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#717171]/20 text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer',
             (isAddTimestampLoading || isInShareVideo) &&
               'hover:cursor-not-allowed',
           )}
           title={isInShareVideo ? 'Sign in to add timestamp' : undefined}
         >
-          <PlusCircle className=" text-white" />
+          <PlusCircle className="text-white" />
         </div>
       )}
     </div>

@@ -11,6 +11,43 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 import TooltipWrapper from '../customs/Wrappers/TooltipWrapper';
 
+export const ModeToggleItems = () => {
+  const { setTheme } = useTheme();
+  const currentTheme = localStorage.getItem('vite-ui-theme');
+
+  return (
+    <>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'light' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('light')}
+      >
+        Light
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'dark' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('dark')}
+      >
+        Dark
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'system' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('system')}
+      >
+        System
+      </DropdownMenuItem>
+    </>
+  );
+};
+
 export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
   return (
     <DropdownMenu>
@@ -46,42 +83,5 @@ export const ModeToggleIcon = () => {
       <Moon className="absolute h-5 w-5 scale-0 text-text-paragraph transition-transform duration-300 dark:rotate-0 dark:scale-100" />
       <span className="sr-only">Toggle theme</span>
     </div>
-  );
-};
-
-export const ModeToggleItems = () => {
-  const { setTheme } = useTheme();
-  const currentTheme = localStorage.getItem('vite-ui-theme');
-
-  return (
-    <>
-      <DropdownMenuItem
-        className={cn(
-          'cursor-pointer hover:bg-hover-card',
-          currentTheme === 'light' && 'bg-home-card',
-        )}
-        onClick={() => setTheme('light')}
-      >
-        Light
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className={cn(
-          'cursor-pointer hover:bg-hover-card',
-          currentTheme === 'dark' && 'bg-home-card',
-        )}
-        onClick={() => setTheme('dark')}
-      >
-        Dark
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className={cn(
-          'cursor-pointer hover:bg-hover-card',
-          currentTheme === 'system' && 'bg-home-card',
-        )}
-        onClick={() => setTheme('system')}
-      >
-        System
-      </DropdownMenuItem>
-    </>
   );
 };

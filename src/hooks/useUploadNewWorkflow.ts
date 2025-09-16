@@ -11,7 +11,7 @@ async function PromisedUploadRequest(url: string, file: any) {
       },
     })
     .then((response) => {
-      console.log('ETag', url, file, response.headers['etag']);
+      console.warn('ETag', url, file, response.headers['etag']);
       if (response.headers) {
         return response.headers['etag'];
       }

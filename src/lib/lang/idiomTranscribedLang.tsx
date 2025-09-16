@@ -28,7 +28,7 @@ export const idiomsLang = {
       label: 'Paste to note',
       icon: (
         <Icon.ArrowDownHalfTriangle
-          className={cn('w-full stroke-icon-main -rotate-90')}
+          className={cn('w-full -rotate-90 stroke-icon-main')}
         />
       ),
       hasSubMenu: true,

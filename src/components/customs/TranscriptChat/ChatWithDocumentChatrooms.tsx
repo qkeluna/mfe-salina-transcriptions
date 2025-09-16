@@ -197,7 +197,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     <div
       className={cn(
         'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main px-6 py-4 text-text-paragraph',
-        showChatroom && 'w-full p-0 pt-2 space-y-[0.8rem]',
+        showChatroom && 'w-full space-y-[0.8rem] p-0 pt-2',
       )}
     >
       <div className="flex w-full min-w-0 items-center px-6">
@@ -368,7 +368,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {!isRefetching && <div ref={bottomRef} className="h-5 " />}
+      {!isRefetching && <div ref={bottomRef} className="h-5" />}
     </div>
   );
 };

@@ -5,7 +5,7 @@ import {
   IStreamUrlResponseSchema,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
-import { useTranslatedStore } from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import {
   getVttLink,
   IGetVttLinkRequestPayload,
@@ -53,7 +53,7 @@ const getFileLinksService = () => {
         translated: response.translated_vtt_file || '',
       });
     } catch (error) {
-      console.log(error);
+      console.warn(error);
     }
   };
 

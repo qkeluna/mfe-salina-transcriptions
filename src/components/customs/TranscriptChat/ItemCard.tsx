@@ -128,7 +128,7 @@ const ItemCard = ({
   return (
     <div
       className={cn(
-        'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph',
+        'group relative cursor-pointer overflow-hidden rounded-md border border-stroke-card bg-card-main p-4 text-text-paragraph shadow-sm transition-all duration-500 hover:bg-hover-card hover:shadow-lg',
         isSelectedForBulkDelete && 'bg-hover-dropdown',
       )}
       onClick={() => {
@@ -160,7 +160,7 @@ const ItemCard = ({
             // }}
           >
             <div className="flex items-center justify-between gap-4">
-              <p className="font-semibold bg-red-500/0 w-full text-[1.1rem] truncate">
+              <p className="w-full truncate bg-red-500/0 text-[1.1rem] font-semibold">
                 {typeof name === 'string' ? name : name.conversation_name}
               </p>
             </div>
@@ -179,7 +179,7 @@ const ItemCard = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between w-full">
+        <div className="flex w-full items-center justify-between">
           <span className="flex items-center justify-center gap-1 text-xxs">
             <Icon.ClockOutlined
               width={12}
@@ -198,12 +198,12 @@ const ItemCard = ({
                     className="cursor-pointer"
                     id="more-options-button-item-card"
                   >
-                    <MoreVertical className="h-4 font-normal rotate-90 cursor-pointer" />
+                    <MoreVertical className="h-4 rotate-90 cursor-pointer font-normal" />
                   </DropdownMenuTrigger>
                 </TooltipWrapper>
 
                 <DropdownMenuContent
-                  className="w-auto p-1 bg-background-main rounded-md shadow-sm"
+                  className="w-auto rounded-md bg-background-main p-1 shadow-sm"
                   align="start"
                 >
                   <DropdownMenuGroup>
@@ -211,7 +211,7 @@ const ItemCard = ({
                       id="edit-button-item-card"
                       key="edit-item-card"
                       textValue="Edit"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -235,7 +235,7 @@ const ItemCard = ({
                       id="delete-button-item-card"
                       key="delete-item-card"
                       textValue="delete"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -254,7 +254,7 @@ const ItemCard = ({
                       id="add-to-bookmark-button-item-card"
                       key="add-to-bookmark-collection"
                       textValue="add to collection"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -289,7 +289,7 @@ const ItemCard = ({
         </div>
       </div>
 
-      <div className="absolute aspect-square w-[2rem] rotate-45 bg-primary-500 transition-all opacity-0 group-hover:opacity-[1] left-0 top-0 -translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
     </div>
   );
 };

@@ -5,7 +5,7 @@ const Fallback = () => {
   const loaderColor = '#27286D';
 
   return (
-    <Flex variant="centered" className="w-full h-screen">
+    <Flex variant="centered" className="h-screen w-full">
       <BeatLoader
         color={loaderColor}
         size={25}

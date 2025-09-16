@@ -260,7 +260,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
       />
 
       <div className="flex items-center justify-between py-3">
-        <div className="flex gap-4 flex-1 bg-red-400/0">
+        <div className="flex flex-1 gap-4 bg-red-400/0">
           <div className="flex items-center gap-1">
             <Button
               ref={moveTimeButtonRef}
@@ -329,7 +329,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
             />
           </div>
 
-          <div className="flex gap-3 items-center">
+          <div className="flex items-center gap-3">
             <div className="relative">
               <Button
                 id="video-controller-for-volume"
@@ -355,7 +355,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
               />
               {showVolume && (
                 <div
-                  className="absolute bottom-10 bg-background-main border border-icon-main/20 rounded-md shadow-sm p-3 -translate-x-1/2 left-1/2"
+                  className="absolute bottom-10 left-1/2 -translate-x-1/2 rounded-md border border-icon-main/20 bg-background-main p-3 shadow-sm"
                   onMouseEnter={handleDivMouseEnter}
                   onMouseLeave={handleDivMouseLeave}
                 >
@@ -383,7 +383,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                   // onClick={() => setShowClosCaption(!showClosCaption)}
                   onClick={() => setShowCCMenu(!showCCMenu)}
                   onMouseLeave={handleButtonMouseLeave}
-                  className="p-0 hover:bg-transparent "
+                  className="p-0 hover:bg-transparent"
                   variant="ghost"
                   icon={
                     <Icon.CloseCaption
@@ -399,7 +399,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                   <div
                     onMouseEnter={handleDivMouseEnter}
                     onMouseLeave={handleDivMouseLeave}
-                    className="absolute h-fit w-[7rem] grid bg-background-main top-0 left-1/2 -translate-x-1/2 -translate-y-[100%] border border-background-main/20 rounded-md shadow-sm"
+                    className="absolute left-1/2 top-0 grid h-fit w-[7rem] -translate-x-1/2 -translate-y-[100%] rounded-md border border-background-main/20 bg-background-main shadow-sm"
                   >
                     {videoControllerLang.closeCaptionMenu.map((item) => {
                       return (
@@ -421,7 +421,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
                           }
                           variant="ghost"
                           className={cn(
-                            'capitalize cursor-pointer p-0 hover:bg-transparent text-left px-2 hover:text-text-paragraph',
+                            'cursor-pointer p-0 px-2 text-left capitalize hover:bg-transparent hover:text-text-paragraph',
                             // item.label === selectedCCToShow && 'bg-red-300',
                           )}
                         >
@@ -477,7 +477,7 @@ const VideoUploadController = ({ toggleFullScreen }: Props) => {
 
         <div
           className={cn(
-            'flex flex-col bg-red-500/0 w-[6.6rem]',
+            'flex w-[6.6rem] flex-col bg-red-500/0',
             isFullscreen && 'text-white',
           )}
         >

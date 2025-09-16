@@ -15,19 +15,19 @@ interface CaptionPillProps {
  */
 const CaptionSmallPills = ({ cpl, wpm, wps }: CaptionPillProps) => {
   return (
-    <div className="flex gap-3 items-center">
+    <div className="flex items-center gap-3">
       <div
         className={cn(
-          'outline-none rounded-[6px] font-medium !text-xxs text-placeholder-main flex-shrink-0',
+          'flex-shrink-0 rounded-[6px] !text-xxs font-medium text-placeholder-main outline-none',
           Math.floor(cpl || 0) > 40 && 'text-red-500',
         )}
       >
         {Math.floor(cpl || 0)} CPL
       </div>
-      <div className="outline-none rounded-[6px] font-medium text-xxs text-placeholder-main flex-shrink-0">
+      <div className="flex-shrink-0 rounded-[6px] text-xxs font-medium text-placeholder-main outline-none">
         {Math.floor(wps || 0)} WPS
       </div>
-      <div className="outline-none rounded-[6px] font-medium text-xxs text-placeholder-main flex-shrink-0">
+      <div className="flex-shrink-0 rounded-[6px] text-xxs font-medium text-placeholder-main outline-none">
         {Math.floor(wpm || 0)} WPM
       </div>
     </div>

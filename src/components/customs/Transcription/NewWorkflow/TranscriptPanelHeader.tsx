@@ -4,11 +4,9 @@ import { Button } from '@/components/ui';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import {
-  transcribeStore,
-  useTranslatedStore,
-  useVideoStore,
-} from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';

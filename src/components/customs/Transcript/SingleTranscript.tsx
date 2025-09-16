@@ -67,11 +67,11 @@ const SingleTranscript = ({ data, active }: SingleTranscriptProps) => {
             key={`text-${textData.word_segment_idx}`}
             id={`text-id-${textData?.timestamp_start}`}
             className={cn(
-              'rounded-[2px] px-[1px] cursor-pointer',
+              'cursor-pointer rounded-[2px] px-[1px]',
               isHighlightedText &&
                 activeWordKey?.word_segment_idx ===
                   textData?.word_segment_idx &&
-                'text-white bg-[#E05044]',
+                'bg-[#E05044] text-white',
             )}
             onClick={() => {
               handleMoveTime({
@@ -89,16 +89,16 @@ const SingleTranscript = ({ data, active }: SingleTranscriptProps) => {
   return (
     <div
       className={cn(
-        'pt-8 pb-4 flex items-start px-5 bg-blue-500/0 min-w-0',
+        'flex min-w-0 items-start bg-blue-500/0 px-5 pb-4 pt-8',
         selectedLanguageValue && 'w-[100%]',
         makewithairoute && 'px-0 pt-0',
       )}
     >
-      <div className="bg-red-500/0 w-full">
+      <div className="w-full bg-red-500/0">
         <div>
           <p
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] bg-blue-500/0 w-full break-words isolate relative',
+              'relative isolate w-full break-words bg-blue-500/0 text-[0.938rem] font-normal leading-[1.75rem]',
               active === timestamp_start &&
                 !isHighlightedText &&
                 'font-semibold',
@@ -114,13 +114,13 @@ const SingleTranscript = ({ data, active }: SingleTranscriptProps) => {
                 ref={animationRef}
                 // animate={motionStyle}
                 className={cn(
-                  'absolute bg-red-500 -z-10 h-8 transition-all ease-out duration-300 shadow-sm',
+                  'absolute -z-10 h-8 bg-red-500 shadow-sm transition-all duration-300 ease-out',
                 )}
               />
             )}
           </p>
 
-          <div className="flex items-center mt-4 gap-2 bg-red-400/0">
+          <div className="mt-4 flex items-center gap-2 bg-red-400/0">
             <Icon.ArrowLeftTriangle className="w-3" />
             <p className={cn('text-[0.75rem] text-black')}>{timestamp_end}</p>
           </div>

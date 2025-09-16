@@ -1,7 +1,8 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { cn } from '@/lib/utils';
-import { transcribeStore, useVideoStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { SearchIcon } from 'lucide-react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';

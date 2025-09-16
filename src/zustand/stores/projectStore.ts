@@ -1,6 +1,6 @@
+import { IProject } from '@/lib/typings/IProject';
 import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
-import { IProject } from '@/lib/typings/IProject';
 
 export interface ProjectStoreState {
   isCreateProjectModalOpen: boolean;

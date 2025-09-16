@@ -62,14 +62,14 @@ const ExpiringMessage = ({ message, createdDate, duration }: Props) => {
   return (
     <div className="text-text-paragraph">
       {!isImageExpired && (
-        <p className="text-left text-xs my-2 flex items-center gap-1">
+        <p className="my-2 flex items-center gap-1 text-left text-xs">
           <Icon icon="noto:bell" className="text-text-paragraph" /> {message}{' '}
           {formatRemainingTime(remainingTime)}
         </p>
       )}
 
       {(isImageExpired || !remainingTime) && (
-        <p className="text-left text-xs my-2 opacity-40">Image expired</p>
+        <p className="my-2 text-left text-xs opacity-40">Image expired</p>
       )}
     </div>
   );

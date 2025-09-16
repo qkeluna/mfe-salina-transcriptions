@@ -197,7 +197,7 @@ const TranscriptionOutlet = () => {
     <div
       ref={transcriptRef}
       className={cn(
-        'scrollbar bg-red-500/0 h-[calc(100svh-4.6rem)] top-0 isolate relative transition-all ease-in-out duration-500',
+        'scrollbar relative top-0 isolate h-[calc(100svh-4.6rem)] bg-red-500/0 transition-all duration-500 ease-in-out',
         showTimeline && 'h-[calc(100svh-13.3rem)]',
         isMakeWithAi && 'h-full pb-0',
         isInChapter && 'h-full overflow-hidden',
@@ -216,7 +216,7 @@ const TranscriptionOutlet = () => {
 
       <div
         className={cn(
-          'absolute top-0 -z-10 h-full w-full ',
+          'absolute top-0 -z-10 h-full w-full',
           translationTargetLanguage.label &&
             !hideTranslatedData &&
             'grid grid-cols-2',
