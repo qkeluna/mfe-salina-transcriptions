@@ -24,7 +24,7 @@ const TranslatedWordRender = ({
           <span
             key={`word-level-transcript-${word}-${i}`}
             className={cn(
-              'break-words min-w-0',
+              'min-w-0 break-words',
               //   isHighlightedForOption3 && 'text-white bg-[#E05044]',
             )}
           >
@@ -34,10 +34,10 @@ const TranslatedWordRender = ({
               //   key={`text-${textData?.timestamp_start}`}
               //   id={`text-id-${textData?.timestamp_start}`}
               className={cn(
-                'rounded-[4px] px-[.5px] text-transcript relative',
+                'relative rounded-[4px] px-[.5px] text-transcript',
                 !isTranscriptEditing &&
                   !isTranslationsEditing &&
-                  'hover:bg-accent-main hover:text-white cursor-pointer',
+                  'cursor-pointer hover:bg-accent-main hover:text-white',
                 // isWordConfidenceOn &&
                 //   confidenceColor(
                 //     textData?.confidence || 100,

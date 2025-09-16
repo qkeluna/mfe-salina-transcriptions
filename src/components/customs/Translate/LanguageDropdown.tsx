@@ -233,7 +233,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   return (
     <div
       className={cn(
-        'seletTranslationsLanguageDropdown flex flex-col p-2 gap-3 bg-background-main w-full py-2',
+        'seletTranslationsLanguageDropdown flex w-full flex-col gap-3 bg-background-main p-2 py-2',
         isFor === 'docs' && 'p-0',
       )}
     >

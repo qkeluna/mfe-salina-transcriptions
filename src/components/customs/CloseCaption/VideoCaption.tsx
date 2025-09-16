@@ -277,7 +277,7 @@ const VideoCaption = ({
       });
     } catch (error) {
       setCloseCaptionDetails(clonedCloseCaption as any);
-      console.log(error);
+      console.warn(error);
     }
   };
 

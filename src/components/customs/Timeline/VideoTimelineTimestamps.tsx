@@ -31,7 +31,7 @@ const VideoTimelineTimestamps = memo(({ timestamps, zoomSize }: Props) => {
     <div
       className={cn(
         'highlight-none overflow flex pb-1 text-xs text-gray-700',
-        isInChapter && 'overflow-hidden w-full flex justify-between',
+        isInChapter && 'flex w-full justify-between overflow-hidden',
         theme !== 'light' && 'text-text-paragraph',
       )}
       style={{ paddingLeft: -zoomSize / 2 }}

@@ -7,7 +7,7 @@ import {
   TranscribeSentence,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';

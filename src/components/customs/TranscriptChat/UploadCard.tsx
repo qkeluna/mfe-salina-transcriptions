@@ -254,7 +254,7 @@ const UploadCard = ({
         response.presigned_url,
         setchunckParts,
       ).then((value) => {
-        console.log('Chunking upload response', value);
+        console.warn('Chunking upload response', value);
         settotalChunkSize(value);
         setfileuploadstatus((prev) => ({
           ...prev,
@@ -262,7 +262,7 @@ const UploadCard = ({
         }));
       });
     } catch (error) {
-      console.log(error);
+      console.warn(error);
     }
   };
 
@@ -297,7 +297,7 @@ const UploadCard = ({
 
       PromisedUploadRequest(response.presigned_url[0], params.audioBlob).then(
         (response) => {
-          console.log(response);
+          console.warn(response);
           setfileuploadstatus((prev) => ({
             ...prev,
             audio: true,
@@ -305,7 +305,7 @@ const UploadCard = ({
         },
       );
     } catch (error) {
-      console.log(error);
+      console.warn(error);
       setDisplayCurrentStatus(
         transcriptionProcessLang.error('uploading audio'),
       );
@@ -361,7 +361,7 @@ const UploadCard = ({
     // const baseURL = "https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm";
     const ffmpeg = ffmpegRef.current;
     ffmpeg.on('log', ({ message }) => {
-      console.log(message);
+      console.warn(message);
     });
 
     ffmpeg.on('progress', ({ progress: progressValue }) => {
@@ -620,7 +620,7 @@ const UploadCard = ({
         }
       })
       .catch(async (error) => {
-        console.log(error);
+        console.warn(error);
         setDisplayCurrentStatus(
           transcriptionProcessLang.error('preparing transcript'),
         );
@@ -646,7 +646,7 @@ const UploadCard = ({
           }
         },
         onError: async (error: any) => {
-          console.log(error);
+          console.warn(error);
           setDisplayCurrentStatus(
             transcriptionProcessLang.error('creating file'),
           );
@@ -720,7 +720,7 @@ const UploadCard = ({
         }
       })
       .catch(async (error) => {
-        console.log(error);
+        console.warn(error);
         setDisplayCurrentStatus(
           transcriptionProcessLang.error('completing upload'),
         );
@@ -1074,8 +1074,8 @@ const UploadCard = ({
 
   useEffect(() => {
     crossOriginIsolationCheckerWorker.onmessage = (event) => {
-      console.log({ crossOriginIsolated: event.data });
-      console.log({ event });
+      console.warn({ crossOriginIsolated: event.data });
+      console.warn({ event });
 
       if (!event.data) {
         toast({

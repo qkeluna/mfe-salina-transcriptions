@@ -1,7 +1,7 @@
 import { ISegments, TranscriptionType } from '@/zustand/stores/videoStore';
 
 export const adjustAndCombineSegments = (data: TranscriptionType[]) => {
-  let globalSegmentIdx = 0;
+  const globalSegmentIdx = 0;
 
   return data.map((item) => {
     const combinedText = item.segments.map((s) => s.timestamp_text).join(' ');
@@ -15,7 +15,7 @@ export const adjustAndCombineSegments = (data: TranscriptionType[]) => {
       timestamp_end: timestampEnd, // End from last segment
       segments: item.segments.map((segment: any) => ({
         ...segment,
-        segment_idx: globalSegmentIdx++, // Ensure incremental indexing
+        segment_idx: globalSegmentIdx + 1, // Ensure incremental indexing
       })),
     };
   });

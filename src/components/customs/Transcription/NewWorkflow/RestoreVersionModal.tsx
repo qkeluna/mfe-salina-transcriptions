@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useQueryClient } from 'react-query';
 import { getTranslationService } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useTranslate from '@/hooks/useTranslate';
 import Heading from '../../Typography/Heading';
 
@@ -140,7 +140,7 @@ const RestoreVersionModal = ({
         Warning
       </Heading>
 
-      <p className="text-text-paragraph text-sm">
+      <p className="text-sm text-text-paragraph">
         Restoring this version will replace all previous versions. Are you sure
         you want to proceed?
       </p>

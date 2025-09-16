@@ -1,8 +1,8 @@
 const VideoPipModal = () => {
   return (
-    <div className="flex flex-col justify-center gap-6 w-full pt-8 pb-4 px-2">
+    <div className="flex w-full flex-col justify-center gap-6 px-2 pb-4 pt-8">
       <iframe
-        className="w-full h-[200px]"
+        className="h-[200px] w-full"
         src="https://www.youtube.com/embed/cS5hCD-CddY"
         title="YouTube video player"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

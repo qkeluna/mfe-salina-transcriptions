@@ -1,4 +1,4 @@
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 
 const useResetEdits = () => {
   const {

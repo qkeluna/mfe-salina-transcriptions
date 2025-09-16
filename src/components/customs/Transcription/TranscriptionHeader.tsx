@@ -21,6 +21,7 @@ import { useDownloadTranscriptService } from '@/dataServices/salina/downloadTran
 import { useShareTranscribe } from '@/dataServices/salina/share';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { cn, getTranslationService } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -43,7 +44,6 @@ import {
 } from 'react-router-dom';
 import { Flex } from '../Wrappers';
 import SalinaTranscribeButton from './SalinaTranscribeButton';
-import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 
 /**
  * Renders the header for the transcription interface, providing controls
@@ -244,18 +244,18 @@ const TranscriptionHeader = () => {
   }, []);
 
   return (
-    <div className=" bg-red-500/0 h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center">
+    <div className="flex h-[48px] items-center justify-between border-b-[1px] border-stroke-card bg-red-500/0">
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Icon.Back className="size-4 mt-1" />}
+          icon={<Icon.Back className="mt-1 size-4" />}
           id="transcript-back-button"
           className=""
           size="sm"
           onClick={handleNavigatePage}
         />
       </div>
-      <div className="flex h-full gap-4 items-center bg-red-500/0">
+      <div className="flex h-full items-center gap-4 bg-red-500/0">
         {transcriptionLang.links.map((link) => {
           const isChapterLink =
             link.path === 'chapter' && videoDetails?.is_youtube_cc;
@@ -265,7 +265,7 @@ const TranscriptionHeader = () => {
               id={`transcription-header-route-${link.label}`}
               key={`transcription-header-key-${link.label}`}
               className={cn(
-                'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap',
+                'relative flex h-full items-center whitespace-nowrap text-[.9rem] text-sm',
                 link.disabled && 'pointer-events-none opacity-50',
                 link.hide && 'hidden',
               )}
@@ -280,7 +280,7 @@ const TranscriptionHeader = () => {
                       {link.label}
                     </div>
                   </HoverCardTrigger>
-                  <HoverCardContent className="w-fit py-1 px-2" align="center">
+                  <HoverCardContent className="w-fit px-2 py-1" align="center">
                     <p className="text-center text-sm">
                       <span>
                         {transcriptionLang.hover.chapter.split('\n')[0]}
@@ -298,7 +298,7 @@ const TranscriptionHeader = () => {
                   key={`learn-nav-outlet-${link.label}`}
                   className={({ isActive }) => {
                     const active = isActive
-                      ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold'
+                      ? 'z-[50] font-semibold text-primary-500 after:absolute after:-bottom-[1px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-primary-500 after:content-[""]'
                       : '';
 
                     return `${active} block`; // style for active route
@@ -317,7 +317,7 @@ const TranscriptionHeader = () => {
                 >
                   {link.path === 'makewithai' ? (
                     <span className="flex gap-1">
-                      <Icon.MagicWand className="w-4 h-4" />
+                      <Icon.MagicWand className="h-4 w-4" />
                       {link.label}
                     </span>
                   ) : (
@@ -331,12 +331,12 @@ const TranscriptionHeader = () => {
       </div>
 
       {makewithairoute && (
-        <div className="border-x border-stroke-card px-4 xl:px-20 h-full items-center justify-center">
-          <Flex className="gap-6 h-full items-center">
+        <div className="h-full items-center justify-center border-x border-stroke-card px-4 xl:px-20">
+          <Flex className="h-full items-center gap-6">
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-gray-200 p-0.5 rounded-md cursor-pointer hover:bg-gray-400 duration-300"
+                  className="cursor-pointer rounded-md bg-gray-200 p-0.5 duration-300 hover:bg-gray-400"
                   onClick={() => {
                     setIsVideoPlaying(false);
                     setShowVideo(!showVideo);
@@ -347,11 +347,11 @@ const TranscriptionHeader = () => {
                   }}
                 >
                   <Icon.Video2NoBG
-                    className={`w-5 h-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-black'}`}
+                    className={`h-5 w-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showVideo ? 'Show video' : 'Hide video'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -359,7 +359,7 @@ const TranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-gray-200 cursor-pointer p-0.5 rounded-md hover:bg-gray-400 duration-300"
+                  className="cursor-pointer rounded-md bg-gray-200 p-0.5 duration-300 hover:bg-gray-400"
                   onClick={() => {
                     setShowVideo(false);
                     setShowTranscriptWithCC(false);
@@ -368,11 +368,11 @@ const TranscriptionHeader = () => {
                   }}
                 >
                   <Icon.ChatBubbleIcon
-                    className={`w-5 h-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-black'}`}
+                    className={`h-5 w-5 ${showChatroom === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showChatroom ? 'Show chat' : 'Hide chat'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -380,7 +380,7 @@ const TranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-gray-200 p-0.5 rounded-md cursor-pointer hover:bg-gray-400 duration-300"
+                  className="cursor-pointer rounded-md bg-gray-200 p-0.5 duration-300 hover:bg-gray-400"
                   onClick={() => {
                     setShowVideo(false);
                     setShowTranscriptWithCC(false);
@@ -397,13 +397,13 @@ const TranscriptionHeader = () => {
                 >
                   <Icon.Note
                     className={cn(
-                      'w-5 h-5 text-black',
+                      'h-5 w-5 text-black',
                       showNotes && 'text-[#E05044]',
                     )}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showNotes ? 'Show notes' : 'Hide notes'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -411,7 +411,7 @@ const TranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-gray-200 p-0.5 rounded-md cursor-pointer hover:bg-gray-400 duration-300"
+                  className="cursor-pointer rounded-md bg-gray-200 p-0.5 duration-300 hover:bg-gray-400"
                   onClick={() => {
                     setShowNotes(false);
                     setShowVideo(false);
@@ -420,11 +420,11 @@ const TranscriptionHeader = () => {
                   }}
                 >
                   <Icon.SpeechToText
-                    className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-black'}`}
+                    className={`h-5 w-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-black'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>
                   {!showTranscriptWithCC
                     ? 'Show transcript'
@@ -436,8 +436,8 @@ const TranscriptionHeader = () => {
         </div>
       )}
 
-      <div className="flex bg-red-500/0 h-full gap-2 items-center justify-end">
-        <div className="flex items-center justify-center bg-red-500/0 gap-2">
+      <div className="flex h-full items-center justify-end gap-2 bg-red-500/0">
+        <div className="flex items-center justify-center gap-2 bg-red-500/0">
           <HoverCard openDelay={1} closeDelay={1}>
             <HoverCardTrigger className="flex">
               <Switch
@@ -455,7 +455,7 @@ const TranscriptionHeader = () => {
             )}
           </HoverCard>
 
-          <p className="font-semibold text-[14px]">Highlight</p>
+          <p className="text-[14px] font-semibold">Highlight</p>
         </div>
         <SalinaTranscribeButton />
         <div className="flex items-center justify-center">
@@ -482,7 +482,7 @@ const TranscriptionHeader = () => {
                 loaderWidth={15}
               />
             </HoverCardTrigger>
-            <HoverCardContent className="w-fit py-1 px-2" align="center">
+            <HoverCardContent className="w-fit px-2 py-1" align="center">
               <p>Share</p>
             </HoverCardContent>
           </HoverCard>
@@ -496,23 +496,23 @@ const TranscriptionHeader = () => {
                     disabled={!!processStatus?.statusInPercentage}
                     icon={<Icon.Download className="w-5" />}
                     variant="ghost"
-                    className="!text-[14px] "
+                    className="!text-[14px]"
                     childClass={cn(
                       'capitalize font-semibold flex-row-reverse !text-[14px]',
                     )}
                   />
                 </HoverCardTrigger>
-                <HoverCardContent className="w-fit py-1 px-2" align="center">
+                <HoverCardContent className="w-fit px-2 py-1" align="center">
                   <p>Download</p>
                 </HoverCardContent>
               </HoverCard>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className=" px-2">
+            <DropdownMenuContent className="px-2">
               <DropdownMenuItem
                 id="transcription-salina-download-transcript-srt"
                 key="srt"
                 textValue="srt"
-                className={`cursor-pointer `}
+                className="cursor-pointer"
                 onClick={() => {
                   handleDownloadTranscript('srt', false);
                 }}
@@ -527,7 +527,7 @@ const TranscriptionHeader = () => {
                 id="transcription-salina-download-transcript-vvt"
                 key="vtt"
                 textValue="vtt"
-                className={`cursor-pointer `}
+                className="cursor-pointer"
                 onClick={() => {
                   handleDownloadTranscript('vtt', false);
                 }}
@@ -542,7 +542,7 @@ const TranscriptionHeader = () => {
                 id="transcription-salina-download-transcript-txt"
                 key="txt"
                 textValue="txt"
-                className={`cursor-pointer `}
+                className="cursor-pointer"
                 onClick={() => {
                   handleDownloadTranscript('txt', false);
                 }}
@@ -560,7 +560,7 @@ const TranscriptionHeader = () => {
                       id="translation-salina-download-transcript-srt"
                       key="srt"
                       textValue="srt"
-                      className={`cursor-pointer `}
+                      className="cursor-pointer"
                       onClick={() => {
                         handleDownloadTranscript('srt', true);
                       }}
@@ -571,7 +571,7 @@ const TranscriptionHeader = () => {
                       id="translation-salina-download-transcript-vtt"
                       key="vtt"
                       textValue="vtt"
-                      className={`cursor-pointer `}
+                      className="cursor-pointer"
                       onClick={() => {
                         handleDownloadTranscript('vtt', true);
                       }}
@@ -582,7 +582,7 @@ const TranscriptionHeader = () => {
                       id="translation-salina-download-transcript-txt"
                       key="txt"
                       textValue="txt"
-                      className={`cursor-pointer `}
+                      className="cursor-pointer"
                       onClick={() => {
                         handleDownloadTranscript('txt', true);
                       }}
@@ -603,7 +603,7 @@ const TranscriptionHeader = () => {
                   icon={
                     <Icon.VideoToggle
                       className={cn(
-                        'w-[1.4rem] text-black ',
+                        'w-[1.4rem] text-black',
                         showVideo && 'rotate-180 scale-y-[-1] text-primary-500',
                       )}
                     />
@@ -617,7 +617,7 @@ const TranscriptionHeader = () => {
                   }}
                 />
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{showVideo ? 'Hide video' : 'Show video'}</p>
               </HoverCardContent>
             </HoverCard>

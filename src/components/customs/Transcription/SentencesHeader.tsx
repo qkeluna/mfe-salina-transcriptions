@@ -15,7 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { idiomsLang } from '@/lib/lang/idiomTranscribedLang';
 import { cn } from '@/lib/utils';
-import { useVideoStore } from '@/zustand/stores';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { MenuType, useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';

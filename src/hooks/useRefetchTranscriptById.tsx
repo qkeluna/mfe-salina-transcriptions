@@ -6,7 +6,8 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useQueryClient } from 'react-query';

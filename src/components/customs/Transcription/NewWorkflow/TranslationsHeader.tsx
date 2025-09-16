@@ -36,7 +36,7 @@ import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import { videoPlayerStore } from '@/zustand/stores';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';

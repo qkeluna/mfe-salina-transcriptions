@@ -38,7 +38,7 @@ type GetTranslationProgressResponse = {
   };
 };
 
-type reprocessTrasnlatePayload = {
+type ReprocessTranslatePayload = {
   process_id: string;
   translated_by: string;
   paragraph_id?: string;
@@ -71,7 +71,7 @@ const userTranslateRequestService = () => {
   };
 
   const userTranslateRequestForWordMathchCount = async (
-    payload: reprocessTrasnlatePayload,
+    payload: ReprocessTranslatePayload,
   ) => {
     const response = await POST<any>({
       url: SALINA.TRANSCRIBE.POST.CREATE_TRANSLATION_WORD_MATCH_COUNT,

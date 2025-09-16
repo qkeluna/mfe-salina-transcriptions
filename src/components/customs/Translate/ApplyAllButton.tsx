@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import useTranslate from '@/hooks/useTranslate';
 import { getTranslationService } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
@@ -61,10 +61,10 @@ const ApplyAllButton = () => {
     <>
       <Button
         disabled={applied}
-        className="h-full px-2 group"
+        className="group h-full px-2"
         variant="ghost"
         icon={
-          <Icon.CheckList className="text-icon-main size-5 group-hover:text-black" />
+          <Icon.CheckList className="size-5 text-icon-main group-hover:text-black" />
         }
         onClick={() => setIsApplyModalOpen(true)}
       />
@@ -80,7 +80,7 @@ const ApplyAllButton = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>
               <div className="flex items-center gap-2">
-                <Icon.WarningIcon className="text-yellow-500 w-[1.3rem]" />
+                <Icon.WarningIcon className="w-[1.3rem] text-yellow-500" />
                 <div>
                   <AlertDialogHeader>
                     <AlertDialogTitle className="flex gap-2">

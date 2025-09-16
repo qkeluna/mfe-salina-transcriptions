@@ -18,13 +18,13 @@ const ProofreadProgress = () => {
   }, [closeCaptionDetails]);
 
   return (
-    <div className="flex justify-between gap-4 items-center font-normal">
+    <div className="flex items-center justify-between gap-4 font-normal">
       <p className="text-[12px] leading-[20px] text-text-paragraph">
         Proofread
       </p>
       <div className="w-full">
         <ProgressBar
-          className="border-none "
+          className="border-none"
           innerClassName="#32D291"
           progress={`${Math.round(proofreadPercent)}`}
         />

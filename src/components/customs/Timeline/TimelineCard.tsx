@@ -360,7 +360,7 @@ export const TimelineCard = ({
 
   return (
     <div
-      className="absolute flex rounded-[4px] py-1 cursor-pointer z-10"
+      className="absolute z-10 flex cursor-pointer rounded-[4px] py-1"
       style={{
         left: cardAlignmentStart,
         right,
@@ -379,16 +379,12 @@ export const TimelineCard = ({
       }}
     >
       {/* Transcript Card */}
-      <div className="relative rounded-[4px] py-1 px-2">
-        <div
-          className={`card-container select-none flex h-[38px] w-full items-center 
-             rounded-[4px]  bg-background-main hover:bg-hover-main text-xs
-             text-text-paragraph leading-[14.52px] active-container`}
-        >
+      <div className="relative rounded-[4px] px-2 py-1">
+        <div className="card-container active-container flex h-[38px] w-full select-none items-center rounded-[4px] bg-background-main text-xs leading-[14.52px] text-text-paragraph hover:bg-hover-main">
           {/* thumb left for adjusting the width from the left side */}
           <div
             className={cn(
-              'absolute left-1 h-[38px] w-2 ',
+              'absolute left-1 h-[38px] w-2',
               !isInShareVideo && 'thumb',
             )}
             style={{
@@ -402,7 +398,7 @@ export const TimelineCard = ({
             }}
           />
           <div
-            className={`mx-4 `}
+            className="mx-4"
             onMouseDown={(e) => {
               if (isInShareVideo) return;
 
@@ -411,7 +407,7 @@ export const TimelineCard = ({
           >
             {/* Caption */}
             <div
-              className="ellipsisText  p-0 text-xs text-ellipsis"
+              className="ellipsisText text-ellipsis p-0 text-xs"
               style={{
                 width: cardParagraphWidth,
               }}
@@ -420,9 +416,7 @@ export const TimelineCard = ({
 
               {!transcript.timestamp_text?.length && (
                 <div className="align-center flex h-full w-full">
-                  <div
-                    className={` w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]`}
-                  />
+                  <div className="w-full border-b-[1px] border-[#8a8a8a] hover:border-[#171719]" />
                 </div>
               )}
             </div>
@@ -430,7 +424,7 @@ export const TimelineCard = ({
           {/* thumb right for adjusting the width from the right side */}
           <div
             className={cn(
-              ' absolute right-[8px] h-[38px] w-2',
+              'absolute right-[8px] h-[38px] w-2',
               !isInShareVideo && 'thumb',
             )}
             style={{

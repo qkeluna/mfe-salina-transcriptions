@@ -261,23 +261,23 @@ const Timeline = forwardRef(
 
     return (
       <div
-        className={`bg-background-main text-text-paragraph w-full relative ${makewithaiRoute && 'hidden'}`}
+        className={`relative w-full bg-background-main text-text-paragraph ${makewithaiRoute && 'hidden'}`}
       >
-        <div className="flex items-center justify-start w-full border-t-2 border-b-2 border-solid border-hover-dropdown">
+        <div className="flex w-full items-center justify-start border-b-2 border-t-2 border-solid border-hover-dropdown">
           <Button
             id="show-timeline-button"
             variant="ghost"
             onClick={() => {
               setShowTimelineInStore(!showTimeline);
             }}
-            className="underline text-xs font-medium h-6 ml-4 hover:bg-hover-icon hover:text-text-paragraph"
+            className="ml-4 h-6 text-xs font-medium underline hover:bg-hover-icon hover:text-text-paragraph"
             size="sm"
           >
             {showTimeline ? 'Hide' : 'Show'} Timeline
           </Button>
           {showTimeline && !isInChapter && (
             <TimelineControls
-              className="flex items-center justify-end "
+              className="flex items-center justify-end"
               onZoomIn={() => handleOnZoom('in')}
               onZoomOut={() => handleOnZoom('out')}
               //   onReset={() => handleOnZoom('reset')}
@@ -286,7 +286,7 @@ const Timeline = forwardRef(
         </div>
         <motion.div
           className={cn(
-            'group relative flex flex-col overflow-hidden w-[calc(100vw-80px)]',
+            'group relative flex w-[calc(100vw-80px)] flex-col overflow-hidden',
             user.token === '' && 'w-screen',
             isInChapter && `w-[${pixelValue}]`,
           )}
@@ -311,7 +311,7 @@ const Timeline = forwardRef(
                 >
                   <TimelineIndicator />
                 </div>
-                <div className="flex h-full w-full shrink flex-col justify-end bg-background-main ">
+                <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                   <TimelineTimestamps
                     timestamps={timestamps}
                     zoomSize={zoomSize}
@@ -320,9 +320,9 @@ const Timeline = forwardRef(
                     isWaveformReady={isWaveformReady}
                   />
                 </div>
-                <div className="relative w-full bg-input-and-foreground-main h-[54px]">
+                <div className="relative h-[54px] w-full bg-input-and-foreground-main">
                   <div
-                    className={` absolute left-0 right-[-100px] z-0 ${
+                    className={`absolute left-0 right-[-100px] z-0 ${
                       videoPlayer.videoDuration === 0 && 'hidden'
                     }`}
                   >
@@ -339,13 +339,13 @@ const Timeline = forwardRef(
 
                 <div className="relative">
                   <div
-                    className="bg-input-and-foreground-main h-[54px] pl-4 pr-[26px]"
+                    className="h-[54px] bg-input-and-foreground-main pl-4 pr-[26px]"
                     ref={ref as React.MutableRefObject<null>}
                     id="waveform"
                   />
                   {!isWaveformReady ? (
                     <div
-                      className="absolute top-1/2 left-4 transform -translate-y-1/2 text-xs text-[#b3b3b3]"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 transform text-xs text-[#b3b3b3]"
                       style={{ width: pixelValue }}
                     >
                       <AudioWaveformSkeleton
@@ -372,13 +372,13 @@ const Timeline = forwardRef(
                 <section className="min-w-[48%] bg-input-custom-textarea" />
                 <section
                   ref={timelineCardSectionRef}
-                  className=" grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
+                  className="grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
                   style={{
                     width: timelineWidth,
                   }}
                 >
                   <TimelineIndicator />
-                  <div className=" flex h-full w-full shrink flex-col justify-end bg-background-main">
+                  <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     <TimelineTimestamps
                       timestamps={timestamps}
                       zoomSize={zoomSize}
@@ -387,9 +387,9 @@ const Timeline = forwardRef(
                       isWaveformReady={isWaveformReady}
                     />
                   </div>
-                  <div className=" relative w-full justify-items-stretch bg-input-custom-textarea h-[54px]">
+                  <div className="relative h-[54px] w-full justify-items-stretch bg-input-custom-textarea">
                     <div
-                      className={` absolute left-0 right-[-100px] z-0 ${
+                      className={`absolute left-0 right-[-100px] z-0 ${
                         videoPlayer.videoDuration === 0 && 'hidden'
                       }`}
                     >
@@ -405,13 +405,13 @@ const Timeline = forwardRef(
 
                   <div className="relative">
                     <div
-                      className="bg-input-and-foreground-main h-[54px] pl-4 pr-[26px]"
+                      className="h-[54px] bg-input-and-foreground-main pl-4 pr-[26px]"
                       ref={ref as React.MutableRefObject<null>}
                       id="waveform"
                     />
                     {!isWaveformReady ? (
                       <div
-                        className="absolute top-1/2 left-4 transform -translate-y-1/2 text-xs text-[#b3b3b3]"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 transform text-xs text-[#b3b3b3]"
                         style={{ width: timelineWidth }}
                       >
                         <AudioWaveformSkeleton
@@ -430,7 +430,7 @@ const Timeline = forwardRef(
                       onRelease={onRelease}
                       onDrag={handleOnTimelineDrag}
                       onGrab={onGrab}
-                      className="active:cursor-grabbing absolute bottom-0 z-[11] h-14  cursor-grabbing rounded-lg bg-transparent hover:cursor-grab"
+                      className="absolute bottom-0 z-[11] h-14 cursor-grabbing rounded-lg bg-transparent hover:cursor-grab active:cursor-grabbing"
                     />
                   )}
                 </section>

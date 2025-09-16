@@ -243,7 +243,7 @@ const TranslatedTo = () => {
   return (
     <div
       className={cn(
-        ' flex relative bg-white',
+        'relative flex bg-white',
         (isMakeWithAi || isInChapterRoute) && 'hidden',
         translationTargetLanguage.label &&
           !hideTranslatedData &&
@@ -252,7 +252,7 @@ const TranslatedTo = () => {
     >
       <div
         className={cn(
-          'relative py-4 px-2 bg-white',
+          'relative bg-white px-2 py-4',
           !hideTranslatedData && 'px-4',
         )}
       >
@@ -265,7 +265,7 @@ const TranslatedTo = () => {
         </Button>
 
         {!hideTranslatedData && translationTargetLanguage.label && (
-          <p className="absolute top-1/2 right-10 -translate-y-1/2 font-medium text-[.9rem] hidden">
+          <p className="absolute right-10 top-1/2 hidden -translate-y-1/2 text-[.9rem] font-medium">
             {videoDetails?.transcribe_word_timestamps ? 'Salina' : 'Youtube '}
             Transcript
           </p>
@@ -283,7 +283,7 @@ const TranslatedTo = () => {
         <LanguageDropdownButton isFor="video" />
       </div>
 
-      <div className="absolute top-1/2 right-5 -translate-y-1/2 flex items-center gap-[.5rem] bg-red-500/0">
+      <div className="absolute right-5 top-1/2 flex -translate-y-1/2 items-center gap-[.5rem] bg-red-500/0">
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
             disabled={
@@ -299,7 +299,7 @@ const TranslatedTo = () => {
           >
             <Button
               id="selected-menu-button-translatedto"
-              className="capitalize bg-white"
+              className="bg-white capitalize"
               variant="outline"
               icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
               childClass="flex-row-reverse"
@@ -318,7 +318,7 @@ const TranslatedTo = () => {
                   id={`${itemMenu.label}-item-translatedTo`}
                   key={`${itemMenu.label}-key-translatedTo`}
                   className={cn(
-                    'capitalize cursor-pointer',
+                    'cursor-pointer capitalize',
                     itemMenu.disable && 'pointer-events-none opacity-50',
                   )}
                   onClick={() => {
@@ -337,7 +337,7 @@ const TranslatedTo = () => {
         </DropdownMenu>
 
         {hideTranslatedData && (
-          <p className=" font-medium text-[.9rem] hidden">
+          <p className="hidden text-[.9rem] font-medium">
             {videoDetails?.is_youtube_cc ? 'Youtube ' : 'Salina '}
             Transcript
           </p>

@@ -183,13 +183,13 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     <div
       ref={videoContainerRef}
       className={cn(
-        ' relative isolate group rounded-md h-full w-full bg-red-500/0',
+        'group relative isolate h-full w-full rounded-md bg-red-500/0',
       )}
     >
       {(type || videoDetails?.upload_file_type) === 'audio' && (
         <Icon.AudioSound
           className={cn(
-            'w-[5rem] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%] text-icon-main',
+            'absolute left-1/2 top-1/2 aspect-square w-[5rem] -translate-x-1/2 -translate-y-[70%] text-icon-main',
             isPip && '-translate-y-1/2',
           )}
         />
@@ -199,7 +199,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
         <Flex
           variant={`${isInTranscription || isInVideoRoute ? 'betweenCentered' : 'endCentered'}`}
           className={cn(
-            'w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50',
+            'invisible absolute top-0 z-10 w-full bg-black/50 px-2 transition-all duration-150 group-hover:visible',
             (type || videoDetails?.upload_file_type) !== 'audio' && 'top-1',
             !showPip && 'hidden',
           )}
@@ -216,14 +216,14 @@ const VideoPlayer = ({ isPip = false }: Props) => {
                 setShowTranscriptWithCC(false);
               }}
               variant="ghost"
-              className="h-fit p-0 hover:bg-tranparent"
+              className="hover:bg-tranparent h-fit p-0"
               icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
             />
           )}
 
           <Icon.Drag
             className={cn(
-              'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
+              'h-8 w-8 cursor-grab fill-white active:cursor-grabbing',
             )}
           />
         </Flex>

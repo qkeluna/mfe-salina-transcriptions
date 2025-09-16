@@ -37,7 +37,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
             <p className="flex w-full text-sm">
               {ellipseText(file.file_name || file.title || '', 50)}
             </p>
-            <div className="m-0 flex items-center gap-1 p-0 text-[.7rem] leading-3 uppercase">
+            <div className="m-0 flex items-center gap-1 p-0 text-[.7rem] uppercase leading-3">
               <span className="text-placeholder-main">
                 {file.file_type && convertMimeToExtension(file.file_type)}
               </span>

@@ -17,7 +17,7 @@ export const TimelineControls = ({ onZoomIn, onZoomOut, className }: Props) => {
 
   return (
     <div
-      className={`bg-background-main text-text-paragraph w-full mr-6 ${className}`}
+      className={`mr-6 w-full bg-background-main text-text-paragraph ${className}`}
     >
       {/* Zoom Out */}
       <Button

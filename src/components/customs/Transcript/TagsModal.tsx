@@ -144,13 +144,13 @@ const TagsModal = () => {
       </Heading>
       <div
         className={cn(
-          'w-full grid grid-cols-[1fr,_5rem] gap-2 bg-red-500/0',
+          'grid w-full grid-cols-[1fr,_5rem] gap-2 bg-red-500/0',
           isInSharePath && 'hidden',
         )}
       >
         <Input
           id="tags-input-tagmodal"
-          className="bg-background-main border-stroke-card"
+          className="border-stroke-card bg-background-main"
           placeholder="Separate tags with a comma"
           value={inputTags}
           onChange={(e) => {
@@ -173,7 +173,7 @@ const TagsModal = () => {
           Add
         </Button>
         {existingTags.length !== 0 && (
-          <p className="scrollbar text-[.8rem] text-red-500 flex gap-1 flex-wrap max-h-[8rem]">
+          <p className="scrollbar flex max-h-[8rem] flex-wrap gap-1 text-[.8rem] text-red-500">
             Tags Already Exist
             {existingTags.map((tag) => {
               return <span>{`'${tag}'`}</span>;
@@ -183,14 +183,14 @@ const TagsModal = () => {
       </div>
 
       {/* TAGS */}
-      <div className="flex gap-2 w-full flex-wrap">
+      <div className="flex w-full flex-wrap gap-2">
         {tagList &&
           tagList?.map((tag) => (
             <div key={tag}>
               <Button
                 id={`${tag}-button`}
                 className={cn(
-                  'flex h-full max-h-9 cursor-default border border-stroke-card rounded-full items-center gap-1 bg-background-main hover:bg-hover-main hover:text-text-paragraph px-2 py-1 font-semibold',
+                  'flex h-full max-h-9 cursor-default items-center gap-1 rounded-full border border-stroke-card bg-background-main px-2 py-1 font-semibold hover:bg-hover-main hover:text-text-paragraph',
                   theme === 'light' && 'bg-background-600',
                 )}
                 childClass="flex-row-reverse"
@@ -201,7 +201,7 @@ const TagsModal = () => {
                     id={`remove-${tag}-button-modal`}
                     variant="ghost"
                     className={cn(
-                      'cursor-pointer rounded-full h-4 w-4 p-0 m-0 flex items-center justify-center',
+                      'm-0 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full p-0',
                       isInSharePath && 'hidden',
                     )}
                     onClick={() => handleRemoveTag(tag)}
@@ -211,7 +211,7 @@ const TagsModal = () => {
                 }
               >
                 <p
-                  className="flex-grow truncate break-all max-w-[200px]"
+                  className="max-w-[200px] flex-grow truncate break-all"
                   title={tag}
                 >
                   {tag}

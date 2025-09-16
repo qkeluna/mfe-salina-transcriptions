@@ -53,17 +53,17 @@ const TranscriptWithCC = ({ hideHeader }: Props) => {
   return (
     <div
       className={cn(
-        'h-full mt-4 space-y-4',
-        isInChapter && 'border-l-2 mt-0 py-4',
+        'mt-4 h-full space-y-4',
+        isInChapter && 'mt-0 border-l-2 py-4',
       )}
     >
       <div
         className={cn(
-          'flex justify-between w-full px-4 items-center',
+          'flex w-full items-center justify-between px-4',
           hideHeader && 'hidden',
         )}
       >
-        <Flex className="gap-2 w-fit">
+        <Flex className="w-fit gap-2">
           <Select
             defaultValue="closed_caption"
             onValueChange={(e) => {
@@ -71,7 +71,7 @@ const TranscriptWithCC = ({ hideHeader }: Props) => {
             }}
           >
             <SelectTrigger
-              className="focus:ring-0 m-0 w-40 hover:bg-hover-main bg-input-and-foreground-main text-text-paragraph border-stroke-card"
+              className="m-0 w-40 border-stroke-card bg-input-and-foreground-main text-text-paragraph hover:bg-hover-main focus:ring-0"
               defaultValue="closed_caption"
             >
               <SelectValue />
@@ -130,7 +130,7 @@ const TranscriptWithCC = ({ hideHeader }: Props) => {
           </div>
         </Flex>
         {!isCCSelected && (
-          <p className="text-sm text-primary-500 w-fit hidden">
+          <p className="hidden w-fit text-sm text-primary-500">
             {videoDetails?.transcribe_word_timestamps ? 'Salina ' : 'YouTube '}
             Transcript
           </p>

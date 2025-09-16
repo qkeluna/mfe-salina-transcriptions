@@ -346,7 +346,7 @@ const Caption = ({
               isHighlightedText &&
                 activeWordKey?.word_segment_idx ===
                   textData?.word_segment_idx &&
-                'text-white bg-[#E05044]',
+                'bg-[#E05044] text-white',
             )}
             onClick={() => {
               if (isSharedVideo) return;
@@ -374,7 +374,7 @@ const Caption = ({
 
     if (!editInfo.text) {
       return (
-        <span className="text-xs opacity-40 font-semibold">
+        <span className="text-xs font-semibold opacity-40">
           [add caption here]
         </span>
       );
@@ -404,17 +404,17 @@ const Caption = ({
   return (
     <div
       className={cn(
-        'bg-red-500/0 py-[8px] w-full relative min-w-0 px-10',
+        'relative w-full min-w-0 bg-red-500/0 px-10 py-[8px]',
         (makewithairoute || isInChapter) && 'px-6',
         isInChapter && isInCurrentChapter ? 'bg-neutral-100' : 'bg-transparent',
       )}
     >
-      <div className={cn('flex flex-col gap-2 w-full bg-blue-500/0 h-full')}>
-        <div className="flex items-center gap-4 pb-[.5rem] bg-blue-500/0 w-[100%]">
+      <div className={cn('flex h-full w-full flex-col gap-2 bg-blue-500/0')}>
+        <div className="flex w-[100%] items-center gap-4 bg-blue-500/0 pb-[.5rem]">
           {isInChapter && (
             <p
               className={cn(
-                'font-semibold text-[0.938rem] text-black bg-neutral-100 px-2 h-fit rounded-full mt-1',
+                'mt-1 h-fit rounded-full bg-neutral-100 px-2 text-[0.938rem] font-semibold text-black',
                 isInCurrentChapter && 'bg-primary-500 text-white',
               )}
             >
@@ -424,7 +424,7 @@ const Caption = ({
 
           <p
             className={cn(
-              'font-[600] text-[14px] text-text-paragraph',
+              'text-[14px] font-[600] text-text-paragraph',
               isInChapter && 'hidden',
             )}
           >
@@ -436,14 +436,14 @@ const Caption = ({
 
           <p
             className={cn(
-              'font-normal text-[0.938rem] leading-[1.75rem] w-[80%] cursor-pointer bg-green-500/0 break-words focus-visible:bg-transparent outline-none text-text-paragraph',
+              'w-[80%] cursor-pointer break-words bg-green-500/0 text-[0.938rem] font-normal leading-[1.75rem] text-text-paragraph outline-none focus-visible:bg-transparent',
               (!waveformIsReady || isTranslatingTranscript) &&
                 'pointer-events-none',
               active === timestamp_start &&
                 !isHighlightedText &&
                 selectedCCToShow &&
                 'font-semibold',
-              isEditing && 'outline-1 cursor-text ',
+              isEditing && 'cursor-text outline-1',
             )}
             onClick={() => {
               if (isSharedVideo) return;
@@ -465,7 +465,7 @@ const Caption = ({
                 {isEditing && (
                   <ContentEditable
                     id="editable-closeCaption"
-                    className="outline-none min-h-min"
+                    className="min-h-min outline-none"
                     html={editInfo.text}
                     onChange={handleOnInputChange}
                   />
@@ -481,7 +481,7 @@ const Caption = ({
 
         <div
           className={cn(
-            'flex justify-between items-center min-h-[2.3rem] bg-green-500/0 mt-auto',
+            'mt-auto flex min-h-[2.3rem] items-center justify-between bg-green-500/0',
             isInChapter && 'ml-9',
           )}
         >
@@ -512,7 +512,7 @@ const Caption = ({
             </div>
           </div>
 
-          <div className={cn('hidden ', !isSharedVideo && 'group-hover:block')}>
+          <div className={cn('hidden', !isSharedVideo && 'group-hover:block')}>
             <Action
               TranslatedSegmentId={TranslatedSegmentId}
               captionDetails={captionDetails}

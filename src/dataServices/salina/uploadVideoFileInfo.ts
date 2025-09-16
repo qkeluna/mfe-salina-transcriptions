@@ -109,7 +109,7 @@ const useUploadVideoFileService = () => {
 
       return responseApi;
     } catch (error) {
-      console.log(error);
+      console.warn(error);
     }
   };
 

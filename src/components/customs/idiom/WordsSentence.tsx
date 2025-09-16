@@ -10,7 +10,8 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -68,7 +69,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
           <p
             className={cn(
               'inline-flex items-center justify-center',
-              isHighlightedForOption3 && 'text-white bg-[#E05044]',
+              isHighlightedForOption3 && 'bg-[#E05044] text-white',
             )}
             onClick={() => {
               jumpTime({
@@ -81,13 +82,13 @@ const WordsSentence = ({ wordsArray }: Props) => {
           >
             <p
               className={cn(
-                '!text-transcript inline-flex rounded-[4px] z-10 relative break-words ml-1 h-[1.2rem] justify-center items-center cursor-pointer hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] !text-transcript hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 confidenceColor(
                   textData?.confidence || 100,
                   theme,
                   isHighlightedForOption3 || isHighlightedForOption1,
                 ),
-                isHighlightedForOption1 && 'text-white bg-[#E05044]',
+                isHighlightedForOption1 && 'bg-[#E05044] text-white',
               )}
             >
               {textData.timestamp_text}
@@ -137,7 +138,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
         <motion.span
           animate={motionStyle}
           className={cn(
-            'absolute bg-[#E05044] -z-10 transition-all ease-out rounded-md duration-100 shadow-sm',
+            'absolute -z-10 rounded-md bg-[#E05044] shadow-sm transition-all duration-100 ease-out',
           )}
         />
       )}

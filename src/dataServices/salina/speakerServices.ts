@@ -4,7 +4,10 @@
 /* eslint-disable no-await-in-loop */
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useAxios } from '@/hooks/useAxios';
-import { TranscribeWord, TranscriptBySegmentsResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import {
+  TranscribeWord,
+  TranscriptBySegmentsResponse,
+} from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 interface WordSegment {
   _id: string;

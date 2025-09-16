@@ -8,9 +8,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import { transcribeStore } from '@/zustand/stores';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
-import { TranscriptView } from '@/zustand/stores/transcribeStore';
+import {
+  transcribeStore,
+  TranscriptView,
+} from '@/zustand/stores/transcribeStore';
+
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const TranscriptSelector = () => {
@@ -54,7 +57,7 @@ const TranscriptSelector = () => {
       <DropdownMenuTrigger>
         <Button
           id="transcript-type-dropdown-button"
-          className="transcript-type-dropdown-button disabled:bg-hover-disabled border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:opacity-100"
+          className="transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"

@@ -21,7 +21,7 @@ import { allLanguage } from '@/lib/static/languages/Languages';
 import { ReprocessStatus } from '@/lib/typings/ICommon';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { WebsocketTranscriptionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useEffect, useMemo, useState } from 'react';

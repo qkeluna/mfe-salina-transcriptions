@@ -1,4 +1,4 @@
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { createContext, memo, useContext, useMemo } from 'react';
 
@@ -29,6 +29,7 @@ const TranscriptProviderComponent = ({ children }: any) => {
 
   return (
     <TranscriptContext.Provider
+      // eslint-disable-next-line react/jsx-no-constructed-context-values
       value={{ transcriptDetails, transcriptByParagraphsMemo }}
     >
       {children}

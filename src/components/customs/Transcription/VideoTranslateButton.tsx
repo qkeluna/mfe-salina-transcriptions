@@ -12,12 +12,10 @@ import { allLanguage } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import {
-  transcribeStore,
-  useTranslatedStore,
-  useVideoStore,
-} from '@/zustand/stores';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
@@ -196,7 +194,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         className={cn(
           'flex items-center gap-2 rounded-md focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
           (isTranslationsEditing || isTranscriptEditing) &&
-            'disabled:bg-hover-disabled bg-background-main disabled:opacity-100',
+            'bg-background-main disabled:bg-hover-disabled disabled:opacity-100',
         )}
       >
         <Button
@@ -205,7 +203,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
             'translate-button border-stroke-main bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
             isInReprocessModal && 'w-full',
             (isTranslationsEditing || isTranscriptEditing) &&
-              'disabled:bg-hover-disabled bg-transparent',
+              'bg-transparent disabled:bg-hover-disabled',
           )}
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}

@@ -1,6 +1,9 @@
 import { agentInitialValue } from '@/lib/constants';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
-import { ChatModel, IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
+import {
+  ChatModel,
+  IReferenceClickPayload,
+} from '@/lib/typings/IBebotChatroom';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { create } from 'zustand';
 
