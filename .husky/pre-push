@@ -9,6 +9,9 @@ if [ "$branch" = "master" ] || [ "$branch" = "staging" ]; then
   exit 0
 fi
 
+echo "🔨 Running build on $branch branch..."
+yarn build
+
 echo "🧪 Running tests on $branch branch..."
 yarn test --run
 
