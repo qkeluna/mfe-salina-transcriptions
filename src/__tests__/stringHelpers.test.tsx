@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import {
   checkWordInTranscript,
   convertSecondsToTimestamp,
@@ -102,7 +103,6 @@ describe('removeDuplicateObjectBaseOnTimestamp', () => {
     ];
 
     const result = removeDuplicateObjectBaseOnTimestamp(testData);
-    console.log('result', result);
     expect(result).toEqual([
       { timestamp_start: '00:00:01.000', timestamp_end: '00:00:02.000' },
     ]);

@@ -14,7 +14,7 @@ import useTranslate from '@/hooks/useTranslate';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   TranslatedData,
   useTranslatedStore,
@@ -339,12 +339,12 @@ const VideoSingleTranslatedTranscript = ({
       className={cn(
         'flex min-w-0 flex-col bg-background-translated px-5 pb-3 pt-4 italic',
         makewithsalinaroute && 'bg-input-and-foreground-main',
-        index_item === 0 &&
+        virtualizedIndex === 0 &&
           isTranslationsEditing &&
           `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
-        index_item === translatedData.length - 1 &&
+        virtualizedIndex === translatedData.length - 1 &&
           isTranslationsEditing &&
-          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-md`,
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
         isTranslationsEditing &&
           `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101] bg-background-translated`,
       )}

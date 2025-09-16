@@ -1,19 +1,19 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-nested-ternary */
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { cn, getTranslationService } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { motion } from 'framer-motion';
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FiCheck, FiX } from 'react-icons/fi';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface EditingToolbarProps {
   isTranscriptEditing: boolean;
@@ -39,12 +39,14 @@ const EditingToolbar = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const queryClient = useQueryClient();
   const { getVersionHistory, getVersionHistoryTranslated } = versionHistory();
-  const { isWordCountMatch } = useTranslatedStore(['isWordCountMatch']);
+
+  const { theme } = useTheme();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const translationLanguage = searchParams.get('translationLanguage');
 
+  const { isWordCountMatch } = useTranslatedStore(['isWordCountMatch']);
   const {
     setPendingEdits,
     pendingEdits,
@@ -293,21 +295,19 @@ const EditingToolbar = ({
 
   return (
     <motion.div
-      className={cn(
-        'absolute bottom-[1rem] z-[9999] px-4',
-        // isTranscriptEditing && 'bottom-[1rem]',
-        // isTranslationsEditing && 'bottom-[1rem]',
-        positionClass,
-        className,
-        location === 'sentence' && 'bottom-[8rem]',
-      )}
+      className={cn('px-4', positionClass, className)}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0, opacity: 0 }}
-      transition={{ duration: 0.2, ease: 'easeInOut' }}
+      transition={{ duration: 0.25, ease: 'easeInOut' }}
       data-editing-toolbar={editingMode}
     >
-      <div className="flex w-full items-center justify-between rounded-md border border-stroke-card bg-background-main p-4 shadow-md">
+      <div
+        className={cn(
+          'flex w-full items-center justify-between rounded-md bg-background-main',
+          isTranslationsEditing && 'bg-background-translated',
+        )}
+      >
         <div className="flex items-center gap-4">
           <Redo2
             className={cn(
@@ -325,69 +325,70 @@ const EditingToolbar = ({
           />
         </div>
 
-        <div className="flex items-center gap-1">
-          <TooltipWrapper side="top" content="Quit editing?">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="bg-transparent p-[6px] text-icon-main hover:bg-[#F7D6D3] hover:text-black"
-              icon={<FiX className="cursor-pointer" size={16} />}
-              disabled={isSavingEdit}
-              onClick={() => resetEditing(true)}
-            />
-          </TooltipWrapper>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              'bg-nav-main p-[6px] text-sm text-icon-main hover:bg-nav-main/65 hover:text-icon-main',
+              theme === 'light' && 'hover:bg-hover-dropdown',
+            )}
+            icon={<FiX className="cursor-pointer" size={16} />}
+            disabled={isSavingEdit}
+            onClick={() => resetEditing(true)}
+          >
+            Cancel
+          </Button>
 
-          <TooltipWrapper side="top" content="Finished editing?">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-fit select-none bg-transparent p-[6px] text-icon-main hover:bg-[#DEFFEB] hover:stroke-[#32D291] hover:text-black"
-              icon={<FiCheck size={16} />}
-              loading={isSavingEdit}
-              disabled={isSavingEdit || Object.keys(pendingEdits).length === 0}
-              onClick={async () => {
-                if (handleClose) {
-                  await handleClose();
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-fit select-none bg-icon-main p-[6px] text-sm text-input-field hover:bg-icon-main/65 hover:text-input-field disabled:opacity-75"
+            icon={<FiCheck size={16} />}
+            loading={isSavingEdit}
+            disabled={isSavingEdit || Object.keys(pendingEdits).length === 0}
+            onClick={async () => {
+              if (handleClose) {
+                await handleClose();
 
-                  if (isTranscriptEditing) {
-                    await queryClient.invalidateQueries({
-                      queryKey: ['version-history'],
-                    });
-                    await queryClient.prefetchQuery(
-                      ['version-history'],
-                      async () => {
-                        const response = await getVersionHistory({
-                          process_id: processId || '',
-                        });
-                        return response.data;
-                      },
-                    );
-                  }
-
-                  if (isTranslationsEditing) {
-                    await queryClient.invalidateQueries({
-                      queryKey: ['version-history-translated'],
-                    });
-                    await queryClient.prefetchQuery(
-                      ['version-history-translated'],
-                      async () => {
-                        const response = await getVersionHistoryTranslated({
-                          process_id: processId || '',
-                          model_used: getTranslationService(isWordCountMatch),
-                          language: translationLanguage || '',
-                        });
-                        return response.data;
-                      },
-                    );
-                  }
+                if (isTranscriptEditing) {
+                  await queryClient.invalidateQueries({
+                    queryKey: ['version-history'],
+                  });
+                  await queryClient.prefetchQuery(
+                    ['version-history'],
+                    async () => {
+                      const response = await getVersionHistory({
+                        process_id: processId || '',
+                      });
+                      return response.data;
+                    },
+                  );
                 }
 
-                resetEditing();
-              }}
-            >
-              <p className="text-sm">Done</p>
-            </Button>
-          </TooltipWrapper>
+                if (isTranslationsEditing) {
+                  await queryClient.invalidateQueries({
+                    queryKey: ['version-history-translated'],
+                  });
+                  await queryClient.prefetchQuery(
+                    ['version-history-translated'],
+                    async () => {
+                      const response = await getVersionHistoryTranslated({
+                        process_id: processId || '',
+                        model_used: getTranslationService(isWordCountMatch),
+                        language: translationLanguage || '',
+                      });
+                      return response.data;
+                    },
+                  );
+                }
+              }
+
+              resetEditing();
+            }}
+          >
+            Done
+          </Button>
         </div>
       </div>
     </motion.div>

@@ -27,7 +27,7 @@ const { GET, POST, DELETE } = useAxios();
  */
 export const bebotChatroomService = () => {
   const { chatModels, setChatModels } = useChatroomStore();
-  
+
   /**
    * Fetches chatroom data from the server.
    *

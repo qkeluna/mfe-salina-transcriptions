@@ -100,7 +100,7 @@ const ExpandableSearchBar = ({
             icon={
               <SearchIcon
                 size={20}
-                className="aspect-square text-[#7B7B80] cursor-pointer"
+                className="aspect-square cursor-pointer text-[#7B7B80]"
                 onClick={() => {
                   setSearchQuery(type, '');
                   setIsExpanded(!isExpanded);
@@ -117,7 +117,7 @@ const ExpandableSearchBar = ({
             }
             placeholder={placeholder}
             className={cn(
-              'w-[32px] transition-all duration-300 px-0 ease-in-out bg-background-main text-text-paragraph hover:border-stroke-main focus-within:border-stroke-main',
+              'w-[32px] bg-background-main px-0 text-text-paragraph transition-all duration-300 ease-in-out focus-within:border-stroke-main hover:border-stroke-main',
               isExpanded && 'w-[225px] px-3',
             )}
             onChange={handleInputChange}
@@ -135,17 +135,17 @@ const ExpandableSearchBar = ({
       </HoverCard>
 
       {searchQuery && isExpanded && totalHighlights > 0 && (
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1">
           <span className="text-xs font-medium text-text-main">
             {currentHighlightIndex + 1}/{totalHighlights}
           </span>
           <div className="flex">
             <Icon.ArrowDownHalfTriangle
-              className="cursor-pointer rotate-180 text-icon-main select-none"
+              className="rotate-180 cursor-pointer select-none text-icon-main"
               onClick={() => moveHighlight('prev')}
             />
             <Icon.ArrowDownHalfTriangle
-              className="cursor-pointer text-icon-main select-none"
+              className="cursor-pointer select-none text-icon-main"
               onClick={() => moveHighlight('next')}
             />
           </div>

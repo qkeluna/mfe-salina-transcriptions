@@ -14,8 +14,8 @@ import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import { TranscribeSegment } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import '@/styles/TimelineCardStyles.css';
-import { videoPlayerStore } from '@/zustand/stores';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -131,7 +131,7 @@ export const VideoTimelineCard = memo(
           );
         }
       } catch (error) {
-        console.log(error);
+        console.warn(error);
         // revert the changes
         persistVideoTranscriptCloseCaptionIDB(
           processId || '',

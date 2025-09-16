@@ -29,7 +29,7 @@ const TimelineTimestamps = ({
     <div
       className={cn(
         'highlight-none overflow flex pb-1 text-xs text-gray-700',
-        isInChapter && 'overflow-hidden w-full flex justify-between',
+        isInChapter && 'flex w-full justify-between overflow-hidden',
       )}
       style={{ paddingLeft: -zoomSize / 2 }}
       ref={timelineTimeStampsRef}

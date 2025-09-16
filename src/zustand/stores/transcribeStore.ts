@@ -171,6 +171,8 @@ interface TranscribeState {
   // vad analysis state
   vadAnalysis: IVADAnalysisData;
   setVADAnalysis: (value: IVADAnalysisData) => void;
+  isReprocessingEnabled: boolean;
+  setIsReprocessingEnabled: (value: boolean) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -341,6 +343,10 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 
   vadAnalysis: {} as IVADAnalysisData,
   setVADAnalysis: (value: IVADAnalysisData) => set({ vadAnalysis: value }),
+
+  isReprocessingEnabled: false,
+  setIsReprocessingEnabled: (value: boolean) =>
+    set({ isReprocessingEnabled: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

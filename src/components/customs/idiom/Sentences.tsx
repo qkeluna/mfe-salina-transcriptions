@@ -6,12 +6,13 @@ import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { transcribeStore, videoPlayerStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
@@ -51,7 +52,9 @@ const Sentences = ({ active }: SentencesProps) => {
     'isTranslationsEditing',
   ]);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
+  const { translatedSentencesDetails, isTyping, setIsTyping } = useIdiomsStore([
+    'isTyping',
+    'setIsTyping',
     'translatedSentencesDetails',
   ]);
 
@@ -60,7 +63,6 @@ const Sentences = ({ active }: SentencesProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const prevWidth = useRef<number>(0);
-  const [isTyping, setIsTyping] = useState<boolean>(false);
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -175,9 +177,6 @@ const Sentences = ({ active }: SentencesProps) => {
               translationTargetLanguage.label &&
                 !hideTranslatedData &&
                 'grid grid-cols-2',
-              (isTranscriptEditing || isTranslationsEditing) &&
-                index === sentencesDetails.length - 1 &&
-                'pb-20',
             )}
             onLoad={measure}
           >
@@ -186,11 +185,14 @@ const Sentences = ({ active }: SentencesProps) => {
                 'px-[1rem] pb-[2rem] pt-[1rem]',
                 index === 0 &&
                   isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
                 index === sentencesDetails.length - 1 &&
                   isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
                 isTranscriptEditing &&
+                  !hideTranslatedData &&
                   `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
               )}
             >
@@ -380,7 +382,7 @@ const Sentences = ({ active }: SentencesProps) => {
             className="scrollbar"
             width={width} // Set the width of the list
             // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
-            height={calculateAutoSizerHeight()}
+            height={calculateAutoSizerHeight({ customTimelineHeight: 285 })}
             rowCount={sentencesDetails.length} // Total number of rows
             rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
             scrollToIndex={

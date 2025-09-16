@@ -293,7 +293,7 @@ const VideoAction = ({ captionDetails, mapedIdx }: ActionProps) => {
             id="follow-up-button-videoaction"
             variant="outline"
             onClick={() => handleMultipleProofRead(proofread || false)}
-            className="absolute top-0 -translate-y-[100%] -translate-x-[90%] left-0 bg-background-main text-text-paragraph border-stroke-card z-10 shadow-md"
+            className="absolute left-0 top-0 z-10 -translate-x-[90%] -translate-y-[100%] border-stroke-card bg-background-main text-text-paragraph shadow-md"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);
               setFollowUpButton(true);

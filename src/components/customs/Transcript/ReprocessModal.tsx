@@ -7,7 +7,13 @@ import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useReprocessTranscript from '@/hooks/useReprocessTranscript';
+import {
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranscriptParagraphsIDB,
+  persistVideoTranscriptSentencesIDB,
+} from '@/lib/helpers/localforagehelper';
 import { decompressBase64 } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -15,11 +21,11 @@ import { allLanguage } from '@/lib/static/languages/Languages';
 import { ReprocessStatus } from '@/lib/typings/ICommon';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { WebsocketTranscriptionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
@@ -41,7 +47,7 @@ const ReprocessModal = ({
   setOpenAdditionalPromptModal: (open: boolean) => void;
 }) => {
   const { socket } = useWebSocket();
-  const queryClient = useQueryClient();
+  const { refetchAllDataTypes } = useRefetchTranscriptById();
   const { pathname } = useLocation();
   const { reprocessTranscript } = syncTranscript();
   const {
@@ -57,18 +63,22 @@ const ReprocessModal = ({
     setReprocessLanguage,
     reprocessLanguage,
     closeCaptionDetails,
+    setCloseCaptionDetails,
   } = transcribeStore([
     'videoDetails',
     'setReprocessLanguage',
     'reprocessLanguage',
     'closeCaptionDetails',
+    'setCloseCaptionDetails',
   ]);
 
-  const { transcriptByParagraphs } = transcriptionStore([
-    'transcriptByParagraphs',
-  ]);
+  const { transcriptByParagraphs, setTranscriptByParagraphs } =
+    transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
 
-  const { sentencesDetails } = useIdiomsStore(['sentencesDetails']);
+  const { sentencesDetails, setSentencesDetails } = useIdiomsStore([
+    'sentencesDetails',
+    'setSentencesDetails',
+  ]);
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
   const [refetch, setRefetch] = useState(false);
@@ -169,7 +179,60 @@ const ReprocessModal = ({
     });
   };
 
-  // Simplified completion handler - just refetch all data
+  // Clean up processed missing transcripts after refetch
+  const cleanupProcessedMissingTranscripts = async () => {
+    if (!videoDetails?._id) return;
+
+    try {
+      if (transcriptByParagraphs && transcriptByParagraphs.length > 0) {
+        const filteredParagraphs = transcriptByParagraphs.filter(
+          (item) => !item.is_missing_transcript,
+        );
+
+        setTranscriptByParagraphs(filteredParagraphs);
+        await persistVideoTranscriptParagraphsIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredParagraphs,
+        );
+      }
+
+      // Update close captions
+      if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+        const filteredSegments = closeCaptionDetails.filter(
+          (item) => !item.is_missing_transcript,
+        );
+
+        setCloseCaptionDetails(filteredSegments);
+        await persistVideoTranscriptCloseCaptionIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredSegments,
+        );
+      }
+
+      // Update sentences
+      if (sentencesDetails && sentencesDetails.length > 0) {
+        const filteredSentences = sentencesDetails.filter(
+          (item) => !item.is_missing_transcript,
+        );
+
+        setSentencesDetails(filteredSentences);
+        await persistVideoTranscriptSentencesIDB(
+          videoDetails._id,
+          true,
+          0,
+          filteredSentences,
+        );
+      }
+    } catch (error) {
+      // silent error handling
+    }
+  };
+
+  // Simplified completion handler - refetch all data and cleanup processed missing transcripts
   const handleReprocessCompletion = async () => {
     try {
       // Clear missing transcript check status to prevent duplicates
@@ -178,14 +241,11 @@ const ReprocessModal = ({
         resetReactVirtualized();
       }
 
-      // Trigger refetch events for all data types
-      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-      document.dispatchEvent(new CustomEvent('refetch-segments'));
-      await queryClient.invalidateQueries({
-        queryKey: ['transcript-sentences-v1'],
-      });
+      await cleanupProcessedMissingTranscripts();
 
-      resetReactVirtualized();
+      // Trigger refetch events for all data types
+      await refetchAllDataTypes();
+
       setPendingTranscriptData(null);
       setRefetch(false);
     } catch (error) {

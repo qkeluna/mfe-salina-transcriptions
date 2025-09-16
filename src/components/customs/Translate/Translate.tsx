@@ -248,22 +248,22 @@ const SingleTranslate = ({ data, active }: SingleTranscriptProps) => {
   return (
     <div
       className={cn(
-        'flex items-start py-[8px] px-5 h-full w-full min-w-0',
+        'flex h-full w-full min-w-0 items-start px-5 py-[8px]',
         isInCurrentChapter && 'bg-neutral-100',
       )}
     >
-      <div className="h-full items-start gap-2 w-full bg-green-500/0">
-        <div className="w-full h-full bg-red-500/0">
+      <div className="h-full w-full items-start gap-2 bg-green-500/0">
+        <div className="h-full w-full bg-red-500/0">
           <div
             className={cn(
-              'bg-blue-500/0 w-full h-full flex flex-col min-w-0',
+              'flex h-full w-full min-w-0 flex-col bg-blue-500/0',
               isInChapter && 'flex-row gap-2',
             )}
           >
             {isInChapter && (
               <p
                 className={cn(
-                  'font-semibold text-[0.938rem] text-black bg-neutral-100 px-2 h-fit rounded-full mt-2',
+                  'mt-2 h-fit rounded-full bg-neutral-100 px-2 text-[0.938rem] font-semibold text-black',
                   isInCurrentChapter && 'bg-primary-500 text-white',
                 )}
               >
@@ -272,10 +272,10 @@ const SingleTranslate = ({ data, active }: SingleTranscriptProps) => {
             )}
 
             <div>
-              <div className="w-full flex gap-2 items-center">
+              <div className="flex w-full items-center gap-2">
                 <p
                   className={cn(
-                    'font-normal text-[0.938rem] leading-[1.75rem] text-left break-words p-1 outline-none bg-red-500/0 w-full cursor-pointer ',
+                    'w-full cursor-pointer break-words bg-red-500/0 p-1 text-left text-[0.938rem] font-normal leading-[1.75rem] outline-none',
                     active === timestamp_start &&
                       selectedCCToShow === 'translated' &&
                       'font-semibold',

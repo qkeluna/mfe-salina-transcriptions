@@ -150,7 +150,7 @@ const TimeStamps = ({
   };
 
   return (
-    <div className="flex flex-wrap gap-2.5 items-center">
+    <div className="flex flex-wrap items-center gap-2.5">
       {(isEditing.position === 'end' || isEditing.position === '') && (
         <div
           onClick={() => {
@@ -162,13 +162,13 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 items-center bg-home-card p-[.25rem] tabular-nums text-icon-main text-xxs rounded-[6px] hover:outline hover:outline-black hover:outline-[1px]',
+            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-home-card p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-black',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
             theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
           <ArrowRight size={16} />
-          <p className="font-[400] text-[12px]">{start}</p>
+          <p className="text-[12px] font-[400]">{start}</p>
         </div>
       )}
 
@@ -204,12 +204,12 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer gap-2 tabular-nums items-center hover:outline hover:outline-black hover:outline-[1px] bg-home-card p-[.25rem] text-icon-main text-xxs rounded-[6px]',
+            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-home-card p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-black',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
             theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
-          <p className="font-[400] text-[12px]">{end}</p>
+          <p className="text-[12px] font-[400]">{end}</p>
           <ArrowLeft size={16} />
         </div>
       )}

@@ -144,7 +144,7 @@ const VideoTranscriptionHeader = () => {
   return (
     <div
       className={cn(
-        'bg-background-main text-text-paragraph h-[48px] border-b-[1px] border-stroke-card flex justify-between items-center',
+        'flex h-[48px] items-center justify-between border-b-[1px] border-stroke-card bg-background-main text-text-paragraph',
         !isApplyModalOpen &&
           !isInactiveModalOpen &&
           !modalConfig.modalOpen &&
@@ -156,21 +156,21 @@ const VideoTranscriptionHeader = () => {
       <div className="p-2">
         <Button
           variant="ghost"
-          icon={<Icon.Back className="size-4 mt-1" />}
+          icon={<Icon.Back className="mt-1 size-4" />}
           id="transcript-back-button"
           className="hover:bg-hover-card hover:text-icon-main"
           size="sm"
           onClick={handleNavigatePage}
         />
       </div>
-      <div className="flex items-center h-full gap-4 bg-red-500/0">
+      <div className="flex h-full items-center gap-4 bg-red-500/0">
         {transcriptionLang.videoLinks.map((link) => {
           return (
             <p
               id={`transcription-header-route-${link.label}`}
               key={`transcription-header-key-${link.label}`}
               className={cn(
-                'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap text-text-transcript-header',
+                'relative flex h-full items-center whitespace-nowrap text-[.9rem] text-sm text-text-transcript-header',
                 link.disabled && 'pointer-events-none opacity-50',
                 link.hide && 'hidden',
               )}
@@ -182,7 +182,7 @@ const VideoTranscriptionHeader = () => {
                 id={`transcription-navlink-${link.path}`}
                 className={({ isActive }) => {
                   const active = isActive
-                    ? `transcription-navlink-${link.path} text-text-transcript-header-active after:content-[""] after:w-full after:h-[.1rem] after:bg-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold`
+                    ? `transcription-navlink-${link.path} z-[50] font-semibold text-text-transcript-header-active after:absolute after:-bottom-[1px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-text-transcript-header-active after:content-[""]`
                     : '';
 
                   return `${active} block`; // style for active route
@@ -240,7 +240,7 @@ const VideoTranscriptionHeader = () => {
               >
                 {link.path === 'makewithai' ? (
                   <span className="flex gap-1">
-                    <Icon.MagicWand className="w-4 h-4" />
+                    <Icon.MagicWand className="h-4 w-4" />
                     {link.label}
                   </span>
                 ) : (
@@ -252,15 +252,15 @@ const VideoTranscriptionHeader = () => {
         })}
       </div>
 
-      <div className="border-x border-stroke-card px-4 xl:px-20 h-full items-center justify-center w-[21rem] mx-2">
+      <div className="mx-2 h-full w-[21rem] items-center justify-center border-x border-stroke-card px-4 xl:px-20">
         {makewithairoute && (
           <Flex
-            className={cn('gap-6 h-full items-center', makewithairoute && '')}
+            className={cn('h-full items-center gap-6', makewithairoute && '')}
           >
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-home-card p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+                  className="cursor-pointer rounded-md bg-home-card p-0.5 duration-300 hover:bg-hover-dropdown"
                   onClick={() => {
                     setIsVideoPlaying(false);
                     setShowVideo(!showVideo);
@@ -271,11 +271,11 @@ const VideoTranscriptionHeader = () => {
                   }}
                 >
                   <Icon.Video2NoBG
-                    className={`w-5 h-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                    className={`h-5 w-5 ${showVideo === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="px-2 py-1 w-fit" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showVideo ? 'Show video' : 'Hide video'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -283,7 +283,7 @@ const VideoTranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-home-card cursor-pointer p-0.5 rounded-md hover:bg-hover-dropdown duration-300"
+                  className="cursor-pointer rounded-md bg-home-card p-0.5 duration-300 hover:bg-hover-dropdown"
                   onClick={() => {
                     setShowVideo(false);
                     setShowTranscriptWithCC(false);
@@ -297,11 +297,11 @@ const VideoTranscriptionHeader = () => {
                   }}
                 >
                   <Icon.ChatBubbleIcon
-                    className={`w-5 h-5 ${showChatroom ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                    className={`h-5 w-5 ${showChatroom ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="px-2 py-1 w-fit" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showChatroom ? 'Show chat' : 'Hide chat'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -309,7 +309,7 @@ const VideoTranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-home-card p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+                  className="cursor-pointer rounded-md bg-home-card p-0.5 duration-300 hover:bg-hover-dropdown"
                   onClick={() => {
                     setShowVideo(false);
                     setShowTranscriptWithCC(false);
@@ -326,13 +326,13 @@ const VideoTranscriptionHeader = () => {
                 >
                   <Icon.Note
                     className={cn(
-                      'w-5 h-5 text-icon-main',
+                      'h-5 w-5 text-icon-main',
                       showNotes && 'text-[#E05044]',
                     )}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="px-2 py-1 w-fit" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>{!showNotes ? 'Show notes' : 'Hide notes'}</p>
               </HoverCardContent>
             </HoverCard>
@@ -340,7 +340,7 @@ const VideoTranscriptionHeader = () => {
             <HoverCard openDelay={1} closeDelay={1}>
               <HoverCardTrigger asChild>
                 <div
-                  className="bg-home-card p-0.5 rounded-md cursor-pointer hover:bg-hover-dropdown duration-300"
+                  className="cursor-pointer rounded-md bg-home-card p-0.5 duration-300 hover:bg-hover-dropdown"
                   onClick={() => {
                     setShowNotes(false);
                     setShowVideo(false);
@@ -349,11 +349,11 @@ const VideoTranscriptionHeader = () => {
                   }}
                 >
                   <Icon.SpeechToText
-                    className={`w-5 h-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
+                    className={`h-5 w-5 ${showTranscriptWithCC === true ? 'stroke-primary-500' : 'stroke-icon-main'}`}
                   />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent className="px-2 py-1 w-fit" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>
                   {!showTranscriptWithCC
                     ? 'Show transcript'
@@ -365,7 +365,7 @@ const VideoTranscriptionHeader = () => {
         )}
       </div>
 
-      <div className="flex items-center justify-end h-full gap-2 bg-red-500/0">
+      <div className="flex h-full items-center justify-end gap-2 bg-red-500/0">
         <HighlightSelection />
 
         <div className="flex items-center justify-center">
@@ -395,7 +395,7 @@ const VideoTranscriptionHeader = () => {
                   }}
                 />
               </HoverCardTrigger>
-              <HoverCardContent className="px-2 py-1 w-fit" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>Show/Hide video</p>
               </HoverCardContent>
             </HoverCard>

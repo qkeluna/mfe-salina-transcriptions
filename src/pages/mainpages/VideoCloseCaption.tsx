@@ -18,8 +18,8 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
+import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
@@ -44,7 +44,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { ContextType, useVideoStore } from '@/zustand/stores/videoStore';
-import { AnimatePresence } from 'framer-motion';
 import {
   createContext,
   memo,
@@ -249,7 +248,7 @@ const ClosedCaptionList = ({
                 'grid-cols-2',
               (isTranscriptEditing || isTranslationsEditing) &&
                 index === filteredcloseCaptionDetails.length - 1 &&
-                'pb-20',
+                'pb-0',
             )}
             key={key}
             style={style}
@@ -258,7 +257,7 @@ const ClosedCaptionList = ({
           >
             <div
               className={cn(
-                'flex w-full min-w-0 pt-2',
+                'duration-250 flex w-full min-w-0 pt-2',
                 (makewithsalinaroute || isInChapter) &&
                   !hideTranslatedData &&
                   'hidden',
@@ -339,7 +338,7 @@ const ClosedCaptionList = ({
               makewithsalinaroute && '!h-[calc(100vh-105px)]',
             )}
             width={width} // Set the width of the list
-            height={calculateAutoSizerHeight()}
+            height={calculateAutoSizerHeight({ customTimelineHeight: 285 })}
             // height={
             //   window.innerHeight -
             //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
@@ -398,6 +397,8 @@ const VideoCloseCaption = () => {
 
   const { resetEdits } = useResetEdits();
 
+  const { setEditingHandlers } = useEditingContext();
+
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { editMissingTranscriptMutation } = syncTranscript();
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -408,6 +409,8 @@ const VideoCloseCaption = () => {
     refetchAllTranslatedTranscripts,
     getOverlappingTranscripts,
     refetchAllOriginalTranscripts,
+    refetchAllDataTypes,
+    clearSyncingStatus,
   } = useRefetchTranscriptById();
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
@@ -763,6 +766,12 @@ const VideoCloseCaption = () => {
           queryClient.invalidateQueries({
             queryKey: ['version-history'],
           });
+
+          if (missingSegmentEdits.length > 0) {
+            await refetchAllDataTypes();
+            await clearSyncingStatus();
+            resetReactVirtualized();
+          }
         }
       });
     } catch (error) {
@@ -948,6 +957,19 @@ const VideoCloseCaption = () => {
     }
   }, [isTranscriptEditing, isTranslationsEditing]);
 
+  useEffect(() => {
+    setEditingHandlers({
+      onTranscriptEditingClose: async () => {
+        await handleUpdateSegment();
+      },
+      onTranslationsEditingClose: async () => {
+        await handleUpdateTranslatedSegment();
+      },
+      isSavingEdit: isSavingEdits,
+      location: 'closeCaption',
+    });
+  }, [setEditingHandlers, isSavingEdits, pendingEdits]);
+
   return (
     <div
       className={cn(
@@ -958,7 +980,14 @@ const VideoCloseCaption = () => {
       <div
         className={cn('h-full', (isSharedVideo || isInChapter) && 'scrollbar')}
       >
-        <div className="gap flex flex-1">
+        <div
+          className={cn(
+            'gap flex flex-1',
+            isTranscriptEditing &&
+              hideTranslatedData &&
+              'duration-250 pt-2 transition-all ease-in-out',
+          )}
+        >
           <div
             ref={transcriptRef}
             className={cn(
@@ -970,30 +999,6 @@ const VideoCloseCaption = () => {
             )}
           >
             {ClosedCaptionMemo}
-
-            <AnimatePresence>
-              {isTranscriptEditing && (
-                <EditingToolbar
-                  isTranscriptEditing={isTranscriptEditing}
-                  isTranslationsEditing={false}
-                  onTranscriptEditingClose={handleUpdateSegment}
-                  position={hideTranslatedData ? 'full' : 'left'}
-                  isSavingEdit={isSavingEdits}
-                  location="closeCaption"
-                />
-              )}
-
-              {isTranslationsEditing && (
-                <EditingToolbar
-                  isTranscriptEditing={false}
-                  isTranslationsEditing={isTranslationsEditing}
-                  onTranslationsEditingClose={handleUpdateTranslatedSegment}
-                  position="right"
-                  isSavingEdit={isSavingEdits}
-                  location="closeCaption"
-                />
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </div>

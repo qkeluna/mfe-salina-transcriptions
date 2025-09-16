@@ -1,12 +1,11 @@
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import {
-  transcribeStore,
-  useTranslatedStore,
-  useVideoStore,
-  videoPlayerStore,
-} from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+
 import { ScanFace } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -83,8 +82,8 @@ const DetectSpeakerButton = () => {
         }}
         disabled={!isDataLoadingComplete || isTranscriptEditing}
         className={cn(
-          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80',
-          status !== 'complete' && 'pointer-events-none opacity-50',
+          'select-none rounded-md bg-[#343434] px-1 text-sm font-medium hover:bg-[#343434]/80 disabled:bg-[#343434] disabled:text-[#C4C4C4] disabled:opacity-75',
+          status !== 'complete' && 'pointer-events-none opacity-75',
         )}
         icon={<ScanFace className="size-6" />}
       />

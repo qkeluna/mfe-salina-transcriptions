@@ -9,7 +9,13 @@ export const useCaclulateAutoSizerHieght = () => {
 
   const makewithsalinaRoute = pathname.includes('makewithsalina');
 
-  const calculateAutoSizerHeight = () => {
+  const calculateAutoSizerHeight = ({
+    customDefaultHeight,
+    customTimelineHeight,
+  }: {
+    customDefaultHeight?: number;
+    customTimelineHeight?: number;
+  }) => {
     const translationLanguageFromParams = searchParams.get(
       'translationLanguage',
     );
@@ -19,9 +25,13 @@ export const useCaclulateAutoSizerHieght = () => {
     }
 
     if (translationLanguageFromParams) {
-      return window.innerHeight - (showTimeline ? 270 : 135);
+      return (
+        window.innerHeight - (showTimeline ? customTimelineHeight || 270 : 155)
+      );
     }
-    return window.innerHeight - (showTimeline ? 240 : 110);
+    return (
+      window.innerHeight - (showTimeline ? 240 : customDefaultHeight || 110)
+    );
   };
 
   return { calculateAutoSizerHeight };

@@ -539,8 +539,8 @@ export const SpeakerAssignmentModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:!max-w-[800px] border-stroke-card">
-        <DialogTitle className="text-sm font-bold -mt-2">
+      <DialogContent className="border-stroke-card sm:!max-w-[800px]">
+        <DialogTitle className="-mt-2 text-sm font-bold">
           <h2>Identify Speakers</h2>
         </DialogTitle>
 
@@ -549,10 +549,10 @@ export const SpeakerAssignmentModal = ({
         {isLoading ? (
           <div className="py-6 text-text-paragraph">Loading speakers...</div>
         ) : (
-          <div className="grid gap-4 -mt-3">
+          <div className="-mt-3 grid gap-4">
             {currentSpeaker ? (
               <div className="flex flex-row gap-2">
-                <div className="grid grid-row-2 gap-3 w-4/5 pr-4">
+                <div className="grid-row-2 grid w-4/5 gap-3 pr-4">
                   {/* Video section */}
                   <h1 className="text-center text-text-paragraph">
                     Speaker {currentSpeakerIndex + 1} of {speakerGroups.length}
@@ -561,21 +561,21 @@ export const SpeakerAssignmentModal = ({
                     id="video-parent-container"
                     ref={videoContainerRef}
                     className={cn(
-                      'w-full md:w-auto relative bg-red-500/0',
+                      'relative w-full bg-red-500/0 md:w-auto',
                       videoDetails?.file_type !== TRANSCRIPT_YT && 'h-full',
                     )}
                   >
                     <div
                       className={cn(
-                        'w-full md:w-auto relative aspect-video',
+                        'relative aspect-video w-full md:w-auto',
                         isFullscreen && 'h-full',
                       )}
                     >
                       {insideModal && <VideoUploadPlayer />}
 
-                      <div className="absolute bg-black/70 bottom-1 right-1/2 translate-x-1/2 text-center w-[32rem]">
+                      <div className="absolute bottom-1 right-1/2 w-[32rem] translate-x-1/2 bg-black/70 text-center">
                         {currentCloseCaption && selectedCCToShow !== 'off' && (
-                          <p className="text-white break-words w-[70%] mx-auto">
+                          <p className="mx-auto w-[70%] break-words text-white">
                             {currentCloseCaption}
                           </p>
                         )}
@@ -584,7 +584,7 @@ export const SpeakerAssignmentModal = ({
 
                     <div
                       className={cn(
-                        'w-80 border-b border-stroke-card pt-2 bg-red-500/0 hidden',
+                        'hidden w-80 border-b border-stroke-card bg-red-500/0 pt-2',
                         isFullscreen && 'bg-black/50',
                       )}
                     >
@@ -595,8 +595,8 @@ export const SpeakerAssignmentModal = ({
                   </div>
 
                   {/* Input section */}
-                  <div className="w-full flex flex-row items-center text-text-paragraph justify-between">
-                    <span className="text-sm font-medium block mr-1">
+                  <div className="flex w-full flex-row items-center justify-between text-text-paragraph">
+                    <span className="mr-1 block text-sm font-medium">
                       Who&apos;s Speaking?
                     </span>
                     <Input
@@ -609,7 +609,7 @@ export const SpeakerAssignmentModal = ({
                 </div>
 
                 {/* Text section */}
-                <div className="border-l-2 border-l-stroke-card w-5/6 max-h-[317px] overflow-y-auto space-y-2 p-4 -mt-3 -mb-4 -mr-5 scrollbar">
+                <div className="scrollbar -mb-4 -mr-5 -mt-3 max-h-[317px] w-5/6 space-y-2 overflow-y-auto border-l-2 border-l-stroke-card p-4">
                   {currentSpeaker.segments.map((segment, idx) => {
                     // const newTime = timestampToSeconds(segment.timestamp_start);
                     return (
@@ -618,7 +618,7 @@ export const SpeakerAssignmentModal = ({
                         tabIndex={0}
                         id={`segment-${currentSpeakerIndex}-${idx}`}
                         key={`${segment.timestamp_start}-${segment.timestamp_end}`}
-                        className="text-sm cursor-default" // cursor-pointer
+                        className="cursor-default text-sm" // cursor-pointer
                         onClick={() => handleJumpTime()}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -627,7 +627,7 @@ export const SpeakerAssignmentModal = ({
                         }}
                       >
                         <div className="flex flex-row">
-                          <div className="ml-1 mt-1 text-text-paragraph flex flex-row items-center gap-2">
+                          <div className="ml-1 mt-1 flex flex-row items-center gap-2 text-text-paragraph">
                             <BiSolidRightArrow size={14} />
                             <h1>{idx}</h1>
                           </div>
@@ -669,10 +669,10 @@ export const SpeakerAssignmentModal = ({
                             </div>
                           )}
                         </div>
-                        <div className="mt-2 mb-4 mr-20 pl-5 text-start text-text-paragraph text-xs flex gap-4">
+                        <div className="mb-4 mr-20 mt-2 flex gap-4 pl-5 text-start text-xs text-text-paragraph">
                           <div
                             className={cn(
-                              'bg-card-main px-2 flex items-center gap-1',
+                              'flex items-center gap-1 bg-card-main px-2',
                               theme === 'light' && 'bg-background-500',
                             )}
                           >
@@ -684,7 +684,7 @@ export const SpeakerAssignmentModal = ({
                           </div>
                           <div
                             className={cn(
-                              'bg-card-main px-2 flex items-center gap-1',
+                              'flex items-center gap-1 bg-card-main px-2',
                               theme === 'light' && 'bg-background-500',
                             )}
                           >
@@ -708,7 +708,7 @@ export const SpeakerAssignmentModal = ({
         <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-stroke-card" />
         <div
           className={cn(
-            'bg-card-main p-4 -mx-6 -mb-6 -mt-4 rounded-b-lg text-black',
+            '-mx-6 -mb-6 -mt-4 rounded-b-lg bg-card-main p-4 text-black',
             theme === 'light' && 'bg-background-500',
           )}
         >
@@ -717,7 +717,7 @@ export const SpeakerAssignmentModal = ({
               variant="outline"
               onClick={handlePrevious}
               disabled={currentSpeakerIndex === 0}
-              className="px-4 py-2 bg-white text-black rounded-md hover:bg-red-500/90 hover:text-white"
+              className="rounded-md bg-white px-4 py-2 text-black hover:bg-red-500/90 hover:text-white"
             >
               Previous
             </Button>
@@ -726,7 +726,7 @@ export const SpeakerAssignmentModal = ({
               <Button
                 variant="outline"
                 onClick={handleAutoNameSpeakers}
-                className="px-4 py-2 bg-white text-black rounded-md hover:bg-red-500/90 hover:text-white"
+                className="rounded-md bg-white px-4 py-2 text-black hover:bg-red-500/90 hover:text-white"
               >
                 Skip
               </Button>
@@ -734,7 +734,7 @@ export const SpeakerAssignmentModal = ({
               {isLastSpeaker ? (
                 <Button
                   onClick={handleApply}
-                  className="px-4 py-2 rounded-md hover:bg-red-500/90 hover:text-white"
+                  className="rounded-md px-4 py-2 hover:bg-red-500/90 hover:text-white"
                   variant="secondary"
                 >
                   Update Speakers
@@ -743,7 +743,7 @@ export const SpeakerAssignmentModal = ({
                 <Button
                   onClick={handleNext}
                   variant="secondary"
-                  className="px-4 py-2 rounded-md hover:bg-red-500/90"
+                  className="rounded-md px-4 py-2 hover:bg-red-500/90"
                 >
                   Next
                 </Button>

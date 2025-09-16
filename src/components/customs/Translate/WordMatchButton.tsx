@@ -102,7 +102,7 @@ const WordMatchButton = ({
           {isInSentenceTranslated &&
             (!isWordCountMatch || selectedMenu === 'figurative language') && (
               <HoverCardContent
-                className="px-2 py-1 text-start w-fit"
+                className="w-fit px-2 py-1 text-start"
                 align="center"
               >
                 Match Word Count
@@ -140,7 +140,7 @@ const WordMatchButton = ({
 
       <p
         className={cn(
-          'text-[.85rem] whitespace-nowrap',
+          'whitespace-nowrap text-[.85rem]',
           isInSentenceTranslated && isWordCountMatch && 'order-2',
           isInSentenceTranslated &&
             (!isWordCountMatch || selectedMenu === 'figurative language') &&

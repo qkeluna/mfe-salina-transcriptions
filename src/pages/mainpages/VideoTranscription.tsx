@@ -64,7 +64,7 @@ import {
 } from '@/lib/helpers/stringHelpers';
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import {
-  // IVADAnalysisResponse, TODO: Uncomment this when VAD is integrated
+  IVADAnalysisResponse,
   TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -72,12 +72,12 @@ import {
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
-// TODO: Uncomment this when VAD is integrated
-// import useMissingTranscripts from '@/hooks/useMissingTranscripts';
-// import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
-// import { toast } from '@/components/ui/use-toast';
-// import { errorLang } from '@/lib/lang/errorLang';
-// import { toastLang } from '@/lib/lang/toastLang';
+import { toast } from '@/components/ui/use-toast';
+import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import useMissingTranscripts from '@/hooks/useMissingTranscripts';
+import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -104,7 +104,7 @@ import {
 import { formatDistanceStrict } from 'date-fns';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   createHtmlPortalNode,
   InPortal,
@@ -198,9 +198,8 @@ const VideoTranscription = () => {
 
   const { handleGetVttLink } = getFileLinksService();
   const { setCurrentFileId } = useFileStore();
-  // TODO: Uncomment this when VAD is integrated
-  // const { getMissingTranscripts, isLoadingMissingTranscripts } =
-  //   useMissingTranscripts();
+  const { getMissingTranscripts, isLoadingMissingTranscripts } =
+    useMissingTranscripts();
 
   const [noSpeechDetected, setNoSpeechDetected] = useState({
     open: false,
@@ -222,7 +221,10 @@ const VideoTranscription = () => {
     setPendingEdits,
     setActiveSidePannel,
     activeSidePannel,
-    // setVADAnalysis,
+    setVADAnalysis,
+    isReprocessingEnabled,
+    isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -241,7 +243,10 @@ const VideoTranscription = () => {
     'setPendingEdits',
     'activeSidePannel',
     'setActiveSidePannel',
-    // 'setVADAnalysis',
+    'setVADAnalysis',
+    'isReprocessingEnabled',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -292,9 +297,8 @@ const VideoTranscription = () => {
     ]);
 
   const { getVideoDetailsQuery } = videoServices();
-  // TODO: Uncomment this when VAD is integrated
-  // const { getVADAnalysis } = syncTranscript();
-  // const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis);
+  const { getVADAnalysis } = syncTranscript();
+  const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis);
 
   const [callParagraphs, setCallParagraphs] = useState(false);
 
@@ -640,8 +644,7 @@ const VideoTranscription = () => {
   };
 
   const pushed = useRef<boolean>(false);
-  // TODO: Uncomment this when VAD is integrated
-  // const vadRetryCount = useRef<number>(0);
+  const vadRetryCount = useRef<number>(0);
 
   const pushToSieve = async ({
     url,
@@ -723,18 +726,48 @@ const VideoTranscription = () => {
     if (
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
+      vadRetryCount.current < MAXIMUM_VAD_RETRIES &&
       tmpFileId &&
       fileSize &&
       fileType &&
       id
     ) {
       pushed.current = true;
-      pushToSieve({
-        url: audioVideoLinks.data.presigned_urls.converted,
-        processid: id,
-        fileSizeSieve: fileSize,
-        fileTypeSieve: fileType,
-      });
+      vadRetryCount.current += 1;
+
+      getVADAnalysisMutation({ process_id: id })
+        .then((response: IVADAnalysisResponse) => {
+          if (response.success && response.data) {
+            setVADAnalysis(response.data);
+            vadRetryCount.current = 0;
+
+            pushToSieve({
+              url: audioVideoLinks.data.presigned_urls.converted,
+              processid: id,
+              fileSizeSieve: fileSize,
+              fileTypeSieve: fileType,
+            });
+          }
+        })
+        .catch((err: any) => {
+          pushed.current = false;
+
+          if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
+              duration: 3000,
+            });
+          } else {
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: `${err.response?.data.message || errorLang.tryAgain} - Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES}`,
+              duration: 3000,
+            });
+          }
+        });
     }
   }, [audioVideoLinks, id]);
 
@@ -766,11 +799,10 @@ const VideoTranscription = () => {
             ) {
               setStatus('complete');
 
-              // TODO: Uncomment this when VAD is integrated
               // Check if there are any missing transcripts
-              // if (!isLoadingMissingTranscripts) {
-              //   getMissingTranscripts(id);
-              // }
+              if (!isLoadingMissingTranscripts) {
+                getMissingTranscripts(id);
+              }
             }
           }
         })
@@ -862,10 +894,11 @@ const VideoTranscription = () => {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
 
-        // TODO: Uncomment this when VAD is integrated
-        // setTimeout(() => {
-        //   getMissingTranscripts(id || '');
-        // }, 500);
+        if (!isReprocessingEnabled) {
+          setTimeout(() => {
+            getMissingTranscripts(id || '');
+          }, 500);
+        }
       }
     });
   }, []);
@@ -1042,11 +1075,10 @@ const VideoTranscription = () => {
       setisTranscriptionComplete(true);
 
       persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
-        // TODO: Uncomment this when VAD is integrated
-        // setTimeout(() => {
-        //   // Check if there are any missing transcripts
-        //   getMissingTranscripts(id || '', true);
-        // }, 5000);
+        setTimeout(() => {
+          // Check if there are any missing transcripts
+          getMissingTranscripts(id || '', true);
+        }, 5000);
       });
       return;
     }
@@ -1099,8 +1131,7 @@ const VideoTranscription = () => {
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
 
-      // TODO: Uncomment this when VAD is integrated
-      // getMissingTranscripts(id || '', true);
+      getMissingTranscripts(id || '', true);
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
@@ -1163,7 +1194,13 @@ const VideoTranscription = () => {
       <InPortal node={videoPortalNode}>
         <>
           <SideBarHeahder className="bg-nav-main">
-            <div className="flex w-full items-center p-1">
+            <div
+              className={cn(
+                'flex w-full items-center p-1',
+                (isTranscriptEditing || isTranslationsEditing) &&
+                  'pointer-events-none opacity-50',
+              )}
+            >
               <HighlightSelection />
 
               <div className="ml-auto flex justify-end">

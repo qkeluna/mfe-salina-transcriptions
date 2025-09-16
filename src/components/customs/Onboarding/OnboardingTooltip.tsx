@@ -75,7 +75,7 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
     <div
       {...tooltipProps}
       className={cn(
-        'bg-background-main text-text-paragraph p-4 rounded-lg shadow-lg w-[400px] translate-y-[130%]',
+        'w-[400px] translate-y-[130%] rounded-lg bg-background-main p-4 text-text-paragraph shadow-lg',
         (step.title === 'Closed Captions' || step.title === 'Sentences') &&
           'translate-y-[0%]',
       )}
@@ -94,7 +94,7 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
           onClick={handleSkipClick}
           {...rest}
           variant="ghost"
-          className="text-text-paragraph hover:text-text-paragraph border-none p-2 hover:bg-hover-main focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
+          className="border-none p-2 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
         >
           Skip
         </Button>
@@ -102,7 +102,7 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
           <Button
             {...primaryProps}
             variant="ghost"
-            className="text-text-paragraph border-none p-2 hover:bg-hover-main hover:text-text-paragraph"
+            className="border-none p-2 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
           >
             {index === 0 ? 'Yes' : 'Continue'}
           </Button>
@@ -146,14 +146,14 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   return (
     <div
       {...tooltipProps}
-      className="bg-background-main rounded-lg shadow-lg w-[490px]"
+      className="w-[490px] rounded-lg bg-background-main shadow-lg"
     >
       <img
         src={step.data.image}
         alt={step.content as string}
         className="w-full rounded-t-lg"
       />
-      <div className="px-10 py-6 space-y-6 text-text-paragraph">
+      <div className="space-y-6 px-10 py-6 text-text-paragraph">
         <div className="text-center">
           <h2 className="text-xl font-bold">{step.title}</h2>
           <p
@@ -167,13 +167,13 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
         </div>
         <div>
           {Array.isArray(step.data.content) && (
-            <ol className="list-decimal list-inside">
+            <ol className="list-inside list-decimal">
               {(step.data.content as ContentItem[]).map((item, _) => (
                 <li key={item.title} className="mb-4">
                   <span className="font-semibold">{item.title}</span>
                   <p
                     className={cn(
-                      'mt-1 ml-5 text-[#3F3F3E]',
+                      'ml-5 mt-1 text-[#3F3F3E]',
                       theme === 'dark' && 'text-text-paragraph/80',
                     )}
                   >

@@ -9,8 +9,8 @@ import {
   formatDateAndTimeWithDateFns,
   getTranslationService,
 } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../../AnimatedLoader/AnimatedLoader';
@@ -77,7 +77,7 @@ const VersionHistoryContent = ({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex h-full items-center justify-center">
         <AnimatedLoader className="text-text-paragraph" />
       </div>
     );
@@ -85,8 +85,8 @@ const VersionHistoryContent = ({
 
   if (!data || data.length <= 1) {
     return (
-      <div className="flex items-center justify-center h-full p-2">
-        <p className="text-text-paragraph text-sm">No version history found</p>
+      <div className="flex h-full items-center justify-center p-2">
+        <p className="text-sm text-text-paragraph">No version history found</p>
       </div>
     );
   }
@@ -108,21 +108,21 @@ const VersionHistoryContent = ({
           >
             <div
               id={`restore-version-${item.version}-button`}
-              className="grid grid-cols-2 items-start w-full cursor-pointer"
+              className="grid w-full cursor-pointer grid-cols-2 items-start"
               onClick={() => handleRestore(item)}
             >
-              <div className="flex items-start flex-col">
-                <p className="text-text-paragraph text-xs font-medium">
+              <div className="flex flex-col items-start">
+                <p className="text-xs font-medium text-text-paragraph">
                   {item.version === 0 ? 'Revert to Original' : dateString.date}
                 </p>
-                <p className="text-placeholder-dark text-xxs">
+                <p className="text-xxs text-placeholder-dark">
                   {dateString.time}
                 </p>
               </div>
               <Button
                 id={`restore-version-button-${item.version}`}
                 variant="ghost"
-                className="p-0 text-text-paragraph text-xs cursor-pointer bg-transparent hover:bg-transparent hover:text-none w-fit ml-auto h-fit"
+                className="hover:text-none ml-auto h-fit w-fit cursor-pointer bg-transparent p-0 text-xs text-text-paragraph hover:bg-transparent"
               >
                 Restore
               </Button>

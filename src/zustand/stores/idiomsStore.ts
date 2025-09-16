@@ -1,11 +1,11 @@
-import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { create } from 'zustand';
+import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 import {
   removeDuplicateObjectBaseOnTimestamp,
   sortByTimestampStart,
 } from '@/lib/helpers/stringHelpers';
+import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
-import { persistVideoTranslationIDB } from '@/lib/helpers/localforagehelper';
 
 export type MenuType = 'off' | 'entities' | 'figurative language';
 
@@ -47,6 +47,9 @@ type IdiomsStoreType = {
 
   callSentences: boolean;
   setCallSentences: (value: boolean) => void;
+
+  isTyping: boolean;
+  setIsTyping: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -82,7 +85,6 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
       const sortedArray = sortByTimestampStart(uniqueArray);
 
       if (save) {
-        console.log({ save });
         persistVideoTranslationIDB(
           save.processId || '',
           `gpt-${save.modelUsed}`,
@@ -116,6 +118,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
 
   callSentences: false,
   setCallSentences: (value) => set({ callSentences: value }),
+
+  isTyping: false,
+  setIsTyping: (value) => set({ isTyping: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

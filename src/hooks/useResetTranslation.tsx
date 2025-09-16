@@ -1,4 +1,4 @@
-import { useTranslatedStore } from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 
 export const useResetTranslation = () => {
   const { setShowTranslatedData, showTranslatedData } = useTranslatedStore([

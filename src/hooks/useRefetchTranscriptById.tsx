@@ -1,15 +1,24 @@
 /* eslint-disable no-underscore-dangle */
+import {
+  persistVideoTranscriptCloseCaptionIDB,
+  persistVideoTranscriptParagraphsIDB,
+  persistVideoTranscriptSentencesIDB,
+} from '@/lib/helpers/localforagehelper';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { transcribeStore, useTranslatedStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useQueryClient } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useTranscribe } from './useTranscribe';
 import useTranslate from './useTranslate';
 
 export const useRefetchTranscriptById = () => {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const processId = searchParams.get('processId');
 
   const { transcriptByParagraphs, setTranscriptByParagraphs } =
     transcriptionStore(['transcriptByParagraphs', 'setTranscriptByParagraphs']);
@@ -143,7 +152,7 @@ export const useRefetchTranscriptById = () => {
   };
 
   const refetchAllTranslatedTranscripts = async ({
-    processId,
+    processId: refetchProcessId,
     paragraph_ids,
     segment_ids,
     sentence_ids,
@@ -160,7 +169,7 @@ export const useRefetchTranscriptById = () => {
         paragraph_ids.length > 0 &&
           handleUpdateParagraphById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: paragraph_ids,
             },
             language: translationTargetLanguage,
@@ -168,7 +177,7 @@ export const useRefetchTranscriptById = () => {
         segment_ids.length > 0 &&
           handleUpdateSegmentsById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: segment_ids,
             },
             language: translationTargetLanguage,
@@ -176,7 +185,7 @@ export const useRefetchTranscriptById = () => {
         sentence_ids.length > 0 &&
           handleUpdateSentencesById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: sentence_ids,
             },
             language: translationTargetLanguage,
@@ -192,7 +201,7 @@ export const useRefetchTranscriptById = () => {
   };
 
   const refetchAllOriginalTranscripts = async ({
-    processId,
+    processId: refetchProcessId,
     paragraph_ids,
     segment_ids,
     sentence_ids,
@@ -208,7 +217,7 @@ export const useRefetchTranscriptById = () => {
           paragraph_ids.length > 0 &&
           handleUpdateOriginalParagraphById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: paragraph_ids,
             },
           }),
@@ -216,7 +225,7 @@ export const useRefetchTranscriptById = () => {
           segment_ids.length > 0 &&
           handleUpdateOriginalSegmentsById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: segment_ids,
             },
           }),
@@ -224,7 +233,7 @@ export const useRefetchTranscriptById = () => {
           sentence_ids.length > 0 &&
           handleUpdateOriginalSentencesById({
             payload: {
-              process_id: processId,
+              process_id: refetchProcessId,
               ids: sentence_ids,
             },
           }),
@@ -234,9 +243,71 @@ export const useRefetchTranscriptById = () => {
     }
   };
 
+  const clearSyncingStatus = async () => {
+    if (transcriptByParagraphs && transcriptByParagraphs.length > 0) {
+      const transcriptStatus = transcriptByParagraphs.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setTranscriptByParagraphs(transcriptStatus);
+      persistVideoTranscriptParagraphsIDB(
+        processId || '',
+        true,
+        0,
+        transcriptStatus,
+      );
+    }
+
+    // Clear close caption syncing statuses
+    if (closeCaptionDetails && closeCaptionDetails.length > 0) {
+      const closeCaptionStatus = closeCaptionDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setCloseCaptionDetails(closeCaptionStatus);
+      persistVideoTranscriptCloseCaptionIDB(
+        processId || '',
+        true,
+        0,
+        closeCaptionStatus,
+      );
+    }
+
+    // Clear sentence syncing statuses
+    if (sentencesDetails && sentencesDetails.length > 0) {
+      const sentenceStatus = sentencesDetails.map((item) => ({
+        ...item,
+        syncing_status:
+          item.syncing_status === 'synced' ? '' : item.syncing_status,
+      }));
+
+      setSentencesDetails(sentenceStatus);
+      persistVideoTranscriptSentencesIDB(
+        processId || '',
+        true,
+        0,
+        sentenceStatus,
+      );
+    }
+  };
+
+  const refetchAllDataTypes = async () => {
+    document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+    document.dispatchEvent(new CustomEvent('refetch-segments'));
+    await queryClient.invalidateQueries({
+      queryKey: ['transcript-sentences-v1'],
+    });
+  };
+
   return {
     getOverlappingTranscripts,
     refetchAllTranslatedTranscripts,
     refetchAllOriginalTranscripts,
+    refetchAllDataTypes,
+    clearSyncingStatus,
   };
 };

@@ -7,7 +7,7 @@ import {
   TranscribeSentence,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcribeStore } from '@/zustand/stores';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
@@ -142,8 +142,7 @@ const MissingTranscriptButton = ({
 
   return (
     <>
-    {/* TODO: Replace `hidden` with `flex` when VAD is integrated */}
-      <div className="hidden items-center gap-2">
+      <div className="flex items-center gap-2">
         {reprocessStatus === 'processing' ? (
           <div className="flex h-fit items-center gap-1 text-text-paragraph">
             <Icon.Reload className="size-4 animate-spin" />

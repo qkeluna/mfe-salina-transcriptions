@@ -9,7 +9,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useVideoStore } from '@/zustand/stores';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';

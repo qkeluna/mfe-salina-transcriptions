@@ -70,7 +70,7 @@ const MicButton = ({
         <Button
           id={id}
           className={cn(
-            'hover:bg-hover-button-chat px-2 transition duration-200',
+            'px-2 transition duration-200 hover:bg-hover-button-chat',
             playClassName,
           )}
           variant="ghost"

@@ -8,7 +8,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useAnimation } from '@/hooks/useAnimation';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { toastLang } from '@/lib/lang/toastLang';
-import { useTranslatedStore } from '@/zustand/stores';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';

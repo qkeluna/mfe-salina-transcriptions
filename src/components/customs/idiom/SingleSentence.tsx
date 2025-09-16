@@ -35,6 +35,7 @@ import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
+import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
 import useTranslate from '@/hooks/useTranslate';
 import { copyText } from '@/lib/helpers/copyText';
 import {
@@ -57,8 +58,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
-import { IoMdSync } from 'react-icons/io';
-import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useSearchParams } from 'react-router-dom';
 import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
@@ -89,13 +88,14 @@ type Props = TranscribeSentence & {
 const SingleSentence = (props: Props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { socket } = useWebSocket();
+  const { theme } = useTheme();
+  const { renderSyncingStatus } = useRenderSyncingStatus();
 
   const processIdFromParams = searchParams.get('processId');
   const translationLanguageFromParams = searchParams.get('translationLanguage');
   const [inProgress, setInProgress] = useState(false);
-  // const [reprocess, setReprocess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const { theme } = useTheme();
+
   const {
     mappedIndex,
     sentence,
@@ -124,6 +124,10 @@ const SingleSentence = (props: Props) => {
     htmlContent: '',
     isInProgress: false,
   });
+
+  // track if the missing transcript is edited manually but not synced to the cloud
+  const isMissingAndNotSynced =
+    is_missing_transcript && syncing_status !== 'edited';
 
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
@@ -378,71 +382,6 @@ const SingleSentence = (props: Props) => {
         },
       },
     );
-
-    // try {
-    //   const response = await applyFosSuggestion({
-    //     process_id: processIdFromParams!,
-    //     target_translation_iso_code: translationLanguageFromParams!,
-    //     translated_by: modelUsed,
-    //     sentence_id,
-    //     idiom_indices: [idiomIndex],
-    //   });
-
-    //   const { data } = response;
-
-    //   const refetchData = {
-    //     _id: data.id,
-    //     idioms_available: data.idioms_available,
-    //     sentence: data.timestamp_text,
-    //     sentence_idx: mappedIndex!,
-    //     timestamp_start: data.timestamp_start,
-    //     timestamp_end: data.timestamp_end,
-    //     version: data.version,
-    //     idioms: data.idioms || [],
-    //     words: data.words.map((word) => ({
-    //       _id: word.id,
-    //       timestamp_text: word.timestamp_text,
-    //       timestamp_start: word.timestamp_start,
-    //       timestamp_end: word.timestamp_end,
-    //       speaker: word.speaker || undefined,
-    //     })),
-    //   };
-
-    //   addTranslatedSentencesDetails([refetchData], {
-    //     processId: processIdFromParams!,
-    //     modelUsed,
-    //     languageIsoCode: translationLanguageFromParams!,
-    //   });
-
-    //   handleGetTranslationTranscript({
-    //     language: {
-    //       label: translationLanguageFromParams!,
-    //       value: translationLanguageFromParams!,
-    //     },
-    //     isWordCountMatchPayload: isWordCountMatch,
-    //     fetchApi: true,
-    //   });
-
-    //   showTranslatedSegments({
-    //     target_translation_iso_code: translationLanguageFromParams!,
-    //     isWordCountMatchPayload: isWordCountMatch,
-    //     process_id: processIdFromParams!,
-    //     model_used: modelUsed,
-    //     fetchApi: true,
-    //   });
-    // } catch (error) {
-    //   const escapeEvent = new KeyboardEvent('keydown', {
-    //     key: 'Escape',
-    //     code: 'Escape',
-    //     keyCode: 27, // Escape key code
-    //     bubbles: true,
-    //     cancelable: true,
-    //   });
-
-    //   // Dispatch the Escape key event on the document to close the dropdown
-    //   document.dispatchEvent(escapeEvent);
-    //   console.error(error);
-    // }
   };
 
   const moveCurrentTime = (timestamp: string) => {
@@ -456,6 +395,8 @@ const SingleSentence = (props: Props) => {
   }, [pendingEdits, _id]);
 
   const generateHighlightedHtml = () => {
+    if (isTranscriptEditing && isMissingAndNotSynced) return ' ';
+
     if (!words || words.length === 0) return sentence;
 
     return words
@@ -927,9 +868,6 @@ const SingleSentence = (props: Props) => {
                                     idiomIndex,
                                   });
                                 }}
-                                // onClick={() => {
-
-                                // }}
                               >
                                 Apply
                               </DropdownMenuItem>
@@ -963,26 +901,12 @@ const SingleSentence = (props: Props) => {
     translatedSentencesDetails,
   ]);
 
-  // const callShowTranslatedSentence = async () => {
-  //   await handleGetTranslationTranscript({
-  //     language: translationTargetLanguage!,
-  //     isWordCountMatchPayload: isWordCountMatch,
-  //   });
-  //   setReprocess(false);
-  // };
-
   const renderWords = useMemo(() => {
     if (words && words.length > 0) {
       return words.map((textData: any) => {
         return (
           <p
-            className={cn(
-              'inline-flex items-center justify-center',
-              // selectedHighlightOption === 'option3' &&
-              //   timestampToSeconds(activeWordKey?.timestamp_start || '') >=
-              //     timestampToSeconds(textData.timestamp_start) &&
-              //   'text-white bg-[#E05044]',
-            )}
+            className="inline-flex items-center justify-center"
             onClick={() => {
               if (!isTranslationsEditing && !isTranscriptEditing) {
                 jumpTime({
@@ -1001,12 +925,6 @@ const SingleSentence = (props: Props) => {
                   'cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
                   confidenceColor(textData?.confidence || 100, theme),
-                // selectedHighlightOption === 'option1' &&
-                //   timestampToSeconds(textData.timestamp_start) >=
-                //     timestampToSeconds(activeWordKey?.timestamp_start || '') &&
-                //   timestampToSeconds(textData.timestamp_end) <=
-                //     timestampToSeconds(activeWordKey?.timestamp_end || '') &&
-                //   'text-white bg-[#E05044]',
               )}
             >
               {textData.timestamp_text || textData.word}
@@ -1016,7 +934,7 @@ const SingleSentence = (props: Props) => {
       });
     }
 
-    return <span className="text-xs opacity-40">[add caption here]</span>;
+    return <span className="text-xs opacity-40">[add sentence here]</span>;
   }, [isWordConfidenceOn, theme, words, isTranscriptEditing]);
 
   const renderSentence = useMemo(() => {
@@ -1069,6 +987,14 @@ const SingleSentence = (props: Props) => {
               onBlur={handleSave}
               resetIndex={mappedIndex}
             />
+          </span>
+        );
+      }
+
+      if (isTranscriptEditing && isMissingAndNotSynced) {
+        return (
+          <span className="text-xs italic opacity-40">
+            insert missing sentence
           </span>
         );
       }
@@ -1278,12 +1204,20 @@ const SingleSentence = (props: Props) => {
     (is_missing_transcript && reprocess_status === 'processing')
   ) {
     return (
-      <div className={cn('h-[100%] space-y-[1rem]')}>
+      <div
+        className={cn(
+          'h-[100%] space-y-[1rem]',
+          is_missing_transcript &&
+            reprocess_status === 'processing' &&
+            'px-[9rem]',
+        )}
+      >
         {Array.from({ length: 1 }).map((_, idx) => {
           return (
             <SkeletonComponent
               key={`learn-skeleton-key-${Math.random() + idx}`}
               height="100%"
+              width="100%"
             />
           );
         })}
@@ -1296,6 +1230,7 @@ const SingleSentence = (props: Props) => {
       className={cn(
         'flex items-start gap-2 bg-red-500/0',
         !isTranslated && hideTranslatedData && 'px-[9rem]',
+        is_missing_transcript && !isTranscriptEditing && 'items-center',
       )}
     >
       <div
@@ -1310,27 +1245,40 @@ const SingleSentence = (props: Props) => {
         <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0" />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <p
-          className={cn(
-            'min-w-0 flex-1 break-words text-text-paragraph',
-            isActive &&
-              (selectedHighlightOption === 'off' || !selectedHighlightOption) &&
-              'font-semibold',
-            selectedMenu !== 'figurative language' && 'flex',
-          )}
-          onClick={() => {
-            if (isEditing) return;
+      <div
+        className={cn(
+          'flex flex-col gap-1',
+          is_missing_transcript && !isTranscriptEditing && 'gap-0',
+        )}
+      >
+        {is_missing_transcript && !isTranscriptEditing ? (
+          <MissingTranscriptButton
+            paragraphData={props}
+            missing_transcript_duration={missing_transcript_duration || 0}
+          />
+        ) : (
+          <p
+            className={cn(
+              'min-w-0 flex-1 break-words text-text-paragraph',
+              isActive &&
+                (selectedHighlightOption === 'off' ||
+                  !selectedHighlightOption) &&
+                'font-semibold',
+              selectedMenu !== 'figurative language' && 'flex',
+            )}
+            onClick={() => {
+              if (isEditing) return;
 
-            if (isTranscriptEditing) {
-              setIsEditing(true);
-            }
-          }}
-        >
-          {renderSingleSentence()}
-        </p>
+              if (isTranscriptEditing) {
+                setIsEditing(true);
+              }
+            }}
+          >
+            {renderSingleSentence()}
+          </p>
+        )}
 
-        {is_missing_transcript && reprocess_status === 'processing' && (
+        {is_missing_transcript && isTranscriptEditing && (
           <MissingTranscriptButton
             paragraphData={props}
             missing_transcript_duration={missing_transcript_duration || 0}
@@ -1343,18 +1291,7 @@ const SingleSentence = (props: Props) => {
             (isTranscriptEditing || isTranslationsEditing) && 'hidden',
           )}
         >
-          {syncing_status === 'synced' && (
-            <>
-              <IoCloudDoneOutline className="h-4 w-4 text-salina-green-500" />
-              <p className="text-xxs text-salina-green-500">Saved to cloud</p>
-            </>
-          )}
-          {syncing_status === 'pending' && (
-            <>
-              <IoMdSync className="h-4 w-4 animate-pulse" />
-              <p className="animate-pulse text-xxs">Saving...</p>
-            </>
-          )}
+          {renderSyncingStatus(syncing_status)}
         </div>
       </div>
     </div>
