@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -20,7 +21,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { cn, getRelativeDate } from '@/lib/utils';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
@@ -126,10 +127,11 @@ const ItemCard = ({
   };
 
   return (
-    <div
+    <CardHoverWrapper
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-md border border-stroke-card bg-card-main p-4 text-text-paragraph shadow-sm transition-all duration-500 hover:bg-hover-card hover:shadow-lg',
-        isSelectedForBulkDelete && 'bg-hover-dropdown',
+        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card',
+        isSelectedForBulkDelete &&
+          'bg-input-and-foreground-main shadow-lg outline outline-1 outline-stroke-card',
       )}
       onClick={() => {
         if (fromModal) {
@@ -290,7 +292,7 @@ const ItemCard = ({
       </div>
 
       <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
-    </div>
+    </CardHoverWrapper>
   );
 };
 

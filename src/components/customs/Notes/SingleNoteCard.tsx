@@ -19,7 +19,7 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
-import { getImageUrl } from '@/lib/utils';
+import { cn, getImageUrl } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -31,6 +31,7 @@ import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -105,15 +106,16 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const title = item?.title?.split('***')[0] || 'Untitled Note'; // Handle empty or missing title
 
   return (
-    <div
-      className={`group/parent duration-300 hover:cursor-pointer hover:bg-hover-card hover:shadow-lg ${
+    <CardHoverWrapper
+      className={cn(
+        'group/parent rounded-md hover:cursor-pointer hover:bg-hover-card',
         selectedNote?._id === item._id &&
-        !transcriptionsroute &&
-        !documentroute &&
-        noteId
+          !transcriptionsroute &&
+          !documentroute &&
+          noteId
           ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-input-and-foreground-main'
-      } rounded-md`}
+          : 'bg-input-and-foreground-main',
+      )}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
@@ -334,7 +336,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         </div>
       </div>
-    </div>
+    </CardHoverWrapper>
   );
 };
 
