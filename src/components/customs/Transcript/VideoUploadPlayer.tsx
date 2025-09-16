@@ -63,7 +63,7 @@ const VideoUploadPlayer = memo(() => {
   const renderAudioVisualizer = () => {
     if (selectedAnimation === 'blob')
       return (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[53%]">
           <AudioVisualizerBlob />
         </div>
       );
