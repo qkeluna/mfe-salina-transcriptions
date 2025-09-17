@@ -352,7 +352,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setIsReprocessingEnabled: (value: boolean) =>
     set({ isReprocessingEnabled: value }),
 
-  selectedAnimation: 'default',
+  selectedAnimation: 'smooth-blob',
   setSelectedAnimation: (value: string) => set({ selectedAnimation: value }),
 });
 

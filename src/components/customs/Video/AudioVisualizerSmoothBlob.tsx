@@ -1,53 +1,237 @@
-// import { cn } from '@/lib/utils';
-// import { motion } from 'framer-motion';
+/* eslint-disable consistent-return */
+import { cn } from '@/lib/utils';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useEffect, useRef, useState } from 'react';
 import { Blob } from 'react-interactive-blob';
 
 interface Props {
   classname?: string;
 }
 
+// Global audio context and source to prevent recreation issues
+let globalAudioContext: AudioContext | null = null;
+let globalAudioSource: MediaElementAudioSourceNode | null = null;
+let globalMediaElement: HTMLMediaElement | null = null;
+
 const AudioVisualizerSmoothBlob = ({ classname }: Props) => {
+  const {
+    videoJSPlayerRef,
+    isVideoPlaying,
+    resetAudioContext,
+    setResetAudioContext,
+  } = videoPlayerStore([
+    'videoJSPlayerRef',
+    'isVideoPlaying',
+    'resetAudioContext',
+    'setResetAudioContext',
+  ]);
+
+  const [audioLevel, setAudioLevel] = useState<number>(0);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const animationFrameRef = useRef<number>();
+  const dataArrayRef = useRef<Uint8Array>();
+
+  const analyzeAudio = () => {
+    if (!analyserRef.current || !dataArrayRef.current) return;
+
+    analyserRef.current.getByteFrequencyData(dataArrayRef.current);
+
+    // Calculate average audio level across all frequencies
+    const dataArray = dataArrayRef.current;
+    const { length } = dataArray;
+
+    let sum = 0;
+    for (let i = 0; i < length; i += 1) {
+      sum += dataArray[i];
+    }
+
+    // Normalize to 0-1 range and apply scaling for better visual effect
+    const average = sum / length;
+    const normalized = Math.min(average / 255, 1);
+    const scaled = normalized ** 0.5 * 1.5; // Enhance sensitivity for blob animation
+
+    setAudioLevel(Math.min(scaled, 1));
+
+    // Continue animation if playing
+    if (isVideoPlaying) {
+      animationFrameRef.current = requestAnimationFrame(analyzeAudio);
+    }
+  };
+
+  const initializeAudioAnalysis = () => {
+    if (!videoJSPlayerRef?.el()?.querySelector('audio, video') || isInitialized)
+      return;
+
+    try {
+      const mediaElement = videoJSPlayerRef
+        .el()
+        .querySelector('audio, video') as HTMLMediaElement;
+
+      // Check if we need to create a new global context or reuse existing one
+      if (
+        !globalAudioContext ||
+        globalAudioContext.state === 'closed' ||
+        globalMediaElement !== mediaElement
+      ) {
+        // Create new audio context
+        globalAudioContext = new (window.AudioContext ||
+          (window as any).webkitAudioContext)();
+
+        // Create new source only if media element changed
+        if (globalMediaElement !== mediaElement) {
+          globalAudioSource =
+            globalAudioContext.createMediaElementSource(mediaElement);
+          globalMediaElement = mediaElement;
+
+          // Connect source directly to destination to ensure audio playback
+          globalAudioSource.connect(globalAudioContext.destination);
+        }
+      }
+
+      // Use the global context and source
+      audioContextRef.current = globalAudioContext;
+      sourceRef.current = globalAudioSource;
+
+      // Create a new analyser for this instance
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      analyserRef.current.smoothingTimeConstant = 0.8;
+
+      // Connect source to analyser (but keep the direct connection to destination)
+      if (sourceRef.current && analyserRef.current) {
+        sourceRef.current.connect(analyserRef.current);
+      }
+
+      // Initialize data array
+      const bufferLength = analyserRef.current.frequencyBinCount;
+      dataArrayRef.current = new Uint8Array(bufferLength);
+
+      setIsInitialized(true);
+
+      // Start analysis if currently playing
+      if (isVideoPlaying) {
+        analyzeAudio();
+      }
+    } catch (error) {
+      // Audio analysis initialization failed - silently continue
+    }
+  };
+
+  const cleanup = () => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    // Only disconnect our analyser, not the global source
+    if (analyserRef.current) {
+      try {
+        analyserRef.current.disconnect();
+      } catch (error) {
+        // Error disconnecting analyser - continue cleanup
+      }
+    }
+
+    // Reset only our local references, keep global ones intact
+    audioContextRef.current = null;
+    analyserRef.current = null;
+    sourceRef.current = null;
+    dataArrayRef.current = undefined;
+    setIsInitialized(false);
+  };
+
+  // Initialize audio analysis when player is ready (regardless of play state)
+  useEffect(() => {
+    if (videoJSPlayerRef && !isInitialized) {
+      // Small delay to ensure media element is ready
+      const timer = setTimeout(() => {
+        initializeAudioAnalysis();
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [videoJSPlayerRef, isInitialized]);
+
+  // Handle play/pause state changes
+  useEffect(() => {
+    if (isVideoPlaying && isInitialized && analyserRef.current) {
+      // Resume audio context if suspended
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume();
+      }
+      analyzeAudio();
+    } else {
+      // Cancel animation when paused
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      // Gradually fade out the audio level when paused
+      if (!isVideoPlaying) {
+        setAudioLevel((prev) => prev * 0.95);
+      }
+    }
+  }, [isVideoPlaying, isInitialized]);
+
+  // Handle audio context reset when entering/exiting PiP
+  useEffect(() => {
+    if (resetAudioContext) {
+      // Only cleanup our local analyser, not the global audio context
+      if (analyserRef.current) {
+        try {
+          analyserRef.current.disconnect();
+        } catch (error) {
+          // Continue cleanup
+        }
+      }
+
+      // Reset local state
+      analyserRef.current = null;
+      setIsInitialized(false);
+      setResetAudioContext(false);
+      // Reinitialize after a short delay
+      const timer = setTimeout(() => {
+        if (videoJSPlayerRef) {
+          initializeAudioAnalysis();
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [resetAudioContext]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return cleanup;
+  }, []);
+
+  // Calculate dynamic blob properties based on audio level
+  const baseSensitivity = 0.5;
+  const baseRadius = 128;
+  const baseElasticity = 0.001;
+  const baseSpeed = 0.5;
+
+  // Scale properties based on audio level (0-1)
+  const dynamicSensitivity = baseSensitivity + audioLevel * 2; // 0.5 to 2.5
+  const dynamicRadius = baseRadius + audioLevel * 50; // 128 to 178
+  const dynamicElasticity = baseElasticity + audioLevel * 0.01; // 0.001 to 0.011
+  const dynamicSpeed = baseSpeed + audioLevel * 1; // 0.5 to 1.5
+
   return (
-    // <div className={cn('h-full w-full p-4', classname)}>
-    //   <svg viewBox="0 0 900 900" className="h-full w-full">
-    //     <g transform="translate(506.2611492658317 427.97930850749117)">
-    //       <motion.path
-    //         d="M254.3 -249.2C297 -211.7 276.5 -105.8 264.7 -11.8C252.9 82.3 249.9 164.5 207.2 217.2C164.5 269.9 82.3 292.9 -11.9 304.8C-106.1 316.7 -212.1 317.5 -285.5 264.8C-358.8 212.1 -399.4 106.1 -391.7 7.7C-384.1 -90.7 -328.2 -181.5 -254.8 -219C-181.5 -256.5 -90.7 -240.8 7.5 -248.3C105.8 -255.8 211.7 -286.7 254.3 -249.2"
-    //         fill="#C2C2C2"
-    //         animate={{
-    //           d: [
-    //             'M254.3 -249.2C297 -211.7 276.5 -105.8 264.7 -11.8C252.9 82.3 249.9 164.5 207.2 217.2C164.5 269.9 82.3 292.9 -11.9 304.8C-106.1 316.7 -212.1 317.5 -285.5 264.8C-358.8 212.1 -399.4 106.1 -391.7 7.7C-384.1 -90.7 -328.2 -181.5 -254.8 -219C-181.5 -256.5 -90.7 -240.8 7.5 -248.3C105.8 -255.8 211.7 -286.7 254.3 -249.2',
-    //             'M181.1 -177.6C256.1 -106.1 353 -53 362.5 9.4C371.9 71.9 293.8 143.8 218.8 188.3C143.8 232.8 71.9 249.9 3.1 246.8C-65.8 243.8 -131.5 220.5 -171 176C-210.5 131.5 -223.8 65.8 -238.4 -14.6C-253 -95 -269 -190 -229.5 -261.5C-190 -333 -95 -381 -21 -360C53 -339 106.1 -249.1 181.1 -177.6',
-    //             'M182.7 -178C231.5 -133.9 262.3 -66.9 280.5 18.3C298.8 103.5 304.6 206.9 255.8 281.9C206.9 356.9 103.5 403.5 25.2 378.3C-53 353 -106.1 256.1 -165.7 181.1C-225.4 106.1 -291.7 53 -310.8 -19.1C-329.9 -91.2 -301.8 -182.4 -242.1 -226.6C-182.4 -270.8 -91.2 -267.9 -12.1 -255.7C66.9 -243.6 133.9 -222.2 182.7 -178',
-    //             'M173.2 -147.7C240.4 -106.1 321.7 -53 322.6 0.9C323.6 54.9 244.2 109.8 177 180.7C109.8 251.5 54.9 338.3 -25.6 363.8C-106.1 389.4 -212.1 353.8 -286 283C-359.8 212.1 -401.4 106.1 -390 11.4C-378.5 -83.2 -314.1 -166.4 -240.2 -208.1C-166.4 -249.7 -83.2 -249.9 -15.1 -234.8C53 -219.7 106.1 -189.4 173.2 -147.7',
-    //             'M248.5 -244.6C323.5 -173.5 386.7 -86.7 396.3 9.5C405.8 105.8 361.7 211.7 286.7 278.2C211.7 344.7 105.8 371.8 16.3 355.6C-73.3 339.3 -146.6 279.6 -209.1 213.1C-271.6 146.6 -323.3 73.3 -313.2 10.1C-303 -53 -231.1 -106.1 -168.6 -177.2C-106.1 -248.4 -53 -337.7 16.9 -354.6C86.7 -371.4 173.5 -315.8 248.5 -244.6',
-    //             'M163.8 -144.5C220.7 -107 280.8 -53.5 299.8 19C318.8 91.5 296.6 182.9 239.7 232.6C182.9 282.2 91.5 290.1 18.5 271.6C-54.4 253.1 -108.9 208.2 -179.2 158.6C-249.6 108.9 -335.8 54.4 -361.6 -25.8C-387.4 -106.1 -352.8 -212.1 -282.5 -249.6C-212.1 -287.1 -106.1 -256.1 -26.3 -229.8C53.5 -203.5 107 -182 163.8 -144.5',
-    //           ],
-    //           fill: ['#C2C2C2', '#9B9B9B', '#9A9A9A', '#D9D9D9'],
-    //         }}
-    //         transition={{
-    //           repeat: Infinity,
-    //           repeatType: 'reverse',
-    //           ease: 'easeInOut',
-    //           duration: 1,
-    //         }}
-    //       />
-    //     </g>
-    //   </svg>
-    // </div>
-    <div className="h-full w-full">
+    <div className={cn('h-full w-full', classname)}>
       <Blob
         acceleration={-0.920947311379238}
         color="#2f4acf"
-        elasticity={0.001}
+        elasticity={dynamicElasticity}
         friction={0.0095}
         height={601}
         points={32}
         radial={0.1}
-        radius={128}
-        sensitivity={0.5}
+        radius={dynamicRadius}
+        sensitivity={dynamicSensitivity}
         smoothing
-        speed={0.5}
+        speed={dynamicSpeed}
+        markers={false}
       />
     </div>
   );

@@ -8,9 +8,9 @@ import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import AudioVisualizer from '../Video/AudioVisualizer';
 import AudioVisualizerBlob from '../Video/AudioVisualizerBlob';
-import VideoJSContainer from '../Video/VideoJSContainer';
 import AudioVisualizerOrganic from '../Video/AudioVisualizerOrganic';
 import AudioVisualizerSmoothBlob from '../Video/AudioVisualizerSmoothBlob';
+import VideoJSContainer from '../Video/VideoJSContainer';
 
 /**
  * Render a video upload player that handles audio and video playback.
@@ -77,7 +77,7 @@ const VideoUploadPlayer = memo(() => {
 
     if (selectedAnimation === 'smooth-blob')
       return (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden">
           <AudioVisualizerSmoothBlob />
         </div>
       );
@@ -91,7 +91,7 @@ const VideoUploadPlayer = memo(() => {
     <div
       ref={videoContainerRef}
       className={cn(
-        'relative isolate h-full w-full rounded-lg bg-nav-main',
+        'relative isolate h-full w-full overflow-hidden rounded-lg bg-nav-main',
         isAudioFile && 'rounded-none',
       )}
     >
