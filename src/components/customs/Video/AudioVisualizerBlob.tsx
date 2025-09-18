@@ -1,308 +1,265 @@
 /* eslint-disable consistent-return */
 // AudioVisualizerBlob.tsx
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
-type Point = {
-  x: number;
-  y: number;
-  angle: number;
-  baseRadius: number;
-  currentRadius: number;
-  noiseOffset: number;
-  audioSensitivity: number; // how much this point responds to audio
-  phaseOffset: number; // for varied animation timing
-};
+// Global audio context and source to prevent recreation issues
+let globalAudioContext: AudioContext | null = null;
+let globalAudioSource: MediaElementAudioSourceNode | null = null;
+let globalMediaElement: HTMLMediaElement | null = null;
 
-interface AudioVisualizerBlobProps {
-  size?: number;
-  color?: string;
-  points?: number;
-  speed?: number;
-  stroke?: string | null;
-  minRadius?: number; // minimum blob size multiplier
-  maxRadius?: number; // maximum blob size multiplier
-  audioSensitivity?: number; // overall audio response strength
-}
+const AudioVisualizerBlob = () => {
+  const {
+    videoJSPlayerRef,
+    isVideoPlaying,
+    resetAudioContext,
+    setResetAudioContext,
+  } = videoPlayerStore([
+    'videoJSPlayerRef',
+    'isVideoPlaying',
+    'resetAudioContext',
+    'setResetAudioContext',
+  ]);
 
-// Improved noise function with multiple octaves
-function noise(t: number): number {
-  return (
-    Math.sin(t * 0.5) * 0.5 +
-    Math.sin(t * 1.2) * 0.25 +
-    Math.sin(t * 2.1) * 0.125 +
-    Math.sin(t * 4.3) * 0.0625
-  );
-}
-
-// Convert catmull-rom spline to cubic bezier with better smoothing
-function catmullRom2bezier(points: { x: number; y: number }[]): string {
-  if (points.length < 4) return '';
-
-  const commands: string[] = [];
-  const tension = 0.4; // Adjust for smoother curves
-
-  for (let i = 0; i < points.length - 3; i += 1) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const p2 = points[i + 2];
-    const p3 = points[i + 3];
-
-    // Calculate control points with tension
-    const cp1x = p1.x + ((p2.x - p0.x) * tension) / 6;
-    const cp1y = p1.y + ((p2.y - p0.y) * tension) / 6;
-    const cp2x = p2.x - ((p3.x - p1.x) * tension) / 6;
-    const cp2y = p2.y - ((p3.y - p1.y) * tension) / 6;
-
-    if (i === 0) {
-      commands.push(`M ${p1.x.toFixed(3)} ${p1.y.toFixed(3)}`);
-    }
-
-    commands.push(
-      `C ${cp1x.toFixed(3)} ${cp1y.toFixed(3)}, ${cp2x.toFixed(3)} ${cp2y.toFixed(3)}, ${p2.x.toFixed(3)} ${p2.y.toFixed(3)}`,
-    );
-  }
-
-  return `${commands.join(' ')} Z`;
-}
-
-const AudioVisualizerBlob = ({
-  size = 300,
-  color = '#D9D9D9',
-  points = 8,
-  speed = 1.2,
-  stroke = null,
-  minRadius = 0.7,
-  maxRadius = 1.3,
-  audioSensitivity = 1.5,
-}: AudioVisualizerBlobProps) => {
-  const { isVideoPlaying } = videoPlayerStore(['isVideoPlaying']);
-
-  const [path, setPath] = useState('');
-  const [audioData, setAudioData] = useState<number[]>([]);
-  const ptsRef = useRef<Point[]>([]);
-  const frameRef = useRef<number | null>(null);
-  const timeRef = useRef(0);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const animationFrameRef = useRef<number>();
   const dataArrayRef = useRef<Uint8Array>();
+  const rotationRef = useRef(0);
 
-  // Initialize points with individual characteristics
-  useEffect(() => {
-    const center = size / 2;
-    const baseRadius = size * 0.35;
-    const newPoints: Point[] = [];
+  const draw = () => {
+    if (!canvasRef.current || !analyserRef.current || !dataArrayRef.current)
+      return;
 
-    for (let i = 0; i < points; i += 1) {
-      const angle = (i / points) * Math.PI * 2;
-      newPoints.push({
-        x: center,
-        y: center,
-        angle,
-        baseRadius,
-        currentRadius: baseRadius,
-        noiseOffset: Math.random() * 1000,
-        audioSensitivity: 0.7 + Math.random() * 0.6, // varied sensitivity per point
-        phaseOffset: Math.random() * Math.PI * 2,
-      });
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const bufferLength = analyserRef.current.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    analyserRef.current.getByteFrequencyData(dataArray);
+
+    const { width, height } = canvas;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const radius = Math.min(width, height) / 4;
+    const bars = Math.min(bufferLength, 360);
+    const angleStep = (2 * Math.PI) / bars;
+
+    // Rotate the visualization
+    rotationRef.current += 0.003; // Animation speed
+    if (rotationRef.current >= 2 * Math.PI) {
+      rotationRef.current = 0;
     }
-    ptsRef.current = newPoints;
-  }, [points, size]);
 
-  // Setup audio analyser with more frequency bins
-  useEffect(() => {
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(rotationRef.current);
+
+    // Create gradient with red color variations
+    const gradient = ctx.createRadialGradient(0, 0, radius, 0, 0, radius * 2);
+    gradient.addColorStop(0, 'rgb(242, 115, 102)'); // Light red (0.950, 0.450, 0.400)
+    gradient.addColorStop(0.5, 'rgb(224, 80, 68)'); // Base color (0.878, 0.314, 0.267)
+    gradient.addColorStop(1, 'rgb(166, 51, 38)'); // Dark red (0.650, 0.200, 0.150)
+
+    for (let i = 0; i < bars; i += 1) {
+      const angle = i * angleStep;
+      const magnitude = dataArray[i] / 255.0;
+      const barHeight = magnitude * radius * 1.5;
+
+      const x1 = Math.cos(angle) * radius;
+      const y1 = Math.sin(angle) * radius;
+      const x2 = Math.cos(angle) * (radius + barHeight);
+      const y2 = Math.sin(angle) * (radius + barHeight);
+
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // Continue animation if playing
+    if (isVideoPlaying) {
+      animationFrameRef.current = requestAnimationFrame(draw);
+    }
+  };
+
+  const initializeAudioAnalysis = () => {
+    if (!videoJSPlayerRef?.el()?.querySelector('audio, video') || isInitialized)
+      return;
+
     try {
-      const ctx = new (window.AudioContext ||
-        (window as any).webkitAudioContext)();
-      const mediaEl = document.querySelector(
-        'audio, video',
-      ) as HTMLMediaElement;
-      if (!mediaEl) return;
+      const mediaElement = videoJSPlayerRef
+        .el()
+        .querySelector('audio, video') as HTMLMediaElement;
 
-      const source = ctx.createMediaElementSource(mediaEl);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 512; // More frequency data
-      analyser.smoothingTimeConstant = 0.75;
+      // Check if we need to create a new global context or reuse existing one
+      if (
+        !globalAudioContext ||
+        globalAudioContext.state === 'closed' ||
+        globalMediaElement !== mediaElement
+      ) {
+        // Create new audio context
+        globalAudioContext = new (window.AudioContext ||
+          (window as any).webkitAudioContext)();
 
-      source.connect(analyser);
-      source.connect(ctx.destination);
+        // Create new source only if media element changed
+        if (globalMediaElement !== mediaElement) {
+          globalAudioSource =
+            globalAudioContext.createMediaElementSource(mediaElement);
+          globalMediaElement = mediaElement;
 
-      analyserRef.current = analyser;
-      dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount);
+          // Connect source directly to destination to ensure audio playback
+          globalAudioSource.connect(globalAudioContext.destination);
+        }
+      }
+
+      // Use the global context and source
+      audioContextRef.current = globalAudioContext;
+      sourceRef.current = globalAudioSource;
+
+      // Create a new analyser for this instance
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 2048;
+      analyserRef.current.smoothingTimeConstant = 0.8;
+      analyserRef.current.minDecibels = -90;
+      analyserRef.current.maxDecibels = -10;
+
+      // Connect source to analyser (but keep the direct connection to destination)
+      if (sourceRef.current && analyserRef.current) {
+        sourceRef.current.connect(analyserRef.current);
+      }
+
+      // Initialize data array
+      const bufferLength = analyserRef.current.frequencyBinCount;
+      dataArrayRef.current = new Uint8Array(bufferLength);
+
+      setIsInitialized(true);
+
+      // Start analysis if currently playing
+      if (isVideoPlaying) {
+        draw();
+      }
     } catch (error) {
-      console.warn('Audio context setup failed:', error);
+      // Audio analysis initialization failed - silently continue
+      // eslint-disable-next-line no-console
+      console.warn(
+        'AudioVisualizerBlob: Failed to initialize audio analysis',
+        error,
+      );
+    }
+  };
+
+  const cleanup = () => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    // Only disconnect our analyser, not the global source
+    if (analyserRef.current) {
+      try {
+        analyserRef.current.disconnect();
+      } catch (error) {
+        // Error disconnecting analyser - continue cleanup
+      }
+    }
+
+    // Reset only our local references, keep global ones intact
+    audioContextRef.current = null;
+    analyserRef.current = null;
+    sourceRef.current = null;
+    dataArrayRef.current = undefined;
+    setIsInitialized(false);
+  };
+
+  // Initialize audio analysis when player is ready
+  useEffect(() => {
+    if (videoJSPlayerRef && !isInitialized) {
+      // Small delay to ensure media element is ready
+      const timer = setTimeout(() => {
+        initializeAudioAnalysis();
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [videoJSPlayerRef, isInitialized]);
+
+  // Handle play/pause state changes
+  useEffect(() => {
+    if (isVideoPlaying && isInitialized && analyserRef.current) {
+      // Resume audio context if suspended
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume();
+      }
+      draw();
+    } else if (animationFrameRef.current) {
+      // Cancel animation when paused
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+  }, [isVideoPlaying, isInitialized]);
+
+  // Handle audio context reset when entering/exiting PiP
+  useEffect(() => {
+    if (resetAudioContext) {
+      // Only cleanup our local analyser, not the global audio context
+      if (analyserRef.current) {
+        try {
+          analyserRef.current.disconnect();
+        } catch (error) {
+          // Continue cleanup
+        }
+      }
+
+      // Reset local state
+      analyserRef.current = null;
+      setIsInitialized(false);
+      setResetAudioContext(false);
+
+      // Reinitialize after a short delay
+      const timer = setTimeout(() => {
+        if (videoJSPlayerRef) {
+          initializeAudioAnalysis();
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [resetAudioContext]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return cleanup;
+  }, []);
+
+  // Set canvas size when it's ready
+  useEffect(() => {
+    if (canvasRef.current) {
+      canvasRef.current.width = 800;
+      canvasRef.current.height = 800;
     }
   }, []);
 
-  // Main animation loop
-  useEffect(() => {
-    if (!isVideoPlaying) return;
-
-    const center = size / 2;
-
-    function animate() {
-      timeRef.current += 0.016 * speed;
-
-      // Get audio frequency data
-      let frequencyData: number[] = [];
-      if (analyserRef.current && dataArrayRef.current) {
-        analyserRef.current.getByteFrequencyData(dataArrayRef.current);
-
-        // Split frequency data into bands for different points
-        const bandSize = Math.floor(dataArrayRef.current.length / points);
-        for (let i = 0; i < points; i += 1) {
-          const start = i * bandSize;
-          const end = Math.min(start + bandSize, dataArrayRef.current.length);
-          let sum = 0;
-          for (let j = start; j < end; j += 1) {
-            sum += dataArrayRef.current[j];
-          }
-          const avg = sum / (end - start);
-          frequencyData.push(Math.min(avg / 255, 1));
-        }
-        setAudioData(frequencyData);
-      } else {
-        frequencyData = new Array(points).fill(0);
-      }
-
-      const pts = ptsRef.current;
-      const positions: { x: number; y: number }[] = [];
-
-      // Update each point
-      for (let i = 0; i < pts.length; i += 1) {
-        const point = pts[i];
-        const audioLevel = frequencyData[i] || 0;
-
-        // Combine noise and audio for organic movement
-        const noiseValue = noise(
-          point.noiseOffset + timeRef.current + point.phaseOffset,
-        );
-        const audioInfluence =
-          audioLevel ** 0.8 * point.audioSensitivity * audioSensitivity;
-
-        // Calculate dynamic radius with limits
-        const radiusMultiplier =
-          minRadius +
-          (maxRadius - minRadius) *
-            (0.5 + noiseValue * 0.3 + audioInfluence * 0.7);
-
-        point.currentRadius = point.baseRadius * radiusMultiplier;
-
-        // Calculate position
-        point.x = center + Math.cos(point.angle) * point.currentRadius;
-        point.y = center + Math.sin(point.angle) * point.currentRadius;
-
-        positions.push({ x: point.x, y: point.y });
-      }
-
-      // Create smooth closed curve
-      const extendedPoints = [
-        positions[positions.length - 1], // wrap around for smooth closure
-        ...positions,
-        positions[0],
-        positions[1],
-      ];
-
-      const pathData = catmullRom2bezier(extendedPoints);
-      setPath(pathData);
-
-      frameRef.current = requestAnimationFrame(animate);
-    }
-
-    frameRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (frameRef.current) {
-        cancelAnimationFrame(frameRef.current);
-      }
-    };
-  }, [
-    size,
-    speed,
-    isVideoPlaying,
-    points,
-    minRadius,
-    maxRadius,
-    audioSensitivity,
-  ]);
-
-  // Calculate average audio level for additional effects
-  const averageAudioLevel =
-    audioData.length > 0
-      ? audioData.reduce((sum, val) => sum + val, 0) / audioData.length
-      : 0;
-
   return (
-    <div className="flex items-center justify-center p-4">
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        animate={{
-          scale: 1 + averageAudioLevel * 0.1,
-          filter: `blur(${averageAudioLevel * 2}px)`,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 300,
-          damping: 20,
-          scale: { duration: 0.1 },
-          filter: { duration: 0.1 },
-        }}
-        className="rounded-3xl p-6"
-        style={{
-          background: 'transparent',
-        }}
-      >
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          xmlns="http://www.w3.org/2000/svg"
-          className="overflow-visible"
-        >
-          <defs>
-            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-
-            <filter id="soft-blur" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur
-                stdDeviation={6 + averageAudioLevel * 8}
-                result="blur"
-              />
-              <feBlend in="SourceGraphic" in2="blur" mode="normal" />
-            </filter>
-
-            <radialGradient id="blob-gradient" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stopColor={color} stopOpacity="0.9" />
-              <stop offset="70%" stopColor={color} stopOpacity="0.6" />
-              <stop offset="100%" stopColor={color} stopOpacity="0.3" />
-            </radialGradient>
-          </defs>
-
-          {/* Soft background glow */}
-          <path
-            d={path}
-            fill="url(#blob-gradient)"
-            stroke="none"
-            filter="url(#ultra-soft)"
-            opacity={0.3 + averageAudioLevel * 0.2}
-          />
-
-          {/* Main blob */}
-          <path
-            d={path}
-            fill={color}
-            stroke={stroke || 'none'}
-            strokeWidth={stroke ? 2 : 0}
-            filter="url(#glow)"
-            opacity={0.8 + averageAudioLevel * 0.2}
-          />
-        </svg>
-      </motion.div>
+    <div className="flex h-full w-full items-center justify-center p-4">
+      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[50%] bg-transparent">
+        <canvas
+          ref={canvasRef}
+          style={{
+            display: 'block',
+            maxWidth: '100%',
+            maxHeight: '100%',
+          }}
+        />
+      </div>
     </div>
   );
 };

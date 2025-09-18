@@ -1246,6 +1246,11 @@ const VideoTranscription = () => {
                     >
                       Smooth Blob
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('circular')}
+                    >
+                      Circular
+                    </DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>

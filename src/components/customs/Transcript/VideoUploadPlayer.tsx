@@ -11,6 +11,7 @@ import AudioVisualizerBlob from '../Video/AudioVisualizerBlob';
 import AudioVisualizerOrganic from '../Video/AudioVisualizerOrganic';
 import AudioVisualizerSmoothBlob from '../Video/AudioVisualizerSmoothBlob';
 import VideoJSContainer from '../Video/VideoJSContainer';
+import AudioVisualizerCircular from '../Video/AudioVisualizerCircular';
 
 /**
  * Render a video upload player that handles audio and video playback.
@@ -79,6 +80,13 @@ const VideoUploadPlayer = memo(() => {
       return (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden">
           <AudioVisualizerSmoothBlob />
+        </div>
+      );
+
+    if (selectedAnimation === 'circular')
+      return (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden">
+          <AudioVisualizerCircular />
         </div>
       );
 
