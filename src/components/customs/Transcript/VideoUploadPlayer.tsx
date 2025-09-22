@@ -6,12 +6,13 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
+import { AudioVisualizer3D } from '../Video';
 import AudioVisualizer from '../Video/AudioVisualizer';
 import AudioVisualizerBlob from '../Video/AudioVisualizerBlob';
+import AudioVisualizerCircular from '../Video/AudioVisualizerCircular';
 import AudioVisualizerOrganic from '../Video/AudioVisualizerOrganic';
 import AudioVisualizerSmoothBlob from '../Video/AudioVisualizerSmoothBlob';
 import VideoJSContainer from '../Video/VideoJSContainer';
-import AudioVisualizerCircular from '../Video/AudioVisualizerCircular';
 
 /**
  * Render a video upload player that handles audio and video playback.
@@ -62,7 +63,7 @@ const VideoUploadPlayer = memo(() => {
     uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
 
   const renderAudioVisualizer = () => {
-    if (selectedAnimation === 'blob')
+    if (selectedAnimation === 'circular-plain')
       return (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[53%]">
           <AudioVisualizerBlob />
@@ -87,6 +88,13 @@ const VideoUploadPlayer = memo(() => {
       return (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden">
           <AudioVisualizerCircular />
+        </div>
+      );
+
+    if (selectedAnimation === '3d')
+      return (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden">
+          <AudioVisualizer3D />
         </div>
       );
 

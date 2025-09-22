@@ -352,7 +352,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setIsReprocessingEnabled: (value: boolean) =>
     set({ isReprocessingEnabled: value }),
 
-  selectedAnimation: 'circular',
+  selectedAnimation: '3d', // circular-plain, circular, 3d
   setSelectedAnimation: (value: string) => set({ selectedAnimation: value }),
 });
 

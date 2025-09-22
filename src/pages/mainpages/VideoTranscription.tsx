@@ -1237,19 +1237,24 @@ const VideoTranscription = () => {
                       Organic
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => setSelectedAnimation('blob')}
+                      onClick={() => setSelectedAnimation('circular-plain')}
                     >
-                      Blob
+                      Circle Plain
                     </DropdownMenuItem>
-                    <DropdownMenuItem
+                    {/* <DropdownMenuItem
                       onClick={() => setSelectedAnimation('smooth-blob')}
                     >
                       Smooth Blob
-                    </DropdownMenuItem>
+                    </DropdownMenuItem> */}
                     <DropdownMenuItem
                       onClick={() => setSelectedAnimation('circular')}
                     >
                       Circular
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedAnimation('3d')}
+                    >
+                      3D
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
