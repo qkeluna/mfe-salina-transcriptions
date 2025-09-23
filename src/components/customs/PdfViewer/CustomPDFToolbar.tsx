@@ -57,7 +57,7 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
   return (
     <div
       className={cn(
-        'bg-hover-source-option absolute left-0 top-0 grid h-[37px] w-full grid-cols-3 items-center gap-2 px-4',
+        'absolute left-0 top-0 grid h-[37px] w-full grid-cols-3 items-center gap-2 bg-hover-source-option px-4',
         theme !== 'light' && 'bg-background-main',
       )}
     >
