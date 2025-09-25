@@ -57,22 +57,10 @@ const ExplainPopover = ({
     if (isChatVisible && onDirectQuery) {
       onDirectQuery(textToExplain);
     } else {
-      // CRITICAL: Use unstable_batchedUpdates to prevent multiple re-render cycles
-      // that could interrupt the query processing in TranscriptChat
-      unstable_batchedUpdates(() => {
-        // For explain functionality, we want to replace video with chat
-        // Remove video and set chat as the only active panel
-        const newActivePanels = activeSidePannel.filter(
-          (panel) => panel !== 'video',
-        );
-        if (!newActivePanels.includes('chat')) {
-          newActivePanels.push('chat');
-        }
-
-        // Batch both state updates to prevent separate re-render cycles
-        setActiveSidePannel(newActivePanels);
-        setShowChatroom(true);
-      });
+      // For explain functionality, we want to set chat as the only active panel
+      // This replaces any currently active panels (video, notes, etc.) with just chat
+      setActiveSidePannel(['chat']);
+      setShowChatroom(true);
 
       // Small delay to ensure UI state has settled before triggering the query
       // This prevents the defaultQuery effect from being interrupted by subsequent re-renders
