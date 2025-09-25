@@ -22,7 +22,7 @@ import {
   TranscribeSentence,
   TranscriptByParagraphs,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { idiomsStore, useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useIdiomsStore, idiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import {
   transcriptionStore,
@@ -153,7 +153,12 @@ const useMissingTranscripts = () => {
     const latestTranscripts =
       useTranscriptionStore.getState().transcriptByParagraphs;
     const closeCaptionIDB = await getVideoTranscriptCloseCaptionIDB(processId);
-    const mergedMissingTranscripts = missingTranscriptData;
+    const sentencesIDB = await getVideoTranscriptSentencesIDB(processId);
+
+    // const mergedMissingTranscripts = missingTranscriptData.filter(
+    //   (transcript) => transcript.type === 'missing transcription_merged',
+    // );
+    const mergedMissingTranscripts = missingTranscriptData; // get all for now
 
     // update check status to indicate missing transcripts
     await updateMissingTranscriptCheckStatus(
@@ -172,6 +177,14 @@ const useMissingTranscripts = () => {
       gapId: generateRandomId(),
       wordId: generateRandomId(),
     }));
+
+    // get existing data from different sources
+    const existingTranscripts =
+      latestTranscripts && latestTranscripts.length > 0
+        ? latestTranscripts
+        : transcriptIDB?.data || [];
+
+    const existingSegments = closeCaptionIDB?.data || [];
 
     // convert missing transcripts to TranscriptByParagraphs format
     const newMissingParagraphs: TranscriptByParagraphs[] =
@@ -246,16 +259,11 @@ const useMissingTranscripts = () => {
         return missingSegment;
       });
 
-    // combine existing data with new missing data for each type, filtering duplicates
-    const existingTranscripts = transcriptIDB?.data || latestTranscripts || [];
-    const existingSegments = closeCaptionIDB?.data || [];
-
-    // Filter out missing transcripts that already exist based on timestamp range
+    // filter out duplicates based on timestamp ranges
     const filteredNewMissingParagraphs = newMissingParagraphs.filter(
       (newParagraph) => {
         return !existingTranscripts.some(
           (existing: TranscriptByParagraphs) =>
-            existing.is_missing_transcript &&
             existing.timestamp_start === newParagraph.timestamp_start &&
             existing.timestamp_end === newParagraph.timestamp_end,
         );
@@ -266,13 +274,50 @@ const useMissingTranscripts = () => {
       (newSegment) => {
         return !existingSegments.some(
           (existing: TranscribeSegment) =>
-            existing.is_missing_transcript &&
             existing.timestamp_start === newSegment.timestamp_start &&
             existing.timestamp_end === newSegment.timestamp_end,
         );
       },
     );
 
+    // convert missing transcripts to TranscribeSentence format for sentences
+    const newMissingSentences: TranscribeSentence[] =
+      mergedMissingTranscripts.map((missingTranscript, index) => {
+        const { gapId, wordId } = missingTranscriptIds[index];
+
+        const missingSentence: TranscribeSentence = {
+          _id: gapId,
+          timestamp_start: convertSecondsToTimestamp(missingTranscript.start),
+          timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
+          version: 1,
+          timestamp_text: missingTranscript.text || 'Missing Transcript',
+          sentence: missingTranscript.text || 'Missing Transcript',
+          sentence_idx: (sentencesIDB?.data?.length || 0) + index,
+          words: [
+            {
+              _id: wordId,
+              timestamp_text: missingTranscript.text || 'Missing Transcript',
+              timestamp_start: convertSecondsToTimestamp(
+                missingTranscript.start,
+              ),
+              timestamp_end: convertSecondsToTimestamp(missingTranscript.end),
+              speaker: 'missing',
+              version: 1,
+              confidence: missingTranscript.confidence,
+              word: missingTranscript.text || 'Missing',
+              word_segment_idx: 0,
+              is_deleted: false,
+            },
+          ],
+          syncing_status: undefined,
+          is_missing_transcript: true,
+          missing_transcript_duration: missingTranscript.duration,
+        };
+
+        return missingSentence;
+      });
+
+    // combine existing data with new missing data for each type
     const combinedTranscripts = [
       ...existingTranscripts,
       ...filteredNewMissingParagraphs,
@@ -283,28 +328,10 @@ const useMissingTranscripts = () => {
       ...filteredNewMissingSegments,
     ];
 
-    // Only proceed if there are new missing transcripts to add
-    if (
-      filteredNewMissingParagraphs.length === 0 &&
-      filteredNewMissingSegments.length === 0
-    ) {
-      // Check if there are any existing missing transcripts to show toast
-      const hasExistingMissing =
-        existingTranscripts.some(
-          (transcript: TranscriptByParagraphs) =>
-            transcript.is_missing_transcript,
-        ) ||
-        existingSegments.some(
-          (segment: TranscribeSegment) => segment.is_missing_transcript,
-        );
-
-      if (hasExistingMissing) {
-        returnToast({ type: 'missing' });
-      } else {
-        returnToast({ type: 'complete' });
-      }
-      return;
-    }
+    const combinedSentences = [
+      ...(sentencesIDB?.data || []),
+      ...newMissingSentences,
+    ];
 
     // sort all data by timestamp_end
     const sortedTranscripts = combinedTranscripts.sort(
@@ -319,9 +346,16 @@ const useMissingTranscripts = () => {
         timestampToSeconds(b.timestamp_end),
     );
 
+    const sortedSentences = combinedSentences.sort(
+      (a, b) =>
+        timestampToSeconds(a.timestamp_end) -
+        timestampToSeconds(b.timestamp_end),
+    );
+
     // update stores
     setTranscriptByParagraphs(sortedTranscripts);
     setCloseCaptionDetails(sortedSegments);
+    setSentencesDetails(sortedSentences);
 
     // persist all data to IndexedDB
     Promise.all([
@@ -336,6 +370,12 @@ const useMissingTranscripts = () => {
         true,
         0,
         sortedSegments,
+      ),
+      persistVideoTranscriptSentencesIDB(
+        processId || '',
+        true,
+        0,
+        sortedSentences,
       ),
     ]).then(() => {
       resetReactVirtualized();
@@ -575,7 +615,8 @@ const useMissingTranscripts = () => {
       const { sentencesDetails } = idiomsStore.getState();
       if (sentencesDetails && sentencesDetails.length > 0) {
         hasMissingTranscripts = sentencesDetails.some(
-          (sentence) => sentence.is_missing_transcript === true,
+          (sentence: TranscribeSentence) =>
+            sentence.is_missing_transcript === true,
         );
       }
     }

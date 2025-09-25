@@ -336,8 +336,9 @@ const VideoSingleTranslatedTranscript = ({
 
   return (
     <div
+      id={`single-translated-paragraph-container-${data._id}`}
       className={cn(
-        'flex min-w-0 flex-col bg-background-translated px-5 pb-3 pt-4 italic',
+        'relative flex min-w-0 flex-col bg-background-translated px-5 pb-3 pt-4 italic',
         makewithsalinaroute && 'bg-input-and-foreground-main',
         virtualizedIndex === 0 &&
           isTranslationsEditing &&

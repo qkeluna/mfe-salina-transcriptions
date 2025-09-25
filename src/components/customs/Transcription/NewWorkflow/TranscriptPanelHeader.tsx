@@ -79,7 +79,7 @@ const TranscriptPanelHeader = () => {
 
   return (
     <div
-      className="scrollbar flex justify-between !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4 py-2"
+      className="scrollbar relative z-[60] flex justify-between !overflow-x-auto border-b-[1px] border-gray-500/50 bg-background-main px-4 py-2"
       style={
         {
           '--customPaddingX': '15px',

@@ -465,8 +465,9 @@ const VideoSingleTranslate = ({
 
   return (
     <div
+      id={`single-translated-closecaption-container-${data._id}`}
       className={cn(
-        'flex h-full w-full min-w-0 items-start rounded-md bg-background-translated px-5 py-[8px] pt-3',
+        'relative flex h-full w-full min-w-0 items-start bg-background-translated px-5 py-[8px] pt-3',
         makewithsalinaroute && 'bg-input-and-foreground-main',
       )}
       key={contentKey}

@@ -19,7 +19,7 @@
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
-import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
+import ExplainPopover from '@/components/customs/Transcript/ExplainPopover';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
@@ -28,6 +28,7 @@ import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
   persistVideoTranscriptCloseCaptionIDB,
@@ -39,6 +40,8 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn, getTranslationService } from '@/lib/utils';
+import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
+import { AnimatePresence } from 'framer-motion';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -397,7 +400,23 @@ const VideoCloseCaption = () => {
 
   const { resetEdits } = useResetEdits();
 
-  const { setEditingHandlers } = useEditingContext();
+  // Text selection and explain functionality
+  const {
+    selectedText,
+    selectionRect,
+    selectionContainer,
+    showExplainPopover,
+    handleTextSelection,
+    handleExplain,
+    handleDirectQuery,
+    handlePopoverClose,
+    isChatVisible,
+    isBotTyping,
+  } = useExplainSalina({
+    containerSelector:
+      '[id^="single-closecaption-container-"], [id^="single-translated-closecaption-container-"]',
+    contentType: 'close caption',
+  });
 
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { editMissingTranscriptMutation } = syncTranscript();
@@ -957,18 +976,24 @@ const VideoCloseCaption = () => {
     }
   }, [isTranscriptEditing, isTranslationsEditing]);
 
+  // Add event listener for text selection
   useEffect(() => {
-    setEditingHandlers({
-      onTranscriptEditingClose: async () => {
-        await handleUpdateSegment();
-      },
-      onTranslationsEditingClose: async () => {
-        await handleUpdateTranslatedSegment();
-      },
-      isSavingEdit: isSavingEdits,
-      location: 'closeCaption',
-    });
-  }, [setEditingHandlers, isSavingEdits, pendingEdits]);
+    const handleMouseUp = () => {
+      // Small delay to allow selection to complete
+      setTimeout(() => {
+        handleTextSelection();
+      }, 10);
+    };
+
+    // Add event listener to detect text selection
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('selectionchange', handleTextSelection);
+
+    return () => {
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('selectionchange', handleTextSelection);
+    };
+  }, [handleTextSelection]);
 
   return (
     <div
@@ -999,9 +1024,51 @@ const VideoCloseCaption = () => {
             )}
           >
             {ClosedCaptionMemo}
+
+            <AnimatePresence>
+              {isTranscriptEditing && (
+                <EditingToolbar
+                  isTranscriptEditing={isTranscriptEditing}
+                  isTranslationsEditing={false}
+                  onTranscriptEditingClose={handleUpdateSegment}
+                  position={hideTranslatedData ? 'full' : 'left'}
+                  isSavingEdit={isSavingEdits}
+                  location="closeCaption"
+                />
+              )}
+
+              {isTranslationsEditing && (
+                <EditingToolbar
+                  isTranscriptEditing={false}
+                  isTranslationsEditing={isTranslationsEditing}
+                  onTranslationsEditingClose={handleUpdateTranslatedSegment}
+                  position="right"
+                  isSavingEdit={isSavingEdits}
+                  location="closeCaption"
+                />
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
+
+      {/* ExplainPopover component - only show after delay */}
+      {showExplainPopover && (
+        <ExplainPopover
+          selectedText={selectedText}
+          rect={selectionRect}
+          containerElement={selectionContainer}
+          onExplain={handleExplain}
+          onClose={handlePopoverClose}
+          isChatVisible={isChatVisible}
+          onDirectQuery={handleDirectQuery}
+          onAskSalina={(_text) => {
+            // Placeholder for Ask Salina functionality
+            // TODO: Implement Ask Salina functionality
+          }}
+          isLoading={isBotTyping}
+        />
+      )}
     </div>
   );
 };
