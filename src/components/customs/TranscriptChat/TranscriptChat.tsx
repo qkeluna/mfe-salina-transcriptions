@@ -55,6 +55,7 @@ const TranscriptChat = () => {
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const chatRef = useRef<HTMLDivElement>(null);
+  const scrollableRef = useRef<HTMLDivElement>(null);
   const { socket } = useWebSocket();
   const isInSentenceRoute = pathname.includes('/sentence');
   const isInDocumentTranslateAI =
@@ -139,6 +140,8 @@ const TranscriptChat = () => {
     setIsUploadingFile,
     isMessageBarFocused,
     setUpdatingChatId,
+    selectedText,
+    setSelectedText,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -153,6 +156,8 @@ const TranscriptChat = () => {
     'setChat',
     'isMessageBarFocused',
     'setUpdatingChatId',
+    'selectedText',
+    'setSelectedText',
   ]);
   const { showChatroom } = transcribeStore(['showChatroom']);
 
@@ -392,7 +397,7 @@ const TranscriptChat = () => {
       setMessages((prev) => [
         ...prev,
         {
-          type: 'assistant',
+          type: 'assistant' as const,
           id: '1',
           message: '',
           feedback: null,
@@ -946,6 +951,13 @@ const TranscriptChat = () => {
         setBotResponse('');
         setIsDoneFetching(true);
       }
+
+      // Scroll to bottom when messages are updated from chat data
+      setTimeout(() => {
+        if (scrollableRef && scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 50);
     }
   }, [getChatHistoryData, hasNextPage, generateImage]);
 
@@ -956,6 +968,11 @@ const TranscriptChat = () => {
           index === prev.length - 1 ? { ...item, message: botResponse } : item,
         ),
       );
+
+      // Scroll to bottom when bot response updates
+      if (scrollableRef && scrollableRef.current) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+      }
     }
   }, [botResponse, isVideoAttaching]);
 
@@ -969,28 +986,54 @@ const TranscriptChat = () => {
     }
   }, [chatRoomData?.data[0]?._id, chatRoomData]);
 
+  // Auto-scroll to bottom for new messages
   useEffect(() => {
-    if (topInview) return;
-
-    if (chatRef && chatRef.current) {
-      if (
+    if (scrollableRef && scrollableRef.current) {
+      const shouldAutoScroll =
         isBotTyping ||
         uploadToApp.UploadedFiles.length !== 0 ||
         isVideoAttaching ||
-        fileList.length > 0 ||
-        chatHistory
-      ) {
-        const { scrollHeight } = chatRef.current;
-        chatRef.current.scrollTop = scrollHeight;
+        fileList.length > 0;
+
+      if (shouldAutoScroll) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
       }
     }
   }, [
-    chatRef,
-    messages,
+    scrollableRef,
     isBotTyping,
-    chatHistory,
     uploadToApp.UploadedFiles.length,
+    isVideoAttaching,
+    fileList.length,
   ]);
+
+  // Scroll to bottom when new messages are added
+  useEffect(() => {
+    if (scrollableRef && scrollableRef.current && messages.length > 0) {
+      const { scrollTop, scrollHeight, clientHeight } = scrollableRef.current;
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 150;
+
+      // Auto-scroll if user is near bottom or if bot is typing
+      if (isNearBottom || isBotTyping) {
+        scrollableRef.current.scrollTop = scrollHeight;
+      }
+    }
+  }, [messages, isBotTyping]);
+
+  // Always scroll to bottom when component is first rendered or chat data changes
+  useEffect(() => {
+    if (
+      scrollableRef &&
+      scrollableRef.current &&
+      getChatHistoryData.length > 0
+    ) {
+      setTimeout(() => {
+        if (scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 100); // Small delay to ensure DOM is updated
+    }
+  }, [getChatHistoryData.length]);
 
   useEffect(() => {
     if (topInview) {
@@ -1008,28 +1051,34 @@ const TranscriptChat = () => {
 
   // Track user scroll
   useEffect(() => {
-    const chatContainer = chatRef.current;
-    if (!chatContainer) return;
+    const scrollContainer = scrollableRef.current;
+    if (!scrollContainer) return;
 
     const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+      const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
 
-      setHasUserScrolled(true);
+      // Only mark as user scrolled if they scroll up significantly
+      if (scrollTop < scrollHeight - clientHeight - 50) {
+        setHasUserScrolled(true);
+      } else {
+        setHasUserScrolled(false);
+      }
 
       // Show scroll to top if scrolled more than 100px from top
       setShowScrollToTop(scrollTop > 100);
 
       // Show scroll to bottom if more than 100px from bottom
       const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
-      setShowScrollToBottom(!isNearBottom);
+      setShowScrollToBottom(!isNearBottom && scrollTop > 100);
     };
 
-    chatContainer.addEventListener('scroll', handleScroll, { passive: true });
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
 
+    // Initial scroll check
     handleScroll();
 
     return () => {
-      chatContainer.removeEventListener('scroll', handleScroll);
+      scrollContainer.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -1062,17 +1111,27 @@ const TranscriptChat = () => {
       ]);
 
       handleQuery({
-        file_id: '',
+        platform: getChatHistoryData[0]?.platform || 'bebot',
+        file_id: currentFileId!,
         chat_room_id: chatRoomId!,
         message: defaultQuery.query,
         isGenerateImage: generateImage || false,
+        transcribed_id:
+          getChatHistoryData[0]?.files?.[0]?.transcription_id || '',
+        file_type: getChatHistoryData[0]?.files?.[0]?.file_type || '',
+        video_source: getChatHistoryData[0]?.files?.[0]?.video_source || '',
         is_suggest_reply: isSuggestReply,
         ...(defaultQuery.aiSearch && { mode: 'search' }),
       });
 
       setDefaultQuery({ query: '' });
     }
-  }, [defaultQuery.query, chatRoomId, getChatHistoryData.length]);
+  }, [
+    defaultQuery.query,
+    chatRoomId,
+    getChatHistoryData.length,
+    getChatHistoryData,
+  ]);
 
   useEffect(() => {
     if (chatRoomId) {
@@ -1147,8 +1206,8 @@ const TranscriptChat = () => {
             <ScrollToElement
               scrollType="top"
               scrollToElement={() => {
-                if (chatRef && chatRef.current) {
-                  chatRef.current.scrollTop = 0;
+                if (scrollableRef && scrollableRef.current) {
+                  scrollableRef.current.scrollTop = 0;
                 }
               }}
               classname="right-2"
@@ -1199,7 +1258,10 @@ const TranscriptChat = () => {
                 <div ref={topRef} />
               ) : null}
 
-              <div className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4">
+              <div
+                className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4"
+                ref={scrollableRef}
+              >
                 {messages.filter((item) => item.id !== '').length > 0 ? (
                   messages.map((message, index) => (
                     <div key={index}>
@@ -1346,8 +1408,9 @@ const TranscriptChat = () => {
             <ScrollToElement
               scrollType="bottom"
               scrollToElement={() => {
-                if (chatRef && chatRef.current) {
-                  chatRef.current.scrollTop = chatRef.current.scrollHeight;
+                if (scrollableRef && scrollableRef.current) {
+                  scrollableRef.current.scrollTop =
+                    scrollableRef.current.scrollHeight;
                 }
               }}
               classname={cn(
@@ -1371,7 +1434,10 @@ const TranscriptChat = () => {
                 refetch={chatHistoryRefresh}
                 // refetchChatroom={chatRoomRefetch}
                 messages={messages}
+                selectedText={selectedText}
+                onClearSelectedText={() => setSelectedText('')}
                 disableMessageBar={
+                  isBotTyping ||
                   (chatRoomData &&
                     chatRoomData.data.length !== 0 &&
                     chatRoomData.data[0].files &&

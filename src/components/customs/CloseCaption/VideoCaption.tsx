@@ -17,6 +17,7 @@ import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
   addWhiteSpaces,
@@ -114,6 +115,12 @@ const VideoCaption = ({
   const { jumpTime, videoControls } = useMoveTime();
   const { theme } = useTheme();
   const { renderSyncingStatus } = useRenderSyncingStatus();
+
+  // Text selection and explain functionality
+  const { handleTextSelection } = useExplainSalina({
+    containerSelector: '[id^="single-closecaption-container-"]',
+    contentType: 'close caption',
+  });
 
   const {
     closeCaptionDetails,
@@ -277,7 +284,7 @@ const VideoCaption = ({
       });
     } catch (error) {
       setCloseCaptionDetails(clonedCloseCaption as any);
-      console.warn(error);
+      // Error handling for timestamp update
     }
   };
 
@@ -661,10 +668,12 @@ const VideoCaption = ({
 
   return (
     <div
+      id={`single-closecaption-container-${captionDetails._id}`}
       className={cn(
         'relative w-full min-w-0 px-10 py-[8px]',
         (makewithsalinaroute || isInChapter) && 'px-6',
       )}
+      onMouseUp={handleTextSelection}
     >
       <div
         className={cn(

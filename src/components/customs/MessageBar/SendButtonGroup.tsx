@@ -34,6 +34,7 @@ interface Props {
   refetch: () => void;
   chatroomData?: any;
   handleSetUserMessageFromMic?: (message: string) => void;
+  minimal?: boolean;
 }
 
 const SendButtonGroup = ({
@@ -47,6 +48,7 @@ const SendButtonGroup = ({
   refetch,
   chatroomData,
   handleSetUserMessageFromMic,
+  minimal = false,
 }: Props) => {
   // Stores
   const { selectedAgent, setSelectedAgent } = useChatroomStore();
@@ -148,66 +150,71 @@ const SendButtonGroup = ({
 
   return (
     <div id="send-button-group-chat" className="flex items-center">
-      {currentProject && isExpanded && (
-        <div className="border-icon-library bg-icon-project mr-2 flex items-center gap-2 rounded-lg border-2 px-3 py-1">
-          <Icon.FolderLibrary className="text-icon-library h-4 w-4" />
-          <span className="text-icon-library text-sm">
-            {currentProject?.name}
-          </span>
-        </div>
+      {/* Only show these elements when NOT in minimal mode */}
+      {!minimal && (
+        <>
+          {currentProject && isExpanded && (
+            <div className="border-icon-library bg-icon-project mr-2 flex items-center gap-2 rounded-lg border-2 px-3 py-1">
+              <Icon.FolderLibrary className="text-icon-library h-4 w-4" />
+              <span className="text-icon-library text-sm">
+                {currentProject?.name}
+              </span>
+            </div>
+          )}
+
+          {selectedAgent && isExpanded && (
+            <Button
+              id="clear-agents-button-chatroom"
+              variant="outline"
+              className="focus:stroke-main mr-1 h-8 !border-none bg-transparent text-xs font-medium text-text-paragraph shadow-none hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
+              size="sm"
+              onClick={() => handleClearAgent()}
+              disabled={isClearingAgent || disableMessageBar}
+            >
+              Clear Agent
+            </Button>
+          )}
+
+          {/* Chat Model Selection */}
+          {(isExpanded || isInProjectRoute) && <ModelSelection />}
+
+          {!isInProjectRoute && (
+            <TooltipWrapper content="Clear Context" side="top">
+              <Button
+                data-testid="context-clear-button-chatroom"
+                id="context-clear-button-chatroom"
+                className={cn(
+                  'w-fit rounded-md border-0 bg-transparent px-2 hover:bg-hover-button-chat',
+                  !isExpanded && 'hidden',
+                )}
+                variant="ghost"
+                loading={isClearingContext}
+                onClick={() => {
+                  handleClearContext({
+                    file_id: currentFileId || undefined,
+                    chat_room_id: chatroomIdFromParams || '',
+                    message: '',
+                    user_id: user._id,
+                  });
+                }}
+                disabled={isClearingContext || disableMessageBar}
+              >
+                <Icon.BroomIcon
+                  height={16}
+                  width={16}
+                  className={cn(
+                    'text-placeholder-dark',
+                    theme !== 'light' && 'text-[#FFFFFF]',
+                    isClearingContext && 'hidden',
+                  )}
+                />
+              </Button>
+            </TooltipWrapper>
+          )}
+        </>
       )}
 
-      {selectedAgent && isExpanded && (
-        <Button
-          id="clear-agents-button-chatroom"
-          variant="outline"
-          className="focus:stroke-main mr-1 h-8 !border-none bg-transparent text-xs font-medium text-text-paragraph shadow-none hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
-          size="sm"
-          onClick={() => handleClearAgent()}
-          disabled={isClearingAgent || disableMessageBar}
-        >
-          Clear Agent
-        </Button>
-      )}
-
-      {/* Chat Model Selection */}
-      {(isExpanded || isInProjectRoute) && <ModelSelection />}
-
-      {!isInProjectRoute && (
-        <TooltipWrapper content="Clear Context" side="top">
-          <Button
-            data-testid="context-clear-button-chatroom"
-            id="context-clear-button-chatroom"
-            className={cn(
-              'w-fit rounded-md border-0 bg-transparent px-2 hover:bg-hover-button-chat',
-              !isExpanded && 'hidden',
-            )}
-            variant="ghost"
-            loading={isClearingContext}
-            onClick={() => {
-              handleClearContext({
-                file_id: currentFileId || undefined,
-                chat_room_id: chatroomIdFromParams || '',
-                message: '',
-                user_id: user._id,
-              });
-            }}
-            disabled={isClearingContext || disableMessageBar}
-          >
-            <Icon.BroomIcon
-              height={16}
-              width={16}
-              className={cn(
-                'text-placeholder-dark',
-                theme !== 'light' && 'text-[#FFFFFF]',
-                isClearingContext && 'hidden',
-              )}
-            />
-          </Button>
-        </TooltipWrapper>
-      )}
-
-      {/* Voice Input Button */}
+      {/* Voice Input Button - Always show */}
       <MicButton
         id="mic-button-chat"
         height={18}
@@ -218,7 +225,7 @@ const SendButtonGroup = ({
         }}
       />
 
-      {/* Send Button */}
+      {/* Send Button - Always show */}
       <button
         id="send-button-chat"
         type="button"

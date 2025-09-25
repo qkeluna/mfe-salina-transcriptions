@@ -311,15 +311,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 
   activeSidePannel: ['video'],
 
-  setActiveSidePannel: (value: string[]) =>
-    set((state) => {
-      const currentActive = state.activeSidePannel || [];
-      const newActive = value.filter((v) => !currentActive.includes(v));
-
-      return {
-        activeSidePannel: newActive,
-      };
-    }),
+  setActiveSidePannel: (value: string[]) => set({ activeSidePannel: value }),
 
   addActiveSidePannel: (value: string) =>
     set((state) => ({
