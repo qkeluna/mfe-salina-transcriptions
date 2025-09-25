@@ -101,9 +101,12 @@ const SidePanelIcons = () => {
         });
 
         return (
-          <TooltipWrapper side="left" content={icon.tooltipContent}>
+          <TooltipWrapper
+            key={icon.id}
+            side="left"
+            content={icon.tooltipContent}
+          >
             <Button
-              key={icon.id}
               onClick={() => {
                 if (showPdfViewer) {
                   setShowPdfViewer(false);

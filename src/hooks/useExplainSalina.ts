@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { unstable_batchedUpdates } from 'react-dom';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -182,25 +181,14 @@ export const useExplainSalina = (
         return;
       }
 
-      // CRITICAL: Use unstable_batchedUpdates to prevent multiple re-render cycles
-      // that could interrupt the query processing in TranscriptChat
-      unstable_batchedUpdates(() => {
-        // Trigger the chat UI to show - using both methods to ensure compatibility
-        // For VideoTranscription route (uses activeSidePannel)
-        // For explain functionality, we want to replace video with chat
-        // Remove video and set chat as the only active panel
-        const newActivePanels = activeSidePannel.filter(
-          (panel) => panel !== 'video',
-        );
-        if (!newActivePanels.includes('chat')) {
-          newActivePanels.push('chat');
-        }
-        // Use setActiveSidePannel to replace the entire array
-        setActiveSidePannel(newActivePanels);
+      // Trigger the chat UI to show - using both methods to ensure compatibility
+      // For VideoTranscription route (uses activeSidePannel)
+      // For explain functionality, we want to set chat as the only active panel
+      // This replaces any currently active panels (video, notes, etc.) with just chat
+      setActiveSidePannel(['chat']);
 
-        // For Transcription route (uses showChatroom)
-        setShowChatroom(true);
-      });
+      // For Transcription route (uses showChatroom)
+      setShowChatroom(true);
 
       // Clean the selected text by removing excessive whitespace and line breaks
       const cleanedText = text
@@ -224,12 +212,11 @@ export const useExplainSalina = (
       handlePopoverClose();
     },
     [
-      activeSidePannel,
+      isBotTyping,
       setActiveSidePannel,
       setShowChatroom,
-      setDefaultQuery,
       contentType,
-      isBotTyping,
+      setDefaultQuery,
       handlePopoverClose,
     ],
   );
