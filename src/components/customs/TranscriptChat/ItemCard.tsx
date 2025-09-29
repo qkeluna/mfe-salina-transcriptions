@@ -103,8 +103,6 @@ const ItemCard = ({
         return;
       }
 
-      // window.location.href = `${MAIN_ROUTES.CHAT}?rid=${id}`;
-      window.location.href = `http://localhost:5002/chats/chat?rid=${id}`;
       setShowAgentSidebar(false);
       setSelectedAgent(undefined);
     } else if (isSelectedForBulkDelete && isBulkDelete) {
@@ -149,18 +147,9 @@ const ItemCard = ({
       //   }
       // }}
     >
-      <div className="space-y-1">
+      <div className="space-y-1 overflow-hidden">
         <div className="mb-2">
-          <div
-            className=""
-            // onClick={() => {
-            //   if (fromModal) {
-            //     fromModalSelection();
-            //     return;
-            //   }
-            //   handleNavigate();
-            // }}
-          >
+          <div>
             <div className="flex items-center justify-between gap-4">
               <p className="w-full truncate bg-red-500/0 text-[1.1rem] font-semibold">
                 {typeof name === 'string' ? name : name.conversation_name}
@@ -291,7 +280,9 @@ const ItemCard = ({
         </div>
       </div>
 
-      <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-md">
+        <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
+      </div>
     </CardHoverWrapper>
   );
 };
