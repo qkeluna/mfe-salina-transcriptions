@@ -2,6 +2,7 @@
 /* eslint-disable no-nested-ternary */
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
@@ -39,6 +40,8 @@ const EditingToolbar = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
   const queryClient = useQueryClient();
   const { getVersionHistory, getVersionHistoryTranslated } = versionHistory();
+
+  const { handleGetVttLink } = getFileLinksService();
 
   const { theme } = useTheme();
 
@@ -350,6 +353,14 @@ const EditingToolbar = ({
             onClick={async () => {
               if (handleClose) {
                 await handleClose();
+
+                // refetch subtitles
+                handleGetVttLink({
+                  process_id: processId || '',
+                  ...(translationLanguage && {
+                    target_language: translationLanguage,
+                  }),
+                });
 
                 if (isTranscriptEditing) {
                   await queryClient.invalidateQueries({

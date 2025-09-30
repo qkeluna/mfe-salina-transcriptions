@@ -6,6 +6,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -76,6 +77,8 @@ export const VideoTimelineAddCard = ({
   const processId = searchParams.get('processId');
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
+
+  const { handleGetVttLink } = getFileLinksService();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -542,6 +545,14 @@ export const VideoTimelineAddCard = ({
         0,
         clonedCloseCaptionDetails.filter((seg) => !seg.isTemp),
       );
+
+      // refetch subtitles
+      handleGetVttLink({
+        process_id: processId || '',
+        ...(translationLanguage && {
+          target_language: translationLanguage,
+        }),
+      });
 
       document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
 
