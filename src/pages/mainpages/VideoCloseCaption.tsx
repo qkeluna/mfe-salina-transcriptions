@@ -18,17 +18,18 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
-import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
 import ExplainPopover from '@/components/customs/Transcript/ExplainPopover';
+import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
+import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
-import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import {
   persistVideoTranscriptCloseCaptionIDB,
@@ -40,8 +41,6 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn, getTranslationService } from '@/lib/utils';
-import EditingToolbar from '@/components/customs/Transcription/NewWorkflow/EditingToolbar';
-import { AnimatePresence } from 'framer-motion';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -399,6 +398,8 @@ const VideoCloseCaption = () => {
   ]);
 
   const { resetEdits } = useResetEdits();
+
+  const { setEditingHandlers } = useEditingContext();
 
   // Text selection and explain functionality
   const {
@@ -976,6 +977,19 @@ const VideoCloseCaption = () => {
     }
   }, [isTranscriptEditing, isTranslationsEditing]);
 
+  useEffect(() => {
+    setEditingHandlers({
+      onTranscriptEditingClose: async () => {
+        await handleUpdateSegment();
+      },
+      onTranslationsEditingClose: async () => {
+        await handleUpdateTranslatedSegment();
+      },
+      isSavingEdit: isSavingEdits,
+      location: 'closeCaption',
+    });
+  }, [setEditingHandlers, isSavingEdits, pendingEdits]);
+
   // Add event listener for text selection
   useEffect(() => {
     const handleMouseUp = () => {
@@ -1024,30 +1038,6 @@ const VideoCloseCaption = () => {
             )}
           >
             {ClosedCaptionMemo}
-
-            <AnimatePresence>
-              {isTranscriptEditing && (
-                <EditingToolbar
-                  isTranscriptEditing={isTranscriptEditing}
-                  isTranslationsEditing={false}
-                  onTranscriptEditingClose={handleUpdateSegment}
-                  position={hideTranslatedData ? 'full' : 'left'}
-                  isSavingEdit={isSavingEdits}
-                  location="closeCaption"
-                />
-              )}
-
-              {isTranslationsEditing && (
-                <EditingToolbar
-                  isTranscriptEditing={false}
-                  isTranslationsEditing={isTranslationsEditing}
-                  onTranslationsEditingClose={handleUpdateTranslatedSegment}
-                  position="right"
-                  isSavingEdit={isSavingEdits}
-                  location="closeCaption"
-                />
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </div>
