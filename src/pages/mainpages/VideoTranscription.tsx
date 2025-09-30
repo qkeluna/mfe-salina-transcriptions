@@ -75,9 +75,11 @@ import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
+import { useVideoChunk } from '@/hooks/useVideoChunk';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { IPart } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -357,7 +359,14 @@ const VideoTranscription = () => {
   const { setIsTourOpen } = useJoyride();
   const { setStepIndex } = useOnboardingStore();
 
-  const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
+  const {
+    getVideoLinks,
+    pushAudioToSieve,
+    getUploadLinks,
+    CompleteUploadRequest,
+  } = useUploadVideo();
+
+  const { handleChunkVideo } = useVideoChunk();
 
   const { data: audioVideoLinks } = getVideoLinks({
     payload: { process_id: id || '', file_type: 'mp4' },
@@ -422,6 +431,20 @@ const VideoTranscription = () => {
   };
 
   const [zoomSize, setZoomSize] = useState<number>(85);
+  const [chunckParts, setchunckParts] = useState<IPart[]>([]);
+  const [totalChunkSize, settotalChunkSize] = useState<number>(0);
+
+  const [params, setParams] = useState<{
+    uploadID: string;
+    fileSize: number;
+    fileType: string;
+    fileName: string;
+  }>({
+    uploadID: '',
+    fileSize: 0,
+    fileType: '',
+    fileName: '',
+  });
 
   const endTime = useMemo(
     () =>
@@ -516,6 +539,44 @@ const VideoTranscription = () => {
     resetTranslatedData();
     setCurrentCloseCaption('');
   }, []);
+
+  const CompleteUploadProcess = async () => {
+    await CompleteUploadRequest({
+      upload_id: params.uploadID,
+      process_id: id || '',
+      parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
+    })
+      .then(async () => {
+        sessionStorage.removeItem('file');
+      })
+      .catch(async (error) => {
+        console.warn(error);
+      });
+  };
+
+  const handleChunking = async (videoBlob: any) => {
+    const uploadedFile = JSON.parse(sessionStorage.getItem('file') || '{}');
+
+    const response = await getUploadLinks({
+      process_id: id || '',
+      chunk_size: 10 * 1024 * 1024,
+      extension: 'mp4',
+      file_size: videoBlob.size,
+    });
+
+    setParams({
+      uploadID: response.upload_id || '',
+      fileSize: videoBlob.size,
+      fileType: 'mp4',
+      fileName: uploadedFile.name,
+    });
+
+    handleChunkVideo(videoBlob, response.presigned_url, setchunckParts).then(
+      (value) => {
+        settotalChunkSize(value);
+      },
+    );
+  };
 
   const initialMediasLoad = async () => {
     if (id) {
@@ -647,6 +708,7 @@ const VideoTranscription = () => {
 
   const pushed = useRef<boolean>(false);
   const vadRetryCount = useRef<number>(0);
+  const hasChunked = useRef<boolean>(false); // track background chunking
 
   const pushToSieve = async ({
     url,
@@ -691,6 +753,13 @@ const VideoTranscription = () => {
     });
 
     setCurrentFileId(response.data.file_id);
+
+    hasChunked.current = true;
+    const videoBase64 = await getVideoBase64IDB(processid);
+
+    if (videoBase64) {
+      await handleChunking(videoBase64);
+    }
   };
 
   // 15 seconds expiration timer
@@ -754,6 +823,7 @@ const VideoTranscription = () => {
           })
           .catch((err: any) => {
             pushed.current = false;
+            hasChunked.current = false;
 
             if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
               toast({
@@ -774,6 +844,18 @@ const VideoTranscription = () => {
       }, 1000);
     }
   }, [audioVideoLinks, id]);
+
+  useEffect(() => {
+    if (
+      totalChunkSize === chunckParts.length &&
+      id &&
+      params.fileType === 'mp4'
+    ) {
+      setTimeout(() => {
+        CompleteUploadProcess();
+      }, 1000);
+    }
+  }, [totalChunkSize, chunckParts, id, params.fileType]);
 
   useEffect(() => {
     if (id) {

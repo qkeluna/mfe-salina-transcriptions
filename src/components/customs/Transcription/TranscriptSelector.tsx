@@ -7,12 +7,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
+import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import {
   transcribeStore,
   TranscriptView,
 } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -37,6 +39,8 @@ const TranscriptSelector = () => {
     'isTranslationsEditing',
   ]);
 
+  const { status } = useVideoStore(['status']);
+
   const { search, pathname: pathnameFromLocation } = useLocation();
   const navigate = useNavigate();
 
@@ -54,14 +58,22 @@ const TranscriptSelector = () => {
 
   return (
     <DropdownMenu open={isTourOpen ? transcriptTypeDropdownOpen : undefined}>
-      <DropdownMenuTrigger>
+      <DropdownMenuTrigger disabled={status !== 'complete'}>
         <Button
           id="transcript-type-dropdown-button"
-          className="transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100"
+          className={cn(
+            'transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100',
+            status !== 'complete' &&
+              'disabled:bg-transparent disabled:opacity-50',
+          )}
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
-          disabled={isTranscriptEditing || isTranslationsEditing}
+          disabled={
+            isTranscriptEditing ||
+            isTranslationsEditing ||
+            status !== 'complete'
+          }
         >
           <p>{getLabelFromPath(pathnameFromLocation)}</p>
         </Button>
