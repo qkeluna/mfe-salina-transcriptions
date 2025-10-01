@@ -409,6 +409,13 @@ const TranscriptChat = () => {
     setBotResponse('');
     setRefetch(false);
 
+    // Scroll to bottom when user sends a message (to show loading state)
+    setTimeout(() => {
+      if (scrollableRef && scrollableRef.current) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+      }
+    }, 100);
+
     const formData = new FormData();
     const currentEndpoint =
       endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
@@ -989,12 +996,12 @@ const TranscriptChat = () => {
         ),
       );
 
-      // Scroll to bottom when bot response updates
-      if (scrollableRef && scrollableRef.current) {
+      // Only scroll to bottom when bot is NOT typing (response is complete)
+      if (scrollableRef && scrollableRef.current && !isBotTyping) {
         scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
       }
     }
-  }, [botResponse, isVideoAttaching]);
+  }, [botResponse, isVideoAttaching, isBotTyping]);
 
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length === 0) {
@@ -1006,11 +1013,10 @@ const TranscriptChat = () => {
     }
   }, [chatRoomData?.data[0]?._id, chatRoomData]);
 
-  // Auto-scroll to bottom for new messages
+  // Auto-scroll to bottom for new messages (excluding bot typing)
   useEffect(() => {
     if (scrollableRef && scrollableRef.current) {
       const shouldAutoScroll =
-        isBotTyping ||
         uploadToApp.UploadedFiles.length !== 0 ||
         isVideoAttaching ||
         fileList.length > 0;
@@ -1021,24 +1027,40 @@ const TranscriptChat = () => {
     }
   }, [
     scrollableRef,
-    isBotTyping,
     uploadToApp.UploadedFiles.length,
     isVideoAttaching,
     fileList.length,
   ]);
 
-  // Scroll to bottom when new messages are added
+  // Scroll to bottom when new messages are added (only if user is near bottom and bot is not typing)
   useEffect(() => {
     if (scrollableRef && scrollableRef.current && messages.length > 0) {
       const { scrollTop, scrollHeight, clientHeight } = scrollableRef.current;
       const isNearBottom = scrollTop + clientHeight >= scrollHeight - 150;
 
-      // Auto-scroll if user is near bottom or if bot is typing
-      if (isNearBottom || isBotTyping) {
+      // Auto-scroll only if user is near bottom and bot is NOT typing
+      if (isNearBottom && !isBotTyping) {
         scrollableRef.current.scrollTop = scrollHeight;
       }
     }
   }, [messages, isBotTyping]);
+
+  // Scroll to bottom when bot completes typing (stops streaming)
+  useEffect(() => {
+    if (
+      scrollableRef &&
+      scrollableRef.current &&
+      !isBotTyping &&
+      botResponse !== ''
+    ) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        if (scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 100);
+    }
+  }, [isBotTyping, botResponse]);
 
   // Always scroll to bottom when component is first rendered or chat data changes
   useEffect(() => {
