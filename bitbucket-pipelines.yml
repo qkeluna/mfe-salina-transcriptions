@@ -49,12 +49,12 @@ pipelines:
             - docker load --input "${IMAGE_NAME}.tar"
             - pipe: docker://wollomatic/trivy-pipe:v0.57.1
               variables:
-                imageRef: "${IMAGE_NAME}"
+                imageRef: '${IMAGE_NAME}'
                 # format: "table"
-                exitCode: "0"
-                ignoreUnfixed: "true"
-                vulnType: "os,library"
-                severity: "CRITICAL,HIGH"
+                exitCode: '0'
+                ignoreUnfixed: 'true'
+                vulnType: 'os,library'
+                severity: 'CRITICAL,HIGH'
       - step:
           name: Push to Dockerhub
           # runs-on:
@@ -70,13 +70,13 @@ pipelines:
             - docker push "${IMAGE}:${BITBUCKET_TAG}"
           services:
             - docker
-    "v*.*.*-alpha":
+    'v*.*.*-alpha':
       # - step:
       #     name: Run Tests
       #     image: node:18
       #     script:
       #       # - export NODE_OPTIONS=--max_old_space_size=5120
-      #       - yarn 
+      #       - yarn
       #       - yarn test
 
       - step:
@@ -95,6 +95,7 @@ pipelines:
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
               --build-arg VITE_BUGSNAG_API_KEY=${VITE_BUGSNAG_API_KEY}
+              --build-arg VITE_ASSEMBLYAI_API_KEY=${VITE_ASSEMBLYAI_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
@@ -102,7 +103,7 @@ pipelines:
           caches:
             - docker
           artifacts:
-            - "*.tar"
+            - '*.tar'
       - step:
           name: Scan image for vulnerabilities
           services:
@@ -112,12 +113,12 @@ pipelines:
             - docker load --input "${IMAGE_NAME}.tar"
             - pipe: docker://wollomatic/trivy-pipe:v0.57.1
               variables:
-                imageRef: "${IMAGE_NAME}"
+                imageRef: '${IMAGE_NAME}'
                 # format: "table"
-                exitCode: "0"
-                ignoreUnfixed: "true"
-                vulnType: "os,library"
-                severity: "CRITICAL,HIGH"
+                exitCode: '0'
+                ignoreUnfixed: 'true'
+                vulnType: 'os,library'
+                severity: 'CRITICAL,HIGH'
       - step:
           name: Push to Dockerhub
           # runs-on:
@@ -134,7 +135,7 @@ pipelines:
           services:
             - docker
 
-    "v*.*.*":
+    'v*.*.*':
       - step:
           name: Build Prod Image
           deployment: Production
@@ -151,6 +152,7 @@ pipelines:
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
               --build-arg VITE_BUGSNAG_API_KEY=${VITE_BUGSNAG_API_KEY}
+              --build-arg VITE_ASSEMBLYAI_API_KEY=${VITE_ASSEMBLYAI_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
@@ -158,7 +160,7 @@ pipelines:
           caches:
             - docker
           artifacts:
-            - "*.tar"
+            - '*.tar'
       - step:
           name: Push Image to Dockerhub
           # runs-on:
@@ -177,13 +179,13 @@ pipelines:
           services:
             - docker
 
-    "v*.*.*-beta":
+    'v*.*.*-beta':
       - step:
           name: Run Tests
           image: node:18
           script:
             # - export NODE_OPTIONS=--max_old_space_size=5120
-            - yarn 
+            - yarn
             - yarn test
 
       - step:
@@ -202,6 +204,7 @@ pipelines:
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
               --build-arg VITE_BUGSNAG_API_KEY=${VITE_BUGSNAG_API_KEY}
+              --build-arg VITE_ASSEMBLYAI_API_KEY=${VITE_ASSEMBLYAI_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
@@ -209,7 +212,7 @@ pipelines:
           caches:
             - docker
           artifacts:
-            - "*.tar"
+            - '*.tar'
       - step:
           name: Push to Dockerhub
           # runs-on:
