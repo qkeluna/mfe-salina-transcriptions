@@ -7,7 +7,6 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
-import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
 import { homeLang } from '@/lib/lang/homeLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
@@ -18,6 +17,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
 import { useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
@@ -99,6 +99,10 @@ const NewChatBar = ({
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
   const [hasSelectedText, setHasSelectedText] = useState(false);
   const [isExplainMode, setIsExplainMode] = useState(false);
+  const [isMicActive, setIsMicActive] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
+    null,
+  );
 
   // Determine if we should show minimal UI (only mic and send button)
   const isMinimalMode = hasSelectedText;
@@ -230,7 +234,9 @@ const NewChatBar = ({
   };
 
   const setUserMessageFromMicFn = (message: string) => {
-    setUserQuery((prevQuery) => `${prevQuery} ${message}`);
+    setUserQuery((prevQuery) =>
+      prevQuery ? `${prevQuery} ${message}` : message,
+    );
   };
 
   const handleFocus = () => {
@@ -365,7 +371,7 @@ const NewChatBar = ({
       }}
       className={cn(
         'shadow-messageBar relative w-full min-w-full overflow-hidden rounded-2xl border border-stroke-main bg-message-bar-main transition-all duration-300 ease-in-out',
-        shouldExpand && 'shadow-messageBarFocused',
+        (shouldExpand || isMicActive) && 'shadow-messageBarFocused',
         isExplainMode && 'cursor-not-allowed opacity-90',
       )}
     >
@@ -426,9 +432,6 @@ const NewChatBar = ({
           className="relative flex h-full w-full flex-1 flex-col justify-between"
           onClick={isExplainMode ? undefined : handleFocus}
         >
-          {/* Model Selection, Mic, and Send Button */}
-          {/* Voice Input and Send Button */}
-
           <div className="flex items-center justify-between">
             <textarea
               id="query-bar-textarea-chat"
@@ -448,14 +451,11 @@ const NewChatBar = ({
               }
               rows={1}
               className={cn(
-                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
+                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
                 shouldExpand && 'min-h-[3rem]',
                 isExplainMode && 'cursor-not-allowed opacity-75',
+                isMicActive && 'pointer-events-none opacity-50',
               )}
-              style={{
-                fontFamily: 'Inter, sans-serif',
-                lineHeight: '1.5',
-              }}
             />
           </div>
         </div>
@@ -476,21 +476,26 @@ const NewChatBar = ({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{
-                opacity: 1,
+                opacity: isMicActive ? 0.6 : 1,
                 y: 0,
-                transition: { delay: 0.1 },
+                scale: isMicActive ? 0.95 : 1,
               }}
-              exit={{ opacity: 0, y: 20, transition: { duration: 0.1 } }}
+              exit={{
+                opacity: 0,
+                y: 20,
+                transition: { duration: 0.1 },
+              }}
               transition={{
-                duration: 0.1,
-                ease: 'easeInOut',
+                duration: isMicActive ? 0.25 : 0.1,
+                ease: isMicActive ? [0.4, 0, 0.2, 1] : 'easeInOut',
+                delay: isMicActive ? 0 : 0.1,
               }}
+              className={cn('', isMicActive && 'pointer-events-none')}
             >
               <SourceButtonGroup
                 selectedSearchSource={selectedSearchSource}
                 fileList={fileList}
                 chatroomIdFromParams={chatroomIdFromParams}
-                // refetchChatroom={refetchChatroom}
                 disableMessageBar={
                   (disableMessageBar ?? false) || isExplainMode
                 }
@@ -499,7 +504,7 @@ const NewChatBar = ({
           )}
         </AnimatePresence>
 
-        <div className="flex items-center justify-end">
+        <div className="flex flex-shrink-0 items-center justify-center">
           <SendButtonGroup
             isCreatingChatroom={false}
             handleSend={handleSend}
@@ -509,6 +514,10 @@ const NewChatBar = ({
             disableMessageBar={(disableMessageBar ?? false) || isExplainMode}
             id={id}
             refetch={refetch}
+            isMicActive={isMicActive}
+            mediaRecorder={mediaRecorder}
+            setIsMicActive={setIsMicActive}
+            setMediaRecorder={setMediaRecorder}
             chatroomData={chatroomData}
             minimal={isMinimalMode}
             handleSetUserMessageFromMic={(message) => {
