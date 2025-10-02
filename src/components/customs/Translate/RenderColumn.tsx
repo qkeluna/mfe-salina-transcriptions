@@ -271,7 +271,10 @@ const RenderColumn: React.FC<{
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex px-1">
       <div
-        className={cn('flex flex-col gap-1', isInReprocessModal && 'gap-[2px]')}
+        className={cn(
+          'flex flex-col min-[1400px]:gap-1',
+          isInReprocessModal && 'gap-[2px]',
+        )}
       >
         {column.map((language) => {
           return (
@@ -279,7 +282,7 @@ const RenderColumn: React.FC<{
               id={`${language.value}-item-column`}
               key={language.value}
               className={cn(
-                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm focus:bg-hover-main',
+                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-xs focus:bg-hover-main min-[1400px]:text-sm',
 
                 videoDetails?.transcribe_language === language.label &&
                   !makewithsalina &&
