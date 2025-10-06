@@ -479,6 +479,7 @@ export const VideoTimelineAddCard = ({
     timestamp_text: string;
     words: TranscribeWord[];
     isTemp?: boolean;
+    speaker?: string;
   }): {
     success: boolean;
   } => {
@@ -487,7 +488,7 @@ export const VideoTimelineAddCard = ({
       timestamp_end: ApiResponseData.timestamp_end,
       timestamp_start: ApiResponseData.timestamp_start,
       timestamp_text: ApiResponseData.timestamp_text,
-      speaker: 'etc',
+      speaker: ApiResponseData.speaker || 'etc',
       words: ApiResponseData.words || [],
       version: 0,
     };
@@ -587,12 +588,50 @@ export const VideoTimelineAddCard = ({
     }
   };
 
+  // find the closest segment to get the speaker name
+  const findClosestSegmentSpeaker = (tempSegment: SegmentType): string => {
+    const tempStartSeconds = timestampToSeconds(tempSegment.timestamp_start);
+    const tempEndSeconds = timestampToSeconds(tempSegment.timestamp_end);
+    const tempMidpoint = (tempStartSeconds + tempEndSeconds) / 2;
+
+    const validSegments = closeCaptionDetails
+      .filter((seg) => !seg.isTemp && seg._id !== tempSegment._id)
+      .sort(
+        (a, b) =>
+          timestampToSeconds(a.timestamp_start) -
+          timestampToSeconds(b.timestamp_start),
+      );
+
+    if (validSegments.length === 0) {
+      return 'etc'; // default
+    }
+
+    // Find the segment with the smallest distance to the new segment's midpoint
+    const segmentDistances = validSegments.map((segment) => {
+      const segmentStartSeconds = timestampToSeconds(segment.timestamp_start);
+      const segmentEndSeconds = timestampToSeconds(segment.timestamp_end);
+      const segmentMidpoint = (segmentStartSeconds + segmentEndSeconds) / 2;
+      const distance = Math.abs(tempMidpoint - segmentMidpoint);
+
+      return { segment, distance };
+    });
+
+    const closestSegmentData = segmentDistances.reduce((closest, current) =>
+      current.distance < closest.distance ? current : closest,
+    );
+
+    return closestSegmentData.segment.speaker || 'etc';
+  };
+
   // Add original transcript segment with text using the addSegment endpoint
   const handleAddSegmentWithText = (tempId: string, text: string) => {
     setIsLoading(true);
 
     const tempSegment = closeCaptionDetails.find((seg) => seg._id === tempId);
     if (!tempSegment) return;
+
+    // get the speaker from the closest segment
+    const closestSpeaker = findClosestSegmentSpeaker(tempSegment);
 
     addSegment(
       {
@@ -601,6 +640,7 @@ export const VideoTimelineAddCard = ({
         timestamp_end: tempSegment.timestamp_end,
         segment_idx: tempSegment.segment_idx!,
         timestamp_text: text,
+        speaker: closestSpeaker,
       },
       {
         onSuccess: async (response: any) => {
@@ -621,7 +661,7 @@ export const VideoTimelineAddCard = ({
             timestamp_text: text,
             timestamp_start: tempSegment.timestamp_start,
             timestamp_end: tempSegment.timestamp_end,
-            speaker: newSegment.speaker,
+            speaker: newSegment.speaker || closestSpeaker,
             version: newSegment.version,
             words: formattedWords,
             isTemp: false,

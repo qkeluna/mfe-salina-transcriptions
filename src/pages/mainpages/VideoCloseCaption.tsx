@@ -290,6 +290,7 @@ const ClosedCaptionList = ({
                 'w-full min-w-0 bg-background-translated',
                 (makewithsalinaroute || isInChapter) &&
                   'bg-input-and-foreground-main',
+                hideTranslatedData && 'hidden',
               )}
             >
               {translationTargetLanguage.label && !hideTranslatedData && (

@@ -5,9 +5,9 @@ import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponen
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
@@ -93,7 +93,7 @@ const TranscriptList = ({
     return transcriptByParagraphs;
   }, [transcriptByParagraphs]);
 
-  const { cache } = useReactVirtualizedStore(['cache']);
+  const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
 
   const [isFirstRenderState, setIsFirstRenderState] = useState<boolean>(true);
   const [isTyping, setIsTyping] = useState<boolean>(false);
@@ -605,6 +605,7 @@ const TranscriptList = ({
         {({ width }) => {
           return (
             <List
+              ref={listRef}
               width={width} // Set the width of the list
               // height={
               //   window.innerHeight -
