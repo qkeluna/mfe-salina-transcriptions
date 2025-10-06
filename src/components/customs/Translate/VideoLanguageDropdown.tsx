@@ -8,7 +8,7 @@ import { MAX_LANG_PER_COL } from '@/lib/constants';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import RenderColumn from './RenderColumn';
 import TranslateVideoButton from './TranslateVideoButton';
 
@@ -20,13 +20,13 @@ interface LanguageDropdownProps {
   onCloseDropdown?: () => void;
 }
 
-const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
+const LanguageDropdown = ({
   languageOptions,
   isVideo,
   onLanguageSelect,
   isInReprocessModal,
   onCloseDropdown,
-}) => {
+}: LanguageDropdownProps) => {
   const { supportedLanguages } = useSupportedLanguageStore();
 
   const [selectedLanguage, setSelectedLanguage] =

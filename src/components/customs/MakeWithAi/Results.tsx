@@ -144,7 +144,7 @@ const Results = ({
   if (botResponse.isFetching) {
     return (
       <div className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-2 overflow-auto px-4">
-        <LazyLoader parentClassName="bg-input-and-foreground-main" />
+        <LazyLoader />
       </div>
     );
   }

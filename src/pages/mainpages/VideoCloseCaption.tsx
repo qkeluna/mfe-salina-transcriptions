@@ -290,14 +290,7 @@ const ClosedCaptionList = ({
                 'w-full min-w-0 bg-background-translated',
                 (makewithsalinaroute || isInChapter) &&
                   'bg-input-and-foreground-main',
-                index === 0 &&
-                  isTranslationsEditing &&
-                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
-                index === filteredcloseCaptionDetails.length - 1 &&
-                  isTranslationsEditing &&
-                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
-                isTranslationsEditing &&
-                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
+                hideTranslatedData && 'hidden',
               )}
             >
               {translationTargetLanguage.label && !hideTranslatedData && (

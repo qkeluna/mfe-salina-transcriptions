@@ -60,9 +60,9 @@ const MakeWithAIContent = ({
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex items-center justify-between bg-input-and-foreground-main">
+      <div className="flex items-center justify-between bg-background-main">
         <Tabs defaultValue="results" value={activeTab} className="w-full">
-          <div className="flex items-center justify-between border-b border-hover-main">
+          <div className="flex items-center justify-between bg-popup-menu">
             <TabsList className="m-0 h-fit bg-transparent px-4">
               <TabsTrigger
                 id="results-tab-makewithai"
@@ -118,7 +118,7 @@ const MakeWithAIContent = ({
           <TabsContent value="history">
             <div
               ref={containerRef}
-              className="scrollbar flex h-[calc(100vh-145px)] w-full flex-col gap-4 overflow-auto whitespace-pre-line break-words"
+              className="scrollbar flex h-[calc(100vh-145px)] w-full flex-col gap-4 overflow-auto whitespace-pre-line break-words py-2"
             >
               {getChatHistoryData.length === 0 &&
                 !getChatHistoryDataLoading && (

@@ -5,8 +5,8 @@ import { toast } from '@/components/ui/use-toast';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import useTranslate from '@/hooks/useTranslate';
 import { getTranslationService } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -97,7 +97,10 @@ const ApplyAllButton = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isLoadiongTranslationApi}>
+            <AlertDialogCancel
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
+              disabled={isLoadiongTranslationApi}
+            >
               Cancel
             </AlertDialogCancel>
             <Button

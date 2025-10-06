@@ -30,8 +30,6 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -84,8 +82,6 @@ const TranscriptChat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
-
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   // Track user scroll actions
   const [hasUserScrolled, setHasUserScrolled] = useState(false);
@@ -159,7 +155,6 @@ const TranscriptChat = () => {
     'selectedText',
     'setSelectedText',
   ]);
-  const { showChatroom } = transcribeStore(['showChatroom']);
 
   const {
     selectedModel,
@@ -701,6 +696,7 @@ const TranscriptChat = () => {
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
         });
+        setIsLoading(false);
       },
     });
   };
@@ -1233,7 +1229,7 @@ const TranscriptChat = () => {
       createChatroomLoading ? (
         <div
           className={cn(
-            'flex h-[calc(100vh-85px)] items-center justify-center bg-background-main',
+            'flex h-full items-center justify-center bg-background-main',
           )}
         >
           <AnimatedLoader
@@ -1258,41 +1254,38 @@ const TranscriptChat = () => {
 
           <div className="relative flex h-full flex-col items-center justify-start rounded-b-lg bg-background-main">
             <div className="sticky top-0 z-[1] -ml-6 w-full">
-              {(isInDocumentTranslateAI || showChatroom) && (
-                <div className="pl-4">
-                  <TooltipWrapper content="Back" side="bottom">
-                    <Button
-                      variant="ghost"
-                      icon={<Icon.Back className="size-4 text-icon-main" />}
-                      id="back-button-chatroom"
-                      className="my-1 w-fit hover:bg-hover-main"
-                      size="sm"
-                      disabled={isBotTyping}
-                      onClick={() => {
-                        if (isInDocumentTranslateAI && showPdfViewer) {
-                          setShowPdfViewer(false);
-                          setShowMakeWithAiContent(true);
-                        }
-                        setSearchParams(
-                          (prev) => {
-                            prev.delete('rid');
-                            return prev;
-                          },
-                          { replace: true },
-                        );
-                      }}
-                    />
-                  </TooltipWrapper>
-                </div>
-              )}
+              <div className="pl-4">
+                <TooltipWrapper content="Back" side="bottom">
+                  <Button
+                    variant="ghost"
+                    icon={<Icon.Back className="size-4 text-icon-main" />}
+                    id="back-button-chatroom"
+                    className="my-1 w-fit hover:bg-hover-main"
+                    size="sm"
+                    disabled={isBotTyping}
+                    onClick={() => {
+                      if (isInDocumentTranslateAI && showPdfViewer) {
+                        setShowPdfViewer(false);
+                        setShowMakeWithAiContent(true);
+                      }
+                      setSearchParams(
+                        (prev) => {
+                          prev.delete('rid');
+                          return prev;
+                        },
+                        { replace: true },
+                      );
+                    }}
+                  />
+                </TooltipWrapper>
+              </div>
             </div>
             <div
               className={cn(
-                'relative mb-[110px] flex h-full w-full flex-col justify-end overflow-x-hidden',
+                'relative mb-[50px] flex h-full w-full flex-col justify-end overflow-x-hidden',
                 isInSentenceRoute && 'h-[82%]',
-                showTimeline && 'h-[75%]',
                 share.isShareMode && 'pb-32 xl:pb-20',
-                isMessageBarFocused && 'mb-[175px]',
+                isMessageBarFocused && 'mb-[105px]',
               )}
               ref={chatRef}
             >

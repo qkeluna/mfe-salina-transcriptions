@@ -8,10 +8,10 @@ import { memo, useEffect, useRef } from 'react';
 //   //   IProgressiveTranscription,
 //   ISegments,
 // } from '@/zustand/stores/videoStore';
-import { cn } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { toast } from '@/components/ui/use-toast';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn } from '@/lib/utils';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import VideoSingleTranscript from './VideoSingleTranscript';
 
 interface SingleTranscriptProps {

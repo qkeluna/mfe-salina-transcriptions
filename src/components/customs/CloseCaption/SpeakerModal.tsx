@@ -539,7 +539,7 @@ export const SpeakerAssignmentModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="border-stroke-card sm:!max-w-[800px]">
+      <DialogContent className="sm:!max-w-[800px]">
         <DialogTitle className="-mt-2 text-sm font-bold">
           <h2>Identify Speakers</h2>
         </DialogTitle>
@@ -604,6 +604,7 @@ export const SpeakerAssignmentModal = ({
                       value={getSpeakerDisplayName()}
                       onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="Enter speaker name"
+                      className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
                     />
                   </div>
                 </div>

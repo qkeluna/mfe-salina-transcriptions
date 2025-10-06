@@ -30,7 +30,7 @@ export const useCaclulateAutoSizerHieght = () => {
       );
     }
     return (
-      window.innerHeight - (showTimeline ? 240 : customDefaultHeight || 110)
+      window.innerHeight - (showTimeline ? 240 : customDefaultHeight || 100)
     );
   };
 

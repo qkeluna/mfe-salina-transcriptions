@@ -13,11 +13,12 @@ import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
-import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { MAXIMUM_CHARACTERS_CLOSECAPTION } from '@/lib/constants';
 import {
   addWhiteSpaces,
@@ -149,17 +150,7 @@ const VideoCaption = ({
     isMatchCase,
   } = useHighlightSearch('original');
 
-  // const {
-  //   transcodedData,
-  //   setTranscodedData,
-  //   isTranscriptionComplete,
-  //   currentTranscriptPage,
-  // } = useVideoStore([
-  //   'transcodedData',
-  //   'setTranscodedData',
-  //   'isTranscriptionComplete',
-  //   'currentTranscriptPage',
-  // ]);
+  const { refetchAllDataTypes } = useRefetchTranscriptById();
 
   const { updateSegmentTimestamp } = batchUpdate();
 
@@ -282,6 +273,10 @@ const VideoCaption = ({
         timestamp_start: payload.timestamp_start,
         timestamp_end: payload.timestamp_end,
       });
+
+      setTimeout(() => {
+        refetchAllDataTypes();
+      }, 1000);
     } catch (error) {
       setCloseCaptionDetails(clonedCloseCaption as any);
       // Error handling for timestamp update

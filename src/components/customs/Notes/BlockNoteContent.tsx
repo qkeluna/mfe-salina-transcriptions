@@ -161,7 +161,7 @@ const BlockNoteContent = ({
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light' ? '#2B2A27' : 'white';
+        theme !== 'light' ? '#262626' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',
