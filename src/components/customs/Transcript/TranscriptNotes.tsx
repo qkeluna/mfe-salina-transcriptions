@@ -8,20 +8,19 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { ArrowUpWideNarrow } from 'lucide-react';
-import { FiPlus, FiX } from 'react-icons/fi';
+import { useEffect, useState } from 'react';
+import { FiPlus } from 'react-icons/fi';
 import { useMutation } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import DropdownSort from '../CustomElements/DropdownSort';
 import Searchbar from '../CustomElements/Searchbar';
 import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import AllNotes from '../Notes/AllNotes';
 import NoteSortComponent from '../Notes/NoteSortComponent';
-import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 /**
@@ -29,25 +28,16 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
  * Fetch and display notes, allowing for interaction and management.
  */
 const TranscriptNotes = () => {
-  const [, setSearchParams] = useSearchParams();
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const {
-    setShowNotes,
-    isNotesClicked,
-    setIsNotesClicked,
-    activeNoteId,
-    setActiveNoteId,
-  } = transcribeStore([
-    'setShowNotes',
-    'isNotesClicked',
-    'setIsNotesClicked',
-    'activeNoteId',
-    'setActiveNoteId',
-  ]);
-  const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
-    'setShowActivitySidebar',
-    'setShowPdfViewer',
-  ]);
+  const { isNotesClicked, setIsNotesClicked, activeNoteId, setActiveNoteId } =
+    transcribeStore([
+      'setShowNotes',
+      'isNotesClicked',
+      'setIsNotesClicked',
+      'activeNoteId',
+      'setActiveNoteId',
+    ]);
   const { createNote, getNotes } = useNotes();
   const { setNotes } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
@@ -114,57 +104,54 @@ const TranscriptNotes = () => {
     });
   };
 
+  useEffect(() => {
+    const handleProcessingChange = (e: any) => {
+      setIsProcessing(e.detail.isProcessing);
+    };
+
+    window.addEventListener('noteProcessingChange', handleProcessingChange);
+    return () => {
+      window.removeEventListener(
+        'noteProcessingChange',
+        handleProcessingChange,
+      );
+    };
+  }, []);
+
   return (
     <div
       className={cn(
-        'mt-4 h-full bg-background-main pt-1 text-text-paragraph',
-        (isInDocument || isInChat || isInTranscriptions) && 'relative mt-0',
+        'mt-4 h-full bg-background-main text-text-paragraph',
+        (isInDocument || isInChat || isInTranscriptions) &&
+          'relative mt-0 rounded-lg rounded-t-none pt-6',
         isNotesClicked && 'pt-0',
       )}
     >
       {isNotesClicked ? (
-        <div className="relative">
-          <Button
-            variant="ghost"
-            icon={<Icon.Back className="mt-1 size-4 text-icon-main" />}
-            id="back-button-notes"
-            className="z-1 sticky left-1 top-1 hover:bg-hover-main"
-            size="sm"
-            onClick={() => setIsNotesClicked(false)}
-          />
-
-          <div className="h-[calc(100vh-100px)] px-6">
+        <div className="flex h-full flex-col gap-4">
+          <TooltipWrapper
+            side="right"
+            content={isProcessing ? 'Note is Saving...' : 'Back'}
+          >
+            <Button
+              variant="ghost"
+              className={cn(
+                'm-1 w-fit hover:bg-hover-main',
+                isProcessing ? 'opacity-50' : 'cursor-pointer',
+              )}
+              onClick={() => !isProcessing && setIsNotesClicked(false)}
+            >
+              <Icon.Back className="size-4 text-icon-main" />
+            </Button>
+          </TooltipWrapper>
+          <div className="min-h-0 flex-1 pl-4">
             <ActiveNoteCard noteid={activeNoteId} />
           </div>
         </div>
       ) : (
         <div className="h-full">
-          <div className="mb-4 w-full px-3">
-            <Flex className="hidden items-center justify-between px-6">
-              <h3 className="text-xl font-semibold">Notes</h3>
-              <p
-                onClick={() => {
-                  setShowNotes(false);
-                  setSearchParams(
-                    (prevParams) => {
-                      prevParams.delete('sort');
-                      return prevParams;
-                    },
-                    { replace: true },
-                  );
-
-                  if (isInChat && !isInDocument) {
-                    setShowActivitySidebar(true);
-                    setShowPdfViewer(false);
-                  }
-                }}
-                className="m-0 cursor-pointer p-0"
-              >
-                <FiX size={24} />
-              </p>
-            </Flex>
-
-            <div className="flex w-full items-center justify-between gap-2">
+          <div className="mb-4 w-full space-y-3">
+            <div className="flex w-full items-center justify-between gap-2 px-6">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
@@ -190,14 +177,14 @@ const TranscriptNotes = () => {
                     'w-6 h-6',
                     (isInDocument || isInChat) && 'w-5 h-5',
                   )}
-                  icon={<ArrowUpWideNarrow className="size-5" />}
+                  icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
                 />
               </div>
             </div>
           </div>
-          <div className="scrollbar h-[calc(100vh-130px)] border-t border-stroke-card px-6 pb-2 pt-6">
+          <div className="scrollbar h-[calc(100vh-180px)] border-t border-stroke-card px-6 pb-2 pt-6">
             <AllNotes />
           </div>
         </div>

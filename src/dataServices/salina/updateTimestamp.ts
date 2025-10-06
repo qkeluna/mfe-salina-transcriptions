@@ -10,6 +10,7 @@ type AddSegmentPayloadType = {
   timestamp_end: string;
   segment_idx: number;
   timestamp_text: string;
+  speaker?: string;
 };
 
 type AddSegmentResponseType = {

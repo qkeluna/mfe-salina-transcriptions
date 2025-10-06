@@ -29,7 +29,7 @@ const SearchContent = () => {
           <div
             className={cn(
               'flex max-w-[150px] cursor-pointer flex-col items-start justify-start gap-1 rounded-md px-4 py-2 hover:bg-hover-source-option',
-              item.disabled && 'cursor-not-allowed bg-home-card/40',
+              item.disabled && 'cursor-not-allowed bg-card-hover/40',
               selectedSearchSource &&
                 selectedSearchSource.key === item.key &&
                 'bg-hover-source-option',

@@ -351,7 +351,7 @@ const TranscriptDescription = ({
   return (
     <div
       ref={parentRef}
-      className="relative mt-1.5 h-[100%] overflow-hidden rounded-md text-text-paragraph"
+      className="relative h-[100%] overflow-hidden rounded-md text-text-paragraph"
     >
       <div className="relative h-full bg-red-500/0">
         <div className="mb-3 flex items-center justify-between bg-red-500/0">
@@ -362,6 +362,7 @@ const TranscriptDescription = ({
           >
             {transcriptName}
           </Heading>
+
           <div className="flex items-center">
             <VideoTagButton />
           </div>
@@ -427,7 +428,7 @@ const TranscriptDescription = ({
                   id="see-more-button-transcript"
                   onClick={viewDescription}
                   variant="link"
-                  className="p-0 font-semibold text-text-paragraph"
+                  className="p-0 text-xs font-semibold text-text-paragraph"
                 >
                   See More
                 </Button>

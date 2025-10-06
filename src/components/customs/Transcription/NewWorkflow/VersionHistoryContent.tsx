@@ -100,10 +100,10 @@ const VersionHistoryContent = ({
           <DropdownMenuItem
             className={cn(
               'flex flex-col',
-              item.version > 0 && 'border-b border-stroke-card',
+              item.version > 0 && 'rounded-b-none border-b border-stroke-card',
               data.length > 1 &&
                 item.version === 0 &&
-                'border-t-[2px] border-stroke-card',
+                'rounded-t-none border-t-[1px] border-stroke-card',
             )}
           >
             <div

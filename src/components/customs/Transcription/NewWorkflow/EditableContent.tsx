@@ -1,13 +1,13 @@
 /* eslint-disable consistent-return */
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useTheme } from '@/components/ui/theme-provider';
+import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
+import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
 import Document from '@tiptap/extension-document';
 import Highlight from '@tiptap/extension-highlight';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
-import { addWhiteSpaces } from '@/lib/helpers/stringHelpers';
+import { EditorContent, useEditor } from '@tiptap/react';
 import { memo, useEffect } from 'react';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 
 interface EditableContentProps {
   content: string;
@@ -50,7 +50,7 @@ const EditableContent = ({
         class: 'outline-none min-h-[2rem] text-transcript', // Apply the same styles
       },
       handleDOMEvents: {
-        keydown: (_, event) => {
+        keydown: (view, event) => {
           if (
             (isTemp && (event.key === 'Enter' || event.key === 'Escape')) ||
             ((event.ctrlKey || event.metaKey) &&
@@ -59,7 +59,57 @@ const EditableContent = ({
                 (event.shiftKey && event.key === 'z')))
           ) {
             event.preventDefault();
+            return true;
           }
+
+          // Handle clear operations (Ctrl+A + Delete/Backspace, Select All + Delete, or any text selection clearing)
+          if ((event.ctrlKey || event.metaKey) && event.key === 'a') {
+            setTimeout(() => {
+              if (resetIndex != null) {
+                resetReactVirtualized({ rowIndex: resetIndex });
+              }
+            }, 50);
+          } else if (
+            (event.key === 'Delete' || event.key === 'Backspace') &&
+            !view.state.selection.empty
+          ) {
+            // Any text selection being deleted
+            const selectionSize =
+              view.state.selection.to - view.state.selection.from;
+            const isSignificantDeletion = selectionSize > 10;
+
+            if (
+              isSignificantDeletion ||
+              (view.state.selection.from === 0 &&
+                view.state.selection.to === view.state.doc.content.size)
+            ) {
+              setTimeout(() => {
+                if (resetIndex != null) {
+                  resetReactVirtualized({ rowIndex: resetIndex });
+                }
+              }, 50);
+            }
+          }
+
+          return false;
+        },
+        paste: () => {
+          // Trigger height recalculation after paste operation
+          setTimeout(() => {
+            if (resetIndex != null) {
+              resetReactVirtualized({ rowIndex: resetIndex });
+            }
+          }, 50);
+          return false;
+        },
+        input: () => {
+          // Handle all input changes including clearing content
+          setTimeout(() => {
+            if (resetIndex != null) {
+              resetReactVirtualized({ rowIndex: resetIndex });
+            }
+          }, 50);
+          return false;
         },
       },
     },
@@ -119,19 +169,23 @@ const EditableContent = ({
         }, 300);
       };
 
-      editor.on('update', () => {
+      const handleTransaction = () => {
         handleResetHeight();
         handleUpdate();
-      });
+      };
+
+      editor.on('update', handleTransaction);
+      editor.on('transaction', handleResetHeight);
 
       return () => {
-        editor.off('update', handleUpdate);
+        editor.off('update', handleTransaction);
+        editor.off('transaction', handleResetHeight);
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
       };
     }
-  }, [editor, onChange]);
+  }, [editor, onChange, resetIndex, isTemp, resetReactVirtualized]);
 
   useEffect(() => {
     if (!document.getElementById('tiptap-mark-styles')) {

@@ -54,7 +54,7 @@ const TranscriptVideoUpload = () => {
 
   return (
     <div className="h-full bg-nav-main">
-      <div className="flex h-full flex-col">
+      <div className="flex h-full flex-col gap-4 p-4">
         <div
           className={cn(
             'w-full bg-background-main',
@@ -97,11 +97,7 @@ const TranscriptVideoUpload = () => {
           </div>
         </div>
 
-        <div
-          className={cn(
-            'flex h-[10%] w-full flex-1 flex-col gap-2 border-t border-borderColor-400 p-4',
-          )}
-        >
+        <div className="flex h-[10%] w-full flex-1 flex-col gap-2">
           <TranscriptDescription transcriptName={transcriptName} />
         </div>
       </div>

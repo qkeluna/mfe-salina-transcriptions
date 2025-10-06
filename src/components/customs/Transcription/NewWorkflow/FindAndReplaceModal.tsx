@@ -8,10 +8,10 @@ import { toast } from '@/components/ui/use-toast';
 import { useAnimation } from '@/hooks/useAnimation';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { toastLang } from '@/lib/lang/toastLang';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { motion, useDragControls } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -587,7 +587,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   return (
     <motion.div
-      className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move space-y-4 rounded-md border border-stroke-card bg-input-and-foreground-main text-text-paragraph shadow-2xl"
+      className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move space-y-4 rounded-md bg-popup-menu text-text-paragraph shadow-popupMenu"
       drag
       dragControls={controls}
       dragMomentum={false}
@@ -628,7 +628,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               value={findQuery}
               onChange={handleInputChange}
               parentDivClassName="w-full"
-              className="pr-10"
+              className="bg-message-bar-main pr-10 text-sm focus:shadow-inputFieldFocused"
               title={findQuery}
             />
 
@@ -666,6 +666,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
               value={replaceQuery}
               onChange={handleReplaceChange}
               parentDivClassName="w-full"
+              className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
               title={replaceQuery}
             />
           </div>
@@ -720,6 +721,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex items-center gap-2">
             <Button
               variant="default"
+              size="sm"
               className="w-fit bg-black text-white hover:bg-black/60"
               type="button"
               disabled={isReplaceDisabled('replace')}
@@ -730,7 +732,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
+              size="sm"
+              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               type="button"
               disabled={isReplaceDisabled('replaceAll')}
               loading={isLoading && isReplaceAll}
@@ -743,7 +746,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <div className="flex gap-2">
             <Button
               variant="default"
-              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
+              size="sm"
+              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('prev')}
@@ -752,7 +756,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             </Button>
             <Button
               variant="default"
-              className="w-fit border border-stroke-card bg-transparent text-text-paragraph hover:bg-hover-card"
+              size="sm"
+              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               type="button"
               disabled={isNavigationDisabled()}
               onClick={() => moveHighlight('next')}

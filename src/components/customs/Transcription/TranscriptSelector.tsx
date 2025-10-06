@@ -62,7 +62,7 @@ const TranscriptSelector = () => {
         <Button
           id="transcript-type-dropdown-button"
           className={cn(
-            'transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100',
+            'transcript-type-dropdown-button border-none bg-card-button font-medium capitalize text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100',
             status !== 'complete' &&
               'disabled:bg-transparent disabled:opacity-50',
           )}

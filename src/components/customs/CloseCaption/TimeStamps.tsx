@@ -95,7 +95,11 @@ const TimeStamps = ({
     return true;
   };
 
-  const handleSubmit = ({ placement }: { placement: 'start' | 'end' }) => {
+  const handleSubmit = async ({
+    placement,
+  }: {
+    placement: 'start' | 'end';
+  }) => {
     setIsEditing({ position: '', edit: false, timestamp: '' });
 
     setIsVideoPlaying(false);
@@ -124,7 +128,7 @@ const TimeStamps = ({
       }
 
       if (handleUpdateTimestamp) {
-        handleUpdateTimestamp({
+        await handleUpdateTimestamp({
           ...payload,
           timestamp_start: isEditing.timestamp,
         });
@@ -141,7 +145,7 @@ const TimeStamps = ({
       }
 
       if (handleUpdateTimestamp) {
-        handleUpdateTimestamp({
+        await handleUpdateTimestamp({
           ...payload,
           timestamp_end: isEditing.timestamp,
         });
@@ -162,9 +166,8 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-home-card p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-black',
+            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-card-button p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-stroke-card/50',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
-            theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
           <ArrowRight size={16} />
@@ -176,7 +179,7 @@ const TimeStamps = ({
         <Input
           id="timestamp-input-start"
           className={cn(
-            'w-[8rem] text-[13px]',
+            'h-auto w-[8rem] bg-message-bar-main px-2 py-1 text-[12px] font-[400] tabular-nums focus:shadow-inputFieldFocused',
             theme !== 'light' && 'text-text-paragraph',
           )}
           value={isEditing.timestamp}
@@ -204,9 +207,8 @@ const TimeStamps = ({
             setIsVideoPlaying(false);
           }}
           className={cn(
-            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-home-card p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-black',
+            'flex cursor-pointer items-center gap-2 rounded-[6px] bg-card-button p-[.25rem] text-xxs tabular-nums text-icon-main hover:outline hover:outline-[1px] hover:outline-stroke-card/80',
             (isSharedVideo || isTranslatingTranscript) && 'pointer-events-none',
-            theme !== 'light' && 'bg-placeholder-main hover:outline-white',
           )}
         >
           <p className="text-[12px] font-[400]">{end}</p>
@@ -218,7 +220,7 @@ const TimeStamps = ({
         <Input
           id="timestamp-input-end"
           className={cn(
-            'w-[8rem] text-[13px]',
+            'h-auto w-[8rem] bg-message-bar-main px-2 py-1 text-[12px] font-[400] tabular-nums focus:shadow-inputFieldFocused',
             theme !== 'light' && 'text-text-paragraph',
           )}
           value={isEditing.timestamp}

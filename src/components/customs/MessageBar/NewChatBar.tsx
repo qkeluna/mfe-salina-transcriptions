@@ -370,7 +370,7 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'shadow-messageBar relative w-full min-w-full overflow-hidden rounded-2xl border border-stroke-main bg-message-bar-main transition-all duration-300 ease-in-out',
+        'relative w-full min-w-full overflow-hidden rounded-2xl bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
         (shouldExpand || isMicActive) && 'shadow-messageBarFocused',
         isExplainMode && 'cursor-not-allowed opacity-90',
       )}

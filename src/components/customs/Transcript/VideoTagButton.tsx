@@ -11,7 +11,7 @@ const VideoTagButton = () => {
   const handleTags = () => {
     setModalConfig({
       modalChildren: <TagsModal />,
-      modalClass: 'w-[40rem] p-8 bg-input-and-foreground-main',
+      modalClass: 'w-[40rem] p-4',
       modalOpen: true,
     });
   };

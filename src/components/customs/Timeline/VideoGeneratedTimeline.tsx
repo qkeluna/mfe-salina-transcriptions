@@ -288,17 +288,15 @@ const VideoGeneratedTimeline = memo(
 
           return (
             <TooltipProvider
-              key={`${transcript.timestamp_start}_${index}-timeline-card`}
+              key={`${transcript._id}-${transcript.timestamp_start}-${transcript.timestamp_end}-timeline-card`}
             >
               <Tooltip>
                 <TooltipTrigger asChild>
                   <VideoTimelineCard
                     transcript={transcript}
                     zoomSize={zoomSize}
-                    endTime={endTime}
                     onChange={onChange}
                     isWaveformReady={isWaveformReady}
-                    transcription={transcription}
                     segmentBefore={segmentBefore}
                     segmentAfter={segmentAfter}
                   />
@@ -309,7 +307,15 @@ const VideoGeneratedTimeline = memo(
           );
         })
       );
-    }, [chunkTimestamps, isInChapter, zoomSize]);
+    }, [
+      chunkTimestamps,
+      isInChapter,
+      zoomSize,
+      transcription,
+      endTime,
+      onChange,
+      isWaveformReady,
+    ]);
 
     return (
       <>

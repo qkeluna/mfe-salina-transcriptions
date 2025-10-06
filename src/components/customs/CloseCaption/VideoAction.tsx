@@ -18,6 +18,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { ISegments } from '@/zustand/stores/videoStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 type ActionProps = {
   captionDetails: ITranscriptTimestamps;
@@ -240,22 +241,24 @@ const VideoAction = ({ captionDetails, mapedIdx }: ActionProps) => {
         (isTranscriptEditing || isTranslationsEditing) && 'hidden',
       )}
     >
-      <Button
-        id="delete-button-videoaction"
-        className={cn('p-1 hover:bg-message-bar-files')}
-        icon={
-          <Icon.DeleteOutlined
-            className={cn(
-              'aspect-square w-[1.5rem]',
-              theme !== 'light' && 'text-placeholder-main',
-            )}
-          />
-        }
-        variant="ghost"
-        // loading={isDeletingSegment}
-        disabled={isDeletingSegment || isDeletingTranslatedSegment}
-        onClick={deleteItem}
-      />
+      <TooltipWrapper content="Delete" side="top">
+        <Button
+          id="delete-button-videoaction"
+          className={cn('p-1 hover:bg-message-bar-files')}
+          icon={
+            <Icon.DeleteOutlined
+              className={cn(
+                'aspect-square w-[1.5rem]',
+                theme !== 'light' && 'text-placeholder-main',
+              )}
+            />
+          }
+          variant="ghost"
+          // loading={isDeletingSegment}
+          disabled={isDeletingSegment || isDeletingTranslatedSegment}
+          onClick={deleteItem}
+        />
+      </TooltipWrapper>
 
       <div className={cn('relative')}>
         <Button
@@ -293,7 +296,7 @@ const VideoAction = ({ captionDetails, mapedIdx }: ActionProps) => {
             id="follow-up-button-videoaction"
             variant="outline"
             onClick={() => handleMultipleProofRead(proofread || false)}
-            className="absolute left-0 top-0 z-10 -translate-x-[90%] -translate-y-[100%] border-stroke-card bg-background-main text-text-paragraph shadow-md"
+            className="absolute left-0 top-0 z-10 -translate-x-[85%] -translate-y-[100%] border-none bg-tooltip-main px-3 py-1.5 text-xs text-text-paragraph shadow-inputFocused hover:bg-hover-collection-card hover:text-text-paragraph"
             onMouseEnter={() => {
               clearTimeout(timeoutFollowUpButton);
               setFollowUpButton(true);

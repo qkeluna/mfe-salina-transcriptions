@@ -57,7 +57,12 @@ const VersionHistoryDropdown = ({
         </DropdownMenuTrigger>
       </TooltipWrapper>
 
-      <DropdownMenuContent side="right" align="start" alignOffset={-6}>
+      <DropdownMenuContent
+        side="right"
+        align="start"
+        className="p-2"
+        alignOffset={-6}
+      >
         <VersionHistoryContent processId={processId} state={state} />
       </DropdownMenuContent>
     </DropdownMenu>

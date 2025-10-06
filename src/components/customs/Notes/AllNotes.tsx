@@ -56,7 +56,6 @@ const AllNotes = ({
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const makewithsalinaroute = pathname.includes('makewithsalina');
   const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
@@ -194,7 +193,6 @@ const AllNotes = ({
 
   return (
     <div className="flex h-full w-full flex-col gap-4">
-      {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
           create={handleCreateNewNote}
@@ -205,9 +203,6 @@ const AllNotes = ({
           <div
             className={cn(
               'grid gap-4 pb-8',
-              noteId || makewithsalinaroute || chatroute || documentroute
-                ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
-                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
               isPasteToNotes && disabled && 'pointer-events-none opacity-50',
             )}
