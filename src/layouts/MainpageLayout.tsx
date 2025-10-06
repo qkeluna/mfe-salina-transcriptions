@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -6,9 +5,9 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
-import Icon from '@/assets/icons/Icon';
+import SalinaLogoWIthName from '@/assets/icons/SalinaLogoWIthName';
+import SidebarToggle from '@/assets/icons/SidebarToggle';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
-import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
 import Timer from '@/components/customs/Timer/Timer';
 import { Button } from '@/components/ui';
@@ -20,8 +19,8 @@ import {
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
 import { useTheme } from '@/components/ui/theme-provider';
+import { motion } from 'framer-motion';
 import { Toaster } from '@/components/ui/toaster';
-import { CONFIG } from '@/config/config';
 import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
@@ -31,23 +30,18 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
+import { CONFIG } from '@/config/config';
 import { useLocation } from 'react-router-dom';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
-  const isTranscription =
-    pathname.includes('/transcription') ||
-    (pathname.includes('/transcriptions') &&
-      pathname !== '/transcriptions/shared');
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
-  const isInChatPage = pathname === '/chat';
-  const isLearn = pathname.includes('/learn');
-  const isInVideoChat = pathname.includes('/transcriptions/chat');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isSidebarAnimationComplete, setIsSidebarAnimationComplete] =
+    useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -61,12 +55,31 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'isSidebarOpen',
     'setIsSidebarOpen',
   ]);
-  const { showPip } = videoPlayerStore(['showPip']);
-  const { activeSidePannel } = transcribeStore(['activeSidePannel']);
+
+  // const { isExplainPopoverOpen } = useNotesStore();
+  // const { showPip } = videoPlayerStore(['showPip']);
+  // const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
+
+  // Handle header visibility when sidebar state changes
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsHeaderVisible(true);
+    }
+  }, [isSidebarOpen]);
+
+  // Reset animation complete state only when opening sidebar
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsSidebarAnimationComplete(false);
+    } else {
+      // When closing, immediately set to complete so width changes instantly
+      setIsSidebarAnimationComplete(true);
+    }
+  }, [isSidebarOpen]);
 
   const handleOnLogout = () => {
     removeUser();
@@ -79,7 +92,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   useIdleTimeout(milliseconds, () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     setIsInactiveModalOpen(true);
-    window.postMessage({ event: 'logout', reason: 'idle_timeout' }, '*');
+    window.postMessage({ event: 'logout', reason: 'idle_timeout' }, '*'); // trigger extension logout
   });
 
   return (
@@ -95,17 +108,11 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         <div
           ref={parentRef}
           className={cn(
-            'bg-background-home flex w-full flex-col !overflow-hidden',
+            'flex w-full flex-col !overflow-hidden bg-nav-main',
             className,
           )}
         >
           {/* Navigation section */}
-          {(isLearn || isInVideoChat || isInChatPage || isTranscription) &&
-            showPip &&
-            activeSidePannel.includes('chat') && (
-              <PictureInPicture parentRef={parentRef} />
-            )}
-
           <div>
             <NotificationBanner />
           </div>
@@ -118,48 +125,92 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )} */}
 
           <div className={cn('flex h-screen items-start justify-start')}>
-            <div
+            <motion.div
               className={cn(
-                'hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
+                'hidden h-full cursor-pointer select-none flex-col bg-nav-main pb-6 min-[850px]:flex',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
+              animate={{
+                width: isSidebarOpen ? 200 : 48,
+              }}
+              transition={{
+                duration: 0.3,
+                ease: [0.4, 0, 0.2, 1],
+              }}
+              onAnimationComplete={() => {
+                setIsSidebarAnimationComplete(true);
+              }}
             >
+              {/* <a href={MAIN_ROUTES.HOME}>
+                <img
+                  id="unified-salina-logo"
+                  src={Logo}
+                  alt="unified-salina-logo"
+                  className="mt-3 mb-1 size-8"
+                />
+              </a> */}
+
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center gap-3',
-                  isSidebarOpen && 'min-w-[200px] pl-[.9rem]',
+                  'mb-1 mt-3 flex items-center justify-start gap-3 pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px]',
                 )}
               >
                 <Button
                   variant="ghost"
-                  className="w-fit p-0 hover:bg-transparent"
+                  className="z-10 w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                   icon={
-                    <Icon.SidebarToggle className="size-[1.2rem] text-text-paragraph" />
+                    <SidebarToggle className="size-[1.2rem] text-text-paragraph" />
                   }
                 />
 
-                {isSidebarOpen && (
-                  <div className="flex flex-shrink-0 items-center gap-2 pr-1">
-                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
-                      <Icon.SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
-                    </a>
-                    <p className="text-xxs text-icon-main/40">
-                      {CONFIG.APP_VERSION.replace('-alpha', '')}
-                    </p>
-                  </div>
-                )}
+                <motion.div
+                  className={cn(
+                    'flex flex-shrink-0 items-center gap-2',
+                    !isHeaderVisible && 'hidden',
+                  )}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={
+                    isSidebarOpen
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -20 }
+                  }
+                  transition={{
+                    delay: 0,
+                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                  }}
+                  onAnimationComplete={() => {
+                    if (!isSidebarOpen) {
+                      setIsHeaderVisible(false);
+                    }
+                  }}
+                >
+                  <a
+                    href={MAIN_ROUTES.HOME}
+                    className="flex-shrink-0"
+                    aria-label="Salina Logo"
+                  >
+                    <SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
+                  </a>
+                  <p className="text-xxs text-text-paragraph opacity-50">
+                    {CONFIG.APP_VERSION.replace('-alpha', '')}
+                  </p>
+                </motion.div>
               </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
-            </div>
+            </motion.div>
 
             <div className="flex w-full flex-col">
               {/* Contents */}
               <div
                 className={cn(
                   'h-[calc(100svh)] overflow-hidden rounded-none bg-nav-main pr-[.3rem] pt-[.2rem]',
-                  isSidebarOpen && 'w-[calc(100vw-200px)]',
+                  isSidebarOpen &&
+                    isSidebarAnimationComplete &&
+                    'w-[calc(100vw-200px)]',
                 )}
               >
                 {children}
@@ -168,7 +219,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             </div>
           </div>
           <AlertDialog open={isInactiveModalOpen}>
-            <AlertDialogContent className="inactive-modal border-none shadow-inputFocused">
+            <AlertDialogContent className="border-none shadow-inputFocused">
               <AlertDialogHeader>
                 <AlertDialogDescription
                   className={cn(
@@ -183,7 +234,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <AlertDialogFooter>
                 <Button
                   id="logout-button-main"
-                  className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+                  className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card"
                   variant="outline"
                   onClick={handleOnLogout}
                 >
