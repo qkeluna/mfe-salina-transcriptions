@@ -196,7 +196,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main px-6 py-4 text-text-paragraph',
+        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main py-4 text-text-paragraph',
         showChatroom && 'w-full space-y-[0.8rem] p-0 pt-2',
       )}
     >
@@ -346,6 +346,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
             <Button
               id="cancel-alert-button-chathome"
               variant="outline"
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => setOpenDeleteDialog(false)}
             >
               Cancel

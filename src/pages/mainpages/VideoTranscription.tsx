@@ -72,6 +72,7 @@ import {
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
@@ -166,7 +167,6 @@ const VideoTranscription = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
-  const chatRoomIdParam = searchParams.get('rid');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
@@ -178,6 +178,7 @@ const VideoTranscription = () => {
   const videoPortalNode = useMemo(() => createHtmlPortalNode(), []);
 
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   const { pathname } = useLocation();
   const isInTranscriptionRoute =
@@ -227,6 +228,7 @@ const VideoTranscription = () => {
     isReprocessingEnabled,
     isTranscriptEditing,
     isTranslationsEditing,
+    isNotesClicked,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -249,6 +251,7 @@ const VideoTranscription = () => {
     'isReprocessingEnabled',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'isNotesClicked',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -904,8 +907,8 @@ const VideoTranscription = () => {
       const wavesurfer = WaveSurfer.create({
         container: '#waveform',
         height: 'auto',
-        waveColor: '#717171',
-        progressColor: '#717171',
+        waveColor: theme === 'light' ? '#717171' : '#AEAEB2',
+        progressColor: theme === 'light' ? '#717171' : '#AEAEB2',
         hideScrollbar: true,
         cursorWidth: 0,
         minPxPerSec:
@@ -949,7 +952,7 @@ const VideoTranscription = () => {
 
       return () => wavesurfer.destroy();
     }
-  }, [waveform, transcodedData.audio_base64]);
+  }, [waveform, transcodedData.audio_base64, theme]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -1282,7 +1285,7 @@ const VideoTranscription = () => {
           <SideBarHeahder className="bg-nav-main">
             <div
               className={cn(
-                'flex w-full items-center p-1',
+                'flex w-full items-center p-1 px-4',
                 (isTranscriptEditing || isTranslationsEditing) &&
                   'pointer-events-none opacity-50',
               )}
@@ -1297,7 +1300,7 @@ const VideoTranscription = () => {
                     onClick={() => setActiveSidePannel([])}
                     className="m-0 ml-auto p-2 text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                     variant="ghost"
-                    icon={<Icon.Close className="h-5 w-5" />}
+                    icon={<Icon.Close className="size-5" />}
                   />
                 </TooltipWrapper>
               </div>
@@ -1336,12 +1339,16 @@ const VideoTranscription = () => {
                     <OutPortal node={videoPortalNode} />
                   )}
                   {activeSidePannel.includes('chat') && (
+                    <TranscriptChatParent />
+                  )}
+
+                  {activeSidePannel.includes('notes') && (
                     <>
-                      {chatRoomIdParam && (
+                      {!isNotesClicked && (
                         <SideBarHeahder>
-                          <div className="flex w-full items-center p-1 px-3">
+                          <div className="flex w-full items-center p-1 px-6 pt-6">
                             <p className="text-[1.2rem] font-semibold text-text-paragraph">
-                              Chat
+                              Notes
                             </p>
                             <Button
                               onClick={() => setActiveSidePannel([])}
@@ -1352,25 +1359,6 @@ const VideoTranscription = () => {
                           </div>
                         </SideBarHeahder>
                       )}
-                      <TranscriptChatParent />
-                    </>
-                  )}
-
-                  {activeSidePannel.includes('notes') && (
-                    <>
-                      <SideBarHeahder>
-                        <div className="flex w-full items-center p-1 px-3">
-                          <p className="text-[1.2rem] font-semibold text-text-paragraph">
-                            Notes
-                          </p>
-                          <Button
-                            onClick={() => setActiveSidePannel([])}
-                            className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
-                            variant="ghost"
-                            icon={<Icon.Close className="h-5 w-5" />}
-                          />
-                        </div>
-                      </SideBarHeahder>
                       <TranscriptNotes />
                     </>
                   )}

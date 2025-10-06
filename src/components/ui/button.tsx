@@ -7,7 +7,7 @@ import { AnimatedLoader } from '../customs/AnimatedLoader/AnimatedLoader';
 import { Flex } from '../customs/Wrappers';
 
 export const buttonVariants = cva(
-  ' whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:pointer-events-none disabled:opacity-50',
+  ' whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#71717A] disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         outline:
           'border border-stroke-card bg-transparent shadow-sm hover:bg-gray-200 hover:text-slate-900 text-text-paragraph',
         secondary:
-          'bg-[#01010B] text-white shadow-sm hover:bg-[#01010B]/80 disabled:bg-[#EBEAE9] disabled:text-[#717171]/60',
+          'bg-[#01010B] text-white shadow-sm hover:bg-[#01010B]/70 disabled:bg-[#EBEAE9] disabled:text-[#717171]/60',
         ghost: 'hover:bg-gray-200 hover:text-slate-900',
         link: 'text-slate-900 underline-offset-4 hover:underline',
       },

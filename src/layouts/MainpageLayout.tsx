@@ -29,9 +29,9 @@ import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
@@ -168,7 +168,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             </div>
           </div>
           <AlertDialog open={isInactiveModalOpen}>
-            <AlertDialogContent className="inactive-modal">
+            <AlertDialogContent className="inactive-modal border-none shadow-inputFocused">
               <AlertDialogHeader>
                 <AlertDialogDescription
                   className={cn(
@@ -183,7 +183,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <AlertDialogFooter>
                 <Button
                   id="logout-button-main"
-                  className="text-text-paragraph"
+                  className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
                   variant="outline"
                   onClick={handleOnLogout}
                 >

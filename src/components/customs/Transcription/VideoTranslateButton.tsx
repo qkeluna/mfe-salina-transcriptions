@@ -200,7 +200,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         <Button
           id="target-language-button-videotranslated"
           className={cn(
-            'translate-button border-stroke-main bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
+            'translate-button border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
             isInReprocessModal && 'w-full',
             (isTranslationsEditing || isTranscriptEditing) &&
               'bg-transparent disabled:bg-hover-disabled',
@@ -226,7 +226,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         id="language-dropdown"
         align="center"
         alignOffset={isInReprocessModal ? undefined : -15}
-        className="language-dropdown translate-x-4 p-0"
+        className="language-dropdown translate-x-4 bg-language-dropdown-nav p-0"
         data-tour-element="language-dropdown"
         side={isInReprocessModal ? 'bottom' : undefined}
       >

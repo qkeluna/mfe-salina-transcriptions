@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
@@ -50,6 +51,8 @@ const HighlightSelection = () => {
   ]);
   const { status } = useVideoStore(['status']);
 
+  const { theme } = useTheme();
+
   return (
     <Select
       value={selectedHighlightOption}
@@ -57,10 +60,11 @@ const HighlightSelection = () => {
     >
       <SelectTrigger
         className={cn(
-          'w-[125px] select-none border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
+          'w-[125px] select-none border-none bg-card-button text-xs text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
           (isTranscriptEditing || isTranslationsEditing) &&
             'pointer-events-none',
           status !== 'complete' && 'pointer-events-none opacity-50',
+          theme === 'light' && 'bg-background-main hover:bg-background-main/65',
         )}
       >
         <SelectValue placeholder="Highlight" />

@@ -55,7 +55,10 @@ const SearchBar = ({ className }: SearchbarProps) => {
       searchTextOffset="pl-[2.5rem]"
       defaultValue={queryValue ?? ''}
       placeholder="Search"
-      className={cn('w-[320px] truncate bg-input-field', className)}
+      className={cn(
+        'w-[320px] truncate bg-message-bar-main text-sm focus:shadow-inputFieldFocused',
+        className,
+      )}
       onChange={debounceHandler}
     />
   );

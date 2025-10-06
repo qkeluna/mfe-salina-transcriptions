@@ -3,9 +3,9 @@ import { Button, Checkbox } from '@/components/ui';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import useMoveTime from '@/hooks/useMoveTime';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -93,7 +93,7 @@ const TranslateVideoButton = ({
   };
 
   return (
-    <div className="flex items-center justify-end gap-[2rem] bg-card-main p-2">
+    <div className="flex items-center justify-end gap-[2rem] bg-language-dropdown-nav-dark p-2">
       <div className="m-0 flex items-center gap-2 p-0">
         <Checkbox
           checked={wordMatch}

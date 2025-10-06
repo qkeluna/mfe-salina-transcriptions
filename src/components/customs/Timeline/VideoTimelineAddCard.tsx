@@ -746,7 +746,7 @@ export const VideoTimelineAddCard = ({
     >
       {/* Transcript Card */}
       {is_missing_transcript ? (
-        <div className="my-2 flex h-[38px] w-full items-center justify-between rounded-[4px] bg-[#F9DCDA] px-2 py-[13px] text-sm text-[#DD2026] outline outline-2 outline-transparent hover:cursor-pointer">
+        <div className="my-[6px] flex h-[44px] w-full items-center justify-between rounded-[4px] bg-[#F9DCDA] px-2 text-sm text-[#DD2026] outline outline-2 outline-transparent hover:cursor-pointer">
           {duration >= 1 ? (
             <p
               className="truncate text-xs text-[#DD2026]"
@@ -779,7 +779,7 @@ export const VideoTimelineAddCard = ({
               handleAddTimestamps();
             }
           }}
-          className="my-2 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#717171]/20 text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer"
+          className="my-[6px] flex h-[44px] w-full items-center justify-center rounded-[4px] bg-timeline-add-card text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer"
           title={user.token === '' ? 'Sign in to add timestamp' : undefined}
         >
           <PlusCircle className="text-white" />

@@ -134,7 +134,7 @@ const SourceButtonGroup = ({
             />
           </PopoverTrigger>
         </TooltipWrapper>
-        <PopoverContent className="w-auto p-4" align="start">
+        <PopoverContent className="w-auto bg-home-field p-4" align="start">
           <SearchContent />
         </PopoverContent>
       </Popover>
@@ -173,7 +173,11 @@ const SourceButtonGroup = ({
             />
           </TooltipWrapper>
         </DropdownMenuTrigger>
-        <DropdownMenuContent id="attachments-dropdown-menu-chat" align="start">
+        <DropdownMenuContent
+          className="p-2"
+          id="attachments-dropdown-menu-chat"
+          align="start"
+        >
           <DropdownMenuGroup>
             <DropdownMenuItem
               data-testid="my-files-button-chatroom"

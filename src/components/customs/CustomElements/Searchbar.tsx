@@ -61,7 +61,7 @@ const Searchbar = ({ className }: SearchbarProps) => {
       searchTextOffset="pl-[2.5rem]"
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'w-[320px] truncate bg-input-field text-text-paragraph',
+        'w-[320px] truncate bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused',
         className,
       )}
       onChange={debounceHandler}

@@ -331,7 +331,7 @@ const VideoTimeline = forwardRef(
     const MemoizedTimelineControls = useMemo(
       () => (
         <TimelineControls
-          className="flex items-center justify-end"
+          className="flex items-center justify-end pr-8"
           onZoomIn={() => handleOnZoom('in')}
           onZoomOut={() => handleOnZoom('out')}
           //   onReset={() => handleOnZoom('reset')}
@@ -343,7 +343,7 @@ const VideoTimeline = forwardRef(
     const MemoizedWaveform = useMemo(
       () => (
         <div
-          className="h-[54px] bg-input-custom-textarea pl-[4px] pr-[20px]"
+          className="h-[57px] bg-background-main pl-[4px] pr-[20px]"
           ref={ref as React.MutableRefObject<null>}
           id="waveform"
         />
@@ -354,7 +354,7 @@ const VideoTimeline = forwardRef(
     const MemoizedWaveformInChapter = useMemo(
       () => (
         <div
-          className="h-[18px] bg-input-custom-textarea py-2 pl-1"
+          className="h-[18px] bg-background-main py-2 pl-1"
           ref={ref as React.MutableRefObject<null>}
           id="waveform"
         />
@@ -365,7 +365,7 @@ const VideoTimeline = forwardRef(
     return (
       <div
         className={cn(
-          'relative mt-1 w-full rounded-md rounded-b-lg bg-input-and-foreground-main text-text-paragraph',
+          'relative mt-1 w-full rounded-md rounded-b-lg bg-background-main text-text-paragraph',
           // showTimeline && 'rounded-lg pb-0 border-t-0',
         )}
       >
@@ -422,7 +422,7 @@ const VideoTimeline = forwardRef(
                   <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className="relative h-[74px] w-full bg-input-and-foreground-main">
+                  <div className="relative h-[74px] w-full bg-background-main">
                     <div
                       className={`absolute left-0 right-[-100px] z-0 ${
                         videoDuration === 0 && 'hidden'
@@ -447,7 +447,7 @@ const VideoTimeline = forwardRef(
               </>
             ) : (
               <>
-                <section className="min-w-[48%] bg-input-custom-textarea" />
+                <section className="min-w-[48%] bg-background-main" />
                 <section
                   ref={timelineCardSectionRef}
                   className="grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
@@ -459,7 +459,7 @@ const VideoTimeline = forwardRef(
                   <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className="relative h-[54px] w-full justify-items-stretch bg-background-translated">
+                  <div className="relative h-[57px] w-full justify-items-stretch bg-timeline-bg">
                     <div
                       className={`absolute left-0 right-[-100px] z-0 ${
                         videoDuration === 0 && 'hidden'
@@ -480,7 +480,7 @@ const VideoTimeline = forwardRef(
                     className="absolute bottom-0 z-[11] h-14 cursor-grabbing rounded-lg bg-transparent hover:cursor-grab active:cursor-grabbing"
                   />
                 </section>
-                <section className="min-w-[50%] bg-input-custom-textarea" />
+                <section className="min-w-[50%] bg-background-main" />
               </>
             )}
           </div>

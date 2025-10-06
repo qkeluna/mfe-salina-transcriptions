@@ -116,7 +116,7 @@ const SentencesHeader = ({
             >
               <Button
                 id="selected-menu-button-videotranslated"
-                className="min-w-[12rem] border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph"
+                className="min-w-[12rem] border-none bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph"
                 variant="outline"
                 icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
                 childClass="flex-row-reverse justify-between"
@@ -129,7 +129,7 @@ const SentencesHeader = ({
                 <p>{selectedMenu}</p>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent>
+            <DropdownMenuContent className="p-2">
               {idiomsLang.menu.map((itemMenu) => {
                 return (
                   <DropdownMenuItem

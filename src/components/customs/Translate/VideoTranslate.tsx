@@ -469,6 +469,14 @@ const VideoSingleTranslate = ({
       className={cn(
         'relative flex h-full w-full min-w-0 items-start bg-background-translated px-5 py-[8px] pt-3',
         makewithsalinaroute && 'bg-input-and-foreground-main',
+        mapedIdx === 0 &&
+          isTranslationsEditing &&
+          `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
+        mapedIdx === (translatedData?.length ?? 0) - 1 &&
+          isTranslationsEditing &&
+          `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
+        isTranslationsEditing &&
+          `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
       )}
       key={contentKey}
     >

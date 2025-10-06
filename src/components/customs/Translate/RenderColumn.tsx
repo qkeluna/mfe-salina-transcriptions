@@ -279,7 +279,7 @@ const RenderColumn: React.FC<{
               id={`${language.value}-item-column`}
               key={language.value}
               className={cn(
-                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm focus:bg-hover-main',
+                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm',
 
                 videoDetails?.transcribe_language === language.label &&
                   !makewithsalina &&
@@ -297,6 +297,9 @@ const RenderColumn: React.FC<{
 
                 selectedLanguage?.value === language.value &&
                   'bg-[#E8F3FF] text-black focus:bg-[#E8F3FF] focus:text-black',
+                selectedLanguage?.value === language.value &&
+                  theme === 'dark' &&
+                  'bg-card-hover text-white focus:bg-card-hover focus:text-white',
               )}
               onSelect={(e) => {
                 e.preventDefault();
@@ -368,12 +371,7 @@ const RenderColumn: React.FC<{
                 )}
                 {videoDetails?.transcribe_language === language.label && (
                   <div className="items-end">
-                    <Icon.Voice
-                      className={cn(
-                        'size-4 text-[#A4A39F]',
-                        theme === 'light' && 'text-[#1B7FFA]',
-                      )}
-                    />
+                    <Icon.Voice className="size-4 text-[#73AAFF]" />
                   </div>
                 )}
               </div>
