@@ -205,7 +205,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
             <div className="flex w-full flex-col">
               {/* Contents */}
-              <div
+              <motion.div
+                layout
                 className={cn(
                   'h-[calc(100svh)] overflow-hidden rounded-none bg-nav-main pr-[.3rem] pt-[.2rem]',
                   isSidebarOpen &&
@@ -215,7 +216,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               >
                 {children}
                 <Toaster />
-              </div>
+              </motion.div>
             </div>
           </div>
           <AlertDialog open={isInactiveModalOpen}>
