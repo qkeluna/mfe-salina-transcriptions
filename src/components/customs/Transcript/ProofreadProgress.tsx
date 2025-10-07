@@ -24,8 +24,8 @@ const ProofreadProgress = () => {
       </p>
       <div className="w-full">
         <ProgressBar
-          className="border-none"
-          innerClassName="#32D291"
+          className="border-none bg-audio-visualizer"
+          innerClassName="#E05044"
           progress={`${Math.round(proofreadPercent)}`}
         />
       </div>
