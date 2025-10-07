@@ -11,7 +11,7 @@ import 'video.js/dist/video-js.css';
 import { useTheme } from '@/components/ui/theme-provider';
 import '@/styles/videojs.css';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import AudioVisualizer from './AudioVisualizer';
+import AudioVisualizer3D from './AudioVisualizer3D';
 
 // Define the options type based on the Video.js documentation
 
@@ -193,16 +193,21 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   useEffect(() => {
     const player = playerRef.current;
 
-    if (player && isInPiP && audioVisualizerRef.current) {
+    if (player && (isInPiP || isFullscreen)) {
       const playerEl = player.el();
-      const overlay = audioVisualizerRef.current;
 
-      playerEl.setAttribute('data-theme', theme);
+      const overlay = isInPiP
+        ? audioVisualizerRef.current
+        : fullscreenAudioVisualizerRef.current;
 
-      const backgroundColor = theme === 'dark' ? '#1a1a1a' : 'transparent';
-      overlay.style.background = backgroundColor;
+      if (overlay) {
+        playerEl.setAttribute('data-theme', theme);
+
+        const backgroundColor = theme === 'dark' ? '#1a1a1a' : '#f5f5f5';
+        overlay.style.background = backgroundColor;
+      }
     }
-  }, [theme, isInPiP]);
+  }, [theme, isInPiP, isFullscreen]);
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
@@ -699,7 +704,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
         isInPiP &&
         createPortal(
-          <AudioVisualizer className="pointer-events-none" />,
+          <AudioVisualizer3D className="pointer-events-none absolute inset-0" />,
           pipOverlayContainer,
         )}
 
@@ -708,7 +713,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
         isFullscreen &&
         createPortal(
-          <AudioVisualizer className="pointer-events-none" />,
+          <AudioVisualizer3D className="pointer-events-none absolute inset-0" />,
           fullscreenOverlayContainer,
         )}
     </div>
