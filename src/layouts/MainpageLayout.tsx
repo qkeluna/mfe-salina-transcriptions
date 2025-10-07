@@ -40,8 +40,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const { pathname } = useLocation();
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const [isSidebarAnimationComplete, setIsSidebarAnimationComplete] =
-    useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
@@ -77,19 +75,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     const timer = setTimeout(() => {
       setIsInitialLoad(false);
     }, 100); // Small delay to ensure store is hydrated
-
     return () => clearTimeout(timer);
   }, []);
-
-  // Reset animation complete state only when opening sidebar
-  useEffect(() => {
-    if (isSidebarOpen) {
-      setIsSidebarAnimationComplete(false);
-    } else {
-      // When closing, immediately set to complete so width changes instantly
-      setIsSidebarAnimationComplete(true);
-    }
-  }, [isSidebarOpen]);
 
   const handleOnLogout = () => {
     removeUser();
@@ -140,15 +127,15 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 'hidden h-full cursor-pointer select-none flex-col bg-nav-main pb-6 min-[850px]:flex',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
-              animate={{
+              style={{
                 width: isSidebarOpen ? 200 : 48,
+              }}
+              animate={{
+                opacity: 1,
               }}
               transition={{
                 duration: isInitialLoad ? 0 : 0.3,
                 ease: [0.4, 0, 0.2, 1],
-              }}
-              onAnimationComplete={() => {
-                setIsSidebarAnimationComplete(true);
               }}
             >
               {/* <a href={MAIN_ROUTES.HOME}>
@@ -219,10 +206,12 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 layout
                 className={cn(
                   'h-[calc(100svh)] overflow-hidden rounded-none bg-nav-main pr-[.3rem] pt-[.2rem]',
-                  isSidebarOpen &&
-                    isSidebarAnimationComplete &&
-                    'w-[calc(100vw-200px)]',
                 )}
+                style={{
+                  width: isSidebarOpen
+                    ? 'calc(100vw - 200px)'
+                    : 'calc(100vw - 48px)',
+                }}
               >
                 {children}
                 <Toaster />
