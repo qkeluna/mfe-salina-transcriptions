@@ -363,7 +363,8 @@ const TranscriptDescription = ({
             {transcriptName}
           </Heading>
 
-          <div className="flex items-center">
+          {/* hidden for now */}
+          <div className="hidden items-center">
             <VideoTagButton />
           </div>
         </div>
@@ -428,9 +429,9 @@ const TranscriptDescription = ({
                   id="see-more-button-transcript"
                   onClick={viewDescription}
                   variant="link"
-                  className="p-0 text-xs font-semibold text-text-paragraph"
+                  className="p-0 text-xs font-semibold text-text-paragraph underline"
                 >
-                  See More
+                  See more
                 </Button>
               </div>
             )}

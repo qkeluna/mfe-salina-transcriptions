@@ -145,6 +145,8 @@ module.exports = {
         'timeline-card': 'rgb(var(--color-timeline-card) / <alpha-value>)',
         'timeline-add-card':
           'rgb(var(--color-timeline-add-card) / <alpha-value>)',
+        'audio-visualizer':
+          'rgb(var(--color-audio-visualizer) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',

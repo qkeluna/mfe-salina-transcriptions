@@ -104,6 +104,7 @@
     --color-timeline-bg: 251 250 248;
     --color-timeline-card: var(--color-neutral-white);
     --color-timeline-add-card: 224 223 221;
+    --color-audio-visualizer: var(--color-neutral-white);
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -195,6 +196,7 @@
     --color-timeline-bg: var(--color-button-secondary-hover);
     --color-timeline-card: 47 47 47;
     --color-timeline-add-card: 124 124 124;
+    --color-audio-visualizer: 58 58 58;
 
     /* icon */
     --color-icon-main: var(--color-neutral-white);
