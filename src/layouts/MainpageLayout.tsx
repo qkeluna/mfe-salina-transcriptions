@@ -42,6 +42,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [isSidebarAnimationComplete, setIsSidebarAnimationComplete] =
     useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -70,6 +71,15 @@ const MainpageLayout = ({ className, children }: ILayout) => {
       setIsHeaderVisible(true);
     }
   }, [isSidebarOpen]);
+
+  // Handle initial load to prevent animation on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 100); // Small delay to ensure store is hydrated
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // Reset animation complete state only when opening sidebar
   useEffect(() => {
@@ -134,7 +144,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 width: isSidebarOpen ? 200 : 48,
               }}
               transition={{
-                duration: 0.3,
+                duration: isInitialLoad ? 0 : 0.3,
                 ease: [0.4, 0, 0.2, 1],
               }}
               onAnimationComplete={() => {
