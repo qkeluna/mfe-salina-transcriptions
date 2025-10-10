@@ -667,6 +667,7 @@ const VideoCaption = ({
       className={cn(
         'relative w-full min-w-0 px-10 py-[8px] selection:bg-[#B4D7FE]',
         (makewithsalinaroute || isInChapter) && 'px-6',
+        theme !== 'light' && 'selection:text-[#333333]',
       )}
       onMouseUp={handleTextSelection}
     >
