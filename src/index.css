@@ -139,6 +139,7 @@
     --color-hover-disabled: 224 224 224;
     --color-hover-button-chat: var(--color-neutral-white);
     --color-hover-collection-card: var(--color-button-tertiary-hover);
+    --color-hover-onboarding-tooltip: var(--color-button-tertiary-hover);
 
     /* shadow */
     --color-shadow-main: 0 0 0;
@@ -231,6 +232,7 @@
     --color-hover-disabled: 32 32 32;
     --color-hover-button-chat: 38 40 44; /* 43 42 39 */
     --color-hover-collection-card: 53 53 53;
+    --color-hover-onboarding-tooltip: 123 123 128;
 
     /* shadow */
     --color-shadow-main: 0 0 0;
@@ -329,5 +331,6 @@
 }
 
 .__floater__arrow svg polygon {
-  fill: rgb(var(--color-background-main));
+  /* fill: rgb(var(--color-background-main)); */
+  display: none !important;
 }

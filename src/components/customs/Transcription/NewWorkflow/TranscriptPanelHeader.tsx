@@ -167,11 +167,14 @@ const TranscriptPanelHeader = () => {
           </TooltipWrapper>
         )}
 
-        <SentencesHeader
-          processIdFromParams={processIdFromParams}
-          isTranslatingTranscript={false}
-          hideTranslatedData={false}
-        />
+        {!pathname.includes(MAIN_ROUTES.CHAPTER) &&
+          !pathname.includes(MAIN_ROUTES.MAKE_WITH_AI) && (
+            <SentencesHeader
+              processIdFromParams={processIdFromParams}
+              isTranslatingTranscript={false}
+              hideTranslatedData={false}
+            />
+          )}
 
         <DetectSpeakerButton />
       </div>

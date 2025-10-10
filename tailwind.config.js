@@ -192,6 +192,8 @@ module.exports = {
         'hover-collection-card':
           'rgb(var(--color-hover-collection-card) / <alpha-value>)',
         'hover-disabled': 'rgb(var(--color-hover-disabled) / <alpha-value>)',
+        'hover-onboarding-tooltip':
+          'rgb(var(--color-hover-onboarding-tooltip) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
