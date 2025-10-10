@@ -58,6 +58,7 @@ export interface TranscribeSegment {
   is_missing_transcript?: boolean;
   missing_transcript_duration?: number;
   reprocess_status?: ReprocessStatus;
+  change_language_status?: ReprocessStatus;
 }
 
 export interface TranscribeSentence {
@@ -78,6 +79,7 @@ export interface TranscribeSentence {
   is_missing_transcript?: boolean;
   missing_transcript_duration?: number;
   reprocess_status?: ReprocessStatus;
+  change_language_status?: ReprocessStatus;
 }
 
 export type ApplyFosSuggestionResponse = {
@@ -153,6 +155,7 @@ export interface TranscriptByParagraphs {
   is_missing_transcript?: boolean;
   missing_transcript_duration?: number;
   reprocess_status?: ReprocessStatus;
+  change_language_status?: ReprocessStatus;
 }
 
 export interface TranscriptByParagraphsResponse {
@@ -429,4 +432,18 @@ export interface IEditMissingTranscriptResponse {
     sentence_id: string;
     segment_id: string;
   };
+}
+
+export interface ChangeLanguageWord {
+  paragraph_id: string;
+  word_id: string;
+}
+
+export interface ChangeLanguagePayload {
+  process_id: string;
+  file: string;
+  words: ChangeLanguageWord[];
+  target_translation_iso_code: string;
+  file_id: string;
+  chat_room_id: string;
 }

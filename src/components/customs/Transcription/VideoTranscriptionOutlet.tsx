@@ -23,6 +23,7 @@ import { useWebSocket } from '../Wrappers/WebsocketProvider';
 // import VideoTranslatedTo from './VideoTranslatedTo';
 import ActivityCardProgress from '../Sidebar/ActivityCardProgress';
 import { EditingProvider } from '../Wrappers/EditingContext';
+import HiglightPopoverGuide from './NewWorkflow/HighlightPopoverGuide';
 import TranscriptPanelHeader from './NewWorkflow/TranscriptPanelHeader';
 import TranslationsHeader from './NewWorkflow/TranslationsHeader';
 
@@ -475,6 +476,10 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
         >
           <div />
           <div className="bg-background-translated" />
+        </div>
+
+        <div className="absolute bottom-8 right-4">
+          <HiglightPopoverGuide />
         </div>
       </div>
     </EditingProvider>

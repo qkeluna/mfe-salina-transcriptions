@@ -33,10 +33,12 @@ const TranscriptSelector = () => {
     setSelectedTranscriptView,
     isTranscriptEditing,
     isTranslationsEditing,
+    isChangeLanguageTriggered,
   } = transcribeStore([
     'setSelectedTranscriptView',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'isChangeLanguageTriggered',
   ]);
 
   const { status } = useVideoStore(['status']);
@@ -58,12 +60,14 @@ const TranscriptSelector = () => {
 
   return (
     <DropdownMenu open={isTourOpen ? transcriptTypeDropdownOpen : undefined}>
-      <DropdownMenuTrigger disabled={status !== 'complete'}>
+      <DropdownMenuTrigger
+        disabled={status !== 'complete' || isChangeLanguageTriggered}
+      >
         <Button
           id="transcript-type-dropdown-button"
           className={cn(
             'transcript-type-dropdown-button border-none bg-card-button font-medium capitalize text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100',
-            status !== 'complete' &&
+            (status !== 'complete' || isChangeLanguageTriggered) &&
               'disabled:bg-transparent disabled:opacity-50',
           )}
           variant="outline"
@@ -72,7 +76,8 @@ const TranscriptSelector = () => {
           disabled={
             isTranscriptEditing ||
             isTranslationsEditing ||
-            status !== 'complete'
+            status !== 'complete' ||
+            isChangeLanguageTriggered
           }
         >
           <p>{getLabelFromPath(pathnameFromLocation)}</p>

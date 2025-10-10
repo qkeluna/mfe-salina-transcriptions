@@ -101,13 +101,13 @@ export const Combobox: React.FC<ComboboxProps> = ({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            'w-full justify-between hover:bg-hover-main hover:text-text-paragraph',
+            'w-full justify-between border-none bg-card-button text-text-paragraph shadow-inputFocused hover:bg-hover-collection-card hover:text-text-paragraph',
             disabled && 'cursor-not-allowed opacity-50',
             className,
           )}
           disabled={disabled}
           childClass="flex-row-reverse justify-between"
-          icon={<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />}
+          icon={<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0" />}
         >
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -116,12 +116,12 @@ export const Combobox: React.FC<ComboboxProps> = ({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          'w-full min-w-[var(--radix-popover-trigger-width)] p-0',
+          'w-full min-w-[var(--radix-popover-trigger-width)] border-none bg-card-button p-0 shadow-inputFocused',
           contentClassName,
         )}
         align="start"
       >
-        <Command>
+        <Command className="border-none bg-card-button p-0 shadow-inputFocused">
           <CommandInput
             placeholder={searchPlaceholder}
             className="h-9"

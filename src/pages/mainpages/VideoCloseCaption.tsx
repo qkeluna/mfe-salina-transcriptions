@@ -406,6 +406,7 @@ const VideoCloseCaption = () => {
     handlePopoverClose,
     isChatVisible,
     isBotTyping,
+    handleGetWordIds,
   } = useExplainSalina({
     containerSelector:
       '[id^="single-closecaption-container-"], [id^="single-translated-closecaption-container-"]',
@@ -781,7 +782,7 @@ const VideoCloseCaption = () => {
           });
 
           if (missingSegmentEdits.length > 0) {
-            await refetchAllDataTypes();
+            await refetchAllDataTypes({ dataType: 'all' });
             await clearSyncingStatus();
             resetReactVirtualized();
           }
@@ -1050,6 +1051,7 @@ const VideoCloseCaption = () => {
             // TODO: Implement Ask Salina functionality
           }}
           isLoading={isBotTyping}
+          onGetWordIds={handleGetWordIds}
         />
       )}
     </div>

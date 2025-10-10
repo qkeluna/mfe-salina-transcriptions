@@ -47,7 +47,8 @@ const EditableContent = ({
     content: '',
     editorProps: {
       attributes: {
-        class: 'outline-none min-h-[2rem] text-transcript', // Apply the same styles
+        class:
+          'outline-none min-h-[2rem] !whitespace-normal !break-normal text-transcript',
       },
       handleDOMEvents: {
         keydown: (view, event) => {

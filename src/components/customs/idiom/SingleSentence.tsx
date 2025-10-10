@@ -117,6 +117,7 @@ const SingleSentence = (props: Props) => {
     is_missing_transcript,
     missing_transcript_duration,
     reprocess_status,
+    change_language_status,
   } = props;
 
   const [editInfo, setEditInfo] = useState({
@@ -919,6 +920,7 @@ const SingleSentence = (props: Props) => {
             }}
           >
             <p
+              id={`text-id-${textData.timestamp_start || textData._id}`}
               className={cn(
                 'relative z-10 ml-1 inline-flex h-[1.2rem] items-center justify-center break-words rounded-[4px] text-transcript',
                 !isTranscriptEditing &&
@@ -1201,15 +1203,17 @@ const SingleSentence = (props: Props) => {
 
   if (
     (isTranslated && inProgress) ||
-    (is_missing_transcript && reprocess_status === 'processing')
+    (is_missing_transcript && reprocess_status === 'processing') ||
+    change_language_status === 'processing'
   ) {
     return (
       <div
         className={cn(
           'h-[100%] space-y-[1rem]',
-          is_missing_transcript &&
-            reprocess_status === 'processing' &&
-            'px-[9rem]',
+          (is_missing_transcript && reprocess_status === 'processing') ||
+            change_language_status === 'processing'
+            ? 'px-[9rem]'
+            : '',
         )}
       >
         {Array.from({ length: 1 }).map((_, idx) => {
@@ -1259,7 +1263,7 @@ const SingleSentence = (props: Props) => {
         ) : (
           <p
             className={cn(
-              'min-w-0 flex-1 break-words text-text-paragraph',
+              'min-w-0 flex-1 break-words text-text-paragraph selection:bg-[#B4D7FE]',
               isActive &&
                 (selectedHighlightOption === 'off' ||
                   !selectedHighlightOption) &&

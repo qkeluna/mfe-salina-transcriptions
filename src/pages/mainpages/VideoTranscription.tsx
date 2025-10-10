@@ -23,6 +23,7 @@ import {
   baseQueryKeyVideoDetails,
   videoServices,
 } from '@/dataServices/salina/videoServices';
+import useChangeLanguageStatus from '@/hooks/useChangeLanguageStatus';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
@@ -65,12 +66,12 @@ import {
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import {
   IVADAnalysisResponse,
-  TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
+import ChangeLanguageModal from '@/components/customs/Transcription/NewWorkflow/ChangeLanguageModal';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
@@ -101,7 +102,6 @@ import {
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
-  TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict } from 'date-fns';
@@ -164,6 +164,7 @@ const VideoTranscription = () => {
   const queryClient = useQueryClient();
   const { socket, websocketIsConnected } = useWebSocket();
   const waveformRef = useRef<any>(null);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
@@ -173,8 +174,8 @@ const VideoTranscription = () => {
   const projectId = searchParams.get('projectId');
   const translationLanguage = searchParams.get('translationLanguage');
 
-  const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
-  const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
+  const { handleChangeLanguageCompletion } = useChangeLanguageStatus();
+
   const videoPortalNode = useMemo(() => createHtmlPortalNode(), []);
 
   const { jumpTime } = useMoveTime();
@@ -229,6 +230,9 @@ const VideoTranscription = () => {
     isTranscriptEditing,
     isTranslationsEditing,
     isNotesClicked,
+    openChangeLanguageModal,
+    isChangeLanguageTriggered,
+    selectedTextData,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -252,6 +256,9 @@ const VideoTranscription = () => {
     'isTranscriptEditing',
     'isTranslationsEditing',
     'isNotesClicked',
+    'openChangeLanguageModal',
+    'isChangeLanguageTriggered',
+    'selectedTextData',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -377,9 +384,6 @@ const VideoTranscription = () => {
   });
 
   const [waveform, setWaveform] = useState<IWaveform>();
-  // const [showOnboardingVideo, setShowOnboardingVideo] = useState(
-  //   !user?.salina_walkthrough,
-  // );
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
@@ -638,7 +642,6 @@ const VideoTranscription = () => {
       if (!transcript || !transcript.data || !transcript.isComplete) {
         setCallParagraphs(true);
         setTranscriptByParagraphs([]);
-        setInitialTranscript(transcript.data);
       } else {
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
@@ -660,8 +663,6 @@ const VideoTranscription = () => {
       ) {
         setCallSegments(true);
         setCloseCaptionDetails([]);
-
-        setInitialCloseCaption(initialCloseCaption.data);
       } else {
         setCloseCaptionDetails(initialCloseCaption.data);
         if (initialCloseCaption.isComplete) {
@@ -983,14 +984,16 @@ const VideoTranscription = () => {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
 
-        if (!isReprocessingEnabled) {
+        if (isChangeLanguageTriggered) {
+          handleChangeLanguageCompletion({ processId: id || '' });
+        } else if (!isReprocessingEnabled) {
           setTimeout(() => {
             getMissingTranscripts(id || '');
           }, 500);
         }
       }
     });
-  }, []);
+  }, [isChangeLanguageTriggered, selectedTextData]);
 
   useEffect(() => {
     type StatusResponse = { status: string; message: string };
@@ -1075,19 +1078,6 @@ const VideoTranscription = () => {
                 confidence: word.confidence,
               };
             }),
-            // words: item.segments.flatMap((segment) => {
-            //   return segment.words.map((word) => {
-            //     return {
-            //       _id: word._id,
-            //       timestamp_end: word.timestamp_end,
-            //       timestamp_start: word.timestamp_start,
-            //       timestamp_text: word.word,
-            //       speaker: word.speaker || '',
-            //       version: 0,
-            //       confidence: word.confidence,
-            //     };
-            //   });
-            // }),
           };
         });
 
@@ -1460,18 +1450,10 @@ const VideoTranscription = () => {
           }
         />
       )}
-      {/* {showOnboardingVideo && !fileId && (
-        <Modal
-          rootClassName="!bg-transparent fixed left-[5%] bottom-[5%] flex justify-start items-end"
-          className="border shadow-xl border-stroke-card"
-          open={showOnboardingVideo}
-          onClose={() => setShowOnboardingVideo(false)}
-          children={<VideoPipModal />}
-        />
-      )} */}
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      {openChangeLanguageModal && <ChangeLanguageModal />}
       <AlertDialog open={noSpeechDetected.open}>
         <AlertDialogContent>
           <AlertDialogHeader>

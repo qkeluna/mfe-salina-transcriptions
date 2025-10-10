@@ -23,4 +23,9 @@ export type IUseQueryOptions<T> = Omit<
 
 export type SyncingStatus = 'synced' | 'pending' | 'failed' | 'edited' | '';
 
-export type ReprocessStatus = 'pending' | 'processing' | 'completed' | 'failed';
+export type ReprocessStatus =
+  | 'pending'
+  | 'processing'
+  | 'completed'
+  | 'failed'
+  | '';

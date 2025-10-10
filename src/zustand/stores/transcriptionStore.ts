@@ -32,6 +32,11 @@ interface TranscribeState {
     reprocessStatus: ReprocessStatus,
   ) => void;
 
+  updateParagraphChangeLanguageStatus: (
+    paragraphId: string,
+    changeLanguageStatus: ReprocessStatus,
+  ) => void;
+
   // transcript by sentences
   transcriptBySentences: TranscribeSentence[];
   setTranscriptBySentences: (
@@ -133,6 +138,18 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
       transcriptByParagraphs: state.transcriptByParagraphs.map((paragraph) =>
         paragraph._id === paragraphId
           ? { ...paragraph, reprocess_status: reprocessStatus }
+          : paragraph,
+      ),
+    })),
+
+  updateParagraphChangeLanguageStatus: (
+    paragraphId: string,
+    changeLanguageStatus: ReprocessStatus,
+  ) =>
+    set((state) => ({
+      transcriptByParagraphs: state.transcriptByParagraphs.map((paragraph) =>
+        paragraph._id === paragraphId
+          ? { ...paragraph, change_language_status: changeLanguageStatus }
           : paragraph,
       ),
     })),

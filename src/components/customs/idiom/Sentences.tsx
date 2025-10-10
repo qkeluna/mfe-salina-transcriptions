@@ -77,6 +77,7 @@ const Sentences = ({ active }: SentencesProps) => {
     handlePopoverClose,
     isChatVisible,
     isBotTyping,
+    handleGetWordIds,
   } = useExplainSalina({
     containerSelector: '[id*="00:"]', // Sentence containers have timestamp IDs
     contentType: 'transcript',
@@ -435,6 +436,7 @@ const Sentences = ({ active }: SentencesProps) => {
           isChatVisible={isChatVisible}
           onDirectQuery={handleDirectQuery}
           isLoading={isBotTyping}
+          onGetWordIds={handleGetWordIds}
         />
       )}
     </>
