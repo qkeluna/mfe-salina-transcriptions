@@ -491,7 +491,7 @@ export const VideoTimelineCard = memo(
           minWidth: 10,
         }}
         title={transcript.timestamp_text}
-        onDoubleClick={() => {
+        onClick={() => {
           jumpTime({
             time: timestampToSeconds(transcript.timestamp_start),
             // playVideo: true,
