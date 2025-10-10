@@ -11,9 +11,20 @@ interface Props {
   create?: () => void;
   isLoading?: boolean;
   className?: string;
+  customMessage?: {
+    heading?: string;
+    label?: string;
+    cta?: string;
+    icon?: React.ReactNode;
+  };
 }
 
-const EmptyDashboard = ({ create, isLoading, className }: Props) => {
+const EmptyDashboard = ({
+  create,
+  isLoading,
+  className,
+  customMessage,
+}: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
@@ -32,10 +43,12 @@ const EmptyDashboard = ({ create, isLoading, className }: Props) => {
         return emptyDashboardLang.Page.MakeWithAi;
       default:
         return {
-          heading: 'No items found',
-          label: 'You don’t have any items yet, start creating some.',
-          cta: '',
-          icon: <Icon.Folder />,
+          heading: customMessage?.heading || 'No items found',
+          label:
+            customMessage?.label ||
+            'You don’t have any items yet, start creating some.',
+          cta: customMessage?.cta || '',
+          icon: customMessage?.icon || <Icon.Folder />,
         };
     }
   };
@@ -50,7 +63,7 @@ const EmptyDashboard = ({ create, isLoading, className }: Props) => {
     >
       <div className="rounded-full bg-[#ECECEC] p-7">{emptyMessage.icon}</div>
       <div className="flex flex-col items-center gap-2">
-        <p className="font-semibold">{emptyMessage.heading}</p>
+        <p className="font-semibold text-accent-main">{emptyMessage.heading}</p>
         <p className="text-center">
           {emptyMessage.label}{' '}
           <span

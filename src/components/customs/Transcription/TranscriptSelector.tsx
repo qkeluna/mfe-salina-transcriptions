@@ -7,7 +7,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { transcriptionLang } from '@/lib/lang/transcriptionLang';
-import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import {
@@ -62,14 +61,11 @@ const TranscriptSelector = () => {
     <DropdownMenu open={isTourOpen ? transcriptTypeDropdownOpen : undefined}>
       <DropdownMenuTrigger
         disabled={status !== 'complete' || isChangeLanguageTriggered}
+        className="disabled:bg-hover-disabled disabled:opacity-100"
       >
         <Button
           id="transcript-type-dropdown-button"
-          className={cn(
-            'transcript-type-dropdown-button border-none bg-card-button font-medium capitalize text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100',
-            (status !== 'complete' || isChangeLanguageTriggered) &&
-              'disabled:bg-transparent disabled:opacity-50',
-          )}
+          className="transcript-type-dropdown-button border-none bg-card-button font-medium capitalize text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"

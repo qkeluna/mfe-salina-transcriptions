@@ -478,7 +478,12 @@ const VideoTranscriptionOutlet = ({ transcription }: Props) => {
           <div className="bg-background-translated" />
         </div>
 
-        <div className="absolute bottom-8 right-4">
+        <div
+          className={cn(
+            'absolute bottom-8 right-4',
+            (isInChapter || isInMakeWithSalina) && 'hidden',
+          )}
+        >
           <HiglightPopoverGuide />
         </div>
       </div>
