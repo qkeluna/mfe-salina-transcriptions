@@ -48,7 +48,7 @@ const EmptyDashboard = ({
             customMessage?.label ||
             'You don’t have any items yet, start creating some.',
           cta: customMessage?.cta || '',
-          icon: customMessage?.icon || <Icon.Folder />,
+          icon: customMessage?.icon || <Icon.Folder className="text-black" />,
         };
     }
   };

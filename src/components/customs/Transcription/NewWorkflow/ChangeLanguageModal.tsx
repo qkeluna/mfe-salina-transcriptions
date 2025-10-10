@@ -135,21 +135,23 @@ const ChangeLanguageModal = () => {
               !!(reprocessLanguage.value && reprocessLanguage.value !== '')
             }
           >
-            <Button
-              variant="default"
-              className="rounded-md border-none"
-              icon={<Icon.Translate className="size-4" />}
-              onClick={handleLanguageChange}
-              loading={isLoading}
-              disabled={
-                isLoading ||
-                !reprocessLanguage.value ||
-                reprocessLanguage.value === '' ||
-                reprocessLanguage.label === videoDetails?.transcribe_language
-              }
-            >
-              Change
-            </Button>
+            <div className="inline-block">
+              <Button
+                variant="default"
+                className="rounded-md border-none"
+                icon={<Icon.Translate className="size-4" />}
+                onClick={handleLanguageChange}
+                loading={isLoading}
+                disabled={
+                  isLoading ||
+                  !reprocessLanguage.value ||
+                  reprocessLanguage.value === '' ||
+                  reprocessLanguage.label === videoDetails?.transcribe_language
+                }
+              >
+                Change
+              </Button>
+            </div>
           </TooltipWrapper>
         </div>
       </DialogContent>

@@ -476,6 +476,7 @@ const VideoSingleTranscript = ({
                 'font-semibold',
               paragraphsData.change_language_status === 'processing' &&
                 'hidden',
+              theme !== 'light' && 'selection:text-[#333333]',
             )}
             onClick={() => {
               if (isEditing) return;

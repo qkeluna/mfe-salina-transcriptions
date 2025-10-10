@@ -1269,6 +1269,7 @@ const SingleSentence = (props: Props) => {
                   !selectedHighlightOption) &&
                 'font-semibold',
               selectedMenu !== 'figurative language' && 'flex',
+              theme !== 'light' && 'selection:text-[#333333]',
             )}
             onClick={() => {
               if (isEditing) return;

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { createPortal, unstable_batchedUpdates } from 'react-dom';
 import { BsChatDots } from 'react-icons/bs';
 import { TiLightbulb } from 'react-icons/ti';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 interface ExplainPopoverProps {
   selectedText: string;
@@ -353,44 +354,61 @@ const ExplainPopover = ({
       <div className="inline-flex overflow-hidden rounded-lg border border-stroke-card bg-background-main shadow-lg">
         {/* Reprocess Button */}
         {!isTranslatedContainer && (
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              if (!isLoading) {
-                if (onGetWordIds) {
+          <TooltipWrapper
+            content="Select a word to enable reprocessing"
+            hidden={
+              !onGetWordIds ||
+              (onGetWordIds()?.words?.length ?? 0) > 0 ||
+              isLoading
+            }
+            side="top"
+            contentClassname="text-xs"
+          >
+            <button
+              type="button"
+              disabled={
+                isLoading ||
+                (onGetWordIds && (onGetWordIds()?.words?.length ?? 0) === 0)
+              }
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!isLoading && onGetWordIds) {
                   const wordData = onGetWordIds();
-                  if (wordData) {
+                  if (wordData?.words?.length && wordData.words.length > 0) {
                     setSelectedTextData({
                       words: wordData.words,
                       containerId: wordData.containerId,
                       containerType: wordData.containerType,
                       selectedText: storedText || selectedText,
                     });
+                    setOpenChangeLanguageModal(true);
+                    handleClose();
                   }
                 }
-
-                setOpenChangeLanguageModal(true);
-                handleClose();
-              }
-            }}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
-              'whitespace-nowrap text-sm font-medium',
-              'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
-              !isLoading && 'hover:bg-hover-main',
-              isLoading && 'cursor-not-allowed opacity-50',
-            )}
-          >
-            <Icon.Reload className="size-4" />
-            <span className="text-sm font-medium">Reprocess</span>
-          </button>
+              }}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              className={cn(
+                'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+                'whitespace-nowrap text-sm font-medium',
+                'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
+                !isLoading &&
+                  onGetWordIds &&
+                  (onGetWordIds()?.words?.length ?? 0) > 0 &&
+                  'hover:bg-hover-main',
+                (isLoading ||
+                  (onGetWordIds &&
+                    (onGetWordIds()?.words?.length ?? 0) === 0)) &&
+                  'cursor-not-allowed opacity-50',
+              )}
+            >
+              <Icon.Reload className="size-4" />
+              <span className="text-sm font-medium">Reprocess</span>
+            </button>
+          </TooltipWrapper>
         )}
 
         {/* Ask Salina Button - positioned on the left */}

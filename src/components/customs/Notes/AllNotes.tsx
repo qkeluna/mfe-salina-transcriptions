@@ -35,6 +35,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import EmptySearch from '../EmptySearch/EmptySearch';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleNoteCard from './SingleNoteCard';
@@ -253,10 +254,20 @@ const AllNotes = ({
   return (
     <div className="flex h-full w-full flex-col gap-4">
       {notes?.length === 0 && !isLoading ? (
-        <EmptyDashboard
-          create={handleCreateNewNote}
-          isLoading={isCreatingNewNote}
-        />
+        <div className="flex w-full items-center justify-center p-2">
+          {searchQuery ? (
+            <EmptySearch
+              title="No notes found"
+              description={`We couldn't find any notes matching your search. Try searching by note title or content keywords, or clear your search to see all notes.`}
+              icon="chat"
+            />
+          ) : (
+            <EmptyDashboard
+              create={handleCreateNewNote}
+              isLoading={isCreatingNewNote}
+            />
+          )}
+        </div>
       ) : (
         <>
           <motion.div
