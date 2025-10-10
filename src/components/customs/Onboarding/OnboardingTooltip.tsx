@@ -75,17 +75,45 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
     <div
       {...tooltipProps}
       className={cn(
-        'w-[400px] translate-y-[130%] rounded-lg bg-background-main p-4 text-text-paragraph shadow-lg',
+        'relative w-[350px] translate-x-[-30%] translate-y-[130%] rounded-lg bg-card-button p-4 text-text-paragraph shadow-lg',
         (step.title === 'Closed Captions' || step.title === 'Sentences') &&
-          'translate-y-[0%]',
+          'translate-x-[0%] translate-y-[0%]',
+        step.content === 'Chapters' && 'translate-x-[-38%]',
+        step.content === 'Make With Salina' && 'translate-x-[-28%]',
       )}
       style={{ zIndex: 9999999 }}
     >
+      {/* Custom tooltip arrow to replace Joyride's default arrow */}
+      {/* the default .__floater__arrow is hidden in index.css to prevent conflicts */}
+      {/* currently supports 'top' and 'right' placements. add more conditions as needed for other positions */}
+      <span
+        className={cn(
+          'absolute',
+          // modify the position here if needed
+          step.placement === 'right'
+            ? 'left-0 top-1/2 -translate-x-full -translate-y-1/2'
+            : '-top-2 left-[45%] -translate-x-1/2',
+        )}
+      >
+        <svg
+          width={step.placement === 'right' ? '8' : '48'} // modify the width here if needed
+          height={step.placement === 'right' ? '16' : '20'} // modify the height here if needed
+        >
+          <polygon
+            // make sure to update the points here according to the width and height
+            points={
+              step.placement === 'right' ? '8,0 0,8 8,16' : '48,20 24,0 0,20'
+            }
+            fill="rgb(var(--color-card-button))"
+          />
+        </svg>
+      </span>
+
       <h2 className="text-base font-medium">{step.content || step.title}</h2>
       <h2 className="text-base font-normal">{step.data.subContent}</h2>
       <div
         className={cn(
-          'flex justify-end space-x-2',
+          'mt-1 flex justify-end space-x-2',
           (step.title === 'Closed Captions' || step.title === 'Sentences') &&
             'hidden',
         )}
@@ -93,16 +121,18 @@ export const TranslateStep: React.FC<TooltipRenderProps> = ({
         <Button
           onClick={handleSkipClick}
           {...rest}
+          title=""
           variant="ghost"
-          className="border-none p-2 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
+          className="h-fit border-none p-1 text-text-paragraph hover:bg-hover-onboarding-tooltip hover:text-text-paragraph focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
         >
           Skip
         </Button>
         <div onClick={handleYesClick}>
           <Button
             {...primaryProps}
+            title=""
             variant="ghost"
-            className="border-none p-2 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+            className="h-fit border-none p-1 text-text-paragraph hover:bg-hover-onboarding-tooltip hover:text-text-paragraph"
           >
             {index === 0 ? 'Yes' : 'Continue'}
           </Button>
@@ -146,8 +176,24 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   return (
     <div
       {...tooltipProps}
-      className="w-[490px] rounded-lg bg-background-main shadow-lg"
+      className="relative w-[490px] rounded-lg bg-card-button shadow-lg"
     >
+      {step.placement !== 'center' && (
+        <div className="absolute -top-2 left-1/2 -translate-x-1/2">
+          <svg
+            width="16"
+            height="8"
+            viewBox="0 0 16 8"
+            className="text-background-main"
+          >
+            <polygon
+              points="8,0 16,8 0,8"
+              fill="rgb(var(--color-background-main))"
+            />
+          </svg>
+        </div>
+      )}
+
       <img
         src={step.data.image}
         alt={step.content as string}
@@ -188,16 +234,23 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
           {isLastStep ? (
             <>
               <Button
+                title=""
                 onClick={() => {
                   setStepIndex(1);
                   setActiveNavLink('transcription');
                 }}
                 variant="outline"
+                className="border-none hover:bg-hover-onboarding-tooltip hover:text-text-paragraph"
               >
                 Start over
               </Button>
               <div className="w-full" onClick={handleEndClick}>
-                <Button {...closeProps} variant="default" className="w-full">
+                <Button
+                  {...closeProps}
+                  title=""
+                  variant="default"
+                  className="w-full"
+                >
                   End
                 </Button>
               </div>
@@ -205,12 +258,22 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
           ) : (
             <>
               <div onClick={handleEndClick}>
-                <Button {...skipProps} variant="outline">
+                <Button
+                  {...skipProps}
+                  title=""
+                  variant="outline"
+                  className="border-none hover:bg-hover-onboarding-tooltip hover:text-text-paragraph"
+                >
                   Skip
                 </Button>
               </div>
 
-              <Button {...primaryProps} variant="default" className="w-full">
+              <Button
+                {...primaryProps}
+                title=""
+                variant="default"
+                className="w-full"
+              >
                 Next
               </Button>
             </>

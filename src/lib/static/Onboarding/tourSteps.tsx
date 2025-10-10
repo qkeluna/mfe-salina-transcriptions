@@ -119,7 +119,7 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
     tooltipComponent: TranslateStep,
-    placement: 'bottom-start',
+    placement: 'right',
   },
   // Step 5: Closed Caption Content
   {
@@ -171,7 +171,7 @@ export const defaultTourSteps: Step[] = [
     },
     spotlightClicks: true,
     tooltipComponent: TranslateStep,
-    placement: 'bottom-start',
+    placement: 'right',
   },
   // Step 7: Sentence Content
   {

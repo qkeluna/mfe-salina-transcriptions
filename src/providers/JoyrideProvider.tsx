@@ -78,7 +78,7 @@ export const JoyrideProvider: React.FC<{ children: ReactNode }> = ({
     <JoyrideContext.Provider value={contextValue}>
       <Joyride
         floaterProps={{
-          hideArrow: !!(stepIndex === 1),
+          hideArrow: true,
         }}
         steps={tourSteps}
         run={isTourOpen}
