@@ -147,6 +147,8 @@ module.exports = {
           'rgb(var(--color-timeline-add-card) / <alpha-value>)',
         'audio-visualizer':
           'rgb(var(--color-audio-visualizer) / <alpha-value>)',
+        'highlight-popover':
+          'rgb(var(--color-highlight-popover) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -219,6 +221,7 @@ module.exports = {
         shareChat: `0px 4px 8px 0px rgba(0, 0, 0, 0.04), 0px 12px 24px 0px rgba(0, 0, 0, 0.03), 0px 20px 40px 0px rgba(0, 0, 0, 0.01)`,
         popupMenu: `0px 4px 20px 0px rgba(0, 0, 0, 0.05), 0px -1px 20px 0px rgba(0, 0, 0, 0.05)`,
         popUpDefault: `var(--shadow-pop-up-default)`,
+        highlightPopover: `0 -1px 10px 0 rgba(0, 0, 0, 0.05), 0 4px 10px 0 rgba(0, 0, 0, 0.05)`,
       },
 
       screens: {

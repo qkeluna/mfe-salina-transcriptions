@@ -6,10 +6,10 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranscribe } from './useTranscribe';
@@ -205,11 +205,13 @@ export const useRefetchTranscriptById = () => {
     paragraph_ids,
     segment_ids,
     sentence_ids,
+    isChangeLanguage = false,
   }: {
     processId: string;
     paragraph_ids?: string[];
     segment_ids?: string[];
     sentence_ids?: string[];
+    isChangeLanguage?: boolean;
   }) => {
     try {
       await Promise.allSettled([
@@ -219,6 +221,7 @@ export const useRefetchTranscriptById = () => {
             payload: {
               process_id: refetchProcessId,
               ids: paragraph_ids,
+              isChangeLanguage,
             },
           }),
         segment_ids &&
@@ -227,6 +230,7 @@ export const useRefetchTranscriptById = () => {
             payload: {
               process_id: refetchProcessId,
               ids: segment_ids,
+              isChangeLanguage,
             },
           }),
         sentence_ids &&
@@ -235,6 +239,7 @@ export const useRefetchTranscriptById = () => {
             payload: {
               process_id: refetchProcessId,
               ids: sentence_ids,
+              isChangeLanguage,
             },
           }),
       ]);
@@ -295,12 +300,31 @@ export const useRefetchTranscriptById = () => {
     }
   };
 
-  const refetchAllDataTypes = async () => {
-    document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-    document.dispatchEvent(new CustomEvent('refetch-segments'));
-    await queryClient.invalidateQueries({
-      queryKey: ['transcript-sentences-v1'],
-    });
+  const refetchAllDataTypes = async ({
+    dataType,
+  }: {
+    dataType: 'paragraph' | 'closecaption' | 'sentence' | 'all';
+  }) => {
+    if (dataType === 'paragraph') {
+      document.dispatchEvent(new CustomEvent('refetch-segments'));
+      await queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
+    } else if (dataType === 'closecaption') {
+      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+      await queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
+    } else if (dataType === 'sentence') {
+      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+      document.dispatchEvent(new CustomEvent('refetch-segments'));
+    } else if (dataType === 'all') {
+      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+      document.dispatchEvent(new CustomEvent('refetch-segments'));
+      await queryClient.invalidateQueries({
+        queryKey: ['transcript-sentences-v1'],
+      });
+    }
   };
 
   return {

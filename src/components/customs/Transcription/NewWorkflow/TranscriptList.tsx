@@ -71,6 +71,7 @@ const TranscriptList = ({
     handleExplain,
     handleDirectQuery,
     handlePopoverClose,
+    handleGetWordIds,
     isChatVisible,
     isBotTyping,
   } = useExplainSalina({
@@ -637,6 +638,7 @@ const TranscriptList = ({
           onClose={handlePopoverClose}
           isChatVisible={isChatVisible}
           onDirectQuery={handleDirectQuery}
+          onGetWordIds={handleGetWordIds}
           isLoading={isBotTyping}
         />
       )}

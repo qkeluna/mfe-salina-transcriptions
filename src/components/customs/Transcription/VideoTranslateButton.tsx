@@ -111,30 +111,27 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
   const [closeDropdown, setCloseDropdown] = useState(false);
 
   const shouldTruncateHeader = useMediaQuery('(max-width: 1820px)');
+  const detectedLanguage =
+    videoDetails?.transcribe_language === 'Global English'
+      ? 'English'
+      : videoDetails?.transcribe_language;
 
   const renderLanguage = useMemo(() => {
     if (isInReprocessModal) {
       return (
-        <span>
-          {videoDetails?.transcribe_language ||
-            initialVideoLanguage ||
-            'English'}
-        </span>
+        <span>{detectedLanguage || initialVideoLanguage || 'English'}</span>
       );
     }
+
     return (
       <>
         <span>
           {shouldTruncateHeader
             ? ellipseText(
-                videoDetails?.transcribe_language ||
-                  initialVideoLanguage ||
-                  'English',
+                detectedLanguage || initialVideoLanguage || 'English',
                 3,
               )
-            : videoDetails?.transcribe_language ||
-              initialVideoLanguage ||
-              'English'}
+            : detectedLanguage || initialVideoLanguage || 'English'}
         </span>
         <span>
           <Icon.ArrowDataTransfer className="h-6 w-6 text-icon-main" />

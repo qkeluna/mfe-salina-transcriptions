@@ -275,7 +275,7 @@ const VideoCaption = ({
       });
 
       setTimeout(() => {
-        refetchAllDataTypes();
+        refetchAllDataTypes({ dataType: 'all' });
       }, 1000);
     } catch (error) {
       setCloseCaptionDetails(clonedCloseCaption as any);
@@ -429,15 +429,15 @@ const VideoCaption = ({
           <span
             className={cn(
               'min-w-0 break-words pb-1',
-              activeWordKey?.word_segment_idx! >= textData.word_segment_idx! &&
+              activeWordKey?._id! >= textData._id! &&
                 selectedHighlightOption === 'option3' &&
                 'bg-[#E05044] text-white',
             )}
           >
             <span className=""> </span>
             <span
-              key={`text-${textData.word_segment_idx}`}
-              id={`text-id-${textData.word_segment_idx}`}
+              key={`text-${textData._id}`}
+              id={`text-id-${textData._id}`}
               className={cn(
                 'min-w-0 break-words rounded-[4px] px-[1px] text-transcript',
                 !isTranscriptEditing &&
@@ -665,7 +665,7 @@ const VideoCaption = ({
     <div
       id={`single-closecaption-container-${captionDetails._id}`}
       className={cn(
-        'relative w-full min-w-0 px-10 py-[8px]',
+        'relative w-full min-w-0 px-10 py-[8px] selection:bg-[#B4D7FE]',
         (makewithsalinaroute || isInChapter) && 'px-6',
       )}
       onMouseUp={handleTextSelection}
@@ -701,6 +701,13 @@ const VideoCaption = ({
             </div>
           )}
 
+          {captionDetails.change_language_status === 'processing' && (
+            <div className="flex w-full flex-col">
+              <SkeletonComponent width="100%" height={16} />
+              <SkeletonComponent width="80%" height={16} />
+            </div>
+          )}
+
           {is_missing_transcript && !isTranscriptEditing ? (
             <MissingTranscriptButton
               paragraphData={captionDetails}
@@ -721,6 +728,8 @@ const VideoCaption = ({
                   'cursor-text outline-none',
                 captionDetails.isTemp &&
                   'rounded-sm border outline-1 outline-black',
+                captionDetails.change_language_status === 'processing' &&
+                  'hidden',
               )}
               onClick={() => {
                 resetReactVirtualized({

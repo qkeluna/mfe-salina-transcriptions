@@ -8,6 +8,7 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import {
+  ChangeLanguagePayload,
   GetSegmentsUpdatedTimestampResponse,
   IEditMissingTranscriptPayload,
   IEditMissingTranscriptResponse,
@@ -421,6 +422,14 @@ const syncTranscript = () => {
     return response.data;
   };
 
+  const changeLanguage = async (payload: ChangeLanguagePayload) => {
+    const response = await POST({
+      url: SALINA.VAD.CHANGE_LANGUAGE,
+      data: payload,
+    });
+    return response.data;
+  };
+
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -441,6 +450,7 @@ const syncTranscript = () => {
     reprocessTranscript,
     editMissingTranscript,
     editMissingTranscriptMutation,
+    changeLanguage,
   };
 };
 

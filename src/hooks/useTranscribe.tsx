@@ -5,9 +5,9 @@ import {
   persistVideoTranscriptParagraphsIDB,
   persistVideoTranscriptSentencesIDB,
 } from '@/lib/helpers/localforagehelper';
-import { SyncingStatus } from '@/lib/typings/ICommon';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { ReprocessStatus, SyncingStatus } from '@/lib/typings/ICommon';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useSearchParams } from 'react-router-dom';
 
@@ -37,6 +37,7 @@ export const useTranscribe = () => {
     payload: {
       process_id: string;
       ids: string[];
+      isChangeLanguage?: boolean;
     };
   }) => {
     try {
@@ -74,6 +75,9 @@ export const useTranscribe = () => {
                   speaker: word.speaker || 'etc',
                 })) || item.words,
               syncing_status: 'synced' as SyncingStatus,
+              ...(payload.isChangeLanguage && {
+                change_language_status: 'completed' as ReprocessStatus,
+              }),
             };
           }
           return item;
@@ -86,6 +90,12 @@ export const useTranscribe = () => {
             ...item,
             syncing_status:
               item.syncing_status === 'synced' ? '' : item.syncing_status,
+            ...(payload.isChangeLanguage && {
+              change_language_status:
+                item.change_language_status === 'completed'
+                  ? ''
+                  : item.change_language_status,
+            }),
           }));
 
           setTranscriptByParagraphs(paragraphsWithStatus);
@@ -107,6 +117,11 @@ export const useTranscribe = () => {
         return {
           ...item,
           syncing_status: newStatus,
+          ...(payload.isChangeLanguage && {
+            change_language_status: item.change_language_status
+              ? ('failed' as ReprocessStatus)
+              : '',
+          }),
         };
       });
 
@@ -127,6 +142,7 @@ export const useTranscribe = () => {
     payload: {
       process_id: string;
       ids: string[];
+      isChangeLanguage?: boolean;
     };
   }) => {
     try {
@@ -159,6 +175,9 @@ export const useTranscribe = () => {
                   speaker: word.speaker || 'etc',
                 })) || item.words,
               syncing_status: 'synced' as SyncingStatus,
+              ...(payload.isChangeLanguage && {
+                change_language_status: 'completed' as ReprocessStatus,
+              }),
             };
           }
           return item;
@@ -171,6 +190,12 @@ export const useTranscribe = () => {
             ...item,
             syncing_status:
               item.syncing_status === 'synced' ? '' : item.syncing_status,
+            ...(payload.isChangeLanguage && {
+              change_language_status:
+                item.change_language_status === 'completed'
+                  ? ''
+                  : item.change_language_status,
+            }),
           }));
 
           setCloseCaptionDetails(segmentsWithStatus);
@@ -192,6 +217,11 @@ export const useTranscribe = () => {
         return {
           ...item,
           syncing_status: newStatus,
+          ...(payload.isChangeLanguage && {
+            change_language_status: item.change_language_status
+              ? ('failed' as ReprocessStatus)
+              : '',
+          }),
         };
       });
 
@@ -212,6 +242,7 @@ export const useTranscribe = () => {
     payload: {
       process_id: string;
       ids: string[];
+      isChangeLanguage?: boolean;
     };
   }) => {
     try {
@@ -248,6 +279,9 @@ export const useTranscribe = () => {
                   speaker: word.speaker || 'etc',
                 })) || item.words,
               syncing_status: 'synced' as SyncingStatus,
+              ...(payload.isChangeLanguage && {
+                change_language_status: 'completed' as ReprocessStatus,
+              }),
             };
           }
           return item;
@@ -260,6 +294,12 @@ export const useTranscribe = () => {
             ...item,
             syncing_status:
               item.syncing_status === 'synced' ? '' : item.syncing_status,
+            ...(payload.isChangeLanguage && {
+              change_language_status:
+                item.change_language_status === 'completed'
+                  ? ''
+                  : item.change_language_status,
+            }),
           }));
 
           setSentencesDetails(sentencesWithStatus);
@@ -281,6 +321,11 @@ export const useTranscribe = () => {
         return {
           ...item,
           syncing_status: newStatus,
+          ...(payload.isChangeLanguage && {
+            change_language_status: item.change_language_status
+              ? ('failed' as ReprocessStatus)
+              : '',
+          }),
         };
       });
 

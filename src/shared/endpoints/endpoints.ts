@@ -463,6 +463,7 @@ export const SALINA = {
   VAD: {
     ANALYSIS: `${CONFIG.API_URL}/salina_v2/transcriptions/vad-analysis`,
     REPROCESS_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcriptions/reprocess-transcript`,
+    CHANGE_LANGUAGE: `${CONFIG.API_URL}/salina_v2/transcriptions/re-transcribe`,
   },
 };
 

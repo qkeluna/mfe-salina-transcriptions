@@ -572,7 +572,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
       );
 
       if (missingTranscriptEdits.length > 0) {
-        await refetchAllDataTypes();
+        await refetchAllDataTypes({ dataType: 'all' });
         await clearSyncingStatus();
         resetReactVirtualized();
       }

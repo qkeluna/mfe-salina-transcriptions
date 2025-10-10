@@ -60,7 +60,7 @@ const VersionHistoryDropdown = ({
       <DropdownMenuContent
         side="right"
         align="start"
-        className="p-2"
+        className="scrollbar max-h-[350px] overflow-y-auto p-2"
         alignOffset={-6}
       >
         <VersionHistoryContent processId={processId} state={state} />
