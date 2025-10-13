@@ -5,6 +5,7 @@ import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponen
 import VideoSingleTranscriptContainer from '@/components/customs/Transcript/VideoSingleTranscriptContainer';
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -16,6 +17,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
+import ExplainPopover from '../../Transcript/ExplainPopover';
 
 /**
  * Renders a virtualized list of transcript items.
@@ -58,6 +60,25 @@ const TranscriptList = ({
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const { addPendingEdit } = transcribeStore(['addPendingEdit']);
+
+  // Text selection and explain functionality
+  const {
+    selectedText,
+    selectionRect,
+    selectionContainer,
+    showExplainPopover,
+    handleTextSelection,
+    handleExplain,
+    handleDirectQuery,
+    handlePopoverClose,
+    handleGetWordIds,
+    isChatVisible,
+    isBotTyping,
+  } = useExplainSalina({
+    containerSelector:
+      '[id^="single-paragraph-container-"], [id^="single-translated-paragraph-container-"]',
+    contentType: 'transcript',
+  });
 
   const transcriptByParagraphsMemo = useMemo(() => {
     // filter the merge array
@@ -347,6 +368,25 @@ const TranscriptList = ({
     };
   }, [isFirstRenderState]);
 
+  // Add event listener for text selection
+  useEffect(() => {
+    const handleMouseUp = () => {
+      // Small delay to allow selection to complete
+      setTimeout(() => {
+        handleTextSelection();
+      }, 10);
+    };
+
+    // Add event listener to detect text selection
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('selectionchange', handleTextSelection);
+
+    return () => {
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('selectionchange', handleTextSelection);
+    };
+  }, [handleTextSelection]);
+
   const rowRenderer = ({ index, parent, key, style }: any) => {
     // const item = transcript[index];
 
@@ -561,36 +601,48 @@ const TranscriptList = ({
   }
 
   return (
-    <AutoSizer disableHeight>
-      {({ width }) => {
-        return (
-          <List
-            id="transcript-list-parent"
-            ref={listRef}
-            className={cn(
-              'scrollbar',
-              isTranscriptEditing && 'z-[1000]',
-              makewithsalinaroute && '!h-[calc(100vh-105px)]',
-            )}
-            width={width} // Set the width of the list
-            // height={
-            //   window.innerHeight -
-            //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
-            //   +21
-            // } // Set the height of the list
-            height={calculateAutoSizerHeight({
-              customDefaultHeight: 95,
-              customTimelineHeight: 285,
-            })} // 95 works for transcript
-            rowCount={transcriptByParagraphsMemo.length} // Total number of rows
-            rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
-            rowRenderer={rowRenderer} // Function to render each row
-            scrollToIndex={active ? calculateIndex(active) : undefined}
-            scrollToAlignment="start"
-          />
-        );
-      }}
-    </AutoSizer>
+    <>
+      <AutoSizer disableHeight>
+        {({ width }) => {
+          return (
+            <List
+              ref={listRef}
+              width={width} // Set the width of the list
+              // height={
+              //   window.innerHeight -
+              //   (showTimeline && !makewithsalinaroute ? 286 : 150) +
+              //   +21
+              // } // Set the height of the list
+              className="scrollbar"
+              height={calculateAutoSizerHeight({
+                customDefaultHeight: 95,
+                customTimelineHeight: 285,
+              })} // 95 works for transcript
+              rowCount={transcriptByParagraphsMemo.length} // Total number of rows
+              rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
+              rowRenderer={rowRenderer} // Function to render each row
+              scrollToIndex={active ? calculateIndex(active) : undefined}
+              scrollToAlignment="start"
+            />
+          );
+        }}
+      </AutoSizer>
+
+      {/* ExplainPopover component - only show after delay */}
+      {showExplainPopover && (
+        <ExplainPopover
+          selectedText={selectedText}
+          rect={selectionRect}
+          containerElement={selectionContainer}
+          onExplain={handleExplain}
+          onClose={handlePopoverClose}
+          isChatVisible={isChatVisible}
+          onDirectQuery={handleDirectQuery}
+          onGetWordIds={handleGetWordIds}
+          isLoading={isBotTyping}
+        />
+      )}
+    </>
   );
 };
 

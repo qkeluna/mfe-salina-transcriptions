@@ -11,6 +11,7 @@ import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import {
   IVADAnalysisData,
   TranscribeSegment,
+  TranscribeWord,
   VersionHistory,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SetState, create } from 'zustand';
@@ -173,6 +174,30 @@ interface TranscribeState {
   setVADAnalysis: (value: IVADAnalysisData) => void;
   isReprocessingEnabled: boolean;
   setIsReprocessingEnabled: (value: boolean) => void;
+
+  currentLanguageValue: string;
+  setCurrentLanguageValue: (value: string) => void;
+  openChangeLanguageModal: boolean;
+  setOpenChangeLanguageModal: (value: boolean) => void;
+
+  // selected text data for manual override
+  selectedTextData: {
+    words: TranscribeWord[];
+    containerId: string;
+    containerType: 'paragraph' | 'closecaption' | 'sentence';
+    selectedText: string;
+  } | null;
+  setSelectedTextData: (
+    data: {
+      words: TranscribeWord[];
+      containerId: string;
+      containerType: 'paragraph' | 'closecaption' | 'sentence';
+      selectedText: string;
+    } | null,
+  ) => void;
+
+  isChangeLanguageTriggered: boolean;
+  setIsChangeLanguageTriggered: (value: boolean) => void;
 }
 
 const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
@@ -311,15 +336,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 
   activeSidePannel: ['video'],
 
-  setActiveSidePannel: (value: string[]) =>
-    set((state) => {
-      const currentActive = state.activeSidePannel || [];
-      const newActive = value.filter((v) => !currentActive.includes(v));
-
-      return {
-        activeSidePannel: newActive,
-      };
-    }),
+  setActiveSidePannel: (value: string[]) => set({ activeSidePannel: value }),
 
   addActiveSidePannel: (value: string) =>
     set((state) => ({
@@ -347,6 +364,27 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   isReprocessingEnabled: false,
   setIsReprocessingEnabled: (value: boolean) =>
     set({ isReprocessingEnabled: value }),
+
+  currentLanguageValue: '',
+  setCurrentLanguageValue: (value: string) =>
+    set({ currentLanguageValue: value }),
+  openChangeLanguageModal: false,
+  setOpenChangeLanguageModal: (value: boolean) =>
+    set({ openChangeLanguageModal: value }),
+
+  selectedTextData: null,
+  setSelectedTextData: (
+    data: {
+      words: TranscribeWord[];
+      containerId: string;
+      containerType: 'paragraph' | 'closecaption' | 'sentence';
+      selectedText: string;
+    } | null,
+  ) => set({ selectedTextData: data }),
+
+  isChangeLanguageTriggered: false,
+  setIsChangeLanguageTriggered: (value: boolean) =>
+    set({ isChangeLanguageTriggered: value }),
 });
 
 export const usetranscribeStore = create<TranscribeState>()(

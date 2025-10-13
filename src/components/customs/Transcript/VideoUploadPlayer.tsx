@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
-import AudioVisualizer from '../Video/AudioVisualizer';
+import AudioVisualizer3D from '../Video/AudioVisualizer3D';
 import VideoJSContainer from '../Video/VideoJSContainer';
 
 /**
@@ -60,13 +60,11 @@ const VideoUploadPlayer = memo(() => {
     <div
       ref={videoContainerRef}
       className={cn(
-        'relative isolate h-full w-full rounded-lg bg-nav-main',
+        'relative isolate h-full w-full overflow-hidden rounded-lg bg-audio-visualizer',
         isAudioFile && 'rounded-none',
       )}
     >
-      {isAudioFile && (
-        <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
-      )}
+      {isAudioFile && <AudioVisualizer3D className="absolute inset-0" />}
 
       {memoizedVideoLink}
     </div>

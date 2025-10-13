@@ -459,14 +459,24 @@ const VideoSingleTranscript = ({
               />
             )}
 
+          {paragraphsData.change_language_status === 'processing' && (
+            <LazyLoader
+              parentClassName="h-min bg-transparent"
+              loaderDivClassName="px-0"
+            />
+          )}
+
           <p
             id={`single-paragraph-container-${paragraphsData._id}`}
             className={cn(
-              'relative isolate w-full min-w-0 break-words bg-blue-500/0 text-[0.938rem] font-normal leading-[1.75rem] text-text-paragraph',
+              'relative isolate w-full min-w-0 break-words bg-blue-500/0 text-[0.938rem] font-normal leading-[1.75rem] text-text-paragraph selection:bg-[#B4D7FE]',
               active === timestamp_start &&
                 (!selectedHighlightOption ||
                   selectedHighlightOption === 'off') &&
                 'font-semibold',
+              paragraphsData.change_language_status === 'processing' &&
+                'hidden',
+              theme !== 'light' && 'selection:text-[#333333]',
             )}
             onClick={() => {
               if (isEditing) return;

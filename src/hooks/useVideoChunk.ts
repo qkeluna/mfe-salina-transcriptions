@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-loop-func */
 /* eslint-disable no-plusplus */
-import { Dispatch, SetStateAction } from 'react';
 import { IPart } from '@/lib/typings/IUpload';
+import { Dispatch, SetStateAction } from 'react';
 import { PromisedUploadRequest } from './useUploadNewWorkflow';
 
 export const useVideoChunk = () => {

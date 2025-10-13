@@ -22,8 +22,9 @@ import {
 import { SortFolder } from '@/lib/constants';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useLocation } from 'react-router-dom';
-import SortData from './SortData';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import SortData from '../DropdownSort/SortData';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import CreateUpdateFolder from './CreateUpdateFolder';
 import SingleFolderForModal from './SingleFolderForModal';
 
@@ -199,7 +200,9 @@ const MoveToFolderModal = ({
 
   return (
     <div>
-      <h2 className="mb-3 text-[1.2rem] font-semibold">Move to Folder</h2>
+      <h2 className="mb-4 text-[20px] font-semibold leading-[32px]">
+        Move to Folder
+      </h2>
       <div className="flex w-full gap-2 bg-red-500/0 pr-1.5">
         <div className="w-full flex-1">
           <Input
@@ -207,34 +210,18 @@ const MoveToFolderModal = ({
             onChange={debounceHandler}
             type="text"
             placeholder="Search"
+            className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
           />
         </div>
 
         <SortData
-          selectTriggerClassName="w-[5.8rem] border-stroke-card"
+          selectTriggerClassName="w-[5.8rem] font-medium bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card hover:text-text-paragraph"
           setSort={setSort}
           sortItems={SortFolder}
-          // refetch={refetchFolders}
         />
-
-        {/* <Select onValueChange={(value: FoldersSort) => setSort(value)}>
-          <SelectTrigger className="w-auto m-0 gap-2 p-2 text-xs">
-            <SelectValue
-              placeholder={
-                <div className="flex items-center gap-2">
-                  <SortAsc height={14} width={14} /> Sort
-                </div>
-              }
-            />
-          </SelectTrigger>
-          <SelectContent className="z-[999]">
-            <SelectItem value="date-created-desc">Latest</SelectItem>
-            <SelectItem value="date-created-asc">Oldest</SelectItem>
-          </SelectContent>
-        </Select> */}
       </div>
 
-      <div className="scrollbar mb-3 mt-5 h-[20rem] space-y-[.5rem]">
+      <div className="scrollbar -ml-1 mb-3 mt-5 h-[20rem] space-y-[.5rem] overflow-x-hidden pr-[6px]">
         {isLoadingFolders && (
           <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
@@ -251,7 +238,7 @@ const MoveToFolderModal = ({
 
         {getFolderData?.map((folderItem, index) => {
           return (
-            <div
+            <CardHoverWrapper
               ref={index === getFolderData.length - 1 ? bottomRef : null}
               key={`single-folder-modal-key-${folderItem._id}`}
               className={cn(
@@ -262,8 +249,11 @@ const MoveToFolderModal = ({
               )}
               onClick={() => setSelectedFolder(folderItem._id)}
             >
-              <SingleFolderForModal {...folderItem} />
-            </div>
+              <SingleFolderForModal
+                {...folderItem}
+                selectedFolder={selectedFolder}
+              />
+            </CardHoverWrapper>
           );
         })}
       </div>
@@ -288,10 +278,11 @@ const MoveToFolderModal = ({
             Create new folder
           </Button>
         )}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="flex justify-end gap-2">
           <Button
             id="cancel-move-folder-modal"
-            className="border-stroke-card"
+            size="sm"
+            className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             variant="outline"
             onClick={() => closeModal()}
           >
@@ -299,6 +290,8 @@ const MoveToFolderModal = ({
           </Button>
           <Button
             id="move-folder-modal"
+            size="sm"
+            className="border-none"
             disabled={isUpdatingFolder || !selectedFolder}
             loading={isUpdatingFolder}
             onClick={handleMoveToFolder}

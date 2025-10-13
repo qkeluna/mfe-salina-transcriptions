@@ -6,6 +6,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useTranslateService } from '@/dataServices/salina/translateService';
 import { useUpdateTimestamp } from '@/dataServices/salina/updateTimestamp';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -76,6 +77,8 @@ export const VideoTimelineAddCard = ({
   const processId = searchParams.get('processId');
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
+
+  const { handleGetVttLink } = getFileLinksService();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -476,6 +479,7 @@ export const VideoTimelineAddCard = ({
     timestamp_text: string;
     words: TranscribeWord[];
     isTemp?: boolean;
+    speaker?: string;
   }): {
     success: boolean;
   } => {
@@ -484,7 +488,7 @@ export const VideoTimelineAddCard = ({
       timestamp_end: ApiResponseData.timestamp_end,
       timestamp_start: ApiResponseData.timestamp_start,
       timestamp_text: ApiResponseData.timestamp_text,
-      speaker: 'etc',
+      speaker: ApiResponseData.speaker || 'etc',
       words: ApiResponseData.words || [],
       version: 0,
     };
@@ -543,6 +547,14 @@ export const VideoTimelineAddCard = ({
         clonedCloseCaptionDetails.filter((seg) => !seg.isTemp),
       );
 
+      // refetch subtitles
+      handleGetVttLink({
+        process_id: processId || '',
+        ...(translationLanguage && {
+          target_language: translationLanguage,
+        }),
+      });
+
       document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
 
       setSentencesDetails([]);
@@ -576,12 +588,50 @@ export const VideoTimelineAddCard = ({
     }
   };
 
+  // find the closest segment to get the speaker name
+  const findClosestSegmentSpeaker = (tempSegment: SegmentType): string => {
+    const tempStartSeconds = timestampToSeconds(tempSegment.timestamp_start);
+    const tempEndSeconds = timestampToSeconds(tempSegment.timestamp_end);
+    const tempMidpoint = (tempStartSeconds + tempEndSeconds) / 2;
+
+    const validSegments = closeCaptionDetails
+      .filter((seg) => !seg.isTemp && seg._id !== tempSegment._id)
+      .sort(
+        (a, b) =>
+          timestampToSeconds(a.timestamp_start) -
+          timestampToSeconds(b.timestamp_start),
+      );
+
+    if (validSegments.length === 0) {
+      return 'etc'; // default
+    }
+
+    // Find the segment with the smallest distance to the new segment's midpoint
+    const segmentDistances = validSegments.map((segment) => {
+      const segmentStartSeconds = timestampToSeconds(segment.timestamp_start);
+      const segmentEndSeconds = timestampToSeconds(segment.timestamp_end);
+      const segmentMidpoint = (segmentStartSeconds + segmentEndSeconds) / 2;
+      const distance = Math.abs(tempMidpoint - segmentMidpoint);
+
+      return { segment, distance };
+    });
+
+    const closestSegmentData = segmentDistances.reduce((closest, current) =>
+      current.distance < closest.distance ? current : closest,
+    );
+
+    return closestSegmentData.segment.speaker || 'etc';
+  };
+
   // Add original transcript segment with text using the addSegment endpoint
   const handleAddSegmentWithText = (tempId: string, text: string) => {
     setIsLoading(true);
 
     const tempSegment = closeCaptionDetails.find((seg) => seg._id === tempId);
     if (!tempSegment) return;
+
+    // get the speaker from the closest segment
+    const closestSpeaker = findClosestSegmentSpeaker(tempSegment);
 
     addSegment(
       {
@@ -590,6 +640,7 @@ export const VideoTimelineAddCard = ({
         timestamp_end: tempSegment.timestamp_end,
         segment_idx: tempSegment.segment_idx!,
         timestamp_text: text,
+        speaker: closestSpeaker,
       },
       {
         onSuccess: async (response: any) => {
@@ -610,7 +661,7 @@ export const VideoTimelineAddCard = ({
             timestamp_text: text,
             timestamp_start: tempSegment.timestamp_start,
             timestamp_end: tempSegment.timestamp_end,
-            speaker: newSegment.speaker,
+            speaker: newSegment.speaker || closestSpeaker,
             version: newSegment.version,
             words: formattedWords,
             isTemp: false,
@@ -735,7 +786,7 @@ export const VideoTimelineAddCard = ({
     >
       {/* Transcript Card */}
       {is_missing_transcript ? (
-        <div className="my-2 flex h-[38px] w-full items-center justify-between rounded-[4px] bg-[#F9DCDA] px-2 py-[13px] text-sm text-[#DD2026] outline outline-2 outline-transparent hover:cursor-pointer">
+        <div className="my-[6px] flex h-[44px] w-full items-center justify-between rounded-[4px] bg-[#F9DCDA] px-2 text-sm text-[#DD2026] outline outline-2 outline-transparent hover:cursor-pointer">
           {duration >= 1 ? (
             <p
               className="truncate text-xs text-[#DD2026]"
@@ -768,7 +819,7 @@ export const VideoTimelineAddCard = ({
               handleAddTimestamps();
             }
           }}
-          className="my-2 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-[#717171]/20 text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer"
+          className="my-[6px] flex h-[44px] w-full items-center justify-center rounded-[4px] bg-timeline-add-card text-sm text-gray-700 outline outline-2 outline-transparent hover:cursor-pointer"
           title={user.token === '' ? 'Sign in to add timestamp' : undefined}
         >
           <PlusCircle className="text-white" />

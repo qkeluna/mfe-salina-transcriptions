@@ -99,6 +99,7 @@ import StarFilledIcon from './StarFilledIcon';
 import SyncOutlined from './SyncOutlined';
 import Tags from './Tags';
 import ThreeVerticalDots from './ThreeVerticalDots';
+import Translate from './Translate';
 import Trash from './Trash';
 import Tunein from './Tunein';
 import Twitch from './Twitch';
@@ -232,6 +233,7 @@ const Icon = {
   SyncOutlined,
   Tags,
   ThreeVerticalDots,
+  Translate,
   Trash,
   Tunein,
   Twitch,

@@ -61,6 +61,7 @@ const LazyLoader = ({ parentClassName, loaderDivClassName }: Props) => {
                 repeatType: 'reverse',
                 ease: 'easeInOut',
               }}
+              // className="bg-[#F5F5F5] h-[5px] rounded-[7px]"
               className="gradient h-[5px] rounded-[7px]"
             />
             <motion.div

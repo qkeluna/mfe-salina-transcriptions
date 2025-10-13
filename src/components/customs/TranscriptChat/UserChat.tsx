@@ -198,9 +198,23 @@ const UserChat = ({
                   ),
                   blockquote: ({ children, ...props }) => (
                     <blockquote
-                      className="text-default mt-6 border-l-2 pl-6 italic"
+                      className="text-default mb-8 mt-8 pl-6 italic"
+                      style={{
+                        position: 'relative',
+                      }}
                       {...props}
                     >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: '2px',
+                          backgroundColor: `rgb(var(--color-text-paragraph))`,
+                          opacity: 0.3,
+                        }}
+                      />
                       {children}
                     </blockquote>
                   ),

@@ -1,12 +1,12 @@
-import { PropsWithChildren } from 'react';
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipContentProps,
+  TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { PropsWithChildren } from 'react';
 
 type Props = {
   content: string;
@@ -29,11 +29,13 @@ const TooltipWrapper = ({
   return (
     <TooltipProvider delayDuration={1}>
       <Tooltip>
-        <TooltipTrigger className={cn('', hidden && 'hidden')} asChild>
-          {children}
-        </TooltipTrigger>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
 
-        <TooltipContent side={side} {...tooltipContentProps}>
+        <TooltipContent
+          side={side}
+          {...tooltipContentProps}
+          className={cn('', hidden && 'hidden')}
+        >
           <p className={cn('', contentClassname)}>{content}</p>
         </TooltipContent>
       </Tooltip>

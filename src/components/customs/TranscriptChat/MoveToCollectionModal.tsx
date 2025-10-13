@@ -8,16 +8,17 @@ import { useFolderService } from '@/dataServices/bebot/folder';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
-import { CheckCircle2Icon, Clock } from 'lucide-react';
+import { CheckCircle2Icon, Clock, SearchIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import Heading from '../Typography/Heading';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 type Props = {
   isInsideFolder?: boolean;
@@ -33,7 +34,6 @@ const MoveToCollectionModal = ({
   const queryClient = useQueryClient();
   const { getInfiniteFolders } = useFolderService();
   const { closeModal } = useMainStore(['closeModal']);
-  // const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
   const currentFolderId = searchParams.get('id');
@@ -43,21 +43,12 @@ const MoveToCollectionModal = ({
 
   const { updateFolder } = useFolderService();
 
-  const {
-    // setMoveModalOpen,
-    // setSelectedChatId,
-    selectedChatId,
-    setIsBulkDelete,
-    // selectedChatrooms,
-    setSelectedChatrooms,
-    // setOpenDeleteDialog,
-  } = useChatDashboardStore();
+  const { selectedChatId, setIsBulkDelete, setSelectedChatrooms } =
+    useChatDashboardStore();
 
   const {
     data: foldersData,
     isLoading: isLoadingFolders,
-    // fetchNextPage: fetchNextFolders,
-    // hasNextPage: hasNextFolders,
     refetch: refetchFolder,
   } = getInfiniteFolders(
     {
@@ -79,24 +70,9 @@ const MoveToCollectionModal = ({
   const { mutateAsync: updateFolderMutation, isLoading: updateFolderLoading } =
     useMutation(updateFolder);
 
-  //   const folderItems =
-  //     foldersDataMemo.length > 0
-  //       ? foldersDataMemo.map((item) => {
-  //           return {
-  //             ...item,
-  //             folderItemCount: item.chat_rooms?.length,
-  //           };
-  //         })
-  //       : [];
-
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
       onSuccess: async () => {
-        // refetch();
-        // queryClient.invalidateQueries({
-        //   queryKey: ['infiniteChatrooms_inside_folder', 'infinite_folders'],
-        // });
-
         queryClient.resetQueries({
           queryKey: ['infiniteChatrooms_inside_folder'],
         });
@@ -107,8 +83,7 @@ const MoveToCollectionModal = ({
         if (refetchChatroom) {
           refetchChatroom();
         }
-        // setMoveModalOpen(false);
-        // setEditFolderOpen(false);
+
         setSelectedFolderId('');
         closeModal();
         toast({
@@ -116,14 +91,6 @@ const MoveToCollectionModal = ({
           title: toastLang.success,
           description: 'Chat has been moved to collection',
         });
-
-        // if (payload.folder_name && folderId) {
-        //   navigate(
-        //     `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
-        //       payload.folder_name,
-        //     )}?id=${payload.folder_id}`,
-        //   );
-        // }
       },
       onError: (error: any) => {
         toast({
@@ -157,8 +124,15 @@ const MoveToCollectionModal = ({
       <div className="scrollbar flex h-full flex-col gap-3 overflow-y-auto px-1 pb-2 pr-3 pt-1">
         <Input
           id="search-input-movecollection"
+          icon={
+            <SearchIcon
+              size={18}
+              className="aspect-square text-placeholder-main"
+            />
+          }
+          searchTextOffset="pl-[2.3rem]"
           onChange={debounceHandler}
-          className="w-full px-4 py-[6px] text-sm"
+          className="w-full bg-message-bar-main px-4 py-[6px] text-sm focus:shadow-inputFieldFocused"
           placeholder="Search"
         />
 
@@ -172,10 +146,10 @@ const MoveToCollectionModal = ({
           <div className="flex h-full w-full flex-col gap-3">
             {foldersDataMemo.map((item) => {
               return (
-                <div
+                <CardHoverWrapper
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-stroke-card p-4',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-md bg-card-main p-4 hover:bg-hover-collection-card' /* HOVER COLOR HERE */,
                     currentFolderId === item._id &&
                       'pointer-events-none bg-hover-dropdown',
                     selectedFolderId === item._id &&
@@ -197,7 +171,7 @@ const MoveToCollectionModal = ({
                     </div>
                     <div className="flex items-center gap-2 text-xxs">
                       <Clock className="mb-[2px] h-[10px] w-[10px]" />{' '}
-                      {getRelativeDate(item.date_created)}
+                      {formatTimeAgoCompact(item.date_created)}
                     </div>
                   </div>
 
@@ -208,7 +182,7 @@ const MoveToCollectionModal = ({
                   {selectedFolderId === item._id && (
                     <CheckCircle2Icon className="fill-[#32D291] text-white" />
                   )}
-                </div>
+                </CardHoverWrapper>
               );
             })}
           </div>
@@ -229,6 +203,7 @@ const MoveToCollectionModal = ({
           id="cancel-move-button"
           variant="outline"
           size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => {
             setSelectedFolderId('');
             closeModal();
@@ -260,6 +235,7 @@ const MoveToCollectionModal = ({
               folder_id: currentFolderId as string,
               method: 'move',
               new_folder_id: selectedFolderId as string,
+              folder_type: 'chat_room',
             });
           }}
           loading={updateFolderLoading}

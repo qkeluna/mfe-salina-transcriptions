@@ -18,6 +18,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import LearnComponentSkeleton from '@/components/customs/Skeletons/LearnComponentSkeleton';
 import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
+import ExplainPopover from '@/components/customs/Transcript/ExplainPopover';
 import VideoSingleTranslate from '@/components/customs/Translate/VideoTranslate';
 import { useEditingContext } from '@/components/customs/Wrappers/EditingContext';
 import { useTheme } from '@/components/ui/theme-provider';
@@ -25,6 +26,7 @@ import { toast } from '@/components/ui/use-toast';
 import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
@@ -288,14 +290,7 @@ const ClosedCaptionList = ({
                 'w-full min-w-0 bg-background-translated',
                 (makewithsalinaroute || isInChapter) &&
                   'bg-input-and-foreground-main',
-                index === 0 &&
-                  isTranslationsEditing &&
-                  `border-t ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-t-md`,
-                index === filteredcloseCaptionDetails.length - 1 &&
-                  isTranslationsEditing &&
-                  `border-b ${isTyping ? 'border-accent-main' : 'border-icon-main'} rounded-b-md`,
-                isTranslationsEditing &&
-                  `border-x ${isTyping ? 'border-accent-main' : 'border-icon-main'} transcript-container-editable z-[101]`,
+                hideTranslatedData && 'hidden',
               )}
             >
               {translationTargetLanguage.label && !hideTranslatedData && (
@@ -398,6 +393,25 @@ const VideoCloseCaption = () => {
   const { resetEdits } = useResetEdits();
 
   const { setEditingHandlers } = useEditingContext();
+
+  // Text selection and explain functionality
+  const {
+    selectedText,
+    selectionRect,
+    selectionContainer,
+    showExplainPopover,
+    handleTextSelection,
+    handleExplain,
+    handleDirectQuery,
+    handlePopoverClose,
+    isChatVisible,
+    isBotTyping,
+    handleGetWordIds,
+  } = useExplainSalina({
+    containerSelector:
+      '[id^="single-closecaption-container-"], [id^="single-translated-closecaption-container-"]',
+    contentType: 'close caption',
+  });
 
   const { batchUpdateSegment, batchUpdateTranslatedSegment } = batchUpdate();
   const { editMissingTranscriptMutation } = syncTranscript();
@@ -768,7 +782,7 @@ const VideoCloseCaption = () => {
           });
 
           if (missingSegmentEdits.length > 0) {
-            await refetchAllDataTypes();
+            await refetchAllDataTypes({ dataType: 'all' });
             await clearSyncingStatus();
             resetReactVirtualized();
           }
@@ -970,6 +984,25 @@ const VideoCloseCaption = () => {
     });
   }, [setEditingHandlers, isSavingEdits, pendingEdits]);
 
+  // Add event listener for text selection
+  useEffect(() => {
+    const handleMouseUp = () => {
+      // Small delay to allow selection to complete
+      setTimeout(() => {
+        handleTextSelection();
+      }, 10);
+    };
+
+    // Add event listener to detect text selection
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('selectionchange', handleTextSelection);
+
+    return () => {
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('selectionchange', handleTextSelection);
+    };
+  }, [handleTextSelection]);
+
   return (
     <div
       className={cn(
@@ -1002,6 +1035,25 @@ const VideoCloseCaption = () => {
           </div>
         </div>
       </div>
+
+      {/* ExplainPopover component - only show after delay */}
+      {showExplainPopover && (
+        <ExplainPopover
+          selectedText={selectedText}
+          rect={selectionRect}
+          containerElement={selectionContainer}
+          onExplain={handleExplain}
+          onClose={handlePopoverClose}
+          isChatVisible={isChatVisible}
+          onDirectQuery={handleDirectQuery}
+          onAskSalina={(_text) => {
+            // Placeholder for Ask Salina functionality
+            // TODO: Implement Ask Salina functionality
+          }}
+          isLoading={isBotTyping}
+          onGetWordIds={handleGetWordIds}
+        />
+      )}
     </div>
   );
 };

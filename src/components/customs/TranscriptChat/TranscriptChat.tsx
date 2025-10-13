@@ -30,8 +30,6 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/useUploadStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -55,6 +53,7 @@ const TranscriptChat = () => {
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const chatRef = useRef<HTMLDivElement>(null);
+  const scrollableRef = useRef<HTMLDivElement>(null);
   const { socket } = useWebSocket();
   const isInSentenceRoute = pathname.includes('/sentence');
   const isInDocumentTranslateAI =
@@ -83,8 +82,6 @@ const TranscriptChat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
-
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   // Track user scroll actions
   const [hasUserScrolled, setHasUserScrolled] = useState(false);
@@ -139,6 +136,8 @@ const TranscriptChat = () => {
     setIsUploadingFile,
     isMessageBarFocused,
     setUpdatingChatId,
+    selectedText,
+    setSelectedText,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -153,8 +152,9 @@ const TranscriptChat = () => {
     'setChat',
     'isMessageBarFocused',
     'setUpdatingChatId',
+    'selectedText',
+    'setSelectedText',
   ]);
-  const { showChatroom } = transcribeStore(['showChatroom']);
 
   const {
     selectedModel,
@@ -248,34 +248,54 @@ const TranscriptChat = () => {
   }, [chatHistory]);
 
   const chatData = useMemo(() => {
-    return (
-      getChatHistoryData &&
-      getChatHistoryData.length > 0 &&
+    if (!getChatHistoryData || getChatHistoryData.length === 0) {
+      return [];
+    }
+
+    // collect all user message ids
+    const userMessageIds = new Set(
       getChatHistoryData
-        .map((item: IChat) => {
-          return {
-            id: item._id,
-            message: item.content,
-            type: item.role,
-            sources:
-              item.sources && item.sources.length > 0 ? item.sources : [],
-            suggestion: item.suggested_replies,
-            file: item.files && item.files.length > 0 ? item.files : undefined,
-            file_id: item.file_id,
-            isContextCleared: item.is_context_cleared,
-            feedback: item.feedback,
-            isAgentSelected: item.is_agent_selected,
-            agentName: item.agent_name,
-            imageUrl: item.image_url,
-            imageErrorMsg: item.error_message,
-            scrapedLinks: item.scraped_links,
-            createdDate: item.date_created,
-            platform: item.platform,
-            isSummary: item.is_summary,
-          };
-        })
-        .reverse()
+        .filter((item: IChat) => item.role === 'user')
+        .map((item: IChat) => item._id),
     );
+
+    // filter and map messages excluding assistant messages with invalid query_id
+    return getChatHistoryData
+      .filter((item: IChat) => {
+        if (item.role === 'user') {
+          return true;
+        }
+
+        // only include if query_id matches an existing user message id
+        if (item.role === 'assistant') {
+          return item.query_id && userMessageIds.has(item.query_id);
+        }
+
+        return false;
+      })
+      .map((item: IChat) => {
+        return {
+          id: item._id,
+          message: item.content,
+          type: item.role,
+          sources: item.sources && item.sources.length > 0 ? item.sources : [],
+          suggestion: item.suggested_replies,
+          file: item.files && item.files.length > 0 ? item.files : undefined,
+          file_id: item.file_id,
+          isContextCleared: item.is_context_cleared,
+          feedback: item.feedback,
+          isAgentSelected: item.is_agent_selected,
+          agentName: item.agent_name,
+          imageUrl: item.image_url,
+          imageErrorMsg: item.error_message,
+          scrapedLinks: item.scraped_links,
+          createdDate: item.date_created,
+          platform: item.platform,
+          isSummary: item.is_summary,
+          query_id: item.role === 'assistant' ? item.query_id : '',
+        };
+      })
+      .reverse();
   }, [getChatHistoryData]);
 
   const [messages, setMessages] = useState<MessageType[]>(
@@ -384,6 +404,13 @@ const TranscriptChat = () => {
     setBotResponse('');
     setRefetch(false);
 
+    // Scroll to bottom when user sends a message (to show loading state)
+    setTimeout(() => {
+      if (scrollableRef && scrollableRef.current) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+      }
+    }, 100);
+
     const formData = new FormData();
     const currentEndpoint =
       endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
@@ -392,7 +419,7 @@ const TranscriptChat = () => {
       setMessages((prev) => [
         ...prev,
         {
-          type: 'assistant',
+          type: 'assistant' as const,
           id: '1',
           message: '',
           feedback: null,
@@ -669,6 +696,7 @@ const TranscriptChat = () => {
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
         });
+        setIsLoading(false);
       },
     });
   };
@@ -946,6 +974,13 @@ const TranscriptChat = () => {
         setBotResponse('');
         setIsDoneFetching(true);
       }
+
+      // Scroll to bottom when messages are updated from chat data
+      setTimeout(() => {
+        if (scrollableRef && scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 50);
     }
   }, [getChatHistoryData, hasNextPage, generateImage]);
 
@@ -956,8 +991,13 @@ const TranscriptChat = () => {
           index === prev.length - 1 ? { ...item, message: botResponse } : item,
         ),
       );
+
+      // Only scroll to bottom when bot is NOT typing (response is complete)
+      if (scrollableRef && scrollableRef.current && !isBotTyping) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+      }
     }
-  }, [botResponse, isVideoAttaching]);
+  }, [botResponse, isVideoAttaching, isBotTyping]);
 
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length === 0) {
@@ -969,28 +1009,69 @@ const TranscriptChat = () => {
     }
   }, [chatRoomData?.data[0]?._id, chatRoomData]);
 
+  // Auto-scroll to bottom for new messages (excluding bot typing)
   useEffect(() => {
-    if (topInview) return;
-
-    if (chatRef && chatRef.current) {
-      if (
-        isBotTyping ||
+    if (scrollableRef && scrollableRef.current) {
+      const shouldAutoScroll =
         uploadToApp.UploadedFiles.length !== 0 ||
         isVideoAttaching ||
-        fileList.length > 0 ||
-        chatHistory
-      ) {
-        const { scrollHeight } = chatRef.current;
-        chatRef.current.scrollTop = scrollHeight;
+        fileList.length > 0;
+
+      if (shouldAutoScroll) {
+        scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
       }
     }
   }, [
-    chatRef,
-    messages,
-    isBotTyping,
-    chatHistory,
+    scrollableRef,
     uploadToApp.UploadedFiles.length,
+    isVideoAttaching,
+    fileList.length,
   ]);
+
+  // Scroll to bottom when new messages are added (only if user is near bottom and bot is not typing)
+  useEffect(() => {
+    if (scrollableRef && scrollableRef.current && messages.length > 0) {
+      const { scrollTop, scrollHeight, clientHeight } = scrollableRef.current;
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 150;
+
+      // Auto-scroll only if user is near bottom and bot is NOT typing
+      if (isNearBottom && !isBotTyping) {
+        scrollableRef.current.scrollTop = scrollHeight;
+      }
+    }
+  }, [messages, isBotTyping]);
+
+  // Scroll to bottom when bot completes typing (stops streaming)
+  useEffect(() => {
+    if (
+      scrollableRef &&
+      scrollableRef.current &&
+      !isBotTyping &&
+      botResponse !== ''
+    ) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        if (scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 100);
+    }
+  }, [isBotTyping, botResponse]);
+
+  // Always scroll to bottom when component is first rendered or chat data changes
+  useEffect(() => {
+    if (
+      scrollableRef &&
+      scrollableRef.current &&
+      getChatHistoryData.length > 0
+    ) {
+      setTimeout(() => {
+        if (scrollableRef.current) {
+          scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+      }, 100); // Small delay to ensure DOM is updated
+    }
+  }, [getChatHistoryData.length]);
 
   useEffect(() => {
     if (topInview) {
@@ -1008,28 +1089,34 @@ const TranscriptChat = () => {
 
   // Track user scroll
   useEffect(() => {
-    const chatContainer = chatRef.current;
-    if (!chatContainer) return;
+    const scrollContainer = scrollableRef.current;
+    if (!scrollContainer) return;
 
     const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+      const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
 
-      setHasUserScrolled(true);
+      // Only mark as user scrolled if they scroll up significantly
+      if (scrollTop < scrollHeight - clientHeight - 50) {
+        setHasUserScrolled(true);
+      } else {
+        setHasUserScrolled(false);
+      }
 
       // Show scroll to top if scrolled more than 100px from top
       setShowScrollToTop(scrollTop > 100);
 
       // Show scroll to bottom if more than 100px from bottom
       const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
-      setShowScrollToBottom(!isNearBottom);
+      setShowScrollToBottom(!isNearBottom && scrollTop > 100);
     };
 
-    chatContainer.addEventListener('scroll', handleScroll, { passive: true });
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
 
+    // Initial scroll check
     handleScroll();
 
     return () => {
-      chatContainer.removeEventListener('scroll', handleScroll);
+      scrollContainer.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -1062,17 +1149,27 @@ const TranscriptChat = () => {
       ]);
 
       handleQuery({
-        file_id: '',
+        platform: getChatHistoryData[0]?.platform || 'bebot',
+        file_id: currentFileId!,
         chat_room_id: chatRoomId!,
         message: defaultQuery.query,
         isGenerateImage: generateImage || false,
+        transcribed_id:
+          getChatHistoryData[0]?.files?.[0]?.transcription_id || '',
+        file_type: getChatHistoryData[0]?.files?.[0]?.file_type || '',
+        video_source: getChatHistoryData[0]?.files?.[0]?.video_source || '',
         is_suggest_reply: isSuggestReply,
         ...(defaultQuery.aiSearch && { mode: 'search' }),
       });
 
       setDefaultQuery({ query: '' });
     }
-  }, [defaultQuery.query, chatRoomId, getChatHistoryData.length]);
+  }, [
+    defaultQuery.query,
+    chatRoomId,
+    getChatHistoryData.length,
+    getChatHistoryData,
+  ]);
 
   useEffect(() => {
     if (chatRoomId) {
@@ -1132,7 +1229,7 @@ const TranscriptChat = () => {
       createChatroomLoading ? (
         <div
           className={cn(
-            'flex h-[calc(100vh-85px)] items-center justify-center bg-background-main',
+            'flex h-full items-center justify-center bg-background-main',
           )}
         >
           <AnimatedLoader
@@ -1147,8 +1244,8 @@ const TranscriptChat = () => {
             <ScrollToElement
               scrollType="top"
               scrollToElement={() => {
-                if (chatRef && chatRef.current) {
-                  chatRef.current.scrollTop = 0;
+                if (scrollableRef && scrollableRef.current) {
+                  scrollableRef.current.scrollTop = 0;
                 }
               }}
               classname="right-2"
@@ -1157,41 +1254,38 @@ const TranscriptChat = () => {
 
           <div className="relative flex h-full flex-col items-center justify-start rounded-b-lg bg-background-main">
             <div className="sticky top-0 z-[1] -ml-6 w-full">
-              {(isInDocumentTranslateAI || showChatroom) && (
-                <div className="pl-4">
-                  <TooltipWrapper content="Back" side="bottom">
-                    <Button
-                      variant="ghost"
-                      icon={<Icon.Back className="size-4 text-icon-main" />}
-                      id="back-button-chatroom"
-                      className="my-1 w-fit hover:bg-hover-main"
-                      size="sm"
-                      disabled={isBotTyping}
-                      onClick={() => {
-                        if (isInDocumentTranslateAI && showPdfViewer) {
-                          setShowPdfViewer(false);
-                          setShowMakeWithAiContent(true);
-                        }
-                        setSearchParams(
-                          (prev) => {
-                            prev.delete('rid');
-                            return prev;
-                          },
-                          { replace: true },
-                        );
-                      }}
-                    />
-                  </TooltipWrapper>
-                </div>
-              )}
+              <div className="pl-4">
+                <TooltipWrapper content="Back" side="bottom">
+                  <Button
+                    variant="ghost"
+                    icon={<Icon.Back className="size-4 text-icon-main" />}
+                    id="back-button-chatroom"
+                    className="my-1 w-fit hover:bg-hover-main"
+                    size="sm"
+                    disabled={isBotTyping}
+                    onClick={() => {
+                      if (isInDocumentTranslateAI && showPdfViewer) {
+                        setShowPdfViewer(false);
+                        setShowMakeWithAiContent(true);
+                      }
+                      setSearchParams(
+                        (prev) => {
+                          prev.delete('rid');
+                          return prev;
+                        },
+                        { replace: true },
+                      );
+                    }}
+                  />
+                </TooltipWrapper>
+              </div>
             </div>
             <div
               className={cn(
-                'relative mb-[100px] flex h-full w-full flex-col justify-end overflow-x-hidden',
+                'relative mb-[50px] flex h-full w-full flex-col justify-end overflow-x-hidden',
                 isInSentenceRoute && 'h-[82%]',
-                showTimeline && 'h-[75%]',
                 share.isShareMode && 'pb-32 xl:pb-20',
-                isMessageBarFocused && 'mb-[175px]',
+                isMessageBarFocused && 'mb-[105px]',
               )}
               ref={chatRef}
             >
@@ -1199,7 +1293,10 @@ const TranscriptChat = () => {
                 <div ref={topRef} />
               ) : null}
 
-              <div className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4">
+              <div
+                className="scrollbar w-full space-y-4 overflow-y-auto px-8 py-4"
+                ref={scrollableRef}
+              >
                 {messages.filter((item) => item.id !== '').length > 0 ? (
                   messages.map((message, index) => (
                     <div key={index}>
@@ -1229,48 +1326,55 @@ const TranscriptChat = () => {
                           )}
                         </div>
                       ) : (
-                        <BotChat
-                          userChat={messages[index - 1]?.message}
-                          id={message.id}
-                          message={message.message.replace(/~/g, '')}
-                          key={message.id}
-                          suggestedReplies={message.suggestion}
-                          handleQuery={handleQuery}
-                          setMessages={setMessages}
-                          handleDeleteChat={handleDeleteChat}
-                          feedback={message.feedback}
-                          handleChatFeedback={handleChatFeedback}
-                          imageUrl={message.imageUrl || ''}
-                          imageErrorMsg={message.imageErrorMsg || ''}
-                          isBotTyping={isBotTyping}
-                          scrapedLinks={
-                            message.scrapedLinks &&
-                            message.scrapedLinks.length > 0
-                              ? message.scrapedLinks
-                              : undefined
-                          }
-                          createdDate={message.createdDate}
-                          chatRef={chatRef}
-                          index={index}
-                          platform={message.platform}
-                          files={
-                            messages.length > 0 &&
-                            messages[index - 1] &&
-                            messages[index - 1].file
-                              ? messages[index - 1].file
-                              : []
-                          }
-                          isSummary={message.isSummary}
-                          sourceContent={message.sources}
-                          isLastMessage={index === messages.length - 1}
-                          botResponse={botResponse}
-                          initialFootnotes={initialFootnotes}
-                          isFetchingChatHistory={isFetchingChatHistory}
-                          isLoadingFeedback={
-                            isLoadingFeedback || isFetchingChatHistory
-                          }
-                          isDeleting={isDeletingChat}
-                        />
+                        <div
+                          className={cn(
+                            'pb-8',
+                            index === messages.length - 1 && 'pb-0',
+                          )}
+                        >
+                          <BotChat
+                            userChat={messages[index - 1]?.message}
+                            id={message.id}
+                            message={message.message.replace(/~/g, '')}
+                            key={message.id}
+                            suggestedReplies={message.suggestion}
+                            handleQuery={handleQuery}
+                            setMessages={setMessages}
+                            handleDeleteChat={handleDeleteChat}
+                            feedback={message.feedback}
+                            handleChatFeedback={handleChatFeedback}
+                            imageUrl={message.imageUrl || ''}
+                            imageErrorMsg={message.imageErrorMsg || ''}
+                            isBotTyping={isBotTyping}
+                            scrapedLinks={
+                              message.scrapedLinks &&
+                              message.scrapedLinks.length > 0
+                                ? message.scrapedLinks
+                                : undefined
+                            }
+                            createdDate={message.createdDate}
+                            chatRef={chatRef}
+                            index={index}
+                            platform={message.platform}
+                            files={
+                              messages.length > 0 &&
+                              messages[index - 1] &&
+                              messages[index - 1].file
+                                ? messages[index - 1].file
+                                : []
+                            }
+                            isSummary={message.isSummary}
+                            sourceContent={message.sources}
+                            isLastMessage={index === messages.length - 1}
+                            botResponse={botResponse}
+                            initialFootnotes={initialFootnotes}
+                            isFetchingChatHistory={isFetchingChatHistory}
+                            isLoadingFeedback={
+                              isLoadingFeedback || isFetchingChatHistory
+                            }
+                            isDeleting={isDeletingChat}
+                          />
+                        </div>
                       )}
 
                       <div className="w-full">
@@ -1346,8 +1450,9 @@ const TranscriptChat = () => {
             <ScrollToElement
               scrollType="bottom"
               scrollToElement={() => {
-                if (chatRef && chatRef.current) {
-                  chatRef.current.scrollTop = chatRef.current.scrollHeight;
+                if (scrollableRef && scrollableRef.current) {
+                  scrollableRef.current.scrollTop =
+                    scrollableRef.current.scrollHeight;
                 }
               }}
               classname={cn(
@@ -1371,7 +1476,10 @@ const TranscriptChat = () => {
                 refetch={chatHistoryRefresh}
                 // refetchChatroom={chatRoomRefetch}
                 messages={messages}
+                selectedText={selectedText}
+                onClearSelectedText={() => setSelectedText('')}
                 disableMessageBar={
+                  isBotTyping ||
                   (chatRoomData &&
                     chatRoomData.data.length !== 0 &&
                     chatRoomData.data[0].files &&

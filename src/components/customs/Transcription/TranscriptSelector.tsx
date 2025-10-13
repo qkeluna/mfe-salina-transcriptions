@@ -13,6 +13,7 @@ import {
   transcribeStore,
   TranscriptView,
 } from '@/zustand/stores/transcribeStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -31,11 +32,15 @@ const TranscriptSelector = () => {
     setSelectedTranscriptView,
     isTranscriptEditing,
     isTranslationsEditing,
+    isChangeLanguageTriggered,
   } = transcribeStore([
     'setSelectedTranscriptView',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'isChangeLanguageTriggered',
   ]);
+
+  const { status } = useVideoStore(['status']);
 
   const { search, pathname: pathnameFromLocation } = useLocation();
   const navigate = useNavigate();
@@ -54,14 +59,22 @@ const TranscriptSelector = () => {
 
   return (
     <DropdownMenu open={isTourOpen ? transcriptTypeDropdownOpen : undefined}>
-      <DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        disabled={status !== 'complete' || isChangeLanguageTriggered}
+        className="disabled:bg-hover-disabled disabled:opacity-100"
+      >
         <Button
           id="transcript-type-dropdown-button"
-          className="transcript-type-dropdown-button border-stroke-card bg-background-main capitalize hover:bg-hover-main hover:text-text-paragraph disabled:bg-hover-disabled disabled:opacity-100"
+          className="transcript-type-dropdown-button border-none bg-card-button font-medium capitalize text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
-          disabled={isTranscriptEditing || isTranslationsEditing}
+          disabled={
+            isTranscriptEditing ||
+            isTranslationsEditing ||
+            status !== 'complete' ||
+            isChangeLanguageTriggered
+          }
         >
           <p>{getLabelFromPath(pathnameFromLocation)}</p>
         </Button>

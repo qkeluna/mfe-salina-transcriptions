@@ -317,7 +317,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
 
                 {category?.category_name || 'All'}
               </AccordionTrigger>
-              <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
+              <AccordionContent className="flex flex-col gap-[10px] px-1">
                 <AnimatePresence>
                   {category?.agents.map((agent: IAgent) => (
                     <Accordion
@@ -347,7 +347,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                           </motion.div>
                         </AccordionTrigger>
 
-                        <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
+                        <AccordionContent className="mt-4 flex flex-col gap-y-4 px-1">
                           <InstructBotObjectives
                             objectiveInput={
                               getMappedPromptVariables(agent) || []

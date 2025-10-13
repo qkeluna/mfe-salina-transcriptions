@@ -1,9 +1,10 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
-import Icon from '@/assets/icons/Icon';
+import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
+import Feedback from '@/assets/icons/Feedback';
+import File from '@/assets/icons/File';
+import FolderLibrary from '@/assets/icons/FolderLibrary';
 import Note from '@/assets/icons/Note';
+import PlusWithCircle from '@/assets/icons/PlusWithCircle';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,7 @@ import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import {
@@ -30,6 +32,26 @@ function getIndexFromEnd<T>(items: T[], fromLast: number): number {
   return items.length - fromLast;
 }
 
+const CustomDropDown = ({
+  dropdownTrigger,
+  dropdownContent,
+}: {
+  dropdownTrigger: React.ReactNode;
+  dropdownContent: React.ReactNode;
+}) => {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
+        {dropdownTrigger}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="p-2">
+        {dropdownContent}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
   const { user } = useAuthStore();
   const location = useLocation();
@@ -43,7 +65,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/home`;
       },
-      icon: <Icon.PlusWithCircle className="text-icon-main" />,
+      icon: <PlusWithCircle className="text-icon-main" />,
       route: '/home',
     },
     {
@@ -52,7 +74,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/chats`;
       },
-      icon: <Icon.ChatBubbleIcon className="stroke-icon-main text-icon-main" />,
+      icon: <ChatBubbleIcon className="stroke-icon-main text-icon-main" />,
       route: MAIN_ROUTES.CHAT_HOMEPAGE,
     },
     {
@@ -61,7 +83,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/files`;
       },
-      icon: <Icon.File className="size-5 stroke-icon-main text-icon-main" />,
+      icon: <File className="size-5 stroke-icon-main text-icon-main" />,
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
@@ -72,7 +94,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         window.location.href = `${window.location.origin}${MAIN_ROUTES.PROJECTS.DASHBOARD}`;
       },
       icon: (
-        <Icon.FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
+        <FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
       ),
       disabled: false,
       route: MAIN_ROUTES.PROJECTS.DASHBOARD,
@@ -83,7 +105,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     //   onClick: () => {
     //     window.location.href = `${window.location.origin}/my-agents`;
     //   },
-    //   icon: <Icon.Astronaut className="text-icon-main" />,
+    //   icon: <Astronaut className="text-icon-main" />,
     //   route: MAIN_ROUTES.AGENTS,
     // },
     {
@@ -115,7 +137,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         window.open('https://salinaapp.canny.io', '_blank');
       },
       route: 'https://salinaapp.canny.io',
-      icon: <Icon.Feedback className="text-icon-main" />,
+      icon: <Feedback className="text-icon-main" />,
     },
 
     {
@@ -131,21 +153,30 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     },
   ];
 
+  const isRouteActive = (route: string): boolean => {
+    // Handle exact matches and specific nested routes
+    if (route === MAIN_ROUTES.CHAT_HOMEPAGE) {
+      return (
+        pathname === '/chats' ||
+        pathname.startsWith('/chats/chat') ||
+        pathname.startsWith('/chats/document')
+      );
+    }
+
+    return pathname === route || pathname.startsWith(`${route}/`);
+  };
+
   return (
     <div
       className={cn(
-        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4 px-2',
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-start justify-between gap-4 px-2',
       )}
     >
-      <div
-        className={cn(
-          'flex w-full flex-1 flex-col gap-2',
-          !isSidebarOpen && 'items-center',
-        )}
-      >
+      <div className={cn('flex w-full flex-1 flex-col gap-2')}>
         {sidebarItems.map((item, index) => {
           return (
             <TooltipWrapper
+              key={`${item.key}-tooltip-wrapper`}
               content={item.tooltipContent || item.label}
               side="right"
               tooltipContentProps={{
@@ -158,7 +189,8 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                 className={cn(
                   'flex cursor-pointer items-center gap-2 p-[.1rem]',
                   item.disabled && 'pointer-events-none opacity-50',
-                  pathname.includes(item?.route || '1111') && 'bg-hover-icon',
+                  isRouteActive(item.route as string) &&
+                    'rounded-md bg-hover-icon',
                   index === getIndexFromEnd(sidebarItems, 3) && 'mt-auto',
                   isSidebarOpen && 'rounded-md hover:bg-hover-icon',
                 )}
@@ -177,11 +209,22 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                           )}
                         >
                           {item.child.dropdownTrigger}
-                          {isSidebarOpen && (
-                            <span className="ml-1 text-xs font-normal text-icon-main">
-                              {item.label}
-                            </span>
-                          )}
+                          <motion.span
+                            className="ml-1 truncate text-xs font-normal text-icon-main"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={
+                              isSidebarOpen
+                                ? { opacity: 1, x: 0 }
+                                : { opacity: 0, x: -20 }
+                            }
+                            transition={{
+                              delay: isSidebarOpen ? index * 0.08 : 0,
+                              duration: isSidebarOpen ? 0.3 : 0.2,
+                              ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                            }}
+                          >
+                            {item.label}
+                          </motion.span>
                         </p>
                       }
                       dropdownContent={item.child.dropdownContent}
@@ -189,16 +232,24 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   </div>
                 ) : (
                   <>
-                    <div className={cn('p-1')}>{item.icon}</div>
+                    <div className="p-1">{item.icon}</div>
 
-                    <span
-                      className={cn(
-                        'text-xs font-normal capitalize text-icon-main',
-                        !isSidebarOpen && 'hidden',
-                      )}
+                    <motion.span
+                      className="truncate text-xs font-normal text-icon-main"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={
+                        isSidebarOpen
+                          ? { opacity: 1, x: 0 }
+                          : { opacity: 0, x: -20 }
+                      }
+                      transition={{
+                        delay: isSidebarOpen ? index * 0.08 : 0,
+                        duration: isSidebarOpen ? 0.3 : 0.2,
+                        ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                      }}
                     >
                       {item.label}
-                    </span>
+                    </motion.span>
                   </>
                 )}
               </div>
@@ -215,13 +266,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           )}
         >
           <span
-            className={`m-0 text-center text-xxs text-icon-main/40 ${
+            className={`m-0 truncate text-center text-xxs text-icon-main/40 ${
               isSidebarOpen ? 'mt-0 text-left' : ''
             }`}
-            // className={cn(
-            //   'text-xxs text-center text-black/40 m-0 mt-4',
-            //   isSidebarOpen && 'mt-2',
-            // )}
           >
             {CONFIG.APP_VERSION}
           </span>
@@ -232,20 +279,3 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 };
 
 export default Sidebar;
-
-const CustomDropDown = ({
-  dropdownTrigger,
-  dropdownContent,
-}: {
-  dropdownTrigger: React.ReactNode;
-  dropdownContent: React.ReactNode;
-}) => {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
-        {dropdownTrigger}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>{dropdownContent}</DropdownMenuContent>
-    </DropdownMenu>
-  );
-};

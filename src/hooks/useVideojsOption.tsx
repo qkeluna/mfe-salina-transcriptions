@@ -20,10 +20,12 @@ function useVideojsOption({ url }: { url: string }) {
 
   const { videoDetails } = transcribeStore(['videoDetails']);
   const { status } = useVideoStore(['status']);
-  const { translationTargetLanguage, vttLink } = useTranslatedStore([
-    'translationTargetLanguage',
-    'vttLink',
-  ]);
+  const { translationTargetLanguage, vttLink, speakerModalOpen } =
+    useTranslatedStore([
+      'translationTargetLanguage',
+      'vttLink',
+      'speakerModalOpen',
+    ]);
 
   /**
    * Generates video player options based on current state and parameters.
@@ -59,7 +61,7 @@ function useVideojsOption({ url }: { url: string }) {
 
         chaptersButton: true,
         playToggle: false,
-        pictureInPictureToggle: true,
+        pictureInPictureToggle: !speakerModalOpen,
       },
       language: 'english',
       userActions: {
@@ -96,6 +98,7 @@ function useVideojsOption({ url }: { url: string }) {
     translationLanguageFromParams,
     translationTargetLanguage,
     status,
+    speakerModalOpen,
   ]);
 
   return videoOptions;

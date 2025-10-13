@@ -111,30 +111,27 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
   const [closeDropdown, setCloseDropdown] = useState(false);
 
   const shouldTruncateHeader = useMediaQuery('(max-width: 1820px)');
+  const detectedLanguage =
+    videoDetails?.transcribe_language === 'Global English'
+      ? 'English'
+      : videoDetails?.transcribe_language;
 
   const renderLanguage = useMemo(() => {
     if (isInReprocessModal) {
       return (
-        <span>
-          {videoDetails?.transcribe_language ||
-            initialVideoLanguage ||
-            'English'}
-        </span>
+        <span>{detectedLanguage || initialVideoLanguage || 'English'}</span>
       );
     }
+
     return (
       <>
         <span>
           {shouldTruncateHeader
             ? ellipseText(
-                videoDetails?.transcribe_language ||
-                  initialVideoLanguage ||
-                  'English',
+                detectedLanguage || initialVideoLanguage || 'English',
                 3,
               )
-            : videoDetails?.transcribe_language ||
-              initialVideoLanguage ||
-              'English'}
+            : detectedLanguage || initialVideoLanguage || 'English'}
         </span>
         <span>
           <Icon.ArrowDataTransfer className="h-6 w-6 text-icon-main" />
@@ -200,7 +197,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         <Button
           id="target-language-button-videotranslated"
           className={cn(
-            'translate-button border-stroke-main bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph',
+            'translate-button border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
             isInReprocessModal && 'w-full',
             (isTranslationsEditing || isTranscriptEditing) &&
               'bg-transparent disabled:bg-hover-disabled',
@@ -226,7 +223,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         id="language-dropdown"
         align="center"
         alignOffset={isInReprocessModal ? undefined : -15}
-        className="language-dropdown translate-x-4 p-0"
+        className="language-dropdown translate-x-4 bg-language-dropdown-nav p-0"
         data-tour-element="language-dropdown"
         side={isInReprocessModal ? 'bottom' : undefined}
       >

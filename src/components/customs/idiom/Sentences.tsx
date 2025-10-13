@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -12,9 +13,10 @@ import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
+import ExplainPopover from '../Transcript/ExplainPopover';
 import { useSentenceProvider } from '../Wrappers/SentenceProvider';
 import SingleSentence from './SingleSentence';
 // import { TranscribeSentence } from '@/lib/typings/salinaV2/ISalinaTranscribe';
@@ -52,9 +54,7 @@ const Sentences = ({ active }: SentencesProps) => {
     'isTranslationsEditing',
   ]);
 
-  const { translatedSentencesDetails, isTyping, setIsTyping } = useIdiomsStore([
-    'isTyping',
-    'setIsTyping',
+  const { translatedSentencesDetails } = useIdiomsStore([
     'translatedSentencesDetails',
   ]);
 
@@ -63,6 +63,25 @@ const Sentences = ({ active }: SentencesProps) => {
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
   const prevWidth = useRef<number>(0);
+  const [isTyping, setIsTyping] = useState<boolean>(false);
+
+  // Text selection and explain functionality
+  const {
+    selectedText,
+    selectionRect,
+    selectionContainer,
+    showExplainPopover,
+    handleTextSelection,
+    handleExplain,
+    handleDirectQuery,
+    handlePopoverClose,
+    isChatVisible,
+    isBotTyping,
+    handleGetWordIds,
+  } = useExplainSalina({
+    containerSelector: '[id*="00:"]', // Sentence containers have timestamp IDs
+    contentType: 'transcript',
+  });
 
   const dynamicSort = (array: any, sortBy: any) => {
     return array.sort((a: any, b: any) => {
@@ -179,6 +198,15 @@ const Sentences = ({ active }: SentencesProps) => {
                 'grid grid-cols-2',
             )}
             onLoad={measure}
+            onMouseUp={handleTextSelection}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleTextSelection();
+              }
+            }}
           >
             <div
               className={cn(
@@ -374,27 +402,44 @@ const Sentences = ({ active }: SentencesProps) => {
   }, [isTranscriptEditing, isTranslationsEditing]);
 
   return (
-    <AutoSizer disableHeight>
-      {({ width }) => {
-        return (
-          <List
-            ref={listRef}
-            className="scrollbar"
-            width={width} // Set the width of the list
-            // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
-            height={calculateAutoSizerHeight({ customTimelineHeight: 285 })}
-            rowCount={sentencesDetails.length} // Total number of rows
-            rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
-            scrollToIndex={
-              !isVideoPlaying && active ? calculateIndex(active) : undefined
-            }
-            rowRenderer={rowRenderer} // Function to render each row
-            scrollToAlignment="start" // Ensures the active item is centered
-            // scrollingResetTimeInterval={150} // Smooth scroll effect
-          />
-        );
-      }}
-    </AutoSizer>
+    <>
+      <AutoSizer disableHeight>
+        {({ width }) => {
+          return (
+            <List
+              ref={listRef}
+              className="scrollbar"
+              width={width} // Set the width of the list
+              // height={window.innerHeight - (showTimeline ? 286 : 150) + 21} // Set the height of the list
+              height={calculateAutoSizerHeight({})}
+              rowCount={sentencesDetails.length} // Total number of rows
+              rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
+              scrollToIndex={
+                !isVideoPlaying && active ? calculateIndex(active) : undefined
+              }
+              rowRenderer={rowRenderer} // Function to render each row
+              scrollToAlignment="start" // Ensures the active item is centered
+              // scrollingResetTimeInterval={150} // Smooth scroll effect
+            />
+          );
+        }}
+      </AutoSizer>
+
+      {/* ExplainPopover component - only show after delay */}
+      {showExplainPopover && (
+        <ExplainPopover
+          selectedText={selectedText}
+          rect={selectionRect}
+          containerElement={selectionContainer}
+          onExplain={handleExplain}
+          onClose={handlePopoverClose}
+          isChatVisible={isChatVisible}
+          onDirectQuery={handleDirectQuery}
+          isLoading={isBotTyping}
+          onGetWordIds={handleGetWordIds}
+        />
+      )}
+    </>
   );
 };
 

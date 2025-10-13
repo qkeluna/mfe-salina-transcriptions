@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { Combobox, ComboboxOption } from '@/components/ui/combobox';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
@@ -17,16 +16,15 @@ import {
 import { decompressBase64 } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { allLanguage } from '@/lib/static/languages/Languages';
 import { ReprocessStatus } from '@/lib/typings/ICommon';
-import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { WebsocketTranscriptionResponse } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
+import LanguageCombobox from '../LanguageCombobox/LanguageCombobox';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
 const ReprocessModal = ({
@@ -60,16 +58,14 @@ const ReprocessModal = ({
 
   const {
     videoDetails,
-    setReprocessLanguage,
-    reprocessLanguage,
     closeCaptionDetails,
     setCloseCaptionDetails,
+    currentLanguageValue,
   } = transcribeStore([
     'videoDetails',
-    'setReprocessLanguage',
-    'reprocessLanguage',
     'closeCaptionDetails',
     'setCloseCaptionDetails',
+    'currentLanguageValue',
   ]);
 
   const { transcriptByParagraphs, setTranscriptByParagraphs } =
@@ -80,38 +76,8 @@ const ReprocessModal = ({
     'setSentencesDetails',
   ]);
 
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('');
   const [refetch, setRefetch] = useState(false);
   const [, setPendingTranscriptData] = useState<any>(null);
-
-  const languageOptions: ComboboxOption[] = useMemo(() => {
-    return allLanguage
-      .map((lang) => ({
-        label: lang.label,
-        value: lang.value,
-        disabled: false,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, []);
-
-  // Find current language value based on label
-  const currentLanguageValue = useMemo(() => {
-    const currentLang =
-      reprocessLanguage.label || videoDetails?.transcribe_language || 'English';
-    const foundLang = languageOptions.find(
-      (lang) => lang.label === currentLang,
-    );
-    return foundLang?.value || 'en';
-  }, [reprocessLanguage, videoDetails?.transcribe_language, languageOptions]);
-
-  // Handle language change event
-  const handleLanguageChange = (value: string) => {
-    setSelectedLanguage(value);
-    const selectedLang = languageOptions.find((lang) => lang.value === value);
-    if (selectedLang) {
-      setReprocessLanguage(selectedLang as LanguageProps);
-    }
-  };
 
   // Determine current data type based on pathname
   const getCurrentDataType = () => {
@@ -244,7 +210,7 @@ const ReprocessModal = ({
       await cleanupProcessedMissingTranscripts();
 
       // Trigger refetch events for all data types
-      await refetchAllDataTypes();
+      await refetchAllDataTypes({ dataType: 'all' });
 
       setPendingTranscriptData(null);
       setRefetch(false);
@@ -384,7 +350,7 @@ const ReprocessModal = ({
         onOpenChange(openModal);
       }}
     >
-      <DialogContent className="flex max-h-[90vh] max-w-lg flex-col gap-6 border-stroke-card p-8">
+      <DialogContent className="flex max-h-[90vh] max-w-lg flex-col gap-6 bg-background-main p-8">
         <div className="flex w-full flex-col text-center text-text-paragraph">
           <h2 className="text-2xl font-semibold leading-[1.4]">
             Reprocess Missing Transcription
@@ -395,50 +361,18 @@ const ReprocessModal = ({
           </p>
         </div>
 
-        <div className="flex w-full flex-col justify-start gap-2 text-text-paragraph">
-          <div className="flex w-full justify-between">
-            <p className="text-sm font-medium">Language</p>
-            <p className="text-xs text-placeholder-dark">
-              {timestamp_start} - {timestamp_end}
-              {missing_transcript_duration !== 0 && (
-                <span className="ml-1 text-xs text-placeholder-dark">
-                  ({missing_transcript_duration.toFixed(5)}s)
-                </span>
-              )}
-            </p>
-          </div>
-
-          <Combobox
-            options={languageOptions}
-            value={selectedLanguage || currentLanguageValue}
-            onValueChange={handleLanguageChange}
-            placeholder={
-              reprocessLanguage.label ||
-              videoDetails?.transcribe_language ||
-              'English'
-            }
-            searchPlaceholder="Search languages..."
-            emptyMessage="No language found."
-            className="w-full"
-          />
-
-          <div className="mt-2 flex items-center gap-4">
-            <div className="flex gap-1 rounded-md border border-[#1462EC] bg-[#1462EC]/10 px-2 py-1 text-[#1462EC]">
-              <Icon.MagicWand className="size-4" />
-              <p className="text-xs font-medium">
-                Auto-detected: {videoDetails?.transcribe_language || 'English'}
-              </p>
-            </div>
-            <p className="text-xs text-placeholder-dark">
-              Based on transcript analysis
-            </p>
-          </div>
-        </div>
+        <LanguageCombobox
+          missingGapDetails={{
+            timestamp_start,
+            timestamp_end,
+            missing_transcript_duration,
+          }}
+        />
 
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"
-            className="rounded-md"
+            className="rounded-md border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             disabled={isLoadingReprocessTranscript}
             onClick={() => {
               onOpenChange(false);
@@ -452,7 +386,7 @@ const ReprocessModal = ({
           </Button>
           <Button
             variant="default"
-            className="rounded-md"
+            className="rounded-md border-none"
             disabled={isLoadingReprocessTranscript}
             loading={isLoadingReprocessTranscript}
             icon={<Icon.Reload className="size-4" />}

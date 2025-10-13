@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import Heading from '@/components/customs/Typography/Heading';
 import { Button, Input } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import transcriptTags from '@/dataServices/salina/transcriptTags';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
@@ -36,8 +35,6 @@ const TagsModal = () => {
   const isInSharePath = pathname.includes('/transcriptions/shared');
 
   const { addTranscribeTag, removeTranscribeTag } = transcriptTags();
-
-  const { theme } = useTheme();
 
   const { mutateAsync: addTranscribeTagMutation, isLoading } =
     useMutation(addTranscribeTag);
@@ -150,7 +147,7 @@ const TagsModal = () => {
       >
         <Input
           id="tags-input-tagmodal"
-          className="border-stroke-card bg-background-main"
+          className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
           placeholder="Separate tags with a comma"
           value={inputTags}
           onChange={(e) => {
@@ -189,10 +186,7 @@ const TagsModal = () => {
             <div key={tag}>
               <Button
                 id={`${tag}-button`}
-                className={cn(
-                  'flex h-full max-h-9 cursor-default items-center gap-1 rounded-full border border-stroke-card bg-background-main px-2 py-1 font-semibold hover:bg-hover-main hover:text-text-paragraph',
-                  theme === 'light' && 'bg-background-600',
-                )}
+                className="flex h-full max-h-9 cursor-default items-center gap-1 rounded-full border-none bg-card-button px-2 py-1 text-xs font-medium hover:bg-hover-collection-card hover:text-text-paragraph"
                 childClass="flex-row-reverse"
                 variant="outline"
                 key={tag}

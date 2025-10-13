@@ -290,7 +290,7 @@ const SentenceContainer = () => {
       }
 
       if (missingSentenceEdits.length > 0) {
-        await refetchAllDataTypes();
+        await refetchAllDataTypes({ dataType: 'all' });
         await clearSyncingStatus();
         resetReactVirtualized();
       }

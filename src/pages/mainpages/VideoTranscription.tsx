@@ -23,6 +23,7 @@ import {
   baseQueryKeyVideoDetails,
   videoServices,
 } from '@/dataServices/salina/videoServices';
+import useChangeLanguageStatus from '@/hooks/useChangeLanguageStatus';
 import useMoveTime from '@/hooks/useMoveTime';
 import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
@@ -65,19 +66,22 @@ import {
 import { timestampToWidth } from '@/lib/helpers/timestampToWidth';
 import {
   IVADAnalysisResponse,
-  TranscribeSegment,
   WebsocketTranscriptionResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
+import ChangeLanguageModal from '@/components/customs/Transcription/NewWorkflow/ChangeLanguageModal';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
+import { useVideoChunk } from '@/hooks/useVideoChunk';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { IPart } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
 import { SALINA } from '@/shared/endpoints/endpoints';
@@ -98,7 +102,6 @@ import {
   IVideoDataDB,
   IVideoTranscriptionDB,
   IWaveform,
-  TranscriptionType,
   useVideoStore,
 } from '@/zustand/stores/videoStore';
 import { formatDistanceStrict } from 'date-fns';
@@ -161,21 +164,22 @@ const VideoTranscription = () => {
   const queryClient = useQueryClient();
   const { socket, websocketIsConnected } = useWebSocket();
   const waveformRef = useRef<any>(null);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
-  const chatRoomIdParam = searchParams.get('rid');
   const tmpFileId = searchParams.get('tmpFileId');
   const fileSize = searchParams.get('fileSize');
   const fileType = searchParams.get('fileType');
   const projectId = searchParams.get('projectId');
   const translationLanguage = searchParams.get('translationLanguage');
 
-  const [, setInitialTranscript] = useState<TranscriptionType[]>([]);
-  const [, setInitialCloseCaption] = useState<TranscribeSegment[]>([]);
+  const { handleChangeLanguageCompletion } = useChangeLanguageStatus();
+
   const videoPortalNode = useMemo(() => createHtmlPortalNode(), []);
 
   const { jumpTime } = useMoveTime();
+  const { theme } = useTheme();
 
   const { pathname } = useLocation();
   const isInTranscriptionRoute =
@@ -225,6 +229,10 @@ const VideoTranscription = () => {
     isReprocessingEnabled,
     isTranscriptEditing,
     isTranslationsEditing,
+    isNotesClicked,
+    openChangeLanguageModal,
+    isChangeLanguageTriggered,
+    selectedTextData,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -247,6 +255,10 @@ const VideoTranscription = () => {
     'isReprocessingEnabled',
     'isTranscriptEditing',
     'isTranslationsEditing',
+    'isNotesClicked',
+    'openChangeLanguageModal',
+    'isChangeLanguageTriggered',
+    'selectedTextData',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -357,7 +369,14 @@ const VideoTranscription = () => {
   const { setIsTourOpen } = useJoyride();
   const { setStepIndex } = useOnboardingStore();
 
-  const { getVideoLinks, pushAudioToSieve } = useUploadVideo();
+  const {
+    getVideoLinks,
+    pushAudioToSieve,
+    getUploadLinks,
+    CompleteUploadRequest,
+  } = useUploadVideo();
+
+  const { handleChunkVideo } = useVideoChunk();
 
   const { data: audioVideoLinks } = getVideoLinks({
     payload: { process_id: id || '', file_type: 'mp4' },
@@ -365,9 +384,6 @@ const VideoTranscription = () => {
   });
 
   const [waveform, setWaveform] = useState<IWaveform>();
-  // const [showOnboardingVideo, setShowOnboardingVideo] = useState(
-  //   !user?.salina_walkthrough,
-  // );
 
   const handleTranscodedAudio = useCallback(async () => {
     if (audioVideoLinks && audioVideoLinks.data.presigned_urls.converted) {
@@ -422,6 +438,20 @@ const VideoTranscription = () => {
   };
 
   const [zoomSize, setZoomSize] = useState<number>(85);
+  const [chunckParts, setchunckParts] = useState<IPart[]>([]);
+  const [totalChunkSize, settotalChunkSize] = useState<number>(0);
+
+  const [params, setParams] = useState<{
+    uploadID: string;
+    fileSize: number;
+    fileType: string;
+    fileName: string;
+  }>({
+    uploadID: '',
+    fileSize: 0,
+    fileType: '',
+    fileName: '',
+  });
 
   const endTime = useMemo(
     () =>
@@ -517,6 +547,44 @@ const VideoTranscription = () => {
     setCurrentCloseCaption('');
   }, []);
 
+  const CompleteUploadProcess = async () => {
+    await CompleteUploadRequest({
+      upload_id: params.uploadID,
+      process_id: id || '',
+      parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
+    })
+      .then(async () => {
+        sessionStorage.removeItem('file');
+      })
+      .catch(async (error) => {
+        console.warn(error);
+      });
+  };
+
+  const handleChunking = async (videoBlob: any) => {
+    const uploadedFile = JSON.parse(sessionStorage.getItem('file') || '{}');
+
+    const response = await getUploadLinks({
+      process_id: id || '',
+      chunk_size: 10 * 1024 * 1024,
+      extension: 'mp4',
+      file_size: videoBlob.size,
+    });
+
+    setParams({
+      uploadID: response.upload_id || '',
+      fileSize: videoBlob.size,
+      fileType: 'mp4',
+      fileName: uploadedFile.name,
+    });
+
+    handleChunkVideo(videoBlob, response.presigned_url, setchunckParts).then(
+      (value) => {
+        settotalChunkSize(value);
+      },
+    );
+  };
+
   const initialMediasLoad = async () => {
     if (id) {
       const videoBase64 = await getVideoBase64IDB(id);
@@ -574,7 +642,6 @@ const VideoTranscription = () => {
       if (!transcript || !transcript.data || !transcript.isComplete) {
         setCallParagraphs(true);
         setTranscriptByParagraphs([]);
-        setInitialTranscript(transcript.data);
       } else {
         setTranscriptByParagraphs(transcript.data);
         if (transcript.isComplete) {
@@ -596,8 +663,6 @@ const VideoTranscription = () => {
       ) {
         setCallSegments(true);
         setCloseCaptionDetails([]);
-
-        setInitialCloseCaption(initialCloseCaption.data);
       } else {
         setCloseCaptionDetails(initialCloseCaption.data);
         if (initialCloseCaption.isComplete) {
@@ -647,6 +712,7 @@ const VideoTranscription = () => {
 
   const pushed = useRef<boolean>(false);
   const vadRetryCount = useRef<number>(0);
+  const hasChunked = useRef<boolean>(false); // track background chunking
 
   const pushToSieve = async ({
     url,
@@ -691,6 +757,13 @@ const VideoTranscription = () => {
     });
 
     setCurrentFileId(response.data.file_id);
+
+    hasChunked.current = true;
+    const videoBase64 = await getVideoBase64IDB(processid);
+
+    if (videoBase64) {
+      await handleChunking(videoBase64);
+    }
   };
 
   // 15 seconds expiration timer
@@ -754,6 +827,7 @@ const VideoTranscription = () => {
           })
           .catch((err: any) => {
             pushed.current = false;
+            hasChunked.current = false;
 
             if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
               toast({
@@ -774,6 +848,18 @@ const VideoTranscription = () => {
       }, 1000);
     }
   }, [audioVideoLinks, id]);
+
+  useEffect(() => {
+    if (
+      totalChunkSize === chunckParts.length &&
+      id &&
+      params.fileType === 'mp4'
+    ) {
+      setTimeout(() => {
+        CompleteUploadProcess();
+      }, 1000);
+    }
+  }, [totalChunkSize, chunckParts, id, params.fileType]);
 
   useEffect(() => {
     if (id) {
@@ -822,8 +908,8 @@ const VideoTranscription = () => {
       const wavesurfer = WaveSurfer.create({
         container: '#waveform',
         height: 'auto',
-        waveColor: '#717171',
-        progressColor: '#717171',
+        waveColor: theme === 'light' ? '#717171' : '#AEAEB2',
+        progressColor: theme === 'light' ? '#717171' : '#AEAEB2',
         hideScrollbar: true,
         cursorWidth: 0,
         minPxPerSec:
@@ -867,7 +953,7 @@ const VideoTranscription = () => {
 
       return () => wavesurfer.destroy();
     }
-  }, [waveform, transcodedData.audio_base64]);
+  }, [waveform, transcodedData.audio_base64, theme]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -898,14 +984,16 @@ const VideoTranscription = () => {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
         }
 
-        if (!isReprocessingEnabled) {
+        if (isChangeLanguageTriggered) {
+          handleChangeLanguageCompletion({ processId: id || '' });
+        } else if (!isReprocessingEnabled) {
           setTimeout(() => {
             getMissingTranscripts(id || '');
           }, 500);
         }
       }
     });
-  }, []);
+  }, [isChangeLanguageTriggered, selectedTextData]);
 
   useEffect(() => {
     type StatusResponse = { status: string; message: string };
@@ -990,19 +1078,6 @@ const VideoTranscription = () => {
                 confidence: word.confidence,
               };
             }),
-            // words: item.segments.flatMap((segment) => {
-            //   return segment.words.map((word) => {
-            //     return {
-            //       _id: word._id,
-            //       timestamp_end: word.timestamp_end,
-            //       timestamp_start: word.timestamp_start,
-            //       timestamp_text: word.word,
-            //       speaker: word.speaker || '',
-            //       version: 0,
-            //       confidence: word.confidence,
-            //     };
-            //   });
-            // }),
           };
         });
 
@@ -1200,7 +1275,7 @@ const VideoTranscription = () => {
           <SideBarHeahder className="bg-nav-main">
             <div
               className={cn(
-                'flex w-full items-center p-1',
+                'flex w-full items-center p-1 px-4',
                 (isTranscriptEditing || isTranslationsEditing) &&
                   'pointer-events-none opacity-50',
               )}
@@ -1215,7 +1290,7 @@ const VideoTranscription = () => {
                     onClick={() => setActiveSidePannel([])}
                     className="m-0 ml-auto p-2 text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                     variant="ghost"
-                    icon={<Icon.Close className="h-5 w-5" />}
+                    icon={<Icon.Close className="size-5" />}
                   />
                 </TooltipWrapper>
               </div>
@@ -1254,12 +1329,16 @@ const VideoTranscription = () => {
                     <OutPortal node={videoPortalNode} />
                   )}
                   {activeSidePannel.includes('chat') && (
+                    <TranscriptChatParent />
+                  )}
+
+                  {activeSidePannel.includes('notes') && (
                     <>
-                      {chatRoomIdParam && (
+                      {!isNotesClicked && (
                         <SideBarHeahder>
-                          <div className="flex w-full items-center p-1 px-3">
+                          <div className="flex w-full items-center p-1 px-6 pt-6">
                             <p className="text-[1.2rem] font-semibold text-text-paragraph">
-                              Chat
+                              Notes
                             </p>
                             <Button
                               onClick={() => setActiveSidePannel([])}
@@ -1270,25 +1349,6 @@ const VideoTranscription = () => {
                           </div>
                         </SideBarHeahder>
                       )}
-                      <TranscriptChatParent />
-                    </>
-                  )}
-
-                  {activeSidePannel.includes('notes') && (
-                    <>
-                      <SideBarHeahder>
-                        <div className="flex w-full items-center p-1 px-3">
-                          <p className="text-[1.2rem] font-semibold text-text-paragraph">
-                            Notes
-                          </p>
-                          <Button
-                            onClick={() => setActiveSidePannel([])}
-                            className="m-0 ml-auto p-2 text-text-paragraph hover:bg-transparent hover:text-text-paragraph"
-                            variant="ghost"
-                            icon={<Icon.Close className="h-5 w-5" />}
-                          />
-                        </div>
-                      </SideBarHeahder>
                       <TranscriptNotes />
                     </>
                   )}
@@ -1390,18 +1450,10 @@ const VideoTranscription = () => {
           }
         />
       )}
-      {/* {showOnboardingVideo && !fileId && (
-        <Modal
-          rootClassName="!bg-transparent fixed left-[5%] bottom-[5%] flex justify-start items-end"
-          className="border shadow-xl border-stroke-card"
-          open={showOnboardingVideo}
-          onClose={() => setShowOnboardingVideo(false)}
-          children={<VideoPipModal />}
-        />
-      )} */}
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      {openChangeLanguageModal && <ChangeLanguageModal />}
       <AlertDialog open={noSpeechDetected.open}>
         <AlertDialogContent>
           <AlertDialogHeader>

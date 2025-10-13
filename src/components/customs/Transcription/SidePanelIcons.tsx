@@ -36,31 +36,38 @@ const SidePanelIcons = () => {
 
   // ********************* HOOKS *********************
 
+  const handlePanelToggle = (panelId: string) => {
+    const isCurrentlyActive = activeSidePannel.includes(panelId);
+
+    if (isCurrentlyActive) {
+      // If panel is active, remove it (collapse)
+      const newActivePanels = activeSidePannel.filter(
+        (panel) => panel !== panelId,
+      );
+      setActiveSidePannel(newActivePanels);
+    } else {
+      // If panel is not active, set it as the only active panel
+      setActiveSidePannel([panelId]);
+    }
+
+    if (!isInPiP) {
+      videoControls({ play: false });
+    }
+  };
+
   const sidePanelIcons = [
     {
       id: 'video',
       icon: <Icon.VideoToggle className="h-5 w-5 text-icon-main" />,
       content: 'Show video',
-      onClick: () => {
-        setActiveSidePannel(['video']);
-
-        if (!isInPiP) {
-          videoControls({ play: false });
-        }
-      },
+      onClick: () => handlePanelToggle('video'),
       tooltipContent: `${activeSidePannel.includes('video') ? 'Hide' : 'Show'} video`,
     },
     {
       id: 'chat',
       icon: <Icon.ChatBubbleIcon className="h-5 w-5 text-icon-main" />,
       content: 'Show chat',
-      onClick: () => {
-        setActiveSidePannel(['chat']);
-
-        if (!isInPiP) {
-          videoControls({ play: false });
-        }
-      },
+      onClick: () => handlePanelToggle('chat'),
       tooltipContent: `${activeSidePannel.includes('chat') ? 'Hide' : 'Show'} chat`,
       disabled: status !== 'complete',
     },
@@ -68,28 +75,15 @@ const SidePanelIcons = () => {
       id: 'notes',
       icon: <Icon.Note className="h-5 w-5 text-icon-main" />,
       content: 'Show notes',
-      onClick: () => {
-        setActiveSidePannel(['notes']);
-
-        if (!isInPiP) {
-          videoControls({ play: false });
-        }
-      },
+      onClick: () => handlePanelToggle('notes'),
       tooltipContent: `${activeSidePannel.includes('notes') ? 'Hide' : 'Show'} notes`,
     },
     {
       id: 'transcript',
       icon: <Icon.SpeechToText className="h-5 w-5 text-icon-main" />,
       content: 'Show transcript',
-      onClick: () => {
-        setActiveSidePannel(['transcript']);
-
-        if (!isInPiP) {
-          videoControls({ play: false });
-        }
-      },
+      onClick: () => handlePanelToggle('transcript'),
       tooltipContent: `${activeSidePannel.includes('transcript') ? 'Hide' : 'Show'} transcript`,
-
       disabled: !makewithsalina,
     },
   ];
@@ -107,9 +101,12 @@ const SidePanelIcons = () => {
         });
 
         return (
-          <TooltipWrapper side="left" content={icon.tooltipContent}>
+          <TooltipWrapper
+            key={icon.id}
+            side="left"
+            content={icon.tooltipContent}
+          >
             <Button
-              key={icon.id}
               onClick={() => {
                 if (showPdfViewer) {
                   setShowPdfViewer(false);

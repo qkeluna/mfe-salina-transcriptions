@@ -52,11 +52,10 @@
     --color-neutral-stroke: 237 237 237;
     --color-neutral-stroke-card: 243 243 243;
     --color-neutral-card: 249 249 249;
-    --color-neutral-card-hover: 235 234 233;
     --color-lighter-gray: 234 234 234;
     --color-mid-gray: 185 185 185;
     --color-dark-gray: 113 113 122;
-    --color-neutral-tooltip: 250 249 246;
+    --color-neutral-tooltip: 245 245 245;
 
     /* Accent Colors */
     --color-purple-light: 241 230 252;
@@ -73,21 +72,40 @@
     --color-background-translated: 251 250 248;
     --color-button-new-chat: var(--color-button-secondary);
     --color-message-bar-files: var(--color-lighter-gray);
-    --color-message-bar-main: var(--color-neutral-cream);
+    --color-message-bar-main: var(--color-background-neutral);
     --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 228 228 231;
     --color-card-main: var(--color-neutral-card);
     --color-input-and-foreground-main: var(--color-neutral-white);
-    --color-input-field: var(--color-neutral-white);
+    --color-input-field: var(--color-background-neutral);
     --color-input-custom-textarea: var(--color-neutral-white);
     --color-nav-main: var(--color-background-neutral);
     --color-home-card: var(--color-background-neutral);
-    --color-language-dropdown-nav: 231 239 245;
+    --color-home-field: var(--color-background-neutral);
+    --color-language-dropdown-nav: var(--color-neutral-white);
+    --color-language-dropdown-nav-dark: var(--color-neutral-card);
     --color-single-folder: var(--color-lighter-gray);
     --color-code-block: 43 43 43;
     --color-skeleton-main: 232 232 232;
     --color-note-card: var(--color-neutral-card);
     --color-tooltip-main: var(--color-neutral-tooltip);
+
+    --color-popup-menu: 249 249 249;
+    --color-collection-card: var(--color-lighter-gray);
+    --color-card-button: var(--color-background-neutral);
+    --color-card-hover: var(--color-button-tertiary-hover);
+    --color-disabled-main: 224 80 68;
+    --opacity-disabled-main: 0.25;
+    --color-textarea-main: var(--color-background-neutral);
+    --color-header-card: var(--color-button-tertiary-hover);
+    --color-header-button: var(--color-background-neutral);
+    --color-header-search: var(--color-neutral-white);
+    --color-single-file: var(--color-neutral-card);
+    --color-timeline-bg: 251 250 248;
+    --color-timeline-card: var(--color-neutral-white);
+    --color-timeline-add-card: 224 223 221;
+    --color-audio-visualizer: var(--color-neutral-white);
+    --color-highlight-popover: 51 51 51;
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -111,17 +129,29 @@
 
     /* hover */
     --color-hover-main: var(--color-background-neutral);
-    --color-hover-icon: 235 234 233;
-    --color-hover-dropdown: 235 234 233;
+    --color-hover-icon: var(--color-button-tertiary-hover);
+    --color-hover-dropdown: var(--color-button-tertiary-hover);
+    --color-hover-home-dropdown: var(--color-button-tertiary-hover);
     --color-hover-suggested-replies: 15 23 43;
     --color-hover-card: var(--color-neutral-white);
     --color-hover-collection-modal: 246 248 252;
-    --color-hover-button-chat: var(--color-lighter-gray);
+    --color-hover-source-option: var(--color-button-tertiary-hover);
     --color-hover-disabled: 224 224 224;
+    --color-hover-button-chat: var(--color-neutral-white);
+    --color-hover-collection-card: var(--color-button-tertiary-hover);
+    --color-hover-onboarding-tooltip: var(--color-button-tertiary-hover);
 
     /* shadow */
     --color-shadow-main: 0 0 0;
     --radius: 0.5rem;
+    --shadow-message-bar-default: 0px 1px 2px 0px rgba(0, 0, 0, 0.06);
+    --shadow-message-bar-focused: 0px 4px 8px 0px rgba(0, 0, 0, 0.04),
+      0px 12px 24px 0px rgba(0, 0, 0, 0.03),
+      0px 20px 40px 0px rgba(0, 0, 0, 0.01);
+    --shadow-inputfield-focused: 0px 12px 24px 0px rgba(0, 0, 0, 0.02),
+      0px 0px 6px 0px rgba(0, 0, 0, 0.04), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+    --shadow-pop-up-default: 0px 4px 10px 0px rgba(0, 0, 0, 0.05),
+      0px -1px 10px 0px rgba(0, 0, 0, 0.05);
 
     /* scrollbar */
     --scrollbar-color: rgba(228, 228, 231, 1);
@@ -131,26 +161,45 @@
   /* Dark Mode Colors */
   html.dark {
     /* background */
-    --color-background-main: 43 42 39; /* 32 32 32 */
+    --color-background-main: 38 38 38;
     --color-background-home-agents: 38 37 35;
-    --color-background-translated: 57 57 55;
+    --color-background-translated: 47 47 47;
     --color-button-new-chat: var(--color-brand-primary);
     --color-message-bar-files: 57 57 55;
-    --color-message-bar-main: 57 57 55;
+    --color-message-bar-main: 48 50 53;
     --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 57 57 55;
-    --color-card-main: 32 32 32; /* 57 57 55 */
-    --color-input-and-foreground-main: 43 42 39;
-    --color-input-field: 32 32 32;
+    --color-card-main: 47 47 47; /* 57 57 55 */
+    --color-input-and-foreground-main: 48 50 53;
+    --color-input-field: 38 38 38;
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
     --color-home-card: 32 32 32; /* 57 57 55 */
-    --color-language-dropdown-nav: 57 57 55;
-    --color-single-folder: 57 57 55;
+    --color-home-field: 48 50 53;
+    --color-language-dropdown-nav: 53 53 53;
+    --color-language-dropdown-nav-dark: 32 32 32;
+    --color-single-folder: 47 47 47;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
     --color-note-card: 57 57 55;
-    --color-tooltip-main: 43 42 39;
+    --color-tooltip-main: 38 40 44;
+
+    --color-popup-menu: 53 53 53; /* 38 38 38 */
+    --color-collection-card: 48 50 53;
+    --color-card-button: 58 58 58; /* 32 32 32 */
+    --color-card-hover: 32 32 32;
+    --color-disabled-main: 90 92 96;
+    --opacity-disabled-main: 1;
+    --color-textarea-main: 48 50 53;
+    --color-header-card: 48 50 53;
+    --color-header-button: 32 32 32;
+    --color-header-search: 38 40 44;
+    --color-single-file: 47 47 47;
+    --color-timeline-bg: var(--color-button-secondary-hover);
+    --color-timeline-card: 47 47 47;
+    --color-timeline-add-card: 124 124 124;
+    --color-audio-visualizer: 58 58 58;
+    --color-highlight-popover: var(--color-button-secondary-hover);
 
     /* icon */
     --color-icon-main: var(--color-neutral-white);
@@ -175,14 +224,24 @@
     --color-hover-main: 108 106 96;
     --color-hover-icon: 45 45 45;
     --color-hover-dropdown: 108 106 96;
+    --color-hover-home-dropdown: 38 40 44;
     --color-hover-suggested-replies: 108 106 96;
     --color-hover-card: 44 44 43;
     --color-hover-collection-modal: 45 45 45;
-    --color-hover-button-chat: 43 42 39;
+    --color-hover-source-option: 45 45 45;
     --color-hover-disabled: 32 32 32;
+    --color-hover-button-chat: 38 40 44; /* 43 42 39 */
+    --color-hover-collection-card: 53 53 53;
+    --color-hover-onboarding-tooltip: 123 123 128;
 
     /* shadow */
     --color-shadow-main: 0 0 0;
+    --shadow-message-bar-default: 0px 1px 2px 0px rgba(0, 0, 0, 0.06),
+      0px 2px 4px 0px rgba(0, 0, 0, 0.04);
+    --shadow-message-bar-focused: 0px 12px 24px 0px rgba(0, 0, 0, 0.02),
+      0px 0px 6px 0px rgba(0, 0, 0, 0.04), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+    --shadow-inputfield-focused: 0px 12px 24px 0px rgba(0, 0, 0, 0.02),
+      0px 0px 6px 0px rgba(0, 0, 0, 0.04), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
 
     /* scrollbar */
     --scrollbar-color: rgba(121, 121, 123, 1);
@@ -238,7 +297,11 @@
 }
 
 .gradient {
-  background: linear-gradient(270deg, #e4e4e4, #f5f5f5);
+  background: linear-gradient(
+    270deg,
+    rgb(var(--color-skeleton-main)),
+    rgb(var(--color-background-neutral))
+  );
   background-size: 200% 200%;
   animation: gradient 1.8s ease-in-out infinite;
 }
@@ -268,5 +331,6 @@
 }
 
 .__floater__arrow svg polygon {
-  fill: rgb(var(--color-background-main));
+  /* fill: rgb(var(--color-background-main)); */
+  display: none !important;
 }

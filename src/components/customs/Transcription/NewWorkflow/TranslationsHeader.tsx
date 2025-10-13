@@ -610,7 +610,7 @@ const TranslationsHeader = () => {
     >
       <div
         className={cn(
-          'relative flex gap-2 bg-input-and-foreground-main p-2',
+          'relative flex gap-2 bg-background-main p-2',
           !hideTranslatedData && `px-${isInSentenceRoute ? '3' : '10'}`,
           isInChapterRoute && 'invisible',
           isTranslationsEditing && 'pointer-events-none opacity-50',

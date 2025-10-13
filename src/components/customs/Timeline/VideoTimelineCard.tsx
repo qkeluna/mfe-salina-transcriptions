@@ -23,10 +23,8 @@ import { useSearchParams } from 'react-router-dom';
 interface Props {
   zoomSize: number;
   transcript: TranscribeSegment;
-  endTime: string;
   onChange: (duration: number) => void;
   isWaveformReady: boolean;
-  transcription?: TranscribeSegment[];
   segmentBefore: TranscribeSegment;
   segmentAfter: TranscribeSegment;
 }
@@ -36,10 +34,8 @@ export const VideoTimelineCard = memo(
     transcript,
     segmentBefore,
     segmentAfter,
-    endTime,
     onChange,
     isWaveformReady,
-    transcription,
   }: Props) => {
     const queryClient = useQueryClient();
     const { videoDuration } = videoPlayerStore(['videoDuration']);
@@ -77,18 +73,11 @@ export const VideoTimelineCard = memo(
     const cardWidth = useMemo(
       () =>
         timestampToWidth(
-          pxToTimestamp(cardAlignmentStart, zoomSize ?? 70) as string,
+          transcript.timestamp_start as string,
           transcript.timestamp_end as string,
           zoomSize,
         ),
-      [
-        transcript,
-        zoomSize,
-        cardAlignmentStart,
-        cardAlignmentEnd,
-        closeCaptionDetails,
-        transcription,
-      ],
+      [transcript.timestamp_start, transcript.timestamp_end, zoomSize],
     );
 
     const [cardParagraphWidth, setCardParagraphWidth] = useState(
@@ -469,6 +458,7 @@ export const VideoTimelineCard = memo(
       document.addEventListener('mouseup', handleMouseUp);
     };
 
+    // Update card alignment when timestamps or zoom changes
     useEffect(() => {
       setCardAlignmentStart(
         timestampToWidth(
@@ -484,11 +474,16 @@ export const VideoTimelineCard = memo(
           zoomSize,
         ),
       );
-    }, [endTime, zoomSize, transcript, transcription, closeCaptionDetails]);
+    }, [transcript.timestamp_start, transcript.timestamp_end, zoomSize]);
+
+    // Update paragraph width when card width changes
+    useEffect(() => {
+      setCardParagraphWidth(cardWidth - 35);
+    }, [cardWidth]);
 
     return (
       <div
-        className="absolute z-10 flex cursor-pointer rounded-[4px] py-1"
+        className="absolute z-10 flex cursor-pointer rounded-[4px] py-[6px]"
         style={{
           left: cardAlignmentStart,
           right: cardAlignmentEnd,
@@ -496,7 +491,7 @@ export const VideoTimelineCard = memo(
           minWidth: 10,
         }}
         title={transcript.timestamp_text}
-        onDoubleClick={() => {
+        onClick={() => {
           jumpTime({
             time: timestampToSeconds(transcript.timestamp_start),
             // playVideo: true,
@@ -509,11 +504,11 @@ export const VideoTimelineCard = memo(
         }}
       >
         {/* Transcript Card */}
-        <div className="relative rounded-[4px] px-2 py-1">
-          <div className="card-container active-container flex h-[38px] w-full select-none items-center rounded-[4px] bg-background-main text-xs leading-[14.52px] text-text-paragraph hover:bg-hover-main">
+        <div className="relative rounded-[4px] px-2">
+          <div className="card-container active-container flex h-[44px] w-full select-none items-center rounded-[4px] bg-timeline-card text-xs leading-[14.52px] text-text-paragraph hover:bg-timeline-card/80">
             {/* thumb left for adjusting the width from the left side */}
             <div
-              className="thumb absolute left-1 h-[38px] w-2"
+              className="thumb absolute left-1 h-[44px] w-2"
               style={{
                 borderTopLeftRadius: '4px',
                 borderBottomLeftRadius: '4px',
@@ -555,7 +550,7 @@ export const VideoTimelineCard = memo(
             </div>
             {/* thumb right for adjusting the width from the right side */}
             <div
-              className="thumb absolute right-[8px] h-[38px] w-2"
+              className="thumb absolute right-[8px] h-[44px] w-2"
               style={{
                 borderTopRightRadius: '4px',
                 borderBottomRightRadius: '4px',
@@ -577,6 +572,20 @@ export const VideoTimelineCard = memo(
           </div>
         </div>
       </div>
+    );
+  },
+  (prevProps, nextProps) => {
+    // Re-render if transcript timestamps change
+    return (
+      prevProps.transcript.timestamp_start ===
+        nextProps.transcript.timestamp_start &&
+      prevProps.transcript.timestamp_end ===
+        nextProps.transcript.timestamp_end &&
+      prevProps.transcript._id === nextProps.transcript._id &&
+      prevProps.transcript.timestamp_text ===
+        nextProps.transcript.timestamp_text &&
+      prevProps.zoomSize === nextProps.zoomSize &&
+      prevProps.isWaveformReady === nextProps.isWaveformReady
     );
   },
 );

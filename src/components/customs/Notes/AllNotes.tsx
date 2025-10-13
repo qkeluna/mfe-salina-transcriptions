@@ -20,10 +20,12 @@
 /* eslint-disable no-underscore-dangle */
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { containerVariants, slideUpVariants } from '@/lib/animations';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import {
@@ -33,6 +35,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import EmptySearch from '../EmptySearch/EmptySearch';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleNoteCard from './SingleNoteCard';
@@ -56,7 +59,6 @@ const AllNotes = ({
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const makewithsalinaroute = pathname.includes('makewithsalina');
   const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
@@ -69,6 +71,11 @@ const AllNotes = ({
   // const sortQuery = searchParams.get('sort');
 
   const { ref, inView } = useInView();
+
+  // State to track animation completion for each page
+  const [completedAnimationPages, setCompletedAnimationPages] = useState<
+    Set<number>
+  >(new Set());
 
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
@@ -100,6 +107,58 @@ const AllNotes = ({
   });
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
+
+  // Calculate animation completion time for each page
+  useEffect(() => {
+    if (infiniteNotesData?.pages) {
+      const timers: NodeJS.Timeout[] = [];
+
+      infiniteNotesData.pages.forEach((page, pageIndex) => {
+        const pageNotes = page.data;
+        const pageNumber = pageIndex + 1;
+
+        // Skip if this page animation is already completed
+        if (completedAnimationPages.has(pageNumber)) return;
+
+        // Calculate total animation duration for this page:
+        // delayChildren (0.1) + (numberOfNotes - 1) * staggerChildren (0.08) + duration (0.42)
+        const totalAnimationDuration =
+          0.1 + (pageNotes.length - 1) * 0.08 + 0.42;
+
+        const timer = setTimeout(() => {
+          setCompletedAnimationPages((prev) => new Set(prev).add(pageNumber));
+        }, totalAnimationDuration * 1000); // Convert to milliseconds
+
+        timers.push(timer);
+      });
+
+      return () => {
+        timers.forEach((timer) => clearTimeout(timer));
+      };
+    }
+    return undefined;
+  }, [infiniteNotesData?.pages]);
+
+  // Reset animation state when data changes (e.g., new search, sort, etc.)
+  useEffect(() => {
+    setCompletedAnimationPages(new Set());
+  }, [searchQuery, sortTitle]);
+
+  // Helper function to check if previous page animation is complete
+  const isPreviousPageAnimationComplete = () => {
+    if (!infiniteNotesData?.pages) return false;
+
+    const currentPageCount = infiniteNotesData.pages.length;
+
+    // For the first page, always allow skeleton (no previous page)
+    if (currentPageCount === 1) return true;
+
+    // For subsequent pages, check if the previous page animation is complete
+    const previousPageNumber = currentPageCount - 1;
+    const isComplete = completedAnimationPages.has(previousPageNumber);
+
+    return isComplete;
+  };
 
   /**
    * Creates a new note with default content.
@@ -194,28 +253,41 @@ const AllNotes = ({
 
   return (
     <div className="flex h-full w-full flex-col gap-4">
-      {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
-        <EmptyDashboard
-          create={handleCreateNewNote}
-          isLoading={isCreatingNewNote}
-        />
+        <div className="flex w-full items-center justify-center p-2">
+          {searchQuery ? (
+            <EmptySearch
+              title="No notes found"
+              description={`We couldn't find any notes matching your search. Try searching by note title or content keywords, or clear your search to see all notes.`}
+              icon="chat"
+            />
+          ) : (
+            <EmptyDashboard
+              create={handleCreateNewNote}
+              isLoading={isCreatingNewNote}
+            />
+          )}
+        </div>
       ) : (
         <>
-          <div
+          <motion.div
             className={cn(
               'grid gap-4 pb-8',
-              noteId || makewithsalinaroute || chatroute || documentroute
-                ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
-                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
               isPasteToNotes && disabled && 'pointer-events-none opacity-50',
             )}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
           >
             {/* @ts-ignore */}
             {true &&
               notes.map((item, index) => (
-                <div key={`${item}-${index}`}>
+                <motion.div
+                  key={`${item}-${index}`}
+                  variants={slideUpVariants}
+                  layout
+                >
                   {isPasteToNotes ? (
                     <SingleNoteChip
                       item={item}
@@ -232,27 +304,34 @@ const AllNotes = ({
                       key={item._id}
                     />
                   )}
-                </div>
+                </motion.div>
               ))}
 
             {hasNextPage && (
               <div ref={ref}>
-                {isFetchingNextPage && (
-                  <div
+                {(() => {
+                  const shouldShowSkeleton =
+                    isFetchingNextPage && isPreviousPageAnimationComplete();
+                  return shouldShowSkeleton;
+                })() && (
+                  <motion.div
                     className={cn(
                       'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3 }}
                   >
                     {Array.from({ length: 4 }, (_, index) => (
                       <NotesCardSkeleton key={`skeleton-${index}`} />
                     ))}
-                  </div>
+                  </motion.div>
                 )}
               </div>
             )}
-          </div>
+          </motion.div>
         </>
       )}
     </div>

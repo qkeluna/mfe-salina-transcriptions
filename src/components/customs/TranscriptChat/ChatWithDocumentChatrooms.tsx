@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
@@ -35,6 +36,8 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import EmptySearch from '../EmptySearch/EmptySearch';
 
 type Props = {
   chatDrawer?: boolean;
@@ -103,6 +106,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const fileIdFromParams = searchParams.get('fileId');
+  const searchQuery = searchParams.get('query');
 
   const createChatRoomFn = async ({ file_id }: { file_id?: string }) => {
     const payload = {
@@ -196,7 +200,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main px-6 py-4 text-text-paragraph',
+        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main py-4 text-text-paragraph',
         showChatroom && 'w-full space-y-[0.8rem] p-0 pt-2',
       )}
     >
@@ -329,6 +333,30 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         )
       )}
 
+      {!isLoadingChatroom && chatRoomMemo.length === 0 && (
+        <div className="flex w-full items-center justify-center p-2">
+          {searchQuery ? (
+            <EmptySearch
+              title="No chats found"
+              description={`We couldn't find any chats matching your search.
+Try different keywords or clear your search to see all chats.`}
+              icon="chat"
+            />
+          ) : (
+            <EmptyDashboard
+              customMessage={{
+                heading: 'No chats created',
+                label: 'You don’t have any chats yet, start a new chat here.',
+                cta: '',
+                icon: (
+                  <Icon.ChatBubbleIcon className="size-6 stroke-[#050505] text-[#050505]" />
+                ),
+              }}
+            />
+          )}
+        </div>
+      )}
+
       <AlertDialog open={openDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -346,6 +374,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
             <Button
               id="cancel-alert-button-chathome"
               variant="outline"
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => setOpenDeleteDialog(false)}
             >
               Cancel

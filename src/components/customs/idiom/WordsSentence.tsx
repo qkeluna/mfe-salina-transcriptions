@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -81,6 +82,7 @@ const WordsSentence = ({ wordsArray }: Props) => {
             }}
           >
             <p
+              id={`text-id-${textData.timestamp_start || textData._id}`}
               className={cn(
                 'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] !text-transcript hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
                 confidenceColor(

@@ -161,7 +161,7 @@ const BotChat = ({
     background:
       theme === 'light'
         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+        : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
     backgroundSize: 'cover',
   });
 
@@ -421,7 +421,7 @@ const BotChat = ({
       background:
         currentTheme === 'light'
           ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+          : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
       backgroundSize: 'cover',
     });
   }, [theme]);
@@ -646,15 +646,32 @@ const BotChat = ({
                       </ol>
                     ),
                     li: ({ children, ...props }) => (
-                      <li className="text-default ml-5 list-disc" {...props}>
+                      <li
+                        className="text-default wrap-break-word ml-5 max-w-full list-disc break-words"
+                        {...props}
+                      >
                         {children}
                       </li>
                     ),
                     blockquote: ({ children, ...props }) => (
                       <blockquote
-                        className="text-default mt-6 border-l-2 pl-6 italic"
+                        className="text-default mt-6 pl-6 italic"
+                        style={{
+                          position: 'relative',
+                        }}
                         {...props}
                       >
+                        <div
+                          style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: '2px',
+                            backgroundColor: `rgb(var(--color-text-paragraph))`,
+                            opacity: 0.3,
+                          }}
+                        />
                         {children}
                       </blockquote>
                     ),

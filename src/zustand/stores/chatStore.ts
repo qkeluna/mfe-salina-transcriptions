@@ -86,6 +86,9 @@ export interface ChatStore {
 
   isMessageBarFocused: boolean;
   setIsMessageBarFocused: (value: boolean) => void;
+
+  selectedText: string;
+  setSelectedText: (value: string) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -182,6 +185,9 @@ const chatStore = create<ChatStore>()((set) => {
     isMessageBarFocused: false,
     setIsMessageBarFocused: (value: boolean) =>
       set({ isMessageBarFocused: value }),
+
+    selectedText: '',
+    setSelectedText: (value: string) => set({ selectedText: value }),
   };
 });
 

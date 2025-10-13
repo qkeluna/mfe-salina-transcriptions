@@ -539,12 +539,12 @@ export const SpeakerAssignmentModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="border-stroke-card sm:!max-w-[800px]">
+      <DialogContent className="bg-background-main sm:!max-w-[800px]">
         <DialogTitle className="-mt-2 text-sm font-bold">
           <h2>Identify Speakers</h2>
         </DialogTitle>
 
-        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-stroke-card" />
+        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-placeholder-dark" />
 
         {isLoading ? (
           <div className="py-6 text-text-paragraph">Loading speakers...</div>
@@ -584,7 +584,7 @@ export const SpeakerAssignmentModal = ({
 
                     <div
                       className={cn(
-                        'hidden w-80 border-b border-stroke-card bg-red-500/0 pt-2',
+                        'hidden w-80 border-b border-placeholder-dark bg-red-500/0 pt-2',
                         isFullscreen && 'bg-black/50',
                       )}
                     >
@@ -604,12 +604,13 @@ export const SpeakerAssignmentModal = ({
                       value={getSpeakerDisplayName()}
                       onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="Enter speaker name"
+                      className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused focus:ring-1"
                     />
                   </div>
                 </div>
 
                 {/* Text section */}
-                <div className="scrollbar -mb-4 -mr-5 -mt-3 max-h-[317px] w-5/6 space-y-2 overflow-y-auto border-l-2 border-l-stroke-card p-4">
+                <div className="scrollbar -mb-4 -mr-5 -mt-3 max-h-[317px] w-5/6 space-y-2 overflow-y-auto border-l border-l-placeholder-dark p-4">
                   {currentSpeaker.segments.map((segment, idx) => {
                     // const newTime = timestampToSeconds(segment.timestamp_start);
                     return (
@@ -669,10 +670,10 @@ export const SpeakerAssignmentModal = ({
                             </div>
                           )}
                         </div>
-                        <div className="mb-4 mr-20 mt-2 flex gap-4 pl-5 text-start text-xs text-text-paragraph">
+                        <div className="mb-4 mr-20 mt-2 flex gap-2 p-1 pl-5 text-start text-xs text-text-paragraph">
                           <div
                             className={cn(
-                              'flex items-center gap-1 bg-card-main px-2',
+                              'flex items-center gap-1 rounded-[4px] bg-card-main px-2',
                               theme === 'light' && 'bg-background-500',
                             )}
                           >
@@ -684,7 +685,7 @@ export const SpeakerAssignmentModal = ({
                           </div>
                           <div
                             className={cn(
-                              'flex items-center gap-1 bg-card-main px-2',
+                              'flex items-center gap-1 rounded-[4px] bg-card-main px-2',
                               theme === 'light' && 'bg-background-500',
                             )}
                           >
@@ -695,7 +696,7 @@ export const SpeakerAssignmentModal = ({
                             <span>{segment.timestamp_end}</span>
                           </div>
                         </div>
-                        <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
+                        <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-placeholder-dark" />
                       </div>
                     );
                   })}
@@ -705,7 +706,7 @@ export const SpeakerAssignmentModal = ({
           </div>
         )}
 
-        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-stroke-card" />
+        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-placeholder-dark" />
         <div
           className={cn(
             '-mx-6 -mb-6 -mt-4 rounded-b-lg bg-card-main p-4 text-black',
@@ -714,10 +715,10 @@ export const SpeakerAssignmentModal = ({
         >
           <div className="flex justify-between gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={handlePrevious}
               disabled={currentSpeakerIndex === 0}
-              className="rounded-md bg-white px-4 py-2 text-black hover:bg-red-500/90 hover:text-white"
+              className="rounded-md bg-white px-4 py-2 text-black hover:bg-white/70"
             >
               Previous
             </Button>
@@ -726,7 +727,7 @@ export const SpeakerAssignmentModal = ({
               <Button
                 variant="outline"
                 onClick={handleAutoNameSpeakers}
-                className="rounded-md bg-white px-4 py-2 text-black hover:bg-red-500/90 hover:text-white"
+                className="rounded-md border-none bg-card-button px-4 py-2 text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               >
                 Skip
               </Button>
@@ -734,8 +735,8 @@ export const SpeakerAssignmentModal = ({
               {isLastSpeaker ? (
                 <Button
                   onClick={handleApply}
-                  className="rounded-md px-4 py-2 hover:bg-red-500/90 hover:text-white"
-                  variant="secondary"
+                  className="rounded-md px-4 py-2"
+                  variant="default"
                 >
                   Update Speakers
                 </Button>
