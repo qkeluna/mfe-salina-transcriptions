@@ -11,13 +11,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ModeToggleIcon, ModeToggleItems } from '@/components/ui/mode-toggle';
+import { useTheme } from '@/components/ui/theme-provider';
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/ui/theme-provider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import {
   ProfileSidebarItem,
@@ -58,14 +58,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   const { pathname } = location;
   const { theme } = useTheme();
 
-  const navigate = useNavigate();
-
   const sidebarItems = [
     {
       key: 'home',
       label: 'New Chat',
       onClick: () => {
-        window.location.href = `${window.location.origin}/chats`;
+        window.location.href = `${window.location.origin}/home`;
       },
       icon: <PlusWithCircle className="text-icon-main" />,
       route: '/home',
@@ -93,7 +91,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'projects',
       label: 'Projects',
       onClick: () => {
-        navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
+        window.location.href = `${window.location.origin}${MAIN_ROUTES.PROJECTS.DASHBOARD}`;
       },
       icon: (
         <FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
@@ -206,7 +204,8 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                         <p
                           className={cn(
                             'flex w-full items-center gap-2 text-xs font-normal text-icon-main',
-                            item.key !== 'profile' && 'capitalize',
+                            item.key.toLowerCase() !== 'profile' &&
+                              'capitalize',
                           )}
                         >
                           {item.child.dropdownTrigger}
