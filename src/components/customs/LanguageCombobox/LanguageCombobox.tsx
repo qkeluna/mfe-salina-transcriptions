@@ -16,12 +16,19 @@ interface LanguageComboboxProps {
 }
 
 const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
-  const { videoDetails, setReprocessLanguage, reprocessLanguage } =
-    transcribeStore([
-      'videoDetails',
-      'setReprocessLanguage',
-      'reprocessLanguage',
-    ]);
+  const {
+    videoDetails,
+    setReprocessLanguage,
+    reprocessLanguage,
+    setCurrentLanguageValue,
+    currentLanguageValue,
+  } = transcribeStore([
+    'videoDetails',
+    'setReprocessLanguage',
+    'reprocessLanguage',
+    'setCurrentLanguageValue',
+    'currentLanguageValue',
+  ]);
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
@@ -36,7 +43,7 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
   }, []);
 
   // Find current language value based on label
-  const currentLanguageValue = useMemo(() => {
+  const currentLanguageValueComputed = useMemo(() => {
     const currentLang =
       reprocessLanguage.label || videoDetails?.transcribe_language || 'English';
     const foundLang = languageOptions.find(
@@ -51,14 +58,19 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
     const selectedLang = languageOptions.find((lang) => lang.value === value);
     if (selectedLang) {
       setReprocessLanguage(selectedLang as LanguageProps);
+      setCurrentLanguageValue(value);
     }
   };
 
   useEffect(() => {
-    if (reprocessLanguage.label === '') {
-      setReprocessLanguage(reprocessLanguage);
+    if (currentLanguageValueComputed && !currentLanguageValue) {
+      setCurrentLanguageValue(currentLanguageValueComputed);
     }
-  }, [currentLanguageValue]);
+  }, [
+    currentLanguageValueComputed,
+    currentLanguageValue,
+    setCurrentLanguageValue,
+  ]);
 
   const detectedLanguage =
     videoDetails?.transcribe_language === 'Global English'
@@ -85,7 +97,7 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
 
       <Combobox
         options={languageOptions}
-        value={selectedLanguage || currentLanguageValue}
+        value={selectedLanguage || currentLanguageValueComputed}
         onValueChange={handleLanguageChange}
         placeholder={
           reprocessLanguage.label ||
