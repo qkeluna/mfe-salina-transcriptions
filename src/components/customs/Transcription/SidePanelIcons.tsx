@@ -32,12 +32,20 @@ const SidePanelIcons = () => {
   const { pathname } = useLocation();
   const makewithsalina = pathname.includes('makewithsalina');
 
-  const { isInPiP } = videoPlayerStore(['isInPiP']);
+  const { isInPiP, showPip, setShowPip } = videoPlayerStore([
+    'isInPiP',
+    'showPip',
+    'setShowPip',
+  ]);
 
   // ********************* HOOKS *********************
 
   const handlePanelToggle = (panelId: string) => {
     const isCurrentlyActive = activeSidePannel.includes(panelId);
+
+    if (showPip && panelId === 'video') {
+      setShowPip(false);
+    }
 
     if (isCurrentlyActive) {
       // If panel is active, remove it (collapse)
