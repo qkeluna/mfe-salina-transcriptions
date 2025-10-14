@@ -7,10 +7,10 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { useTheme } from '@/components/ui/theme-provider';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useChapterStatus } from '@/hooks/useChapterStatus';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
-import { isInBetweenCurrent } from '@/lib/helpers/boolHelpers';
 import { persistVideoTranscriptIDB } from '@/lib/helpers/localforagehelper';
 import { splitTextByCPL } from '@/lib/helpers/splitTextByCpl';
 import {
@@ -37,6 +37,7 @@ import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import ContentEditable from 'react-contenteditable';
 import { useSearchParams } from 'react-router-dom';
+import VideoHighlightedChapter from './VideoHighlightedChapter';
 
 interface SingleTranscriptProps {
   chapterId: number;
@@ -55,10 +56,12 @@ const SingleTranscriptChapter = ({
   const { selectedLanguageValue } = useTranslatedStore([
     'selectedLanguageValue',
   ]);
-  const { isHighlightedText, isWordConfidenceOn } = transcribeStore([
-    'isHighlightedText',
-    'isWordConfidenceOn',
-  ]);
+  const { isHighlightedText, isWordConfidenceOn, selectedHighlightOption } =
+    transcribeStore([
+      'isHighlightedText',
+      'isWordConfidenceOn',
+      'selectedHighlightOption',
+    ]);
   const { activeChapter, chapter } = useChapterStore([
     'activeChapter',
     'chapter',
@@ -86,6 +89,7 @@ const SingleTranscriptChapter = ({
   ]);
   const { jumpTime } = useMoveTime();
   const { theme } = useTheme();
+  const { getActiveWordSegment } = useActiveKeyWord();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
@@ -94,6 +98,14 @@ const SingleTranscriptChapter = ({
 
   const [isEditing, setIsEditing] = useState(false);
   const [editInfo, setEditInfo] = useState('');
+  const [motionStyle, setMotionStyle] = useState({
+    width: 10,
+    left: 0,
+    top: 0,
+    height: 25,
+  });
+
+  const wordsParentRef = useRef<HTMLDivElement | null>(null);
 
   const { isInCurrentChapter, currentChapterIndex } = useChapterStatus(
     timestamp_start,
@@ -103,16 +115,15 @@ const SingleTranscriptChapter = ({
   );
 
   const activeWordKey: any = useMemo(() => {
-    const item = chapterWords?.find((word) =>
-      isInBetweenCurrent(
-        word?.timestamp_start,
-        word?.timestamp_end,
-        videoCurrentTime,
-      ),
-    );
-
-    return item;
-  }, [videoCurrentTime]);
+    if (chapterWords && chapterWords.length > 0) {
+      return getActiveWordSegment({
+        time: videoCurrentTime,
+        wordSegments: chapterWords,
+        isPrev: true,
+      });
+    }
+    return null;
+  }, [videoCurrentTime, chapterWords, getActiveWordSegment]);
 
   const highlightText = (text: string, wordIndex: number) => {
     if (!searchQuery.trim()) return text;
@@ -212,43 +223,94 @@ const SingleTranscriptChapter = ({
       <>
         {paragraphs.map((paragraph, paraIndex) => (
           <p key={`paragraph-${paraIndex}`} className="mb-4">
-            {paragraph.words.map((textData, index) => (
-              <span
-                key={`chapter-word-${paraIndex}-${index}-${textData.word_segment_idx}`}
-              >
-                <span className=""> </span>
-                <span
-                  id={`text-id-${textData?.timestamp_start}`}
+            {paragraph.words.map((textData, index) => {
+              const activeTimestampStart = timestampToSeconds(
+                activeWordKey?.timestamp_start!,
+              );
+              const activeTimestampEnd = timestampToSeconds(
+                activeWordKey?.timestamp_end!,
+              );
+              const textDataTimestampStart = timestampToSeconds(
+                textData.timestamp_start,
+              );
+              const textDataTimestampEnd = timestampToSeconds(
+                textData.timestamp_end,
+              );
+
+              const isActiveWord =
+                activeTimestampStart >= textDataTimestampStart &&
+                activeTimestampEnd <= textDataTimestampEnd;
+
+              const isHighlightedForOption1 =
+                selectedHighlightOption === 'option1' &&
+                isInCurrentChapter &&
+                isActiveWord &&
+                textDataTimestampStart >= start &&
+                textDataTimestampEnd <= end;
+
+              const isHighlightedForOption3 =
+                selectedHighlightOption === 'option3' &&
+                activeWordKey?.timestamp_start! >= textData.timestamp_start &&
+                textDataTimestampStart >= start &&
+                textDataTimestampEnd <= end;
+
+              const WordWrapper = isInCurrentChapter ? 'p' : 'span';
+
+              return (
+                <WordWrapper
+                  key={`chapter-word-${paraIndex}-${index}-${textData.word_segment_idx}`}
                   className={cn(
-                    'cursor-pointer rounded-[2px] px-[1px] hover:bg-accent-main hover:text-white',
-                    isHighlightedText &&
-                      activeWordKey?.timestamp_start ===
-                        textData?.timestamp_start &&
-                      activeWordKey?.timestamp_text ===
-                        textData?.timestamp_text &&
-                      'bg-[#E05044] text-white',
-                    isWordConfidenceOn &&
-                      confidenceColor(textData?.confidence || 100, theme),
+                    'inline-flex min-w-0 items-center justify-center break-words',
+                    isInCurrentChapter && 'px-[1px]',
+                    !isInCurrentChapter && 'px-[1px]',
+                    isHighlightedForOption3 && 'bg-[#E05044] text-white',
                   )}
-                  onClick={() => {
-                    setEditInfo(sentences);
-                    jumpTime({
-                      time: timestampToSeconds(textData?.timestamp_start),
-                      pauseVideo: true,
-                    });
-                  }}
                 >
-                  {searchQuery
-                    ? highlightText(
-                        textData.timestamp_text,
-                        paragraph.originalIndices[index],
-                      )
-                    : textData.timestamp_text?.trim() ||
-                      textData.word?.trim() ||
-                      ''}
-                </span>
-              </span>
-            ))}
+                  <span className=""> </span>
+                  <span
+                    id={`text-id-${textData?.timestamp_start}`}
+                    className={cn(
+                      'relative z-10 cursor-pointer rounded-[4px] px-[1px]',
+                      isInCurrentChapter &&
+                        'ml-1 inline-flex h-[1.2rem] items-center justify-center break-words',
+                      !isInCurrentChapter && 'rounded-[2px]',
+                      'hover:bg-accent-main hover:text-white',
+                      isHighlightedText &&
+                        isInCurrentChapter &&
+                        activeWordKey?.timestamp_start ===
+                          textData?.timestamp_start &&
+                        activeWordKey?.timestamp_text ===
+                          textData?.timestamp_text &&
+                        'bg-[#E05044] text-white',
+                      isHighlightedForOption1 && 'bg-[#E05044] text-white',
+                      isWordConfidenceOn &&
+                        !isHighlightedForOption3 &&
+                        confidenceColor(
+                          textData?.confidence || 100,
+                          theme,
+                          false,
+                        ),
+                    )}
+                    onClick={() => {
+                      setEditInfo(sentences);
+                      jumpTime({
+                        time: timestampToSeconds(textData?.timestamp_start),
+                        pauseVideo: true,
+                      });
+                    }}
+                  >
+                    {searchQuery
+                      ? highlightText(
+                          textData.timestamp_text,
+                          paragraph.originalIndices[index],
+                        )
+                      : textData.timestamp_text?.trim() ||
+                        textData.word?.trim() ||
+                        ''}
+                  </span>
+                </WordWrapper>
+              );
+            })}
           </p>
         ))}
       </>
@@ -357,6 +419,57 @@ const SingleTranscriptChapter = ({
     setEditInfo(value);
   };
 
+  // option 2 highlight effect
+  useMemo(() => {
+    if (selectedHighlightOption === 'option2' && wordsParentRef.current) {
+      const start = timestampToSeconds(timestamp_start);
+      const end = timestampToSeconds(timestamp_end);
+
+      const wordsWithinTimestamp = chapterWords?.filter(
+        (word) =>
+          timestampToSeconds(word.timestamp_start) >= start &&
+          timestampToSeconds(word.timestamp_end) <= end,
+      );
+
+      const activeIndex = wordsWithinTimestamp?.findIndex((item) => {
+        const activeTimestampStart = timestampToSeconds(
+          activeWordKey?.timestamp_start!,
+        );
+        const activeTimestampEnd = timestampToSeconds(
+          activeWordKey?.timestamp_end!,
+        );
+        const itemTimestampStart = timestampToSeconds(item.timestamp_start);
+        const itemTimestampEnd = timestampToSeconds(item.timestamp_end);
+
+        return (
+          activeTimestampStart >= itemTimestampStart &&
+          activeTimestampEnd <= itemTimestampEnd
+        );
+      });
+
+      if (activeIndex !== undefined && activeIndex !== -1) {
+        const wordElement = document.getElementById(
+          `text-id-${wordsWithinTimestamp?.[activeIndex]?.timestamp_start}`,
+        );
+
+        if (wordElement instanceof HTMLElement) {
+          setMotionStyle({
+            width: wordElement.offsetWidth + 2,
+            left: wordElement.offsetLeft,
+            top: wordElement.offsetTop,
+            height: wordElement.offsetHeight,
+          });
+        }
+      }
+    }
+  }, [
+    activeWordKey,
+    selectedHighlightOption,
+    chapterWords,
+    timestamp_start,
+    timestamp_end,
+  ]);
+
   return (
     <div
       className={cn(
@@ -376,17 +489,33 @@ const SingleTranscriptChapter = ({
         </p>
 
         <div>
-          <p
+          <div
+            ref={wordsParentRef}
             className={cn(
               'relative isolate w-full break-words bg-blue-500/0 !text-transcript font-normal text-text-paragraph',
-              isInCurrentChapter && !isHighlightedText && 'font-semibold',
+              isInCurrentChapter &&
+                !isHighlightedText &&
+                (!selectedHighlightOption ||
+                  selectedHighlightOption === 'off') &&
+                'font-semibold',
             )}
             onBlur={handleSubmit}
             onKeyDown={handleKeyEvent}
           >
-            {!isEditing ? (
-              getGroupTranscription()
-            ) : (
+            {!isEditing && isInCurrentChapter && (
+              <VideoHighlightedChapter
+                chapterWords={chapterWords}
+                timestamp_start={timestamp_start}
+                timestamp_end={timestamp_end}
+                activeWordKey={activeWordKey}
+                highlightText={highlightText}
+                searchQuery={searchQuery}
+              />
+            )}
+
+            {!isEditing && !isInCurrentChapter && getGroupTranscription()}
+
+            {isEditing && (
               <ContentEditable
                 id="editable-transcript"
                 className="min-h-[2rem] outline-none"
@@ -404,7 +533,16 @@ const SingleTranscriptChapter = ({
                 )}
               />
             )}
-          </p>
+
+            {selectedHighlightOption === 'option2' && isInCurrentChapter && (
+              <motion.span
+                animate={motionStyle}
+                className={cn(
+                  'absolute -z-10 rounded-md bg-[#E05044] shadow-sm transition-all duration-100 ease-out',
+                )}
+              />
+            )}
+          </div>
 
           {chapterWords && chapterWords.length > 0 && (
             <div className={cn('mt-4 flex items-center gap-2 bg-red-400/0')}>
