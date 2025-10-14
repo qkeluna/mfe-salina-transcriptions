@@ -1,6 +1,5 @@
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -9,6 +8,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion, useDragControls } from 'framer-motion';
+import { FiX } from 'react-icons/fi';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import { Flex } from '../Wrappers';
 
@@ -17,7 +17,6 @@ type Props = {
 };
 
 const PictureInPicture = ({ parentRef }: Props) => {
-  const { theme } = useTheme();
   const { transcodedData } = useVideoStore(['transcodedData']);
   const { modalConfig, isInactiveModalOpen, share } = useMainStore([
     'modalConfig',
@@ -44,8 +43,9 @@ const PictureInPicture = ({ parentRef }: Props) => {
   return (
     <motion.div
       style={{
-        resize: 'horizontal',
         overflow: 'hidden',
+        minWidth: '24rem',
+        minHeight: '13.5rem',
       }}
       dragListener={false}
       dragControls={dragControls}
@@ -53,10 +53,9 @@ const PictureInPicture = ({ parentRef }: Props) => {
       dragConstraints={parentRef}
       dragMomentum={false}
       className={cn(
-        'group absolute bottom-5 right-5 z-[999] aspect-video min-w-[24rem] rounded-md border border-stroke-card bg-black',
+        'group absolute bottom-12 right-6 z-[999] aspect-video rounded-md border border-stroke-card bg-background-main',
         uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
           'bg-white shadow-2xl',
-        theme !== 'light' && 'bg-black',
         (modalConfig.modalOpen ||
           isInactiveModalOpen ||
           uploadVideoModalOpen ||
@@ -66,12 +65,18 @@ const PictureInPicture = ({ parentRef }: Props) => {
       )}
     >
       <Flex
-        onPointerDown={(e) => dragControls.start(e)}
         variant="betweenCentered"
-        className={cn(
-          'invisible absolute top-0 z-10 w-full bg-black/50 px-2 transition-all duration-150 group-hover:visible',
-        )}
+        className="invisible absolute top-0 z-10 w-full bg-black/50 px-2 py-1 transition-all duration-150 group-hover:visible"
       >
+        <Button
+          onPointerDown={(e) => dragControls.start(e)}
+          className="m-0 h-fit p-0 hover:bg-transparent"
+          variant="ghost"
+          icon={
+            <Icon.Drag className="size-6 cursor-grab fill-white active:cursor-grabbing" />
+          }
+        />
+
         <Button
           id="video-controller-for-exit-PIP"
           onClick={() => {
@@ -83,19 +88,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
           }}
           variant="ghost"
           className="hover:bg-tranparent h-fit p-0"
-          icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
-        />
-
-        <Button
-          className="hover:bg-tranparent h-fit p-0"
-          variant="ghost"
-          icon={
-            <Icon.Drag
-              className={cn(
-                'h-8 w-8 cursor-grab fill-white active:cursor-grabbing',
-              )}
-            />
-          }
+          icon={<FiX className="cursor-pointer text-white" size={16} />}
         />
       </Flex>
       <VideoUploadPlayer />

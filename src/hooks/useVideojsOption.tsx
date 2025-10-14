@@ -2,6 +2,7 @@ import Icon from '@/assets/icons/Icon';
 import { Track } from '@/components/customs/Video/VideoPlayer';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -26,6 +27,7 @@ function useVideojsOption({ url }: { url: string }) {
       'vttLink',
       'speakerModalOpen',
     ]);
+  const { showPip } = videoPlayerStore(['showPip']);
 
   /**
    * Generates video player options based on current state and parameters.
@@ -61,7 +63,7 @@ function useVideojsOption({ url }: { url: string }) {
 
         chaptersButton: true,
         playToggle: false,
-        pictureInPictureToggle: !speakerModalOpen,
+        pictureInPictureToggle: !speakerModalOpen && !showPip,
       },
       language: 'english',
       userActions: {
@@ -99,6 +101,7 @@ function useVideojsOption({ url }: { url: string }) {
     translationTargetLanguage,
     status,
     speakerModalOpen,
+    showPip,
   ]);
 
   return videoOptions;

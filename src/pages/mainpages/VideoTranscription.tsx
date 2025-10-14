@@ -70,6 +70,7 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
+import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import ChangeLanguageModal from '@/components/customs/Transcription/NewWorkflow/ChangeLanguageModal';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
@@ -290,6 +291,7 @@ const VideoTranscription = () => {
     setResetPlayerState,
     videoJSPlayerRef,
     videoDuration,
+    showPip,
   } = videoPlayerStore([
     'playerRef',
     'videoDuration',
@@ -300,6 +302,7 @@ const VideoTranscription = () => {
     'setResetPlayerState',
     'videoJSPlayerRef',
     'wasPlayingBeforeSeek',
+    'showPip',
   ]);
 
   const { setTranscriptByParagraphs, addTranscriptByParagraphs } =
@@ -1450,9 +1453,13 @@ const VideoTranscription = () => {
           }
         />
       )}
+      {/* Find and Replace Modal */}
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      {/* Picture in Picture for footnotes */}
+      {showPip && <PictureInPicture parentRef={parentRef} />}
+      {/* Change Language Modal for manual override */}
       {openChangeLanguageModal && <ChangeLanguageModal />}
       <AlertDialog open={noSpeechDetected.open}>
         <AlertDialogContent>
