@@ -5,6 +5,7 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-promise-executor-return */
 /* eslint-disable @typescript-eslint/naming-convention */
+import { useTheme } from '@/components/ui/theme-provider';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import {
@@ -51,6 +52,8 @@ const VideoSingleTranslate = ({
     timestamp_text,
     words: wordsArray,
   } = data;
+
+  const { theme } = useTheme();
 
   const contentRef = useRef<string>(timestamp_text || '');
 
@@ -487,7 +490,8 @@ const VideoSingleTranslate = ({
             <div className="flex w-full items-center justify-between">
               <p
                 className={cn(
-                  'w-full cursor-pointer break-words bg-red-500/0 p-1 text-left !text-transcript font-normal text-text-paragraph outline-none',
+                  'w-full cursor-pointer break-words bg-red-500/0 p-1 text-left !text-transcript font-normal text-text-paragraph outline-none selection:bg-[#B4D7FE]',
+                  theme !== 'light' && 'selection:text-[#333333]',
                   active &&
                     selectedCCToShow === 'translated' &&
                     'font-semibold',

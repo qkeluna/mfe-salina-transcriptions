@@ -48,12 +48,16 @@ const ExplainPopover = ({
     setActiveSidePannel,
     setOpenChangeLanguageModal,
     setSelectedTextData,
+    isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'setShowChatroom',
     'activeSidePannel',
     'setActiveSidePannel',
     'setOpenChangeLanguageModal',
     'setSelectedTextData',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -334,6 +338,11 @@ const ExplainPopover = ({
 
   // Allow rendering if we have stored text, even if original selection is cleared
   if ((!selectedText && !storedText) || (!rect && !storedRect) || !isVisible) {
+    return null;
+  }
+
+  // hide popover if transcript or translations are editing
+  if (isTranscriptEditing || isTranslationsEditing) {
     return null;
   }
 
