@@ -103,6 +103,10 @@ const useChangeLanguageStatus = () => {
     dataType: 'paragraph' | 'closecaption' | 'sentence',
   ) => {
     // skip sentence refetching by ID and refetch all sentences instead
+    if (dataType === 'sentence') {
+      await refetchAllDataTypes({ dataType });
+      return;
+    }
 
     await refetchAllOriginalTranscripts({
       processId,

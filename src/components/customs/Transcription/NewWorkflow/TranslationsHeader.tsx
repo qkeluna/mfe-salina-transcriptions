@@ -491,7 +491,6 @@ const TranslationsHeader = () => {
           toast({
             variant: 'default',
             title: 'Figure of speech in process',
-            duration: Infinity,
             description: parseData.details,
           });
         }

@@ -94,8 +94,8 @@
     --color-collection-card: var(--color-lighter-gray);
     --color-card-button: var(--color-background-neutral);
     --color-card-hover: var(--color-button-tertiary-hover);
-    --color-disabled-main: 224 80 68;
-    --opacity-disabled-main: 0.25;
+    --color-disabled-main: 196 196 196;
+    --opacity-disabled-main: 1;
     --color-textarea-main: var(--color-background-neutral);
     --color-header-card: var(--color-button-tertiary-hover);
     --color-header-button: var(--color-background-neutral);
@@ -188,7 +188,7 @@
     --color-collection-card: 48 50 53;
     --color-card-button: 58 58 58; /* 32 32 32 */
     --color-card-hover: 32 32 32;
-    --color-disabled-main: 90 92 96;
+    --color-disabled-main: 196 196 196;
     --opacity-disabled-main: 1;
     --color-textarea-main: 48 50 53;
     --color-header-card: 48 50 53;

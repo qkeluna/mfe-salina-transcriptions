@@ -630,7 +630,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
   return (
     <motion.div
-      className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move space-y-4 rounded-md bg-popup-menu text-text-paragraph shadow-popupMenu"
+      className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move rounded-md bg-audio-visualizer text-text-paragraph shadow-popupMenu"
       drag
       dragControls={controls}
       dragMomentum={false}
@@ -642,8 +642,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         }
       }}
     >
-      <div className="flex items-center border-b border-stroke-card px-4">
-        <Heading level={7} className="font-semibold">
+      <div className="flex items-center px-6 pb-6 pt-6">
+        <Heading level={4} className="text-base font-semibold leading-6">
           Find and Replace
         </Heading>
 
@@ -656,8 +656,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
         />
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center px-4 pt-2">
+      <div className="px-6">
+        <div className="flex items-center">
           <div className="w-[100px] flex-shrink-0">
             <Label htmlFor="find-input" className="whitespace-nowrap">
               Find
@@ -695,7 +695,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           </div>
         </div>
 
-        <div className="flex items-center px-4">
+        <div className="mt-4 flex items-center">
           <div className="w-[100px] flex-shrink-0">
             <Label htmlFor="replace-input" className="whitespace-nowrap">
               Replace with
@@ -717,7 +717,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
 
         <RadioGroup
           defaultValue={hideTranslatedData ? 'original' : 'both'}
-          className="flex px-4"
+          className="mt-4 flex pb-6"
           name="replaceOption"
           onValueChange={handleTranscriptTypeChange}
           value={activeTranscriptType}
@@ -759,55 +759,55 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             )}
           </div>
         </RadioGroup>
+      </div>
 
-        <div className="flex items-center justify-between gap-2 bg-home-card p-2">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="default"
-              size="sm"
-              className="w-fit bg-black text-white hover:bg-black/60"
-              type="button"
-              disabled={isReplaceDisabled('replace')}
-              loading={isLoading && !isReplaceAll}
-              onClick={handleReplaceSingle}
-            >
-              Replace
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
-              type="button"
-              disabled={isReplaceDisabled('replaceAll')}
-              loading={isLoading && isReplaceAll}
-              onClick={handleReplaceAll}
-            >
-              Replace All
-            </Button>
-          </div>
+      <div className="flex items-center justify-between gap-2 bg-home-card p-2 px-4">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="default"
+            size="sm"
+            className="w-fit bg-black text-white hover:bg-black/60"
+            type="button"
+            disabled={isReplaceDisabled('replace')}
+            loading={isLoading && !isReplaceAll}
+            onClick={handleReplaceSingle}
+          >
+            Replace
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            type="button"
+            disabled={isReplaceDisabled('replaceAll')}
+            loading={isLoading && isReplaceAll}
+            onClick={handleReplaceAll}
+          >
+            Replace All
+          </Button>
+        </div>
 
-          <div className="flex gap-2">
-            <Button
-              variant="default"
-              size="sm"
-              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
-              type="button"
-              disabled={isNavigationDisabled()}
-              onClick={() => moveHighlight('prev')}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
-              type="button"
-              disabled={isNavigationDisabled()}
-              onClick={() => moveHighlight('next')}
-            >
-              Next
-            </Button>
-          </div>
+        <div className="flex gap-2">
+          <Button
+            variant="default"
+            size="sm"
+            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            type="button"
+            disabled={isNavigationDisabled()}
+            onClick={() => moveHighlight('prev')}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            type="button"
+            disabled={isNavigationDisabled()}
+            onClick={() => moveHighlight('next')}
+          >
+            Next
+          </Button>
         </div>
       </div>
     </motion.div>

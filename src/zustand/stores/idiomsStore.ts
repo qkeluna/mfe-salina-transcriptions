@@ -50,6 +50,9 @@ type IdiomsStoreType = {
 
   isTyping: boolean;
   setIsTyping: (value: boolean) => void;
+
+  isRefetchComplete: boolean;
+  setIsRefetchComplete: (value: boolean) => void;
 };
 
 export const idiomsStore = create<IdiomsStoreType>((set) => ({
@@ -121,6 +124,9 @@ export const idiomsStore = create<IdiomsStoreType>((set) => ({
 
   isTyping: false,
   setIsTyping: (value) => set({ isTyping: value }),
+
+  isRefetchComplete: false,
+  setIsRefetchComplete: (value) => set({ isRefetchComplete: value }),
 }));
 
 export const useIdiomsStore = createStoreWithSelectors(idiomsStore);

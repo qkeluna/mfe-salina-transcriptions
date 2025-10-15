@@ -54,8 +54,9 @@ const Sentences = ({ active }: SentencesProps) => {
     'isTranslationsEditing',
   ]);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
+  const { translatedSentencesDetails, isRefetchComplete } = useIdiomsStore([
     'translatedSentencesDetails',
+    'isRefetchComplete',
   ]);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
@@ -437,6 +438,7 @@ const Sentences = ({ active }: SentencesProps) => {
           onDirectQuery={handleDirectQuery}
           isLoading={isBotTyping}
           onGetWordIds={handleGetWordIds}
+          isRefetchComplete={isRefetchComplete}
         />
       )}
     </>

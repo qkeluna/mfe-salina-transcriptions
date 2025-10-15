@@ -363,6 +363,7 @@ const VideoTranscription = () => {
 
   const wasPlayingBeforeSeekRef = useRef(false);
   const parentRef = useRef<HTMLDivElement>(null);
+  const isCloseCaptionDataCompleteRef = useRef(false); // track if closecaption data loading is complete
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
@@ -1206,17 +1207,35 @@ const VideoTranscription = () => {
     }
   }, [segmentData]);
 
+  // Listen for closecaption-data-complete event
   useEffect(() => {
-    const handleRefetchSegments = async (event?: Event) => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      if (event.detail?.id === id) {
+        isCloseCaptionDataCompleteRef.current = true;
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [id]);
+
+  useEffect(() => {
+    const handleRefetchSegments = async () => {
       await refetchSegments();
       setPendingEdits({});
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
 
-      const customEvent = event as CustomEvent<{
-        skipMissingTranscriptsCheck?: boolean;
-      }>;
-      if (!customEvent?.detail?.skipMissingTranscriptsCheck) {
+      if (isCloseCaptionDataCompleteRef.current) {
         getMissingTranscripts(id || '', true);
       }
     };

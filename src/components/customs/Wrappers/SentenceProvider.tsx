@@ -40,6 +40,7 @@ const SentenceProvider = ({ children }: any) => {
     sentencesDetails,
     setSentencesDetails,
     setIsReprocessCalled,
+    setIsRefetchComplete,
   } = useIdiomsStore([
     'refetchApi',
     'setHasDataSentence',
@@ -48,6 +49,7 @@ const SentenceProvider = ({ children }: any) => {
     'sentencesDetails',
     'setSentencesDetails',
     'setIsReprocessCalled',
+    'setIsRefetchComplete',
   ]);
 
   const { hideTranslatedData, translationTargetLanguage } = useTranslatedStore([
@@ -159,11 +161,14 @@ const SentenceProvider = ({ children }: any) => {
           setSentencesDetails(sentencesIDB.data);
           setHasDataSentence(true);
           setShouldFetchFromAPI(false);
+          setIsRefetchComplete(true);
         } else {
           setShouldFetchFromAPI(true);
+          setIsRefetchComplete(false);
         }
       } catch (error) {
         setShouldFetchFromAPI(true);
+        setIsRefetchComplete(false);
       }
     };
 
@@ -188,6 +193,7 @@ const SentenceProvider = ({ children }: any) => {
     }
 
     if (isSentenceHasNextPage) {
+      setIsRefetchComplete(false);
       fetchNextPageSentence();
     } else if (
       sentencesMemo &&
@@ -195,6 +201,7 @@ const SentenceProvider = ({ children }: any) => {
       processIdFromParams &&
       shouldFetchFromAPI
     ) {
+      setIsRefetchComplete(true);
       getMissingSentenceTranscripts(processIdFromParams);
     }
 
@@ -243,7 +250,7 @@ const SentenceProvider = ({ children }: any) => {
           Retry
         </Button>
       ),
-      duration: Infinity,
+      duration: 3000,
     });
 
     return <div className="text-center text-red-500" />;
