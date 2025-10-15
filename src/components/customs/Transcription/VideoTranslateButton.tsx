@@ -223,7 +223,7 @@ const VideoTranslateButton = ({ isInReprocessModal }: Props) => {
         id="language-dropdown"
         align="center"
         alignOffset={isInReprocessModal ? undefined : -15}
-        className="language-dropdown translate-x-4 bg-language-dropdown-nav p-0"
+        className="language-dropdown translate-x-4 bg-audio-visualizer p-0"
         data-tour-element="language-dropdown"
         side={isInReprocessModal ? 'bottom' : undefined}
       >
