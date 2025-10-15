@@ -209,7 +209,7 @@
     --color-stroke-main: 108 106 96;
     --color-stroke-public-nav: 108 106 96;
     --color-stroke-auth-nav: 0 0 0;
-    --color-stroke-card: 108 106 96;
+    --color-stroke-card: var(--color-dark-gray);
 
     /* text */
     --color-placeholder-main: 164 163 159;

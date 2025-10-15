@@ -132,7 +132,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             {filteredOptions.length === 0 && (
               <CommandEmpty>{emptyMessage}</CommandEmpty>
             )}
-            <div className="scrollbar h-auto max-h-[250px] overflow-y-auto">
+            <div className="scrollbar -mx-1 h-auto max-h-[250px] overflow-y-auto">
               <CommandGroup>
                 {filteredOptions.map((option) => (
                   <CommandItem
