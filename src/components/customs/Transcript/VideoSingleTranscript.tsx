@@ -145,7 +145,6 @@ const VideoSingleTranscript = ({
     isInProgress: false,
   });
 
-  // Add a simple state to track if this segment is actively playing
   const [isSegmentPlaying, setIsSegmentPlaying] = useState(false);
 
   // Monitor video time and auto-pause when segment ends
@@ -167,6 +166,19 @@ const VideoSingleTranscript = ({
     timestamp_end,
     videoControls,
   ]);
+
+  // reset isSegmentPlaying when video time is outside this segment's range
+  useEffect(() => {
+    const startTime = timestampToSeconds(timestamp_start);
+    const endTime = timestampToSeconds(timestamp_end);
+
+    if (
+      isSegmentPlaying &&
+      (videoCurrentTime < startTime || videoCurrentTime > endTime)
+    ) {
+      setIsSegmentPlaying(false);
+    }
+  }, [videoCurrentTime, timestamp_start, timestamp_end, isSegmentPlaying]);
 
   /**
    * Generate a group transcription by filtering words within the specified timestamp range.
@@ -451,15 +463,9 @@ const VideoSingleTranscript = ({
     >
       <div className="w-full bg-red-500/0">
         <div>
-          {paragraphsData.is_missing_transcript &&
-            paragraphsData.reprocess_status === 'processing' && (
-              <LazyLoader
-                parentClassName="h-min bg-transparent"
-                loaderDivClassName="px-0"
-              />
-            )}
-
-          {paragraphsData.change_language_status === 'processing' && (
+          {((paragraphsData.is_missing_transcript &&
+            paragraphsData.reprocess_status === 'processing') ||
+            paragraphsData.change_language_status === 'processing') && (
             <LazyLoader
               parentClassName="h-min bg-transparent"
               loaderDivClassName="px-0"
@@ -528,13 +534,16 @@ const VideoSingleTranscript = ({
                       return;
                     }
 
-                    setIsSegmentPlaying(true);
                     jumpTime({
                       time: timestampToSeconds(timestamp_start),
                     });
-                    videoControls({
-                      play: true,
-                    });
+
+                    setTimeout(() => {
+                      setIsSegmentPlaying(true);
+                      videoControls({
+                        play: true,
+                      });
+                    }, 50);
                   }}
                 />
 

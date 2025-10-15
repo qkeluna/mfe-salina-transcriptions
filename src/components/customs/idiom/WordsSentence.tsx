@@ -18,9 +18,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
   wordsArray: TranscribeWord[];
+  timestamp_start: string;
+  timestamp_end: string;
 };
 
-const WordsSentence = ({ wordsArray }: Props) => {
+const WordsSentence = ({
+  wordsArray,
+  timestamp_start,
+  timestamp_end,
+}: Props) => {
   const { theme } = useTheme();
   const { getActiveWordSegment } = useActiveKeyWord();
 
@@ -28,12 +34,17 @@ const WordsSentence = ({ wordsArray }: Props) => {
 
   const { jumpTime, videoControls } = useMoveTime();
 
-  const { selectedHighlightOption, isWordConfidenceOn } = transcribeStore([
-    'selectedHighlightOption',
-    'isWordConfidenceOn',
-  ]);
+  const { selectedHighlightOption, isWordConfidenceOn, isTranscriptEditing } =
+    transcribeStore([
+      'selectedHighlightOption',
+      'isWordConfidenceOn',
+      'isTranscriptEditing',
+    ]);
 
   const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
+
+  const start = timestampToSeconds(timestamp_start);
+  const end = timestampToSeconds(timestamp_end);
 
   const activeWordKey = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
@@ -55,22 +66,37 @@ const WordsSentence = ({ wordsArray }: Props) => {
   const renderWords = useMemo(() => {
     if (wordsArray && wordsArray.length > 0) {
       return wordsArray.map((textData: any) => {
+        const activeTimestampStart = timestampToSeconds(
+          activeWordKey?.timestamp_start || '',
+        );
+
+        const activeTimestampEnd = timestampToSeconds(
+          activeWordKey?.timestamp_end || '',
+        );
+
+        const texDataTimestampStart = timestampToSeconds(
+          textData.timestamp_start,
+        );
+
+        const texDataTimestampEnd = timestampToSeconds(textData.timestamp_end);
+
         const isHighlightedForOption3 =
           selectedHighlightOption === 'option3' &&
-          timestampToSeconds(activeWordKey?.timestamp_start || '') >=
-            timestampToSeconds(textData.timestamp_start);
-        const isHighlightedForOption1 =
-          selectedHighlightOption === 'option1' &&
-          timestampToSeconds(textData.timestamp_start) >=
-            timestampToSeconds(activeWordKey?.timestamp_start || '') &&
-          timestampToSeconds(textData.timestamp_end) <=
-            timestampToSeconds(activeWordKey?.timestamp_end || '');
+          activeTimestampStart >= texDataTimestampStart &&
+          texDataTimestampStart >= start &&
+          texDataTimestampEnd <= end;
+
+        const ActiveWord =
+          activeTimestampStart >= texDataTimestampStart &&
+          activeTimestampEnd <= texDataTimestampEnd;
 
         return (
           <p
             className={cn(
               'inline-flex items-center justify-center',
-              isHighlightedForOption3 && 'bg-[#E05044] text-white',
+              isHighlightedForOption3 &&
+                !isTranscriptEditing &&
+                'bg-[#E05044] text-white',
             )}
             onClick={() => {
               jumpTime({
@@ -85,12 +111,18 @@ const WordsSentence = ({ wordsArray }: Props) => {
               id={`text-id-${textData.timestamp_start || textData._id}`}
               className={cn(
                 'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] !text-transcript hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
-                confidenceColor(
-                  textData?.confidence || 100,
-                  theme,
-                  isHighlightedForOption3 || isHighlightedForOption1,
-                ),
-                isHighlightedForOption1 && 'bg-[#E05044] text-white',
+                isWordConfidenceOn &&
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
+                selectedHighlightOption === 'option1' &&
+                  !isTranscriptEditing &&
+                  ActiveWord &&
+                  timestampToSeconds(textData.timestamp_start) >= start &&
+                  timestampToSeconds(textData.timestamp_end) <= end &&
+                  'bg-[#E05044] text-white',
               )}
             >
               {textData.timestamp_text}

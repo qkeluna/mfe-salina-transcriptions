@@ -67,6 +67,9 @@ export interface VideoPlayerState {
   videoJSPlayerRef: any;
   setVideoJSPlayerRef: (playerRef: any) => void;
 
+  previousVideoJSPlayerRef: any;
+  setPreviousVideoJSPlayerRef: (playerRef: any) => void;
+
   setResetPlayerState: () => void;
 
   insideModal: boolean;
@@ -126,6 +129,10 @@ const zustandVideoPlayerStore = (set: SetState<VideoPlayerState>) => ({
 
   videoJSPlayerRef: null,
   setVideoJSPlayerRef: (videoJSPlayerRef: any) => set({ videoJSPlayerRef }),
+
+  previousVideoJSPlayerRef: null,
+  setPreviousVideoJSPlayerRef: (previousVideoJSPlayerRef: any) =>
+    set({ previousVideoJSPlayerRef }),
 
   insideModal: false,
   setInsideModal: (value: boolean) => set({ insideModal: value }),

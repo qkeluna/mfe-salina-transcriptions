@@ -315,10 +315,7 @@ export const useRefetchTranscriptById = () => {
       await queryClient.invalidateQueries({
         queryKey: ['transcript-sentences-v1'],
       });
-    } else if (dataType === 'sentence') {
-      document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
-      document.dispatchEvent(new CustomEvent('refetch-segments'));
-    } else if (dataType === 'all') {
+    } else if (dataType === 'all' || dataType === 'sentence') {
       document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
       document.dispatchEvent(new CustomEvent('refetch-segments'));
       await queryClient.invalidateQueries({

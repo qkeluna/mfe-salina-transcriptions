@@ -22,13 +22,10 @@ const TranscriptVideoUpload = () => {
       'currentCloseCaption',
       'selectedCCToShow',
     ]);
-  const { setIsFullscreen, isFullscreen, insideModal, showPip } =
-    videoPlayerStore([
-      'setIsFullscreen',
-      'isFullscreen',
-      'insideModal',
-      'showPip',
-    ]);
+  const { setIsFullscreen, isFullscreen } = videoPlayerStore([
+    'setIsFullscreen',
+    'isFullscreen',
+  ]);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
   const { transcodedData } = useVideoStore(['transcodedData']);
 
@@ -75,7 +72,7 @@ const TranscriptVideoUpload = () => {
                 isFullscreen && 'h-[100%]',
               )}
             >
-              {!insideModal && !showPip && <VideoUploadPlayer />}
+              <VideoUploadPlayer />
 
               <div className="absolute bottom-1 right-1/2 w-full translate-x-1/2 bg-black/70 text-center">
                 {currentCloseCaption && selectedCCToShow !== 'off' && (

@@ -60,7 +60,7 @@ const useChangeLanguageStatus = () => {
       setCloseCaptionDetails(updatedSegments);
     } else if (type === 'sentence' && sentencesDetails) {
       const updatedSentences = sentencesDetails.map((sentence) =>
-        sentence._id === dataID
+        sentence._id === dataID || sentence.timestamp_start === dataID
           ? { ...sentence, change_language_status: status }
           : sentence,
       );
@@ -102,6 +102,12 @@ const useChangeLanguageStatus = () => {
     processId: string,
     dataType: 'paragraph' | 'closecaption' | 'sentence',
   ) => {
+    // skip sentence refetching by ID and refetch all sentences instead
+    if (dataType === 'sentence') {
+      await refetchAllDataTypes({ dataType });
+      return;
+    }
+
     await refetchAllOriginalTranscripts({
       processId,
       paragraph_ids:
@@ -110,10 +116,6 @@ const useChangeLanguageStatus = () => {
           : undefined,
       segment_ids:
         dataType === 'closecaption' && selectedTextData?.containerId
-          ? [selectedTextData.containerId]
-          : undefined,
-      sentence_ids:
-        dataType === 'sentence' && selectedTextData?.containerId
           ? [selectedTextData.containerId]
           : undefined,
       isChangeLanguage: true,

@@ -70,6 +70,7 @@ import {
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
+import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import TranscriptWithCC from '@/components/customs/Transcript/TranscriptWithCC';
 import ChangeLanguageModal from '@/components/customs/Transcription/NewWorkflow/ChangeLanguageModal';
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
@@ -290,6 +291,7 @@ const VideoTranscription = () => {
     setResetPlayerState,
     videoJSPlayerRef,
     videoDuration,
+    showPip,
   } = videoPlayerStore([
     'playerRef',
     'videoDuration',
@@ -300,6 +302,7 @@ const VideoTranscription = () => {
     'setResetPlayerState',
     'videoJSPlayerRef',
     'wasPlayingBeforeSeek',
+    'showPip',
   ]);
 
   const { setTranscriptByParagraphs, addTranscriptByParagraphs } =
@@ -360,6 +363,7 @@ const VideoTranscription = () => {
 
   const wasPlayingBeforeSeekRef = useRef(false);
   const parentRef = useRef<HTMLDivElement>(null);
+  const isCloseCaptionDataCompleteRef = useRef(false); // track if closecaption data loading is complete
 
   const { waveformIsReady, showTimeline } = useTimelineStore([
     'waveformIsReady',
@@ -1203,6 +1207,27 @@ const VideoTranscription = () => {
     }
   }, [segmentData]);
 
+  // Listen for closecaption-data-complete event
+  useEffect(() => {
+    const handleCloseCaptionComplete = (event: CustomEvent) => {
+      if (event.detail?.id === id) {
+        isCloseCaptionDataCompleteRef.current = true;
+      }
+    };
+
+    document.addEventListener(
+      'closecaption-data-complete',
+      handleCloseCaptionComplete as EventListener,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'closecaption-data-complete',
+        handleCloseCaptionComplete as EventListener,
+      );
+    };
+  }, [id]);
+
   useEffect(() => {
     const handleRefetchSegments = async () => {
       await refetchSegments();
@@ -1210,7 +1235,9 @@ const VideoTranscription = () => {
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
 
-      getMissingTranscripts(id || '', true);
+      if (isCloseCaptionDataCompleteRef.current) {
+        getMissingTranscripts(id || '', true);
+      }
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
@@ -1450,9 +1477,13 @@ const VideoTranscription = () => {
           }
         />
       )}
+      {/* Find and Replace Modal */}
       {isFindAndReplaceModalOpen && (
         <FindAndReplaceModal parentRef={parentRef} />
       )}
+      {/* Picture in Picture for footnotes */}
+      {showPip && <PictureInPicture parentRef={parentRef} />}
+      {/* Change Language Modal for manual override */}
       {openChangeLanguageModal && <ChangeLanguageModal />}
       <AlertDialog open={noSpeechDetected.open}>
         <AlertDialogContent>

@@ -81,10 +81,18 @@ export const SpeakerAssignmentModal = ({
       'closeCaptionDetails',
     ]);
 
-  const { videoCurrentTime, insideModal, isVideoPlaying } = videoPlayerStore([
+  const {
+    videoCurrentTime,
+    insideModal,
+    isVideoPlaying,
+    previousVideoJSPlayerRef,
+    setVideoJSPlayerRef,
+  } = videoPlayerStore([
     'videoCurrentTime',
     'insideModal',
     'isVideoPlaying',
+    'previousVideoJSPlayerRef',
+    'setVideoJSPlayerRef',
   ]);
 
   const toggleFullscreen = () => {
@@ -131,6 +139,13 @@ export const SpeakerAssignmentModal = ({
     setCurrentSpeakerIndex(0);
 
     onClose();
+
+    // Restore the previous player reference after modal closes
+    setTimeout(() => {
+      if (previousVideoJSPlayerRef) {
+        setVideoJSPlayerRef(previousVideoJSPlayerRef);
+      }
+    }, 300);
   };
 
   const handleFocusInput = () => {
@@ -261,17 +276,11 @@ export const SpeakerAssignmentModal = ({
         const newTime = timestampToSeconds(firstTimestamp);
         jumpTime({
           time: newTime,
-          playVideo: true,
+          playVideo: false, // pause video on initial load
         });
       }
     }
   }, [isOpen]);
-  // useEffect(() => {
-  //   console.log(
-  //     'speakerGroups updated:',
-  //     speakerGroups.map((g) => g.newName),
-  //   );
-  // }, [speakerGroups]);
 
   const handleJumpTime = () => {
     /* jumpTime({
@@ -281,12 +290,6 @@ export const SpeakerAssignmentModal = ({
   };
 
   const handleNameChange = (newName: string) => {
-    // console.log(
-    //   'Updating speaker name at index',
-    //   currentSpeakerIndex,
-    //   'to',
-    //   newName,
-    // );
     setSpeakerGroups((groups) =>
       groups.map((group, index) =>
         index === currentSpeakerIndex ? { ...group, newName } : group,
@@ -544,7 +547,7 @@ export const SpeakerAssignmentModal = ({
           <h2>Identify Speakers</h2>
         </DialogTitle>
 
-        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-placeholder-dark" />
+        <Separator className="-ml-6 -mr-8 -mt-2 w-[calc(100%+48px)] bg-stroke-card" />
 
         {isLoading ? (
           <div className="py-6 text-text-paragraph">Loading speakers...</div>
@@ -584,7 +587,7 @@ export const SpeakerAssignmentModal = ({
 
                     <div
                       className={cn(
-                        'hidden w-80 border-b border-placeholder-dark bg-red-500/0 pt-2',
+                        'hidden w-80 border-b border-stroke-card bg-red-500/0 pt-2',
                         isFullscreen && 'bg-black/50',
                       )}
                     >
@@ -610,7 +613,7 @@ export const SpeakerAssignmentModal = ({
                 </div>
 
                 {/* Text section */}
-                <div className="scrollbar -mb-4 -mr-5 -mt-3 max-h-[317px] w-5/6 space-y-2 overflow-y-auto border-l border-l-placeholder-dark p-4">
+                <div className="scrollbar -mb-4 -mr-5 -mt-3 max-h-[317px] w-5/6 space-y-2 overflow-y-auto border-l border-l-stroke-card p-4">
                   {currentSpeaker.segments.map((segment, idx) => {
                     // const newTime = timestampToSeconds(segment.timestamp_start);
                     return (
@@ -696,7 +699,7 @@ export const SpeakerAssignmentModal = ({
                             <span>{segment.timestamp_end}</span>
                           </div>
                         </div>
-                        <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-placeholder-dark" />
+                        <Separator className="my-0 -ml-4 -mr-4 w-[calc(100%+32px)] bg-stroke-card" />
                       </div>
                     );
                   })}
@@ -706,7 +709,7 @@ export const SpeakerAssignmentModal = ({
           </div>
         )}
 
-        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-placeholder-dark" />
+        <Separator className="my-0 -ml-6 -mr-8 w-[calc(100%+48px)] bg-stroke-card" />
         <div
           className={cn(
             '-mx-6 -mb-6 -mt-4 rounded-b-lg bg-card-main p-4 text-black',

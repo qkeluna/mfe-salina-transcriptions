@@ -12,25 +12,25 @@ import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import {
   persistVideoTranscriptCloseCaptionIDB,
   persistVideoTranscriptParagraphsIDB,
-  persistVideoTranslationIDB,
   persistVideoTranscriptSentencesIDB,
+  persistVideoTranslationIDB,
 } from '@/lib/helpers/localforagehelper';
-import { toastLang } from '@/lib/lang/toastLang';
-import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
-import { cn, getTranslationService } from '@/lib/utils';
-import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
-import { useCallback, useState } from 'react';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useQueryClient } from 'react-query';
 import {
   checkWordInTranscript,
   updateWordInTranscript,
 } from '@/lib/helpers/stringHelpers';
+import { toastLang } from '@/lib/lang/toastLang';
+import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
+import { cn, getTranslationService } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useCallback, useState } from 'react';
+import { useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
 export const useHighlightSearch = (type: 'original' | 'translated') => {
@@ -272,6 +272,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setHighlightPositions(type, positions);
       setTotalHighlights(type, positions.length);
+
+      // Automatically set the first highlight as active if highlights exist
+      if (positions.length > 0) {
+        setCurrentHighlightIndex(type, 0);
+      } else {
+        setCurrentHighlightIndex(type, -1);
+      }
     },
     [
       type,
@@ -282,6 +289,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       isMatchCase,
       setStoredItems,
       setTextKey,
+      setCurrentHighlightIndex,
     ],
   );
 
@@ -366,6 +374,13 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
 
       setHighlightPositions(type, positions);
       setTotalHighlights(type, positions.length);
+
+      // Automatically set the first highlight as active if highlights exist
+      if (positions.length > 0) {
+        setCurrentHighlightIndex(type, 0);
+      } else {
+        setCurrentHighlightIndex(type, -1);
+      }
     },
     [
       type,
@@ -374,6 +389,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setSearchQuery,
       resetHighlight,
       getRegex,
+      setCurrentHighlightIndex,
     ],
   );
 

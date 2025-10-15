@@ -3,15 +3,15 @@
 /* eslint-disable react/no-unknown-property */
 import { toast } from '@/components/ui/use-toast';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
+import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
-import { useExplainSalina } from '@/hooks/useExplainSalina';
 import { cn } from '@/lib/utils';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
@@ -54,8 +54,9 @@ const Sentences = ({ active }: SentencesProps) => {
     'isTranslationsEditing',
   ]);
 
-  const { translatedSentencesDetails } = useIdiomsStore([
+  const { translatedSentencesDetails, isRefetchComplete } = useIdiomsStore([
     'translatedSentencesDetails',
+    'isRefetchComplete',
   ]);
 
   const { cache, listRef } = useReactVirtualizedStore(['cache', 'listRef']);
@@ -437,6 +438,7 @@ const Sentences = ({ active }: SentencesProps) => {
           onDirectQuery={handleDirectQuery}
           isLoading={isBotTyping}
           onGetWordIds={handleGetWordIds}
+          isRefetchComplete={isRefetchComplete}
         />
       )}
     </>

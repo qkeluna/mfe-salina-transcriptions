@@ -29,7 +29,7 @@ const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
       <input
         ref={ref}
         className={cn(
-          'flex h-10 w-full rounded-md bg-transparent py-3 text-sm text-text-paragraph outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-10 w-full rounded-md bg-transparent px-1 py-3 text-sm text-text-paragraph outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         onChange={(e) => onValueChange?.(e.target.value)}
@@ -70,7 +70,7 @@ const CommandGroup = React.forwardRef<HTMLDivElement, CommandProps>(
     <div
       ref={ref}
       className={cn(
-        'overflow-hidden p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-gray-600',
+        'overflow-hidden py-1 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-gray-600',
         className,
       )}
       {...props}
@@ -90,7 +90,7 @@ const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(
     <div
       ref={ref}
       className={cn(
-        'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm text-text-paragraph outline-none hover:bg-hover-icon',
+        'relative flex cursor-pointer select-none items-center rounded-[4px] px-[14px] py-1.5 text-sm text-text-paragraph outline-none hover:bg-hover-icon',
         className,
         disabled && 'pointer-events-none opacity-50',
       )}

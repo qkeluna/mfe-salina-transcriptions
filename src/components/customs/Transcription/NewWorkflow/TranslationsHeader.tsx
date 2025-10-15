@@ -13,11 +13,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { toast } from '@/components/ui/use-toast';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
@@ -36,7 +31,6 @@ import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranslatedTranscriptWebsocketData } from '@/lib/typings/IWebsocket';
 import { cn, getTranslationService } from '@/lib/utils';
 import { useJoyride } from '@/providers/JoyrideProvider';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
@@ -45,6 +39,7 @@ import {
   TranscriptView,
 } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion } from 'framer-motion';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -107,7 +102,7 @@ const TranslationsHeader = () => {
   const processIdFromParams = searchParams.get('processId');
   const isOnboarding = searchParams.get('onboarding') === 'true';
 
-  const [isDataLoadingComplete, setIsDataLoadingComplete] = useState(true);
+  const [, setIsDataLoadingComplete] = useState(true);
   const { closeCaptionDetails } = transcribeStore(['closeCaptionDetails']);
 
   const { handleGetVttLink } = getFileLinksService();
@@ -497,7 +492,6 @@ const TranslationsHeader = () => {
           toast({
             variant: 'default',
             title: 'Figure of speech in process',
-            duration: Infinity,
             description: parseData.details,
           });
         }
@@ -813,51 +807,17 @@ const TranslationsHeader = () => {
                     hideTranslatedData={hideTranslatedData}
                   />
                 </div>
-
-                <HoverCard>
-                  <HoverCardTrigger asChild>
-                    <div>
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setSpeakerModalOpen(true);
-                          setInsideModal(true);
-                        }}
-                        disabled={!isDataLoadingComplete || isTranscriptEditing}
-                        className="r-0 hidden select-none bg-[#343434] text-sm font-medium hover:bg-[#343434]/80"
-                      >
-                        Detect Speaker
-                      </Button>
-                    </div>
-                  </HoverCardTrigger>
-                  {!isDataLoadingComplete && (
-                    <HoverCardContent
-                      side="left"
-                      align="center"
-                      alignOffset={-6}
-                      className="w-fit p-2"
-                      style={{
-                        opacity: 1,
-                        backgroundColor: 'white',
-                        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                        zIndex: 9999,
-                        position: 'relative',
-                      }}
-                    >
-                      Waiting for Segments data to load...
-                    </HoverCardContent>
-                  )}
-                </HoverCard>
-                <SpeakerAssignmentModal
-                  isOpen={speakerModalOpen}
-                  onClose={() => {
-                    setSpeakerModalOpen(false);
-                    setInsideModal(false);
-                  }}
-                  processId={processIdFromParams || ''}
-                />
               </div>
             )}
+
+            <SpeakerAssignmentModal
+              isOpen={speakerModalOpen}
+              onClose={() => {
+                setSpeakerModalOpen(false);
+                setInsideModal(false);
+              }}
+              processId={processIdFromParams || ''}
+            />
 
             {!hideTranslatedData && translationTargetLanguage.label && (
               <div className="ml-auto flex w-fit items-center gap-2">

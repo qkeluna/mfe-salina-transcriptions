@@ -25,6 +25,7 @@ interface ExplainPopoverProps {
     containerId: string;
     containerType: 'paragraph' | 'closecaption' | 'sentence';
   } | null;
+  isRefetchComplete?: boolean;
 }
 
 const ExplainPopover = ({
@@ -38,6 +39,7 @@ const ExplainPopover = ({
   onAskSalina,
   isLoading = false,
   onGetWordIds,
+  isRefetchComplete = true,
 }: ExplainPopoverProps) => {
   const { setSelectedText } = useChatStore(['setSelectedText']);
   const {
@@ -46,12 +48,16 @@ const ExplainPopover = ({
     setActiveSidePannel,
     setOpenChangeLanguageModal,
     setSelectedTextData,
+    isTranscriptEditing,
+    isTranslationsEditing,
   } = transcribeStore([
     'setShowChatroom',
     'activeSidePannel',
     'setActiveSidePannel',
     'setOpenChangeLanguageModal',
     'setSelectedTextData',
+    'isTranscriptEditing',
+    'isTranslationsEditing',
   ]);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -335,6 +341,11 @@ const ExplainPopover = ({
     return null;
   }
 
+  // hide popover if transcript or translations are editing
+  if (isTranscriptEditing || isTranslationsEditing) {
+    return null;
+  }
+
   const containerToUse = containerElement || storedContainer;
 
   if (!containerToUse) {
@@ -355,10 +366,14 @@ const ExplainPopover = ({
         {/* Reprocess Button */}
         {!isTranslatedContainer && (
           <TooltipWrapper
-            content="Select a word to enable reprocessing"
+            content={
+              !isRefetchComplete
+                ? 'Please wait for sentences to finish loading'
+                : 'Select a word to enable reprocessing'
+            }
             hidden={
               !onGetWordIds ||
-              (onGetWordIds()?.words?.length ?? 0) > 0 ||
+              ((onGetWordIds()?.words?.length ?? 0) > 0 && isRefetchComplete) ||
               isLoading
             }
             side="top"
@@ -368,12 +383,13 @@ const ExplainPopover = ({
               type="button"
               disabled={
                 isLoading ||
+                !isRefetchComplete ||
                 (onGetWordIds && (onGetWordIds()?.words?.length ?? 0) === 0)
               }
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!isLoading && onGetWordIds) {
+                if (!isLoading && isRefetchComplete && onGetWordIds) {
                   const wordData = onGetWordIds();
                   if (wordData?.words?.length && wordData.words.length > 0) {
                     setSelectedTextData({
@@ -396,10 +412,12 @@ const ExplainPopover = ({
                 'whitespace-nowrap text-sm font-medium',
                 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
                 !isLoading &&
+                  isRefetchComplete &&
                   onGetWordIds &&
                   (onGetWordIds()?.words?.length ?? 0) > 0 &&
                   'hover:bg-hover-main',
                 (isLoading ||
+                  !isRefetchComplete ||
                   (onGetWordIds &&
                     (onGetWordIds()?.words?.length ?? 0) === 0)) &&
                   'cursor-not-allowed opacity-50',

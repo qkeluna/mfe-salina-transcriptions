@@ -6,6 +6,7 @@ import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 
+import useMoveTime from '@/hooks/useMoveTime';
 import { ScanFace } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,11 +22,18 @@ const DetectSpeakerButton = () => {
     'closeCaptionDetails',
   ]);
 
-  const { setInsideModal } = videoPlayerStore(['setInsideModal']);
+  const { setInsideModal, videoJSPlayerRef, setPreviousVideoJSPlayerRef } =
+    videoPlayerStore([
+      'setInsideModal',
+      'videoJSPlayerRef',
+      'setPreviousVideoJSPlayerRef',
+    ]);
   const { status } = useVideoStore(['status']);
 
   const [searchParams] = useSearchParams();
   const processIdFromParams = searchParams.get('processId');
+
+  const { videoControls } = useMoveTime();
 
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -77,8 +85,15 @@ const DetectSpeakerButton = () => {
             );
           }
 
-          setSpeakerModalOpen(true);
-          setInsideModal(true);
+          // Store the current player reference before opening modal
+          setPreviousVideoJSPlayerRef(videoJSPlayerRef);
+
+          videoControls({ play: false });
+
+          setTimeout(() => {
+            setSpeakerModalOpen(true);
+            setInsideModal(true);
+          }, 50);
         }}
         disabled={!isDataLoadingComplete || isTranscriptEditing}
         className={cn(

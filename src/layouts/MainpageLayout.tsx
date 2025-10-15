@@ -19,8 +19,8 @@ import {
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
 import { useTheme } from '@/components/ui/theme-provider';
-import { motion } from 'framer-motion';
 import { Toaster } from '@/components/ui/toaster';
+import { CONFIG } from '@/config/config';
 import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
@@ -30,9 +30,9 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useRef, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
-import { CONFIG } from '@/config/config';
 import { useLocation } from 'react-router-dom';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
