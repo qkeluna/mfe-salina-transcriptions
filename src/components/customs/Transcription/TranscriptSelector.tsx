@@ -61,7 +61,6 @@ const TranscriptSelector = () => {
     <DropdownMenu open={isTourOpen ? transcriptTypeDropdownOpen : undefined}>
       <DropdownMenuTrigger
         disabled={status !== 'complete' || isChangeLanguageTriggered}
-        className="disabled:bg-hover-disabled disabled:opacity-100"
       >
         <Button
           id="transcript-type-dropdown-button"

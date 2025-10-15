@@ -90,9 +90,11 @@ export const TranscriptTimestamps = z.object({
     .optional(),
   is_missing_transcript: z.boolean().optional(),
   missing_transcript_duration: z.number().optional(),
-  reprocess_status: z.enum(['processing', 'completed', 'failed']).optional(),
+  reprocess_status: z
+    .enum(['pending', 'processing', 'completed', 'failed', ''])
+    .optional(),
   change_language_status: z
-    .enum(['processing', 'completed', 'failed', ''])
+    .enum(['pending', 'processing', 'completed', 'failed', ''])
     .optional(),
 });
 

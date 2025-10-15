@@ -585,6 +585,49 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     }
   }, [isFindAndReplaceModalOpen]);
 
+  // Scroll to the first highlight when highlights are found
+  useEffect(() => {
+    if (
+      activeTranscriptType === 'original' &&
+      originalHighlightIndex === 0 &&
+      originalTotalHighlights > 0
+    ) {
+      setTimeout(() => {
+        originalHighlightSearch.scrollToHighlight(0);
+      }, 150);
+    } else if (
+      activeTranscriptType === 'translated' &&
+      translatedHighlightIndex === 0 &&
+      translatedTotalHighlights > 0
+    ) {
+      setTimeout(() => {
+        translatedHighlightSearch.scrollToHighlight(0);
+      }, 150);
+    } else if (activeTranscriptType === 'both') {
+      // For 'both', scroll to whichever has index 0
+      if (originalHighlightIndex === 0 && originalTotalHighlights > 0) {
+        setTimeout(() => {
+          originalHighlightSearch.scrollToHighlight(0);
+        }, 150);
+      } else if (
+        translatedHighlightIndex === 0 &&
+        translatedTotalHighlights > 0
+      ) {
+        setTimeout(() => {
+          translatedHighlightSearch.scrollToHighlight(0);
+        }, 150);
+      }
+    }
+  }, [
+    originalHighlightIndex,
+    translatedHighlightIndex,
+    originalTotalHighlights,
+    translatedTotalHighlights,
+    activeTranscriptType,
+    originalHighlightSearch,
+    translatedHighlightSearch,
+  ]);
+
   return (
     <motion.div
       className="find-and-replace-modal scale absolute left-[35%] top-[40%] z-[999] h-fit w-[30rem] scale-0 cursor-move space-y-4 rounded-md bg-popup-menu text-text-paragraph shadow-popupMenu"
@@ -635,7 +678,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             {findQuery.trim() !== '' && (
               <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1">
                 <span className="text-xs font-medium text-text-main">
-                  {`${totalHighlights > 0 ? currentPosition + 1 : 0}/${totalHighlights}`}
+                  {`${currentPosition !== -1 ? currentPosition + 1 : 0}/${totalHighlights}`}
                 </span>
               </div>
             )}

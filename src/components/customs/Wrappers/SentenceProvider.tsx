@@ -125,6 +125,11 @@ const SentenceProvider = ({ children }: any) => {
             confidence: word.confidence,
           })),
           version: item.version,
+          syncing_status: item.syncing_status,
+          is_missing_transcript: item.is_missing_transcript,
+          missing_transcript_duration: item.missing_transcript_duration,
+          reprocess_status: item.reprocess_status,
+          change_language_status: item.change_language_status,
         };
       });
 

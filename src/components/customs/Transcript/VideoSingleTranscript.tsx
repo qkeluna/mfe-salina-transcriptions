@@ -463,15 +463,9 @@ const VideoSingleTranscript = ({
     >
       <div className="w-full bg-red-500/0">
         <div>
-          {paragraphsData.is_missing_transcript &&
-            paragraphsData.reprocess_status === 'processing' && (
-              <LazyLoader
-                parentClassName="h-min bg-transparent"
-                loaderDivClassName="px-0"
-              />
-            )}
-
-          {paragraphsData.change_language_status === 'processing' && (
+          {((paragraphsData.is_missing_transcript &&
+            paragraphsData.reprocess_status === 'processing') ||
+            paragraphsData.change_language_status === 'processing') && (
             <LazyLoader
               parentClassName="h-min bg-transparent"
               loaderDivClassName="px-0"

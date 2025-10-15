@@ -695,14 +695,8 @@ const VideoCaption = ({
           </p>
           <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0 text-text-paragraph" />
 
-          {is_missing_transcript && reprocess_status === 'processing' && (
-            <div className="flex w-full flex-col">
-              <SkeletonComponent width="100%" height={16} />
-              <SkeletonComponent width="80%" height={16} />
-            </div>
-          )}
-
-          {captionDetails.change_language_status === 'processing' && (
+          {((is_missing_transcript && reprocess_status === 'processing') ||
+            captionDetails.change_language_status === 'processing') && (
             <div className="flex w-full flex-col">
               <SkeletonComponent width="100%" height={16} />
               <SkeletonComponent width="80%" height={16} />

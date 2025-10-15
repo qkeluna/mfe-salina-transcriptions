@@ -344,7 +344,7 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#1462EC]">
+                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#E05044]">
                   {language.firstLetter}
                 </span>
               )}

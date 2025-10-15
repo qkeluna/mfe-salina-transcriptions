@@ -33,6 +33,7 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useIdiomServices } from '@/dataServices/salina/idiomsService';
 import { useTranslateService } from '@/dataServices/salina/translateService';
+import { useActiveKeyWord } from '@/hooks/useActiveKeyWord';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import useMoveTime from '@/hooks/useMoveTime';
 import useRenderSyncingStatus from '@/hooks/useRenderSyncingStatus';
@@ -56,6 +57,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiOutlineCopy } from 'react-icons/ai';
 import { useSearchParams } from 'react-router-dom';
@@ -167,6 +169,9 @@ const SingleSentence = (props: Props) => {
     ]);
 
   const { jumpTime, videoControls } = useMoveTime();
+  const { getActiveWordSegment1 } = useActiveKeyWord();
+
+  const { videoCurrentTime } = videoPlayerStore(['videoCurrentTime']);
 
   const {
     setShowNotes,
@@ -902,12 +907,34 @@ const SingleSentence = (props: Props) => {
     translatedSentencesDetails,
   ]);
 
+  const activeWordKey = useMemo(() => {
+    if (words && words.length > 0) {
+      return getActiveWordSegment1({
+        time: videoCurrentTime,
+        wordSegments: words.filter((item) => item != null),
+        isPrev: true,
+      });
+    }
+  }, [videoCurrentTime, words]);
+
   const renderWords = useMemo(() => {
+    const start = timestampToSeconds(timestamp_start);
+    const end = timestampToSeconds(timestamp_end);
+
     if (words && words.length > 0) {
       return words.map((textData: any) => {
+        const isHighlightedForOption3 =
+          selectedHighlightOption === 'option3' &&
+          activeWordKey?.timestamp_start! >= textData.timestamp_start &&
+          timestampToSeconds(textData.timestamp_start) >= start &&
+          timestampToSeconds(textData.timestamp_end) <= end;
+
         return (
           <p
-            className="inline-flex items-center justify-center"
+            className={cn(
+              'inline-flex items-center justify-center',
+              isHighlightedForOption3 && 'bg-[#E05044] text-white',
+            )}
             onClick={() => {
               if (!isTranslationsEditing && !isTranscriptEditing) {
                 jumpTime({
@@ -926,7 +953,11 @@ const SingleSentence = (props: Props) => {
                 !isTranscriptEditing &&
                   'cursor-pointer hover:bg-accent-main hover:text-white',
                 isWordConfidenceOn &&
-                  confidenceColor(textData?.confidence || 100, theme),
+                  confidenceColor(
+                    textData?.confidence || 100,
+                    theme,
+                    isHighlightedForOption3,
+                  ),
               )}
             >
               {textData.timestamp_text || textData.word}
@@ -937,7 +968,16 @@ const SingleSentence = (props: Props) => {
     }
 
     return <span className="text-xs opacity-40">[add sentence here]</span>;
-  }, [isWordConfidenceOn, theme, words, isTranscriptEditing]);
+  }, [
+    isWordConfidenceOn,
+    theme,
+    words,
+    isTranscriptEditing,
+    selectedHighlightOption,
+    activeWordKey,
+    timestamp_start,
+    timestamp_end,
+  ]);
 
   const renderSentence = useMemo(() => {
     if (isEditing && !isTranslationsEditing) {
@@ -971,7 +1011,13 @@ const SingleSentence = (props: Props) => {
     }
 
     if (isActive && !isTranslationsEditing && !isTranscriptEditing) {
-      return <WordsSentence wordsArray={words as TranscribeWord[]} />;
+      return (
+        <WordsSentence
+          wordsArray={words as TranscribeWord[]}
+          timestamp_start={timestamp_start}
+          timestamp_end={timestamp_end}
+        />
+      );
     }
 
     if (!idiomDetection) {
@@ -1052,6 +1098,7 @@ const SingleSentence = (props: Props) => {
     isTranscriptEditing,
     isTranslationsEditing,
     latestPendingEdit,
+    isActive,
   ]);
 
   const renderSingleSentence = () => {
@@ -1203,15 +1250,13 @@ const SingleSentence = (props: Props) => {
 
   if (
     (isTranslated && inProgress) ||
-    (is_missing_transcript && reprocess_status === 'processing') ||
-    change_language_status === 'processing'
+    (is_missing_transcript && reprocess_status === 'processing')
   ) {
     return (
       <div
         className={cn(
           'h-[100%] space-y-[1rem]',
-          (is_missing_transcript && reprocess_status === 'processing') ||
-            change_language_status === 'processing'
+          is_missing_transcript && reprocess_status === 'processing'
             ? 'px-[9rem]'
             : '',
         )}
@@ -1249,10 +1294,18 @@ const SingleSentence = (props: Props) => {
         <Icon.ArrowLeftTriangle className="w-3 flex-shrink-0" />
       </div>
 
+      {change_language_status && change_language_status === 'processing' && (
+        <div className="flex w-full flex-col">
+          <SkeletonComponent width="100%" height={16} />
+          <SkeletonComponent width="80%" height={16} />
+        </div>
+      )}
+
       <div
         className={cn(
           'flex flex-col gap-1',
           is_missing_transcript && !isTranscriptEditing && 'gap-0',
+          change_language_status === 'processing' && 'hidden',
         )}
       >
         {is_missing_transcript && !isTranscriptEditing ? (

@@ -1207,13 +1207,18 @@ const VideoTranscription = () => {
   }, [segmentData]);
 
   useEffect(() => {
-    const handleRefetchSegments = async () => {
+    const handleRefetchSegments = async (event?: Event) => {
       await refetchSegments();
       setPendingEdits({});
       setIsSavingEdits(false);
       setIsTranscriptEditing(false);
 
-      getMissingTranscripts(id || '', true);
+      const customEvent = event as CustomEvent<{
+        skipMissingTranscriptsCheck?: boolean;
+      }>;
+      if (!customEvent?.detail?.skipMissingTranscriptsCheck) {
+        getMissingTranscripts(id || '', true);
+      }
     };
 
     document.addEventListener('refetch-segments', handleRefetchSegments);
