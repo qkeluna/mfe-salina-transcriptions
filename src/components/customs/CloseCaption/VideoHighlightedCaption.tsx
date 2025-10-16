@@ -130,7 +130,7 @@ const VideoHighlightedCaption = ({
           >
             <p
               className={cn(
-                'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] hover:bg-accent-main hover:text-white', // TODO: remove hover when editing
+                'relative z-10 ml-1 inline-flex h-[1.2rem] cursor-pointer items-center justify-center break-words rounded-[4px] !text-transcript font-normal hover:bg-accent-main hover:text-white',
                 isHighlightedForOption1 &&
                   !isTranscriptEditing &&
                   'bg-[#E05044] text-white',
