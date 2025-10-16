@@ -69,12 +69,8 @@ const VideoSingleTranslate = ({
     'isTranslationsEditing',
   ]);
 
-  const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    searchQuery,
-    isMatchCase,
-  } = useHighlightSearch('translated');
+  const { renderHighlightedText, searchQuery } =
+    useHighlightSearch('translated');
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
 
@@ -336,12 +332,6 @@ const VideoSingleTranslate = ({
       }));
     }
   }, [data._id, latestPendingEdit]);
-
-  useEffect(() => {
-    if (translatedData?.length) {
-      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
-    }
-  }, [translatedData, searchQuery, isMatchCase]);
 
   // Listens for the translated-edit event to disable the edit mode when adding a new original segment
   useEffect(() => {

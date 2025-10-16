@@ -4,9 +4,11 @@
 import { toast } from '@/components/ui/use-toast';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useExplainSalina } from '@/hooks/useExplainSalina';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { removeDuplicateObjectBaseOnTimestamp } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -65,6 +67,14 @@ const Sentences = ({ active }: SentencesProps) => {
 
   const prevWidth = useRef<number>(0);
   const [isTyping, setIsTyping] = useState<boolean>(false);
+
+  const originalHighlightSearch = useHighlightSearch('original');
+  const translatedHighlightSearch = useHighlightSearch('translated');
+
+  const { original, translated } = useHighlightSearchStore([
+    'original',
+    'translated',
+  ]);
 
   // Text selection and explain functionality
   const {
@@ -329,6 +339,40 @@ const Sentences = ({ active }: SentencesProps) => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  // Handle scanning for original sentences
+  useEffect(() => {
+    if (sortedSentences?.length && original.query) {
+      const transcript = sortedSentences.map((item: any, idx: number) => ({
+        ...item,
+        _mapped_index: idx,
+      }));
+      originalHighlightSearch.scanParagraphsForHighlights(
+        transcript,
+        original.query,
+      );
+    }
+  }, [sortedSentences, original.query, originalHighlightSearch.isMatchCase]);
+
+  // Handle scanning for translated sentences
+  useEffect(() => {
+    if (translatedSentencesDetails?.length && translated.query) {
+      const transcript = translatedSentencesDetails.map(
+        (item: any, idx: number) => ({
+          ...item,
+          _mapped_index: idx,
+        }),
+      );
+      translatedHighlightSearch.scanParagraphsForHighlights(
+        transcript,
+        translated.query,
+      );
+    }
+  }, [
+    translatedSentencesDetails,
+    translated.query,
+    translatedHighlightSearch.isMatchCase,
+  ]);
 
   useEffect(() => {
     if (listRef.current) {
