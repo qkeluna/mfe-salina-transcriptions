@@ -114,6 +114,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
   const targetTranslationISOCode = searchParams.get('translationLanguage');
 
   const [isReplacing, setIsReplacing] = useState(false);
+  const [hasInitializedHighlight, setHasInitializedHighlight] = useState(false);
 
   // Helper function to reset the highlight
   const resetHighlight = useCallback(() => {
@@ -121,6 +122,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
     setTotalHighlights(type, 0);
     setSearchQuery(type, '');
     setCurrentHighlightIndex(type, -1);
+    setHasInitializedHighlight(false);
   }, [
     type,
     setHighlightPositions,
@@ -274,10 +276,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setTotalHighlights(type, positions.length);
 
       // Automatically set the first highlight as active if highlights exist
-      if (positions.length > 0) {
+      if (positions.length > 0 && !hasInitializedHighlight) {
         setCurrentHighlightIndex(type, 0);
-      } else {
+        setHasInitializedHighlight(true);
+      } else if (positions.length === 0) {
         setCurrentHighlightIndex(type, -1);
+        setHasInitializedHighlight(false);
       }
     },
     [
@@ -290,6 +294,7 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setStoredItems,
       setTextKey,
       setCurrentHighlightIndex,
+      hasInitializedHighlight,
     ],
   );
 
@@ -376,10 +381,12 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       setTotalHighlights(type, positions.length);
 
       // Automatically set the first highlight as active if highlights exist
-      if (positions.length > 0) {
+      if (positions.length > 0 && !hasInitializedHighlight) {
         setCurrentHighlightIndex(type, 0);
-      } else {
+        setHasInitializedHighlight(true);
+      } else if (positions.length === 0) {
         setCurrentHighlightIndex(type, -1);
+        setHasInitializedHighlight(false);
       }
     },
     [
@@ -390,12 +397,15 @@ export const useHighlightSearch = (type: 'original' | 'translated') => {
       resetHighlight,
       getRegex,
       setCurrentHighlightIndex,
+      hasInitializedHighlight,
     ],
   );
 
   // Scroll to the current highlighted text
   const scrollToHighlight = useCallback(
-    (index: number) => {
+    (index: number, forceScroll: boolean = true) => {
+      if (!forceScroll) return;
+
       const highlightElement = document.querySelector(
         `[data-highlight-index="${index}"][data-highlight-type="${type}"]`,
       );

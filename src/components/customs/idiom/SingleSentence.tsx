@@ -75,7 +75,6 @@ type Props = TranscribeSentence & {
   isTranslated?: boolean;
   sentenceAdded?: TranscribeSentence;
   sentenceLanguage: string;
-  sortedSentences?: any[];
   translatedSentencesDetails?: TranscribeSentence[];
   mappedIndex?: number;
   setIsTyping: (isTyping: boolean) => void;
@@ -109,7 +108,6 @@ const SingleSentence = (props: Props) => {
     sentenceAdded,
     sentenceLanguage,
     isActive,
-    sortedSentences,
     translatedSentencesDetails,
     words,
     _id,
@@ -135,12 +133,9 @@ const SingleSentence = (props: Props) => {
   const { handleGetTranslationTranscript, showTranslatedSegments } =
     useTranslate();
 
-  const {
-    scanParagraphsForHighlights,
-    renderHighlightedText,
-    searchQuery,
-    isMatchCase,
-  } = useHighlightSearch(isTranslated ? 'translated' : 'original');
+  const { renderHighlightedText, searchQuery } = useHighlightSearch(
+    isTranslated ? 'translated' : 'original',
+  );
 
   const idiomAdded = useMemo(() => {
     return sentenceAdded?.idioms ?? [];
@@ -1154,28 +1149,6 @@ const SingleSentence = (props: Props) => {
       return <span>{sentence || ''}</span>;
     }
   };
-
-  useEffect(() => {
-    let transcript: any[] = [];
-
-    if (translatedSentencesDetails?.length) {
-      transcript = translatedSentencesDetails.map((item, idx) => ({
-        ...item,
-        _mapped_index: mappedIndex !== undefined ? mappedIndex : idx,
-      }));
-    } else {
-      transcript = sortedSentences || [];
-    }
-
-    scanParagraphsForHighlights(transcript, searchQuery);
-  }, [
-    sortedSentences,
-    translatedSentencesDetails,
-    searchQuery,
-    isTranslated,
-    isMatchCase,
-    mappedIndex,
-  ]);
 
   // useEffect(() => {
   //   socket.on('Status', (data: string) => {

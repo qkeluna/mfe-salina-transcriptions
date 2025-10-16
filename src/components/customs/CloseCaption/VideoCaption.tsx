@@ -143,12 +143,8 @@ const VideoCaption = ({
     'setCloseCaptionDetails',
   ]);
 
-  const {
-    scanParagraphsForHighlights,
-    renderHighlightedTextForParagraphs,
-    searchQuery,
-    isMatchCase,
-  } = useHighlightSearch('original');
+  const { renderHighlightedTextForParagraphs, searchQuery } =
+    useHighlightSearch('original');
 
   const { refetchAllDataTypes } = useRefetchTranscriptById();
 
@@ -556,12 +552,6 @@ const VideoCaption = ({
 
     return getGroupTranscription;
   };
-
-  useEffect(() => {
-    if (closeCaptionDetails?.length) {
-      scanParagraphsForHighlights(closeCaptionDetails, searchQuery);
-    }
-  }, [closeCaptionDetails, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (
