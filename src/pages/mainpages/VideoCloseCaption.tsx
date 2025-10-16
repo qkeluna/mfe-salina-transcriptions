@@ -27,6 +27,7 @@ import batchUpdate from '@/dataServices/salina/new-workflow/batchUpdate';
 import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useExplainSalina } from '@/hooks/useExplainSalina';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
 import useResetEdits from '@/hooks/useResetEdits';
@@ -41,6 +42,7 @@ import { ITranscriptTimestamps } from '@/lib/typings/ISalina';
 import { PendingSegmentEdits } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { TranslatedCloseCaption } from '@/lib/typings/salinaV2/ISalinaTranslated';
 import { cn, getTranslationService } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
@@ -449,6 +451,14 @@ const VideoCloseCaption = () => {
     'setShowTranslatedCloseCaption',
   ]);
 
+  const originalHighlightSearch = useHighlightSearch('original');
+  const translatedHighlightSearch = useHighlightSearch('translated');
+
+  const { original, translated } = useHighlightSearchStore([
+    'original',
+    'translated',
+  ]);
+
   const { currentTranscriptPage, totalTranscriptPages, cachedTranscriptions } =
     useVideoStore([
       'currentTranscriptPage',
@@ -471,6 +481,45 @@ const VideoCloseCaption = () => {
   const { ref: __, inView: bottomInview } = useInView({
     threshold: 0,
   });
+
+  // Handle scanning for original close captions
+  useEffect(() => {
+    if (closeCaptionDetails?.length && original.query) {
+      const transcript = closeCaptionDetails.map((item: any, idx: number) => ({
+        ...item,
+        _mapped_index: idx,
+      }));
+      originalHighlightSearch.scanParagraphsForHighlights(
+        transcript,
+        original.query,
+      );
+    }
+  }, [
+    closeCaptionDetails,
+    original.query,
+    originalHighlightSearch.isMatchCase,
+  ]);
+
+  // Handle scanning for translated close captions
+  useEffect(() => {
+    if (showTranslatedCloseCaption?.length && translated.query) {
+      const transcript = showTranslatedCloseCaption.map(
+        (item: any, idx: number) => ({
+          ...item,
+          _mapped_index: idx,
+        }),
+      );
+      translatedHighlightSearch.scanTextForHighlights(
+        transcript,
+        translated.query,
+        'segment_idx',
+      );
+    }
+  }, [
+    showTranslatedCloseCaption,
+    translated.query,
+    translatedHighlightSearch.isMatchCase,
+  ]);
 
   useEffect(() => {
     let timeout: any;

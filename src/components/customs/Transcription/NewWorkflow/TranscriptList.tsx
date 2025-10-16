@@ -6,10 +6,12 @@ import VideoSingleTranscriptContainer from '@/components/customs/Transcript/Vide
 import VideoSingleTranslatedTranscript from '@/components/customs/Transcript/VideoSingleTranslatedTranscript';
 import { useCaclulateAutoSizerHieght } from '@/hooks/useCaclulateAutoSizerHieght';
 import { useExplainSalina } from '@/hooks/useExplainSalina';
+import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
+import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useReactVirtualizedStore } from '@/zustand/stores/reactVirtualizedStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -79,6 +81,14 @@ const TranscriptList = ({
       '[id^="single-paragraph-container-"], [id^="single-translated-paragraph-container-"]',
     contentType: 'transcript',
   });
+
+  const originalHighlightSearch = useHighlightSearch('original');
+  const translatedHighlightSearch = useHighlightSearch('translated');
+
+  const { original, translated } = useHighlightSearchStore([
+    'original',
+    'translated',
+  ]);
 
   const transcriptByParagraphsMemo = useMemo(() => {
     // filter the merge array
@@ -367,6 +377,45 @@ const TranscriptList = ({
       window.removeEventListener('resize', handleResize);
     };
   }, [isFirstRenderState]);
+
+  // Handle scanning for original transcript
+  useEffect(() => {
+    if (transcriptByParagraphs?.length && original.query) {
+      const transcript = transcriptByParagraphs.map(
+        (item: any, idx: number) => ({
+          ...item,
+          _mapped_index: idx,
+        }),
+      );
+      originalHighlightSearch.scanParagraphsForHighlights(
+        transcript,
+        original.query,
+      );
+    }
+  }, [
+    transcriptByParagraphs,
+    original.query,
+    originalHighlightSearch.isMatchCase,
+  ]);
+
+  // Handle scanning for translated transcript
+  useEffect(() => {
+    if (showTranslatedData?.length && translated.query) {
+      const transcript = showTranslatedData.map((item: any, idx: number) => ({
+        ...item,
+        _mapped_index: idx,
+      }));
+      translatedHighlightSearch.scanTextForHighlights(
+        transcript,
+        translated.query,
+        'segment_idx',
+      );
+    }
+  }, [
+    showTranslatedData,
+    translated.query,
+    translatedHighlightSearch.isMatchCase,
+  ]);
 
   // Add event listener for text selection
   useEffect(() => {

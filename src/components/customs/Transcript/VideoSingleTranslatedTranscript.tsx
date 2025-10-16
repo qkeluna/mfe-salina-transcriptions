@@ -90,12 +90,8 @@ const VideoSingleTranslatedTranscript = ({
 
   const { createTranslateForWordMatchCount } = useTranslate();
 
-  const {
-    scanTextForHighlights,
-    renderHighlightedText,
-    searchQuery,
-    isMatchCase,
-  } = useHighlightSearch('translated');
+  const { renderHighlightedText, searchQuery } =
+    useHighlightSearch('translated');
 
   const { handleMoveTime } = useMoveTime();
 
@@ -307,12 +303,6 @@ const VideoSingleTranslatedTranscript = ({
       });
     }
   }, [data._id, latestPendingEdit]);
-
-  useEffect(() => {
-    if (translatedData?.length) {
-      scanTextForHighlights(translatedData, searchQuery, 'segment_idx');
-    }
-  }, [translatedData, searchQuery, isMatchCase]);
 
   // Handles the focus and cursor placement when editing a translated transcript paragraph
   useEffect(() => {
