@@ -378,7 +378,8 @@ const NewChatBar = ({
       <div
         className={cn(
           'p-4 transition-all duration-300 ease-in-out',
-          shouldExpand && 'mb-[2rem] space-y-4',
+          shouldExpand && !hasSelectedText && 'mb-[2rem] space-y-4',
+          hasSelectedText && 'space-y-4',
         )}
       >
         {/* Selected Text Quote Section */}
@@ -452,7 +453,7 @@ const NewChatBar = ({
               rows={1}
               className={cn(
                 'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
-                shouldExpand && 'min-h-[3rem]',
+                shouldExpand && !hasSelectedText && 'min-h-[3rem]',
                 isExplainMode && 'cursor-not-allowed opacity-75',
                 isMicActive && 'pointer-events-none opacity-50',
               )}
