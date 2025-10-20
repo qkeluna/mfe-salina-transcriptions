@@ -8,6 +8,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { timestampToSeconds } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { ChapterItemType } from '@/zustand/stores/chapterStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import TimeStamps from '../CloseCaption/TimeStamps';
@@ -51,6 +52,8 @@ const SingleChapter = ({
   active,
 }: SingleChapterProps) => {
   const { jumpTime } = useMoveTime();
+
+  const { isVideoPlaying } = videoPlayerStore(['isVideoPlaying']);
 
   const strokeColors = ['#F5756A', '#FC2E1B', '#F12917', '#DF4F44'];
 
@@ -120,6 +123,7 @@ const SingleChapter = ({
                 <Icon.Audio4
                   className="ml-3 w-5 flex-shrink-0"
                   strokeColors={strokeColors}
+                  isAnimating={isVideoPlaying}
                 />
               ) : (
                 <Icon.PlayIcon className="ml-3 w-5 flex-shrink-0 text-icon-main" />
