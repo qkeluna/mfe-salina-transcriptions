@@ -8,13 +8,10 @@ import {
   IUpdateSentenceResponse,
 } from '@/lib/typings/ISalina';
 import {
-  ChangeLanguagePayload,
   GetSegmentsUpdatedTimestampResponse,
   IEditMissingTranscriptPayload,
   IEditMissingTranscriptResponse,
   IMissingTranscriptResponse,
-  IReprocessTranscriptPayload,
-  IVADAnalysisResponse,
 } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { ISegments, IWordSegments } from '@/zustand/stores/videoStore';
@@ -404,32 +401,6 @@ const syncTranscript = () => {
     return mutate;
   };
 
-  const getVADAnalysis = async ({ process_id }: { process_id: string }) => {
-    const response = await GET<IVADAnalysisResponse>({
-      url: SALINA.VAD.ANALYSIS,
-      params: {
-        process_id,
-      },
-    });
-    return response.data;
-  };
-
-  const reprocessTranscript = async (payload: IReprocessTranscriptPayload) => {
-    const response = await POST({
-      url: SALINA.VAD.REPROCESS_TRANSCRIPT,
-      params: payload,
-    });
-    return response.data;
-  };
-
-  const changeLanguage = async (payload: ChangeLanguagePayload) => {
-    const response = await POST({
-      url: SALINA.VAD.CHANGE_LANGUAGE,
-      data: payload,
-    });
-    return response.data;
-  };
-
   return {
     getInfiniteTranscripts,
     useTranscriptParagraphsQuery,
@@ -446,11 +417,9 @@ const syncTranscript = () => {
     proofreadSegment,
     getInfiniteSegmentsUpdatedTimestamp,
     getMissingTranscript,
-    getVADAnalysis,
-    reprocessTranscript,
+
     editMissingTranscript,
     editMissingTranscriptMutation,
-    changeLanguage,
   };
 };
 

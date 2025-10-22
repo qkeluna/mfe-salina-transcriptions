@@ -447,3 +447,14 @@ export interface ChangeLanguagePayload {
   file_id: string;
   chat_room_id: string;
 }
+
+type LanguageStats = {
+  [key: string]: number;
+};
+
+export interface ILanguageStatsResponse {
+  success: boolean;
+  server_response: string;
+  message: string;
+  data: LanguageStats;
+}

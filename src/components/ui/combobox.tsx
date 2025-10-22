@@ -13,14 +13,22 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown, SearchIcon } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { FaStar } from 'react-icons/fa';
+import { Separator } from './separator';
 
 // Generic option type
 export interface ComboboxOption {
   value: string;
   label: string;
   disabled?: boolean;
+}
+
+// Grouped options type
+export interface GroupedComboboxOptions {
+  recommended: ComboboxOption[];
+  others: ComboboxOption[];
 }
 
 // Props interface
@@ -36,6 +44,8 @@ export interface ComboboxProps {
   disabled?: boolean;
   clearable?: boolean;
   defaultValue?: string;
+  grouped?: boolean;
+  groupedOptions?: GroupedComboboxOptions;
 }
 
 export const Combobox: React.FC<ComboboxProps> = ({
@@ -50,6 +60,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
   disabled = false,
   clearable = false,
   defaultValue = '',
+  grouped = false,
+  groupedOptions,
 }) => {
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -71,7 +83,15 @@ export const Combobox: React.FC<ComboboxProps> = ({
     setSearchValue(''); // Clear search when selection is made
   };
 
-  const selectedOption = options.find(
+  // all options for finding selected option
+  const allOptions = useMemo(() => {
+    if (grouped && groupedOptions) {
+      return [...groupedOptions.recommended, ...groupedOptions.others];
+    }
+    return options;
+  }, [grouped, groupedOptions, options]);
+
+  const selectedOption = allOptions.find(
     (option) => option.value === currentValue,
   );
 
@@ -83,6 +103,20 @@ export const Combobox: React.FC<ComboboxProps> = ({
       option.label.toLowerCase().includes(searchValue.toLowerCase()),
     );
   }, [options, searchValue]);
+
+  // grouped options based on search value
+  const filteredGroupedOptions = useMemo(() => {
+    if (!grouped || !groupedOptions || !searchValue) return groupedOptions;
+
+    return {
+      recommended: groupedOptions.recommended.filter((option) =>
+        option.label.toLowerCase().includes(searchValue.toLowerCase()),
+      ),
+      others: groupedOptions.others.filter((option) =>
+        option.label.toLowerCase().includes(searchValue.toLowerCase()),
+      ),
+    };
+  }, [grouped, groupedOptions, searchValue]);
 
   return (
     <Popover
@@ -116,49 +150,139 @@ export const Combobox: React.FC<ComboboxProps> = ({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          'w-full min-w-[var(--radix-popover-trigger-width)] border-none bg-card-button p-0 shadow-inputFocused',
+          'w-full min-w-[var(--radix-popover-trigger-width)] border-none bg-background-main p-0 shadow-inputFocused',
           contentClassName,
         )}
         align="start"
       >
-        <Command className="border-none bg-card-button p-0 shadow-inputFocused">
+        <Command className="border-none bg-background-main p-0 shadow-inputFocused">
           <CommandInput
             placeholder={searchPlaceholder}
-            className="h-9"
+            className="h-9 bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
             value={searchValue}
             onValueChange={setSearchValue}
+            icon={
+              <SearchIcon
+                size={16}
+                className="aspect-square text-placeholder-main"
+              />
+            }
+            searchTextOffset="pl-8"
           />
           <CommandList>
-            {filteredOptions.length === 0 && (
+            {!grouped && filteredOptions.length === 0 && (
               <CommandEmpty>{emptyMessage}</CommandEmpty>
             )}
+            {grouped &&
+              filteredGroupedOptions &&
+              filteredGroupedOptions.recommended.length === 0 &&
+              filteredGroupedOptions.others.length === 0 && (
+                <CommandEmpty>{emptyMessage}</CommandEmpty>
+              )}
             <div className="scrollbar -mx-1 h-auto max-h-[250px] overflow-y-auto">
-              <CommandGroup>
-                {filteredOptions.map((option) => (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.disabled}
-                    onSelect={() => handleValueChange(option.value)}
-                    className={cn(
-                      '',
-                      currentValue === option.value &&
-                        'pointer-events-none bg-hover-icon opacity-50',
-                      option.disabled && 'cursor-not-allowed opacity-50',
-                    )}
-                  >
-                    <span className="flex-1 truncate">{option.label}</span>
-                    <Check
+              {!grouped ? (
+                <CommandGroup>
+                  {filteredOptions.map((option) => (
+                    <CommandItem
+                      key={option.value}
+                      value={option.value}
+                      disabled={option.disabled}
+                      onSelect={() => handleValueChange(option.value)}
                       className={cn(
-                        'ml-2 h-4 w-4',
-                        currentValue === option.value
-                          ? 'opacity-100'
-                          : 'opacity-0',
+                        '',
+                        currentValue === option.value &&
+                          'pointer-events-none bg-hover-icon opacity-50',
+                        option.disabled && 'cursor-not-allowed opacity-50',
                       )}
-                    />
-                  </CommandItem>
-                ))}
-              </CommandGroup>
+                    >
+                      <span className="flex-1 truncate">{option.label}</span>
+                      <Check
+                        className={cn(
+                          'ml-2 h-4 w-4',
+                          currentValue === option.value
+                            ? 'opacity-100'
+                            : 'opacity-0',
+                        )}
+                      />
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ) : (
+                <>
+                  {filteredGroupedOptions &&
+                    filteredGroupedOptions.recommended.length > 0 && (
+                      <CommandGroup>
+                        <div className="flex items-center gap-2 px-[14px] py-1.5 text-sm font-semibold text-text-paragraph">
+                          <FaStar className="size-4 text-[#FFCC00]" />
+                          <span>Recommended</span>
+                        </div>
+                        {filteredGroupedOptions.recommended.map((option) => (
+                          <CommandItem
+                            key={option.value}
+                            value={option.value}
+                            disabled={option.disabled}
+                            onSelect={() => handleValueChange(option.value)}
+                            className={cn(
+                              '',
+                              currentValue === option.value &&
+                                'pointer-events-none bg-hover-icon opacity-50',
+                              option.disabled &&
+                                'cursor-not-allowed opacity-50',
+                            )}
+                          >
+                            <span className="flex-1 truncate">
+                              {option.label}
+                            </span>
+                            <Check
+                              className={cn(
+                                'ml-2 h-4 w-4',
+                                currentValue === option.value
+                                  ? 'opacity-100'
+                                  : 'opacity-0',
+                              )}
+                            />
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    )}
+                  <Separator className="bg-stroke-card" />
+                  {filteredGroupedOptions &&
+                    filteredGroupedOptions.others.length > 0 && (
+                      <CommandGroup>
+                        <div className="px-[14px] py-1.5 text-sm font-semibold text-text-paragraph">
+                          Other Languages
+                        </div>
+                        {filteredGroupedOptions.others.map((option) => (
+                          <CommandItem
+                            key={option.value}
+                            value={option.value}
+                            disabled={option.disabled}
+                            onSelect={() => handleValueChange(option.value)}
+                            className={cn(
+                              '',
+                              currentValue === option.value &&
+                                'pointer-events-none bg-hover-icon opacity-50',
+                              option.disabled &&
+                                'cursor-not-allowed opacity-50',
+                            )}
+                          >
+                            <span className="flex-1 truncate">
+                              {option.label}
+                            </span>
+                            <Check
+                              className={cn(
+                                'ml-2 h-4 w-4',
+                                currentValue === option.value
+                                  ? 'opacity-100'
+                                  : 'opacity-0',
+                              )}
+                            />
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    )}
+                </>
+              )}
             </div>
           </CommandList>
         </Command>
