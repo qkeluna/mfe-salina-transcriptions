@@ -7,6 +7,8 @@ type CommandProps = React.HTMLAttributes<HTMLDivElement> & {
 type CommandInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   className?: string;
   onValueChange?: (value: string) => void;
+  icon?: React.ReactNode;
+  searchTextOffset?: string;
 };
 
 const Command = React.forwardRef<HTMLDivElement, CommandProps>(
@@ -24,17 +26,21 @@ const Command = React.forwardRef<HTMLDivElement, CommandProps>(
 Command.displayName = 'Command';
 
 const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
-  ({ className, onValueChange, ...props }, ref) => (
-    <div className="flex items-center border-b border-stroke-card px-3">
+  ({ className, onValueChange, icon, searchTextOffset, ...props }, ref) => (
+    <div className="relative flex items-center p-2">
       <input
         ref={ref}
         className={cn(
           'flex h-10 w-full rounded-md bg-transparent px-1 py-3 text-sm text-text-paragraph outline-none placeholder:text-placeholder-main disabled:cursor-not-allowed disabled:opacity-50',
           className,
+          icon && searchTextOffset,
         )}
         onChange={(e) => onValueChange?.(e.target.value)}
         {...props}
       />
+      {icon && (
+        <div className="absolute left-4 top-1/2 -translate-y-1/2">{icon}</div>
+      )}
     </div>
   ),
 );

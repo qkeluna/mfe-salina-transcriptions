@@ -3,12 +3,13 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import vadService from '@/dataServices/salina/new-workflow/vadService';
 import useChangeLanguageStatus from '@/hooks/useChangeLanguageStatus';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useMutation } from 'react-query';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import LanguageCombobox from '../../LanguageCombobox/LanguageCombobox';
 import TooltipWrapper from '../../Wrappers/TooltipWrapper';
@@ -18,7 +19,7 @@ const ChangeLanguageModal = () => {
   const { socket } = useWebSocket();
   const { updateStatusForAllDataTypes } = useChangeLanguageStatus();
 
-  const { changeLanguage } = syncTranscript();
+  const { changeLanguage, getLanguageStats } = vadService();
   const { mutateAsync: changeLanguageMutation, isLoading } =
     useMutation(changeLanguage);
 
@@ -26,6 +27,10 @@ const ChangeLanguageModal = () => {
   const processId = searchParams.get('processId');
   const fileId = searchParams.get('fileId');
   const chatRoomId = searchParams.get('rid');
+
+  const [recommendedLanguages, setRecommendedLanguages] = useState<string[]>(
+    [],
+  );
 
   const {
     videoDetails,
@@ -44,6 +49,35 @@ const ChangeLanguageModal = () => {
     'reprocessLanguage',
     'setIsChangeLanguageTriggered',
   ]);
+
+  // get language stats when modal opens
+  const { data: languageStatsData } = useQuery(
+    ['languageStats', processId],
+    () => getLanguageStats({ process_id: processId || '' }),
+    {
+      enabled: !!processId && openChangeLanguageModal,
+      retry: false,
+      staleTime: 5 * 60 * 1000, // 5minutes
+      onError: (error: any) => {
+        console.error('Failed to fetch language stats:', error);
+      },
+    },
+  );
+
+  // extract top 3 recommended languages from stats
+  useEffect(() => {
+    if (languageStatsData?.data && typeof languageStatsData.data === 'object') {
+      const languageCounts = Object.entries(languageStatsData.data)
+        .map(([code, count]) => ({
+          code,
+          count: count as number,
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      const top3 = languageCounts.slice(0, 3).map((item) => item.code);
+      setRecommendedLanguages(top3);
+    }
+  }, [languageStatsData]);
 
   const handleLanguageChange = async () => {
     if (!selectedTextData?.words || selectedTextData.words.length === 0) return;
@@ -111,7 +145,10 @@ const ChangeLanguageModal = () => {
           </p>
         </div>
 
-        <LanguageCombobox />
+        <LanguageCombobox
+          grouped={recommendedLanguages.length > 0}
+          recommendedLanguages={recommendedLanguages}
+        />
 
         <div className="flex justify-end gap-2">
           <Button
@@ -145,8 +182,7 @@ const ChangeLanguageModal = () => {
                 disabled={
                   isLoading ||
                   !reprocessLanguage.value ||
-                  reprocessLanguage.value === '' ||
-                  reprocessLanguage.label === videoDetails?.transcribe_language
+                  reprocessLanguage.value === ''
                 }
               >
                 Change

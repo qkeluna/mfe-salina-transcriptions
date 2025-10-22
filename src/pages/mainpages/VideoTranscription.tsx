@@ -76,7 +76,7 @@ import ChangeLanguageModal from '@/components/customs/Transcription/NewWorkflow/
 import TooltipWrapper from '@/components/customs/Wrappers/TooltipWrapper';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import vadService from '@/dataServices/salina/new-workflow/vadService';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useVideoChunk } from '@/hooks/useVideoChunk';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
@@ -312,7 +312,7 @@ const VideoTranscription = () => {
     ]);
 
   const { getVideoDetailsQuery } = videoServices();
-  const { getVADAnalysis } = syncTranscript();
+  const { getVADAnalysis } = vadService();
   const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis, {
     retryDelay: 1000,
   });
