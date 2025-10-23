@@ -79,46 +79,11 @@ const ActivityCard = ({
               )}
             >
               <div className="w-full">
-                {/* {file ? (
-                  file.map((fileItem) => (
-                    <div key={fileItem.file_id} className="w-full pl-[1rem]">
-                      <FileCardProgressbar
-                        fileId={fileItem.file_id!}
-                        isInChatHistory={isInChatHistory}
-                      />
-                    </div>
-                  ))
-                ) : ( */}
-                {/* <div className="w-full pl-4 pr-2 flex flex-col gap-3 ">
-                  <p className="font-semibold text-sm text-text-paragraph ">
-                    {activityHeaderTitle ||
-                      'Analyzing Query Intent and Context...'}
-                  </p>
-                  <Progress
-                    indicatorColor="bg-icon-main"
-                    value={activityProgress}
-                  />
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center justify-center gap-1 text-xxs text-[#71717A]">
-                      <Icon.ClockOutlined
-                        width={12}
-                        height={13}
-                        className="text-[#71717A]"
-                      />
-                      {activityDuration}s
-                    </span>
-                    <p className="text-placeholder-dark text-xs text-right">
-                      {activityProgress} %
-                    </p>
-                  </div>
-                </div> */}
-
                 <ActivityCardProgress
                   status={activityHeaderTitle}
                   progress={activityProgress}
                   duration={Number(activityDuration) || 0}
                 />
-                {/* )} */}
               </div>
 
               {/* file && file.length > 0 */}

@@ -1390,9 +1390,12 @@ const TranscriptChat = () => {
                             </div>
                           )}
                       </div>
-                      <div className="w-full pb-8">
-                        {message.isContextCleared && <ContextCleared />}
-                      </div>
+
+                      {message.isContextCleared && (
+                        <div className="w-full pb-8">
+                          <ContextCleared />
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : !isLoading &&

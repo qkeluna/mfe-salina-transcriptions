@@ -23,8 +23,8 @@ const SelectedVideo = ({
   isModal,
 }: Props) => {
   return (
-    <div className="relative mb-2 w-full rounded-md bg-single-file p-4 text-text-paragraph">
-      <Flex variant="betweenCentered" className="gap-2">
+    <div className="relative mb-2 w-full rounded-md !bg-single-file p-4 text-text-paragraph">
+      <Flex variant="betweenCentered" className="items-start gap-2">
         <div className="w-11/12">
           <a
             href={vidInfo.blobLink}
