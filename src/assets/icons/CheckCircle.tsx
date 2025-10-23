@@ -3,10 +3,12 @@ import { cn } from '@/lib/utils';
 const CheckCircle = ({
   className,
   checkColor,
+  strokeColor,
   fillColor,
 }: {
   className: string;
   checkColor?: string;
+  strokeColor?: string;
   fillColor?: boolean;
 }) => {
   return (
@@ -28,7 +30,7 @@ const CheckCircle = ({
       <path
         d="M18.3307 10.0013C18.3307 5.39893 14.5997 1.66797 9.9974 1.66797C5.39502 1.66797 1.66406 5.39893 1.66406 10.0013C1.66406 14.6036 5.39502 18.3346 9.9974 18.3346C14.5997 18.3346 18.3307 14.6036 18.3307 10.0013Z"
         fill={fillColor ? 'currentColor' : undefined}
-        stroke="currentColor"
+        stroke={strokeColor || 'currentColor'}
         strokeWidth="1.5"
       />
       <path

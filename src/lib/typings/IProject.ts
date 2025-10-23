@@ -8,6 +8,16 @@ export type ProjectSort =
   | 'project-name-asc'
   | 'project-name-desc';
 
+export interface INoteObject {
+  _id: string;
+  title: string;
+  content: string;
+  created_by: string;
+  date_created: string;
+  date_updated: string;
+  tags: string[];
+}
+
 // Project
 export interface IProject {
   id: string;
@@ -75,10 +85,9 @@ export interface IUpdateProjectRequestPayload {
 
 export interface IUpdateProjectFilesRequestPayload {
   id: string;
-  add_files?: string[];
-  remove_files?: string[];
+  file_ids?: string[];
+  action: 'add' | 'remove';
 }
-
 export interface IUpdateProjectRoomsRequestPayload {
   id: string;
   add_chat_rooms?: string[];

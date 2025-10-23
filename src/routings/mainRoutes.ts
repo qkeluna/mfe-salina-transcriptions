@@ -12,11 +12,23 @@ export const MAIN_ROUTES = {
     WORKSPACE: ':id',
   },
 
+  DOCUMENT: {
+    VIEW: '/chats/document',
+    CHAT: 'chat',
+    TRANSLATE: 'translate',
+    MAKE_WITH_SALINA: 'makewithsalina',
+  },
+
   // Main Page Routes
   CHAT: '/chats/chat',
   CHAT_COLLECTION: '/chats',
   FILES: '/files',
-  AGENTS: '/my-agents',
+  // AGENTS: '/my-agents',
+  AGENTS: {
+    MY_AGENTS: '/my-agents',
+    CREATE_CHAT: '/my-agents/agents/create/chat-bot',
+    INSTRUCT_CHAT: '/my-agents/agents/create/instruct-bot',
+  },
   NOTES: '/notes',
 
   // Video Transcription Routes
