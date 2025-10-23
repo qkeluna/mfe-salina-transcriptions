@@ -193,7 +193,7 @@ const ItemCard = ({
                 </TooltipWrapper>
 
                 <DropdownMenuContent
-                  className="w-auto rounded-md bg-background-main p-1 shadow-sm"
+                  className="mr-20 w-auto rounded-md bg-background-main p-1 shadow-sm"
                   align="start"
                 >
                   <DropdownMenuGroup>

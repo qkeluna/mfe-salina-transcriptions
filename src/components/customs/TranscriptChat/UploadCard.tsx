@@ -4,10 +4,9 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
-import ActivityCardProgress from '@/components/customs/Sidebar/ActivityCardProgress';
-import { ActivityFileCardLoadingLogo } from '@/components/customs/Sidebar/ActivityUploadLoadingLogo';
 import { useWebSocket } from '@/components/customs/Wrappers/WebsocketProvider';
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { projectHistoryService } from '@/dataServices/bebot/project';
@@ -51,6 +50,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import ProgressBar from '../ProgressBar/ProgressBar';
+import ActivityFileCardProgress from '../Sidebar/ActivityFileCardProgress';
+import { ActivityFileCardLoadingLogo } from '../Sidebar/ActivityUploadLoadingLogo';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 type RedirectPath = {
@@ -100,6 +101,7 @@ const UploadCard = ({
     'setRefetchSingleProject',
   ]);
   const [searchParams, setSearchParams] = useSearchParams();
+  const { theme } = useTheme();
 
   const socketConnectionRef = useRef<{ [fileId: string]: NodeJS.Timeout }>({});
 
@@ -186,7 +188,8 @@ const UploadCard = ({
     try {
       await updateProjectMutation({
         id: selectedProject.id!,
-        add_files: [fileId],
+        action: 'add',
+        file_ids: [fileId],
       });
 
       setRefetchSingleProject(true);
@@ -1143,23 +1146,33 @@ const UploadCard = ({
 
   if (uploadFrom === 'chat') {
     return (
-      <div className="w-full p-2 pb-4">
-        <div className="flex items-center justify-between rounded-md border-2 border-stroke-main p-2">
+      <div className="w-full">
+        <div className="flex w-full items-center justify-between rounded-md py-6">
           {getProgressBarPercentage() === 100 ? (
             <span className="m-2 flex items-center gap-2">
-              <Icon.CheckCircle className="size-6 text-accent-main" fillColor />
-              <p className="text-sm font-semibold text-icon-main">
+              <Icon.CheckCircle
+                className="size-6 text-accent-main/10"
+                checkColor="#E05044"
+                strokeColor={theme !== 'light' ? '#71717A' : '#EDEDED'}
+                fillColor
+              />
+              <p
+                className={cn(
+                  'text-sm font-normal text-[#484848]',
+                  theme !== 'light' && 'text-[#71717A]',
+                )}
+              >
                 Analysis Complete
               </p>
             </span>
           ) : (
-            <>
-              <ActivityCardProgress
+            <div className="flex w-full items-center gap-2 px-4">
+              <ActivityFileCardProgress
                 status={displayCurrentStatus}
                 progress={getProgressBarPercentage()}
               />
-              <ActivityFileCardLoadingLogo />
-            </>
+              <ActivityFileCardLoadingLogo isFileCard />
+            </div>
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 /**
  * ActiveNoteCard component displays and manages the active note.
  *
@@ -18,16 +19,30 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { cn, getImageUrl } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
+import SingleAttachmentCard from '../MyFiles/SingleAttachmentCard';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatWithNotesModal';
@@ -65,6 +80,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   );
 
   const textareaRef = useRef(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
+
+  const { theme } = useTheme();
 
   const handleContentChange = (newContent: string) => {
     setCurrentContent(newContent);
@@ -91,6 +110,24 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       }
     }
   };
+
+  useEffect(() => {
+    const handleDropdownClick = () => {
+      setIsDropdownOpen(true);
+    };
+
+    document.addEventListener(
+      'trigger-add-files-dropdown',
+      handleDropdownClick,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'trigger-add-files-dropdown',
+        handleDropdownClick,
+      );
+    };
+  }, []);
 
   /**
    * Saves the current note with a new title and content.
@@ -245,7 +282,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               ref={textareaRef}
               className={`break-words ${
                 !isEdit && ''
-              } scrollbar h-full min-h-24 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
+              } scrollbar h-12 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
               placeholder="Untitled Note"
               value={NewTitle}
               onClick={() => setIsEdit(true)}
@@ -265,6 +302,49 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               }}
               maxLength={100}
             />
+            <div className="item-left flex w-full flex-row gap-2">
+              <div>
+                <DropdownMenu
+                  open={isDropdownOpen}
+                  onOpenChange={setIsDropdownOpen}
+                >
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      id="chat-with-notes-button-modal"
+                      variant="secondary"
+                      className={cn(
+                        `mt-[5px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent`,
+                        theme === 'dark'
+                          ? 'hover:bg-primary-500/80'
+                          : 'hover:bg-[#01010B]/75',
+                      )}
+                    >
+                      <p>Add Reference</p>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+                  >
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem
+                        data-testid="my-files-button-projects"
+                        id="my-files-button-projects"
+                        onClick={() => {
+                          setAddMyFilesModalOpen(true);
+                        }}
+                        className="cursor-pointer gap-2"
+                      >
+                        <Icon.Folder2 className="size-5" />
+                        {/* {homeLang.searchBar.myFilesLabel} */}
+                        <span>My Files</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+
             {(isInNotesRoute || chatroute) && (
               <div
                 className={
@@ -306,7 +386,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             {/* All text functionality for content is handled by BlockNoteContent */}
           </div>
           <div className="flex w-full justify-center">
-            <div className="w-full max-w-[700px] font-[500]">
+            <div className="ml-[-70px] w-full max-w-[700px] font-[500]">
               {/* <BlockNoteContent /> */}
               {contentArray !== null && (
                 <BlockNoteContent
@@ -332,8 +412,23 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               )}
             </div>
           </div>
+          <div className="flex w-full justify-center">
+            <div className="w-full max-w-[700px] pl-6">
+              <SingleAttachmentCard fileObjects={selectedNote.file_objects} />
+            </div>
+          </div>
         </>
       )}
+      <Dialog
+        open={addMyFilesModalOpen}
+        onOpenChange={(open) => {
+          setAddMyFilesModalOpen(open);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] max-w-6xl border-none px-0 pb-0">
+          <AddMyFilesModal noteId={noteid} />
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 };

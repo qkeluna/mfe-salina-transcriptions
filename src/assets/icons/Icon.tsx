@@ -19,6 +19,7 @@ import BBC from './BBC';
 import BroomIcon from './BroomIcon';
 import CaretDown from './CaretDown';
 import ChatBubbleIcon from './ChatBubbleIcon';
+import ChatIcon from './ChatIcon';
 import CheckCircle from './CheckCircle';
 import CheckList from './CheckList';
 import CheckOutlined from './CheckOutlined';
@@ -153,6 +154,7 @@ const Icon = {
   BroomIcon,
   CaretDown,
   ChatBubbleIcon,
+  ChatIcon,
   CheckCircle,
   CheckList,
   CheckOutlined,

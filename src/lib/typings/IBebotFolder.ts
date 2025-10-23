@@ -13,6 +13,9 @@ export interface IFolderFile {
   page_number: number;
   is_default: boolean;
   path: string;
+  file_size?: string;
+  process_id?: string;
+  worknote_id?: string;
 }
 
 export interface INoteFile {
