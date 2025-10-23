@@ -4,12 +4,10 @@ const CheckCircle = ({
   className,
   checkColor,
   strokeColor,
-  strokeColor,
   fillColor,
 }: {
   className: string;
   checkColor?: string;
-  strokeColor?: string;
   strokeColor?: string;
   fillColor?: boolean;
 }) => {
