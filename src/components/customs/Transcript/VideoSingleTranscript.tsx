@@ -23,7 +23,6 @@ import {
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -70,12 +69,8 @@ const VideoSingleTranscript = ({
     'selectedLanguageValue',
   ]);
 
-  const {
-    scanParagraphsForHighlights,
-    renderHighlightedTextForParagraphs,
-    searchQuery,
-    isMatchCase,
-  } = useHighlightSearch('original');
+  const { renderHighlightedTextForParagraphs, searchQuery } =
+    useHighlightSearch('original');
 
   const { videoCurrentTime, videoJSPlayerRef, isVideoPlaying } =
     videoPlayerStore([
@@ -97,9 +92,6 @@ const VideoSingleTranscript = ({
     'pendingEdits',
     'isTranscriptEditing',
     'isWordConfidenceOn',
-  ]);
-  const { transcriptByParagraphs } = transcriptionStore([
-    'transcriptByParagraphs',
   ]);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -377,12 +369,6 @@ const VideoSingleTranscript = ({
       </div>
     );
   };
-
-  useEffect(() => {
-    if (transcriptByParagraphs?.length) {
-      scanParagraphsForHighlights(transcriptByParagraphs, searchQuery);
-    }
-  }, [transcriptByParagraphs, searchQuery, isMatchCase]);
 
   useEffect(() => {
     if (isEditing) {

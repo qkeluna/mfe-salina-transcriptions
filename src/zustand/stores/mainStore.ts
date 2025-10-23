@@ -122,6 +122,9 @@ export interface MainStoreState {
 
   isSidebarOpen: boolean;
   setIsSidebarOpen: (value: boolean) => void;
+
+  activeIcon: string[];
+  setActiveIcon: (value: string[]) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -235,6 +238,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isSidebarOpen: false,
   setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
+
+  activeIcon: [],
+  setActiveIcon: (value: string[]) => set({ activeIcon: value }),
 });
 
 export const mainStore = create<MainStoreState>()(

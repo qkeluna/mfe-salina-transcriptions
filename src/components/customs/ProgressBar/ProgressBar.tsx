@@ -13,6 +13,8 @@ interface Props {
   hasStatus?: boolean;
   statusClassname?: string;
   timer?: boolean;
+  uploadStatus?: string;
+  errorStatus?: string;
 }
 
 const ProgressBar = ({
@@ -22,6 +24,8 @@ const ProgressBar = ({
   hasStatus = false,
   statusClassname,
   timer = false,
+  uploadStatus,
+  errorStatus,
 }: Props) => {
   const [progressBar, setProgressBar] = useState(
     Number(progress) < 0 ? 0 : Number(progress),
@@ -75,13 +79,16 @@ const ProgressBar = ({
   }, [progressBar, progress]);
 
   useEffect(() => {
-    if (timer) {
-      start();
+    if (errorStatus) {
+      pause();
+      return;
     }
 
-    return () => {
-      pause();
-    };
+    start();
+  }, [errorStatus]);
+
+  useEffect(() => {
+    start();
   }, []);
 
   return (
@@ -90,7 +97,7 @@ const ProgressBar = ({
         <div
           data-progress={progress}
           className={cn(
-            `h-2 w-full flex-auto rounded-lg border border-[#32D291] bg-gray-500`,
+            `border-progressbar-bg bg-progressbar-bg h-2 w-full flex-auto rounded-lg border`,
             className,
           )}
         >
@@ -115,15 +122,28 @@ const ProgressBar = ({
           </p>
         )}
       </div>
-      {timer && (
-        <div className="flex items-center gap-1">
-          <ClockIcon />
-          <p className="text-main text-xs">
-            {minutes.toString().padStart(2, '0')}:
-            {seconds.toString().padStart(2, '0')}
+      <div className="flex items-center gap-1">
+        {timer && (
+          <div className="flex items-center gap-1">
+            <ClockIcon />
+            <p className="text-main text-xs tabular-nums">
+              {minutes.toString().padStart(2, '0')}:
+              {seconds.toString().padStart(2, '0')}
+            </p>
+          </div>
+        )}
+        {uploadStatus && (
+          <p
+            className={cn(
+              'text-main truncate text-xs',
+              errorStatus && 'text-red-500',
+            )}
+            title={errorStatus || uploadStatus}
+          >
+            - {errorStatus || uploadStatus}
           </p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

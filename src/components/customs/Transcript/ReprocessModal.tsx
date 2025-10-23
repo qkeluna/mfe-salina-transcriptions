@@ -3,7 +3,7 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
-import syncTranscript from '@/dataServices/salina/new-workflow/syncTranscript';
+import vadService from '@/dataServices/salina/new-workflow/vadService';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useReactVirtualizeHelpers } from '@/hooks/useReactVirtualizeHelpers';
 import { useRefetchTranscriptById } from '@/hooks/useRefetchTranscriptById';
@@ -47,7 +47,7 @@ const ReprocessModal = ({
   const { socket } = useWebSocket();
   const { refetchAllDataTypes } = useRefetchTranscriptById();
   const { pathname } = useLocation();
-  const { reprocessTranscript } = syncTranscript();
+  const { reprocessTranscript } = vadService();
   const {
     mutateAsync: reprocessTranscriptMutation,
     isLoading: isLoadingReprocessTranscript,

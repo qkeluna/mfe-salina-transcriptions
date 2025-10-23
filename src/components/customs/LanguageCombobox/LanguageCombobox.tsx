@@ -1,5 +1,9 @@
 import Icon from '@/assets/icons/Icon';
-import { Combobox, ComboboxOption } from '@/components/ui/combobox';
+import {
+  Combobox,
+  ComboboxOption,
+  GroupedComboboxOptions,
+} from '@/components/ui/combobox';
 import { allLanguage } from '@/lib/static/languages/Languages';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -13,9 +17,15 @@ interface MissingGapDetails {
 
 interface LanguageComboboxProps {
   missingGapDetails?: MissingGapDetails;
+  grouped?: boolean;
+  recommendedLanguages?: string[];
 }
 
-const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
+const LanguageCombobox = ({
+  missingGapDetails,
+  grouped = false,
+  recommendedLanguages = [],
+}: LanguageComboboxProps) => {
   const {
     videoDetails,
     setReprocessLanguage,
@@ -32,6 +42,11 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
+  const detectedLanguage =
+    videoDetails?.transcribe_language === 'Global English'
+      ? 'English'
+      : videoDetails?.transcribe_language;
+
   const languageOptions: ComboboxOption[] = useMemo(() => {
     return allLanguage
       .map((lang) => ({
@@ -42,13 +57,42 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
       .sort((a, b) => a.label.localeCompare(b.label));
   }, []);
 
+  // grouped options when grouped mode is enabled
+  const groupedLanguageOptions: GroupedComboboxOptions | undefined =
+    useMemo(() => {
+      if (!grouped || recommendedLanguages.length === 0) {
+        return undefined;
+      }
+
+      const recommended: ComboboxOption[] = [];
+      const others: ComboboxOption[] = [];
+
+      languageOptions.forEach((lang) => {
+        if (recommendedLanguages.includes(lang.value)) {
+          recommended.push(lang);
+        } else {
+          others.push(lang);
+        }
+      });
+
+      return { recommended, others };
+    }, [grouped, recommendedLanguages, languageOptions]);
+
   // Find current language value based on label
   const currentLanguageValueComputed = useMemo(() => {
     const currentLang =
-      reprocessLanguage.label || videoDetails?.transcribe_language || 'English';
+      reprocessLanguage.label || detectedLanguage || 'English';
     const foundLang = languageOptions.find(
       (lang) => lang.label === currentLang,
     );
+
+    if (!reprocessLanguage.value && foundLang) {
+      setReprocessLanguage({
+        label: currentLang,
+        value: foundLang.value,
+      });
+    }
+
     return foundLang?.value || 'en';
   }, [reprocessLanguage, videoDetails?.transcribe_language, languageOptions]);
 
@@ -72,11 +116,6 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
     setCurrentLanguageValue,
   ]);
 
-  const detectedLanguage =
-    videoDetails?.transcribe_language === 'Global English'
-      ? 'English'
-      : videoDetails?.transcribe_language;
-
   return (
     <div className="flex w-full flex-col justify-start gap-2 text-text-paragraph">
       <div className="flex w-full justify-between">
@@ -99,14 +138,12 @@ const LanguageCombobox = ({ missingGapDetails }: LanguageComboboxProps) => {
         options={languageOptions}
         value={selectedLanguage || currentLanguageValueComputed}
         onValueChange={handleLanguageChange}
-        placeholder={
-          reprocessLanguage.label ||
-          videoDetails?.transcribe_language ||
-          'English'
-        }
-        searchPlaceholder="Search languages..."
+        placeholder={reprocessLanguage.label || detectedLanguage || 'English'}
+        searchPlaceholder="Search"
         emptyMessage="No language found."
         className="w-full"
+        grouped={grouped}
+        groupedOptions={groupedLanguageOptions}
       />
 
       <div className="mt-2 flex items-center gap-4">

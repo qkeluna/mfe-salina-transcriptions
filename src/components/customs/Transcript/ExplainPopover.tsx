@@ -1,5 +1,6 @@
 // import { Button } from '@/components/ui'; // Not needed anymore
 import Icon from '@/assets/icons/Icon';
+import { useTheme } from '@/components/ui/theme-provider';
 import { TranscribeWord } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -59,6 +60,8 @@ const ExplainPopover = ({
     'isTranscriptEditing',
     'isTranslationsEditing',
   ]);
+
+  const { theme } = useTheme();
 
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -362,7 +365,12 @@ const ExplainPopover = ({
       }}
     >
       {/* Button group container with connected buttons */}
-      <div className="inline-flex overflow-hidden rounded-lg border border-stroke-card bg-background-main shadow-lg">
+      <div
+        className={cn(
+          'inline-flex overflow-hidden rounded-lg border border-stroke-main bg-audio-visualizer p-1 shadow-lg',
+          theme !== 'light' && 'border-audio-visualizer',
+        )}
+      >
         {/* Reprocess Button */}
         {!isTranslatedContainer && (
           <TooltipWrapper
@@ -408,7 +416,7 @@ const ExplainPopover = ({
                 e.stopPropagation();
               }}
               className={cn(
-                'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+                'flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-text-paragraph transition-colors duration-200',
                 'whitespace-nowrap text-sm font-medium',
                 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
                 !isLoading &&
@@ -446,7 +454,7 @@ const ExplainPopover = ({
             e.stopPropagation();
           }}
           className={cn(
-            'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+            'flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap border-stroke-card text-sm font-medium',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
             !isLoading && 'hover:bg-hover-main',
@@ -474,7 +482,7 @@ const ExplainPopover = ({
             e.stopPropagation();
           }}
           className={cn(
-            'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+            'flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap text-sm font-medium',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
             !isLoading && 'hover:bg-hover-main',

@@ -20,6 +20,9 @@ interface Props {
   endTime: string;
   splitTimestamps?: (totalSeconds: number) => number;
 }
+
+const CIRCLE_MIN_WIDTH = 44;
+
 export const TimelineCardChapter = ({
   index,
   chapters,
@@ -58,7 +61,17 @@ export const TimelineCardChapter = ({
     (timestampToSeconds(chapters.timestamp_end) / maxTime) * 95,
   );
 
-  const cardWidth = Math.max(0, endPercentage - startPercentage);
+  let cardWidth = Math.max(0, endPercentage - startPercentage);
+
+  // calculate timeline width in px to convert percentage to actual px
+  const timelinePixelWidth =
+    typeof window !== 'undefined' ? window.innerWidth : 1200;
+  const cardPixelWidth = (cardWidth / 100) * timelinePixelWidth;
+
+  // if card width is smaller than circle, use min width
+  if (cardPixelWidth < CIRCLE_MIN_WIDTH) {
+    cardWidth = (CIRCLE_MIN_WIDTH / timelinePixelWidth) * 100;
+  }
 
   const checkIfInCurrentChapter = (): boolean => {
     const activeChapterStart = timestampToSeconds(chapters.timestamp_start);
@@ -80,11 +93,6 @@ export const TimelineCardChapter = ({
 
     playerRef.current?.seekTo(fixedTime);
     setVideoCurrentTime(fixedTime);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   // videoCurrentTime: fixedTime,
-    //   videoIsPlaying: videoPlayer.videoIsPlaying,
-    // });
     setIsVideoPlaying(isVideoPlaying);
   };
 
@@ -102,6 +110,7 @@ export const TimelineCardChapter = ({
       style={{
         left: `${startPercentage}%`,
         width: `${cardWidth}%`,
+        minWidth: `${CIRCLE_MIN_WIDTH}px`,
       }}
       title={chapters.title.replace(/#/g, '')}
       onClick={() => {
@@ -112,7 +121,7 @@ export const TimelineCardChapter = ({
       <div className="relative w-full rounded-[4px] py-1">
         <div
           className={cn(
-            'card-container active-container flex h-[60px] w-full select-none items-center rounded-[4px] bg-background-main text-xs leading-[14.52px] text-text-paragraph hover:bg-hover-main',
+            'card-container active-container flex h-[60px] w-full select-none items-center rounded-[4px] bg-timeline-card text-xs leading-[14.52px] text-text-paragraph hover:bg-timeline-card/80',
             isInCurrentChapter && 'bg-primary-500 hover:bg-[#FE5E5D]',
           )}
         >

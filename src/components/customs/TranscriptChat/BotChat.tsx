@@ -876,7 +876,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
+                              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#DFDFDF]/80 hover:text-[#1462EC]/60',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {

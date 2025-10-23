@@ -12,16 +12,16 @@ const HighlightPopoverGuide = () => {
     <TooltipProvider delayDuration={1}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="rounded-full bg-header-card p-2 shadow-highlightPopover">
-            <RiQuestionMark className="size-4 text-icon-main" />
+          <div className="rounded-full bg-[#484848] p-2 shadow-highlightPopover">
+            <RiQuestionMark className="size-4 text-white" />
           </div>
         </TooltipTrigger>
         <TooltipContent
           side="top"
           align="end"
           showArrow
-          className="h-auto w-[438px] rounded bg-[#333333] p-3"
-          arrowClassName="fill-[#333333]"
+          className="h-auto w-[438px] rounded bg-[#484848] p-3"
+          arrowClassName="fill-[#484848]"
         >
           <div className="flex h-full w-full flex-col gap-3">
             <div className="flex h-[167px] w-[414px] items-center justify-center rounded border-2 border-dashed border-gray-300 bg-gray-200 p-3">

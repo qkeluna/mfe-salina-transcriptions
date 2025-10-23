@@ -273,7 +273,7 @@ const SourceButtonGroup = ({
         open={uploadFileModalOpen}
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
-        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
+        <DialogContent className="w-full max-w-[570px] border-stroke-card bg-background-main p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
           <UploadVideo canUploadDocuments uploadFrom="chat" />
         </DialogContent>
       </Dialog>
@@ -283,7 +283,7 @@ const SourceButtonGroup = ({
         open={uploadVideoModalOpen}
         onOpenChange={(open) => setUploadVideoModalOpen(open)}
       >
-        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
+        <DialogContent className="w-full max-w-[570px] border-stroke-card bg-background-main p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
           <UploadVideo canUploadVideos uploadFrom="chat" />
         </DialogContent>
       </Dialog>

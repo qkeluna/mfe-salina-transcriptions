@@ -4,10 +4,12 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox, Input, Label } from '@/components/ui';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useAnimation } from '@/hooks/useAnimation';
 import { useHighlightSearch } from '@/hooks/useHighlightSearch';
 import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useHighlightSearchStore } from '@/zustand/stores/highlightSearchStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcriptionStore } from '@/zustand/stores/transcriptionStore';
@@ -64,14 +66,12 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
   const originalHighlightSearch = useHighlightSearch('original');
   const translatedHighlightSearch = useHighlightSearch('translated');
   const { fadeIn, fadeOut, scaleIn, scaleOut } = useAnimation();
+  const { theme } = useTheme();
 
   const controls = useDragControls();
 
   const [searchParams] = useSearchParams();
   const processId = searchParams.get('processId');
-  // const translationService = searchParams.get('translationService');
-  // const translationLanguage = searchParams.get('translationLanguage');
-
   const { pathname } = useLocation();
   const isChapterView = pathname.includes('chapter');
 
@@ -524,6 +524,77 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
       : translatedTotalHighlights === 0;
   };
 
+  // check if on first result
+  const isOnFirstResult = () => {
+    if (activeTranscriptType === 'both') {
+      const originalActive = originalHighlightIndex !== -1;
+      const translatedActive = translatedHighlightIndex !== -1;
+
+      if (!originalActive && !translatedActive) return true;
+
+      const orderedHighlights = originalHighlightSearch.getCombinedHighlights(
+        translatedHighlightSearch,
+      );
+
+      const currentPosition = orderedHighlights.findIndex(
+        (pos) =>
+          (pos.type === 'original' &&
+            originalActive &&
+            pos.index === originalHighlightIndex) ||
+          (pos.type === 'translated' &&
+            translatedActive &&
+            pos.index === translatedHighlightIndex),
+      );
+
+      return currentPosition === 0;
+    }
+
+    const currentIndex =
+      activeTranscriptType === 'original'
+        ? originalHighlightIndex
+        : translatedHighlightIndex;
+
+    return currentIndex === 0;
+  };
+
+  // check if on last result
+  const isOnLastResult = () => {
+    if (activeTranscriptType === 'both') {
+      const originalActive = originalHighlightIndex !== -1;
+      const translatedActive = translatedHighlightIndex !== -1;
+
+      if (!originalActive && !translatedActive) return false;
+
+      const orderedHighlights = originalHighlightSearch.getCombinedHighlights(
+        translatedHighlightSearch,
+      );
+
+      const currentPosition = orderedHighlights.findIndex(
+        (pos) =>
+          (pos.type === 'original' &&
+            originalActive &&
+            pos.index === originalHighlightIndex) ||
+          (pos.type === 'translated' &&
+            translatedActive &&
+            pos.index === translatedHighlightIndex),
+      );
+
+      return currentPosition === orderedHighlights.length - 1;
+    }
+
+    const currentIndex =
+      activeTranscriptType === 'original'
+        ? originalHighlightIndex
+        : translatedHighlightIndex;
+
+    const totalHighlights =
+      activeTranscriptType === 'original'
+        ? originalTotalHighlights
+        : translatedTotalHighlights;
+
+    return currentIndex === totalHighlights - 1;
+  };
+
   // Get the current highlight info
   const { totalHighlights, currentPosition } = getCurrentHighlightInfo();
 
@@ -594,7 +665,7 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     ) {
       setTimeout(() => {
         originalHighlightSearch.scrollToHighlight(0);
-      }, 150);
+      }, 200);
     } else if (
       activeTranscriptType === 'translated' &&
       translatedHighlightIndex === 0 &&
@@ -602,20 +673,20 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
     ) {
       setTimeout(() => {
         translatedHighlightSearch.scrollToHighlight(0);
-      }, 150);
+      }, 200);
     } else if (activeTranscriptType === 'both') {
       // For 'both', scroll to whichever has index 0
       if (originalHighlightIndex === 0 && originalTotalHighlights > 0) {
         setTimeout(() => {
           originalHighlightSearch.scrollToHighlight(0);
-        }, 150);
+        }, 200);
       } else if (
         translatedHighlightIndex === 0 &&
         translatedTotalHighlights > 0
       ) {
         setTimeout(() => {
           translatedHighlightSearch.scrollToHighlight(0);
-        }, 150);
+        }, 200);
       }
     }
   }, [
@@ -678,7 +749,8 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
             {findQuery.trim() !== '' && (
               <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1">
                 <span className="text-xs font-medium text-text-main">
-                  {`${currentPosition !== -1 ? currentPosition + 1 : 0}/${totalHighlights}`}
+                  {/* {`${currentPosition !== -1 ? currentPosition + 1 : 0}/${totalHighlights}`} */}
+                  {`${totalHighlights > 0 ? currentPosition + 1 : 0}/${totalHighlights}`}
                 </span>
               </div>
             )}
@@ -777,7 +849,11 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <Button
             variant="default"
             size="sm"
-            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            className={cn(
+              'w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
+              theme === 'light' &&
+                'bg-background-main hover:bg-background-main/65',
+            )}
             type="button"
             disabled={isReplaceDisabled('replaceAll')}
             loading={isLoading && isReplaceAll}
@@ -791,9 +867,13 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <Button
             variant="default"
             size="sm"
-            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            className={cn(
+              'w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
+              theme === 'light' &&
+                'bg-background-main hover:bg-background-main/65',
+            )}
             type="button"
-            disabled={isNavigationDisabled()}
+            disabled={isNavigationDisabled() || isOnFirstResult()}
             onClick={() => moveHighlight('prev')}
           >
             Previous
@@ -801,9 +881,13 @@ const FindAndReplaceModal = ({ parentRef }: Props) => {
           <Button
             variant="default"
             size="sm"
-            className="w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            className={cn(
+              'w-fit border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph',
+              theme === 'light' &&
+                'bg-background-main hover:bg-background-main/65',
+            )}
             type="button"
-            disabled={isNavigationDisabled()}
+            disabled={isNavigationDisabled() || isOnLastResult()}
             onClick={() => moveHighlight('next')}
           >
             Next

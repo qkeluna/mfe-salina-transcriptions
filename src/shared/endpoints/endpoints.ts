@@ -228,6 +228,7 @@ export const SALINA = {
     UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
     DELETE_NOTE: (noteId: string) =>
       `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
+    UPDATE_FILES_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update/files`,
   },
 
   TRANSLATED_TRANSCRIPT: {
@@ -464,6 +465,7 @@ export const SALINA = {
     ANALYSIS: `${CONFIG.API_URL}/salina_v2/transcriptions/vad-analysis`,
     REPROCESS_TRANSCRIPT: `${CONFIG.API_URL}/salina_v2/transcriptions/reprocess-transcript`,
     CHANGE_LANGUAGE: `${CONFIG.API_URL}/salina_v2/transcriptions/re-transcribe`,
+    LANGUAGE_STATS: `${CONFIG.API_URL}/salina_v2/vad/language-stats`,
   },
 };
 
