@@ -5,6 +5,7 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
+import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -94,14 +95,10 @@ const SingleAttachmentCard = ({
     }
   };
 
-  const getFileLabel = (fileObj: any) => {
-    if (fileObj.worknote_id != null) {
-      return 'Worknote';
-    }
-    if (fileObj.file_type === 'pdf') {
-      return 'Document';
-    }
-    return fileObj.file_type;
+  const getDisplayFileType = (fileObj: any) => {
+    if (fileObj.worknote_id) return 'Worknote';
+    if (videoFiles.includes(fileObj.file_type!)) return fileObj.file_type;
+    return 'Document';
   };
 
   if (!fileObjects || fileObjects.length === 0) {
@@ -145,7 +142,7 @@ const SingleAttachmentCard = ({
                             : 'uppercase'
                         }
                       >
-                        {getFileLabel(fileObj)}
+                        {getDisplayFileType(fileObj)}
                       </span>
                     </div>
                   </div>
