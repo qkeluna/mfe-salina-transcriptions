@@ -38,6 +38,7 @@ import { IProject } from '@/lib/typings/IProject';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
+import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -100,6 +101,8 @@ const UploadCard = ({
   const { setRefetchSingleProject } = useProjectStore([
     'setRefetchSingleProject',
   ]);
+  const { addOperation, removeOperation } = useCriticalOperationsStore();
+
   const [searchParams, setSearchParams] = useSearchParams();
   const { theme } = useTheme();
 
@@ -404,6 +407,14 @@ const UploadCard = ({
         upload_id: uploadID,
       });
 
+      const fileUploadOperationId = `file_upload_${upload.id}_${Date.now()}`;
+      const transcodingOperationId = `transcoding_${processID}`;
+      const vadOperationId = `vad_progress_${processID}`;
+
+      removeOperation(fileUploadOperationId);
+      removeOperation(transcodingOperationId);
+      removeOperation(vadOperationId);
+
       toast({
         variant: 'destructive',
         title: 'Upload aborted',
@@ -436,6 +447,27 @@ const UploadCard = ({
         const processId = response.process_id;
 
         setprocessID(processId);
+
+        const fileUploadOperationId = `file_upload_${upload.id}_${Date.now()}`;
+        addOperation({
+          id: fileUploadOperationId,
+          type: 'file_upload',
+          description: `Uploading video: ${file.name}`,
+          startedAt: Date.now(),
+          processId,
+          uploadId: uploadID,
+          abortHandler: handleAbortUpload,
+        });
+
+        const transcodingOperationId = `transcoding_${processId}`;
+        addOperation({
+          id: transcodingOperationId,
+          type: 'transcoding',
+          description: `Transcoding video: ${file.name}`,
+          startedAt: Date.now(),
+          processId,
+          abortHandler: handleAbortUpload,
+        });
 
         uploadVideo(processId);
 
@@ -479,6 +511,15 @@ const UploadCard = ({
 
   // * first to call when uploading documents
   const handleFileUpload = async ({ file }: { file: File }) => {
+    const operationId = `file_upload_${upload.id}_${Date.now()}`;
+
+    addOperation({
+      id: operationId,
+      type: 'file_upload',
+      description: `Uploading document: ${file.name}`,
+      startedAt: Date.now(),
+    });
+
     const commonPayload: IUploadRequestPayload = {
       file_upload: [file],
       platform: 'unified',
@@ -526,7 +567,10 @@ const UploadCard = ({
       setCurrentFileId(response.data.files[0].file_id);
 
       socket.emit('join_room', response.data.files[0].file_id);
+      removeOperation(operationId);
     } catch (error) {
+      removeOperation(operationId);
+
       if (uploadToApp.uploadedTo !== 'chatwithdocs') {
         handleFilterUploads();
       }
@@ -597,6 +641,15 @@ const UploadCard = ({
   }) => {
     setDisplayCurrentStatus(transcriptionProcessLang.pushTranscription);
 
+    const vadOperationId = `vad_progress_${processId}`;
+    addOperation({
+      id: vadOperationId,
+      type: 'vad_progress',
+      description: `Processing VAD for: ${upload.title || 'video'}`,
+      startedAt: Date.now(),
+      processId,
+    });
+
     await pushAudioToSieve({
       process_id: processId,
       url: presigned_url,
@@ -621,12 +674,19 @@ const UploadCard = ({
             await persistAudioBase64IDB(processID, audioBase64),
           ]);
         }
+
+        const transcodingOperationId = `transcoding_${processId}`;
+        removeOperation(transcodingOperationId);
       })
       .catch(async (error) => {
         console.warn(error);
         setDisplayCurrentStatus(
           transcriptionProcessLang.error('preparing transcript'),
         );
+
+        const transcodingOperationId = `transcoding_${processId}`;
+        removeOperation(transcodingOperationId);
+        removeOperation(vadOperationId);
       });
   };
 
@@ -671,6 +731,9 @@ const UploadCard = ({
 
         if (response.success === true) {
           if (upload.type === 'video' && upload.file) {
+            const fileUploadOperationId = `file_upload_${upload.id}_${Date.now()}`;
+            removeOperation(fileUploadOperationId);
+
             uploadVideoFile(
               {
                 transcription_id: processID,
@@ -935,6 +998,9 @@ const UploadCard = ({
           setIsUploaded(true);
           setCurrentStatus(undefined);
 
+          const vadOperationId = `vad_progress_${processID}`;
+          removeOperation(vadOperationId);
+
           if (callBackFunc) {
             if (selectedProject) {
               handleInsertFilesInProject();
@@ -970,6 +1036,9 @@ const UploadCard = ({
               clearInterval(pollInterval);
               setIsUploaded(true);
               setCurrentStatus(undefined);
+
+              const vadOperationId = `vad_progress_${processID}`;
+              removeOperation(vadOperationId);
 
               if (callBackFunc) {
                 if (selectedProject) {
@@ -1147,7 +1216,7 @@ const UploadCard = ({
   if (uploadFrom === 'chat') {
     return (
       <div className="w-full">
-        <div className="flex w-full items-center justify-between rounded-md py-6">
+        <div className="flex w-full items-center justify-between rounded-md pb-6">
           {getProgressBarPercentage() === 100 ? (
             <span className="m-2 flex items-center gap-2">
               <Icon.CheckCircle

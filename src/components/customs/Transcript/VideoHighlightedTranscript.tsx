@@ -124,6 +124,7 @@ const VideoHighlightedTranscript = ({
 
         return (
           <p
+            id={`text-id-${textData?.timestamp_start}`}
             key={`word-level-transcript-${textData?.timestamp_start}-${i}`}
             className={cn(
               'inline-flex min-w-0 items-center justify-center break-words',
