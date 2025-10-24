@@ -20,6 +20,7 @@ import { useReactVirtualizeHelpers } from './hooks/useReactVirtualizeHelpers';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
 import { cn } from './lib/utils';
+import BeforeUnloadManager from './providers/BeforeUnloadManager';
 import { PrivateRoutes, PublicRoutes } from './routes';
 import { useAgentListStore } from './zustand/stores/agentStore';
 import { useAuthStore } from './zustand/stores/authStore';
@@ -78,6 +79,7 @@ const App = () => {
 
   return (
     <Provider>
+      <BeforeUnloadManager />
       <BrowserRouter>
         <Routes>
           <Route path="*" element={renderRoutes()} />
