@@ -134,14 +134,7 @@ const SingleAttachmentCard = ({
                     <div className="text-text-secondary mt-1 flex items-center gap-2 text-sm">
                       <span className="text-sm">Click to open</span>
                       <span>•</span>
-                      <span
-                        className={
-                          fileObj.worknote_id != null ||
-                          fileObj.file_type === 'pdf'
-                            ? ''
-                            : 'uppercase'
-                        }
-                      >
+                      <span className="capitalize">
                         {getDisplayFileType(fileObj)}
                       </span>
                     </div>
