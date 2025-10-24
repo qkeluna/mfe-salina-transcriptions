@@ -106,6 +106,7 @@ const VideoHighlightedCaption = ({
 
         return (
           <p
+            id={`text-id-${textData?._id}`}
             className={cn(
               'inline-flex items-center justify-center',
               isWordConfidenceOn &&
