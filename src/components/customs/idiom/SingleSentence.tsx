@@ -990,6 +990,7 @@ const SingleSentence = (props: Props) => {
             onChange={handleOnInputChange}
             onBlur={handleSave}
             resetIndex={mappedIndex}
+            parentId={timestamp_start}
           />
         </span>
       );
@@ -1029,6 +1030,7 @@ const SingleSentence = (props: Props) => {
               onChange={handleOnInputChange}
               onBlur={handleSave}
               resetIndex={mappedIndex}
+              parentId={timestamp_start}
             />
           </span>
         );
@@ -1302,6 +1304,12 @@ const SingleSentence = (props: Props) => {
 
               if (isTranscriptEditing) {
                 setIsEditing(true);
+              }
+            }}
+            onKeyDown={(e) => {
+              // Prevent parent from capturing space key when editing
+              if (isEditing && e.key === ' ') {
+                e.stopPropagation();
               }
             }}
           >

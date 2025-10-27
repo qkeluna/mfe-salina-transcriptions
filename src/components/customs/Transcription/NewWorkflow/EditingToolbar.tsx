@@ -333,7 +333,7 @@ const EditingToolbar = ({
             variant="ghost"
             size="sm"
             className={cn(
-              'bg-nav-main p-[6px] text-sm text-icon-main hover:bg-nav-main/65 hover:text-icon-main',
+              'select-none bg-nav-main p-[6px] text-sm text-icon-main hover:bg-nav-main/65 hover:text-icon-main',
               theme === 'light' && 'hover:bg-hover-dropdown',
             )}
             icon={<FiX className="cursor-pointer" size={16} />}

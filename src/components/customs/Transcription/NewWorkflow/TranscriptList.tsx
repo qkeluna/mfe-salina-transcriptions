@@ -20,6 +20,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AutoSizer, CellMeasurer, List } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import ExplainPopover from '../../Transcript/ExplainPopover';
+import EditableContent from './EditableContent';
 
 /**
  * Renders a virtualized list of transcript items.
@@ -34,6 +35,8 @@ import ExplainPopover from '../../Transcript/ExplainPopover';
  * @param {boolean} props.makewithsalinaroute - Flag for routing with Air.
  * @param {boolean} props.isInChapter - Indicates if the transcript is within a chapter.
  * @param {boolean} props.active - Indicates if the transcript is currently active.
+ * @param {boolean} props.isTranscriptEditing - Indicates if the transcript is currently editing.
+ * @param {boolean} props.isTranslationsEditing - Indicates if the translations are currently editing.
  */
 const TranscriptList = ({
   // showTranslatedData,
@@ -43,6 +46,7 @@ const TranscriptList = ({
   isInChapter,
   active,
   isTranscriptEditing,
+  isTranslationsEditing,
 }: {
   // showTranslatedData: TranscriptData[];
   translationTargetLanguage: SelectedLanguage;
@@ -51,6 +55,7 @@ const TranscriptList = ({
   isInChapter: boolean;
   active: string;
   isTranscriptEditing: boolean;
+  isTranslationsEditing: boolean;
 }) => {
   const { transcriptByParagraphs } = transcriptionStore([
     'transcriptByParagraphs',
@@ -200,27 +205,9 @@ const TranscriptList = ({
 
     document.dispatchEvent(new CustomEvent('is-dragging', { detail: true }));
 
-    // Set the drag image to be the element itself (follows cursor)
-    // const draggedElement = itemRefs.current.get(item.timestamp_start);
-
-    // const target = document.getElementById(
-    //   `draggable-transcript-word-container-${item.timestamp_start}`,
-    // );
-
-    // console.log(target);
-
     const targetElement = document.getElementById(
       `single-paragraph-container-${item._id}`,
     ) as HTMLElement;
-
-    // console.log({
-    //   targetElements,
-    //   innerHTML: targetElements?.innerHTML,
-    // });
-
-    // const targetElement = document.getElementById(item.timestamp_start)
-    //   ?.childNodes[0].childNodes[0].childNodes[0].childNodes[0].childNodes[0]
-    //   .childNodes[0].childNodes[0] as HTMLElement;
 
     const element = targetElement?.innerHTML;
     const targetContent = targetElement.innerText;
@@ -228,15 +215,6 @@ const TranscriptList = ({
     setDraggedHtmlContent(element);
 
     setTargetStringContent(targetContent.split('\n').join(' '));
-
-    // if (draggedElement) {
-    //   console.log(draggedElement);
-    //   // This offset centers the element under the cursor
-    //   const rect = draggedElement.getBoundingClientRect();
-    //   const offsetX = e.clientX - rect.left;
-    //   const offsetY = e.clientY - rect.top;
-    //   e.dataTransfer.setDragImage(draggedElement, offsetX, offsetY);
-    // }
   };
 
   const handleDragOver = (
@@ -248,9 +226,6 @@ const TranscriptList = ({
     targetMergeIndex.current = 0;
 
     if (!draggedItem || draggedItem._id === targetId) return;
-
-    // const transcriptByParagraphs: TranscriptByParagraphs[] =
-    //   transcriptByParagraphsMemo;
 
     const parentChildren = document.getElementById('transcript-list-parent')
       ?.children[0] as HTMLElement;
@@ -275,10 +250,6 @@ const TranscriptList = ({
       }
     }
 
-    // const currentListparagraphs = transcriptByParagraphsMemo.map(
-    //   (item) => item._id,
-    // );
-
     const targetCurrentIndex = currentList.findIndex(
       (item) => item === draggedItem._id,
     );
@@ -290,28 +261,20 @@ const TranscriptList = ({
     if (Math.abs(targetCurrentIndex - targetNextIndex) !== 1) return;
 
     const direction = getDragDirection(targetId);
-
     setDragDirection(direction);
+
     const listItem = currentList[targetNextIndex];
 
     const listItemParagraph = transcriptByParagraphsMemo.find(
       (item) => item._id === listItem,
     );
-
     setTargetItem(listItemParagraph!);
 
     const targetElement = document.getElementById(
       `single-paragraph-container-${targetId}`,
     ) as HTMLElement;
 
-    // const targetNode =
-    //   itemRefs.current.get(targetId)?.childNodes[0].childNodes[0].childNodes[0]
-    //     .childNodes[0].childNodes[0].childNodes[0];
-
-    // console.log({ targetElement, targetNode });
-
     const targetInnerHtmlContent = targetElement?.innerHTML;
-
     setTargetHtmlContent(targetInnerHtmlContent);
   };
 
@@ -437,8 +400,6 @@ const TranscriptList = ({
   }, [handleTextSelection]);
 
   const rowRenderer = ({ index, parent, key, style }: any) => {
-    // const item = transcript[index];
-
     const paragraphsData = transcriptByParagraphsMemo[
       index
     ] as TranscriptByParagraphs;
@@ -543,23 +504,10 @@ const TranscriptList = ({
                       });
                     }
 
-                    // const updatedTranscript = transcriptByParagraphsMemo.filter(
-                    //   (item) => {
-                    //     return item._id !== draggedItem?._id;
-                    //   },
-                    // );
-
-                    // console.log({ updatedTranscript });
-
-                    // setTranscriptByParagraphs(updatedTranscript);
-
                     setDragDirection(null);
-
                     resetReactVirtualized();
                   }}
                   draggable={isTranscriptEditing}
-                  // className={`w-[75%] ${paragraphsData.timestamp_end}`}
-                  // className={`w-[75%] ${paragraphsData.timestamp_end}`}
                   className={cn(
                     'relative w-[75%]',
                     !hideTranslatedData && 'w-full',
@@ -582,6 +530,7 @@ const TranscriptList = ({
                     isTranscriptEditing={isTranscriptEditing}
                     index={index}
                     virtualizedIndex={index}
+                    isLastItem={index === transcriptByParagraphsMemo.length - 1}
                   />
                   <div
                     draggable
@@ -639,6 +588,18 @@ const TranscriptList = ({
                   virtualizedIndex={index}
                 />
               )}
+
+            {index === transcriptByParagraphsMemo.length - 1 &&
+              isTranslationsEditing && (
+                <EditableContent
+                  id="editable-translations-last-item-container"
+                  content=""
+                  onChange={() => {}}
+                  onBlur={() => {}}
+                  resetIndex={index}
+                  isLastItem
+                />
+              )}
           </div>
         )}
       </CellMeasurer>
@@ -655,6 +616,7 @@ const TranscriptList = ({
         {({ width }) => {
           return (
             <List
+              id="transcript-list-parent"
               ref={listRef}
               width={width} // Set the width of the list
               // height={
@@ -670,7 +632,11 @@ const TranscriptList = ({
               rowCount={transcriptByParagraphsMemo.length} // Total number of rows
               rowHeight={cache.rowHeight} // Height of each row (adjust as necessary)
               rowRenderer={rowRenderer} // Function to render each row
-              scrollToIndex={active ? calculateIndex(active) : undefined}
+              scrollToIndex={
+                active && !isTranscriptEditing && !isTyping
+                  ? calculateIndex(active)
+                  : undefined
+              }
               scrollToAlignment="start"
             />
           );
