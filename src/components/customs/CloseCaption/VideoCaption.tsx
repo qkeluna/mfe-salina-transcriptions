@@ -521,6 +521,7 @@ const VideoCaption = ({
           resetIndex={mapedIdx}
           onKeyDown={handleKeyDown}
           isTemp={captionDetails.isTemp}
+          parentId={timestamp_start}
         />
       );
     }

@@ -94,7 +94,7 @@ const ChangeLanguageModal = () => {
         target_translation_iso_code: reprocessLanguage.value,
         words: selectedTextData.words.map((word) => ({
           paragraph_id: selectedTextData.containerId,
-          word_id: word._id,
+          word_id: word.word_id || word._id,
         })),
         file_id: fileId || '',
         chat_room_id: chatRoomId || '',

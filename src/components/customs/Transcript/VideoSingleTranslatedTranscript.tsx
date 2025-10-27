@@ -199,6 +199,7 @@ const VideoSingleTranslatedTranscript = ({
           onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={virtualizedIndex}
+          parentId={timestamp_start}
         />
       );
     }

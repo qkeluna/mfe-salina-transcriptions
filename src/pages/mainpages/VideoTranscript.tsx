@@ -837,6 +837,7 @@ const VideoTranscript = ({ className = '' }: Props) => {
             isInChapter={isInChapter}
             active={active}
             isTranscriptEditing={isTranscriptEditing}
+            isTranslationsEditing={isTranslationsEditing}
           />
         </div>
       </div>

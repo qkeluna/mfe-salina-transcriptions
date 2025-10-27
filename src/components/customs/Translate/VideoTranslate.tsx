@@ -248,6 +248,7 @@ const VideoSingleTranslate = ({
           resetIndex={mapedIdx}
           onKeyDown={handleKeyDown}
           isTemp={data.isTemp}
+          parentId={timestamp_start}
         />
       );
     }

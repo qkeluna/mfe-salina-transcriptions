@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/use-toast';
 import { TranscriptByParagraphs } from '@/lib/typings/salinaV2/ISalinaTranscribe';
 import { cn } from '@/lib/utils';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import EditableContent from '../Transcription/NewWorkflow/EditableContent';
 import VideoSingleTranscript from './VideoSingleTranscript';
 
 interface SingleTranscriptProps {
@@ -22,6 +23,7 @@ interface SingleTranscriptProps {
   setIsTyping: (isTyping: boolean) => void;
   paragraphsData: TranscriptByParagraphs;
   virtualizedIndex: number;
+  isLastItem: boolean;
 }
 
 const VideoSingleTranscriptContainer = ({
@@ -33,6 +35,7 @@ const VideoSingleTranscriptContainer = ({
   setIsTyping,
   paragraphsData,
   virtualizedIndex,
+  isLastItem,
 }: SingleTranscriptProps) => {
   const { hideTranslatedData } = useTranslatedStore(['hideTranslatedData']);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -97,6 +100,18 @@ const VideoSingleTranscriptContainer = ({
         isTyping={isTyping}
         virtualizedIndex={virtualizedIndex}
       />
+
+      {/* add an empty editable content at the last item to prevent the height recalculation */}
+      {isLastItem && isTranscriptEditing && (
+        <EditableContent
+          id="editable-transcript-last-item-container"
+          content=""
+          onChange={() => {}}
+          onBlur={() => {}}
+          resetIndex={virtualizedIndex}
+          isLastItem
+        />
+      )}
     </div>
   );
 };
