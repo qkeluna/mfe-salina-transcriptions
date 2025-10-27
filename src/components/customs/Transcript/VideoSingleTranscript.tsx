@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import LazyLoader from '../LazyLoader/LazyLoader';
 import EditableContent from '../Transcription/NewWorkflow/EditableContent';
@@ -277,20 +277,23 @@ const VideoSingleTranscript = ({
   };
 
   // Handles the input change event for the editable content
-  const handleOnInputChange = (text: string, htmlContent: string) => {
-    if (!isTyping) {
-      setIsTyping(true);
-    }
+  const handleOnInputChange = useCallback(
+    (text: string, htmlContent: string) => {
+      if (!isTyping) {
+        setIsTyping(true);
+      }
 
-    const plainText = addWhiteSpaces(text);
-    const value = plainText.replace(/\n/g, '');
+      const plainText = addWhiteSpaces(text);
+      const value = plainText.replace(/\n/g, '');
 
-    setEditInfo({
-      text: value,
-      htmlContent,
-      isInProgress: true,
-    });
-  };
+      setEditInfo({
+        text: value,
+        htmlContent,
+        isInProgress: true,
+      });
+    },
+    [isTyping, setIsTyping, setEditInfo],
+  );
 
   // Extracts text from the editable element and adds the edited transcript to the pending edits
   const handleSave = async (plainText: string, htmlContent: string) => {
@@ -327,6 +330,7 @@ const VideoSingleTranscript = ({
           onChange={handleOnInputChange}
           onBlur={handleSave}
           resetIndex={virtualizedIndex}
+          parentId={timestamp_start}
         />
       );
     }

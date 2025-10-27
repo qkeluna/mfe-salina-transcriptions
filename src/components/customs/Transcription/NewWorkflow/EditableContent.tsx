@@ -7,7 +7,7 @@ import Highlight from '@tiptap/extension-highlight';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { memo, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface EditableContentProps {
   content: string;
@@ -17,6 +17,8 @@ interface EditableContentProps {
   resetIndex?: number;
   onKeyDown?: (e: React.KeyboardEvent) => void;
   isTemp?: boolean;
+  parentId?: string;
+  isLastItem?: boolean;
 }
 
 const EditableContent = ({
@@ -27,10 +29,20 @@ const EditableContent = ({
   resetIndex,
   onKeyDown,
   isTemp,
+  parentId,
+  isLastItem,
 }: EditableContentProps) => {
   const { theme } = useTheme();
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
+
+  const mouseLeaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isUndoRedoOperationRef = useRef(false);
+  const heightRecalcTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastContentLengthRef = useRef<number>(0);
+  const isEditorFocusedRef = useRef<boolean>(false);
+  const needsImmediateRecalcRef = useRef<boolean>(false);
+  const lastEditorHeightRef = useRef<number>(0);
 
   const editor = useEditor({
     extensions: [
@@ -47,8 +59,7 @@ const EditableContent = ({
     content: '',
     editorProps: {
       attributes: {
-        class:
-          'outline-none min-h-[2rem] !whitespace-normal !break-normal text-transcript',
+        class: `outline-none !whitespace-normal !break-normal text-transcript ${isLastItem ? 'min-h-[4rem] sr-only' : 'min-h-[2rem]'}`,
       },
       handleDOMEvents: {
         keydown: (view, event) => {
@@ -64,52 +75,61 @@ const EditableContent = ({
           }
 
           // Handle clear operations (Ctrl+A + Delete/Backspace, Select All + Delete, or any text selection clearing)
-          if ((event.ctrlKey || event.metaKey) && event.key === 'a') {
-            setTimeout(() => {
-              if (resetIndex != null) {
-                resetReactVirtualized({ rowIndex: resetIndex });
-              }
-            }, 50);
-          } else if (
+          if (
             (event.key === 'Delete' || event.key === 'Backspace') &&
             !view.state.selection.empty
           ) {
-            // Any text selection being deleted
             const selectionSize =
               view.state.selection.to - view.state.selection.from;
-            const isSignificantDeletion = selectionSize > 10;
+            const isLargeDeletion = selectionSize > 100;
 
-            if (
-              isSignificantDeletion ||
-              (view.state.selection.from === 0 &&
-                view.state.selection.to === view.state.doc.content.size)
-            ) {
-              setTimeout(() => {
-                if (resetIndex != null) {
-                  resetReactVirtualized({ rowIndex: resetIndex });
-                }
-              }, 50);
+            if (isLargeDeletion) {
+              needsImmediateRecalcRef.current = true;
             }
           }
 
           return false;
         },
         paste: () => {
-          // Trigger height recalculation after paste operation
+          // Paste operations need immediate height recalculation
+          needsImmediateRecalcRef.current = true;
           setTimeout(() => {
             if (resetIndex != null) {
               resetReactVirtualized({ rowIndex: resetIndex });
+              if (editor) {
+                lastContentLengthRef.current = editor.getHTML().length;
+                // Update height tracking
+                const editorElement = document
+                  .getElementById(id)
+                  ?.querySelector('.ProseMirror');
+                if (editorElement) {
+                  lastEditorHeightRef.current = editorElement.scrollHeight;
+                }
+              }
             }
-          }, 50);
+          }, 100);
           return false;
         },
         input: () => {
-          // Handle all input changes including clearing content
-          setTimeout(() => {
-            if (resetIndex != null) {
-              resetReactVirtualized({ rowIndex: resetIndex });
-            }
-          }, 50);
+          // Check if we need immediate recalculation (after paste or large deletion)
+          if (needsImmediateRecalcRef.current) {
+            setTimeout(() => {
+              if (resetIndex != null) {
+                resetReactVirtualized({ rowIndex: resetIndex });
+                if (editor) {
+                  lastContentLengthRef.current = editor.getHTML().length;
+
+                  const editorElement = document
+                    .getElementById(id)
+                    ?.querySelector('.ProseMirror');
+                  if (editorElement) {
+                    lastEditorHeightRef.current = editorElement.scrollHeight;
+                  }
+                }
+              }
+              needsImmediateRecalcRef.current = false;
+            }, 100);
+          }
           return false;
         },
       },
@@ -121,8 +141,23 @@ const EditableContent = ({
       const htmlContent = editor.getHTML();
       const plainText = addWhiteSpaces(editor.getText());
 
+      isEditorFocusedRef.current = false;
       onBlur(plainText, htmlContent);
       editor.commands.blur();
+
+      // Recalculate height after blur to ensure proper sizing
+      if (resetIndex != null && !isTemp) {
+        setTimeout(() => {
+          lastContentLengthRef.current = editor.getHTML().length;
+          const editorElement = document
+            .getElementById(id)
+            ?.querySelector('.ProseMirror');
+          if (editorElement) {
+            lastEditorHeightRef.current = editorElement.scrollHeight;
+          }
+          resetReactVirtualized({ rowIndex: resetIndex });
+        }, 50);
+      }
     }
   };
 
@@ -152,8 +187,29 @@ const EditableContent = ({
       let timeoutId: NodeJS.Timeout;
 
       const handleResetHeight = () => {
+        if (isUndoRedoOperationRef.current) return;
+        if (isEditorFocusedRef.current) return;
+
         if (resetIndex != null && !isTemp) {
-          resetReactVirtualized({ rowIndex: resetIndex });
+          if (heightRecalcTimeoutRef.current) {
+            clearTimeout(heightRecalcTimeoutRef.current);
+          }
+
+          // recalculate after idle time
+          heightRecalcTimeoutRef.current = setTimeout(() => {
+            if (!isEditorFocusedRef.current) {
+              resetReactVirtualized({ rowIndex: resetIndex });
+              if (editor) {
+                lastContentLengthRef.current = editor.getHTML().length;
+                const editorElement = document
+                  .getElementById(id)
+                  ?.querySelector('.ProseMirror');
+                if (editorElement) {
+                  lastEditorHeightRef.current = editorElement.scrollHeight;
+                }
+              }
+            }
+          }, 500);
         }
       };
 
@@ -171,26 +227,86 @@ const EditableContent = ({
       };
 
       const handleTransaction = () => {
-        handleResetHeight();
+        if (editor && resetIndex != null) {
+          const currentLength = editor.getHTML().length;
+          const lengthDiff = currentLength - lastContentLengthRef.current;
+          const absoluteDiff = Math.abs(lengthDiff);
+
+          const editorElement = document
+            .getElementById(id)
+            ?.querySelector('.ProseMirror') as HTMLElement;
+          const currentHeight = editorElement?.scrollHeight || 0;
+          const heightDiff = Math.abs(
+            currentHeight - lastEditorHeightRef.current,
+          );
+
+          if (absoluteDiff > 200 || heightDiff > 5) {
+            needsImmediateRecalcRef.current = true;
+            setTimeout(() => {
+              resetReactVirtualized({ rowIndex: resetIndex });
+              lastContentLengthRef.current = currentLength;
+              if (editorElement) {
+                lastEditorHeightRef.current = editorElement.scrollHeight;
+              }
+              needsImmediateRecalcRef.current = false;
+            }, 150);
+          }
+        }
+
         handleUpdate();
       };
 
+      const handleFocus = () => {
+        isEditorFocusedRef.current = true;
+        if (heightRecalcTimeoutRef.current) {
+          clearTimeout(heightRecalcTimeoutRef.current);
+        }
+
+        const editorElement = document
+          .getElementById(id)
+          ?.querySelector('.ProseMirror') as HTMLElement;
+        if (editorElement) {
+          lastEditorHeightRef.current = editorElement.scrollHeight;
+        }
+      };
+
+      const handleEditorBlur = () => {
+        isEditorFocusedRef.current = false;
+        handleResetHeight();
+      };
+
       editor.on('update', handleTransaction);
-      editor.on('transaction', handleResetHeight);
+      editor.on('focus', handleFocus);
+      editor.on('blur', handleEditorBlur);
+      editor.on('create', () => {
+        if (editor) {
+          lastContentLengthRef.current = editor.getHTML().length;
+          const editorElement = document
+            .getElementById(id)
+            ?.querySelector('.ProseMirror') as HTMLElement;
+          if (editorElement) {
+            lastEditorHeightRef.current = editorElement.scrollHeight;
+          }
+        }
+      });
 
       return () => {
         editor.off('update', handleTransaction);
-        editor.off('transaction', handleResetHeight);
+        editor.off('focus', handleFocus);
+        editor.off('blur', handleEditorBlur);
+        editor.off('create');
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
+        if (heightRecalcTimeoutRef.current) {
+          clearTimeout(heightRecalcTimeoutRef.current);
+        }
       };
     }
-  }, [editor, onChange, resetIndex, isTemp, resetReactVirtualized]);
+  }, [editor, onChange, resetIndex, isTemp, resetReactVirtualized, id]);
 
   useEffect(() => {
     if (!document.getElementById('tiptap-mark-styles')) {
-      // console.log('tiptap-mark-styles');
       const styleEl = document.createElement('style');
       styleEl.id = 'tiptap-mark-styles';
       styleEl.innerHTML = `
@@ -204,6 +320,82 @@ const EditableContent = ({
     }
   }, [editor, content]);
 
+  // Set up mouse leave detection on parent container
+  useEffect(() => {
+    if (!parentId || isTemp) return;
+
+    const parentElement = document.getElementById(parentId);
+    if (!parentElement) return;
+
+    let initialContent = editor?.getHTML() || '';
+
+    const handleMouseEnter = () => {
+      if (mouseLeaveTimeoutRef.current) {
+        clearTimeout(mouseLeaveTimeoutRef.current);
+        mouseLeaveTimeoutRef.current = null;
+      }
+
+      if (editor) {
+        initialContent = editor.getHTML();
+      }
+    };
+
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (mouseLeaveTimeoutRef.current) {
+        clearTimeout(mouseLeaveTimeoutRef.current);
+      }
+
+      // Check if mouse is actually leaving the parent container
+      const relatedTarget = e.relatedTarget as HTMLElement;
+      if (relatedTarget && parentElement.contains(relatedTarget)) return;
+
+      if (editor) {
+        const currentContent = editor.getHTML();
+        if (currentContent !== initialContent) {
+          mouseLeaveTimeoutRef.current = setTimeout(() => {
+            handleBlur();
+          }, 100);
+        }
+      }
+    };
+
+    parentElement.addEventListener('mouseleave', handleMouseLeave);
+    parentElement.addEventListener('mouseenter', handleMouseEnter);
+
+    return () => {
+      parentElement.removeEventListener('mouseleave', handleMouseLeave);
+      parentElement.removeEventListener('mouseenter', handleMouseEnter);
+      if (mouseLeaveTimeoutRef.current) {
+        clearTimeout(mouseLeaveTimeoutRef.current);
+      }
+    };
+  }, [parentId, isTemp, editor]);
+
+  // Listen to undo/redo events to prevent height reset flickering
+  useEffect(() => {
+    const handleUndoStart = () => {
+      isUndoRedoOperationRef.current = true;
+      setTimeout(() => {
+        isUndoRedoOperationRef.current = false;
+      }, 100);
+    };
+
+    const handleRedoStart = () => {
+      isUndoRedoOperationRef.current = true;
+      setTimeout(() => {
+        isUndoRedoOperationRef.current = false;
+      }, 100);
+    };
+
+    document.addEventListener('undoEdit', handleUndoStart);
+    document.addEventListener('redoEdit', handleRedoStart);
+
+    return () => {
+      document.removeEventListener('undoEdit', handleUndoStart);
+      document.removeEventListener('redoEdit', handleRedoStart);
+    };
+  }, []);
+
   return (
     <EditorContent
       className="ProseMirror-focused"
@@ -211,13 +403,8 @@ const EditableContent = ({
       editor={editor}
       onBlur={handleBlur}
       onKeyDown={onKeyDown}
-      onMouseLeave={() => {
-        if (!isTemp) {
-          handleBlur();
-        }
-      }}
     />
   );
 };
 
-export default memo(EditableContent);
+export default EditableContent;
