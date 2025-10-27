@@ -463,12 +463,18 @@ export const useExplainSalina = (
         }
 
         if (!matchedWord) {
-          matchedWord = wordsArray.find((word) => word._id === elementId);
+          matchedWord = wordsArray.find(
+            (word) => (word._id || word.word_id) === elementId,
+          );
         }
 
         if (
           matchedWord &&
-          !selectedWords.find((w) => w._id === matchedWord!._id)
+          !selectedWords.find(
+            (w) =>
+              (w._id || w.word_id) ===
+              (matchedWord!._id || matchedWord!.word_id),
+          )
         ) {
           selectedWords.push(matchedWord);
         }

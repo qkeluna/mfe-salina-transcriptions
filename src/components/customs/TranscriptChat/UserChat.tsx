@@ -88,6 +88,7 @@ const UserChat = ({
   const showUserCard =
     (file && file.length === 1 && file[0].status === 'Done') ||
     currentProgressFromChild === 100 ||
+    message !== '' ||
     !file;
 
   return (
