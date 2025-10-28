@@ -234,6 +234,7 @@ const VideoTranscription = () => {
     openChangeLanguageModal,
     isChangeLanguageTriggered,
     selectedTextData,
+    setIsRefetchingVersion,
   } = transcribeStore([
     'closeCaptionDetails',
     'processId',
@@ -260,6 +261,7 @@ const VideoTranscription = () => {
     'openChangeLanguageModal',
     'isChangeLanguageTriggered',
     'selectedTextData',
+    'setIsRefetchingVersion',
   ]);
 
   const { resetReactVirtualized } = useReactVirtualizeHelpers();
@@ -1156,6 +1158,7 @@ const VideoTranscription = () => {
 
     if (currentPage && Number(currentPage!) === totalPage) {
       setisTranscriptionComplete(true);
+      setIsRefetchingVersion(false);
 
       persistVideoTranscriptParagraphsIDB(id!, true, 0, data).then(() => {
         setTimeout(() => {
@@ -1249,6 +1252,7 @@ const VideoTranscription = () => {
   useEffect(() => {
     const handleRefetchParagraphs = async () => {
       await refetchParagraphs();
+      resetReactVirtualized();
 
       if (!isRefetchingParagraphs) {
         setPendingEdits({});

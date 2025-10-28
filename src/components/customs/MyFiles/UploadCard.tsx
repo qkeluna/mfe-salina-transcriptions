@@ -180,7 +180,7 @@ const UploadCard = ({
   const ffmpegRef = useRef(new FFmpeg());
 
   const crossOriginIsolationCheckerWorker = useMemo(
-    () => new Worker('/files/app.worker.js'),
+    () => new Worker('/transcriptions/app.worker.js'),
     [],
   );
 

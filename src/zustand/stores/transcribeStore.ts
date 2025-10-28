@@ -144,6 +144,9 @@ interface TranscribeState {
   versionHistory: VersionHistory[];
   setVersionHistory: (value: VersionHistory[]) => void;
 
+  isRefetchingVersion: boolean;
+  setIsRefetchingVersion: (value: boolean) => void;
+
   translatedVersionHistory: VersionHistory[];
   setTranslatedVersionHistory: (value: VersionHistory[]) => void;
 
@@ -326,6 +329,10 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   versionHistory: [],
   setVersionHistory: (value: VersionHistory[]) =>
     set({ versionHistory: value }),
+
+  isRefetchingVersion: false,
+  setIsRefetchingVersion: (value: boolean) =>
+    set({ isRefetchingVersion: value }),
 
   translatedVersionHistory: [],
   setTranslatedVersionHistory: (value: VersionHistory[]) =>
