@@ -1,14 +1,17 @@
 /* eslint-disable no-underscore-dangle */
 import Button from '@/components/ui/button';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useSearchParams } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
 import versionHistory from '@/dataServices/salina/new-workflow/versionHistory';
-import { useState } from 'react';
-import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
-import { useQueryClient } from 'react-query';
-import { getTranslationService } from '@/lib/utils';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import useTranslate from '@/hooks/useTranslate';
+import { errorLang } from '@/lib/lang/errorLang';
+import { getTranslationService } from '@/lib/utils';
+import { useIdiomsStore } from '@/zustand/stores/idiomsStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import Heading from '../../Typography/Heading';
 
 const RestoreVersionModal = ({
@@ -19,6 +22,8 @@ const RestoreVersionModal = ({
   state: string;
 }) => {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+
   const { modalConfig, closeModal } = useMainStore([
     'modalConfig',
     'closeModal',
@@ -28,6 +33,11 @@ const RestoreVersionModal = ({
     'isWordCountMatch',
     'translationTargetLanguage',
   ]);
+  const { isRefetchingVersion, setIsRefetchingVersion } = transcribeStore([
+    'isRefetchingVersion',
+    'setIsRefetchingVersion',
+  ]);
+
   const {
     saveVersion,
     getVersionHistory,
@@ -42,6 +52,7 @@ const RestoreVersionModal = ({
   const translationLanguage = searchParams.get('translationLanguage');
 
   const [isLoading, setIsLoading] = useState(false);
+  const [closeAfterRestore, setCloseAfterRestore] = useState(false);
 
   const invalidateVersionHistory = async () => {
     if (state === 'original') {
@@ -83,6 +94,8 @@ const RestoreVersionModal = ({
           process_id: processId || '',
           version,
         }).then(async () => {
+          setIsRefetchingVersion(true);
+
           document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
           document.dispatchEvent(new CustomEvent('refetch-segments'));
 
@@ -92,12 +105,17 @@ const RestoreVersionModal = ({
           });
 
           await invalidateVersionHistory();
+          setCloseAfterRestore(true);
         });
-      } catch (error) {
-        console.error(error);
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error?.response?.data?.message || errorLang.tryAgain,
+          duration: 3000,
+        });
       } finally {
         setIsLoading(false);
-        closeModal(modalConfig);
       }
     }
 
@@ -134,6 +152,12 @@ const RestoreVersionModal = ({
     }
   };
 
+  useEffect(() => {
+    if (closeAfterRestore && !isRefetchingVersion) {
+      closeModal(modalConfig);
+    }
+  }, [closeAfterRestore, modalConfig, isRefetchingVersion]);
+
   return (
     <div className="flex flex-col gap-5">
       <Heading level={6} className="font-semibold">
@@ -149,6 +173,7 @@ const RestoreVersionModal = ({
         <Button
           id="cancel-button-alert"
           variant="outline"
+          className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card"
           onClick={() => {
             closeModal(modalConfig);
           }}
@@ -158,8 +183,8 @@ const RestoreVersionModal = ({
         <Button
           id="proceed-button-alert"
           variant="default"
-          loading={isLoading}
-          disabled={isLoading}
+          loading={isLoading || isRefetchingVersion || closeAfterRestore}
+          disabled={isLoading || isRefetchingVersion || closeAfterRestore}
           onClick={() => {
             handleRestoreVersion();
           }}

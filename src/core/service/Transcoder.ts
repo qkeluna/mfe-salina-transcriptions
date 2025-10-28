@@ -99,7 +99,7 @@ class TranscoderVModel implements Transcoder {
    */
   constructor({ onError }: { onError?: () => void } = {}) {
     this.crossOriginIsolationCheckerWorker = new Worker(
-      '/ffmpeg/app.worker.js',
+      '/transcriptions/app.worker.js',
     );
     this.crossOriginIsolationCheckerWorker.onmessage = (event) => {
       console.warn({ crossOriginIsolated: event.data });
