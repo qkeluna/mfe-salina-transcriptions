@@ -1,7 +1,7 @@
 export const MAIN_ROUTES = {
   DEFAULT: '/',
   HOME: '/home',
-  RELEASE_NOTES: '/release-notes',
+  RELEASE_NOTES: '/home/release-notes',
   CREDITS: '/account/credits',
 
   CHAT_HOMEPAGE: '/chats/home',
