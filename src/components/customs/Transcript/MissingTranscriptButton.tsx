@@ -133,9 +133,15 @@ const MissingTranscriptButton = ({
     localStorage.getItem('skipAdditionalPromptModal') === 'true',
   );
 
-  const { openReprocessModalData, setOpenReprocessModalData } = transcribeStore(
-    ['openReprocessModalData', 'setOpenReprocessModalData'],
-  );
+  const {
+    openReprocessModalData,
+    setOpenReprocessModalData,
+    isTranscriptEditing,
+  } = transcribeStore([
+    'openReprocessModalData',
+    'setOpenReprocessModalData',
+    'isTranscriptEditing',
+  ]);
 
   const reprocessStatus = getReprocessStatus(paragraphData);
   const canShowReprocessModal = isTranscriptByParagraphs(paragraphData);
@@ -162,6 +168,7 @@ const MissingTranscriptButton = ({
               size="icon"
               variant="ghost"
               icon={<Icon.Reload className="size-4" />}
+              disabled={isTranscriptEditing}
               onClick={() => {
                 if (skipAdditionalPrompt) {
                   setOpenReprocessModal(true);
