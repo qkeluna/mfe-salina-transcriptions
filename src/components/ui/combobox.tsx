@@ -129,13 +129,13 @@ export const Combobox: React.FC<ComboboxProps> = ({
         }
       }}
     >
-      <PopoverTrigger asChild>
+      <PopoverTrigger className="reprocess-modal" asChild>
         <Button
           variant="outline"
           role="combobox"
           aria-expanded={open}
           className={cn(
-            'w-full justify-between border-none bg-card-button text-text-paragraph shadow-inputFocused hover:bg-hover-collection-card hover:text-text-paragraph',
+            'reprocess-modal w-full justify-between border-none bg-card-button text-text-paragraph shadow-inputFocused hover:bg-hover-collection-card hover:text-text-paragraph',
             disabled && 'cursor-not-allowed opacity-50',
             className,
           )}
@@ -150,15 +150,15 @@ export const Combobox: React.FC<ComboboxProps> = ({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          'w-full min-w-[var(--radix-popover-trigger-width)] border-none bg-background-main p-0 shadow-inputFocused',
+          'reprocess-modal w-full min-w-[var(--radix-popover-trigger-width)] border-none bg-background-main p-0 shadow-inputFocused',
           contentClassName,
         )}
         align="start"
       >
-        <Command className="border-none bg-background-main p-0 shadow-inputFocused">
+        <Command className="reprocess-modal border-none bg-background-main p-0 shadow-inputFocused">
           <CommandInput
             placeholder={searchPlaceholder}
-            className="h-9 bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
+            className="reprocess-modal h-9 bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
             value={searchValue}
             onValueChange={setSearchValue}
             icon={
@@ -189,7 +189,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                       disabled={option.disabled}
                       onSelect={() => handleValueChange(option.value)}
                       className={cn(
-                        '',
+                        'reprocess-modal',
                         currentValue === option.value &&
                           'pointer-events-none bg-hover-icon opacity-50',
                         option.disabled && 'cursor-not-allowed opacity-50',
@@ -223,7 +223,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                             disabled={option.disabled}
                             onSelect={() => handleValueChange(option.value)}
                             className={cn(
-                              '',
+                              'reprocess-modal',
                               currentValue === option.value &&
                                 'pointer-events-none bg-hover-icon opacity-50',
                               option.disabled &&
@@ -259,7 +259,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                             disabled={option.disabled}
                             onSelect={() => handleValueChange(option.value)}
                             className={cn(
-                              '',
+                              'reprocess-modal',
                               currentValue === option.value &&
                                 'pointer-events-none bg-hover-icon opacity-50',
                               option.disabled &&
