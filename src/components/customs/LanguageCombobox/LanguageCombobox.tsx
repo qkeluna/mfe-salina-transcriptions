@@ -117,7 +117,7 @@ const LanguageCombobox = ({
   ]);
 
   return (
-    <div className="flex w-full flex-col justify-start gap-2 text-text-paragraph">
+    <div className="reprocess-modal flex w-full flex-col justify-start gap-2 text-text-paragraph">
       <div className="flex w-full justify-between">
         <p className="text-sm font-medium">Language</p>
         {missingGapDetails && (

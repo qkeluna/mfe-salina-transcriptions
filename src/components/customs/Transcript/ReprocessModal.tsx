@@ -350,7 +350,7 @@ const ReprocessModal = ({
         onOpenChange(openModal);
       }}
     >
-      <DialogContent className="flex max-h-[90vh] max-w-lg flex-col gap-6 bg-background-main p-8">
+      <DialogContent className="reprocess-modal flex max-h-[90vh] max-w-lg flex-col gap-6 bg-background-main p-8">
         <div className="flex w-full flex-col text-center text-text-paragraph">
           <h2 className="text-2xl font-semibold leading-[1.4]">
             Reprocess Missing Transcription

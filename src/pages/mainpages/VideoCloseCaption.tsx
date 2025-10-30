@@ -980,19 +980,20 @@ const VideoCloseCaption = () => {
         const isVideoContainer = !!(event.target as Element).closest(
           '.video-container',
         );
-
         const isInactiveModal = !!(event.target as Element).closest(
           '.inactive-modal',
+        );
+        const isReprocessModal = !!(event.target as Element).closest(
+          '.reprocess-modal',
+        );
+        const isTranscriptContainer = !!(event.target as Element).closest(
+          '.transcript-container-editable',
         );
 
         if (isVideoContainer) return true;
         if (isToolbarClick) return true;
         if (isInactiveModal) return true;
-
-        const isTranscriptContainer = !!(event.target as Element).closest(
-          '.transcript-container-editable',
-        );
-
+        if (isReprocessModal) return true;
         if (isTranscriptContainer) return true;
 
         event.preventDefault();
