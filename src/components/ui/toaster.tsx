@@ -1,7 +1,9 @@
+/* eslint-disable no-nested-ternary */
 import {
   Toast,
   ToastClose,
   ToastDescription,
+  ToastIcon,
   ToastProvider,
   ToastTitle,
   ToastViewport,
@@ -15,9 +17,17 @@ export const Toaster = () => {
   return (
     <ToastProvider>
       {toasts.map(
-        ({ id, title, description, action, isFileUpload, ...props }) => {
+        ({
+          id,
+          title,
+          description,
+          action,
+          isFileUpload,
+          variant,
+          ...props
+        }) => {
           return (
-            <Toast key={id} {...props}>
+            <Toast key={id} variant={variant} {...props}>
               {isFileUpload ? (
                 <div className="grid grid-cols-[auto_1fr] items-start gap-2">
                   <MdErrorOutline className="h-6 w-6 text-white" />
@@ -29,6 +39,16 @@ export const Toaster = () => {
                       <ToastDescription>{description}</ToastDescription>
                     )}
                     {action}
+                  </div>
+                </div>
+              ) : variant === 'retry' ? (
+                <div className="flex w-full items-center gap-3">
+                  <ToastIcon variant={variant} />
+                  <div className="grid flex-1 gap-1">
+                    {title && <ToastTitle>{title}</ToastTitle>}
+                    {description && (
+                      <ToastDescription>{description}</ToastDescription>
+                    )}
                   </div>
                 </div>
               ) : (
