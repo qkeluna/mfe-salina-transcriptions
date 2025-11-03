@@ -6,6 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { RotateCcw } from 'lucide-react';
 
 type ToastActionProps = React.ComponentPropsWithoutRef<
   typeof ToastPrimitives.Action
@@ -35,11 +36,13 @@ const toastVariants = cva(
     variants: {
       variant: {
         success:
-          'border-green-500 bg-green-500 text-slate-50 dark:bg-green-950 dark:text-slate-50',
+          'border-green-500 bg-green-500 text-slate-50 dark:bg-green-950 dark:text-slate-50 dark:border-green-900',
         default:
           'border border-stroke-card bg-background-main text-text-paragraph',
         destructive:
           'destructive group border-red-500 bg-red-500 text-slate-50 dark:border-red-900 dark:bg-red-900 dark:text-slate-50',
+        retry:
+          'border-[#45863F] bg-[#498E44] text-white dark:bg-green-950 dark:border-green-900',
       },
     },
     defaultVariants: {
@@ -109,6 +112,29 @@ const ToastTitle = React.forwardRef<
 ));
 ToastTitle.displayName = ToastPrimitives.Title.displayName;
 
+const ToastIcon = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
+    variant?: VariantProps<typeof toastVariants>['variant'];
+  }
+>(({ className, variant, ...props }, ref) => {
+  if (variant !== 'retry') return null;
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'flex-shrink-0 rounded-full bg-[#5CA255] p-1 dark:bg-[#5CA255]/25',
+        className,
+      )}
+      {...props}
+    >
+      <RotateCcw className="size-5 -scale-x-100 transform" />
+    </div>
+  );
+});
+ToastIcon.displayName = 'ToastIcon';
+
 const ToastDescription = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Description>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
@@ -130,6 +156,7 @@ export {
   ToastAction,
   ToastClose,
   ToastDescription,
+  ToastIcon,
   ToastProvider,
   ToastTitle,
   ToastViewport,

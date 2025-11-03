@@ -80,7 +80,6 @@ import vadService from '@/dataServices/salina/new-workflow/vadService';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useVideoChunk } from '@/hooks/useVideoChunk';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
-import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IPart } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
@@ -831,24 +830,26 @@ const VideoTranscription = () => {
               });
             }
           })
-          .catch((err: any) => {
+          .catch(() => {
             pushed.current = false;
             hasChunked.current = false;
 
+            toast({
+              variant: 'retry',
+              title: toastLang.retry,
+              description: `Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES} - ${toastLang.retryDescription}`,
+              duration: 3000,
+            });
+
             if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
-              toast({
-                variant: 'destructive',
-                title: toastLang.error,
-                description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
-                duration: 3000,
-              });
-            } else {
-              toast({
-                variant: 'destructive',
-                title: toastLang.error,
-                description: `${err.response?.data.message || errorLang.tryAgain} - Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES}`,
-                duration: 3000,
-              });
+              setTimeout(() => {
+                toast({
+                  variant: 'destructive',
+                  title: toastLang.error,
+                  description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
+                  duration: 5000,
+                });
+              }, 1000);
             }
           });
       }, 1000);

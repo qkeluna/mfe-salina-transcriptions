@@ -112,6 +112,7 @@ const App = () => {
               <Button
                 id="cancel-button-alert"
                 variant="outline"
+                className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card"
                 onClick={() => setShare({ ...share, shareModalOpen: false })}
               >
                 Cancel
