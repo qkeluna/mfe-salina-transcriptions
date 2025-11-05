@@ -315,7 +315,7 @@ const VideoTranscription = () => {
   const { getVideoDetailsQuery } = videoServices();
   const { getVADAnalysis } = vadService();
   const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis, {
-    retryDelay: 1000,
+    retry: false,
   });
 
   const [callParagraphs, setCallParagraphs] = useState(false);
@@ -501,7 +501,7 @@ const VideoTranscription = () => {
       },
     ).split(' ');
 
-    return +totalClipSeconds * zoomSize;
+    return +totalClipSeconds * zoomSize + 80;
   }, [endTime, zoomSize]);
 
   const fetchData = useCallback(async () => {
@@ -815,12 +815,16 @@ const VideoTranscription = () => {
       pushed.current = true;
       vadRetryCount.current += 1;
 
+      // progressive delay: 3s, 6s, 9s, 12s, 15s
+      const delay = 3000 * vadRetryCount.current;
+
       setTimeout(() => {
         getVADAnalysisMutation({ process_id: id })
           .then((response: IVADAnalysisResponse) => {
             if (response.success && response.data) {
               setVADAnalysis(response.data);
               vadRetryCount.current = 0;
+              pushed.current = false;
 
               pushToSieve({
                 url: audioVideoLinks.data.presigned_urls.converted,
@@ -831,28 +835,28 @@ const VideoTranscription = () => {
             }
           })
           .catch(() => {
-            pushed.current = false;
-            hasChunked.current = false;
+            if (vadRetryCount.current < MAXIMUM_VAD_RETRIES) {
+              pushed.current = false;
+              hasChunked.current = false;
 
-            toast({
-              variant: 'retry',
-              title: toastLang.retry,
-              description: `Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES} - ${toastLang.retryDescription}`,
-              duration: 3000,
-            });
-
-            if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
+              toast({
+                variant: 'retry',
+                title: toastLang.retry,
+                description: `Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES} - ${toastLang.retryDescription}`,
+                duration: 3000,
+              });
+            } else {
               setTimeout(() => {
                 toast({
                   variant: 'destructive',
                   title: toastLang.error,
-                  description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
+                  description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again later.`,
                   duration: 5000,
                 });
               }, 1000);
             }
           });
-      }, 1000);
+      }, delay);
     }
   }, [audioVideoLinks, id]);
 
@@ -960,7 +964,7 @@ const VideoTranscription = () => {
 
       return () => wavesurfer.destroy();
     }
-  }, [waveform, transcodedData.audio_base64, theme]);
+  }, [waveform, transcodedData.audio_base64, theme, timelineWidth]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {

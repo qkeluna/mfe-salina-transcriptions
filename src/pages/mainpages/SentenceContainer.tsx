@@ -394,13 +394,15 @@ const SentenceContainer = () => {
         target_translation_iso_code: targetTranslationISOCode || '',
       }).then(async (response) => {
         if (response.data && Array.isArray(response.data)) {
-          await refetchAllTranslatedTranscripts({
-            processId: processId || '',
-            paragraph_ids: updatedParagraphIds,
-            segment_ids: updatedCaptionIds,
-            sentence_ids: latestEdits.map((item) => item.sentence_id),
-            translationTargetLanguage,
-          });
+          setTimeout(async () => {
+            await refetchAllTranslatedTranscripts({
+              processId: processId || '',
+              paragraph_ids: updatedParagraphIds,
+              segment_ids: updatedCaptionIds,
+              sentence_ids: latestEdits.map((item) => item.sentence_id),
+              translationTargetLanguage,
+            });
+          }, 2000);
         }
       });
     } catch (error) {
