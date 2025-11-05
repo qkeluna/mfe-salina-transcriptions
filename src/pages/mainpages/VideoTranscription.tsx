@@ -25,7 +25,6 @@ import {
 } from '@/dataServices/salina/videoServices';
 import useChangeLanguageStatus from '@/hooks/useChangeLanguageStatus';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
 import {
@@ -718,6 +717,8 @@ const VideoTranscription = () => {
   const pushed = useRef<boolean>(false);
   const vadRetryCount = useRef<number>(0);
   const hasChunked = useRef<boolean>(false); // track background chunking
+  const vadProcessingStarted = useRef<boolean>(false); // track if VAD processing has started
+  const [retryTrigger, setRetryTrigger] = useState<number>(0); // state to trigger retry effect
 
   const pushToSieve = async ({
     url,
@@ -802,21 +803,23 @@ const VideoTranscription = () => {
     }
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
 
-  useOnTabActive(() => {
+  useEffect(() => {
     if (
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
+      !vadProcessingStarted.current &&
       vadRetryCount.current < MAXIMUM_VAD_RETRIES &&
       tmpFileId &&
       fileSize &&
       fileType &&
       id
     ) {
+      vadProcessingStarted.current = true;
       pushed.current = true;
-      vadRetryCount.current += 1;
 
-      // progressive delay: 3s, 6s, 9s, 12s, 15s
-      const delay = 3000 * vadRetryCount.current;
+      // progressive delay for retries:  3s, 6s, 9s, 12s, 15s
+      const delay =
+        vadRetryCount.current > 0 ? 3000 * vadRetryCount.current : 0;
 
       setTimeout(() => {
         getVADAnalysisMutation({ process_id: id })
@@ -835,9 +838,12 @@ const VideoTranscription = () => {
             }
           })
           .catch(() => {
+            vadRetryCount.current += 1;
+
             if (vadRetryCount.current < MAXIMUM_VAD_RETRIES) {
               pushed.current = false;
               hasChunked.current = false;
+              vadProcessingStarted.current = false;
 
               toast({
                 variant: 'retry',
@@ -845,6 +851,10 @@ const VideoTranscription = () => {
                 description: `Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES} - ${toastLang.retryDescription}`,
                 duration: 3000,
               });
+
+              setTimeout(() => {
+                setRetryTrigger((prev) => prev + 1);
+              }, 3000 * vadRetryCount.current);
             } else {
               setTimeout(() => {
                 toast({
@@ -858,7 +868,14 @@ const VideoTranscription = () => {
           });
       }, delay);
     }
-  }, [audioVideoLinks, id]);
+  }, [
+    audioVideoLinks?.data?.presigned_urls?.converted,
+    id,
+    tmpFileId,
+    fileSize,
+    fileType,
+    retryTrigger,
+  ]);
 
   useEffect(() => {
     if (
