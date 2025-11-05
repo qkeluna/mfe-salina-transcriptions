@@ -437,11 +437,11 @@ const TranslationsHeader = () => {
       const reformedTranslatedParagraph = {
         _id: to_reprocess.paragraph_id,
         paragraph_id: to_reprocess.original_paragraph_id,
-        timestamp_start: words[0].timestamp_start,
+        timestamp_start: parseData.data.timestamp_start,
         index_item: to_reprocess.paragraph_idx,
         timestamp_text: words.map((item) => item.timestamp_text).join(' '),
         transcription_segment: to_reprocess.paragraph_idx,
-        timestamp_end: words.at(-1)?.timestamp_end || '',
+        timestamp_end: parseData.data.timestamp_end,
         // segments: reformedData.segments,
         words,
       };
