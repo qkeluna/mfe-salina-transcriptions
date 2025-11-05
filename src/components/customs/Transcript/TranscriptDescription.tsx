@@ -288,7 +288,7 @@ const TranscriptDescription = ({
           processedContent={processedContent}
         />
       ),
-      modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-6 pb-8 overflow-hidden', // h-[min(70%,45rem)]
+      modalClass: 'w-[min(90%,45rem)] h-fit pt-4 px-0 pb-0', // h-[min(70%,45rem)]
     });
   };
 
@@ -462,11 +462,11 @@ const DescriptionInModal = ({
   const transcriptName = fileName?.replace(EXTENSION_NAME_REGEX, '');
 
   return (
-    <div className="flex max-h-full flex-col gap-4 overflow-hidden bg-red-500/0">
+    <div className="scrollbar flex max-h-[30rem] flex-col gap-4 overflow-y-auto bg-red-500/0 px-4">
       <div className="w-[95%] break-words">
         <p className="line-clamp-5 text-xl font-semibold">{transcriptName}</p>
       </div>
-      <div className="scrollbar max-h-[30rem] bg-blue-100/0">
+      <div className="bg-blue-100/0">
         <div className="flex items-center gap-6 border-b border-stroke-card pb-4">
           <div className="flex flex-col items-start gap-1">
             <p className="text-[14px] font-medium leading-[22px]">Uploaded</p>

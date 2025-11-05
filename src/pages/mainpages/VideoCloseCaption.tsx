@@ -932,13 +932,15 @@ const VideoCloseCaption = () => {
         segments: latestEdits,
       }).then(async (response) => {
         if (response?.data && response.data.data) {
-          await refetchAllTranslatedTranscripts({
-            processId: processId || '',
-            paragraph_ids: updatedParagraphIds,
-            segment_ids: latestEdits.map((item) => item.segment_id),
-            sentence_ids: updatedSentenceIds,
-            translationTargetLanguage,
-          });
+          setTimeout(async () => {
+            await refetchAllTranslatedTranscripts({
+              processId: processId || '',
+              paragraph_ids: updatedParagraphIds,
+              segment_ids: latestEdits.map((item) => item.segment_id),
+              sentence_ids: updatedSentenceIds,
+              translationTargetLanguage,
+            });
+          }, 2000);
         }
       });
     } catch (error) {
