@@ -378,6 +378,9 @@ const EditingToolbar = ({
                 }
 
                 if (isTranslationsEditing) {
+                  const modelUsedPayload =
+                    getTranslationService(isWordCountMatch);
+
                   await queryClient.invalidateQueries({
                     queryKey: ['version-history-translated'],
                   });
@@ -392,6 +395,16 @@ const EditingToolbar = ({
                       return response.data;
                     },
                   );
+
+                  handleGetVttLink({
+                    process_id: processId || '',
+                    ...(translationLanguage && {
+                      target_language: translationLanguage,
+                    }),
+                    ...(modelUsedPayload && {
+                      translation_model: modelUsedPayload,
+                    }),
+                  });
                 }
               }
 
