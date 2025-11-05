@@ -1002,12 +1002,6 @@ const useTranslate = () => {
 
       const updatedAccumulatedData = [...accumulatedData, ...parsedParagraphs];
 
-      console.log(
-        'persist',
-        `${selectedPlatformZustandVal}-${getTranslationService(isWordCountMatchPayload)}`,
-        isWordCountMatchPayload,
-      );
-
       if (currentPage === totalPages) {
         setIsTranslatingTranscript(false);
         setTranslatedProgress(0);

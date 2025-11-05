@@ -679,13 +679,15 @@ const VideoTranscript = ({ className = '' }: Props) => {
         paragraph_updates: latestEdits,
       }).then(async (response) => {
         if (response.data.data) {
-          await refetchAllTranslatedTranscripts({
-            processId: processId || '',
-            paragraph_ids: latestEdits.map((item) => item.paragraph_id),
-            segment_ids: updatedCaptionIds,
-            sentence_ids: updatedSentenceIds,
-            translationTargetLanguage,
-          });
+          setTimeout(async () => {
+            await refetchAllTranslatedTranscripts({
+              processId: processId || '',
+              paragraph_ids: latestEdits.map((item) => item.paragraph_id),
+              segment_ids: updatedCaptionIds,
+              sentence_ids: updatedSentenceIds,
+              translationTargetLanguage,
+            });
+          }, 2000);
         }
       });
     } catch (error) {

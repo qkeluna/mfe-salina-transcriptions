@@ -422,11 +422,12 @@ const VideoTimeline = forwardRef(
                   <div className="flex h-full w-full shrink flex-col justify-end bg-background-main">
                     {MemoizedVideoTimelineTimestamps}
                   </div>
-                  <div className="relative h-[74px] w-full bg-background-main">
+                  <div className="relative h-[74px] w-full bg-timeline-bg">
                     <div
-                      className={`absolute left-0 right-[-100px] z-0 ${
-                        videoDuration === 0 && 'hidden'
-                      }`}
+                      className={cn(
+                        'absolute left-0 right-0 z-0',
+                        videoDuration === 0 && 'hidden',
+                      )}
                     >
                       {MemoizedVideoGeneratedTimeline}
                     </div>
@@ -452,7 +453,7 @@ const VideoTimeline = forwardRef(
                   ref={timelineCardSectionRef}
                   className="grid h-full shrink-0 grid-cols-1 border-0 border-b border-solid border-gray-500"
                   style={{
-                    width: timelineWidth,
+                    width: timelineWidth + excessTimestampWidth,
                   }}
                 >
                   <TimelineIndicator />
@@ -461,9 +462,10 @@ const VideoTimeline = forwardRef(
                   </div>
                   <div className="relative h-[57px] w-full justify-items-stretch bg-timeline-bg">
                     <div
-                      className={`absolute left-0 right-[-100px] z-0 ${
-                        videoDuration === 0 && 'hidden'
-                      }`}
+                      className={cn(
+                        'absolute left-0 right-0 z-0',
+                        videoDuration === 0 && 'hidden',
+                      )}
                     >
                       {MemoizedVideoGeneratedTimelineNotInChapter}
                     </div>

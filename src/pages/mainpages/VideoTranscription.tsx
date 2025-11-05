@@ -25,7 +25,6 @@ import {
 } from '@/dataServices/salina/videoServices';
 import useChangeLanguageStatus from '@/hooks/useChangeLanguageStatus';
 import useMoveTime from '@/hooks/useMoveTime';
-import { useOnTabActive } from '@/hooks/useTabVisibility';
 import { copyText } from '@/lib/helpers/copyText';
 import { durationToTimestamp } from '@/lib/helpers/durationToTimestamp';
 import {
@@ -80,7 +79,6 @@ import vadService from '@/dataServices/salina/new-workflow/vadService';
 import useMissingTranscripts from '@/hooks/useMissingTranscripts';
 import { useVideoChunk } from '@/hooks/useVideoChunk';
 import { MAXIMUM_VAD_RETRIES } from '@/lib/constants';
-import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IPart } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
@@ -316,7 +314,7 @@ const VideoTranscription = () => {
   const { getVideoDetailsQuery } = videoServices();
   const { getVADAnalysis } = vadService();
   const { mutateAsync: getVADAnalysisMutation } = useMutation(getVADAnalysis, {
-    retryDelay: 1000,
+    retry: false,
   });
 
   const [callParagraphs, setCallParagraphs] = useState(false);
@@ -502,7 +500,7 @@ const VideoTranscription = () => {
       },
     ).split(' ');
 
-    return +totalClipSeconds * zoomSize;
+    return +totalClipSeconds * zoomSize + 80;
   }, [endTime, zoomSize]);
 
   const fetchData = useCallback(async () => {
@@ -719,6 +717,8 @@ const VideoTranscription = () => {
   const pushed = useRef<boolean>(false);
   const vadRetryCount = useRef<number>(0);
   const hasChunked = useRef<boolean>(false); // track background chunking
+  const vadProcessingStarted = useRef<boolean>(false); // track if VAD processing has started
+  const [retryTrigger, setRetryTrigger] = useState<number>(0); // state to trigger retry effect
 
   const pushToSieve = async ({
     url,
@@ -803,18 +803,23 @@ const VideoTranscription = () => {
     }
   }, [id, audioVideoLinks, websocketIsConnected, tmpFileId]);
 
-  useOnTabActive(() => {
+  useEffect(() => {
     if (
       audioVideoLinks?.data?.presigned_urls?.converted &&
       !pushed.current &&
+      !vadProcessingStarted.current &&
       vadRetryCount.current < MAXIMUM_VAD_RETRIES &&
       tmpFileId &&
       fileSize &&
       fileType &&
       id
     ) {
+      vadProcessingStarted.current = true;
       pushed.current = true;
-      vadRetryCount.current += 1;
+
+      // progressive delay for retries:  3s, 6s, 9s, 12s, 15s
+      const delay =
+        vadRetryCount.current > 0 ? 3000 * vadRetryCount.current : 0;
 
       setTimeout(() => {
         getVADAnalysisMutation({ process_id: id })
@@ -822,6 +827,7 @@ const VideoTranscription = () => {
             if (response.success && response.data) {
               setVADAnalysis(response.data);
               vadRetryCount.current = 0;
+              pushed.current = false;
 
               pushToSieve({
                 url: audioVideoLinks.data.presigned_urls.converted,
@@ -831,29 +837,45 @@ const VideoTranscription = () => {
               });
             }
           })
-          .catch((err: any) => {
-            pushed.current = false;
-            hasChunked.current = false;
+          .catch(() => {
+            vadRetryCount.current += 1;
 
-            if (vadRetryCount.current >= MAXIMUM_VAD_RETRIES) {
+            if (vadRetryCount.current < MAXIMUM_VAD_RETRIES) {
+              pushed.current = false;
+              hasChunked.current = false;
+              vadProcessingStarted.current = false;
+
               toast({
-                variant: 'destructive',
-                title: toastLang.error,
-                description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again.`,
+                variant: 'retry',
+                title: toastLang.retry,
+                description: `Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES} - ${toastLang.retryDescription}`,
                 duration: 3000,
               });
+
+              setTimeout(() => {
+                setRetryTrigger((prev) => prev + 1);
+              }, 3000 * vadRetryCount.current);
             } else {
-              toast({
-                variant: 'destructive',
-                title: toastLang.error,
-                description: `${err.response?.data.message || errorLang.tryAgain} - Attempt ${vadRetryCount.current} of ${MAXIMUM_VAD_RETRIES}`,
-                duration: 3000,
-              });
+              setTimeout(() => {
+                toast({
+                  variant: 'destructive',
+                  title: toastLang.error,
+                  description: `VAD analysis failed after ${MAXIMUM_VAD_RETRIES} retries. Please try again later.`,
+                  duration: 5000,
+                });
+              }, 1000);
             }
           });
-      }, 1000);
+      }, delay);
     }
-  }, [audioVideoLinks, id]);
+  }, [
+    audioVideoLinks?.data?.presigned_urls?.converted,
+    id,
+    tmpFileId,
+    fileSize,
+    fileType,
+    retryTrigger,
+  ]);
 
   useEffect(() => {
     if (
@@ -959,7 +981,7 @@ const VideoTranscription = () => {
 
       return () => wavesurfer.destroy();
     }
-  }, [waveform, transcodedData.audio_base64, theme]);
+  }, [waveform, transcodedData.audio_base64, theme, timelineWidth]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
