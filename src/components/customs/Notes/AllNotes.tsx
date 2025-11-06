@@ -18,6 +18,7 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { containerVariants, slideUpVariants } from '@/lib/animations';
@@ -265,6 +266,12 @@ const AllNotes = ({
             <EmptyDashboard
               create={handleCreateNewNote}
               isLoading={isCreatingNewNote}
+              customMessage={{
+                heading: 'No notes created',
+                label: `You don’t have any notes yet, start`,
+                cta: 'creating a content.',
+                icon: <Icon.Note className="size-6" />,
+              }}
             />
           )}
         </div>
