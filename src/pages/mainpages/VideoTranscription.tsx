@@ -1010,6 +1010,15 @@ const VideoTranscription = () => {
 
         if (updatedTranscript.length > 0) {
           persistVideoTranscriptParagraphsIDB(id!, true, 0, updatedTranscript);
+        } else {
+          console.warn('Websocket data empty, falling back to API', {
+            processId: id,
+            timestamp: new Date().toISOString(),
+          });
+
+          setTimeout(() => {
+            document.dispatchEvent(new CustomEvent('refetch-paragraphs'));
+          }, 500);
         }
 
         if (isChangeLanguageTriggered) {
