@@ -219,10 +219,6 @@ const AllFiles = () => {
         </div>
       )}
 
-      {!isFilehasNextPage && getFilesData.length !== 0 && (
-        <p className="mt-4 text-center text-[.9rem] text-text-paragraph">{`You've reached the end. `}</p>
-      )}
-
       {!isFetchingNextPage && (
         <div ref={bottomRef} className="invisible h-10">
           refetch at bottom my Files

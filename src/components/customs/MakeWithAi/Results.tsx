@@ -24,8 +24,7 @@ import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import LazyLoader from '../LazyLoader/LazyLoader';
-import { Flex } from '../Wrappers';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import { Flex, TooltipWrapper } from '../Wrappers';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import PasteNotesModal from './PasteNotesModal';
 
@@ -150,111 +149,115 @@ const Results = ({
   }
 
   return (
-    <div
-      ref={parentRef}
-      className="scrollbar flex h-[calc(100vh-140px)] w-full flex-col gap-2 overflow-auto px-4"
-    >
-      <div className={cn('mx-auto h-full w-full max-w-[600px] items-start')}>
-        {botResponse.botJoinedTextResponse.length > 0 ||
-        messages.length > 0 ||
-        isChatHistoryRefetching ||
-        (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
-          <div className="flex h-full flex-col justify-start">
-            <Flex className="bg-input-foreground w-full rounded-md pb-1">
-              <div
-                className="w-full space-y-2 truncate break-words pb-2 text-sm"
-                id={`results-markdown-${chat?._id}`}
-              >
-                <ReactMarkdown
-                  children={displayFootNote({
-                    content: botResponse.botJoinedTextResponse || messages,
-                    sources: parsedFootnotes,
-                  })}
-                  remarkPlugins={[remarkGfm]}
-                  components={markDownElements({
-                    id: chat?._id,
-                  })}
-                />
-              </div>
-            </Flex>
-            <div className="mb-6 flex gap-4">
-              <TooltipWrapper content="Regenerate" side="top">
-                <Button
-                  id="regenerate-button-results"
-                  className="rounded-full p-0 px-2 hover:bg-hover-main"
-                  onClick={() => {
-                    handleClearContext({
-                      file_id: fileId!,
-                      chat_room_id: chatRoomId as string,
-                      user_id: user?._id,
-                      message: '',
-                    });
-                    setIsGenerateClicked(true);
-                  }}
-                  variant="ghost"
-                  icon={
-                    <Icon.Reload
-                      className={cn(
-                        'h-5 w-5',
-                        theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
-                      )}
-                    />
-                  }
-                  disabled={
-                    botResponse.isTyping ||
-                    isChatHistoryRefetching ||
-                    isClearingContext ||
-                    inputValues.some((value) => !value)
-                  }
-                />
-              </TooltipWrapper>
-
-              <TooltipWrapper content="Copy" side="top">
-                <Button
-                  id="copy-button-results"
-                  className="rounded-full p-0 px-2 hover:bg-hover-main"
-                  variant="ghost"
-                  icon={
-                    <Icon.CopyWithAi
-                      className={cn(
-                        'h-5 w-5',
-                        theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
-                      )}
-                    />
-                  }
-                  onClick={() => copyCleanInnerText(parentRef)}
-                  disabled={
-                    botResponse.isTyping ||
-                    isChatHistoryRefetching ||
-                    isClearingContext
-                  }
-                />
-              </TooltipWrapper>
-
-              <TooltipWrapper content="Paste to note" side="top">
-                <div>
-                  <PasteNotesModal
-                    content={messages || botResponse.botJoinedTextResponse}
-                    refetching={isChatHistoryRefetching}
-                    isClearingContext={isClearingContext}
-                    iconColor={theme === 'light' ? '#01010B' : 'text-icon-main'}
+    <div className="flex h-[calc(100vh-140px)] w-full flex-col gap-2 overflow-auto px-4">
+      <div ref={parentRef} className="scrollbar overflow-auto">
+        <div className={cn('mx-auto h-full w-full max-w-[600px] items-start')}>
+          {botResponse.botJoinedTextResponse.length > 0 ||
+          messages.length > 0 ||
+          isChatHistoryRefetching ||
+          (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
+            <div className="flex h-full flex-col justify-start">
+              <Flex className="bg-input-foreground w-full rounded-md pb-1">
+                <div
+                  className="w-full space-y-2 truncate break-words pb-2 text-sm"
+                  id={`results-markdown-${chat?._id}`}
+                >
+                  <ReactMarkdown
+                    children={displayFootNote({
+                      content: botResponse.botJoinedTextResponse || messages,
+                      sources: parsedFootnotes,
+                    })}
+                    remarkPlugins={[remarkGfm]}
+                    components={markDownElements({
+                      id: chat?._id,
+                    })}
                   />
                 </div>
-              </TooltipWrapper>
+              </Flex>
             </div>
-          </div>
-        ) : (
-          <div className="flex h-full w-full flex-col justify-start pt-6 text-start">
-            <h1 className="break-words text-[40px] font-semibold leading-[1.2]">
-              What do you want to{' '}
-              <span className="inline-block">do today?</span>
-            </h1>
-            <p className="text-sm leading-[1.8]">
-              Select from the options to start creating.
-            </p>
-          </div>
-        )}
+          ) : (
+            <div className="flex h-full w-full flex-col justify-start pt-6 text-start">
+              <h1 className="break-words text-[40px] font-semibold leading-[1.2]">
+                What do you want to{' '}
+                <span className="inline-block">do today?</span>
+              </h1>
+              <p className="text-sm leading-[1.8]">
+                Select from the options to start creating.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
+      {(botResponse.botJoinedTextResponse.length > 0 ||
+        messages.length > 0 ||
+        isChatHistoryRefetching ||
+        (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping)) && (
+        <div className="mx-auto mb-6 flex w-full max-w-[600px] gap-4">
+          <TooltipWrapper content="Regenerate" side="top">
+            <Button
+              id="regenerate-button-results"
+              className="rounded-full p-0 px-2 hover:bg-hover-main"
+              onClick={() => {
+                handleClearContext({
+                  file_id: fileId!,
+                  chat_room_id: chatRoomId as string,
+                  user_id: user?._id,
+                  message: '',
+                });
+                setIsGenerateClicked(true);
+              }}
+              variant="ghost"
+              icon={
+                <Icon.Reload
+                  className={cn(
+                    'h-5 w-5',
+                    theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
+                  )}
+                />
+              }
+              disabled={
+                botResponse.isTyping ||
+                isChatHistoryRefetching ||
+                isClearingContext ||
+                inputValues.some((value) => !value)
+              }
+            />
+          </TooltipWrapper>
+
+          <TooltipWrapper content="Copy" side="top">
+            <Button
+              id="copy-button-results"
+              className="rounded-full p-0 px-2 hover:bg-hover-main"
+              variant="ghost"
+              icon={
+                <Icon.CopyWithAi
+                  className={cn(
+                    'h-5 w-5',
+                    theme === 'light' ? 'text-[#01010B]' : 'text-icon-main',
+                  )}
+                />
+              }
+              onClick={() => copyCleanInnerText(parentRef)}
+              disabled={
+                botResponse.isTyping ||
+                isChatHistoryRefetching ||
+                isClearingContext
+              }
+            />
+          </TooltipWrapper>
+
+          <TooltipWrapper content="Paste to note" side="top">
+            <div>
+              <PasteNotesModal
+                content={messages || botResponse.botJoinedTextResponse}
+                refetching={isChatHistoryRefetching}
+                isClearingContext={isClearingContext}
+                iconColor={theme === 'light' ? '#01010B' : 'text-icon-main'}
+              />
+            </div>
+          </TooltipWrapper>
+        </div>
+      )}
     </div>
   );
 };
