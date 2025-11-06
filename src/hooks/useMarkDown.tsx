@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import useMoveTime from './useMoveTime';
 
@@ -221,47 +222,59 @@ export const markDownElements: any = ({
     a: ({ children, ...props }: ChildrenProps) => {
       const { href } = props;
       const { jumpTime } = useMoveTime();
-      const { setIsVideoPlaying, setShowPip, showVideo } = videoPlayerStore([
+      const {
+        setIsVideoPlaying,
+        setShowPip,
+        showPip,
+        setPreviousVideoJSPlayerRef,
+        videoJSPlayerRef,
+      } = videoPlayerStore([
         'setIsVideoPlaying',
         'setShowPip',
-        'showVideo',
+        'showPip',
+        'setPreviousVideoJSPlayerRef',
+        'videoJSPlayerRef',
       ]);
       const { setShowPdfViewer, setActivePdfID, activePdfID } = useMainStore([
         'setShowPdfViewer',
         'setActivePdfID',
         'activePdfID',
       ]);
+      const { activeSidePannel, setActiveSidePannel } = transcribeStore([
+        'activeSidePannel',
+        'setActiveSidePannel',
+      ]);
       const { getURL } = bebotUploadService();
 
-      if (href?.includes('salina') && !href?.includes('bebot')) {
-        const timeStart = extractTimestampStart([href]);
-        return (
-          <div
-            className={cn(
-              'mb-2 ml-1 inline-block w-fit cursor-pointer rounded-full bg-gray-500 px-1 text-xs font-medium text-[#27286D] hover:bg-primary-500/60 hover:text-white',
-            )}
-            id="footnote-video"
-            onMouseDown={() => {
-              setIsVideoPlaying(false);
-            }}
-            onMouseUp={async () => {
-              setTimeout(() => {
-                if (showVideo === true) {
-                  setShowPip(false);
-                } else {
-                  setShowPip(true);
-                }
-                setIsVideoPlaying(true);
+      // if (href?.includes('salina') && !href?.includes('bebot')) {
+      //   const timeStart = extractTimestampStart([href]);
+      //   return (
+      //     <div
+      //       className={cn(
+      //         'mb-2 ml-1 inline-block w-fit cursor-pointer rounded-full bg-gray-500 px-1 text-xs font-medium text-[#27286D] hover:bg-primary-500/60 hover:text-white',
+      //       )}
+      //       id="footnote-video"
+      //       onMouseDown={() => {
+      //         setIsVideoPlaying(false);
+      //       }}
+      //       onMouseUp={async () => {
+      //         setTimeout(() => {
+      //           if (showVideo === true) {
+      //             setShowPip(false);
+      //           } else {
+      //             setShowPip(true);
+      //           }
+      //           setIsVideoPlaying(true);
 
-                jumpTime({ time: Number(timeStart[0]), playVideo: true });
-              }, 100);
-            }}
-            {...props}
-          >
-            {children}
-          </div>
-        );
-      }
+      //           jumpTime({ time: Number(timeStart[0]), playVideo: true });
+      //         }, 100);
+      //       }}
+      //       {...props}
+      //     >
+      //       {children}
+      //     </div>
+      //   );
+      // }
 
       if (href?.includes('bebot')) {
         const handleReferenceClick = async (url: string) => {
@@ -331,13 +344,22 @@ export const markDownElements: any = ({
             }}
             onMouseUp={async () => {
               setTimeout(() => {
-                setShowPip(true);
                 setShowPdfViewer(false);
-                setIsVideoPlaying(true);
+
+                if (activeSidePannel.includes('video')) {
+                  setPreviousVideoJSPlayerRef(videoJSPlayerRef);
+                  setActiveSidePannel(
+                    activeSidePannel.filter(
+                      (panel: string) => panel !== 'video',
+                    ),
+                  );
+                }
+
+                setShowPip(true);
 
                 jumpTime({
-                  time: Number(timeStart[0]),
-                  playVideo: true,
+                  time: Number(timeStart[0]) + 1,
+                  playVideo: showPip,
                 });
               }, 200);
             }}

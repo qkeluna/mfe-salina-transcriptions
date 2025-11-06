@@ -24,9 +24,9 @@ import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import MarkdownIt from 'markdown-it';
 import { useState } from 'react';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import Searchbar from '../CustomElements/Searchbar';
 import AllNotes from '../Notes/AllNotes';
-import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 
 type Props = {
   content: string;
@@ -142,7 +142,11 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
   }
 
   return (
-    <DropdownMenuSubContent className="ml-4 w-52 overflow-hidden px-0">
+    <DropdownMenuSubContent
+      className="ml-4 w-52 overflow-hidden px-0"
+      collisionPadding={20}
+      avoidCollisions
+    >
       <DropdownMenuGroup className="mb-2 space-y-3.5">
         <DropdownMenuLabel>
           <Searchbar className="relative w-full font-normal" />

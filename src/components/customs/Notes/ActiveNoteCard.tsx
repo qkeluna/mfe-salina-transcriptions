@@ -282,12 +282,18 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               ref={textareaRef}
               className={`break-words ${
                 !isEdit && ''
-              } scrollbar h-12 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
+              } scrollbar h-12 w-full max-w-[600px] cursor-text resize-none bg-transparent leading-tight outline-none`}
               placeholder="Untitled Note"
               value={NewTitle}
               onClick={() => setIsEdit(true)}
               onChange={(e) => {
                 setNewTitle(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
               }}
               onBlur={(e) => {
                 const title =
