@@ -34,7 +34,10 @@ const TooltipWrapper = ({
         <TooltipContent
           side={side}
           {...tooltipContentProps}
-          className={cn('', hidden && 'hidden')}
+          className={cn(
+            'max-w-[250px] border-none text-text-paragraph',
+            hidden && 'hidden',
+          )}
         >
           <p className={cn('', contentClassname)}>{content}</p>
         </TooltipContent>

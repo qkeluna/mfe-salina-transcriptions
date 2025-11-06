@@ -32,10 +32,18 @@ const SidePanelIcons = () => {
   const { pathname } = useLocation();
   const makewithsalina = pathname.includes('makewithsalina');
 
-  const { isInPiP, showPip, setShowPip } = videoPlayerStore([
+  const {
+    isInPiP,
+    showPip,
+    setShowPip,
+    setVideoJSPlayerRef,
+    previousVideoJSPlayerRef,
+  } = videoPlayerStore([
     'isInPiP',
     'showPip',
     'setShowPip',
+    'setVideoJSPlayerRef',
+    'previousVideoJSPlayerRef',
   ]);
 
   // ********************* HOOKS *********************
@@ -45,6 +53,10 @@ const SidePanelIcons = () => {
 
     if (showPip && panelId === 'video') {
       setShowPip(false);
+
+      if (previousVideoJSPlayerRef) {
+        setVideoJSPlayerRef(previousVideoJSPlayerRef);
+      }
     }
 
     if (isCurrentlyActive) {

@@ -24,9 +24,16 @@ const PictureInPicture = ({ parentRef }: Props) => {
     'share',
   ]);
   const dragControls = useDragControls();
-  const { setShowPip, setShowVideo } = videoPlayerStore([
+  const {
+    setShowPip,
+    setShowVideo,
+    setVideoJSPlayerRef,
+    previousVideoJSPlayerRef,
+  } = videoPlayerStore([
     'setShowPip',
     'setShowVideo',
+    'setVideoJSPlayerRef',
+    'previousVideoJSPlayerRef',
   ]);
   const { setShowChatroom, setShowNotes, setShowTranscriptWithCC } =
     transcribeStore([
@@ -39,6 +46,21 @@ const PictureInPicture = ({ parentRef }: Props) => {
     'uploadVideoModalOpen',
     'uploadFileModalOpen',
   ]);
+
+  const handleExitPIP = () => {
+    setShowVideo(true);
+    setShowPip(false);
+    setShowChatroom(false);
+    setShowNotes(false);
+    setShowTranscriptWithCC(false);
+
+    // Restore the previous player reference after exiting PIP
+    setTimeout(() => {
+      if (previousVideoJSPlayerRef) {
+        setVideoJSPlayerRef(previousVideoJSPlayerRef);
+      }
+    }, 300);
+  };
 
   return (
     <motion.div
@@ -79,13 +101,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
 
         <Button
           id="video-controller-for-exit-PIP"
-          onClick={() => {
-            setShowVideo(true);
-            setShowPip(false);
-            setShowChatroom(false);
-            setShowNotes(false);
-            setShowTranscriptWithCC(false);
-          }}
+          onClick={handleExitPIP}
           variant="ghost"
           className="hover:bg-tranparent h-fit p-0"
           icon={<FiX className="cursor-pointer text-white" size={16} />}

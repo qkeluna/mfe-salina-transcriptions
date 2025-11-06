@@ -41,12 +41,17 @@ const TrancriptionDownloadButton = ({
     'transcodedData',
   ]);
 
-  const { showTranslatedData, translationTargetLanguage, isWordCountMatch } =
-    useTranslatedStore([
-      'showTranslatedData',
-      'translationTargetLanguage',
-      'isWordCountMatch',
-    ]);
+  const {
+    showTranslatedData,
+    translationTargetLanguage,
+    isWordCountMatch,
+    isTranslatingTranscript,
+  } = useTranslatedStore([
+    'showTranslatedData',
+    'translationTargetLanguage',
+    'isWordCountMatch',
+    'isTranslatingTranscript',
+  ]);
 
   const { downloadTranscript } = useDownloadTranscriptService();
 
@@ -111,7 +116,11 @@ const TrancriptionDownloadButton = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        disabled={!!processStatus?.statusInPercentage || status !== 'complete'}
+        disabled={
+          !!processStatus?.statusInPercentage ||
+          status !== 'complete' ||
+          isTranslatingTranscript
+        }
         className={cn(
           'disabled:pointer-events-none disabled:opacity-50',
           disableClick && 'pointer-events-none',
